@@ -1,4 +1,4 @@
-# J64. One draft list a league: half the market's price, half our value
+# J65. One draft list a league: half the market's price, half our value
 
 Owner, Dec 24 2026: "The goal is to beat the market", with one list someone who knows nothing about the rookies could draft straight off; "It could be a toggle that just automatically sorts the prospects."
 **Status: built on branch `draft-list`, not live.** No ranking changes before Week 18 is over. It ships, or doesn't, by the 2024 rule below. Fable read it the same day; what that changed is in "Fable's read", and the rule was tightened for it before any 2024 result was opened.
@@ -60,7 +60,7 @@ A fourth sort, "Draft list". It sorts the rookies by the value above for the lea
 - **Needs before draft weekend 2027:** `data/prospects-beta.json` is a one-time file (Dec 14 board). It has to be rebuilt on the class's real picks that Saturday night, or the sort falls back to the market for anyone whose NFL pick isn't in it. JANUARY_PROCESS's B2S refit replaces the file; the sort then reads the refit's.
 
 ## Hand-set
-50/50; Years 1-5; 6 games; 60 picks; teams / 2; the file's settings grid; a rookie with no odds keeps his market place. NUMBERS.md N228 to N230.
+50/50; Years 1-5; 6 games; 60 picks; teams / 2; the file's settings grid; a rookie with no odds keeps his market place. NUMBERS.md N229 to N231.
 
 ## Where I'd look hardest for my own error
 1. **The odds were designed on these classes.** Item 5 and Fable's read. 2024 is the first clean one.

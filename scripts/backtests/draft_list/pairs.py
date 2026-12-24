@@ -1,4 +1,4 @@
-"""J64, a look back (owner, Dec 24: "Was wondering about Marvin Harrison's above nabers"): two men at one position whom our odds and the price order differently, both in the market's first 36. Who gave more in Years 1-3?
+"""J65, a look back (owner, Dec 24: "Was wondering about Marvin Harrison's above nabers"): two men at one position whom our odds and the price order differently, both in the market's first 36. Who gave more in Years 1-3?
 Classes 2011-2023, already seen; it decides nothing.   python3 -I pairs.py RAW > out/pairs.txt"""
 import os, sys; H = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [H, os.path.dirname(H)]
 import lab as Z, numpy as np, pandas as pd

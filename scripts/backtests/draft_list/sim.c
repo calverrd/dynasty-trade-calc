@@ -1,4 +1,4 @@
-/* J64: one team drafts off a list, the others take the market's next man. stdin: P T R N a s, then P lines (market score, list score, worth), in market order.
+/* J65: one team drafts off a list, the others take the market's next man. stdin: P T R N a s, then P lines (market score, list score, worth), in market order.
    Each draft: every player gets an arrival, log T = log(place + a) + s x a logistic draw (N214's race), and the other teams take whoever arrives first of those left. Our team, from each seat in
    turn, takes the top score left. The market team takes the market's order. Prints the mean worth of the market haul and of the list's. */
 #include <stdio.h>

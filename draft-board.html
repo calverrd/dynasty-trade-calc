@@ -630,9 +630,9 @@
         Object.entries(d.pos).forEach(([pos, v]) => (v.rows || []).forEach(([n, yr, pb]) => { const k = `${pos}|${keyName(n)}`; if (!B2DB[k] || B2DB[k].yr < yr) B2DB[k] = { yr, pb }; })); });
       try { render(); } catch (e) { /* not ready */ }
     }).catch(() => {});
-    // ---------- the draft list (J64; plan, code and record: scripts/backtests/draft_list) ----------
+    // ---------- the draft list (J65; plan, code and record: scripts/backtests/draft_list) ----------
     // One list a league, to draft straight down: value = (what his market place returns)^w x (what our odds say he's worth)^(1 - w), w = 0.5
-    // (NUMBERS.md N228). Both halves are league points over a replacement, Years 1-5. data/draft-list.json has, for each league setting, what a
+    // (NUMBERS.md N229). Both halves are league points over a replacement, Years 1-5. data/draft-list.json has, for each league setting, what a
     // star / hit / starter / bust is worth at each position and the curve of what each rookie pick returned; the odds are the Prospects 2.0
     // Beta's (data/prospects-beta.json), the ones the list was tested on, not the live board's. Rookies only.
     let DL = null; const DLO = {};   // the file; year|pos|keyName -> [star, hit, starter] odds
@@ -641,7 +641,7 @@
       keyed(() => { Object.keys(DLO).forEach(k => delete DLO[k]);
         Object.entries(d.pos).forEach(([pos, v]) => { const ix = k => v.fields.indexOf(k), [n, yr, t, h, s] = ['n', 'yr', 't', 'h', 's'].map(ix); v.rows.forEach(a => { if (a[h] != null) DLO[`${a[yr]}|${pos}|${keyName(a[n])}`] = [a[t], a[h], a[s]]; }); }); });
       try { render(); } catch (e) { /* not ready */ } }).catch(() => {});
-    // the league's row: its own lineup and scoring from Sleeper, each setting read at the file's nearest (N229). 24 teams with one QB each start
+    // the league's row: its own lineup and scoring from Sleeper, each setting read at the file's nearest (N230). 24 teams with one QB each start
     // 24 QBs, so they use superflex prices (as the site does); the file's 24-team rows are built that way.
     function dlRow() {
       const L = S.league; if (!DL || !L || !Array.isArray(L.roster_positions)) return null;
@@ -653,7 +653,7 @@
     const DLP = ['QB', 'RB', 'WR', 'TE'];
     const dlCurve = (row, place) => Math.max(1, Math.exp(row[16] + row[17] * Math.log(place) + row[18] * place));
     function dlWorth(row, pos, o) { const w = row.slice(4 * DLP.indexOf(pos)), [t, h, s] = o, p = [t, Math.max(h - t, 0), Math.max(s - h, 0), 100 - Math.max(s, h)]; return Math.max(1, p.reduce((a, q, i) => a + q * w[i], 0) / 100); }
-    const dlValue = (row, pos, place, o) => { const m = dlCurve(row, place); return o ? m ** DL.w * dlWorth(row, pos, o) ** (1 - DL.w) : m; };   // no odds yet: his market place decides (N230)
+    const dlValue = (row, pos, place, o) => { const m = dlCurve(row, place); return o ? m ** DL.w * dlWorth(row, pos, o) ** (1 - DL.w) : m; };   // no odds yet: his market place decides (N231)
     // sets e.dl (his place on the list) and e.dv for every rookie of the class, drafted ones too, so a place doesn't move as picks are made
     function dlRank(M, order) {
       const R = dlRow(), all = order.filter(e => !e.vet && POS[e.pos]); order.forEach(e => { e.dl = null; e.dv = null; e.dn = false; });

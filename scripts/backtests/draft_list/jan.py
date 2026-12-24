@@ -1,4 +1,4 @@
-"""J64's 2024 class, once: lab.py --jan RAW [DRAFTS.json]. PLAN.md has the rule. The lists were locked on Dec 24 2026 (locked_2024.csv), so nothing about 2024 is chosen here."""
+"""J65's 2024 class, once: lab.py --jan RAW [DRAFTS.json]. PLAN.md has the rule. The lists were locked on Dec 24 2026 (locked_2024.csv), so nothing about 2024 is chosen here."""
 import hashlib, json, os
 
 import numpy as np

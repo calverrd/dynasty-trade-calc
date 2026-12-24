@@ -1071,10 +1071,10 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Owner, Dec 24: yes to spare defenses as the first cut; the draft order as built, D's from its three drafts. "Push when ready". Pushed Dec 24.
 - Still to come: Fable's pass.
 
-### Log — J64, the draft list (Dec 24, branch `draft-list` off main a7d2add)
+### Log — J65, the draft list (Dec 24, branch `draft-list` off main a7d2add)
 - Owner: optimize rookie drafts by league settings; "Back test it. Find something that works."; "Yes. It could be a toggle that just automatically sorts the prospects."; "We better have fable and Gemini double check your work."
 - New: scripts/backtests/draft_list (PLAN.md, lab.py, jan.py, sim.c, market_orders.csv, locked_2024.csv, out/), data/draft-list.json, tests/site/check_draft_list.mjs with its fixture, tests/proj/test_draft_list.py.
-- draft-board.html: `DL`, `DLO`, `dlRow`, `dlCurve`, `dlWorth`, `dlValue`, `dlRank`, `byList`, `dlNote`, `dlNext`; the sort button; the note's box is a div. The three old sorts, ghost picks and odds are unchanged (check_draft_board 46 of 46). NUMBERS N228 to N230, NOTES J64 and the Draft Board entry, runbook step 21, a site-checks step.
+- draft-board.html: `DL`, `DLO`, `dlRow`, `dlCurve`, `dlWorth`, `dlValue`, `dlRank`, `byList`, `dlNote`, `dlNext`; the sort button; the note's box is a div. The three old sorts, ghost picks and odds are unchanged (check_draft_board 46 of 46). NUMBERS N229 to N231, NOTES J65 and the Draft Board entry, runbook step 22, a site-checks step.
 - Result, classes 2011-2023: +17.0% over the market [+8.5, +26.0], up in 12 of 13; superflex 8-9%, one QB 22-28%. Not a clean test (PLAN.md). 2024-2026 results not opened.
 - Tests: 18 page checks, 6 lab tests; the January run rehearsed on scrambled stats outside the repo.
 - Fable's read (Dec 24): its own rebuild gives +17.2%, no leak found, verdict "ship labeled, with the claim cut down first". Rerun here (`lab.py --checks`, out/checks.txt) and taken: item 6's real-draft numbers were the sandbox's and wrong (+16% is +9%); the page no longer quotes a one-QB gain; superflex and one QB judged apart in January; the label stays through the 2025 class; the 14-class clause dropped.

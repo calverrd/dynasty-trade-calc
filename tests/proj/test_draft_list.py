@@ -1,4 +1,4 @@
-"""J64's draft list (scripts/backtests/draft_list): the guard, the rule, the locked lists and the page's file. No raw data needed.
+"""J65's draft list (scripts/backtests/draft_list): the guard, the rule, the locked lists and the page's file. No raw data needed.
 usage: python3 -m unittest tests.proj.test_draft_list   (or python3 tests/proj/test_draft_list.py)"""
 import hashlib, json, os, subprocess, sys, tempfile, unittest
 

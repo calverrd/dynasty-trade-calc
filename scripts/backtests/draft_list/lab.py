@@ -1,4 +1,4 @@
-"""J64. One rookie draft list a league: half the market's price, half our value. PLAN.md has the rule; the frozen formula is in value().
+"""J65. One rookie draft list a league: half the market's price, half our value. PLAN.md has the rule; the frozen formula is in value().
 
   python3 -I lab.py --history RAW            the list against the market, classes 2011-2023 (out/history.txt)
   python3 -I lab.py --checks RAW [DRAFTS.json]  what Fable asked for (Dec 24): draft slot in place of the odds, past classes only, a looser room, real drafts (out/checks.txt)
@@ -20,10 +20,10 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.pat
 sys.path[:0] = [HERE, os.path.dirname(HERE)]
 warnings.filterwarnings("ignore")
 POS = ["QB", "RB", "WR", "TE"]
-W_MARKET = 0.5          # NUMBERS.md N228: the market's half of the list
-YEARS = 5               # N229: worth = Years 1-5 (Years 1-3 is what a class is graded on)
-MIN_G = 6               # N229: games a man needs to count toward the lineups and the replacement level
-CURVE_SLOTS = 60        # N229: rookie picks the market's worth curve is learned on
+W_MARKET = 0.5          # NUMBERS.md N229: the market's half of the list
+YEARS = 5               # N230: worth = Years 1-5 (Years 1-3 is what a class is graded on)
+MIN_G = 6               # N230: games a man needs to count toward the lineups and the replacement level
+CURVE_SLOTS = 60        # N230: rookie picks the market's worth curve is learned on
 MARKS = {"QB": (24, 20, 16), "RB": (16, 14, 12), "WR": (16, 14, 12), "TE": (14, 12, 10)}      # star / hit / starter: the Prospects 2.0 Beta marks
 
 

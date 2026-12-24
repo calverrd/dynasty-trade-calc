@@ -1,4 +1,4 @@
-// Self-test of the Draft Board's "Draft list" sort (J64; draft-board.html, data/draft-list.json, scripts/backtests/draft_list). Headless Chromium on the
+// Self-test of the Draft Board's "Draft list" sort (J65; draft-board.html, data/draft-list.json, scripts/backtests/draft_list). Headless Chromium on the
 // made-up league (fixture.mjs), the repo's own data files, no network. Each case is able to fail:
 //   1. the maths: the page's dlValue against the lab's own numbers (fixtures/draft_list_cases.json, 2023 class, four leagues); with the weight changed it misses
 //   2. the league's row: the made-up league's own spots and scoring; other lineups read at the nearest setting (24 teams, 4-WR, no FLEX, 2 QB, half PPR)
