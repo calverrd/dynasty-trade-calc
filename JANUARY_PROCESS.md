@@ -325,7 +325,11 @@ table used `up` (best season ever, career to date); January redoes it on the Yea
 ## 12. Trade calculator, picks and the Draft Board (tests of Dec 23–24)
 Nothing here needs a fit: every number is on file, each with its plan in scripts/backtests/. What's needed is a reviewer's read of those tests, then the owner's yes or no on each.
 
-**Built on branch `calc-january`** (one commit each, tests in check_calc_picks parts D to G), but for J52. **They move grades or values, so they go together, in this order, after one card replay with each alone and all at once** (scripts/log/card_replay.mjs; then check_calc_picks and check_arch_cal):
+**Gemini reviewed these tests on Dec 24 (`january_tests.zip`): the order of plans and results is clean, no sign of a test seeing its answer.** Ready in January on the owner's go-ahead: J54, J53, J51, J50, J47 (e), J55 and J59. The owner's decision: J52 (keep thirds, not the lineup's rank, and the card replay first) and J56.
+On J56 it would wait for this spring's trades, or cap the 1.01 at "KTC's own 1.22×, not 1.30×". Those are the same price said two ways: 1.30 × KTC's *Early 1st* is 1.22 to 1.23 × *the page's line* at slot 1 (8,458 against 6,897 on Dec 23), KTC's own slot list. What's built is already that cap; the 9 trades alone
+would say 1.36 × the line, about 9,380. Taking 1.22 × Early would give 7,937, under KTC's own list. So the choice left is January or after the spring's trades. Say so in the next brief.
+
+**Built on branch `calc-january`** (one commit each, tests in check_calc_picks parts D to H), but for J52. **They move grades or values, so they go together, in this order, after one card replay with each alone and all at once** (scripts/log/card_replay.mjs; then check_calc_picks and check_arch_cal):
 1. **J54, Auto off for KTC:** KTC grades at 1.00 in every league (league_rate, adj_year). The settings are the owner's (P15).
 2. **J52, a future first by the third its team's lineup is in,** instead of Mid for everyone, and **J51,** the ⚑ for thin lineups only (future_firsts).
 3. **J56, the 1.01 at 1.30 × Early** (slot_price). It didn't pass as filed: people paid more than the plan allowed for. The owner's call with a reviewer's, not a pass.
