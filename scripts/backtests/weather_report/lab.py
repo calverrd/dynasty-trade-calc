@@ -52,5 +52,26 @@ for title, D in (("classes", C), ("also printed", X)):
 say("\nby source: the passing game, stations 2000-2020 / reanalysis 2021-2026")
 for nm, m in C.items():
     a, b = cell(m & (g.season <= 2020), PASS), cell(m & (g.season >= 2021), PASS); say(nm, "|", int((m & (g.season <= 2020)).sum()), fmt(a), "|", int((m & (g.season >= 2021)).sum()), fmt(b))
+# PLAN: a heavier class that isn't at least as bad as the lighter one of its kind is pooled with it
+KINDS = [("rain", [("A little rain", "little"), ("Rain", "rain"), ("Heavy rain", "heavy")]), ("snow", [("Snow", "snow"), ("Heavy snow", "deep")]),
+         ("wind", [("Wind 10-14", "w10"), ("Wind 15-19", "w15"), ("Wind 20+", "w20")]), ("temp", [("21-32F", "cold"), ("20F or colder", "bitter")]), ("temp", [("Above 85F", "hot")]),
+         ("base", [("Fair", "fair")]), ("base", [("Indoors", "indoors")])]
+def union(q):
+    m = C[q[0][0]].copy()
+    for n, _ in q[1:]: m |= C[n]
+    return m
+
+
+rows = []
+for kind, L in KINDS:
+    groups = [[x] for x in L]; j = 1
+    while j < len(groups):
+        va, vb = (cell(union(q), PASS)["v"] for q in (groups[j - 1], groups[j]))
+        if vb > va: groups[j - 1] += groups.pop(j); j = max(1, j - 1); continue
+        j += 1
+    for q in groups:
+        m = union(q)
+        r = {"k": q[0][1], "kind": kind, "of": [n for n, _ in q], "g": int(m.sum()), "pass": cell(m, PASS), **{p: cell(m, [p]) for p in POS}}; rows.append(r)
+        if len(q) > 1: say("pooled (the heavier one wasn't as bad):", " + ".join(n for n, _ in q), "|", r["g"], "|", fmt(r["pass"]), "|", " | ".join(fmt(r[p]) for p in POS))
 json.dump({"built": "2026-12-23", "seasons": [2000, 2026], "through": int(g[g.season == 2026].week.max()), "rows": OUT}, open(f"{HERE}/out/effects.json", "w"), indent=1)
 open(f"{HERE}/out/results.txt", "w").write("\n".join(lines) + "\n")

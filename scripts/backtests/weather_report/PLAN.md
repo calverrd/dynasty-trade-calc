@@ -46,3 +46,17 @@ A game can sit in more than one class, as real games do.
 - The reanalysis is an average over a grid cell of several miles: it finds small rain in more games than a gauge does. The 1 mm line is there for that.
 - A player who leaves hurt early counts as a bad game. That is the same in every class.
 - The schedule's kickoff is Eastern; the station file's is local. Each is used only with its own hours.
+
+## After the first run (out/results.txt)
+- Pooled by the rule above: wind 10–14 and 15–19 (-5.7% and -5.3%), now one class, 10–19.
+- Looked at after it: wind in dry games above 32 °F. 10–19 mph is -4.2% there against -5.6% in any weather, and 20+ is -9.7% against -15.7% (70 games). Part of "windy" was rain and cold.
+  The tab names every kind of weather a game has, so each needs its own part, or a wet and windy game counts the rain twice.
+
+## Second step: the parts, fit together (filed Dec 23 before it was run; the first run had been read)
+- One line a game and position: points ÷ the players' averages − 1, weighted by those averages. Least squares on yes / no terms: a little rain, rain, heavy rain, snow, heavy snow, wind 10–19, wind 20+,
+  21–32 °F, 20 °F or colder, above 85 °F, indoors. Temperature counts in wet games too. The reference is an ordinary day outdoors: nothing falling, wind under 10, 33–85 °F.
+- 90% ranges from 3,000 draws of whole games, as before. The same classes and cut points; nothing is dropped or added after seeing it.
+- **The tab uses these parts, whichever way they fall.** A game's change for a position is the sum of its parts. Its level is the passing game's sum on the lines above (-10%, -5%, -2%).
+  A change is shown as not clear when none of its parts is clear by itself.
+- Check, printed: the sum of the parts against what happened in games with rain and wind of 15+, with rain and any wind of 10+, and in every game at each level.
+- The heavier-is-worse rule holds here too: within a kind, a heavier part that isn't at least as bad (passing game) takes the lighter one's number for that kind, both fit as one term.
