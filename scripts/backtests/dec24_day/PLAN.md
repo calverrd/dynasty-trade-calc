@@ -223,3 +223,13 @@ much, real against shuffled.
 - **One class can stop this form, not confirm it.** A single class comes out better 92% of the time on real results (12 of 13) and 68% on shuffled ones (71 of 104). A gain of 0.005 or more: 62% against 29%; 0.01 or more: 31% against 12%.
 - So a win on the 2024 class alone would move the odds by about a third. January's plan for it should say what a loss does (the form is dropped) and what a win doesn't do (prove it), and lean on the held-out classes, the older classes and Fable's read for the rest.
 
+## Part AA. Two checks Fable asked for (filed Dec 24, after its review and before either run)
+Fable read `Dec_24_review.zip` that afternoon (findings D24-01 to D24-14). It had no data, so two of its points are arguments from the code. Both are run here. **Neither can pass or fail a form**: they say how far to trust two results already on record.
+**AA1. The ranges' low ends (D24-05, D24-06; `range_rescore.py`).** Its claim: part Y's shares for B and C turn on whether a low end came out at 0 or a hair above it, since a 0-point week counts as below 0.0004 and not as below 0. Printed: how many low ends sit there and how much of each share is that; C's
+factors; B with a factor of exactly 1. Then all three sets of ends again its way: ends and results rounded to a tenth, the low end right when at most 23% of weeks are below it and at least 17% at or below it (the high end mirrored), by position and by shown points (under 5, 5 to 8, 8 and up).
+*D24-05 holds* if, at WR or TE, a quarter or more of B's "below" weeks are 0-point weeks against a low end the page would show as 0.0. I've seen the unrounded shares, so B and C don't get a second verdict from this; J60's plan takes the scoring over.
+**AA2. The stand-in odds (D24-12; `standin_check.py`).** Its claim: 1999-2010 has the pick's usual odds in place of real pre-draft odds, and if today's model leans on those harder than M, part of M's -0.0082 there is the swap. On 2011-2023, each class held out, both models are scored on the real odds and on the
+stand-ins. *The discount:* M's margin on real odds over its margin on stand-ins (at most 1) times -0.0082 is how R1 should be read. If the change in margin has a 90% range that takes in 0, say it can't be told. No new form, and M's gate doesn't move.
+**No tenth shuffle for part S:** part Z ran eight more (seeds 1 to 8), so there are seventeen. The biggest gives -0.0050 (seeds 2 and 11), the real gain is -0.0069.
+**My odds:** D24-05 holds 85%; the stand-ins flatter M 55%.
+
