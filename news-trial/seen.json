@@ -1,0 +1,149 @@
+{
+"started": "2026-12-24T13:49:19+00:00",
+"every": 120.0,
+"checks": 163,
+"failed": {},
+"allnew": [],
+"size": {
+"5": 163
+},
+"notes": {
+"nfl654926": {
+"t": "Michael Mayer: Absent from practice with knee injury",
+"l": "https://www.rotowire.com/football/player/michael-mayer-16666",
+"d": "Wed, 23 Dec 2026 3:00:00 PM PST",
+"n": 115,
+"seen": "2026-12-24T13:49:19+00:00",
+"sid": "9482"
+},
+"nfl654920": {
+"t": "Davante Adams: Ruled out for Friday",
+"l": "https://www.rotowire.com/football/player/davante-adams-9455",
+"d": "Wed, 23 Dec 2026 2:37:00 PM PST",
+"n": 163,
+"seen": "2026-12-24T13:49:19+00:00",
+"sid": "2133"
+},
+"nfl654918": {
+"t": "Brock Bowers: Limited at practice Wednesday",
+"l": "https://www.rotowire.com/football/player/brock-bowers-17693",
+"d": "Wed, 23 Dec 2026 2:34:00 PM PST",
+"n": 163,
+"seen": "2026-12-24T13:49:19+00:00",
+"sid": "11604"
+},
+"nfl654916": {
+"t": "Pat Freiermuth: Sidelined Wednesday with knee issue",
+"l": "https://www.rotowire.com/football/player/pat-freiermuth-15267",
+"d": "Wed, 23 Dec 2026 2:31:00 PM PST",
+"n": 137,
+"seen": "2026-12-24T13:49:19+00:00",
+"sid": "7600"
+},
+"nfl654914": {
+"t": "T.J. Hockenson: Logs full practice Wednesday",
+"l": "https://www.rotowire.com/football/player/tj-hockenson-13610",
+"d": "Wed, 23 Dec 2026 2:22:00 PM PST",
+"n": 106,
+"seen": "2026-12-24T13:49:19+00:00",
+"sid": "5844"
+},
+"nfl654975": {
+"t": "Ollie Gordon: Set for another limited practice",
+"l": "https://www.rotowire.com/football/player/ollie-gordon-18450",
+"d": "Thu, 24 Dec 2026 7:46:00 AM PST",
+"n": 279,
+"seen": "2026-12-24T15:51:24+00:00",
+"sid": "12495"
+},
+"nfl654983": {
+"t": "Bucky Irving: Not present for Thursday's practice",
+"l": "https://www.rotowire.com/football/player/bucky-irving-17784",
+"d": "Thu, 24 Dec 2026 9:08:00 AM PST",
+"n": 155,
+"seen": "2026-12-24T17:11:27+00:00",
+"sid": "11584"
+},
+"nfl654985": {
+"t": "Bijan Robinson: Not spotted at Thursday's practice",
+"l": "https://www.rotowire.com/football/player/bijan-robinson-16739",
+"d": "Thu, 24 Dec 2026 9:23:00 AM PST",
+"n": 188,
+"seen": "2026-12-24T17:25:27+00:00",
+"sid": "9509"
+},
+"nfl654987": {
+"t": "Chase Brown: Set to be listed as questionable",
+"l": "https://www.rotowire.com/football/player/chase-brown-16934",
+"d": "Thu, 24 Dec 2026 9:30:00 AM PST",
+"n": 229,
+"seen": "2026-12-24T17:35:28+00:00",
+"sid": "9224"
+},
+"nfl654994": {
+"t": "Kyle Pitts: Remains limited Thursday",
+"l": "https://www.rotowire.com/football/player/kyle-pitts-15265",
+"d": "Thu, 24 Dec 2026 10:13:00 AM PST",
+"n": 197,
+"seen": "2026-12-24T18:15:29+00:00",
+"sid": "7553"
+},
+"nfl654996": {
+"t": "Drake London: Stays limited at practice",
+"l": "https://www.rotowire.com/football/player/drake-london-15868",
+"d": "Thu, 24 Dec 2026 10:16:00 AM PST",
+"n": 181,
+"seen": "2026-12-24T18:21:30+00:00",
+"sid": "8112"
+},
+"nfl654997": {
+"t": "Bijan Robinson: Doesn't practice Thursday, could still play",
+"l": "https://www.rotowire.com/football/player/bijan-robinson-16739",
+"d": "Thu, 24 Dec 2026 10:23:00 AM PST",
+"n": 284,
+"seen": "2026-12-24T18:25:30+00:00",
+"sid": "9509"
+},
+"nfl654999": {
+"t": "Colston Loveland: Set for Friday return",
+"l": "https://www.rotowire.com/football/player/colston-loveland-18460",
+"d": "Thu, 24 Dec 2026 10:46:00 AM PST",
+"n": 143,
+"seen": "2026-12-24T18:51:31+00:00",
+"sid": "12517"
+},
+"nfl655001": {
+"t": "Rhamondre Stevenson: Misses practice Thursday",
+"l": "https://www.rotowire.com/football/player/rhamondre-stevenson-15372",
+"d": "Thu, 24 Dec 2026 10:59:00 AM PST",
+"n": 195,
+"seen": "2026-12-24T19:01:31+00:00",
+"sid": "7611"
+},
+"nfl655003": {
+"t": "Rhamondre Stevenson: Not practicing Thursday",
+"l": "https://www.rotowire.com/football/player/rhamondre-stevenson-15372",
+"d": "Thu, 24 Dec 2026 11:01:00 AM PST",
+"n": 151,
+"seen": "2026-12-24T19:05:31+00:00",
+"sid": "7611"
+},
+"nfl655002": {
+"t": "Christian Watson: Ready for Friday",
+"l": "https://www.rotowire.com/football/player/christian-watson-15946",
+"d": "Thu, 24 Dec 2026 11:00:00 AM PST",
+"n": 168,
+"seen": "2026-12-24T19:05:31+00:00",
+"sid": "8167"
+},
+"nfl655004": {
+"t": "Josh Jacobs: Will play Friday",
+"l": "https://www.rotowire.com/football/player/josh-jacobs-13582",
+"d": "Thu, 24 Dec 2026 11:06:00 AM PST",
+"n": 173,
+"seen": "2026-12-24T19:11:31+00:00",
+"sid": "5850"
+}
+},
+"last": "2026-12-24T19:13:31+00:00"
+}
