@@ -806,7 +806,11 @@
     function placeAll(M, PL) {
       const F = RADP && RADP[M.season] && RADP[M.season][CTX.sf ? 'sf' : 'oneqb'], all = [...PL.all.values()].sort(byMarket), st = stage(M);
       const old = !!F && M.season < nextSeason();
-      all.forEach((e, i) => { const mk = i + 1, r = F && F.m[e.k], w = !F ? 0 : old ? 1 : r ? r[1] / (r[1] + RACE.adp.k) : 0;   // w = how much the real drafts count for him
+      // the file leaves out whoever almost nobody takes, so a player missing from it was passed over by every finished draft, as in the lab. Unless a name at his
+      // position matches nobody here and goes no later than a round after his spot: that may be him under another spelling, so he keeps his spot.
+      const over = F ? F.n - F.live : 0, here = new Set(all.map(e => e.k)), loose = F ? Object.entries(F.m).filter(([k]) => !here.has(k)).map(([k, v]) => [k.slice(0, k.indexOf('|')), v[0]]) : [];
+      const passed = (e, mk) => (!old && over && !loose.some(([pos, x]) => pos === e.pos && x <= mk + M.N) ? [1.25 * F.len + mk / 100, over] : null);
+      all.forEach((e, i) => { const mk = i + 1, r = F && (F.m[e.k] || passed(e, mk)), w = !F ? 0 : old ? 1 : r ? r[1] / (r[1] + RACE.adp.k) : 0;   // w = how much the real drafts count for him
         if (!w) { e.lx = Math.log(mk + st.a); e.sx = st.s; e.at = mk; return; }
         const g = Math.log(r ? r[0] : 1.25 * F.len + mk / 100), x = Math.exp(w * g + (1 - w) * Math.log(mk + st.a));
         e.lx = Math.log(x + w * RACE.adp.a); e.sx = Math.sqrt(w * RACE.adp.s ** 2 + (1 - w) * st.s ** 2); e.at = Math.exp(w * g + (1 - w) * Math.log(mk)); });

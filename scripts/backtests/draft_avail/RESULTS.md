@@ -16,6 +16,11 @@ undrafted after m more picks. Score: log loss, lower is better, rows averaged in
 | 4. Finished by noon that Sunday | 0, 0, 0, 0, 0 and 1 of 159 to 910; started by midnight 32 of 159, 45 of 267, 73 of 638, 91 of 746, 81 of 836, 99 of 910 | next to none finished, 10 to 20% under way |
 | 5. Drafts still under way, for those starting that weekend | list 0.430 / 0.550 / 0.439 / 0.453 / 0.453; + finished 0.415 / 0.460 / 0.367 / 0.384 / 0.385; + under way 0.364 / 0.379 / 0.341 / 0.344 / 0.340 | **pass** (5 of 5; all five -0.112 [-0.119, -0.104]) |
 
+**A bug on the page, found after the first review (`lab_gap.py`, `out/gap.txt`).** The averages file leaves out a player almost nobody takes. Test 3 counts him as passed over by every draft; the page read it as
+"the drafts say nothing" and left him at his market spot. On the five classes: worse in all five, by 0.0053 to 0.0080 (mean 0.0068), and by 0.011 to 0.033 with 3 to 20 drafts in hand. Fixed: it's back within 0.0006 of test 3.
+
+**Waiting cost.** It treats players' odds as independent; in the race they're a little linked. Against 60,000 runs of the race itself on two real boards: within 2% (QB 2,231 against 2,206 was the furthest off), same order of positions.
+
 **What ships.** Shape L; draft day (a 5.63, s 0.141) and pre-draft numbers fitted on all five classes with a list; real drafts a 9.01, s 0.077, k 1.08, also on five.
 
 **In plain words.** A ranked list is enough for honest odds: when they said 65%, it happened 66 to 68% of the time. They don't pick a different player than "best left goes next" does (the
