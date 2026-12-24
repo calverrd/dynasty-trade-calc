@@ -36,7 +36,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms)), eq = (a, b) => JSON.str
 
 async function open({ width = 390, height = 844, hash = 'league', q = '', store = {}, saved = [LA, LB], active = saved[0] && saved[0].id } = {}) {
   const phone = width < 768, ctx = await browser.newContext({ viewport: { width, height }, hasTouch: phone, isMobile: phone }), page = await ctx.newPage(), errs = [];
-  page.on('pageerror', e => errs.push(String(e.message || e).slice(0, 200)));
+  page.on('pageerror', e => { const x = String(e.message || e); if (!/^ResizeObserver loop/.test(x)) errs.push(x.slice(0, 200)); });   // Safari's engine reports a second measuring in one frame as an error (as in check_paths)
   await page.addInitScript(([lg, sv, x]) => { try { if (!sessionStorage.getItem('__seeded')) { if (lg) localStorage.setItem('dtv_hub_active_league_v2', lg); localStorage.setItem('dtv_hub_leagues_v2', sv); Object.keys(x).forEach(k => localStorage.setItem(k, x[k])); sessionStorage.setItem('__seeded', '1'); } } catch (e) { /* */ } }, [active, JSON.stringify(saved), store]);
   await page.route(/^https?:\/\/(?!localhost)/, async route => {
     const u = new URL(route.request().url());
@@ -95,11 +95,15 @@ for (const width of [390, 1280]) {
     left.forEach(x => { const r = R(x), box = x.parentElement, clip = getComputedStyle(box).overflowX === 'hidden' ? R(box).right : 1e9, vr = Math.min(r.right, clip); if (x.classList.contains('border') && r.right > clip + 0.5) bad.push(`${i}: ${x.textContent.trim()} cut off`);
       cells.concat(val.firstElementChild || val).forEach(y => { const q = R(y); if (vr > q.left + 0.5 && r.left < q.right && r.bottom > q.top + 1 && r.top < q.bottom - 1) bad.push(`${i}: ${x.textContent.trim().slice(0, 24)} x ${y.textContent.trim()}`); }); });
     cells.concat(val.firstElementChild || val).forEach(y => { const g = getComputedStyle(y), q = R(y); if (g.visibility !== 'visible' || +g.opacity < 0.5 || q.width < 20 || q.height < 10) bad.push(`${i}: ${y.textContent.trim()} can't be seen`); });
-    cells.forEach(x => { if (x.scrollWidth > x.clientWidth + 1) bad.push(`${i}: ${x.textContent} cut off`); if (R(x).right > innerWidth) bad.push(`${i}: off the screen`); }); if (cells.length !== 4) bad.push(`${i}: ${cells.length} cells`); }); return { bad, hs }; });
+    cells.forEach(x => { const t = document.createRange(); t.selectNodeContents(x); if (R(t).width > R(x).width - 1.5) bad.push(`${i}: ${x.textContent} is ${R(t).width.toFixed(1)}px in ${R(x).width.toFixed(1)}px`); if (R(x).right > innerWidth) bad.push(`${i}: off the screen`); }); if (cells.length !== 4) bad.push(`${i}: ${cells.length} cells`); }); return { bad, hs }; });
   const R0 = await rows(page); ok(`League rows are slim (${wasRow}px to ${Math.max(...R0.hs)}px at most), nothing overlaps or is cut off`, Math.max(...R0.hs) <= 72 && wasRow > 100 && !R0.bad.length, R0);
   // the longest a second line gets: a renewed league says which season the record is from
   const SEC = '#lgCards [data-openrow] > :first-child > :first-child > :nth-child(2) > :first-child', longer = v => page.evaluate(([q, x]) => document.querySelectorAll(q).forEach(e => { if (x) { e.dataset.was = e.textContent; e.textContent = x; } else e.textContent = e.dataset.was; }), [SEC, v]);
   for (const w of [390, 360]) { await page.setViewportSize({ width: w, height: 844 }); await longer('10-12-1 in 2026'); await settle(page, 300); const r = await rows(page); ok(`${w}, with the longest record a row can have: the need stays whole and clear of the position ranks`, !r.bad.length && Math.max(...r.hs) <= 72, r); await longer(''); }
+  // every phone has its own font: the same with a wide one (GitHub's machines draw with it; there the cells were a pixel short on Dec 24)
+  { const st = await page.addStyleTag({ content: '#lgCards * { font-family: "DejaVu Sans", Verdana, sans-serif !important; }' }); await longer('10-12-1 in 2026');
+    for (const w of [390, 360]) { await page.setViewportSize({ width: w, height: 844 }); await settle(page, 300); const r = await rows(page); ok(`${w}, in a wide font: ranks whole, the need clear of them, still slim`, !r.bad.length && Math.max(...r.hs) <= 76, r); await shot(page, `tidy_wide_${w}`); }
+    await longer(''); await st.evaluate(n => n.remove()); }
   await page.setViewportSize({ width: 390, height: 844 }); await settle(page, 300);
   await page.locator('#lgCards [data-openrow]').nth(2).click(); await settle(page);
   ok('a tap on a row opens it: Ideas, Trade and the roster show, on that row only', await page.evaluate(() => { const c = [...document.querySelectorAll('#lgCards [data-lgcard]')], h = c.map(x => x.offsetHeight), t = [...c[2].querySelectorAll('button')].filter(x => x.offsetHeight).map(x => x.textContent.trim()); return h[2] > 300 && h.filter(x => x > 80).length === 1 && t.some(x => /^Ideas/.test(x)) && t.some(x => /^Trade/.test(x)) && /Roster/.test(c[2].innerText); }), await page.evaluate(() => [...document.querySelectorAll('#lgCards [data-lgcard]')].map(x => x.offsetHeight)));

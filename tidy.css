@@ -78,12 +78,12 @@ html.tidy #lgCards > [data-lgcard] { margin: 0; padding: 8px 14px; border: 0; bo
 html.tidy #lgCards > .ring-1 { background: rgba(63, 140, 255, .1); }
 html.tidy #lgCards [data-openrow] { position: relative; }
 html.tidy #lgCards [data-openrow] > * { margin: 0; }
-html.tidy #lgCards [data-openrow] > :nth-child(2) { position: absolute; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(4, 41px); gap: 2px; font-size: 10px; letter-spacing: -.02em; }
-html.tidy #lgCards [data-openrow] > :nth-child(2) > * { padding: 2px 0; white-space: nowrap; }
+html.tidy #lgCards [data-openrow] > :nth-child(2) { position: absolute; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(4, minmax(45px, auto)); gap: 2px; font-size: 10px; letter-spacing: -.02em; }
+html.tidy #lgCards [data-openrow] > :nth-child(2) > * { padding: 2px 1px; white-space: nowrap; }   /* 45px, or more where a phone's font is wide */
 html.tidy #lgCards [data-openrow] > :first-child { min-height: 42px; }
 html.tidy #lgCards [data-openrow] > :first-child > :first-child > :first-child { flex-wrap: nowrap; }
 html.tidy #lgCards [data-openrow] > :first-child > :first-child > :first-child > :not(strong) { flex: none; }
-html.tidy #lgCards [data-openrow] > :first-child > :first-child > :nth-child(2) { flex-wrap: nowrap; overflow: hidden; max-width: calc(100vw - 206px); margin-top: 3px; }
+html.tidy #lgCards [data-openrow] > :first-child > :first-child > :nth-child(2) { flex-wrap: nowrap; overflow: hidden; max-width: calc(100vw - 230px); margin-top: 3px; }
 html.tidy #lgCards [data-openrow] > :first-child > :first-child > :nth-child(2) > * { flex: none; }
 html.tidy #lgCards [data-openrow] > :first-child > :first-child > :nth-child(2) > :first-child { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }   /* short of room, the record gives way, not the need */
 html.tidy #lgCards [data-openrow] > :first-child > :first-child > :nth-child(2) > :nth-child(n+3) { display: none; }
