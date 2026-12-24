@@ -94,6 +94,7 @@ const DOC = `({ season: 2026, week: 15, built: '2026-12-18T12:00Z', blend: PROJ_
       wrTep: H(r, { ...STATS_STD_SC, bonus_rec_te: 0.5 }), qbTep: H({ ...r, pos: 'QB' }, { ...STATS_STD_SC, bonus_rec_te: 0.5, bonus_rec_rb: 0.25 }),
       teTep: H({ ...r, pos: 'TE' }, { ...STATS_STD_SC, bonus_rec_te: 0.5 }), teRbBonus: H({ ...r, pos: 'TE' }, { ...STATS_STD_SC, bonus_rec_rb: 0.5 }),
       vp, tiny: H({ ...r, sid: '9005', v: 0.4 }, { ...STATS_STD_SC, rec: 0.5 }),
+      low: H({ ...r, v: 4.9 }, STATS_STD_SC), lowQb: H({ ...r, pos: 'QB', v: 4.9 }, STATS_STD_SC), five: H({ ...r, v: 5 }, STATS_STD_SC),
       none: H({ ...r, sid: '9003' }, STATS_STD_SC), out: H({ ...r, inj: 'Out' }, STATS_STD_SC), moved: H({ ...r, v: 13.0 }, STATS_STD_SC),
       kStd: H(k, STATS_STD_SC, { sc: K_STD_SC }, true), kOther: H(k, STATS_STD_SC, { sc: { ...K_STD_SC, fgm_50p: 6 } }, true),
       kWithOff: H(k, STATS_STD_SC, { sc: { ...K_STD_SC, rec: 1, pass_td: 6 } }, true),
@@ -101,6 +102,7 @@ const DOC = `({ season: 2026, week: 15, built: '2026-12-18T12:00Z', blend: PROJ_
   })()`);
   ok('full PPR: Floor / Median / Ceiling with the numbers', /Floor · P20 6\.0/.test(R.ppr) && /Median · P50 11\.0/.test(R.ppr) && /Ceiling · P80 18\.0/.test(R.ppr), R.ppr.slice(0, 200));
   ok('full PPR: mean above the median is explained', /Proj 12\.0 is the average week, so it sits above the median/.test(R.ppr), R.ppr.slice(0, 300));
+  ok('(Dec 24) shown under 5 points: the floor leaves out weeks without the ball, and says so; not for a QB, not at 5', /weeks under it more often than 1 in 5/.test(R.low) && ![R.lowQb, R.five, R.ppr, R.kStd].some(x => /more often than 1 in 5/.test(x)), [R.low.slice(-300), R.lowQb.slice(-160), R.five.slice(-160)].join(' || '));
   ok('full PPR league that also scores K and D/ST keys still shows the range', /Floor · P20 6\.0/.test(R.withKD), R.withKD.slice(0, 200));
   ok('failure injection: the old exact-match rule would hide it (the check catches that rule)', R.oldRuleWithKD === false);
   const sc6 = x => (Math.round(x * 12.0 / R.vp * 10) / 10).toFixed(1);   // the full-PPR range × league Proj (12.0) / full-PPR Proj
