@@ -1,7 +1,7 @@
 {
  "season": 2027,
- "updated": "2026-12-14",
- "source": "bigboard.cc 2027 consensus big board, position pages (aggregates public analyst boards), 2026-12-14; WRs not on it are Pending in the Prospect Models (no odds until ranked)",
+ "updated": "2026-12-24",
+ "source": "bigboard.cc 2027 consensus big board, position pages (aggregates public analyst boards), 2026-12-24; WRs not on it are Pending in the Prospect Models (no odds until ranked)",
  "note": "rank = overall consensus big-board rank; null = not on the consensus board. Add \"pin\": true to a player to hold his rank against the weekly board; everyone else follows it. Edit this file to re-grade the class; the WR model workflow picks it up the same day.",
  "wr": [
   {
@@ -18,19 +18,19 @@
   },
   {
    "name": "KJ Duff",
-   "rank": 39,
+   "rank": 40,
    "rank_src": "consensus",
    "posrank": 7
   },
   {
    "name": "Wyatt Young",
-   "rank": 66,
+   "rank": 59,
    "rank_src": "consensus",
-   "posrank": 8
+   "posrank": 9
   },
   {
    "name": "Nick Marsh",
-   "rank": 25,
+   "rank": 26,
    "rank_src": "consensus",
    "posrank": 3
   },
@@ -38,25 +38,25 @@
    "name": "Ryan Wingo",
    "rank": 77,
    "rank_src": "consensus",
-   "posrank": 12
+   "posrank": 13
   },
   {
    "name": "Ryan Coleman-Williams",
-   "rank": 68,
+   "rank": 53,
    "rank_src": "consensus",
-   "posrank": 10
+   "posrank": 8
   },
   {
    "name": "Mario Craver",
-   "rank": 97,
+   "rank": 102,
    "rank_src": "consensus",
-   "posrank": 15
+   "posrank": 16
   },
   {
    "name": "Mike Matthews",
-   "rank": 136,
+   "rank": 184,
    "rank_src": "consensus",
-   "posrank": 19
+   "posrank": 28
   },
   {
    "name": "Jeremiah McClellan",
@@ -64,7 +64,7 @@
   },
   {
    "name": "Cam Coleman",
-   "rank": 36,
+   "rank": 39,
    "rank_src": "consensus",
    "posrank": 6
   },
@@ -90,15 +90,15 @@
   },
   {
    "name": "Bryant Wesco Jr",
-   "rank": 91,
+   "rank": 89,
    "rank_src": "consensus",
    "posrank": 14
   },
   {
    "name": "Amare Thomas",
-   "rank": 79,
+   "rank": 75,
    "rank_src": "consensus",
-   "posrank": 13
+   "posrank": 11
   },
   {
    "name": "Cade Wolford",
@@ -106,7 +106,7 @@
   },
   {
    "name": "Jordan Faison",
-   "rank": 115,
+   "rank": 119,
    "rank_src": "consensus",
    "posrank": 17
   },
@@ -124,23 +124,27 @@
   },
   {
    "name": "Griffin Wilde",
-   "rank": 159,
+   "rank": 147,
+   "rank_src": "consensus",
+   "posrank": 21
+  },
+  {
+   "name": "Carlos Hernandez",
+   "rank": 151,
    "rank_src": "consensus",
    "posrank": 22
   },
   {
-   "name": "Carlos Hernandez",
-   "rank": 164,
-   "rank_src": "consensus",
-   "posrank": 24
-  },
-  {
    "name": "Anthony Evans III",
-   "rank": null
+   "rank": 253,
+   "rank_src": "consensus",
+   "posrank": 35
   },
   {
    "name": "Cayden Lee",
-   "rank": null
+   "rank": 218,
+   "rank_src": "consensus",
+   "posrank": 33
   },
   {
    "name": "Isiah Canion",
@@ -160,15 +164,15 @@
   },
   {
    "name": "Collin Dixon",
-   "rank": 262,
+   "rank": 171,
    "rank_src": "consensus",
-   "posrank": 32
+   "posrank": 27
   },
   {
    "name": "Deuce Alexander",
-   "rank": 67,
+   "rank": 69,
    "rank_src": "consensus",
-   "posrank": 9
+   "posrank": 10
   },
   {
    "name": "Micah Gilbert",
@@ -178,13 +182,13 @@
    "name": "Tre Richardson",
    "rank": 212,
    "rank_src": "consensus",
-   "posrank": 28
+   "posrank": 30
   },
   {
    "name": "Jackson Harris",
-   "rank": 30,
+   "rank": 29,
    "rank_src": "consensus",
-   "posrank": 4
+   "posrank": 5
   },
   {
    "name": "Malcolm Simmons",
@@ -196,9 +200,9 @@
   },
   {
    "name": "Junior Sherrill",
-   "rank": 72,
+   "rank": 76,
    "rank_src": "consensus",
-   "posrank": 11
+   "posrank": 12
   },
   {
    "name": "Keshaun Singleton",
@@ -206,9 +210,9 @@
   },
   {
    "name": "TJ Moore",
-   "rank": 173,
+   "rank": 217,
    "rank_src": "consensus",
-   "posrank": 25
+   "posrank": 32
   },
   {
    "name": "Jacory Barney Jr",
@@ -216,9 +220,9 @@
   },
   {
    "name": "Duce Robinson",
-   "rank": 140,
+   "rank": 122,
    "rank_src": "consensus",
-   "posrank": 20
+   "posrank": 18
   },
   {
    "name": "Sean Wilson",
@@ -238,9 +242,9 @@
   },
   {
    "name": "Kenny Johnson",
-   "rank": 246,
+   "rank": 221,
    "rank_src": "consensus",
-   "posrank": 29
+   "posrank": 34
   },
   {
    "name": "Micahi Danzy",
@@ -256,9 +260,9 @@
   },
   {
    "name": "Reed Harris",
-   "rank": 35,
+   "rank": 28,
    "rank_src": "consensus",
-   "posrank": 5
+   "posrank": 4
   },
   {
    "name": "Tre Brown III",
@@ -298,21 +302,21 @@
   },
   {
    "name": "Omarion Miller",
-   "rank": 105,
+   "rank": 101,
    "rank_src": "consensus",
-   "posrank": 16
+   "posrank": 15
   },
   {
    "name": "Isaiah Sategna III",
-   "rank": 185,
+   "rank": 161,
    "rank_src": "consensus",
-   "posrank": 27
+   "posrank": 24
   },
   {
    "name": "Braden Pegan",
-   "rank": 175,
+   "rank": 135,
    "rank_src": "consensus",
-   "posrank": 26
+   "posrank": 19
   },
   {
    "name": "Kelby Valsin",
@@ -320,7 +324,9 @@
   },
   {
    "name": "Umari Hatcher",
-   "rank": null
+   "rank": 196,
+   "rank_src": "consensus",
+   "posrank": 29
   },
   {
    "name": "Zion Booker",
@@ -328,9 +334,9 @@
   },
   {
    "name": "Ian Strong",
-   "rank": 252,
+   "rank": 260,
    "rank_src": "consensus",
-   "posrank": 30
+   "posrank": 36
   },
   {
    "name": "Micah Hudson",
@@ -342,9 +348,9 @@
   },
   {
    "name": "Cooper Barkate",
-   "rank": 129,
+   "rank": 136,
    "rank_src": "consensus",
-   "posrank": 18
+   "posrank": 20
   },
   {
    "name": "Chauncy Cobb",
@@ -356,9 +362,9 @@
   },
   {
    "name": "Nyck Harbor",
-   "rank": 160,
+   "rank": 163,
    "rank_src": "consensus",
-   "posrank": 23
+   "posrank": 25
   },
   {
    "name": "Parker Livingstone",
@@ -386,9 +392,9 @@
   },
   {
    "name": "Chris Marshall",
-   "rank": 148,
+   "rank": 152,
    "rank_src": "consensus",
-   "posrank": 21
+   "posrank": 23
   },
   {
    "name": "Eric Singleton",
@@ -400,15 +406,29 @@
   },
   {
    "name": "Justin Bowick",
-   "rank": null,
-   "added": "2026-12-10"
+   "rank": 170,
+   "added": "2026-12-10",
+   "rank_src": "consensus",
+   "posrank": 26
   },
   {
    "name": "Tony Diaz",
-   "rank": 255,
+   "rank": null,
+   "added": "2026-12-14"
+  },
+  {
+   "name": "Chase Sowell",
+   "rank": 214,
    "rank_src": "consensus",
    "posrank": 31,
-   "added": "2026-12-14"
+   "added": "2026-12-24"
+  },
+  {
+   "name": "Trell Harris",
+   "rank": 262,
+   "rank_src": "consensus",
+   "posrank": 37,
+   "added": "2026-12-24"
   }
  ]
 }

@@ -1,36 +1,36 @@
 {
  "season": 2027,
- "updated": "2026-12-14",
- "source": "bigboard.cc 2027 consensus big board, position pages (aggregates public analyst boards), 2026-12-14; RBs not on it are Pending in the Prospect Models (no odds until ranked)",
+ "updated": "2026-12-24",
+ "source": "bigboard.cc 2027 consensus big board, position pages (aggregates public analyst boards), 2026-12-24; RBs not on it are Pending in the Prospect Models (no odds until ranked)",
  "note": "rank = OVERALL consensus big-board rank (projected overall pick), never positional rank; null = not ranked, projected from his spot on this list. Add \"pin\": true to a player to hold his rank against the weekly board; everyone else follows it. Edit this file to re-grade the class; the prospect model workflow picks it up the same day.",
  "players": [
   {
    "name": "Jadan Baugh",
-   "rank": 14,
+   "rank": 16,
    "rank_src": "consensus",
    "posrank": 1
   },
   {
    "name": "J'Koby Williams",
-   "rank": 193,
+   "rank": 201,
    "rank_src": "consensus",
-   "posrank": 17
+   "posrank": 18
   },
   {
    "name": "Wayshawn Parker",
-   "rank": 89,
+   "rank": 78,
    "rank_src": "consensus",
    "posrank": 4
   },
   {
    "name": "Ahmad Hardy",
-   "rank": 60,
+   "rank": 71,
    "rank_src": "consensus",
    "posrank": 3
   },
   {
    "name": "Kewan Lacy",
-   "rank": 54,
+   "rank": 55,
    "rank_src": "consensus",
    "posrank": 2
   },
@@ -40,15 +40,15 @@
   },
   {
    "name": "Dylan Riley",
-   "rank": 144,
+   "rank": 103,
    "rank_src": "consensus",
-   "posrank": 10
+   "posrank": 7
   },
   {
    "name": "Antwan Raymond",
-   "rank": 172,
+   "rank": 167,
    "rank_src": "consensus",
-   "posrank": 14
+   "posrank": 13
   },
   {
    "name": "Turbo Richard",
@@ -56,9 +56,9 @@
   },
   {
    "name": "Isaac Brown",
-   "rank": 108,
+   "rank": 94,
    "rank_src": "consensus",
-   "posrank": 7
+   "posrank": 5
   },
   {
    "name": "Cameron Dickey",
@@ -78,9 +78,9 @@
   },
   {
    "name": "Cam Cook",
-   "rank": 244,
+   "rank": 200,
    "rank_src": "consensus",
-   "posrank": 19
+   "posrank": 17
   },
   {
    "name": "Chauncey Bowens",
@@ -88,15 +88,15 @@
   },
   {
    "name": "DeSean Bishop",
-   "rank": 151,
+   "rank": 130,
    "rank_src": "consensus",
-   "posrank": 11
+   "posrank": 10
   },
   {
    "name": "Wayne Knight",
-   "rank": 220,
+   "rank": 189,
    "rank_src": "consensus",
-   "posrank": 18
+   "posrank": 16
   },
   {
    "name": "Rodney Fields Jr",
@@ -104,9 +104,9 @@
   },
   {
    "name": "Mark Fletcher Jr",
-   "rank": 130,
+   "rank": 123,
    "rank_src": "consensus",
-   "posrank": 8
+   "posrank": 9
   },
   {
    "name": "Fluff Bothwell",
@@ -114,27 +114,25 @@
   },
   {
    "name": "Nate Frazier",
-   "rank": 98,
+   "rank": 109,
    "rank_src": "consensus",
-   "posrank": 5
+   "posrank": 8
   },
   {
    "name": "Justice Haynes",
-   "rank": 137,
+   "rank": 142,
    "rank_src": "consensus",
-   "posrank": 9
+   "posrank": 11
   },
   {
    "name": "LJ Martin",
-   "rank": 102,
+   "rank": 98,
    "rank_src": "consensus",
    "posrank": 6
   },
   {
    "name": "Jamal Roberts",
-   "rank": 189,
-   "rank_src": "consensus",
-   "posrank": 16
+   "rank": null
   },
   {
    "name": "Adam Mohammed",
@@ -154,9 +152,9 @@
   },
   {
    "name": "Daylan Smothers",
-   "rank": 170,
+   "rank": 183,
    "rank_src": "consensus",
-   "posrank": 13
+   "posrank": 15
   },
   {
    "name": "Kendrick Raphael",
@@ -204,7 +202,9 @@
   },
   {
    "name": "Cole Tabb",
-   "rank": null
+   "rank": 144,
+   "rank_src": "consensus",
+   "posrank": 12
   },
   {
    "name": "Matthew Fuller",
@@ -264,9 +264,9 @@
   },
   {
    "name": "Raleek Brown",
-   "rank": 157,
+   "rank": 173,
    "rank_src": "consensus",
-   "posrank": 12
+   "posrank": 14
   },
   {
    "name": "Tre Wisner",
@@ -282,9 +282,9 @@
   },
   {
    "name": "Keyjuan Brown",
-   "rank": 181,
+   "rank": 242,
    "rank_src": "consensus",
-   "posrank": 15
+   "posrank": 20
   },
   {
    "name": "Malachi Hosley",
@@ -305,6 +305,13 @@
   {
    "name": "Bryson Donelson",
    "rank": null
+  },
+  {
+   "name": "Eli Gillman",
+   "rank": 234,
+   "rank_src": "consensus",
+   "posrank": 19,
+   "added": "2026-12-24"
   }
  ]
 }
