@@ -1495,7 +1495,7 @@
     // team listed as w won the game, and the p 1 game is the Toilet Bowl final (w → 1.01, l → 1.02; p 3: w → 1.03,
     // l → 1.04). Winners bracket p 1 is the championship (l → 1.11, w → 1.12). Unplayed games (no w yet) pin nothing,
     // so the projection stands until each game is final. Returns null when nothing is final yet.
-    let BRACKET_NOTE = '';
+    let BRACKET_NOTE = '', BRACKET_OWED = '';   // owed: the league whose bracket didn't come with its teams (the draft order went by the standings)
     function applyBracketPins(sorted, lbr, wbr) {
       const n = sorted.length, pin = new Map();
       const fin = (b, p) => (Array.isArray(b) ? b : []).find(x => x && x.p === p && x.w != null && x.l != null);
@@ -3510,7 +3510,7 @@
         const ask = path => fetch(`https://api.sleeper.app/v1/${path}`).then(r => (r.ok ? r.json() : null)).catch(() => null), did = early && activeLeague.draftId;
         const earlyP = Promise.all([lastId !== activeLeague.id ? ask(`league/${lastId}/rosters`) : null, did ? ask(`draft/${did}`) : null, did && activeLeague.status === 'drafting' ? ask(`draft/${did}/picks`) : null]);
         const poOn = early ? lastId !== activeLeague.id : /^(post_season|complete)$/.test(activeLeague.status);   // Sleeper's status from the first playoff week on
-        const bracketP = tbLeague || poOn ? Promise.all(['losers_bracket', 'winners_bracket'].map(b => (b === 'losers_bracket' && !tbLeague ? [] : fetch(`https://api.sleeper.app/v1/league/${lastId}/${b}`).then(r => (r.ok ? r.json() : r.status === 404 ? [] : null)).catch(() => null))))
+        const bracketP = tbLeague || poOn ? Promise.all(['losers_bracket', 'winners_bracket'].map(b => fetch(`https://api.sleeper.app/v1/league/${lastId}/${b}`).then(r => (r.ok ? r.json() : r.status === 404 ? [] : null)).catch(() => null)))
           : Promise.resolve([[], []]);
         const [fcRes, uRes, rRes, tpRes] = await Promise.all([
           fetch(fcUrl, { cache: 'no-cache' }).catch(() => ({ ok: false })),
@@ -3766,7 +3766,10 @@
         // (Dec 24) The playoff teams pick in the order they go out, the champion last: true of all 9 rookie drafts League A, B and D have held after a season on Sleeper (60 picks). Worst record first, the
         // rule here before, put a team 1.9 picks off on average; with round 1 in it's 0.8, with the whole bracket 0.4 (scripts/backtests/draft_order). Out in the same round: worst record first, as before
         const [lbr, wbr] = orderSet ? [[], []] : await bracketP; if (run !== SYNC_RUN) return;
-        if (!lbr || !wbr) sleeperBad.push('playoff bracket');
+        const owed = !wbr || (tbLeague && !lbr); if (owed) sleeperBad.push('playoff bracket');
+        // Matchups and the title odds read the same two brackets: they're asked for once, and when a later try brings what this one missed, the order is worked out again (muBrackets)
+        if (!orderSet && (poOn || tbLeague)) { if (!owed) MU.br[lastId] = { data: { w: wbr, l: lbr || [] } }; else if (!(MU.br[lastId] && MU.br[lastId].data)) MU.br[lastId] = { data: null, failed: Date.now() }; }
+        BRACKET_OWED = owed ? lastId : '';
         const here = x => (x && x.decided && [...x.out.keys()].every(rid => fav(rid) >= 0) ? x : null), po = here(playoffRun(wbr, fav));   // from the first result on: before it, a guess at every game does no better (2.0)
         let field = po ? new Set(po.out.keys()) : null; BRACKET_NOTE = '';
         const byRun = x => (a, b) => x.out.get(a.roster_id) - x.out.get(b.roster_id);
@@ -10873,7 +10876,7 @@
       // Sleeper's docs spell the second one loses_bracket; the real endpoint is losers_bracket. Without it only its own labels and odds are missing
       Promise.all([get('winners_bracket'), get('losers_bracket').catch(() => [])])
         .then(([w, l]) => { MU.br[lid].data = { w: Array.isArray(w) ? w : [], l: Array.isArray(l) ? l : [] }; }, () => { MU.br[lid].failed = Date.now(); })
-        .then(() => { if (activeLeague.id === lid) renderMatchups(); });
+        .then(() => { if (activeLeague.id === lid) renderMatchups(); if (BRACKET_OWED === lid && MU.br[lid].data) { BRACKET_OWED = ''; syncLiveSleeperAndFC(true); } });
       return null;
     }
     const muOffOf = r => [...(r.reserve || []), ...(r.taxi || [])].map(String);   // a roster's IR and taxi slots, by Sleeper id
