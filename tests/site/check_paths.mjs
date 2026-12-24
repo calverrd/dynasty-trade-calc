@@ -80,7 +80,7 @@ async function open(o = {}) {
   S.done = async m => { ok(`${m}: no page errors`, !errs.length, errs.slice(0, 2)); await ctx.close(); };
   if (!o.noWait) { await S.in(on); await S.idle(); } return S;
 }
-const PLACES = ['calc', 'chart', 'league/rankings', 'league/season', 'league/draft', 'league/history', 'rookies', 'rbs/beta', 'pros', 'draft', 'buckets', 'trades', 'scout/signals', 'scout/depth', 'scout/waivers', 'scout/cheat', 'scout/movers', 'stats/players', 'stats/proj', 'stats/stream', 'stats/usage', 'report', 'weather', 'about',
+const PLACES = ['calc', 'chart', 'league/rankings', 'league/season', 'league/draft', 'league/history', 'mine', 'rookies', 'rbs/beta', 'pros', 'draft', 'buckets', 'trades', 'scout/signals', 'scout/depth', 'scout/waivers', 'scout/cheat', 'scout/movers', 'stats/players', 'stats/proj', 'stats/stream', 'stats/usage', 'report', 'weather', 'about',
   'calc/trade', 'card/Josh Allen|QB|overview', 'card/Josh Allen|QB|value', 'card/Puka Nacua|WR|outlook', 'card/Puka Nacua|WR|stats'];
 const FRAME = { trades: 'trades.html', draft: 'draft-board.html', buckets: 'bucket-explorer.html', report: 'report.html', pros: 'prospects.html', rbs: 'rookies-beta.html' };
 async function go(S, place) { const { page, ev } = S, i = place.indexOf('/'), t = i < 0 ? place : place.slice(0, i), sub = i < 0 ? '' : place.slice(i + 1);
@@ -110,7 +110,7 @@ const RUN = {
     ok('R. the two leagues do read differently', PLACES.filter(p => a0[p] !== direct[p]).length > 20); await S.pick('B'); same('R. Bravo, opened or switched to', direct, await read(S)); await S.pick('A'); same('R. Alpha, opened or gone back to', a0, await read(S)); await S.done('R. Alpha, Bravo, Alpha');
   },
   O: async () => {
-    const W = await open({ on: 'B' }); await read(W); const PL = ['chart', 'league/season', 'league/draft', 'league/history', 'buckets', 'scout/signals', 'scout/depth', 'scout/waivers', 'scout/cheat', 'scout/movers', 'stats/players', 'stats/proj', 'stats/stream', 'stats/usage', 'weather', 'about'], warm = await read(W, PL); await W.done('O. everything there');
+    const W = await open({ on: 'B' }); await read(W); const PL = ['chart', 'league/season', 'league/draft', 'league/history', 'mine', 'buckets', 'scout/signals', 'scout/depth', 'scout/waivers', 'scout/cheat', 'scout/movers', 'stats/players', 'stats/proj', 'stats/stream', 'stats/usage', 'weather', 'about'], warm = await read(W, PL); await W.done('O. everything there');
     let i = 0; for (const p of PL) { const seed = +(process.env.SEED || 1) * 1000 + i++, rnd = rand(seed), S = await open({ on: 'B', hash: `#${p.split('/')[0]}`, noWait: true, delay: url => (DATA(url) ? 2500 * rnd() : 0) });
       await go(S, p).catch(() => 0); await S.in('B'); await go(S, p); await S.idle(3); const x = await settle(S, p); ok(`O. ${p}, opened early, answers in random order (seed ${seed})`, x === warm[p], apart(warm[p], x)); await S.done(`O. ${p}`); }
   },
@@ -185,7 +185,7 @@ const RUN = {
     const S = await open({ on: 'A' }), line = () => S.page.$eval('#statsScoring', e => e.textContent); for (const sub of ['usage', 'stream', 'proj', 'players']) { await S.pick('A'); await go(S, `stats/${sub}`); await sleep(300); ok(`S. Stats ${sub}: Alpha's scoring line`, /^Points: Alpha scoring/.test(await line()), await line()); await S.pick('B'); await sleep(200); ok(`S. Stats ${sub}, Bravo picked while it's open: Bravo's`, /^Points: Bravo scoring/.test(await line()), await line()); } await S.done('S. the scoring line');
   },
   K: async () => {
-    const off = () => ['localStorage', 'sessionStorage'].forEach(k => Object.defineProperty(window, k, { configurable: true, get() { throw new DOMException('The operation is insecure.', 'SecurityError'); } })), PL = ['calc', 'chart', 'league/rankings', 'league/season', 'scout/signals', 'scout/waivers', 'stats/players', 'report', 'weather', 'about'];
+    const off = () => ['localStorage', 'sessionStorage'].forEach(k => Object.defineProperty(window, k, { configurable: true, get() { throw new DOMException('The operation is insecure.', 'SecurityError'); } })), PL = ['calc', 'chart', 'league/rankings', 'league/season', 'mine', 'scout/signals', 'scout/waivers', 'stats/players', 'report', 'weather', 'about'];
     const V = await open({ bare: true, noWait: true, hash: '?me=Team1#calc' }); await V.until('owners.length === 12'); await V.idle(3); const fresh = await read(V, PL); await V.done('K. a first visit');
     const S = await open({ bare: true, noWait: true, hash: '?me=Team1#calc', pre: off }); if (!ok('K. storage off: a league loads', await S.until('owners.length === 12'), S.errs.slice(0, 2))) await S.ctx.close();
     else { await S.idle(3); same('K. storage off, as a first visit', fresh, await read(S, PL));
@@ -225,7 +225,7 @@ const RUN = {
     ok('K. a waiver row opened out is remembered by player', kept.length > 0 && kept.every((x, i) => x[0] === sid[i]), [kept.slice(0, 3), sid.slice(0, 3)]); const n0 = kept.length; await click(E, '#view-scout [data-wexp]'); await sleep(300); ok('K. and shows all of his notes', await E.page.evaluate(() => document.querySelectorAll('#view-scout [data-wexp]').length) === n0 - 1); await E.done('K. a waiver row opened out');
   },
   L: async () => {
-    const SUN = { now: '2026-12-20T18:00Z', week: 15, type: 'regular' }, WED = { now: '2026-12-23T18:00Z', week: 16, type: 'regular' }, PL = ['calc/trade', 'league/season', 'scout/waivers', 'stats/players', 'stats/proj', 'stats/stream', 'report', 'weather'];
+    const SUN = { now: '2026-12-20T18:00Z', week: 15, type: 'regular' }, WED = { now: '2026-12-23T18:00Z', week: 16, type: 'regular' }, PL = ['calc/trade', 'league/season', 'mine', 'scout/waivers', 'stats/players', 'stats/proj', 'stats/stream', 'report', 'weather'];
     const F = await open({ on: 'B', M: WED }), fresh = await read(F, PL), trade = S => S.ev(`JSON.stringify([st.A, st.B].map(x => x.map(a => P[a.id].name)).concat([T[st.tA].n, T[st.tB].n, st.tab]))`), pill = S => S.page.$eval('#syncPill', e => e.textContent); await F.done('L. opened on Wednesday');
     for (const [nm, act] of [['coming back to it', S => S.away(() => S.later(WED))], ['Sync', async S => { await S.later(WED); await click(S, '#btnSyncLive'); }]]) {
       const S = await open({ on: 'B', M: SUN }); await read(S, PL.slice(1)); await go(S, 'calc/trade'); const t0 = await trade(S); ok(`L. open since Sunday, ${nm}: the page is loaded again`, await S.again(() => act(S))); const t1 = await trade(S); ok(`L. ${nm}: with the trade, its teams and the tab`, t0 === t1, [t0, t1]); same(`L. open since Sunday, ${nm}`, fresh, await read(S, PL)); await S.done(`L. ${nm}`); }

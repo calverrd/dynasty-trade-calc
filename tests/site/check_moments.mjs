@@ -139,7 +139,7 @@ async function league(name, M, S) {
 }
 const ALL = { ...MOMENTS, ...Object.fromEntries(Object.entries(FAILS).filter(([k]) => k !== 'no-stats' && k !== 'sleeper-down').map(([k, F]) => [k, { ...MOMENTS[F.at], ...(F.M || {}) }])) };
 const wk0 = iso => new Date(Date.parse(iso) - 5 * 36e5).toISOString().slice(0, 10);   // the date in Eastern time
-const TABS = [['calc'], ['chart'], ['trades'], ['league', 'rankings'], ['league', 'season'], ['league', 'draft'], ['league', 'history'], ['rbs'], ['rbs', 'beta'], ['pros'], ['pros', 'beta'], ['draft'], ['buckets'], ['scout', 'signals'], ['scout', 'depth'], ['scout', 'waivers'], ['scout', 'cheat'], ['scout', 'movers'],
+const TABS = [['calc'], ['chart'], ['trades'], ['league', 'rankings'], ['league', 'season'], ['league', 'draft'], ['league', 'history'], ['mine'], ['rbs'], ['rbs', 'beta'], ['pros'], ['pros', 'beta'], ['draft'], ['buckets'], ['scout', 'signals'], ['scout', 'depth'], ['scout', 'waivers'], ['scout', 'cheat'], ['scout', 'movers'],
   ['stats', 'players'], ['stats', 'proj'], ['stats', 'stream'], ['stats', 'usage'], ['report'], ['weather'], ['about']];
 async function read(name, S, width) {
   const { page, ev, errs } = S;

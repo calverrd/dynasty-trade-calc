@@ -211,6 +211,11 @@ jobs:
         if: always()
         run: node tests/site/check_cheat.mjs .
 
+      # (Dec 24) My Team -> My Players: five made-up leagues, every number worked out again from ktc.json and the rosters
+      - name: My Players
+        if: always()
+        run: node tests/site/check_mine.mjs .
+
       - name: Schedule Edge roster column
         if: always()
         run: node tests/site/check_se_roster.mjs .

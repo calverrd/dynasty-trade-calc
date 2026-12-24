@@ -39,7 +39,7 @@ const srv = http.createServer((q, r) => {
 }).listen(PORT);
 
 const { L, body: SL } = buildLeague(ROOT);
-const TABS = ['calc', 'chart', 'trades', 'league', 'rookies', 'pros', 'draft', 'buckets', 'scout', 'stats', 'report', 'weather', 'about'];
+const TABS = ['calc', 'chart', 'trades', 'league', 'mine', 'rookies', 'pros', 'draft', 'buckets', 'scout', 'stats', 'report', 'weather', 'about'];
 const PICK = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/pick-odds.json'), 'utf8'));
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});   // CHROME_PATH: local runs
 
