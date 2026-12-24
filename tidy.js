@@ -101,7 +101,8 @@
       if (cur && cur !== t) { all('.tidy-shown').forEach(function (x) { x.classList.remove('tidy-shown'); }); H.classList.remove('tidy-help'); hb.setAttribute('aria-expanded', 'false'); if (H.classList.contains('tidy-set')) settings(false); } cur = t;
       var s = $('#leagueSel'), m = top.querySelector('.td-lg select'); if (m.innerHTML !== s.innerHTML) m.innerHTML = s.innerHTML; m.value = s.value;
       var nm = $('#headerTitle'), lb = top.querySelector('.td-lg span'), tx = nm ? nm.textContent.trim() : ''; if (lb.textContent !== tx) lb.textContent = tx;
-      var p = $('#syncPill'), w = top.querySelector('.td-warn'), pt = p ? p.textContent.trim() : '', busy = /^Syncing/.test(pt), bad = pt && !busy && !/^(Live|Ready)\b/.test(pt); top.querySelector('.td-lg i').hidden = !busy; w.hidden = !bad; if (w.textContent !== (bad ? pt : '')) w.textContent = bad ? pt : '';
+      var p = $('#syncPill'), w = top.querySelector('.td-warn'), pt = p ? p.textContent.trim() : '', busy = /^Syncing/.test(pt), good = /^(Live|Ready)\b/.test(pt) && !/amber|rose/.test(p.className), bad = pt && !busy && !good;   // good: the words and the page's own color ("Live + Auto KTC (Dec 24)" in green); a "Live" in amber still shows
+      top.querySelector('.td-lg i').hidden = !busy; w.hidden = !bad; if (w.textContent !== (bad ? pt : '')) w.textContent = bad ? pt : '';
     }
     [[main, { attributes: true, attributeFilter: ['class', 'data-lgsub'], subtree: true }, function (r) { return r.some(function (x) { return x.target.parentNode === main; }); }], [$('#leagueSel'), { childList: true, attributes: true }], [$('#headerTitle'), { childList: true, characterData: true, subtree: true }], [$('#syncPill'), { childList: true, characterData: true, subtree: true }]].forEach(function (z) {
       if (!z[0]) return; var o = new MutationObserver(function (r) { if (!z[2] || z[2](r)) sync(); }); o.observe(z[0], z[1]); watch.push(o);
