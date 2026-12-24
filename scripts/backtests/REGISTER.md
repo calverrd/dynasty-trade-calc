@@ -186,6 +186,11 @@ Player-seasons with 8+ games, base 1999–2024, and what the player did 1, 2 and
     said, 74% did). At 3 years one fifth said 28% and did 21%. The 2-year odds alone need the owner's say and the unseen 2026 season (J46).
 - Base season 2025 stays unseen for January (J2, J4, J10, J11).
 
+## Value calendar (its own dataset; section started Dec 23 2026)
+Weekly player values May 2020 – Dec 2026 by stretch of the year (scripts/backtests/value_calendar/PLAN.md, filed before any run). Cap 8 a year.
+- **1 look for 2026:** does each position-and-age group gain or lose at the same times every year? Learned on expert ranks, checked on FantasyCalc's own
+  daily values for 2026, which no lab has read.
+
 ## Weekly projections 2013–2026
 - **Dec 20 (owner, after Fable's fifth review): weekly second looks dropped.** January re-scores only the weekly items
   that passed, under bias-matched scoring (JANUARY_PROCESS §7), on 2026 as the unseen season:
