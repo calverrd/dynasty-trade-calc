@@ -28,7 +28,7 @@ const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath
 const TRADED = [{ season: '2027', round: 1, roster_id: 3, owner_id: 1 }, { season: '2027', round: 2, roster_id: 5, owner_id: 1 }, { season: '2027', round: 1, roster_id: 9, owner_id: 7 }, { season: '2028', round: 1, roster_id: 1, owner_id: 4 }];
 const JAN = { now: '2027-01-20T18:00Z', week: 2, type: 'post' };
 // o: now / week / type (the NFL's), status of the new league, order (user -> slot, set on Sleeper), made (picks of its draft already made), old: false = no last season, empty: nobody on a
-// roster yet, kind: the draft's player_type, div: two divisions of six, renewed: false = it hasn't
+// roster yet, kind: the draft's player_type, mine: false = the new league isn't among your own, com: false = no commissioner is flagged, div: two divisions of six, renewed: false = it hasn't
 function world(o = {}) {
   const B = buildMoment(FIX, { ...JAN, ...(o.M || {}) }), b = B.body, copy = structuredClone, lg = b[`/league/${L}`], R = b[`/league/${L}/rosters`];
   if (o.div) R.forEach((r, i) => { r.settings.division = i < 6 ? 1 : 2; });
@@ -43,7 +43,8 @@ function world(o = {}) {
     b[`/draft/${D}/picks`] = o.made || []; b[`/league/${N}/drafts`] = [b[`/draft/${D}`]];
   }
   b[`/league/${O}`] = { ...copy(lg), league_id: O, name: 'Other League' }; ['users', 'rosters', 'traded_picks'].forEach(k => { b[`/league/${O}/${k}`] = b[`/league/${L}/${k}`]; });
-  b['/user/u1/leagues/nfl/2027'] = [{ league_id: '5', previous_league_id: '4', name: 'Another one' }, ...(o.renewed === false ? [] : [copy(b[`/league/${N}`])])];
+  const list = has => [{ league_id: '5', previous_league_id: '4', name: 'Another one' }, ...(has && o.renewed !== false ? [copy(b[`/league/${N}`])] : [])];   // Team2 is the commissioner
+  b['/user/u1/leagues/nfl/2027'] = list(o.mine !== false); b['/user/u2/leagues/nfl/2027'] = list(true); if (o.com !== false) b[`/league/${L}/users`][1].is_owner = true;
   return B;
 }
 const lgOf = (id, x = {}) => ({ id, name: 'Test League', numTeams: 12, isSf: true, ppr: 1, tep: 0, rounds: 4, slots: ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'FLEX', 'FLEX', 'SUPER_FLEX'], me: 'Team1', qbValMode: 'auto', ...x });
@@ -79,7 +80,7 @@ if (part('A')) {
   const S = await open({}), { page, ev } = S; { await ev(`switchTab('league')`); await sleep(600); const st = await strip(page); ok('D the old league\'s strip says nothing about last season', st.t === 'Projected 2027 Draft Order' && !st.from && st.by && !/hasn't been held/.test(st.sub), J([st.t, st.from, st.sub])); } before = JSON.parse(await ev(`JSON.stringify(${TEAMS})`));
   const t = await S.bar(); ok('A the renewed league is offered: its name, the new season, what this page still has', /Test League has renewed for 2027\./.test(t) && /still has the 2026 rosters/.test(t) && /Switch to 2027/.test(t) && /Not now/.test(t), t);
   let on = true; for (const tab of ['league', 'mine', 'scout', 'weather', 'about', 'chart']) { await ev(`switchTab('${tab}')`); await sleep(250); on = on && !!(await S.bar()); } ok('A it stays up from page to page', on);
-  ok('A your leagues are asked for once a visit', S.S.n['/user/u1/leagues/nfl/2027'] === 1, S.S.n['/user/u1/leagues/nfl/2027']);
+  ok('A your leagues are asked for once a visit, and nobody else\'s when it\'s there', S.S.n['/user/u1/leagues/nfl/2027'] === 1 && !S.S.n['/user/u2/leagues/nfl/2027'], J([S.S.n['/user/u1/leagues/nfl/2027'], S.S.n['/user/u2/leagues/nfl/2027']]));
   const mine = async () => { await ev(`switchTab('mine')`); await sleep(900); return page.evaluate(() => document.getElementById('mypRoot').innerText.replace(/\s+/g, ' ')); }, line = /Test League has renewed for 2027, so what's here is last season's roster\. Switch to 2027/;
   ok('H My Players doesn\'t repeat the bar', !line.test(await mine())); await page.click('button[data-renew="no"]'); ok('A "Not now" puts it away', !(await S.bar())); { const m = await mine(); ok('H then My Players still says it', line.test(m), m.slice(0, 500)); } await ev(`syncLiveSleeperAndFC(true)`); await sleep(1500); ok('A and it stays away after another sync', !(await S.bar()));
   await ev(`RENEW.no = {}; renewDraw(); savedLeagues[0].draftOrder = 'maxpf'; savedLeagues[0].qbValMode = '1qb'; savedLeagues.push({ ...savedLeagues[0], id: '7', name: 'Second' }); saveLeaguesToStorage(); 1`);
@@ -97,13 +98,15 @@ if (part('B')) { // the owner's browser: built-in leagues are put back when miss
   const a = await run([lgOf(N, { me: defs[0][1], was: [defs[0][0]] }), lgOf(defs[1][0], { me: defs[1][1] })]); ok('B a built-in league in its new year isn\'t put back beside itself; the missing ones still are', !a.includes(defs[0][0]) && a.includes(N) && defs.slice(1).every(d => a.includes(d[0])) && a.length === defs.length, J(a));
   const b = await run([lgOf(N, { me: defs[0][1], was: [defs[0][0]] })], `?me=${defs[0][1]}`); ok('B nor by the ?me= link', !b.includes(defs[0][0]) && b.length === defs.length, J(b)); await S.ctx.close();
 }
-if (part('N')) for (const [nm, o, x] of [['the league hasn\'t renewed', { renewed: false }], ['its season isn\'t complete', { M: { now: '2026-12-27T19:30Z', week: 16, type: 'regular' } }], ['no username saved', {}, { saved: [lgOf(L, { me: '' })] }], ['Sleeper doesn\'t answer about your leagues', {}, { dead: u => /\/user\//.test(u) }]]) {
+if (part('N')) for (const [nm, o, x] of [['the league hasn\'t renewed', { renewed: false }], ['its season isn\'t complete', { M: { now: '2026-12-27T19:30Z', week: 16, type: 'regular' } }], ['there\'s no username and no commissioner to ask', { com: false }, { saved: [lgOf(L, { me: '' })] }], ['Sleeper doesn\'t answer about your leagues', {}, { dead: u => /\/user\//.test(u) }]]) {
   const S = await open(o, x); ok(`A nothing is offered when ${nm}`, !(await S.bar()) && await S.ev('activeLeague.id') === L, await S.bar());
-  if (/hasn't/.test(nm)) { await S.ev('syncLiveSleeperAndFC(true)'); await sleep(1800); ok('A and your leagues are asked for once a visit, found or not', S.S.n['/user/u1/leagues/nfl/2027'] === 1, S.S.n['/user/u1/leagues/nfl/2027']); }
+  if (/hasn't/.test(nm)) { await S.ev('syncLiveSleeperAndFC(true)'); await sleep(1800); ok('A and each list is asked for once a visit, found or not', S.S.n['/user/u1/leagues/nfl/2027'] === 1 && S.S.n['/user/u2/leagues/nfl/2027'] === 1, J([S.S.n['/user/u1/leagues/nfl/2027'], S.S.n['/user/u2/leagues/nfl/2027']])); }
   if (/complete/.test(nm)) ok('A and nothing is asked for during a season', !S.S.n['/user/u1/leagues/nfl/2027']);
-  if (/answer/.test(nm)) { for (let i = 0; i < 25 && (S.S.n['/user/u1/leagues/nfl/2027'] || 0) < 3; i++) await sleep(300); await sleep(500);   // newlook.js asks three times
+  if (/answer/.test(nm)) { for (let i = 0; i < 40 && (S.S.n['/user/u2/leagues/nfl/2027'] || 0) < 3; i++) await sleep(300); await sleep(500);   // newlook.js asks three times
     S.S.dead = () => false; await S.ev('syncLiveSleeperAndFC(true)'); await sleep(2200); ok('A the next sync asks again', /renewed for 2027/.test(await S.bar())); } await S.ctx.close();
 }
+if (part('N')) for (const [nm, o, x] of [['your team there is under another username, or somebody else\'s', { mine: false }, {}], ['there\'s no username (a visitor)', {}, { saved: [lgOf(L, { me: '' })] }]]) {
+  const S = await open(o, x); ok(`A found through a commissioner when ${nm}`, /renewed for 2027/.test(await S.bar()), J(Object.keys(S.S.n).filter(k => /user/.test(k)))); await S.ctx.close(); }
 if (part('M')) { // a league that isn't the open one: My Players finds it and switches it, and the open one stays
   const S = await open({}, { id: O, saved: [lgOf(O, { name: 'Other League' }), lgOf(L, { qbValMode: '1qb' })] }), { page, ev } = S, txt = () => page.evaluate(() => document.getElementById('mypRoot').innerText.replace(/\s+/g, ' '));
   await ev(`switchTab('mine')`); await sleep(1500); const t = await txt(); ok('H My Players says a league that isn\'t open has renewed', /Test League has renewed for 2027/.test(t) && !/Other League has renewed/.test(t) && !(await S.bar()), t.slice(0, 500));

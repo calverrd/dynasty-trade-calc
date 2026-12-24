@@ -3908,17 +3908,18 @@
 
     // ============================================================================
     // 8A. A LEAGUE'S NEW YEAR (Dec 24 2026). Sleeper gives a renewed league a new ID. From then on every trade, add and drop is in the new league and the old one never changes again, so a page
-    // still on the old one shows last season's rosters under a green "Live". Nothing in the old league points to the new one: once its season is complete, your own leagues for the next
-    // season are looked through for the one that came from it (its previous_league_id). Found: a bar on every page, and a line on My Players, with a button that moves you over.
+    // still on the old one shows last season's rosters under a green "Live". Nothing in the old league points to the new one: once its season is complete, your leagues for the next season
+    // (or a commissioner's) are looked through for the one that came from it (its previous_league_id). Found: a bar on every page, and a line on My Players, with a button that moves you over.
     // ============================================================================
     const RENEW = { by: {}, lists: {}, no: {} };   // by: old ID -> { id, name, season }; lists: one manager's leagues in one season, asked for once; no: "Not now", for this visit
-    function renewAsk(l, users) {
-      const y = Number(l && l.season) + 1, me = String((l && l.me) || '').trim().toLowerCase(); if (!l || !l.id || l.status !== 'complete' || !y || !me || RENEW.by[l.id]) return;
-      const u = (users || []).find(x => x && String(x.display_name || '').toLowerCase() === me); if (!u) return;
-      const k = `${u.user_id}/leagues/nfl/${y}`, L = RENEW.lists[k] = RENEW.lists[k] || fetch(`https://api.sleeper.app/v1/user/${k}`).then(r => (r.ok ? r.json() : null)).catch(() => null);
-      L.then(a => { if (!Array.isArray(a)) { delete RENEW.lists[k]; return; }   // didn't answer: the next load asks again
-        const x = a.find(z => z && String(z.previous_league_id) === String(l.id)); if (!x) return;
-        RENEW.by[l.id] = { id: String(x.league_id), name: x.name || l.name, season: y }; renewDraw(); mypRedraw(); });
+    async function renewAsk(l, users) {
+      const y = Number(l && l.season) + 1, me = String((l && l.me) || '').trim().toLowerCase(), U = users || []; if (!l || !l.id || l.status !== 'complete' || !y || RENEW.by[l.id]) return;
+      // your own leagues first, then a commissioner's: the team may be under another username next season, and a visitor has none
+      for (const u of new Set([...U.filter(x => x && me && String(x.display_name || '').toLowerCase() === me), ...U.filter(x => x && x.is_owner).slice(0, 2)])) {
+        const k = `${u.user_id}/leagues/nfl/${y}`, a = await (RENEW.lists[k] = RENEW.lists[k] || fetch(`https://api.sleeper.app/v1/user/${k}`).then(r => (r.ok ? r.json() : null)).catch(() => null));
+        if (!Array.isArray(a)) { delete RENEW.lists[k]; continue; }   // didn't answer: the next load asks again
+        const x = a.find(z => z && String(z.previous_league_id) === String(l.id)); if (x) { RENEW.by[l.id] = { id: String(x.league_id), name: x.name || l.name, season: y }; renewDraw(); mypRedraw(); return; }
+      }
     }
     function renewDraw() {
       const el = document.getElementById('renewBar'); if (!el) return; const x = RENEW.by[activeLeague.id], on = !!x && !RENEW.no[activeLeague.id];
