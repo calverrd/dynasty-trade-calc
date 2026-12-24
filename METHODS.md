@@ -71,7 +71,7 @@ are under `scripts/backtests/`. Results quoted here are the ones recorded in the
   - The lines above are for the Dec 22 version. **With team context, as the site builds it** (dec24_day/out/wk_page.txt, the same games): against the Dec 22 version −0.150 [−0.200, −0.099] on 2022–2025, 4 of 4
     seasons, and −0.040 [−0.142, +0.051] in 2026 Weeks 1–15, too small to tell from chance; against Sleeper −0.612 [−0.735, −0.486] over 2022–2026, 5 of 5. Close start / sit pairs 57.5% against
     Sleeper's 56.4% (+1.06 points [+0.50, +1.59], 5 of 5), and 57.4% against 57.1% for the Dec 22 version (+0.29 [+0.01, +0.57], better in 2 of 5): it settles about 3 more pairs in 1,000.
-  - It held with the week's injury report not in yet (−0.149, 4 of 4) and with Sleeper's numbers moved back to early in the week.
+  - It held with the week's injury report not in yet (−0.149, 4 of 4) and with Sleeper's numbers moved back to early in the week (a simulation that makes team sums disagree by itself: it holds, but don't read a size from it). On team-weeks without a late scratch, the nearest thing to a weekday page: −0.130.
 - **Injury tags:** a player Sleeper has as Out, Doubtful, IR, PUP or suspended projects 0. Since Dec 22, not while the tag is left over from last week: Sleeper's return date is on or before the
   game and it still projects him (an Out or Doubtful tag counts again once the final injury report is due; N197). He then shows the usual number and "was Out". Not tested; of 31 players with an old
   tag on two Tuesdays 22 played, so the number probably runs high. The Cheat Sheet gives the same player half (N196).
