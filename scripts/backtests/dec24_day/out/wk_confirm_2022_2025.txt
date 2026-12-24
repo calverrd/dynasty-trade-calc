@@ -1,0 +1,29 @@
+# Weekly projection with team context, walk-forward 2022-2025: 23144 player-games Sleeper projected and who were on the field
+                  RMSE     dMSE     MAE   bmMAE   bias   dMSE by position / by season
+inc             5.8603  +0.1342  4.2702  4.2393  +0.10   QB +0.382 RB +0.064 WR +0.113 TE +0.145 | 2022 +0.165 2023 +0.062 2024 +0.160 2025 +0.147
+sl              5.8912  +0.4965  4.2179  4.2365  -0.07   QB +1.316 RB +0.440 WR +0.363 TE +0.464 | 2022 +0.733 2023 +0.457 2024 +0.329 2025 +0.460
+live            5.8489  +0.0000  4.2366  4.2315  +0.01   QB +0.000 RB +0.000 WR +0.000 TE +0.000 | 2022 +0.000 2023 +0.000 2024 +0.000 2025 +0.000
+plain           5.8500  +0.0135  4.2332  4.2368  -0.03   QB +0.045 RB +0.014 WR +0.012 TE +0.004 | 2022 -0.032 2023 +0.030 2024 +0.024 2025 +0.033
+new             5.8347  -0.1656  4.2143  4.2262  -0.06   QB -0.300 RB -0.236 WR -0.156 TE -0.056 | 2022 -0.159 2023 -0.184 2024 -0.105 2025 -0.214
+
+new against live: squared error -0.1656 [95% -0.2137, -0.1184] (player clusters), better in 4 of 4 seasons | 2022 -0.159 2023 -0.184 2024 -0.105 2025 -0.214
+   QB -0.300 [-0.513, -0.086] n 2196   RB -0.236 [-0.355, -0.118] n 5750   WR -0.156 [-0.226, -0.087] n 9667   TE -0.056 [-0.111, +0.007] n 5531
+   bias-matched miss -0.0053; start/sit 57.37% vs 57.00% (52173 pairs); bias -0.06 (was +0.01)
+
+new against plain: squared error -0.1792 [95% -0.2273, -0.1328] (player clusters), better in 4 of 4 seasons | 2022 -0.127 2023 -0.214 2024 -0.130 2025 -0.247
+   QB -0.345 [-0.562, -0.128] n 2196   RB -0.250 [-0.361, -0.145] n 5750   WR -0.168 [-0.235, -0.100] n 9667   TE -0.060 [-0.121, -0.001] n 5531
+   bias-matched miss -0.0106; start/sit 57.29% vs 56.80% (52172 pairs); bias -0.06 (was -0.03)
+
+new against sl: squared error -0.6622 [95% -0.8018, -0.5275] (player clusters), better in 4 of 4 seasons | 2022 -0.892 2023 -0.640 2024 -0.434 2025 -0.674
+   QB -1.616 [-2.338, -0.889] n 2196   RB -0.676 [-0.951, -0.403] n 5750   WR -0.519 [-0.691, -0.347] n 9667   TE -0.520 [-0.831, -0.267] n 5531
+   bias-matched miss -0.0102; start/sit 57.31% vs 56.22% (52177 pairs); bias -0.06 (was -0.07)
+
+new against inc: squared error -0.2998 [95% -0.3769, -0.2194] (season-week clusters), better in 4 of 4 seasons | 2022 -0.324 2023 -0.246 2024 -0.266 2025 -0.361
+   QB -0.682 [-1.039, -0.316] n 2196   RB -0.300 [-0.459, -0.134] n 5750   WR -0.269 [-0.389, -0.140] n 9667   TE -0.200 [-0.307, -0.090] n 5531
+   bias-matched miss -0.0130; start/sit 56.96% vs 56.32% (52177 pairs); bias -0.06 (was +0.10)
+
+team-weeks where no Questionable teammate sat out (n 16917): -0.1295; the others (n 6227): -0.2636
+by Sleeper's number: {Interval(0, 3, closed='right'): -0.035, Interval(3, 6, closed='right'): -0.117, Interval(6, 10, closed='right'): -0.3, Interval(10, 15, closed='right'): -0.185, Interval(15, 40, closed='right'): -0.298}
+weeks 1-4, 5-9, 10-14, 15+: [-0.112, -0.166, -0.224, -0.151]
+moves the live number by 0.21 on average, 1+ point for 0.3%
+=> conditions [np.True_, True, np.True_, np.True_, np.True_] PASS
