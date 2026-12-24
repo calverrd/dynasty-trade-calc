@@ -2136,7 +2136,8 @@
     // fills an empty starting spot. His class: Sleeper's own rookie year; without one, a man with no season behind him goes by our model files, drafted (MODEL_DY) or on the coming class's board (MODEL_NEXT)
     const rookieYrOf = (sid, pos, name) => { const e = sid && SL_YEAR ? SL_YEAR.get(String(sid)) : null; if (e && e[1]) return e[1]; if (e && e[0] > 0) return 0; const k = `${pos}|${normName(name)}`, a = `${pos}|${aliasKey(name)}`; return MODEL_DY[k] || MODEL_DY[a] || MODEL_NEXT[k] || MODEL_NEXT[a] || 0; };
     const rookieYr = p => (p && !p.pick ? rookieYrOf(p.sid || p.sleeperId, p.pos, p.name) : 0);
-    const notYet = p => rookieYr(p) >= DRAFT_YEARS[0];                    // his rookie draft is still ahead in this league
+    const draftAhead = () => (owners.length ? DRAFT_YEARS[0] : new Date().getFullYear() + (new Date().getMonth() < 8 ? 0 : 1));   // the next rookie draft: this league's, or with no league in, this year's until September (N207)
+    const notYet = p => rookieYr(p) >= draftAhead();                      // his rookie draft is still ahead
     const isFree = p => !!p && !p.pick && !OWN[p.id] && !notYet(p);     // on nobody's roster, and he could be picked up
     function toast(msg) {
       const el = document.getElementById('toast');

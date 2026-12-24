@@ -211,6 +211,11 @@ jobs:
         if: always()
         run: node tests/site/check_cheat.mjs .
 
+      # (Dec 24) the labs that run the page's own playoff odds and team types outside the page (January's J8): that night's changes to the page had broken both, and nothing said so
+      - name: The labs' copies of the page's code
+        if: always()
+        run: node scripts/backtests/playoff_odds/po_core_step0.mjs . && node scripts/backtests/lab61/r44.mjs --selftest
+
       # (Dec 24) My Team -> My Players: five made-up leagues, every number worked out again from ktc.json and the rosters
       - name: My Players
         if: always()

@@ -39,10 +39,12 @@ export function coreSource(html) {
   if (!PO_N) throw new Error('index.html no longer sets PO_N');
   const ptsOf = (html.match(/^\s*const ptsOf = m => [^\n]+$/m) || [])[0];
   if (!ptsOf) throw new Error('index.html no longer defines ptsOf');
+  const noGames = (html.match(/^\s*const poNoGames = d => [^\n]+$/m) || [])[0];   // (Dec 24) no schedule, no odds
+  if (!noGames) throw new Error('index.html no longer defines poNoGames');
   // (Dec 20) playoffFieldSize too: playoffModel calls it since 982eaa0 (Dec 14), and step 0 failed without it
   const fns = ['mulberry32', 'hashStr', 'playoffFieldSize', 'playoffSeeds', 'runPlayoffSim', 'playoffModel', 'rebuildRecords'].map(n => extract(html, `function ${n}(`));
   const rules = { QUOTA_LOTTERY_RULES: extract(html, 'const QUOTA_LOTTERY_RULES = '), DIV_BRACKET_RULES: extract(html, 'const DIV_BRACKET_RULES = ') };
-  return { PO_N, ptsOf: ptsOf.trim(), fns, rules };
+  return { PO_N, ptsOf: ptsOf.trim(), noGames: noGames.trim(), fns, rules };
 }
 
 export function builtInRules(html) {
@@ -51,16 +53,18 @@ export function builtInRules(html) {
 }
 
 export function loadCore(html) {
-  const { PO_N, ptsOf, fns } = coreSource(html);
+  const { PO_N, ptsOf, noGames, fns } = coreSource(html);
   const factory = new Function('env', `
     const { owners, T, activeLeague } = env;
     const LEAGUE_RULES = { [activeLeague.id]: env.rules || undefined }, rulesOf = l => LEAGUE_RULES[l.id] || null;   // (Dec 24) the page asks for them through rulesOf
     const PLAYOFF = { key: env.dataKey || 'lab' };
     let PO_MODEL = { key: '', m: null };
     const PO_N = ${PO_N};
+    const DRAFT_DUE = null;   // a renewed league before its draft has no odds; the labs' leagues are in season
     const winNowOf = ids => env.winNow[ids] || 0;
     const playoffData = () => env.data;
     ${ptsOf}
+    ${noGames}
     ${fns.join('\n')}
     return { playoffModel, rebuildRecords, runPlayoffSim };`);
   const run = inp => {
