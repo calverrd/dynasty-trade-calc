@@ -223,6 +223,10 @@ Accepted trades of 2026 in 12-team superflex leagues (data/trades), graded by th
 Up to 330 public 12-team superflex dynasty leagues, their accepted trades of Jan 2025 to Dec 23 2026 at KeepTradeCut's list of the week. Raw answers stay private. Cap 8 a year. scripts/backtests/league_rate.
 - **Filed before its run (Dec 24): 2 looks.** (1) Does a league have its own price for a star, one that carries to its later trades? (2) Is the calculator's Auto adjustment closer to what a league pays next than plain 1.00? (R47, R48, NOTES J54)
 
+## Rookie drafts of public leagues (its own dataset; section started Dec 24 2026)
+The rookie drafts of 2025 and 2026 in the same public 12-team superflex leagues, against KeepTradeCut's list of the week. Raw answers stay private. Cap 8 a year. scripts/backtests/rookie_lasts.
+- **Filed before its run (Dec 24): 1 look.** Learned on the 2025 class, tested on 2026: the chance a rookie is still there at a pick, against strict KTC order.
+
 ## Weekly projections 2013–2026
 - **Dec 20 (owner, after Fable's fifth review): weekly second looks dropped.** January re-scores only the weekly items
   that passed, under bias-matched scoring (JANUARY_PROCESS §7), on 2026 as the unseen season:
