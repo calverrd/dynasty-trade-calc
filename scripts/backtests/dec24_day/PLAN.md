@@ -64,3 +64,23 @@ more than 0.005. Printed beside it, not part of the rule: three marks averaged, 
 Before all of it, `--shuffle`: the new inputs handed to other players of the same position and week must not help.
 **Where I'd look hardest for my own error:** 2022-2025 has now been read by several weekly labs (this form isn't one of them, and nothing here was chosen on it). Rows are players who were on the field, for every column alike.
 Reserve-list status comes from nflverse's weekly rosters; the live build has to get the same from what it can download that morning.
+
+### Results of part W (written after the runs; out/)
+- Shuffled inputs: +0.034, no help. **2022-2025, once: passes all five.** Against the live number -0.166 [95% -0.214, -0.118], 4 of 4 seasons (-0.159, -0.184, -0.105, -0.214); QB -0.30, RB -0.24, WR -0.16, TE -0.06;
+  bias-matched miss -0.005; start / sit 57.37% against 57.00%; -0.130 on team-weeks with no late scratch.
+- **2026 Weeks 1-15: not vetoed,** -0.046 [-0.147, +0.041]: about a quarter of the earlier gain, not told from chance. Start / sit level (57.79% against 57.86%).
+- **Early in the week: holds,** -0.285 [-0.337, -0.235], 4 of 4. Read it as "holds", not as a bigger gain: the moves were drawn player by player, which itself makes team sums disagree, and that is what the inputs mend.
+- **As the site builds it** (wk_module.py; no play-by-play, the builder's carry share): -0.150 [-0.198, -0.101], 4 of 4. With only reserve lists known, as on a Tuesday: -0.149. With "no Sleeper number" as the test for out: -0.151.
+
+## Part U. The usage forecast (≈ PPG) with his next game's projection (filed Dec 24 before any 2022+ score)
+**Development, 2013-2019 and 2018-2021** (role_dev.py, rf_dev.py). Tried: his own hurt exits read out of play-by-play (exits.py: averages without those games, a flag), teammates missing or hurt (mates.py), the
+Schedule Edge of his next 1-4 games, and Sleeper's number for his next game moved back to early in the week.
+- **Hurt exits and teammates: too small.** Over all forecasts RB -0.04 squared error, WR -0.02, TE +0.03. After a game a back left hurt the forecast ran 0.57 a game low and the flag mends it (miss 3.05 -> 2.78), but that is 222
+  forecasts in 33,030. Not carried on.
+- **Schedule: nothing** at WR and TE, -0.05 at RB.
+- **His next game's number:** miss RB 3.394 -> 3.353, WR 3.052 -> 3.013, TE 2.061 -> 2.044.
+**On record:** another chat scored a close relative on Dec 23 (forecast + one weight x (Sleeper's next game - forecast); 2020-2025 and 2026: passed at each position, about half as big on early-week numbers) and set it aside for January.
+NOTES (J46c) has a third. So this is a repeat on seen seasons with a slightly fuller form, not fresh evidence.
+**Frozen form:** forecast + a (gap) + b (gap x thin) + c (no number) + d (no number x forecast), gap = Sleeper's early-week number - forecast; ridge 30 by position, on RF3 forecasts from fits without that season.
+**Score:** 2022-2025 walk-forward once (k = 3 positions, 98.3% ranges by player): miss lower with its range below 0, 3 of 4 seasons, squared error the same, rank order not lower, bias not worse by more than 0.05. Then 2026 as a veto.
+**The 0-100 score doesn't change whatever this says** (owner, Dec 13: it stays a read of usage).
