@@ -1,0 +1,68 @@
+LAB 53. 8+ game player-seasons, base 1999-2024: 9031; without a birth date (dropped): 0
+OUTLOOK LAB. Population: 8+ game QB / RB / WR / TE player-seasons, base 1999-2024 (n 9031); fit rows 7007. Target: PPR PPG 1 / 2 / 3
+seasons later, 0 under 8 games. Statistic: full-sample means over base seasons; ranges are 5,000 season resamples, two-sided 90% / 4 looks.
+
+STEP 0. Lab 53's S - P on its held-out seasons, tilted: +0.155 (1 year, its printout +0.155), +0.306 (2 years, +0.306)
+
+LOOK 1. O against the shipped curve S, team order in lab 53's leagues (rank correlation with truth), walk-forward
+  tilted: today's order 0.300 / 0.212, S 0.515 / 0.600, O 0.517 / 0.607 (1 / 2 years; base 2004-2024 / -2023)
+  random: today's order 0.197 / 0.130, S 0.244 / 0.248, O 0.286 / 0.281 (1 / 2 years; base 2004-2024 / -2023)
+  O - S  tilted: 1 year +0.002 [-0.020, +0.024], better in 10 of 21 | 2 years +0.007 [-0.007, +0.021], better in 12 of 20
+         random: 1 year +0.042 [+0.017, +0.065], better in 18 of 21 | 2 years +0.033 [-0.002, +0.063], better in 14 of 20
+         tilted, S's held-out seasons only: 1 year -0.007 [-0.039, +0.028], better in 5 of 11 | 2 years +0.010 [-0.019, +0.035], better in 6 of 10
+  single players, order within position, O - S: 1 year +0.063 [+0.031, +0.093], better in 18 of 21 | 2 years +0.066 [+0.042, +0.096], better in 18 of 20
+    by position, 1 / 2 years: QB +0.085 / +0.101, RB +0.025 / +0.034, WR +0.059 / +0.048, TE +0.085 / +0.083
+  RULE: tilted 1 year, range above 0 NO; random 1 year ok; tilted 2 years ok; held-out seasons NO; single players ok -> no
+  (reported) one season left out, base 1999-2024: tilted 1 year +0.017 [+0.002, +0.032], better in 16 of 26 | 2 years +0.018 [+0.009, +0.026], better in 22 of 25
+
+LOOK 2. First downs per game added (OF) against O, walk-forward
+  tilted: 1 year +0.001 [-0.003, +0.005], better in 13 of 21 | 2 years +0.002 [-0.002, +0.006], better in 11 of 20
+  single players, squared error saved: 1 year -0.006 [-0.137, +0.134], better in 10 of 21 | 2 years +0.156 [-0.124, +0.401], better in 16 of 20
+  RULE -> no
+  (reported) one season left out: tilted 1 year +0.001 [-0.003, +0.004], better in 15 of 26
+
+REPORTED. Single players (lab 53's top 24 / 36 / 48 / 18), root mean squared error in PPG, walk-forward: S / O
+  QB            1 year 6.69 / 6.30 (n 504), said 12.0 / 12.7, was 13.2 | 2 years 8.08 / 7.24 (n 480), said 8.6 / 11.2, was 11.8
+  RB            1 year 5.80 / 5.75 (n 756), said 9.9 / 10.7, was 10.4 | 2 years 6.36 / 6.14 (n 720), said 6.7 / 8.8, was 8.1
+  WR            1 year 5.33 / 5.13 (n 1008), said 10.6 / 11.3, was 11.3 | 2 years 6.10 / 5.62 (n 960), said 7.8 / 10.1, was 9.7
+  TE            1 year 4.32 / 4.11 (n 378), said 8.4 / 8.8, was 9.0 | 2 years 5.03 / 4.51 (n 360), said 6.2 / 7.5, was 8.0
+  all           1 year 5.62 / 5.42 (n 2646), said 10.4 / 11.1, was 11.1 | 2 years 6.46 / 5.97 (n 2520), said 7.4 / 9.6, was 9.4
+  24 and under  1 year 5.75 / 5.62 (n 885), said 11.6 / 11.7, was 11.7 | 2 years 6.49 / 6.24 (n 838), said 9.2 / 10.7, was 10.5
+  25-28         1 year 5.29 / 5.16 (n 1072), said 10.4 / 11.0, was 11.1 | 2 years 6.18 / 5.64 (n 1022), said 7.4 / 9.5, was 9.5
+  29 and over   1 year 5.95 / 5.57 (n 689), said 8.7 / 10.3, was 10.2 | 2 years 6.84 / 6.12 (n 660), said 5.2 / 8.1, was 7.8
+
+REPORTED. The timeline's badges (3+ places by year 2), tilted leagues, base 2004-2023: right / unlabelled teams at the same rank
+  S: down 27% of teams, 86% / 51%; up 28% of teams, 84% / 52%
+  O: down 26% of teams, 86% / 52%; up 26% of teams, 86% / 54%
+
+REPORTED. What the fits lean on (base 2024's fits, PPG per 1 standard deviation; strength)
+  1 yr QB (ridge 100): ppg +2.19, gshare +1.58, prevf +1.26, vetnoprev -0.56, ag1 -0.31, ag2 -0.76, ppgxage +0.34, st0 +0.14, st1 -0.49, st23 -0.25, lpE -0.72, lpM -0.12, lpL -0.10
+  1 yr RB (ridge 10): ppg +3.33, gshare +0.59, prevf +0.27, vetnoprev -0.12, ag1 -0.91, ag2 -0.29, ppgxage -0.11, st0 -0.03, st1 -0.10, st23 -0.16, lpE -0.58, lpM -0.32, lpL -0.32
+  1 yr WR (ridge 100): ppg +2.54, gshare +0.73, prevf +1.16, vetnoprev -0.14, ag1 -0.55, ag2 -0.40, ppgxage +0.23, st0 +0.36, st1 +0.28, st23 +0.05, lpE -0.38, lpM -0.14, lpL -0.01
+  1 yr TE (ridge 10): ppg +1.94, gshare +0.73, prevf +0.77, vetnoprev -0.07, ag1 +0.42, ag2 -0.93, ppgxage +0.22, st0 +0.58, st1 +0.40, st23 +0.06, lpE -0.26, lpM -0.23, lpL -0.06
+  2 yr QB (ridge 10): ppg +2.91, gshare +1.61, prevf +0.82, vetnoprev -0.22, ag1 +0.21, ag2 -1.68, ppgxage +0.01, st0 +0.33, st1 -0.56, st23 -0.17, lpE -0.73, lpM +0.07, lpL -0.18
+  2 yr RB (ridge 100): ppg +2.19, gshare +0.65, prevf +0.54, vetnoprev -0.02, ag1 -0.81, ag2 -0.51, ppgxage -0.18, st0 +0.33, st1 +0.17, st23 +0.20, lpE -0.63, lpM -0.39, lpL -0.28
+  2 yr WR (ridge 100): ppg +2.77, gshare +0.66, prevf +0.74, vetnoprev -0.32, ag1 -0.68, ag2 -0.61, ppgxage -0.01, st0 +0.51, st1 +0.31, st23 +0.08, lpE -0.43, lpM -0.05, lpL -0.06
+  2 yr TE (ridge 100): ppg +1.50, gshare +0.56, prevf +0.86, vetnoprev -0.30, ag1 -0.46, ag2 -0.58, ppgxage +0.25, st0 +0.43, st1 +0.23, st23 -0.09, lpE -0.33, lpM -0.26, lpL -0.18
+  3 yr QB (ridge 100): ppg +1.82, gshare +1.58, prevf +1.00, vetnoprev -0.66, ag1 -0.49, ag2 -1.03, ppgxage -0.10, st0 -0.10, st1 -0.46, st23 +0.06, lpE -0.68, lpM +0.28, lpL -0.23
+  3 yr RB (ridge 10): ppg +2.28, gshare +0.47, prevf -0.08, vetnoprev +0.07, ag1 -1.05, ag2 -0.30, ppgxage -0.60, st0 +0.43, st1 +0.27, st23 +0.32, lpE -0.74, lpM -0.57, lpL -0.28
+  3 yr WR (ridge 100): ppg +2.44, gshare +0.48, prevf +0.68, vetnoprev -0.11, ag1 -1.00, ag2 -0.46, ppgxage -0.27, st0 +0.65, st1 +0.50, st23 +0.16, lpE -0.49, lpM -0.09, lpL -0.11
+  3 yr TE (ridge 10): ppg +1.78, gshare +0.58, prevf +0.62, vetnoprev -0.19, ag1 +0.03, ag2 -0.99, ppgxage +0.06, st0 +0.78, st1 +0.61, st23 +0.17, lpE -0.53, lpM -0.38, lpL -0.16
+
+LOOKS 3 AND 4. Odds a current starter is one again: 12+ PPG RB / WR (PPR), 12+ TE (1.5 a catch), 16+ QB (6-point passing TDs), 8+ games; walk-forward from base 2004
+  2 years (n 1740, 50% did): log loss baseline 0.6501, short 0.6156, long 0.6229
+    short - baseline: -0.0345 [-0.0555, -0.0125], better in 15 of 20
+    long - short: +0.0072 [-0.0088, +0.0229], better in 7 of 20
+    by position, short - baseline / long - short: QB -0.0447 / +0.0042 (n 404, 63%), RB -0.0453 / +0.0107 (n 474, 41%), TE -0.0082 / +0.0142 (n 216, 47%), WR -0.0289 / +0.0043 (n 646, 50%)
+    short said / did by fifth: 23 / 22, 40 / 34, 53 / 51, 66 / 65, 84 / 78; slope 0.85
+    long  said / did by fifth: 18 / 22, 38 / 35, 52 / 51, 67 / 65, 85 / 77; slope 0.73
+  3 years (n 1641, 40% did): log loss baseline 0.6211, short 0.5965, long 0.6212
+    short - baseline: -0.0245 [-0.0450, -0.0002], better in 15 of 19
+    long - short: +0.0247 [+0.0010, +0.0569], better in 8 of 19
+    by position, short - baseline / long - short: QB -0.0412 / +0.0176 (n 380, 53%), RB -0.0089 / +0.0581 (n 446, 32%), TE -0.0258 / +0.0425 (n 205, 36%), WR -0.0251 / -0.0014 (n 610, 40%)
+    short said / did by fifth: 13 / 10, 30 / 27, 44 / 43, 59 / 55, 80 / 67; slope 0.78
+    long  said / did by fifth: 10 / 11, 27 / 26, 43 / 45, 59 / 57, 82 / 63; slope 0.62
+  LOOK 3 RULE (short against the baseline): 2 years, range below 0 ok; every position ok; 3 years ok; calibration NO -> no
+  LOOK 4 RULE (long against short): 2 years, range below 0 NO; 3 years NO -> no
+
+

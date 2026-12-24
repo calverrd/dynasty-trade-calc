@@ -178,6 +178,8 @@ Player-seasons with 8+ games, base 1999–2024, and what the player did 1, 2 and
   2. the same plus first downs per game;
   3. odds a current starter is one again 2 (and 3) years out: the shipped WR formula's four inputs against the sell table's method;
   4. those odds with games, career stage and draft slot added.
+  - **Results (Dec 23, outlook_lab/README.md): none passed.** 1: +0.002 [-0.020, +0.024] in tilted leagues, the curve stays. 2: nothing. 3: log
+    loss -0.0345 [-0.0555, -0.0125] against the table's method, but the top fifth said 84% and did 78% (5 points allowed). 4: worse.
 - Base season 2025 stays unseen for January (J2, J4, J10, J11).
 
 ## Weekly projections 2013–2026
