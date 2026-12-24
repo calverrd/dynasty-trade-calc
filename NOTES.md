@@ -935,6 +935,9 @@ different filter, and it silently looks like a worse model rather than a wrong t
     aging for the one after, with the shares in the tooltip.
   - J52. A future first priced by whose it is (same lab). The calculator prices every one at KTC's Mid. By the third the team's lineup is in, a 2028 first is worth 5,282, 5,010 or 4,815 against Mid's 4,860 (weakest, middle, best); the error falls from 497
     points to 422, better in 5 of 5 seasons. The owner's say, and the card replay first: it moves values.
+  - J53. The offer check's 12% line (N201; scripts/backtests/offer_line, branch `swarm/dec-updates`; two looks, plans filed first). At the values of the day each was made, 58% of accepted player-for-player trades are past 12% on both sources, so the note warns on
+    more than half of what people take. 44% on KTC and 36% on FantasyCalc tells accepted trades from random swaps better: 12% of accepted trades past both, 57% of random ones (13.7 points better [8.1, 19.4]). It moves the note and the Trade Finder's "may be
+    rejected", check mark and order; the Finder also looks at Blend, which has no line of its own yet. The owner's say. Refused offers aren't recorded, so it stays a caution, not a prediction.
   - J49. The trade card's roster points between January and a league's rookie draft (filed Dec 24, from Roster room). The card counts today's open spots, so two players for one can read as free when the rookies will need the spot. Candidate: while the
     draft is ahead, the cut goes by Roster room's count and is worth what he has above the league's last spot (`rosterRoom`), for both teams. It changes the card's score, so it goes through the card replay (scripts/log/card_replay.mjs) and Lab 61's check first.
   **February (the Feb 20 pre-draft rebuild):**
