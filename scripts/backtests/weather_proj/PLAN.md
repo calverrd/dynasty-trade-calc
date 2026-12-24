@@ -66,3 +66,30 @@ The code was run on shuffled weather only (`--shuffle`), to see that it works: k
 - Two sources of measured weather meet at 2021 (stations before, a weather model after).
 - *held* uses the other seasons' forecasts, later ones included. It's weather against weather, no points, so nothing about results leaks.
 - 2026 Weeks 1-15 have been looked at for other changes to this number (stack_lab's veto). For this question they're new.
+
+## Results (first and only run, Dec 23; out/skill.txt, out/kdst.txt)
+| | Test 1, weather that fell | Test 2, game-day forecasts | Test 3, a day ahead | Shuffled, of 200 | By the rule |
+|---|---|---|---|---|---|
+| QB, RB, WR, TE: A, all three families | -0.118 [-0.186, -0.050], 6 of 7 | **-0.062 [-0.119, -0.006], 5 of 5** | -0.061 [-0.130, +0.008], 2 of 3 | 0 as good on either | **Proven on forecasts** |
+| R, what falls only | -0.077 [-0.132, -0.023], 6 of 7 | -0.039 [-0.085, +0.003], 4 of 5 | 0.000 [-0.046, +0.046] | 0 | Proven on the weather that fell |
+| Kickers | -0.056 [-0.102, -0.006], 11 of 17 | **-0.080 [-0.136, -0.024], 4 of 5** | -0.029 [-0.112, +0.063], 2 of 3 | 0 | **Proven on forecasts** |
+| D/ST | +0.013 [-0.014, +0.041], 7 of 17 | -0.009 [-0.030, +0.011], 4 of 5 | -0.025 [-0.050, -0.002] | | Does not qualify |
+
+Squared error a player-game (a team-game for K and D/ST) against the shown number, full-sample differences; 95% ranges.
+
+- **Chosen: A for QB, RB, WR and TE, and the kickers' form. D/ST stays as it is:** its projection reads the opponent's implied total, and the weather is in there.
+- **On the exact shipped form** (with the learned correction) A lowers squared error by 0.036, which is what the rule asks, but its range crosses 0 [-0.089, +0.022]; 4 of 5 seasons. The correction already trims some of it: that number ran 0.24
+  too high on the games A moves, against 0.41 for the fixed blend, and 0.05 too low after. Levelled -0.055 [-0.115, +0.002].
+- **What it does on the games it moves** (6,157 player-games in 342 games, 2022-2026): shown minus actual +0.41 before, +0.11 after; moved by -4.0% on average. Kickers +0.57 before, +0.30 after.
+- **It decides few lineups:** start/sit pairs 66.92% to 66.96%.
+- Better positions first: WR -0.072 [-0.138, -0.003]; QB -0.241 [-0.544, +0.069]; TE -0.025 [-0.067, +0.016]; RB -0.013 [-0.054, +0.034]. No position is worse.
+- Proj misses nearly all of the change from rain (left 0.84) and wind (1.00) and about half of the cold's (0.56). For kickers 0.38, 1.00 and 0.62.
+
+**Live shares** (left x held, fit once on every season; NUMBERS N205):
+
+| | what falls | wind | temperature |
+|---|---|---|---|
+| QB, RB, WR, TE, within 12 hours of kickoff | 0.839 x 0.807 | 1.000 x 0.927 | 0.555 x 0.967 |
+| the same, 12 to 36 hours | 0.839 x 0.678 | 1.000 x 0.728 | 0.555 x 0.958 |
+| Kickers, within 12 hours | 0.381 x 0.918 | 1.000 x 0.903 | 0.624 x 0.918 |
+| the same, 12 to 36 hours | 0.381 x 0.797 | 1.000 x 0.720 | 0.624 x 0.851 |

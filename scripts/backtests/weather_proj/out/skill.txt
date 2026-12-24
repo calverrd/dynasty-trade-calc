@@ -1,0 +1,102 @@
+# weather in the shown projection; seasons as printed; ranges 95% (k = 2), 3,000 draws of whole games or season-weeks, the wider
+rows: 47,501 player-games 2018 to 2026 Week 15, QB / RB / WR / TE with a Sleeper projection above 0, on the field; shown = the fixed blend
+
+## A, all three families. Test 1, measured weather 2020-2026: 38,761 rows, 1,820 games; 11,693 rows in 622 games moved 0.5% or more
+   squared error -0.1177 [-0.1862, -0.0503], better in 6 of 7 seasons (2020:-0.181 2021:-0.159 2022:-0.186 2023:-0.079 2024:+0.005 2025:-0.122 2026:-0.105); absolute error -0.0211
+   on the rows it moves: squared error -0.392, absolute -0.070; shown minus actual +0.49 before, +0.15 after; +0.02 on the rest; moved by -4.4% on average
+   levelled: squared error -0.1105 [-0.1825, -0.0409]
+   WR: -0.1634 [-0.2501, -0.0812], absolute -0.0295, n 16,143
+   TE: -0.0853 [-0.1415, -0.0277], absolute -0.0211, n 9,416
+   RB: -0.0082 [-0.0508, +0.0364], absolute -0.0045, n 9,581
+   QB: -0.2879 [-0.6440, +0.0702], absolute -0.0282, n 3,621
+   start/sit pairs ordered right: 66.97% against 66.86% (675,608 pairs)
+   left / held by season (falls, wind, temp): 2020 0.97/0.60/0.42 x 1.00/1.00/1.00; 2021 1.00/0.77/0.35 x 1.00/1.00/1.00; 2022 0.84/1.00/0.48 x 1.00/1.00/1.00; 2023 0.88/1.00/0.48 x 1.00/1.00/1.00; 2024 0.89/1.00/0.34 x 1.00/1.00/1.00; 2025 0.87/1.00/0.59 x 1.00/1.00/1.00; 2026 0.82/1.00/0.60 x 1.00/1.00/1.00
+
+## A, all three families. Test 2, game-day forecasts 2022-2026: 27,878 rows, 1,300 games; 6,157 rows in 342 games moved 0.5% or more
+   squared error -0.0617 [-0.1191, -0.0060], better in 5 of 5 seasons (2022:-0.066 2023:-0.075 2024:-0.001 2025:-0.126 2026:-0.035); absolute error -0.0129
+   on the rows it moves: squared error -0.283, absolute -0.058; shown minus actual +0.41 before, +0.11 after; +0.00 on the rest; moved by -4.0% on average
+   levelled: squared error -0.0672 [-0.1240, -0.0094]
+   RB: -0.0130 [-0.0537, +0.0341], absolute -0.0053, n 6,859
+   WR: -0.0715 [-0.1378, -0.0031], absolute -0.0166, n 11,580
+   TE: -0.0252 [-0.0667, +0.0155], absolute -0.0112, n 6,817
+   QB: -0.2408 [-0.5436, +0.0685], absolute -0.0203, n 2,622
+   start/sit pairs ordered right: 66.96% against 66.92% (464,296 pairs)
+   left / held by season (falls, wind, temp): 2022 0.84/1.00/0.48 x 0.84/0.93/0.98; 2023 0.88/1.00/0.48 x 0.81/0.93/0.97; 2024 0.89/1.00/0.34 x 0.92/0.93/0.96; 2025 0.87/1.00/0.59 x 0.83/0.92/0.96; 2026 0.82/1.00/0.60 x 0.74/0.95/0.98
+
+## A, all three families. Test 3, forecasts a day ahead 2024-2026: 13,606 rows, 631 games; 2,930 rows in 174 games moved 0.5% or more
+   squared error -0.0608 [-0.1301, +0.0077], better in 2 of 3 seasons (2024:+0.053 2025:-0.123 2026:-0.058); absolute error -0.0089
+   on the rows it moves: squared error -0.283, absolute -0.041; shown minus actual +0.59 before, +0.32 after; -0.01 on the rest; moved by -3.7% on average
+   levelled: squared error -0.0765 [-0.1477, -0.0068]
+   WR: -0.0457 [-0.1355, +0.0439], absolute -0.0084, n 5,607
+   TE: -0.0422 [-0.1027, +0.0216], absolute -0.0131, n 3,434
+   RB: -0.0382 [-0.1114, +0.0297], absolute -0.0059, n 3,294
+   QB: -0.2361 [-0.6425, +0.1485], absolute -0.0071, n 1,271
+   start/sit pairs ordered right: 67.12% against 67.12% (204,955 pairs)
+   left / held by season (falls, wind, temp): 2024 0.89/1.00/0.34 x 0.71/0.71/0.89; 2025 0.87/1.00/0.59 x 0.72/0.61/1.00; 2026 0.82/1.00/0.60 x 0.66/0.85/0.97
+=> A, all three families: PROVEN ON FORECASTS
+   a day ahead: not worse than no change
+
+## R, what falls only. Test 1, measured weather 2020-2026: 38,761 rows, 1,820 games; 6,918 rows in 333 games moved 0.5% or more
+   squared error -0.0772 [-0.1324, -0.0227], better in 6 of 7 seasons (2020:-0.154 2021:-0.058 2022:-0.122 2023:-0.067 2024:+0.000 2025:-0.035 2026:-0.117); absolute error -0.0132
+   on the rows it moves: squared error -0.433, absolute -0.074; shown minus actual +0.40 before, +0.04 after; +0.11 on the rest; moved by -4.7% on average
+   levelled: squared error -0.0562 [-0.1172, +0.0007]
+   WR: -0.1048 [-0.1722, -0.0363], absolute -0.0182, n 16,143
+   TE: -0.0496 [-0.0909, -0.0069], absolute -0.0122, n 9,416
+   RB: -0.0184 [-0.0491, +0.0117], absolute -0.0042, n 9,581
+   QB: -0.1813 [-0.5033, +0.1187], absolute -0.0174, n 3,621
+   start/sit pairs ordered right: 66.92% against 66.86% (675,608 pairs)
+   left / held by season (falls, wind, temp): 2020 0.97/0.60/0.42 x 1.00/1.00/1.00; 2021 1.00/0.77/0.35 x 1.00/1.00/1.00; 2022 0.84/1.00/0.48 x 1.00/1.00/1.00; 2023 0.88/1.00/0.48 x 1.00/1.00/1.00; 2024 0.89/1.00/0.34 x 1.00/1.00/1.00; 2025 0.87/1.00/0.59 x 1.00/1.00/1.00; 2026 0.82/1.00/0.60 x 1.00/1.00/1.00
+
+## R, what falls only. Test 2, game-day forecasts 2022-2026: 27,878 rows, 1,300 games; 2,783 rows in 131 games moved 0.5% or more
+   squared error -0.0393 [-0.0852, +0.0030], better in 4 of 5 seasons (2022:-0.035 2023:-0.071 2024:+0.014 2025:-0.044 2026:-0.065); absolute error -0.0073
+   on the rows it moves: squared error -0.394, absolute -0.073; shown minus actual +0.54 before, +0.20 after; +0.04 on the rest; moved by -4.5% on average
+   levelled: squared error -0.0435 [-0.0871, +0.0034]
+   RB: -0.0290 [-0.0508, -0.0077], absolute -0.0040, n 6,859
+   WR: -0.0409 [-0.0957, +0.0115], absolute -0.0095, n 11,580
+   TE: -0.0142 [-0.0398, +0.0127], absolute -0.0051, n 6,817
+   QB: -0.1250 [-0.3711, +0.1157], absolute -0.0123, n 2,622
+   start/sit pairs ordered right: 66.93% against 66.92% (464,296 pairs)
+   left / held by season (falls, wind, temp): 2022 0.84/1.00/0.48 x 0.84/0.93/0.98; 2023 0.88/1.00/0.48 x 0.81/0.93/0.97; 2024 0.89/1.00/0.34 x 0.92/0.93/0.96; 2025 0.87/1.00/0.59 x 0.83/0.92/0.96; 2026 0.82/1.00/0.60 x 0.74/0.95/0.98
+
+## R, what falls only. Test 3, forecasts a day ahead 2024-2026: 13,606 rows, 631 games; 1,149 rows in 55 games moved 0.5% or more
+   squared error -0.0003 [-0.0463, +0.0464], better in 2 of 3 seasons (2024:+0.069 2025:-0.028 2026:-0.011); absolute error -0.0017
+   on the rows it moves: squared error +0.002, absolute -0.020; shown minus actual +0.48 before, +0.18 after; +0.09 on the rest; moved by -4.0% on average
+   levelled: squared error +0.0020 [-0.0401, +0.0477]
+   WR: +0.0132 [-0.0536, +0.0849], absolute -0.0013, n 5,607
+   TE: -0.0077 [-0.0418, +0.0307], absolute -0.0042, n 3,434
+   RB: -0.0291 [-0.0538, -0.0057], absolute -0.0028, n 3,294
+   QB: +0.0347 [-0.1835, +0.2619], absolute +0.0061, n 1,271
+   start/sit pairs ordered right: 67.08% against 67.12% (204,955 pairs)
+   left / held by season (falls, wind, temp): 2024 0.89/1.00/0.34 x 0.71/0.71/0.89; 2025 0.87/1.00/0.59 x 0.72/0.61/1.00; 2026 0.82/1.00/0.60 x 0.66/0.85/0.97
+=> R, what falls only: PROVEN ON THE WEATHER THAT FELL, FORECASTS AGREE
+   a day ahead: not worse than no change
+   shuffled 200 times, A test 1: average -0.0070, middle 95% [-0.0319, +0.0102]; as good as the real -0.1177 in 0
+   shuffled 200 times, A test 2: average +0.0041, middle 95% [-0.0116, +0.0295]; as good as the real -0.0617 in 0
+   shuffled 200 times, R test 1: average -0.0037, middle 95% [-0.0230, +0.0075]; as good as the real -0.0772 in 0
+   shuffled 200 times, R test 2: average +0.0026, middle 95% [-0.0086, +0.0209]; as good as the real -0.0393 in 0
+
+chosen: A, all three families
+
+## A, all three families. The shipped form, game-day forecasts 2022-2026: 27,810 rows, 1,300 games; 6,131 rows in 342 games moved 0.5% or more
+   squared error -0.0358 [-0.0887, +0.0219], better in 4 of 5 seasons (2022:-0.043 2023:-0.046 2024:+0.029 2025:-0.107 2026:-0.006); absolute error -0.0108
+   on the rows it moves: squared error -0.167, absolute -0.049; shown minus actual +0.24 before, -0.05 after; -0.07 on the rest; moved by -4.0% on average
+   levelled: squared error -0.0551 [-0.1145, +0.0024]
+   RB: -0.0195 [-0.0602, +0.0265], absolute -0.0054, n 6,857
+   WR: -0.0326 [-0.0953, +0.0320], absolute -0.0138, n 11,564
+   TE: -0.0013 [-0.0417, +0.0391], absolute -0.0082, n 6,767
+   QB: -0.1816 [-0.4942, +0.1079], absolute -0.0178, n 2,622
+   start/sit pairs ordered right: 66.81% against 66.77% (455,036 pairs)
+   left / held by season (falls, wind, temp): 
+
+## R, what falls only. The shipped form, game-day forecasts 2022-2026: 27,810 rows, 1,300 games; 2,776 rows in 131 games moved 0.5% or more
+   squared error -0.0259 [-0.0698, +0.0178], better in 4 of 5 seasons (2022:-0.029 2023:-0.055 2024:+0.031 2025:-0.034 2026:-0.046); absolute error -0.0061
+   on the rows it moves: squared error -0.260, absolute -0.061; shown minus actual +0.38 before, +0.05 after; -0.04 on the rest; moved by -4.5% on average
+   levelled: squared error -0.0385 [-0.0818, +0.0045]
+   RB: -0.0319 [-0.0546, -0.0107], absolute -0.0039, n 6,857
+   WR: -0.0189 [-0.0695, +0.0349], absolute -0.0077, n 11,564
+   TE: -0.0037 [-0.0290, +0.0234], absolute -0.0038, n 6,767
+   QB: -0.0983 [-0.3427, +0.1437], absolute -0.0109, n 2,622
+   start/sit pairs ordered right: 66.78% against 66.77% (455,036 pairs)
+   left / held by season (falls, wind, temp): 
+
+fit on every season: left 0.839/1.000/0.555; held, game day 0.807/0.927/0.967; held, a day ahead 0.678/0.728/0.958   (falls, wind, temp)
