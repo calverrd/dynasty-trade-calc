@@ -1,7 +1,7 @@
 // What comes from outside, and what doesn't come at all (Dec 24 2026, from Gemini's audit of the whole repo). Headless Chromium, a made-up league, no network:
 //   A. another site names a tab "dtc:..." and sends it here, by a link or window.open: nothing it wrote is saved and nothing runs, then or after a reload.
 //      The page's own reload still brings its note, once, by its history entry (check_paths part K has the whole trip with storage off)
-//   B. a saved league with code in every field: every tab opens and none of it runs. The same with code in every name Sleeper sends (the league's, the teams', the divisions'). A good saved league comes back as it was
+//   B. a saved league with code in every field: every tab opens and none of it runs. The same with code in every name Sleeper sends (the league's, the teams', the divisions', the drafts', the picks'), in every frame, wide, on a phone and in the New layout. A good saved league comes back as it was
 //   C. Trade Log: a month that doesn't load keeps its button, and the second try brings its trades
 //   D. projections: neither our file nor Sleeper's comes, then both do: the page asks again by itself after a minute (it kept the empty answer for the visit)
 //   E. the Draft Board on its own (?league=): a league that has renewed shows this season's draft until it's held, then the next one
@@ -9,6 +9,7 @@
 //   G. a trade of a player for FAAB alone changes nothing in the Auto fit; one where FAAB only balances the deal still counts
 //   H. a team's top kicker is ruled out: our kicker model goes to the one who fills in; both out: no one gets points
 //   I. every page of the site asks search engines to stay away
+//   K. the Draft Board and the Weekly Report on their own, with the same names: every draft, view and highlighted team, wide and on a phone. ONLY=A,B,names,C,... runs those parts
 // Usage: PW_MODULE=<playwright> [CHROME_PATH=<chrome>] OFFLINE=1 node tests/site/check_outside.mjs [repo root]
 import http from 'http'; import fs from 'fs'; import path from 'path';
 import { buildLeague } from './fixture.mjs';
@@ -32,19 +33,19 @@ let evil = ''; const other = http.createServer((q, r) => { const j = JSON.string
 let pass = 0, fail = 0; const ok = (m, c, x) => { c ? pass++ : fail++; console.log(`${c ? 'ok  ' : 'FAIL'} ${m}${!c && x !== undefined ? ' :: ' + (typeof x === 'string' ? x : JSON.stringify(x)).slice(0, 500) : ''}`); };
 const sleep = ms => new Promise(z => setTimeout(z, ms)), browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 // sl: Sleeper's answers by path (a function may answer null for "nothing"); K: its projections, by position
-async function ctx(sl = () => undefined, K = () => []) {
-  const c = await browser.newContext({ viewport: { width: 1280, height: 900 } }); c.errs = [];
+async function ctx(sl = () => undefined, K = () => [], phone) {
+  const c = await browser.newContext(phone ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 900 } }); c.errs = [];
   await c.route(/^https:/, r => { const u = new URL(r.request().url()); if (!/sleeper/.test(u.host)) return r.abort();
     const p = u.pathname.replace(/^\/v1/, ''); let b = /\/projections\//.test(p) ? K(u.searchParams.getAll('position[]')) : sl(p); if (b === undefined) b = p === '/state/nfl' ? { season: '2026', week: 16, season_type: 'regular' } : body[p];
     return b == null ? r.fulfill({ status: 404, body: 'null' }) : r.fulfill({ contentType: 'application/json', body: JSON.stringify(b) }); });
   c.on('page', p => p.on('pageerror', e => c.errs.push(String(e).slice(0, 200)))); return c;
 }
 const ev = (p, s) => p.evaluate(x => window.__ev(x), s), until = async (p, s, n = 80) => { for (let i = 0; i < n; i++) { try { if (await ev(p, s)) return true; } catch (e) { /* not yet */ } await sleep(250); } return false; };
-const KEY = 'dtv_hub_leagues_v2', saved = p => p.evaluate(k => localStorage.getItem(k) || '', KEY), ran = p => p.evaluate(() => window.__ran || 0);
+const KEY = 'dtv_hub_leagues_v2', saved = p => p.evaluate(k => localStorage.getItem(k) || '', KEY), ran = async (p, clear) => { let n = 0; for (const f of p.frames()) { try { n += await f.evaluate(z => { const v = window.__ran || 0; if (z) window.__ran = 0; return v; }, !!clear); } catch (e) { /* a frame that has just gone */ } } return n; };   // every frame: a page inside the hub runs its code in its own
 const LG = { id: L, name: 'Test League', numTeams: 12, isSf: true, ppr: 1, tep: 0, rounds: 4, slots: ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'FLEX', 'FLEX', 'SUPER_FLEX'], me: 'Team1', qbValMode: 'auto', season: 2026, playoffTeams: 6, playoffWeekStart: 15, irSlots: 2, taxiSlots: 3, taxiYears: 2, taxiVets: true, rosterCap: 24 };
 const hub = async (c, lg = [LG]) => { const p = await c.newPage(); await p.addInitScript(([k, v]) => { if (!sessionStorage.getItem('t_put')) { localStorage.setItem(k, v); sessionStorage.setItem('t_put', '1'); } }, [KEY, JSON.stringify(lg)]); await p.goto(`${HERE}/index.html`); return p; };
 
-const part = async (nm, f) => { try { await f(); } catch (e) { ok(`${nm}. stopped: ${String(e).split('\n')[0].slice(0, 160)}`, false); DEAD.clear(); } };   // one that stops fails, and the rest still run
+const ONLY = (process.env.ONLY || '').split(',').filter(Boolean), part = async (nm, f) => { if (ONLY.length && !ONLY.includes(nm)) return; try { await f(); } catch (e) { ok(`${nm}. stopped: ${String(e).split('\n')[0].slice(0, 160)}`, false); DEAD.clear(); } };   // one that stops fails, and the rest still run
 
 // ---- A ----
 { const bad = [{ id: '900000000000000009', name: 'From outside', numTeams: PWN, isSf: true, ppr: 1, tep: PWN, rounds: PWN, slots: ['QB'] }]; evil = `dtc:${JSON.stringify({ [KEY]: JSON.stringify(bad), dtc_look: 'x-outside' })}`;
@@ -78,18 +79,34 @@ await part('B', async () => { const K = JSON.parse(fs.readFileSync(path.join(ROO
   ok('B. code in a saved price list: the list is read and none of it runs', in1 && !seen.length, [in1, seen]); DEAD.clear(); await c.close(); });
 
 // code in every name Sleeper sends (Dec 25, Gemini): anyone who runs a league can name it, and every manager names his team. K and D/ST start here, so their own views open too
-await part('B', async () => { const lg0 = body[`/league/${L}`], named = { ...lg0, name: `League${PWN}`, roster_positions: ['K', 'DEF', ...lg0.roster_positions], metadata: { division_1: `East${PWN}`, division_2: `West${PWN}` }, settings: { ...lg0.settings, divisions: 2, taxi_slots: 3, taxi_years: PWN }, scoring_settings: { ...lg0.scoring_settings, sack: 1, int: 2, pts_allow_0: 10, fgm_30_39: 3, fgm_40_49: 4, xpm: 1 } };
-  const SCHED = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/lines.json'), 'utf8')).g.map(a => ({ week: a[0], home: a[1], away: a[2], date: a[0] < 14 ? '2020-01-01' : '2099-01-01', status: a[0] < 14 ? 'complete' : 'pre_game' }));
-  const c = await ctx(p => (/schedule\/nfl/.test(p) ? SCHED : p === `/league/${L}` ? named : p === `/league/${L}/users` ? body[p].map((u, i) => ({ ...u, display_name: i ? `${u.display_name}${PWN}` : u.display_name, metadata: { team_name: `${u.metadata.team_name}${PWN}` } })) : p === `/league/${L}/rosters` ? body[p].map((r, i) => ({ ...r, settings: { ...r.settings, division: 1 + i % 2 } })) : undefined));
-  const p = await hub(c, [LG]), seen = [], at = async (nm, s, ms = 700) => { try { await ev(p, `(${s}, 1)`); } catch (e) { seen.push(`${nm} stopped: ${String(e).slice(0, 80)}`); } await sleep(ms); if (await ran(p)) { seen.push(nm); await p.evaluate(() => { window.__ran = 0; }); } };
+const lg0 = body[`/league/${L}`], NAMED = { ...lg0, name: `League${PWN}`, roster_positions: ['K', 'DEF', ...lg0.roster_positions], metadata: { division_1: `East${PWN}`, division_2: `West${PWN}` }, settings: { ...lg0.settings, divisions: 2, taxi_slots: 3, taxi_years: PWN }, scoring_settings: { ...lg0.scoring_settings, sack: 1, int: 2, pts_allow_0: 10, fgm_30_39: 3, fgm_40_49: 4, xpm: 1 } };
+const SCHED = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/lines.json'), 'utf8')).g.map(a => ({ week: a[0], home: a[1], away: a[2], date: a[0] < 14 ? '2020-01-01' : '2099-01-01', status: a[0] < 14 ? 'complete' : 'pre_game' }));
+// a draft with code in its own name, its type, and every pick's name, team and position
+const DR = st => ({ draft_id: `d${st}`, league_id: L, season: st === 'complete' ? '2026' : '2027', status: st, type: `linear${PWN}`, start_time: 0, settings: { teams: 12, rounds: 4, player_type: 1 }, metadata: { name: `Draft${PWN}`, description: PWN, scoring_type: PWN }, draft_order: Object.fromEntries(body[`/league/${L}/users`].map((u, i) => [u.user_id, i + 1])) });
+const PK = Array.from({ length: 16 }, (_, i) => ({ round: 1 + Math.floor(i / 12), pick_no: i + 1, draft_slot: 1 + i % 12, roster_id: 1 + i % 12, picked_by: `u${1 + i % 12}`, player_id: `9${i}${PWN}`, metadata: { first_name: `First${PWN}`, last_name: `Last${i}${PWN}`, position: ['QB', 'RB', 'WR', 'TE', PWN][i % 5], team: `KC${PWN}`, status: PWN } }));
+const named = live => p => { const u = `/league/${L}`; if (/schedule\/nfl/.test(p)) return SCHED; if (p === u) return NAMED;
+  if (p === `${u}/users`) return body[p].map((x, i) => ({ ...x, display_name: i ? `${x.display_name}${PWN}` : x.display_name, metadata: { team_name: `${x.metadata.team_name}${PWN}`, avatar: PWN } }));
+  if (p === `${u}/rosters`) return body[p].map((x, i) => ({ ...x, settings: { ...x.settings, division: 1 + i % 2 }, metadata: { ...x.metadata, [`p_nick_${x.players[0]}`]: `Nick${PWN}`, streak: PWN, record: PWN } }));
+  if (p === `${u}/drafts`) return live ? [DR('drafting'), DR('complete')] : [DR('complete')]; if (/^\/draft\/d[a-z_]+$/.test(p)) return DR(p.slice(8)); if (/^\/draft\/.*\/picks$/.test(p)) return PK; if (/^\/draft\//.test(p)) return []; };
+const TABS = ['calc', 'chart', 'trades', 'league', 'rookies', 'pros', 'buckets', 'draft', 'stats', 'scout', 'report', 'mine', 'weather', 'about'];
+for (const [how, phone, tidy] of [['wide', 0, 0], ['on a phone', 1, 0], ['on a phone, New layout', 1, 1]]) await part('names', async () => { const c = await ctx(named(false), undefined, phone);   // no draft on yet, so the board inside has its what-if order; the live and held ones are K's
+  if (tidy) await c.addInitScript(() => { try { localStorage.setItem('dtc_tidy', '1'); } catch (e) { /* not this page */ } });
+  let whatif = false; const p = await hub(c, [LG]), seen = [], at = async (nm, x, ms = 700) => { try { await ev(p, `(${x}, 1)`); } catch (e) { seen.push(`${nm} stopped: ${String(e).slice(0, 80)}`); } await sleep(ms); if (await ran(p, true)) seen.push(nm); };
   const in1 = await until(p, 'owners.length === 12 && /onerror/.test(activeLeague.name) && /onerror/.test(T[owners[3]].n)'); await at('loading', '1', 1500);
-  for (const t of ['calc', 'chart', 'trades', 'league', 'rookies', 'pros', 'buckets', 'draft', 'stats', 'scout', 'report', 'mine', 'weather', 'about']) await at(t, `switchTab('${t}')`);
+  for (const t of TABS) await at(t, `switchTab('${t}')`, ['draft', 'report'].includes(t) ? 3500 : 700);
+  { const f = p.frames().find(x => x.url().includes('draft-board.html')); await ev(p, `(switchTab('draft'), 1)`); await sleep(400);      // its what-if order: the button, then a team
+    for (const x of ['#modes [data-mode="whatif"]', '[data-swap]']) { await f.evaluate(y => { const b = [...document.querySelectorAll(y)].filter(z => z.offsetParent)[2] || document.querySelector(y); b.click(); }, x).catch(e => seen.push(`the board's what-if stopped: ${String(e).slice(0, 80)}`)); await sleep(500); if (await ran(p, true)) seen.push(`the board's what-if, ${x}`); }
+    whatif = await f.evaluate(() => /Now tap the team to swap with/.test(document.body.innerText)).catch(() => false); }
+  const inside = await Promise.all(['draft-board', 'report'].map(async n => { const f = p.frames().find(x => x.url().includes(`${n}.html`)); return f ? f.evaluate(() => document.body.innerText.includes('"><img src=x') || document.body.innerHTML.includes('&lt;img src=x')) : null; }));
   for (const x of ['players', 'usage', 'proj', 'stream']) await at(`stats: ${x}`, `(switchTab('stats'), STV.sub = '${x}', renderStats())`);
   for (const x of ['QB', 'RB', 'WR', 'TE', 'K', 'DST']) await at(`Schedule Edge: ${x}`, `(STV.sub = 'stream', SF.pos = '${x}', renderStats())`); for (const x of ['K', 'DST']) await at(`Projections: ${x}`, `(STV.sub = 'proj', PROJ.pos = '${x}', renderStats())`);
   await until(p, `(() => { STV.sub = 'stream'; SF.pos = 'K'; renderStats(); return /K scoring/.test(document.getElementById('streamPane').textContent); })()`, 40); for (const x of ['K', 'DST']) await at(`Schedule Edge, loaded: ${x}`, `(STV.sub = 'stream', SF.pos = '${x}', renderStats())`);
   const kd = await ev(p, `(() => { const t = []; for (const x of ['K', 'DST']) { STV.sub = 'stream'; SF.pos = x; renderStats(); t.push(/^League/.test((x === 'K' ? kScoringNow() : defScoringNow()).label || '') && document.getElementById('streamPane').textContent.includes('League"><img')); } return JSON.stringify(t); })()`);
   await at('a trade', `(st.tA = ME, st.tB = owners.find(o => o !== ME), st.A = [{ id: T[ME].ids[3] }], st.B = [{ id: T[owners.find(o => o !== ME)].ids[3] }], switchTab('calc'), renderCalc())`, 1500); await at('league list', 'renderSavedLeaguesModal()'); await at('a player card', 'openPlayerModal(T[owners.find(o => o !== ME)].ids[0])', 1200);
-  ok('B. code in every name Sleeper sends: none of it runs, on any tab, Schedule Edge\'s K and D/ST included', in1 && !seen.length, [in1, seen]); ok('B. and both of those views name the league, as text', kd === '[true,true]', kd); await c.close(); });
+  // every fold opened and every sub-tab and tooltip a finger can reach, on each tab
+  for (const t of TABS) { await at(`${t}, folds and sub-tabs`, `(closePm(), switchTab('${t}'))`, 400); for (const f of p.frames()) { try { await f.evaluate(() => { document.querySelectorAll('details').forEach(d => { d.open = true; }); }); } catch (e) { /* gone */ } }
+    const n = await p.evaluate(() => [...document.querySelectorAll('[role=tab], [data-sub], [data-seg]')].filter(b => b.offsetParent).length); for (let i = 0; i < Math.min(n, 14); i++) { await p.evaluate(k => { const b = [...document.querySelectorAll('[role=tab], [data-sub], [data-seg]')].filter(x => x.offsetParent)[k]; if (b) b.click(); }, i); await sleep(160); } if (await ran(p, true)) seen.push(`${t}, opened out`); }
+  ok(`B. code in every name Sleeper sends, ${how}: none of it runs, on any tab or in the pages inside, Schedule Edge's K and D/ST included`, in1 && !seen.length, [in1, seen]); ok(`B. ${how}: both of those views name the league, and the Draft Board inside its teams, what-if order too, as text`, kd === '[true,true]' && inside[0] === true && whatif, [kd, inside, whatif]); await c.close(); });
 
 // ---- C ----
 await part('C', async () => { const idx = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/trades/index.json'), 'utf8')), ms = Object.keys(idx.months).sort().reverse(), c = await ctx(), p = await c.newPage(), said = () => p.evaluate(() => { const b = document.getElementById('older'); return b.hidden ? '' : b.textContent; });
@@ -112,6 +129,18 @@ await part('E', async () => { const D = (season, status, type = 1) => ({ draft_i
     await p.clock.install({ time: new Date(l.season === '2026' ? '2026-12-24T18:00Z' : '2027-01-20T18:00Z') }); await p.goto(`${HERE}/draft-board.html?league=${L}&me=Team1`); await until(p, '!!S.league && !S.loading', 60); const y = await ev(p, 'nextSeason()');
     ok(`E. on its own, ${say}: ${want}`, y === want, y); await c.close();
   } });
+
+// ---- K ----
+// The Draft Board and the Weekly Report on their own, with the same names: the board's every draft (live, held, next year's), view, order and highlighted team, wide and on a phone
+for (const [how, phone] of [['wide', 0], ['on a phone', 1]]) await part('K', async () => { const c = await ctx(named(true), undefined, phone), p = await c.newPage(), seen = [], shown = {}; let k = 0; await p.goto(`${HERE}/draft-board.html?league=${L}&me=Team1`); await until(p, '!!S.league && !S.loading && S.picks.length > 3', 60);
+  const look = async nm => { await sleep(220); k++; if (await ran(p, true)) seen.push(nm); return ev(p, `document.querySelector('#board').innerText`); };
+  for (const d of ['ddrafting', 'dcomplete', 'proj']) { await ev(p, `(S.sel = '${d}', syncDraft(), 1)`); await sleep(500); for (const v of ['board', 'players', 'odds', 'avail']) { await ev(p, `(NLX.sub = '${v}', S.hl = undefined, render(), 1)`); const t = await look(`${d}, ${v}`); shown[`${d} ${v}`] = t.includes('"><img'); }
+    await ev(p, `(NLX.sub = 'board', S.hl = 3, render(), 1)`); await look(`${d}, a team picked out`); await ev(p, `(S.hl = undefined, render(), 1)`);
+    await p.evaluate(() => { document.querySelectorAll('details').forEach(x => { x.open = true; }); document.querySelectorAll('[data-dbmore], [data-tile]').forEach((b, i) => { if (i < 3) b.click(); }); }); await look(`${d}, opened out`); }
+  await ev(p, `(S.sel = 'ddrafting', syncDraft(), 1)`); await sleep(600); await ev(p, `(ORD.mode = 'proj', S.picks = Array.from({ length: 47 }, (_, i) => ({ ...S.picks[i % 16], pick_no: i + 1, round: 1 + Math.floor(i / 12), draft_slot: 1 + i % 12, roster_id: 1 + i % 12 })), S.hl = 3, render(), 1)`); await look('one pick to go, a team with none left');
+  ok(`K. the Draft Board on its own, ${how}: no name, pick or draft from Sleeper runs, in ${k} views`, !seen.length && !c.errs.filter(e => !/tailwind/.test(e)).length, [seen, c.errs]); ok(`K. ${how}: made picks and teams are there, as text`, shown['ddrafting board'] && shown['dcomplete board'] && shown['proj board'], shown);
+  const q = await c.newPage(); await q.addInitScript(([key, v]) => { localStorage.setItem(key, v); }, [KEY, JSON.stringify([{ ...LG, name: `League${PWN}` }])]); await q.goto(`${HERE}/report.html`); await sleep(2500); const n = await q.evaluate(() => document.querySelectorAll('[data-tab]').length); for (let i = 0; i < n; i++) { await q.evaluate(j => { const b = document.querySelectorAll('[data-tab]')[j]; if (b) b.click(); }, i); await sleep(350); }
+  await q.evaluate(() => { document.querySelectorAll('details').forEach(x => { x.open = true; }); }); await q.evaluate(() => { const b = [...document.querySelectorAll('[data-tab="stream"]')].pop(); if (b) b.click(); }); await sleep(900); ok(`K. the Weekly Report on its own, ${how}: nor does the league's name, in ${n} tabs`, n > 3 && !await ran(q) && await q.evaluate(() => document.body.innerHTML.includes('&lt;img')), [n, await ran(q)]); await c.close(); });
 
 // ---- F, G ----
 await part('F, G', async () => { const fc = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/fc/fc-sf-ppr1-none.json'), 'utf8')), rows = Array.isArray(fc) ? fc : fc.data || fc.rows || [], c = await ctx(), look = `JSON.stringify(P.filter(p => !p.pick && p.fcKey).map(p => [p.fcKey, p.pos, p.fRaw, p.fcTrend30]))`;
