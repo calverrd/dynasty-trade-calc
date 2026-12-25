@@ -105,6 +105,7 @@ class Watch(unittest.TestCase):
         run([feed(a), feed(a), feed(b, a)], send=send); self.assertEqual(sent[:3], [1, 0, 1])      # refused; tried again though nothing was new; then the next note
 
     def test_push_to_a_real_repo_that_moved(self):
+        for k in ("GIT_CONFIG_GLOBAL", "GIT_CONFIG_SYSTEM"): p = mock.patch.dict(os.environ, {k: os.devnull}); p.start(); self.addCleanup(p.stop)      # no name set, as on GitHub's machine: catching up failed there (Dec 25)
         d = tempfile.mkdtemp(); sh = lambda *a, c=d: subprocess.run(a, cwd=c, check=True, capture_output=True, text=True).stdout; me = ["-c", "user.name=t", "-c", "user.email=t@t"]
         sh("git", "init", "-q", "--bare", "far"); sh("git", "clone", "-q", "far", "a"); A, B = os.path.join(d, "a"), os.path.join(d, "b"); open(os.path.join(A, "README.md"), "w").write("x"); sh("git", "checkout", "-q", "-b", "news-data", c=A); sh("git", "add", "-A", c=A); sh("git", *me, "commit", "-qm", "seed", c=A); sh("git", "push", "-q", "origin", "news-data", c=A); sh("git", "clone", "-q", "-b", "news-data", "far", "b")
         open(os.path.join(B, "other.txt"), "w").write("y"); sh("git", "add", "-A", c=B); sh("git", *me, "commit", "-qm", "someone else", c=B); sh("git", "push", "-q", "origin", "news-data", c=B)

@@ -81,8 +81,8 @@ def save(out, D, S, rows):
 
 def push(out, n, wait=5):
     """commits and pushes to news-data. A push that fails leaves the commit for the next one: the watch goes on"""
-    git = lambda *a: subprocess.run(["git", "-C", out, *a], capture_output=True, text=True)
-    git("add", "-A"); git("-c", "user.name=github-actions[bot]", "-c", "user.email=41898282+github-actions[bot]@users.noreply.github.com", "commit", "-qm", f"News: {n} new")
+    git = lambda *a: subprocess.run(["git", "-C", out, "-c", "user.name=github-actions[bot]", "-c", "user.email=41898282+github-actions[bot]@users.noreply.github.com", *a], capture_output=True, text=True)      # the name on every step: catching up after a refused push makes commits too, and GitHub's machine has none of its own
+    git("add", "-A"); git("commit", "-qm", f"News: {n} new")
     for k in range(3):
         r = git("push", "-q", "origin", "HEAD:news-data")
         if r.returncode == 0: return True
