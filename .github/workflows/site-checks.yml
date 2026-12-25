@@ -8,7 +8,7 @@ name: Site checks
 on:
   push:
     branches: [main]
-    paths: ["*.html", "newlook.js", "newlook.css", "glass.css", "beta-classes.js", "ktc.json", "data/**", "tests/site/**", "scripts/update-ktc.mjs", "scripts/log/card_log.mjs", "scripts/log/card_replay.mjs", "scripts/trades/crawl_trades.py", "scripts/predraft/sync_boards.py", "scripts/predraft/fetch_board.py", "tests/predraft/test_fetch_board.py", "scripts/snapshot_class.py", "scripts/requirements.txt", "scripts/refresh/check_games.py", "scripts/backtests/rookies_v2/**", "scripts/backtests/weather_report/out/**", "scripts/backtests/weather_proj/out/**", ".github/workflows/stats-refresh.yml", ".github/workflows/site-checks.yml", "scripts/drafts/rookie_adp.py"]
+    paths: ["*.html", "newlook.js", "newlook.css", "glass.css", "tidy.js", "tidy.css", "beta-classes.js", "ktc.json", "data/**", "tests/site/**", "scripts/update-ktc.mjs", "scripts/log/card_log.mjs", "scripts/log/card_replay.mjs", "scripts/trades/crawl_trades.py", "scripts/predraft/sync_boards.py", "scripts/predraft/fetch_board.py", "tests/predraft/test_fetch_board.py", "scripts/snapshot_class.py", "scripts/requirements.txt", "scripts/refresh/check_games.py", "scripts/backtests/rookies_v2/**", "scripts/backtests/weather_report/out/**", "scripts/backtests/weather_proj/out/**", ".github/workflows/stats-refresh.yml", ".github/workflows/site-checks.yml", "scripts/drafts/rookie_adp.py"]
   schedule:
     - cron: "47 12 * * *"     # daily, 12:47 UTC (6:47am Central), after the 11:17 value update
   workflow_dispatch:
@@ -359,6 +359,11 @@ jobs:
         if: always()
         run: node tests/site/check_order_cuts.mjs .
 
+      # (Dec 24) the opt-in New layout for phones: off changes nothing, on keeps every page and number. About 3 minutes; this job took 17 of its 40 before it
+      - name: New layout
+        if: always()
+        run: node tests/site/check_tidy.mjs .   # Tailwind from its CDN: the row heights are the point
+
   # (Dec 23) the same, in Safari's engine: a phone's browser is most often Safari, and every other check runs in Chrome. New here, so a failure shows on the job without
   # failing the run; take continue-on-error off once it has passed a few times
   safari:
@@ -383,3 +388,10 @@ jobs:
           ONLY: R,L,P
           JOBS: 2
         run: node tests/site/check_paths.mjs .
+
+      # (Dec 24) the slim rows use :has(), and an iPhone is what they're for
+      - name: New layout, in Safari's engine
+        if: always()
+        env:
+          BROWSER: webkit
+        run: node tests/site/check_tidy.mjs .
