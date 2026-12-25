@@ -31,8 +31,9 @@ P_MIN, P_MAX = 0.005, 0.995   # N138: probability clamp (keeps one-way prices an
 # games and a mean over 5; kickers: team-seasons of data/stats kicker points)
 SD_FIT = {"pass_yds": (67.008, 0.015), "rush_yds": (3.691, 0.538), "rec_yds": (3.244, 0.583), "k_pts": (2.356, 0.310)}
 # N232 (Dec 25, Gemini): a back's or receiver's yards lean to the right and stop at 0, so his mean is 4 to 5 yards over the middle game a line sits at, and Normal put the two in one place. The square root of his yards is
-# close to Normal; this is its spread from game to game, the middle one of player-seasons 2013-2025 (8+ games, 10+ yards a game: 990 rushing, 3,156 receiving). scripts/backtests/weekly_dec25
-SQRT_SD = {"rush_yds": 2.22, "rec_yds": 2.32}
+# close to Normal; this is its spread from game to game, the middle one of player-seasons 2013-2025 (8+ games, 10+ yards a game: 999 rushing, 3,093 receiving). Every game he was on the
+# field counts, the ones without a touch too: a bet on those settles, as an under. scripts/backtests/weekly_dec25
+SQRT_SD = {"rush_yds": 2.37, "rec_yds": 2.53}
 MARKETS = {   # PropLine key -> (our name, kind)
     "player_pass_yds": ("pass_yds", "normal"), "player_rush_yds": ("rush_yds", "root"),
     "player_reception_yds": ("rec_yds", "root"), "player_kicking_points": ("k_pts", "normal"),

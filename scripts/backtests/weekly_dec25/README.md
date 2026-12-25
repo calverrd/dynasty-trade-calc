@@ -18,13 +18,15 @@ PLAN.md and lab.py were filed first (3c8c89c); out.txt is the only run. 42,514 p
 
 ## The sportsbook yards (props_implied.py): right, and fixed
 - A line sits at a player's middle game; his mean is 4 to 5 yards higher, because yards lean right. The code put the two in one place. props_shape.txt, scale fit on 2021-2024: RB rushing 5.1 yards low becomes 1.0 on 2013-2020, seasons Gemini didn't use, and 5.6 becomes 1.5 on 2025; WR receiving 5.3 becomes 0.5, 5.1 becomes 0.4.
-- Now `root_mean` with a spread fit on 2013-2025 (N232; Gemini's 2.182 and 2.412 were on 2021-2025). Two new tests, one against a simulation.
+- Now `root_mean` with a spread fit on 2013-2025 (N232). Two new tests, one against a simulation.
+- **Corrected the same morning, 2.22 and 2.32 to 2.37 and 2.53.** Mine counted only games with a touch (props_shape.py still does); Gemini counted every game on the field, which is right: a bet on a game without a touch settles as an under. Counted that way the spread is flat with usage (0.01 and 0.02), as it said; my 0.12 was
+  the missing games, not the 5-yard floor it named. Gemini thought 2.22 and 2.32 were fine as they were; the difference is under a yard.
 - **No live number uses this,** and there was no hurry: the raw prices are saved, so every logged week can be worked out again.
 - **Its Week 15 score isn't evidence yet.** One week, and that week's file was saved before the Yes / No fix, so touchdown prices are missing for many players. Those results have now been looked at once.
 
 ## The rest
 - **D/ST spread and heat** are already on the January list (R70, J45). Gemini's numbers agree with them.
-- **A 50 / 50 kicker blend with Sleeper** (-0.074, 4 of 4 on 2022-2025): on 2018-2021 every weight on Sleeper put kickers in a worse order (kdst_v2/PLAN.md). The two disagree, on different measures. Not run here.
+- **A 50 / 50 kicker blend with Sleeper** (-0.074, 4 of 4 on 2022-2025): on 2018-2021 every weight on Sleeper put kickers in a worse order (kdst_v2/PLAN.md). **Closed (Gemini's reply, Dec 25):** its gain was squared error only, and pairs got worse, 55.46% to 55.07%. Kickers stay unblended.
 - About 25 forms of its own, none of which passed by its own account, are in REGISTER.md so nobody runs them again.
 
 **Where I'd look hardest for my own error:** (1) 2018-2021 is new to Gemini, not to the live form, whose inputs were picked there. That should make it harder to beat, not easier. (2) Two versions of `last_snap` pass; D is the one to build, and it changes two things at once. C says the correction alone gets 40% of it.
