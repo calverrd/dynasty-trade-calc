@@ -1,0 +1,70 @@
+diff --git a/scripts/backtests/prospects_v3/live_on_b2s.py b/scripts/backtests/prospects_v3/live_on_b2s.py
+index e017be7..1810221 100644
+--- a/scripts/backtests/prospects_v3/live_on_b2s.py
++++ b/scripts/backtests/prospects_v3/live_on_b2s.py
+@@ -13,6 +13,7 @@ Projected points: the live projection (data/predraft-b2s.json). QB's is the same
+ """
+ import json, os, sys, warnings
+ import numpy as np, pandas as pd
++from scipy.optimize import brentq
+ from sklearn.linear_model import LogisticRegression
+ from sklearn.metrics import roc_auc_score
+ warnings.filterwarnings("ignore"); HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.abspath(os.path.join(HERE, "..", "..", ".."))
+@@ -43,22 +44,53 @@ def frame(pos, max_yr=None):
+     old_col = lambda P, col: D[["yr", "pick"]].merge(P[["yr", "pick", col]], on=["yr", "pick"], how="left")[col]
+     if pos == "WR": J = W.load(os.path.join(HERE, "wr_inputs.csv")); D["ed"], D["eb"] = D.ed.where(new, old_col(J, "ed")), D.eb.where(new, old_col(J, "eb")); X = [np.log(D.rk.where(new, D["rank"]) + 2), D.ed, D.eb]; c = "p14"
+     if pos == "RB":      # no forty on file yet: its expected value for his pick, and the Day 3 cut fades in for a pick that isn't made yet, as rbte_model.build does
+-        m, P = d["model"], PM.load("RB"); nf = D.nf.where(new, old_col(P, "no_forty")).astype(float); nf = nf.where(nf.notna(), 1 / (1 + np.exp(-(m["nf"]["intercept"] + m["nf"]["coef"] * lp)))); a, b = m["d3_ramp"]; d3 = np.where(D.st == "proj", ((D.pick - a) / (b - a)).clip(0, 1), D.pick > m["d3_from"]); X = [lp, (D.rs_l / 100).where(new, old_col(P, "rs")) if "rs_l" in D else (D.rs / 100).where(new, old_col(P, "rs")), nf * d3]; c = "ph"
++        m, P = d["model"], PM.load("RB"); nf = D.nf.where(new, old_col(P, "no_forty")).astype(float); nf = nf.where(nf.notna(), 1 / (1 + np.exp(-(m["nf"]["intercept"] + m["nf"]["coef"] * lp)))); a, b = m["d3_ramp"]; d3 = np.where(D.st == "proj", ((D.pick - a) / (b - a)).clip(0, 1), D.pick > m["d3_from"]); rk = D.rk.where(new, old_col(P, "rank")) if "rk" in D else old_col(P, "rank"); rk = rk.where(rk.notna(), D.groupby("yr").pick.rank(method="min")); X = [lp, np.log(rk + 2), np.sqrt(D.pick), (D.rs_l / 100).where(new, old_col(P, "rs")) if "rs_l" in D else (D.rs / 100).where(new, old_col(P, "rs")), nf * d3]; c = "ph"
+     if pos == "TE": P = PM.load("TE"); wt = D.wt_l.where(new, old_col(P, "wt")).astype(float); D["wt"], D["share"] = wt, D.ms_l.where(new, old_col(P, "ms")) if "ms_l" in D else D.ms.where(new, old_col(P, "ms")); X = [lp, (wt - RT.TE_HEAVY).clip(lower=0), D.share.clip(upper=RT.TE_CAP)]; c = "ph"
+     if pos == "QB": P = PM.load("QB"); D["share"] = (D.cs / 100).where(new, old_col(P, "rush_share")); X = [lp, D.share]; c = "ph"
+     D["X"] = list(np.column_stack([np.asarray(x, float) for x in X])); D["now"], D["now_tier"] = D[c], D.tier; return D.drop(columns=["tier"]), d
+ 
+ 
++LADDER = {"WR": [4, 6, 8, 10, 12, 14, 16, 18, 20], "RB": [4, 6, 8, 10, 12, 14, 16, 18, 20], "TE": [4, 6, 8, 10, 12, 14, 16, 18], "QB": [10, 12, 14, 16, 18, 20, 22, 24, 26]}
++SPAN = {"WR": 2, "RB": 1, "TE": 1, "QB": 0}      # Prospects 2.0 v2.1: cross-mark weight averaging on live inputs (QB unchanged)
++
++
++def _rb_draft3(X, Y):
++    """3-way RB draft score mean(z(lp), z(lr), z(sq)) + live [rs, nf_d3]; scales from training fold T only"""
++    s0 = RT.zfit(X[:, :3]); d_tr, d_te = RT.zapp(X[:, :3], s0).mean(1), RT.zapp(Y[:, :3], s0).mean(1)
++    return np.column_stack([d_tr, X[:, 3:]]), np.column_stack([d_te, Y[:, 3:]])
++
++
++def _ns_fit_pred(X, Y, b, ladder, marks, C, span):
++    """neighbor-smoothed L2 logistic across the full scoring ladder, with exact training-count intercepts"""
++    s = RT.zfit(X); Xt, Xq = RT.zapp(X, s), RT.zapp(Y, s)
++    n = [int((b >= k - 1e-9).sum()) for k in ladder]
++    W_ = [LogisticRegression(C=C, max_iter=3000).fit(Xt, b >= k - 1e-9).coef_[0] if m >= 2 else None for k, m in zip(ladder, n)]
++    P_lad = []
++    for j, m in enumerate(n):
++        near = [i for i in range(max(0, j - span), min(len(ladder), j + span + 1)) if W_[i] is not None] or [max(i for i in range(len(ladder)) if W_[i] is not None)]
++        w = np.mean([W_[i] for i in near], 0)
++        a = brentq(lambda a_: (1 / (1 + np.exp(-(a_ + Xt @ w)))).sum() - max(m, .5), -25, 25)
++        P_lad.append(1 / (1 + np.exp(-(a + Xq @ w))))
++    P_lad = np.minimum.accumulate(np.column_stack(P_lad), 1)
++    return np.column_stack([P_lad[:, ladder.index(k)] for k in marks])
++
++
+ def odds(pos, T, Q, label, marks):
+-    """the live form fit to one label on T: odds for Q at each mark, never rising with the mark"""
++    """Prospects 2.0 v2.1: live inputs with cross-mark weight smoothing (WR span 2, RB draft3+live span 1, TE span 1 keeping ms_cap > 12; QB unchanged)"""
+     X, Y = np.stack(T.X.values), np.stack(Q.X.values); b = T[f"best_{label}"].values
+     if pos == "RB":
+-        n, nan = len(X), np.full(len(Y), np.nan); tr = np.arange(n + len(Y)) < n
+-        o, _, _, _ = RT.calibrated(np.vstack([X, Y]), np.r_[np.log1p(T.best_two.values), nan], np.r_[T.yr.values, Q.yr.values + 1000], [np.r_[(b >= k - 1e-9) * 1.0, nan] for k in marks], tr, ~tr); return np.minimum.accumulate(np.column_stack(o) / 100, 1)
++        Xr, Yr = _rb_draft3(X, Y)
++        return _ns_fit_pred(Xr, Yr, b, LADDER["RB"], marks, C=0.5, span=SPAN["RB"])
++    if pos == "WR":
++        return _ns_fit_pred(X, Y, b, LADDER["WR"], marks, C=0.2, span=SPAN["WR"])
++    if pos == "TE":
++        P_lo = _ns_fit_pred(X[:, :2], Y[:, :2], b, LADDER["TE"], marks, C=0.3, span=SPAN["TE"])
++        P_hi = _ns_fit_pred(X, Y, b, LADDER["TE"], marks, C=0.3, span=SPAN["TE"])
++        return np.minimum.accumulate(np.column_stack([P_lo[:, j] if k <= 12 else P_hi[:, j] for j, k in enumerate(marks)]), 1)
+     P = []
+     for k in marks:
+-        y = b >= k - 1e-9; c = [0, 1] if pos == "TE" and k <= 12 else list(range(X.shape[1])); s = RT.zfit(X[:, c])      # zfit: the live median fill and scales
+-        P.append(LogisticRegression(C=.2 if pos == "WR" else .3, max_iter=2000).fit(RT.zapp(X[:, c], s), y).predict_proba(RT.zapp(Y[:, c], s))[:, 1])
++        y = b >= k - 1e-9; s = RT.zfit(X)
++        P.append(LogisticRegression(C=.3, max_iter=2000).fit(RT.zapp(X, s), y).predict_proba(RT.zapp(Y, s))[:, 1])
+     return np.minimum.accumulate(np.column_stack(P), 1)
