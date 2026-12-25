@@ -92,6 +92,28 @@
       [$('[data-rosterlbl="A"]'), $('[data-rosterlbl="B"]'), $('#balanceChips'), $('#teamASel')].forEach(function (n) { if (!n) return; var o = new MutationObserver(function () { trade(); }); o.observe(n, { childList: true, characterData: true, subtree: true }); });
       build.shut = function () { add(''); H.classList.remove('tidy-why', 'tidy-even'); };
     }
+    /* The player card: its four numbers on top of Overview, copied from the page's own two boxes below (never worked out here), and the small print that explains a box behind a ? button.
+       NOTES is a list on purpose: a line it doesn't know stays in view, so a new warning can't be hidden by accident */
+    var NOTES = [/^Regular season, nflverse/, /^From the \d+ past/, /^Completed trades in public Sleeper/, /^Blend: FantasyCalc is first put/, /^Positional rank is the player/, /^The \d+ past \w+ \(drafted/, /^(PPR|[\w. -]*PPR|[\w.-]+ pass TDs?), regular season/, /^Similar = same position/, /^Now = his chance of/];
+    var pmn = $('#pmn'), card = function () {};
+    if (pmn && $('#pmnHeader') && $('#pmnOverview') && $('#pmnClose')) {
+      var q = el('button', { type: 'button', id: 'tidyNotes', 'class': 'td-round', 'data-td': 'notes', 'aria-label': 'What these numbers are', 'aria-expanded': 'false' }, svg(I.help)); $('#pmnClose').parentNode.insertBefore(q, $('#pmnClose')); extra.push(q);
+      q.addEventListener('click', function () { q.setAttribute('aria-expanded', String(pmn.classList.toggle('tidy-notes'))); });
+      card = function () {
+        var o = $('#pmnOverview'), old = $('#tidyNums'); if (!H.classList.contains('tidy')) { if (old) old.parentNode.removeChild(old); all('.td-same', pmn).forEach(function (x) { x.classList.remove('td-same'); }); return; }
+        var tab = ['#pmnOverview', '#pmnValue', '#pmnOutlook', '#pmnStatsWrap'].map(function (i) { return $(i); }).find(function (x) { return x && !x.classList.contains('hidden'); }), any = false;
+        if (tab) all('div, p', tab).forEach(function (d) { if (d.children.length > 3 || d.closest('details, #tidyNums')) return; var t = d.textContent.trim(), n = /text-\[1[01](\.5)?px\]/.test(d.className) && NOTES.some(function (r) { return r.test(t); }); d.classList.toggle('td-note', n); any = any || n; });
+        q.hidden = !any;
+        if (tab !== o || old) return;   // drawn once for each time the page draws Overview
+        var box = o.firstElementChild, big = box && box.querySelector('.text-2xl'); if (!big || !/^Calculator value/.test(box.textContent.trim())) return;
+        var two = box.lastElementChild !== box.firstElementChild && box.lastElementChild.lastElementChild, chip = big.nextElementSibling, season = all(':scope > .pmn-panel', o).find(function (x) { return /^(This|Last) season ·/.test(x.textContent.trim()); });
+        var line = season && all('.font-bold, b', season).map(function (x) { return x.textContent; }), g = line && line.join(' | ').match(/· (−?[\d.]+) PPG/), w = line && line.map(function (x) { return x.match(/^Week (\d+) proj ([\d.]+)/); }).find(Boolean), last = season && /^Last/.test(season.textContent.trim());
+        var c = [[big.textContent, 'value', chip && chip.cloneNode(true)]]; if (two) c.push([two.textContent, 'in 2 years']); if (g) c.push([g[1], last ? 'a game last season' : 'a game']); if (w) c.push([w[2], 'Week ' + w[1]]);
+        var n = el('div', { id: 'tidyNums' }); c.forEach(function (x) { var d = el('div', {}); d.appendChild(el('b')).textContent = x[0]; d.appendChild(el('span')).textContent = x[1]; if (x[2]) d.appendChild(x[2]); n.appendChild(d); });
+        o.insertBefore(n, o.firstChild); box.classList.add('td-same');
+      };
+      new MutationObserver(card).observe($('#pmnHeader'), { childList: true }); card();
+    }
     var last = {};   // the page last open in each section, so its button goes back there
     top.addEventListener('click', function (e) {
       var b = e.target.closest('[data-td]'), t = e.target.closest('[data-tdtab]');
@@ -136,7 +158,7 @@
       if (!z[0]) return; var o = new MutationObserver(function (r) { if (!z[2] || z[2](r)) sync(); }); o.observe(z[0], z[1]); watch.push(o);
     });
     $('#leagueSel').addEventListener('change', function () { setTimeout(sync, 0); });
-    built = true; build.sync = sync; sync();
+    built = true; build.sync = sync; build.card = card; sync();
   }
 
   function css() { if (document.getElementById('tidy-css')) return; var l = document.createElement('link'); l.id = 'tidy-css'; l.rel = 'stylesheet'; l.href = './tidy.css'; (document.head || H).appendChild(l);
@@ -151,6 +173,7 @@
     if (!on && l) l.parentNode.removeChild(l);
     if (on) build();
     H.classList.toggle('tidy', on && built); if (built) [document.getElementById('tidyTop'), document.getElementById('tidyBar')].concat(extra).forEach(function (e) { e.hidden = !on; e.style.display = on ? '' : 'none'; });   // the style sheet is gone when it's off
+    if (build.card) build.card();
     if (!on) { if (build.shut) { build.shut(); all('[data-tdsay]').forEach(function (x) { x.removeAttribute('data-tdsay'); x.removeAttribute('data-tdside'); }); } if (H.classList.contains('tidy-set')) build.settings(false); H.classList.remove('tidy-help'); all('.tidy-shown').forEach(function (d) { d.classList.remove('tidy-shown'); }); }
     else if (built) build.sync();
     all('[data-tidylbl]').forEach(function (x) { x.textContent = wanted() ? 'On' : 'Off'; }); all('[data-tidysw]').forEach(function (x) { x.setAttribute('aria-pressed', String(wanted())); });

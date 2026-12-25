@@ -190,6 +190,26 @@ html.tidy #tidyTrade button { flex: 1 1 0; min-height: 44px; border-radius: 12px
 html.tidy #tidyTrade button[data-td="even"][aria-expanded="true"] { border-color: var(--td-acc); color: var(--td-acc); }
 html.tidy #tidyTrade button:first-child { background: #2563eb; border-color: #2563eb; color: #fff; }
 
+/* ---- The player card: a bigger name, the pages' own tabs, four numbers on top; the small print behind the ? ---- */
+html.tidy #pmn #pmnName { font-size: 24px; line-height: 28px; font-weight: 700; letter-spacing: -.02em; }
+html.tidy #pmnHeader > :nth-child(n+2) { font-family: inherit; font-size: 13px; line-height: 18px; margin-top: 3px; }
+html.tidy #pmnDrawer > :first-child { padding-bottom: 0; }
+html.tidy #pmn :is(#pmnClose, #tidyNotes) { width: 44px; height: 44px; min-width: 44px; flex: none; border-radius: 22px; display: grid; place-items: center; border: 1px solid var(--td-btnline); background: var(--td-btn); color: var(--td-ink); cursor: pointer; }
+html.tidy #tidyNotes svg { width: 20px; height: 20px; }
+html.tidy #pmn #tidyNotes[hidden] { display: none; }
+html.tidy #pmn #tidyNotes[aria-expanded="true"] { background: var(--td-acc); border-color: var(--td-acc); color: #fff; }
+html.tidy.dark #pmn #tidyNotes[aria-expanded="true"] { color: #0b0e13; }
+html.tidy #pmn #pmnTabs:not(.hidden) { display: flex; gap: 22px; margin-top: 4px; padding: 0; border: 0; border-radius: 0; background: none !important; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.tidy #pmn #pmnTabs button { flex: none; padding: 0; border-radius: 0; background: none !important; font-size: 16px; font-weight: 500; color: var(--td-mut); box-shadow: none; }
+html.tidy #pmn #pmnTabs button[aria-selected="true"] { color: var(--td-ink); font-weight: 600; box-shadow: inset 0 -3px 0 #3f8cff; }
+html.tidy #pmn:not(.tidy-notes) .td-note, html.tidy #pmn .td-same { display: none; }
+html.tidy #tidyNums { display: flex; padding: 10px 4px; border: 1px solid var(--td-cardline); border-radius: 16px; background: var(--td-card); }
+html.tidy #tidyNums > div { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 0 4px; text-align: center; }
+html.tidy #tidyNums > div + div { border-left: 1px solid var(--td-line); }
+html.tidy #tidyNums b { font-size: 19px; line-height: 24px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+html.tidy #tidyNums > div > span:nth-child(2) { font-size: 12px; line-height: 15px; color: var(--td-mut); }
+html.tidy #tidyNums > div > :nth-child(3) { padding: 1px 6px; font-size: 11px; }
+
 /* ---- Trade Chart: slim rows, the list first; the pick-odds fold after it. A tap still opens a row's details ---- */
 html.tidy #view-chart:not(.hidden) { display: flex; flex-direction: column; }
 html.tidy #view-chart > details:not(.tidy-how) { order: 2; margin-top: 16px; }
