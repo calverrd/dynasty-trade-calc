@@ -1319,7 +1319,7 @@
     </div>
   </div>
   <!-- (Dec 8) New look player card, Gemini's unified card: a right-side drawer (a full-height sheet on phones) with
-       Overview (now) · Value · Outlook (later) · Stats; since Dec 8 each panel shows on one tab only.
+       Overview (now) · Value · Outlook (later) · Stats · News (Dec 25: headlines, newsLoad); since Dec 8 each panel shows on one tab only.
        Classic keeps #playerModal; openPlayerModal picks one by look. -->
   <div id="pmn" class="hidden fixed inset-0 z-[68]" role="dialog" aria-modal="true" aria-labelledby="pmnName">
     <div id="pmnBack" class="absolute inset-0 bg-[rgba(5,8,13,0.62)] backdrop-blur-[3px]"></div>
@@ -1329,11 +1329,12 @@
           <div id="pmnHeader" class="min-w-0 flex-1"></div>
           <button id="pmnClose" type="button" aria-label="Close" class="pmn-44 shrink-0 inline-flex items-center justify-center rounded-xl border border-[#e3e6eb] dark:border-[#262b33] bg-white dark:bg-[#171b21] text-sm font-bold text-[#697480] dark:text-[#98a3af] hover:text-[#14181d] dark:hover:text-white cursor-pointer">✕</button>
         </div>
-        <div id="pmnTabs" class="mt-3 grid grid-cols-4 gap-1 p-1 rounded-xl bg-[#e9ecf0] dark:bg-[#171b21] text-xs font-semibold" role="tablist" aria-label="Player card view">
+        <div id="pmnTabs" class="mt-3 grid grid-cols-5 gap-1 p-1 rounded-xl bg-[#e9ecf0] dark:bg-[#171b21] text-xs font-semibold" role="tablist" aria-label="Player card view">
           <button type="button" role="tab" data-pmntab="overview">Overview</button>
           <button type="button" role="tab" data-pmntab="value">Value</button>
           <button type="button" role="tab" data-pmntab="outlook">Outlook</button>
           <button type="button" role="tab" data-pmntab="stats">Stats</button>
+          <button type="button" role="tab" data-pmntab="news">News</button>
         </div>
       </div>
       <div id="pmnScroll" class="flex-1 overflow-y-auto overscroll-contain px-4 py-3.5">
@@ -1341,6 +1342,7 @@
         <div id="pmnValue" class="hidden space-y-3"></div>
         <div id="pmnOutlook" class="hidden space-y-3"></div>
         <div id="pmnStatsWrap" class="hidden space-y-3"></div>
+        <div id="pmnNews" class="hidden space-y-3"></div>
       </div>
       <div id="pmnFoot" class="shrink-0 px-4 pt-2.5 pb-[calc(10px+env(safe-area-inset-bottom))] border-t border-[#e3e6eb] dark:border-[#262b33] flex items-center gap-1.5"></div>
     </div>
@@ -5100,19 +5102,45 @@
           <div class="text-[10.5px] ${PMN_MUT} leading-snug">${pr && pr.why ? `${esc(pr.why)}. ` : 'From the prospect model file. '}${dr ? 'These odds use his real draft slot.' : `${b ? `Board: bigboard.cc consensus, ${esc(shortDate(b.date))}, ${esc(String(b.date || '').slice(0, 4))}. ` : ''}Odds move with his draft slot until the draft.`}</div>
         </div>`;
     }
+    // ---- News (Dec 25 2026, owner: "Build the news tab") ----
+    // RotoWire's headlines with their time and a link to his page there, which has the notes themselves. .github/workflows/news.yml watches its free feed and keeps them on the branch news-data (scripts/news/watch.py),
+    // not in this site's own files: each new note would rebuild the site. Asked for when a News tab is first opened, and again after NEWS_FRESH
+    const NEWS_URL = 'https://raw.githubusercontent.com/calverrd/dynasty-trade-calc/news-data/news.json', NEWS_FRESH = 5 * 60e3, NEWS_QUIET = 3 * 864e5, NEWS = { d: null, at: 0, busy: false, failed: false };   // NUMBERS N234
+    const newsSid = p => String((p && (p.sleeperId || p.sid)) || '');
+    function newsLoad(again) {
+      if (NEWS.busy || (!again && NEWS.at && Date.now() - NEWS.at < NEWS_FRESH)) return;
+      NEWS.busy = true; NEWS.at = Date.now();
+      fetch(NEWS_URL, { cache: 'no-cache' }).then(r => (r.ok ? r.json() : Promise.reject(new Error(r.status)))).then(d => { if (!d || !d.p || typeof d.p !== 'object') throw new Error('not the news file'); NEWS.d = d; NEWS.failed = false; }).catch(() => { NEWS.failed = true; })
+        .finally(() => { NEWS.busy = false; if (st.pm && st.pm.nlTab === 'news' && NLON() && pmIsOpen()) renderPmNl(); });
+    }
+    function newsAgo(t) {   // t in ms
+      const m = Math.max(0, Math.round((Date.now() - t) / 60e3)), d = new Date(t), y = d.getFullYear() !== new Date().getFullYear();
+      return m < 1 ? 'Just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.floor(m / 60)} hr ago` : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(y ? { year: 'numeric' } : {}) });
+    }
+    function pmnNewsPanel(p) {
+      const D = NEWS.d, box = h => `<div class="pmn-panel p-3.5 space-y-2.5">${pmnLbl('Latest news')}${h}</div>`, say = t => `<div class="text-xs leading-snug ${PMN_MUT}">${t}</div>`;
+      const btn = '<button type="button" data-newsagain class="pmn-h44 px-4 rounded-xl pmn-tile text-xs font-bold text-blue-700 dark:text-blue-300 cursor-pointer">Try again</button>';
+      if (!D) return box(NEWS.busy || !NEWS.failed ? say('Loading headlines…') : `${say('The headlines didn\'t load.')}${btn}`);
+      const e = D.p[newsSid(p)], L = e && Array.isArray(e.n) ? e.n.filter(x => Array.isArray(x) && Number.isInteger(x[0]) && x[0] > 0 && x[0] < 1e8 && typeof x[1] === 'string' && x[1]) : [], day = t => new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      const rows = L.map(([m, h]) => { const t = m * 60e3; return `<li class="py-2 first:pt-0 last:pb-0"><div class="text-[13px] font-bold leading-snug">${esc(h)}</div><time class="block mt-0.5 text-[11px] ${PMN_MUT}" datetime="${new Date(t).toISOString()}" title="${esc(new Date(t).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))}">${newsAgo(t)}</time></li>`; }).join('');
+      const page = e && /^[A-Za-z0-9.'-]+-\d+$/.test(String(e.r)) ? `<a href="https://www.rotowire.com/football/player/${esc(String(e.r))}" target="_blank" rel="noopener noreferrer" class="pmn-h44 flex items-center justify-center rounded-xl pmn-tile text-xs font-bold text-blue-700 dark:text-blue-300">Read the notes on RotoWire ↗</a>` : '';
+      const last = /^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(D.at) ? Date.parse(D.at) : 0, quiet = last && Date.now() - last > NEWS_QUIET ? `Nothing new for anyone since ${day(last)}. ` : '', since = /^\d{4}-\d\d-\d\d$/.test(D.since) ? day(Date.parse(`${D.since}T12:00`)) : '';
+      return box(`${rows ? `<ul class="divide-y divide-[#e3e6eb] dark:divide-[#262b33]">${rows}</ul>` : say(`No news on ${esc(p.name || 'him')} yet. Headlines are saved as they come${since ? `, since ${since}` : ''}.`)}${page}
+        <div class="text-[10px] leading-snug ${PMN_MUT}">${quiet}Headlines from <a class="underline" href="https://www.rotowire.com/football/" target="_blank" rel="noopener noreferrer">RotoWire</a>. ${rows ? 'His last 10 are kept. ' : ''}They don't change any number here.</div>`);
+    }
     let PMN_DREW = '';   // the card and tab last drawn
     function renderPmNl() {
       if (!st.pm) return;
       const x = st.pm.extra, mp = st.pm.mp, p = x || mp || P[st.pm.id];
       if (!p) return;
       const kind = x ? 'stats' : mp ? mp.kind : p.pick ? 'pick' : 'player';
-      const tabs = { player: ['overview', 'value', 'outlook', 'stats'], pick: ['value'], stats: ['stats'], hist: ['overview', 'stats'], prospect: ['overview'] }[kind];
+      const tabs = { player: ['overview', 'value', 'outlook', 'stats', 'news'], pick: ['value'], stats: newsSid(p) ? ['stats', 'news'] : ['stats'], hist: ['overview', 'stats'], prospect: ['overview'] }[kind];
       let tab = st.pm.nlTab || tabs[0];
       if (!tabs.includes(tab)) tab = tabs[0];
       st.pm.nlTab = tab;
       if (kind === 'player' && !DC.data) dcLoad();   // (Dec 22, card audit) Questionable is only in the depth-chart file (the daily one has it for RBs); it showed only once Scout had loaded it
       // a redraw of the same card and tab keeps the folds he opened
-      const body = document.getElementById({ overview: 'pmnOverview', value: 'pmnValue', outlook: 'pmnOutlook', stats: 'pmnStatsWrap' }[tab]), drew = `${kind}|${p.id ?? p.gid ?? p.name}|${tab}`;
+      const body = document.getElementById({ overview: 'pmnOverview', value: 'pmnValue', outlook: 'pmnOutlook', stats: 'pmnStatsWrap', news: 'pmnNews' }[tab]), drew = `${kind}|${p.id ?? p.gid ?? p.name}|${tab}`;
       const fold = d => ((d.querySelector('summary') || {}).textContent || '').trim(), folds = PMN_DREW === drew && body ? [...body.querySelectorAll('details[open]')].map(fold) : [];
       PMN_DREW = drew;
       const bar = document.getElementById('pmnTabs');
@@ -5120,7 +5148,7 @@
       bar.style.gridTemplateColumns = `repeat(${tabs.length}, minmax(0, 1fr))`;
       bar.querySelectorAll('[data-pmntab]').forEach(b => { const on = b.dataset.pmntab === tab; b.setAttribute('aria-selected', String(on)); b.className = `pmn-h44 rounded-lg cursor-pointer ${on ? 'bg-blue-600 text-white' : PMN_MUT}${tabs.includes(b.dataset.pmntab) ? '' : ' hidden'}`; });
       document.getElementById('pmnHeader').innerHTML = pmnHeaderHtml(p, kind);
-      [['pmnOverview', 'overview'], ['pmnValue', 'value'], ['pmnOutlook', 'outlook'], ['pmnStatsWrap', 'stats']].forEach(([id, t]) => document.getElementById(id).classList.toggle('hidden', tab !== t));
+      [['pmnOverview', 'overview'], ['pmnValue', 'value'], ['pmnOutlook', 'outlook'], ['pmnStatsWrap', 'stats'], ['pmnNews', 'news']].forEach(([id, t]) => document.getElementById(id).classList.toggle('hidden', tab !== t));
       if (tab === 'overview') document.getElementById('pmnOverview').innerHTML = (kind === 'prospect' ? [pmnProspectPanel(p), pmnTierPanel(p), pmnCompsPanel(p)]
         : kind === 'hist' ? [pmnLadderPanel(p), pmnTierPanel(p), pmnCompsPanel(p)]
         : [pmnValuePanel(p), pmnStratPanel(p), pmnSignalsPanel(p, true), pmnSeasonPanel(p)]).filter(Boolean).join('');
@@ -5129,6 +5157,7 @@
       if (tab === 'outlook') document.getElementById('pmnOutlook').innerHTML = [pmnCurvePanel(p), pmnLivePanel(p), pmnTierPanel(p), pmnCompsPanel(p), pmnLadderPanel(p), pmnAgePanel(p)].filter(Boolean).join('')
         || `<div class="pmn-panel p-3.5 text-xs ${PMN_MUT}">${/^(QB|RB|WR|TE)$/.test(p.pos) && !MODEL[p.pos] ? `The ${p.pos} model file hasn't loaded. If it stays that way, try reloading the page.` : `No outlook models cover ${esc(p.name || 'this player')} yet.`}</div>`;
       if (tab === 'stats') renderPmStats(p);
+      if (tab === 'news') { newsLoad(); document.getElementById('pmnNews').innerHTML = pmnNewsPanel(p); }
       if (folds.length) body.querySelectorAll('details').forEach(d => { if (folds.includes(fold(d))) d.open = true; });
       const foot = document.getElementById('pmnFoot'), fh = pmnFootHtml(p, kind);
       foot.innerHTML = fh; foot.classList.toggle('hidden', !fh);
@@ -12057,6 +12086,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 25', 'Player card: a News tab. RotoWire\'s latest headlines on each player, such as missed practices, injuries, who\'s in or out, and game recaps, with when each was posted and a link to his page there for the full note. New ones show up within about ten minutes. The tab fills in as news comes, so many players start with none.'],
       ['Dec 24', 'Small fixes from an audit of the whole site. In TE-premium leagues a tight end\'s FantasyCalc 30-day change now matches the price shown (it left the premium out, and could read as a huge riser). When a team\'s top kicker is ruled out, the one filling in gets our projection. A team over its roster limit is no longer credited with free agents it has no room for. Projections and older months of the Trade Log that don\'t load can be tried again without reloading the page. And another website can no longer change what this site has saved in your browser.'],
       ['Dec 24', 'New layout for phones, to try: More → New layout. One slim bar at the top, five buttons at the bottom, and one-line-a-team rows on League and Trade Chart, a whole trade and its verdict on one screen, and a player card with his main numbers on top. Off unless you turn it on; the numbers are the same either way.'],
       ['Dec 24', 'League: the projected draft order follows the playoffs. Playoff teams pick in the order they go out, the champion last, and a team that has lost its Toilet Bowl game no longer shows at 1.01. All nine rookie drafts that three of the built-in leagues have held since 2024 went that way. An order your league sets on Sleeper still comes first.'],
@@ -15340,6 +15370,7 @@
       pmnEl()?.addEventListener('click', e => {
         const tb = e.target.closest('[data-pmntab]');
         if (tb && st.pm) { st.pm.nlTab = tb.dataset.pmntab; renderPmNl(); const sc = document.getElementById('pmnScroll'); if (sc) sc.scrollTop = 0; return; }
+        if (e.target.closest('[data-newsagain]')) { NEWS.failed = false; newsLoad(true); renderPmNl(); return; }
         const rg = e.target.closest('[data-pmnrange]');
         if (rg && st.pm) { st.pm.range = rg.dataset.pmnrange === 'all' ? 'all' : Number(rg.dataset.pmnrange); renderPmNl(); return; }
         const ad = e.target.closest('[data-pmnadd]');

@@ -205,6 +205,7 @@ html.nl.tidy.dark #pmn #tidyNotes[aria-expanded="true"] { color: #0b0e13; }
 html.nl.tidy #pmn #pmnTabs:not(.hidden) { display: flex; gap: 22px; margin-top: 4px; padding: 0; border: 0; border-radius: 0; background: none !important; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 html.nl.tidy #pmn #pmnTabs button { flex: none; padding: 0; border-radius: 0; background: none !important; font-size: 16px; font-weight: 500; color: var(--td-mut); box-shadow: none; }
 html.nl.tidy #pmn #pmnTabs button[aria-selected="true"] { color: var(--td-ink); font-weight: 600; box-shadow: inset 0 -3px 0 #3f8cff; }
+html.nl.tidy #pmn #pmnTabs:not(.hidden) { justify-content: space-between; gap: 8px; max-width: 370px; }   /* (Dec 25) five tabs with News: they ran off a 360 px screen */
 html.nl.tidy #pmn:not(.tidy-notes) .td-note, html.nl.tidy #pmn .td-same { display: none; }
 html.nl.tidy #tidyNums { display: flex; padding: 10px 4px; border: 1px solid var(--td-cardline); border-radius: 16px; background: var(--td-card); }
 html.nl.tidy #tidyNums > div { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 0 4px; text-align: center; }

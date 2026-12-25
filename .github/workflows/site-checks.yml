@@ -11,7 +11,7 @@ name: Site checks
 on:
   push:
     branches: [main]
-    paths: ["*.html", "newlook.js", "newlook.css", "glass.css", "tidy.js", "tidy.css", "beta-classes.js", "ktc.json", "data/**", "tests/site/**", "scripts/update-ktc.mjs", "scripts/log/card_log.mjs", "scripts/log/card_replay.mjs", "scripts/trades/crawl_trades.py", "scripts/predraft/sync_boards.py", "scripts/predraft/fetch_board.py", "tests/predraft/test_fetch_board.py", "scripts/snapshot_class.py", "scripts/requirements.txt", "scripts/refresh/check_games.py", "scripts/backtests/rookies_v2/**", "scripts/backtests/weather_report/out/**", "scripts/backtests/weather_proj/out/**", ".github/workflows/stats-refresh.yml", ".github/workflows/site-checks.yml", "scripts/drafts/rookie_adp.py"]
+    paths: ["*.html", "newlook.js", "newlook.css", "glass.css", "tidy.js", "tidy.css", "beta-classes.js", "ktc.json", "data/**", "tests/site/**", "scripts/update-ktc.mjs", "scripts/log/card_log.mjs", "scripts/log/card_replay.mjs", "scripts/trades/crawl_trades.py", "scripts/predraft/sync_boards.py", "scripts/predraft/fetch_board.py", "tests/predraft/test_fetch_board.py", "scripts/snapshot_class.py", "scripts/requirements.txt", "scripts/refresh/check_games.py", "scripts/backtests/rookies_v2/**", "scripts/backtests/weather_report/out/**", "scripts/backtests/weather_proj/out/**", ".github/workflows/stats-refresh.yml", ".github/workflows/site-checks.yml", "scripts/drafts/rookie_adp.py", "scripts/news/**", "tests/news/**", ".github/workflows/news.yml"]
   schedule:
     - cron: "47 12 * * *"     # daily, 12:47 UTC (6:47am Central), after the 11:17 value update
   workflow_dispatch:
@@ -114,6 +114,15 @@ jobs:
       - name: Big board reader
         if: ${{ !cancelled() }}
         run: python3 -W ignore tests/predraft/test_fetch_board.py
+
+      # the player card's News tab (Dec 25, owner): the watcher on made-up feeds, then the tab on a made-up news file: asked for only when opened, what it says when nothing loads, code in a headline, five tabs on small phones
+      - name: News watcher
+        if: ${{ !cancelled() }}
+        run: python3 -W ignore tests/news/test_watch.py
+
+      - name: News tab
+        if: ${{ !cancelled() }}
+        run: node tests/site/prices.mjs run check_news.mjs
 
       # the Prospects page's 2028 watch list and look-back (Dec 21, owner): the file's rows and odds, the filed notes, no
       # position totals, filters, look-back years, markup in a name as text, a missing file hidden, phones
