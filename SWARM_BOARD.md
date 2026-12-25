@@ -1115,6 +1115,6 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   tests/site/check_order_cuts.mjs (B), which could fail on timing; tests/site/check_matchups.mjs (part D: two teams made up whole, so neither prices nor projections move it); tests/site/README.md, NOTES.
 - No page, builder, model, number or data file changed; no NUMBERS rows.
 - Tests: every check on the saved prices with the site's own price files emptied; six other price sets from git; ten faults in the page and 14 in prices.mjs, all caught; five in the workflow file, all caught. Checks that still lean on the day's prices are in the NOTES entry.
-- Not run: the workflow on GitHub (linted only), and check_paths and check_tidy in Safari's engine.
+- GitHub, Dec 24, run 51716069345 (on 0df7438, the commit after these): all five jobs passed, 45 steps on the saved prices and none on live. The run before it (51713616867) was cancelled by that push.
 - Owner, Dec 24, asked whether to fix part D before the push: "Yes. Then push." Pushed Dec 24.
-- Still owed: Gemini's pass (it went up ahead of it), and a look at the first push run and the first daily run on GitHub.
+- Still owed: Gemini's pass (it went up ahead of it), and a look at the first daily run on GitHub.
