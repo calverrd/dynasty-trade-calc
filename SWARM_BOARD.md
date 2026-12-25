@@ -1124,3 +1124,10 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - New: AGENTS.md. No page, builder, model, number or data file changed; no NUMBERS rows. Wording only, allowed on main before Week 18 ends.
 - Tests: none cover it (rule 9, light: text with no number and no logic).
 - Branch pushed Dec 25 (the owner typed it) and a pull request to main opened. Not merged, not live. Needs: the owner's review and merge.
+
+### Log — Fable's review files start with "fable" (Dec 25, branch `agents-md`, second commit; pushed the same day, the owner typed it)
+- Owner: "anytime you need something reviewed, you start the file name with fable since that is who will be reviewing it." Asked about Gemini: "Gemini still helps. Fable is a last line of defense that gives everything a final look over".
+- CLAUDE.md: rule 11 (new: `fable-<topic>-<mon><day>.zip` with `FABLE_BRIEF.md` inside, kept outside the repo; Fable's look last, after Gemini's), rule 4's bundle line. tests/check_review_zip.py: reads `FABLE_BRIEF.md` for a zip whose name starts with "fable", `FOR_GEMINI.md` otherwise.
+- No page, builder, model, number or data file changed; no NUMBERS rows. Docs and a test tool, allowed on main before Week 18 ends.
+- Tests: 6 of 6 as expected; old checker fails A and F (and reports the wrong reason on B, passes C), on made-up zips outside the repo.
+- Pushed Dec 25 (the owner typed it) to PR #1. Not merged, not live. Needs: the owner's review and merge.

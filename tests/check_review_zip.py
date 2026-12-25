@@ -2,8 +2,9 @@
 """Check a review zip before it goes to an outside reviewer (CLAUDE.md rule 4: bundle completeness).
 
 1. Every file REDACTIONS.json lists (sha256_of_originals) is in the zip.
-2. Every file FOR_GEMINI.md names in backticks is in the zip (a partial path like `lab61/PLAN.md` matches the end of a
-   path; a pattern like `*_out.txt` must match at least one file).
+2. Every file the brief names in backticks is in the zip. The brief is FOR_GEMINI.md, or FABLE_BRIEF.md when the zip's
+   name starts with "fable" (CLAUDE.md rule 11). A partial path like `lab61/PLAN.md` matches the end of a
+   path; a pattern like `*_out.txt` must match at least one file.
 3. No compiled files (__pycache__, .pyc): a review zip holds sources only.
 4. Nothing identifying is in any file:
    - built in: real-looking 17-20 digit ids and trade codes ("h" + 15 hex). Placeholders pass: 8 then 18 digits (the
@@ -14,7 +15,7 @@
 usage: python3 tests/check_review_zip.py <review.zip> --terms <local terms file>     exit 1 on any problem
        (without --terms it refuses to pass the zip: exit 2)
 """
-import fnmatch, json, re, sys, zipfile
+import fnmatch, json, os, re, sys, zipfile
 
 args = sys.argv[1:]
 if "--terms" not in args or args.index("--terms") + 1 >= len(args):
@@ -26,17 +27,18 @@ if not terms: print("check_review_zip: the terms file is empty", file=sys.stderr
 z = zipfile.ZipFile(zpath)
 files = [n for n in z.namelist() if not n.endswith("/")]
 fails, named = [], set()
+BRIEF = "FABLE_BRIEF.md" if os.path.basename(zpath).lower().startswith("fable") else "FOR_GEMINI.md"   # (Dec 25) rule 11
 if "REDACTIONS.json" not in files: fails.append("REDACTIONS.json is missing")
 else:
     for f in json.loads(z.read("REDACTIONS.json"))["sha256_of_originals"]:
         if f not in files: fails.append(f"listed in REDACTIONS.json but not in the zip: {f}")
-if "FOR_GEMINI.md" not in files: fails.append("FOR_GEMINI.md is missing")
+if BRIEF not in files: fails.append(f"{BRIEF} is missing")
 else:
-    brief = z.read("FOR_GEMINI.md").decode("utf-8")
+    brief = z.read(BRIEF).decode("utf-8")
     named = set(re.findall(r"`([\w.*/-]+\.(?:md|mjs|py|yml|json|txt|html|csv))`", brief))
     for f in sorted(named):
         hit = any(fnmatch.fnmatch(n, f) or fnmatch.fnmatch(n, "*/" + f) for n in files) if "*" in f else any(n == f or n.endswith("/" + f) for n in files)
-        if not hit: fails.append(f"named in FOR_GEMINI.md but not in the zip: {f}")
+        if not hit: fails.append(f"named in {BRIEF} but not in the zip: {f}")
 for n in files:
     if "__pycache__/" in n or n.endswith(".pyc"): fails.append(f"compiled file in the zip: {n}")
 # (Dec 13) a 17-20 digit run that is part of a decimal (the prospect dataset's 0.00980392156862745) is not an id
