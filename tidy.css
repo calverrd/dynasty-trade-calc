@@ -168,6 +168,7 @@ html.nl.tidy:not(.tidy-why) #tradeTake .mt-1\.5 > :first-child { display: none; 
 html.nl.tidy:not(.tidy-why) #tradeTake .grid.grid-cols-2 { display: flex; gap: 6px; }
 html.nl.tidy:not(.tidy-why) #tradeTake .grid.grid-cols-2 > * { flex: 1 1 auto; min-width: 21%; padding: 6px 3px; text-align: center; }   /* "This season" takes a little more where the phone's font is wide */
 html.nl.tidy:not(.tidy-why) #tradeTake .grid.grid-cols-2 > * > :first-child { text-transform: none; letter-spacing: 0; font-size: 11px; font-weight: 600; white-space: nowrap; }
+html.nl.tidy:not(.tidy-why) #tradeTake .grid.grid-cols-2 > * > :nth-child(2) { white-space: nowrap; }   /* "+1040%": a bare roster adding a stud */
 html.nl.tidy:not(.tidy-why) #tradeTake .grid.grid-cols-2 > * > :nth-child(3), html.nl.tidy:not(.tidy-why) [data-holdchg] { display: none; }
 html.nl.tidy:not(.tidy-why) #tradeTake .take-you { margin-top: 8px; padding: 0; border: 0; background: none; font-weight: 500; font-size: 13px; line-height: 18px; }
 html.nl.tidy:not(.tidy-why) #verdictCard > :not(#consensusBox):not(#balanceChips):not(#lineupImpactBox) { display: none; }

@@ -36,7 +36,7 @@ try {
   const all = v => new RegExp(`given ${v},${v},${v},${v} \\| own ${v},${v},${v},${v} \\| cwd ${v},${v},${v},${v} \\| py ${v} \\| other 5`), before = snap();
   for (const [nm, env, v] of [['saved', { PRICES: 'saved' }, 111], ['no setting', {}, 111], ['live', { PRICES: 'live' }, 999]]) {
     let r = cli(['run', 'check_reads.mjs', '--x'], env); ok(`A ${nm}: every way a check can reach a price file gives ${v}`, r.code === 0 && all(v).test(r.out) && /arg --x/.test(r.out), r.out);
-    r = cli(['run', 'check_reads.py'], env); ok(`A ${nm}: and in Python`, r.code === 0 && r.out.includes(`py own ${v} cwd ${v}`), r.out);
+    r = cli(['run', 'check_reads.py'], env); ok(`A ${nm}: and in Python${v === 111 ? ', and the copy is marked as one' : ''}`, r.code === 0 && r.out.includes(`py own ${v} cwd ${v} mark ${v === 111 ? 'True' : 'False'}`), r.out);
     r = cli(['run', 'scripts/lab.mjs'], env); ok(`A ${nm}: and in a lab's script, by its path`, r.code === 0 && all(v).test(r.out), r.out);
     ok(`A ${nm}: the log says which prices`, new RegExp(v === 111 ? 'Prices: saved, Jan 2, 2026' : 'Prices: live, 2026-01-09').test(r.out), r.out);
     REAL.forEach(f => { const x = cli(['run', path.basename(f)], env); ok(`A ${nm}: ${path.basename(f)} reads the real files`, x.out.includes('py own 999 cwd 999 mark False') && /real files/.test(x.out), x.out); });
@@ -57,19 +57,22 @@ try {
 
   // C
   const chk = (n, body) => put(`${R}/tests/site/check_${n}.mjs`, `import fs from 'fs'; const v = JSON.parse(fs.readFileSync('ktc.json', 'utf8')).players[0].v, F = []; ${body}; F.forEach(f => console.log('FAIL ' + f)); process.exit(F.length ? 1 : 0);`);
-  chk('leans', `if (v > 500) F.push('a price :: is ' + v)`); chk('broken', `F.push('always wrong :: ' + v)`); chk('both', `F.push('always wrong'); if (v > 500) F.push('and a price')`); chk('fine', '');
+  chk('leans', `if (v > 500) F.push('a price :: is ' + v)`); chk('broken', `F.push('always wrong :: ' + v)`); chk('both', `F.push('always wrong'); if (v > 500) F.push('and a price')`); chk('fine', ''); chk('swap', `F.push(v > 500 ? 'a price' : 'something else')`);
   chk('flaky', `const f = ${JSON.stringify(path.join(T, 'flaky'))}; if (v > 500 && !fs.existsSync(f)) { fs.writeFileSync(f, ''); F.push('too slow'); }`); chk('env', `if (v > 500 || process.env.SHARD !== '1/2' || process.env.OFFLINE !== '1') F.push('half ' + process.env.SHARD)`);
   chk('list', `if (v > 500) { console.log('### Failed\\n- **a name**: it is ' + v + '\\n\\n### Passed\\n- another'); process.exit(1); }`); chk('dies', `if (v > 500) throw new Error('no such player')`); chk('lab', `if (v > 500) { console.log('SELFTEST FAILED: a move that moved nothing'); process.exit(1); }`);
   const live = { PRICES: 'live' }, row = (md, n) => (md.split('\n').find(l => l.startsWith(`| ${n}`)) || '');
-  for (const [n, e] of [['leans'], ['broken'], ['both'], ['fine'], ['flaky'], ['env', { SHARD: '1/2', OFFLINE: '1' }], ['list'], ['dies'], ['lab']]) { const r = cli(['run', `check_${n}.mjs`], { ...live, ...e }); ok(`C ${n}: the step's own answer stands`, r.code === (n === 'fine' ? 0 : 1), r.out); }
+  for (const [n, e] of [['leans'], ['broken'], ['both'], ['fine'], ['flaky'], ['env', { SHARD: '1/2', OFFLINE: '1' }], ['list'], ['dies'], ['lab'], ['swap']]) { const r = cli(['run', `check_${n}.mjs`], { ...live, ...e }); ok(`C ${n}: the step's own answer stands`, r.code === (n === 'fine' ? 0 : 1), r.out); }
   cli(['run', 'check_leans.mjs'], live); summary(); const a = cli(['again'], live), md = summary();
   ok('C leans on a price: passes on the saved ones, fails twice on the day\'s', /1 failed \| passes \| \*\*Today's prices bring it out \(twice\)/.test(row(md, 'check_leans.mjs')), md); ok('C and it is not called harmless', /or the page has a fault that only these prices show/.test(row(md, 'check_leans.mjs')));
   ok('C broken: not the prices', /1 failed \| 1 failed \| \*\*Not the prices/.test(row(md, 'check_broken.mjs')), md); ok('C two reasons: the one that\'s only today\'s is marked', /2 failed \| 1 failed \| \*\*Not the prices.*1 of the 2 fail/.test(row(md, 'check_both.mjs')) && /- and a price \*\*\(today's prices only\)/.test(md) && /- always wrong\n/.test(md), md);
+  ok('C another line fails on the saved ones: not called "not the prices", and both are listed', /1 failed \| 1 failed \| \*\*Not the same failure/.test(row(md, 'check_swap.mjs')) && /- today's prices: a price\n- saved prices: something else\n/.test(md), md);
   ok('C flaky: timing', /passes \| \*\*Timing, not prices/.test(row(md, 'check_flaky.mjs')), md); ok('C the step\'s own settings go with it', /passes/.test(row(md, 'check_env.mjs (half 1/2)')), md); ok('C a Failed list and a crash count too', /- a name\n/.test(md.replace('a name: it is 999', 'a name')) && /passes/.test(row(md, 'check_dies.mjs')) && /stopped without naming a line/.test(md) && /- a move that moved nothing\n/.test(md), md);
   ok('C one that passed isn\'t there, one that failed twice is there once', !md.includes('check_fine') && md.split('\n').filter(l => l.startsWith('| check_leans')).length === 1, md); ok('C it doesn\'t change the run\'s result', a.code === 0);
   ok('C asked again, there is nothing left', /No check that reads prices has failed/.test(cli(['again'], live).out));
   { cli(['run', 'check_leans.mjs'], live); summary(); const t0 = Date.now(), r = cli(['again'], { ...live, JOB_START: String(Math.floor(Date.now() / 1000) - 39 * 60), JOB_MINUTES: '40' }), m = summary(); ok('C no time left: said, not started', /not run \| No time left/.test(row(m, 'check_leans.mjs')) && !/=== check_leans/.test(r.out) && Date.now() - t0 < 5000, m); }
   { cli(['run', 'check_leans.mjs'], live); summary(); cli(['again'], { ...live, JOB_START: String(Math.floor(Date.now() / 1000)), JOB_MINUTES: '40' }); ok('C time enough: run', /passes/.test(row(summary(), 'check_leans.mjs'))); }
+  { chk('slow', `const t = Date.now(); while (Date.now() - t < 8000); if (v > 500) F.push('a price')`); cli(['run', 'check_slow.mjs'], live); summary(); cli(['again'], { ...live, JOB_START: String(Math.floor(Date.now() / 1000) - 40 * 60 + 201), JOB_MINUTES: '40' }); const m = summary();
+    ok('C time for the saved run only: today\'s prices or timing, not one of them', /passes \| \*\*Today's prices, or timing/.test(row(m, 'check_slow.mjs')), m); }
   { const r = cli(['run', 'check_broken.mjs'], {}); ok('C on saved prices a failure is a failure', r.code === 1); ok('C and there\'s nothing to compare', /not a price move/.test(cli(['again'], {}).out)); }
 
   // D

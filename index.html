@@ -1520,7 +1520,10 @@
         if (r === 1) { gs.forEach(g => g.t.forEach(t => left.add(t))); brTitleGames(B, 2).forEach(e => [e.t1, e.t2].forEach(t => { if (t != null) left.add(Number(t)); })); }   // round 2's teams: those with a bye
         if (!gs.length || left.has(null) || (r > 1 && left.size !== 2 * gs.length)) return null;
         const free = [...left].filter(t => !gs.some(g => g.t.includes(t))).sort((a, b) => fav(a) - fav(b));
-        if (r > 1) gs.forEach(g => { if (g.t[0] == null) g.t[0] = free.shift(); if (g.t[1] == null) g.t[1] = free.pop(); });
+        if (r > 1) {   // (Dec 24, Gemini) a team already posted meets the worst left, whichever side it's posted on (on the second one it met the best left), then best against worst, as the title odds pair them
+          gs.filter(g => (g.t[0] == null) !== (g.t[1] == null)).sort((x, y) => fav(x.t[0] ?? x.t[1]) - fav(y.t[0] ?? y.t[1])).forEach(g => { g.t[g.t[0] == null ? 0 : 1] = free.pop(); });
+          gs.filter(g => g.t[0] == null && g.t[1] == null).forEach(g => { g.t = [free.shift(), free.pop()]; });
+        }
         for (const { e, t: [a, b] } of gs) {
           const w = e.w != null ? Number(e.w) : fav(a) <= fav(b) ? a : b; if (a == null || b == null || a === b || (w !== a && w !== b)) return null;
           games++; if (e.w != null) decided++; won[e.m] = w; out.set(w === a ? b : a, r); left.delete(w === a ? b : a);
@@ -3796,7 +3799,7 @@
           else if (!field && dq && stand.some(r => Number(r.settings?.division))) field = new Set(playoffSeeds(best.map((_, i) => i), 0, dq, best.map(r => Number(r.settings?.division) || 0)).map(i => best[i].roster_id));
           if (field) { const inn = best.filter(r => field.has(r.roster_id)).reverse(); if (po) inn.sort(byRun(po)); sortedForDraft.splice(0, sortedForDraft.length, ...sortedForDraft.filter(r => !field.has(r.roster_id)), ...inn); }
         }
-        if (po) BRACKET_NOTE = po.decided < po.games ? 'playoff games already played are counted, and those still to play go to the better record' : 'the playoffs are over, so this is how they finished';
+        if (po) BRACKET_NOTE = po.decided < po.games ? 'playoff games Sleeper has settled are counted (after a round that can take it a day or two), and the rest go to the better record; teams out in the same round go worst record first' : 'the playoffs are over; teams out in the same round go worst record first';
         if (tbLeague && !orderSet) {
           const pinned = applyBracketPins(sortedForDraft, lbr, wbr);
           if (pinned) { sortedForDraft.splice(0, sortedForDraft.length, ...pinned.order); BRACKET_NOTE = `${BRACKET_NOTE ? BRACKET_NOTE + '; ' : ''}${pinned.note}`; }
@@ -6544,20 +6547,24 @@
               const free = freeCuts(k).slice(0, cuts), pool = benchCutOrder(k, ctx.afterIds[k], archMode(A0), inPl.map(p => p.id)).slice(0, cuts - free.length);
               const cost = pool.reduce((s0, id) => s0 + (V[id] || 0), 0);
               rw.cut = pool.length || free.length ? cost : null;   // (R43 raw) value cut to make room
-              if (pool.length) add(-Math.min(6, cost / maxT * 100 * 0.6), `Has to cut ${[...free.map(x => x.n), ...pool.map(id => P[id]?.name)].filter(Boolean).join(', ')} to make room (${fmt(cost)} value).`, 'roster');
-              else if (free.length) add(0, `Has to cut ${free.map(x => x.n).join(', ')} to make room (no trade value).`, 'roster');
+              // (Dec 24, Gemini) likely: who goes is our guess (of 121 real drops by teams with a player nobody values, 43 were him), only the number is sure
+              const names = [...free.map(x => x.n), ...pool.map(id => P[id]?.name)].filter(Boolean), who = [...new Set(names)].map(x => { const c = names.filter(z => z === x).length; return c > 1 ? `${c} ${x.replace(/^a /, '')}s` : x; }).join(', '), must = `Has to cut ${cuts === 1 ? 'a player' : `${cuts} players`} to make room, likely ${who}`;
+              if (pool.length) add(-Math.min(6, cost / maxT * 100 * 0.6), `${must} (${fmt(cost)} value).`, 'roster');
+              else if (free.length) add(0, `${must} (no trade value).`, 'roster');
             } else if (net > 0) add(0, `Has ${open} open roster spot${open === 1 ? '' : 's'}, so no cuts needed.`, 'roster');
           }
           // the mirror: sending more players than you get back opens roster spots, worth the best free agents
           // you'd add with them (only when the roster is full today; with open spots you could add them anyway)
           if (net < 0 && activeLeague.rosterCap) {
             const active = t.nAct != null ? t.nAct : (t.ids || []).filter(id => !(t.res || []).includes(id) && !(t.tx || []).includes(id)).length;
-            const open = Math.max(0, activeLeague.rosterCap - active);
-            if (open === 0) {
-              const fas = topFreeAgents(A0, -net);
+            // (Dec 24, Gemini) gain: the spots free after it. A team over its limit gets back under it first, and was credited with free agents it has no room for
+            const open = Math.max(0, activeLeague.rosterCap - active), spots = Math.max(0, activeLeague.rosterCap - active - net);
+            if (!spots) add(0, `Over the roster limit now, so no spot opens.`, 'roster');
+            else if (open === 0) {
+              const fas = topFreeAgents(A0, spots);
               const gain = fas.reduce((s0, id) => s0 + (V[id] || 0), 0);
               rw.fa = fas.length ? gain : null;   // (R43 raw) free-agent value the opened spots bring
-              if (fas.length) add(Math.min(6, gain / maxT * 100 * 0.6), `Opens ${-net === 1 ? 'a roster spot' : `${-net} roster spots`}: top free agent${fas.length > 1 ? 's' : ''} for a ${A0 === 'contender' ? 'contender' : A0 === 'rebuild' ? 'rebuilder' : 'team like this'}: ${fas.map(id => P[id].name).join(', ')} (${fmt(gain)} value).`, 'roster');
+              if (fas.length) add(Math.min(6, gain / maxT * 100 * 0.6), `Opens ${spots === 1 ? 'a roster spot' : `${spots} roster spots`}: top free agent${fas.length > 1 ? 's' : ''} for a ${A0 === 'contender' ? 'contender' : A0 === 'rebuild' ? 'rebuilder' : 'team like this'}: ${fas.map(id => P[id].name).join(', ')} (${fmt(gain)} value).`, 'roster');
             } else add(0, `Already has ${open} open roster spot${open === 1 ? '' : 's'}, so the extra ${-net === 1 ? 'spot adds' : 'spots add'} little.`, 'roster');
           }
           if (inPl.length >= 2) {
@@ -6790,7 +6797,7 @@
           cell('Hit', sIn.yN || sOut.yN ? `${z(dH, 0.05) >= 0 ? '+' : '−'}${Math.abs(z(dH, 0.05)).toFixed(1)}` : '—', sIn.yN || sOut.yN ? tone(dH, 0.3) : 'text-[#5d6672] dark:text-[#98a2ae]', sIn.yN || sOut.yN ? `expected hits · get ${sIn.yHits.toFixed(1)}, give ${sOut.yHits.toFixed(1)}` : 'no young players or picks in the deal', 'Who gets more likely starters: expected hits = hit odds added up for Years 0–3 players and rookie picks received, minus those sent (the Model read below). Veterans are not in this number.')];
         // the card's own formatted strings, so the prompt can't round differently from the strip
         aiReads = { x, hold: pc(v + fut[x]), chg: pc(fut[x]), holdOdds: holdHitOdds(v + fut[x], dH), hit: sIn.yN || sOut.yN ? `get ${sIn.yHits.toFixed(1)}, give ${sOut.yHits.toFixed(1)}` : null, season: nowP[x] != null ? pc(nowP[x]) : null, stale: stale.slice() };
-        if (nowP[x] != null) cells.push(cell('This season', pc(nowP[x]), tone(nowP[x], 1), `${mine ? 'your' : 'this side’s'} starting lineup, after vs before`, "This side's starting lineup after the trade vs before (long-term injuries left out)."));
+        if (nowP[x] != null) cells.push(cell(CAT.now, pc(nowP[x]), tone(nowP[x], 1), `${mine ? 'your' : 'this side’s'} starting lineup, after vs before`, "This side's starting lineup after the trade vs before (long-term injuries left out)."));
         return `<div class="mt-1.5"><div class="text-[11px] text-[#5d6672] dark:text-[#98a2ae] mb-1"><strong>${mine ? 'For you' : esc(nm[x])}</strong>, ${cells.length === 4 ? 'four' : 'three'} separate reads (the call is scored mostly on Market and your timeline):</div><div class="grid grid-cols-2 ${cells.length === 4 ? 'sm:grid-cols-4' : 'sm:grid-cols-3'} gap-1.5">${cells.join('')}</div>${stale.length ? `<div class="mt-1 text-[10px] text-amber-800 dark:text-amber-300">Hit uses last season's end-of-rookie-year odds for ${esc(stale.join(', '))}: too early this season to move them, so read it loosely.</div>` : ''}</div>`;
       })();
       // "What flips this": value the user's side would need, matched to a pick; acceptance cue when it's lopsided for them
@@ -8174,7 +8181,7 @@
           : '';
         // (Dec 24) renewed, and the draft still to come: whose order this is
         const own = !!(DRAFT_DUE && DRAFT_DUE.set), from = document.getElementById('draftOrderFrom'); from.classList.toggle('hidden', !DRAFT_DUE); document.getElementById('draftOrderBy').classList.toggle('hidden', own);
-        from.textContent = own ? 'Your league set this order on Sleeper.' : `By last season's final standings, until your league sets the order on Sleeper.`; document.getElementById('draftOrderWord').textContent = own ? 'The' : 'Projected';
+        from.textContent = own ? 'Your league set this order on Sleeper.' : `By last season's finish, until your league sets the order on Sleeper.`; document.getElementById('draftOrderWord').textContent = own ? 'The' : 'Projected';
         draftSub.textContent = own ? `The ${DRAFT_YEARS[0]} draft hasn't been held yet, so its picks are still in play, each at its real slot.${scaleNote}` : `${DRAFT_DUE ? `The ${DRAFT_YEARS[0]} draft hasn't been held yet, so its picks are still in play. ` : ''}${activeLeague.draftOrder === 'maxpf' ? 'Teams that miss the playoffs pick first, lowest Max PF first (Max PF = what the best possible lineup would have scored each week); the playoff teams pick after them in the order they go out, the champion last.' : activeLeague.draftLottery ? `Projected by standings (worst record first, lower PF breaks ties), with the playoff teams last in the order they go out; this league uses a weighted lottery, so ${DRAFT_YEARS[0]} .01–.10 picks in every round are valued at the lottery average for their projected slot (the Draft Board has each slot's lottery odds).` : rulesOf(activeLeague)?.draft === 'toiletbowl' ? `Toilet Bowl league: the 4 non-playoff teams play for picks 1–4 (winner gets 1.01), other playoff teams pick 5–10 worst record first, runner-up 11, champion 12; projected by standings until those games are final.` : 'Worst record picks first (lower PF breaks ties), with the playoff teams last in the order they go out, the champion last.'}${BRACKET_NOTE ? ` ${BRACKET_NOTE.charAt(0).toUpperCase()}${BRACKET_NOTE.slice(1)}.` : ''} Saved per league. Sets Early (1–${earlyCut}), Mid (${earlyCut + 1}–${midCut}), and Late (${midCut + 1}–${nTeams}) ${DRAFT_YEARS[0]} pick tiers. ${DRAFT_YEARS[0]} picks are valued at their projected slot (e.g. 1.03).${scaleNote}`;
       }
 
@@ -9118,7 +9125,9 @@
       const bold = t => `<b class="text-[#1c2430] dark:text-[#e6e9ee]">${t}</b>`, more = t => ` If there's another run before kickoff, it ${t}.`;
       if (L.length) { const has = `${L.map(([p, v]) => `${WX_LAB[p] || p} ${wxPct(v)}`).join(', ')}, from the forecast of ${esc(at(Date.parse((x && x.at) || d.wx.built)))}.`; return say(s.parts.length || g.ko <= now ? `${bold('In Proj already:')} ${has} Don't take it off again.` : `${bold('Still in Proj:')} ${has} It looks fine now.${more('takes this out')}`); }
       if (!s.parts.length || g.ko <= now) return '';   // nothing to put in, or too late to
-      if (g.ko - ran > WX_PROJ_H * 36e5) return say(`${wxEarly(g, now) ? 'Forecasts this far out change a lot. ' : ''}Not in Proj yet: a forecast goes in once kickoff is ${WX_PROJ_H} hours away or less.`);
+      if (wxEarly(g, now)) return say(`Forecasts this far out change a lot. Not in Proj yet: a forecast goes in once kickoff is ${WX_PROJ_H} hours away or less.`);
+      // (Dec 24, Gemini) kickoff is near enough by now, but the last run was too early. The line above stood here too, telling him to wait for hours that had passed
+      if (g.ko - ran > WX_PROJ_H * 36e5) return say(`Not in Proj yet: the last projections run (${esc(at(ran))}) was more than ${WX_PROJ_H} hours before kickoff.${more('puts this in')}`);
       return say(x && !x.none ? `Not in Proj: at the last projections run (${esc(at(ran))}) the forecast here was fine.${more('picks this up')}` : `Not in Proj: the last projections run (${esc(at(ran))}) had no forecast for this game.${more('tries again')}`);
     }
     function wxCard(g, now, mine) {
@@ -12046,7 +12055,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
-      ['Dec 24', 'Small fixes from an outside audit. In TE-premium leagues a tight end\'s FantasyCalc 30-day change now matches the price shown (it left the premium out, and could read as a huge riser). When a team\'s top kicker is ruled out, the one filling in gets our projection. Projections and older months of the Trade Log that don\'t load can be tried again without reloading the page. And another website can no longer change what this site has saved in your browser.'],
+      ['Dec 24', 'Small fixes from an audit of the whole site. In TE-premium leagues a tight end\'s FantasyCalc 30-day change now matches the price shown (it left the premium out, and could read as a huge riser). When a team\'s top kicker is ruled out, the one filling in gets our projection. A team over its roster limit is no longer credited with free agents it has no room for. Projections and older months of the Trade Log that don\'t load can be tried again without reloading the page. And another website can no longer change what this site has saved in your browser.'],
       ['Dec 24', 'New layout for phones, to try: More → New layout. One slim bar at the top, five buttons at the bottom, and one-line-a-team rows on League and Trade Chart, a whole trade and its verdict on one screen, and a player card with his main numbers on top. Off unless you turn it on; the numbers are the same either way.'],
       ['Dec 24', 'League: the projected draft order follows the playoffs. Playoff teams pick in the order they go out, the champion last, and a team that has lost its Toilet Bowl game no longer shows at 1.01. All nine rookie drafts that three of the built-in leagues have held since 2024 went that way. An order your league sets on Sleeper still comes first.'],
       ['Dec 24', 'Trade Calc: the trade card\'s roster line. A player sent from an IR or taxi slot frees no active spot, and when someone has to go, a player with no trade value goes first (a spare kicker or defense too). Scout\'s likely drop goes by the same rule. The card also said a backup "missed" games he only played on special teams; it says no offensive snaps now. Ask AI: the text says KTC and FantasyCalc each use their own scale (it said FantasyCalc\'s were converted). League: a team\'s roster count is Sleeper\'s, and Trade History says how many trades are graded.'],
@@ -12306,9 +12315,9 @@
       const AB_CH = [];   // (Dec 9) the status pills, kept for the New look's chip strip
       const pill = (k, v, tip) => { try { AB_CH.push([k, v, tip || '']); } catch (e) { /* AB_CH not made yet */ } return `<span class="px-2 py-1 rounded-full border border-[#e3e6eb] dark:border-[#2a3039] bg-[#f6f7f9] dark:bg-[#0f1216]"${tip ? ` title="${esc(tip)}"` : ''}><span class="text-[#5d6672] dark:text-[#98a2ae]">${k}</span> <strong>${v}</strong></span>`; };
       const draftRule = l => { const r = rulesOf(l) || {};
-        if (l.draftOrder === 'maxpf') return 'lowest Max PF first among non-playoff teams, then the playoff field in the order it goes out';
+        if (l.draftOrder === 'maxpf') return 'lowest Max PF first among non-playoff teams, then the playoff field in the order it goes out (same round: worst record first)';
         if (r.bracket) return 'Toilet Bowl for 1.01–1.04, then the playoff field worst-first (bracket results pin slots)';
-        return (r.quota ? 'teams outside the division playoff quotas first, ' : '') + (l.draftLottery ? 'standings + weighted lottery' : 'standings') + ', playoff teams last in the order they go out'; };
+        return (r.quota ? 'teams outside the division playoff quotas first, ' : '') + (l.draftLottery ? 'standings + weighted lottery' : 'standings') + ', playoff teams last in the order they go out (same round: worst record first)'; };
       const hist = HISTORY && HISTORY.dates ? Math.min(30, HISTORY.dates.length) : null;
       const lg = activeLeague || {};
       const fmtLg = synced ? `${esc(lg.name || 'League')} · ${lg.numTeams || dash}T · ${useSfValues(lg) ? (lg.isSf ? 'SF' : '1-QB, SF values') : '1-QB'}${lg.tep ? ` · ${lg.tep} TEP` : ''}` : dash;

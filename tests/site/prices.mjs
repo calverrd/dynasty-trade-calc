@@ -94,7 +94,7 @@ async function again() {
   const by = new Map((fs.existsSync(FAILED) ? fs.readFileSync(FAILED, 'utf8') : '').split('\n').filter(Boolean).map(s => JSON.parse(s)).map(x => [JSON.stringify([x.file, x.args, x.env]), x])), L = [...by.values()];
   fs.rmSync(FAILED, { force: true });
   if (!L.length) { console.log('No check that reads prices has failed.'); return; }
-  const S = day(savedDay()), end = process.env.JOB_START && process.env.JOB_MINUTES ? (Number(process.env.JOB_START) + 60 * Number(process.env.JOB_MINUTES) - 120) * 1000 : Infinity, fits = x => Date.now() + 1250 * x.secs < end;
+  const S = day(savedDay()), end = process.env.JOB_START && process.env.JOB_MINUTES ? (Number(process.env.JOB_START) + 60 * Number(process.env.JOB_MINUTES) - 120) * 1000 : Infinity, fits = x => Date.now() + 1250 * Math.max(60, x.secs) < end;   // 60: one that crashed after 4 seconds may take minutes when it doesn't (Dec 24, Gemini)
   const rows = [], n = a => `${a.length || 1} failed`;
   for (const x of L.sort((a, b) => a.secs - b.secs)) {   // short ones first, so a long one can't take everyone's time
     const nm = path.basename(x.file) + (x.env.SHARD ? ` (half ${x.env.SHARD})` : '') + (x.env.BROWSER ? ` (${x.env.BROWSER})` : ''); let s, say, more = x.fails;
@@ -104,10 +104,14 @@ async function again() {
       s = n(a.fails); const only = x.fails.filter(f => !a.fails.includes(f));
       say = `**Not the prices.** It fails on the saved ones too: the page, the check, or other data of the day (projections, injuries, stats).${only.length && a.fails.length ? ` ${only.length} of the ${x.fails.length} fail on today's prices only; they're marked.` : ''}`;
       if (a.fails.length) more = x.fails.map(f => (only.includes(f) ? `${f} **(today's prices only)**` : f));
+      if (x.fails.length && a.fails.length && only.length === x.fails.length) {   // (Dec 24, Gemini) nothing in common: the saved run's failure says nothing about today's
+        say = '**Not the same failure.** What failed on today\'s prices passes on the saved ones, and something else fails there. Read both: the first may be a price, the second isn\'t (or it\'s one line with the day\'s numbers in its name).';
+        more = [...x.fails.map(f => `today's prices: ${f}`), ...a.fails.map(f => `saved prices: ${f}`)];
+      }
     } else {
       s = 'passes'; let b = null; if (fits(x)) { console.log(`\n=== ${nm} on today's prices, a second time`); b = await go('live', x); }
-      say = b && !b.code ? '**Timing, not prices.** It passed on today\'s prices the second time.'
-        : `**Today's prices bring it out${b ? ' (twice)' : ''}.** Either the check leans on a price, or the page has a fault that only these prices show, as with the starter on his bye on Dec 24. Read the line before calling it a price move.`;
+      say = !b ? '**Today\'s prices, or timing.** It passes on the saved ones, and there was no time to try today\'s again. Run it by hand to know: Actions → Site checks → Run workflow → live.' : b && !b.code ? '**Timing, not prices.** It passed on today\'s prices the second time.'
+        : `**Today's prices bring it out (twice).** Either the check leans on a price, or the page has a fault that only these prices show, as with the starter on his bye on Dec 24. Read the line before calling it a price move.`;
     }
     rows.push([nm, n(x.fails), s, say, more]);
   }

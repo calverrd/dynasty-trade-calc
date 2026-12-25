@@ -1,4 +1,4 @@
-// What comes from outside, and what doesn't come at all (Dec 24 2026, from an outside audit of the whole repo). Headless Chromium, a made-up league, no network:
+// What comes from outside, and what doesn't come at all (Dec 24 2026, from Gemini's audit of the whole repo). Headless Chromium, a made-up league, no network:
 //   A. another site names a tab "dtc:..." and sends it here, by a link or window.open: nothing it wrote is saved, nothing runs, the name is gone, and a later reload doesn't read it either.
 //      The page's own reload still brings its note, but only the keys these pages use (check_paths part K has the whole trip with storage off)
 //   B. a saved league with code in every field: every tab opens and none of it runs. A good saved league comes back as it was
