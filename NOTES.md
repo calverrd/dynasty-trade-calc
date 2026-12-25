@@ -3012,6 +3012,13 @@ different filter, and it silently looks like a worse model rather than a wrong t
     season: on classes 2011–2020, at the mark after team games 14–15 with 6+ played, it said 84% and all 44 made it. Now it adds the chance this season ends as a hit to the
     chance a later one does, and says 97% there. Filed before its test (rookies_v2/PLAN.md, Amendment 3), worked out on 1999–2010, tested once on 2011–2020: a little closer at every
     position, 0.3238 to 0.3204 together. Coleman 50% to 92%, Tate 89% to 95%. Only this season's career numbers moved; the B2S odds, tiers and past classes don't use it.
+  - **A moved mock board stopped it, found before a Tuesday did (Dec 25).** Gemini reported that `prospects_v3/live_on_b2s.py` stops at all four positions. True, and the weekly job goes through it (`current.py` -> `grade.draft_day` -> `live_on_b2s.frame`): replayed on last season's files, the job
+    stopped at its first week. `frame()` wanted the class not drafted yet to match prospects_v3's input files pick for pick, and the first new board after those were built (Dec 23) didn't. Tuesday Dec 29 would have ended red with the tab still through Week 15; visitors saw nothing wrong.
+    Now that class comes from the live file, with school and status by name. Drafted classes still have to match. On the day the files last agreed (b58a137) all three outputs are the same to the byte, 2027 included, and the scores on file come out the same today.
+    `check_rookies_weekly.py` runs clean from Week 7 to Week 18. Gemini's own patch gave the same odds, but would have blanked the 2027 schools and status and dropped a 2027 tight end's weight once listed.
+  - **The daily board job now says so itself:** `tests/predraft/test_beta_board.py` (wr-model.yml) moves the boards as they really move, and the run ends red if the beta tabs' code can't read them. Eight planted faults, all caught.
+  - **Not done:** the Prospects 2.0 tab still shows the 2027 board of Dec 14; it's rebuilt by hand (`live_on_b2s.py`, then `make_beta_json.py`), and nothing schedules it. Players new to the boards since then have no school until prospects_v3's input files are built again.
+  - **Where I'd look hardest for my own error:** once the 2027 class is drafted it counts as a drafted class, so the job stops again until prospects_v3's input files hold its picks. That's on purpose, and the new check says so the same day.
 - **Swarm Pass 2 Batch A, Dec 17 (pipeline; each claim checked before the fix).** (1) stats-refresh.yml: Streamers and
   Grade streamers run only when the run builds projections (`steps.state.outputs.proj == 'true' || inputs.force_proj`).
   Both read proj_raw, which only the projection steps download; Dec 15's two extra runs ran them anyway and

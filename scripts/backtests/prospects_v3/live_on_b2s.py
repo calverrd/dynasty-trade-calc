@@ -29,7 +29,13 @@ def live(p):
 
 def frame(pos):
     """the live file's rows and inputs, with results from this folder's inputs file; 2005-2010, which the live files don't have, on this folder's inputs"""
-    f, d = live(pos); I = pd.read_csv(os.path.join(HERE, f"{pos.lower()}_inputs.csv")); D = I.merge(f.drop(columns=["wt"] if pos == "WR" else []), on=["yr", "pick"], how="left", suffixes=("", "_l")); new = D.yr >= FIRST; assert D[new].n.notna().all() and new.sum() == len(f), (pos, "the live file and the results file don't line up"); lp = np.log(D.pick)
+    f, d = live(pos); I = pd.read_csv(os.path.join(HERE, f"{pos.lower()}_inputs.csv")); assert I.yr.is_monotonic_increasing, pos; f = f.drop(columns=["wt"] if pos == "WR" else [])      # in order: what older classes lack is filled by row number below
+    # (Dec 25) a class still on the mock boards moves most mornings and has no results: its rows are the live file's, with the school and status by name. Asked to match the inputs
+    # file pick for pick, as the drafted classes must, it stopped this file, and with it the Tuesday job of the Rookies 2.0 tab, from the first board after that file was built (Dec 23)
+    last = f.yr[f.st != "proj"].max(); board, f, who, I = f[f.yr > last], f[f.yr <= last], I[I.yr > last], I[I.yr <= last]
+    D = I.merge(f, on=["yr", "pick"], how="left", suffixes=("", "_l")); new = D.yr >= FIRST; assert D[new].n.notna().all() and new.sum() == len(f), (pos, "the live file and the results file don't line up")
+    board = board.merge(who[["yr", "name", "college", "last_college", "status"]].drop_duplicates(["yr", "name"]).rename(columns={"name": "n"}), on=["yr", "n"], how="left"); board["status"] = board.status.fillna("projected")
+    D = pd.concat([D, board.rename(columns={c: f"{c}_l" for c in board if f"{c}_l" in D})], ignore_index=True); new = D.yr >= FIRST; lp = np.log(D.pick)
     if pos == "WR": J = W.load(os.path.join(HERE, "wr_inputs.csv")); D["ed"], D["eb"] = D.ed.where(new, J.ed), D.eb.where(new, J.eb); X = [np.log(D.rk.where(new, D["rank"]) + 2), D.ed, D.eb]; c = "p14"
     if pos == "RB":      # no forty on file yet: its expected value for his pick, and the Day 3 cut fades in for a pick that isn't made yet, as rbte_model.build does
         m, P = d["model"], PM.load("RB"); nf = D.nf.where(new, P.no_forty).astype(float); nf = nf.where(nf.notna(), 1 / (1 + np.exp(-(m["nf"]["intercept"] + m["nf"]["coef"] * lp)))); a, b = m["d3_ramp"]; d3 = np.where(D.st == "proj", ((D.pick - a) / (b - a)).clip(0, 1), D.pick > m["d3_from"]); X = [lp, (D.rs_l / 100).where(new, P.rs) if "rs_l" in D else (D.rs / 100).where(new, P.rs), nf * d3]; c = "ph"
