@@ -1346,4 +1346,7 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   Branch `slim-header` (00cef59: index.html, check_header.mjs, check_sync.mjs, site-checks.yml, NOTES, tests README): one row, 127 to 62 px at 1280; the rest opens from a settings button; phones unchanged.
   check_header 35 of 35; the other header suites pass. Not live: waits for the owner's push, and needs Gemini's confirmation (`header_review.zip`). No number or model change.
 - Dec 25, 1:22 p.m.: Player news had started no scheduled run in its first two hours (two runs, both from pushes); looked at again that afternoon.
+- Dec 25, 1:23 p.m.: owner pushed the slimmer header (main 00cef59); every job of GitHub's site checks passed. Still needs Gemini's confirmation.
+- Dec 25, 4:04 p.m.: Player news' first scheduled run, 4 h 41 min after it went live (set for every 15 minutes); notes from about 11:50 to 4:04 went by. Looked at again Dec 26, 9:10 a.m.
+- Dec 25, 4:15 p.m.: owner, "Push everything": check_tidy.mjs takes the Mixed market label too (main 082324a; the daily run failed on that day's prices, a test fault), and this board. January work stays off main.
 - Next free J68, N235, R74.
