@@ -1,11 +1,11 @@
 {
 "started": "2026-12-24T13:49:19+00:00",
 "every": 120.0,
-"checks": 163,
+"checks": 326,
 "failed": {},
 "allnew": [],
 "size": {
-"5": 163
+"5": 326
 },
 "notes": {
 "nfl654926": {
@@ -143,7 +143,183 @@
 "n": 173,
 "seen": "2026-12-24T19:11:31+00:00",
 "sid": "5850"
+},
+"nfl655006": {
+"t": "Bucky Irving: Remains DNP",
+"l": "https://www.rotowire.com/football/player/bucky-irving-17784",
+"d": "Thu, 24 Dec 2026 11:31:00 AM PST",
+"n": 190,
+"seen": "2026-12-24T19:35:45+00:00",
+"sid": "11584"
+},
+"nfl655009": {
+"t": "Amon-Ra St. Brown: Not seen Thursday",
+"l": "https://www.rotowire.com/football/player/amon-ra-st-brown-15332",
+"d": "Thu, 24 Dec 2026 11:45:00 AM PST",
+"n": 188,
+"seen": "2026-12-24T19:51:45+00:00",
+"sid": "7547"
+},
+"nfl655012": {
+"t": "Trevor Lawrence: Out of concussion protocol",
+"l": "https://www.rotowire.com/football/player/trevor-lawrence-15357",
+"d": "Thu, 24 Dec 2026 11:52:00 AM PST",
+"n": 181,
+"seen": "2026-12-24T19:55:45+00:00",
+"sid": "7523"
+},
+"nfl655016": {
+"t": "Jalen Coker: DNP due to quad injury",
+"l": "https://www.rotowire.com/football/player/jalen-coker-17976",
+"d": "Thu, 24 Dec 2026 12:04:00 PM PST",
+"n": 156,
+"seen": "2026-12-24T20:05:46+00:00",
+"sid": "11646"
+},
+"nfl655019": {
+"t": "Samaje Perine: Good to go against Indianapolis",
+"l": "https://www.rotowire.com/football/player/samaje-perine-11698",
+"d": "Thu, 24 Dec 2026 12:12:00 PM PST",
+"n": 149,
+"seen": "2026-12-24T20:15:46+00:00",
+"sid": "4147"
+},
+"nfl655020": {
+"t": "Chase Brown: Officially questionable for Saturday",
+"l": "https://www.rotowire.com/football/player/chase-brown-16934",
+"d": "Thu, 24 Dec 2026 12:16:00 PM PST",
+"n": 140,
+"seen": "2026-12-24T20:21:46+00:00",
+"sid": "9224"
+},
+"nfl655023": {
+"t": "Joe Burrow: Cleared to play Saturday",
+"l": "https://www.rotowire.com/football/player/joe-burrow-14442",
+"d": "Thu, 24 Dec 2026 12:23:00 PM PST",
+"n": 150,
+"seen": "2026-12-24T20:25:46+00:00",
+"sid": "6770"
+},
+"nfl655028": {
+"t": "Carnell Tate: Misses another practice",
+"l": "https://www.rotowire.com/football/player/carnell-tate-19268",
+"d": "Thu, 24 Dec 2026 12:33:00 PM PST",
+"n": 115,
+"seen": "2026-12-24T20:35:47+00:00",
+"sid": "13279"
+},
+"nfl655026": {
+"t": "Jeremiyah Love: Activated from injured reserve",
+"l": "https://www.rotowire.com/football/player/jeremiyah-love-19235",
+"d": "Thu, 24 Dec 2026 12:31:00 PM PST",
+"n": 179,
+"seen": "2026-12-24T20:35:47+00:00",
+"sid": "13287"
+},
+"nfl655035": {
+"t": "Aaron Jones: Clear for Saturday",
+"l": "https://www.rotowire.com/football/player/aaron-jones-11763",
+"d": "Thu, 24 Dec 2026 12:58:00 PM PST",
+"n": 145,
+"seen": "2026-12-24T21:01:48+00:00",
+"sid": "4199"
+},
+"nfl655033": {
+"t": "Pat Freiermuth: DNP for Thursday's practice",
+"l": "https://www.rotowire.com/football/player/pat-freiermuth-15267",
+"d": "Thu, 24 Dec 2026 12:47:00 PM PST",
+"n": 167,
+"seen": "2026-12-24T21:01:48+00:00",
+"sid": "7600"
+},
+"nfl655038": {
+"t": "Zach Charbonnet: Ruled out for Week 16",
+"l": "https://www.rotowire.com/football/player/zach-charbonnet-16897",
+"d": "Thu, 24 Dec 2026 1:03:00 PM PST",
+"n": 183,
+"seen": "2026-12-24T21:05:48+00:00",
+"sid": "9753"
+},
+"nfl655039": {
+"t": "Quinshon Judkins: Logs another full practice",
+"l": "https://www.rotowire.com/football/player/quinshon-judkins-18516",
+"d": "Thu, 24 Dec 2026 1:08:00 PM PST",
+"n": 108,
+"seen": "2026-12-24T21:11:48+00:00",
+"sid": "12512"
+},
+"nfl655041": {
+"t": "Stefon Diggs: Set for Week 16",
+"l": "https://www.rotowire.com/football/player/stefon-diggs-10133",
+"d": "Thu, 24 Dec 2026 1:12:00 PM PST",
+"n": 136,
+"seen": "2026-12-24T21:15:48+00:00",
+"sid": "2449"
+},
+"nfl655045": {
+"t": "Mike Evans: Misses another practice",
+"l": "https://www.rotowire.com/football/player/mike-evans-9253",
+"d": "Thu, 24 Dec 2026 1:20:00 PM PST",
+"n": 149,
+"seen": "2026-12-24T21:21:48+00:00",
+"sid": "2216"
+},
+"nfl655048": {
+"t": "Deebo Samuel: Another DNP on Thursday",
+"l": "https://www.rotowire.com/football/player/deebo-samuel-13429",
+"d": "Thu, 24 Dec 2026 1:24:00 PM PST",
+"n": 165,
+"seen": "2026-12-24T21:25:49+00:00",
+"sid": "5872"
+},
+"nfl655047": {
+"t": "Rhamondre Stevenson: Deemed limited at practice Thursday",
+"l": "https://www.rotowire.com/football/player/rhamondre-stevenson-15372",
+"d": "Thu, 24 Dec 2026 1:23:00 PM PST",
+"n": 133,
+"seen": "2026-12-24T21:25:49+00:00",
+"sid": "7611"
+},
+"nfl655053": {
+"t": "Bhayshul Tuten: Remains limited at practice Thursday",
+"l": "https://www.rotowire.com/football/player/bhayshul-tuten-18524",
+"d": "Thu, 24 Dec 2026 1:37:00 PM PST",
+"n": 133,
+"seen": "2026-12-24T21:41:49+00:00",
+"sid": "12490"
+},
+"nfl655056": {
+"t": "Amon-Ra St. Brown: 'Pain tolerance' to determine Week 16 status",
+"l": "https://www.rotowire.com/football/player/amon-ra-st-brown-15332",
+"d": "Thu, 24 Dec 2026 1:44:00 PM PST",
+"n": 252,
+"seen": "2026-12-24T21:45:49+00:00",
+"sid": "7547"
+},
+"nfl655060": {
+"t": "Emanuel Wilson: Slated for RB1 duties in Week 16",
+"l": "https://www.rotowire.com/football/player/emanuel-wilson-17593",
+"d": "Thu, 24 Dec 2026 1:56:00 PM PST",
+"n": 234,
+"seen": "2026-12-24T22:01:50+00:00",
+"sid": "11435"
+},
+"nfl655063": {
+"t": "Brock Bowers: Upgrades to full practice Thursday",
+"l": "https://www.rotowire.com/football/player/brock-bowers-17693",
+"d": "Thu, 24 Dec 2026 2:04:00 PM PST",
+"n": 190,
+"seen": "2026-12-24T22:05:50+00:00",
+"sid": "11604"
+},
+"nfl655085": {
+"t": "Tank Dell: Inactive Thursday night",
+"l": "https://www.rotowire.com/football/player/tank-dell-16935",
+"d": "Thu, 24 Dec 2026 3:53:00 PM PST",
+"n": 134,
+"seen": "2026-12-24T23:55:54+00:00",
+"sid": "9502"
 }
 },
-"last": "2026-12-24T19:13:31+00:00"
+"last": "2026-12-25T00:37:55+00:00"
 }
