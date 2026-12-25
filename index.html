@@ -5103,7 +5103,7 @@
         </div>`;
     }
     // ---- News (Dec 25 2026, owner: "Build the news tab") ----
-    // RotoWire's headlines with their time and a link to his page there, which has the notes themselves. .github/workflows/news.yml watches its free feed and keeps them on the branch news-data (scripts/news/watch.py),
+    // RotoWire's headlines with their time and a link to his page there, which has the notes themselves. .github/workflows/news.yml looks at its free feed and keeps them on the branch news-data (scripts/news/watch.py),
     // not in this site's own files: each new note would rebuild the site. Asked for when a News tab is first opened, and again after NEWS_FRESH
     const NEWS_URL = 'https://raw.githubusercontent.com/calverrd/dynasty-trade-calc/news-data/news.json', NEWS_FRESH = 5 * 60e3, NEWS_QUIET = 3 * 864e5, NEWS = { d: null, at: 0, busy: false, failed: false };   // NUMBERS N234
     const newsSid = p => String((p && (p.sleeperId || p.sid)) || '');
@@ -12086,7 +12086,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
-      ['Dec 25', 'Player card: a News tab. RotoWire\'s latest headlines on each player, such as missed practices, injuries, who\'s in or out, and game recaps, with when each was posted and a link to his page there for the full note. New ones show up within about ten minutes. The tab fills in as news comes, so many players start with none.'],
+      ['Dec 25', 'Player card: a News tab. RotoWire\'s latest headlines on each player, such as missed practices, injuries, who\'s in or out, and game recaps, with when each was posted and a link to his page there for the full note. New ones usually show up within the hour, and on a busy Sunday a few may be missed. The tab fills in as news comes, so many players start with none.'],
       ['Dec 24', 'Small fixes from an audit of the whole site. In TE-premium leagues a tight end\'s FantasyCalc 30-day change now matches the price shown (it left the premium out, and could read as a huge riser). When a team\'s top kicker is ruled out, the one filling in gets our projection. A team over its roster limit is no longer credited with free agents it has no room for. Projections and older months of the Trade Log that don\'t load can be tried again without reloading the page. And another website can no longer change what this site has saved in your browser.'],
       ['Dec 24', 'New layout for phones, to try: More → New layout. One slim bar at the top, five buttons at the bottom, and one-line-a-team rows on League and Trade Chart, a whole trade and its verdict on one screen, and a player card with his main numbers on top. Off unless you turn it on; the numbers are the same either way.'],
       ['Dec 24', 'League: the projected draft order follows the playoffs. Playoff teams pick in the order they go out, the champion last, and a team that has lost its Toilet Bowl game no longer shows at 1.01. All nine rookie drafts that three of the built-in leagues have held since 2024 went that way. An order your league sets on Sleeper still comes first.'],

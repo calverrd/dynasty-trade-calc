@@ -1,59 +1,41 @@
 name: Player news
 
-# (Dec 25 2026, owner: "Build the news tab") Watches RotoWire's free NFL feed for the player card's News tab (scripts/news/watch.py). The feed holds only its five newest notes, so something has to be looking all day: one
-# run watches for about 5 hours 25 minutes, then starts the next. The schedule is only a safety net: it starts a watch if none is on, and ends at once if one is.
-# It writes to the branch news-data, never to main: a commit to main rebuilds the site.
-# To stop it: Actions -> Player news -> "..." -> Disable workflow, then cancel the run that's on. The tab keeps the notes it has.
+# (Dec 25 2026, owner: "Build the news tab") Looks at RotoWire's free NFL feed for the player card's News tab (scripts/news/watch.py) and saves new headlines to the branch news-data, never to main: a commit to main
+# rebuilds the site. The feed holds only its five newest notes. A look takes seconds; when three or more notes are new it stays, two hours at the most, until they stop coming.
+# The first version watched all day. Gemini pointed out that GitHub's terms ask that Actions not carry a load out of proportion to its use, or stand in for a server, and every daily update here runs on Actions. This one uses about
+# 3 1/2 hours a day in season on the Dec 24 trial's notes, and loses under 1 of 43; on a made-up Sunday about 1 in 6 (NUMBERS N233).
+# To stop it: Actions -> Player news -> "..." -> Disable workflow. The tab keeps the notes it has.
 on:
-  schedule:
-    - cron: "17 */6 * * *"
-  push:                       # the first run, and after a change here
+  schedule:                   # GitHub starts these late, typically by 49 minutes here, but as often
+    - cron: "4,19,34,49 0-6,12-23 * 1,2,9-12 *"     # in season: every 15 minutes, 6am to 1am Central
+    - cron: "41 0-6,12-23 * 3-8 *"                  # March to August: every hour
+  push:                       # the first look, and after a change here
     branches: [main]
     paths: ["scripts/news/**", ".github/workflows/news.yml"]
   workflow_dispatch:
-    inputs:
-      after:
-        description: "Leave empty. The watch that is about to end puts its own number here"
-        type: string
-        default: ""
 
 permissions:
   contents: write
-  actions: write              # to see whether a watch is on, and to start the next
+
+# one at a time: two would each save the same notes. One that comes while another is staying waits for it
+concurrency:
+  group: player-news
+  cancel-in-progress: false
 
 jobs:
-  watch:
+  look:
     runs-on: ubuntu-latest
-    timeout-minutes: 350
+    timeout-minutes: 135      # a stay is 120 at the most
     steps:
-      - name: Is a watch on already?
-        id: on
-        env:
-          GH_TOKEN: ${{ github.token }}
-          AFTER: ${{ inputs.after }}
-        run: |
-          # an older run still going, other than the one that started this. Asked again after a minute: it may be the schedule's, about to end by itself
-          older() { gh api "repos/$GITHUB_REPOSITORY/actions/workflows/news.yml/runs?status=in_progress&per_page=30" | python3 -c "import json, os, sys; me, after = int(os.environ['GITHUB_RUN_ID']), os.environ['AFTER']; print(sum(r['id'] < me and str(r['id']) != after for r in json.load(sys.stdin)['workflow_runs']))"; }
-          n=$(older); if [ "$n" != "0" ]; then sleep 60; n=$(older); fi
-          echo "others=$n" >> "$GITHUB_OUTPUT"; echo "$n older runs on"
-
       - uses: actions/checkout@v6
-        if: steps.on.outputs.others == '0'
         with:
           path: src
+          sparse-checkout: scripts/news
 
       - uses: actions/checkout@v6
-        if: steps.on.outputs.others == '0'
         with:
           ref: news-data
           path: out
 
-      - name: Watch the feed
-        if: steps.on.outputs.others == '0'
+      - name: Look at the feed
         run: python3 -u src/scripts/news/watch.py out --push
-
-      - name: Start the next watch
-        if: steps.on.outputs.others == '0'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh workflow run news.yml --repo "$GITHUB_REPOSITORY" --ref main -f after="$GITHUB_RUN_ID"
