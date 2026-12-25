@@ -1,7 +1,7 @@
 // What comes from outside, and what doesn't come at all (Dec 24 2026, from Gemini's audit of the whole repo). Headless Chromium, a made-up league, no network:
 //   A. another site names a tab "dtc:..." and sends it here, by a link or window.open: nothing it wrote is saved and nothing runs, then or after a reload.
 //      The page's own reload still brings its note, once, by its history entry (check_paths part K has the whole trip with storage off)
-//   B. a saved league with code in every field: every tab opens and none of it runs. A good saved league comes back as it was
+//   B. a saved league with code in every field: every tab opens and none of it runs. The same with code in every name Sleeper sends (the league's, the teams', the divisions'). A good saved league comes back as it was
 //   C. Trade Log: a month that doesn't load keeps its button, and the second try brings its trades
 //   D. projections: neither our file nor Sleeper's comes, then both do: the page asks again by itself after a minute (it kept the empty answer for the visit)
 //   E. the Draft Board on its own (?league=): a league that has renewed shows this season's draft until it's held, then the next one
@@ -41,7 +41,7 @@ async function ctx(sl = () => undefined, K = () => []) {
 }
 const ev = (p, s) => p.evaluate(x => window.__ev(x), s), until = async (p, s, n = 80) => { for (let i = 0; i < n; i++) { try { if (await ev(p, s)) return true; } catch (e) { /* not yet */ } await sleep(250); } return false; };
 const KEY = 'dtv_hub_leagues_v2', saved = p => p.evaluate(k => localStorage.getItem(k) || '', KEY), ran = p => p.evaluate(() => window.__ran || 0);
-const LG = { id: L, name: 'Test League', numTeams: 12, isSf: true, ppr: 1, tep: 0, rounds: 4, slots: ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'FLEX', 'FLEX', 'SUPER_FLEX'], me: 'Team1', qbValMode: 'auto', season: 2026, playoffTeams: 6, playoffWeekStart: 15, irSlots: 2 };
+const LG = { id: L, name: 'Test League', numTeams: 12, isSf: true, ppr: 1, tep: 0, rounds: 4, slots: ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'FLEX', 'FLEX', 'SUPER_FLEX'], me: 'Team1', qbValMode: 'auto', season: 2026, playoffTeams: 6, playoffWeekStart: 15, irSlots: 2, taxiSlots: 3, taxiYears: 2, taxiVets: true, rosterCap: 24 };
 const hub = async (c, lg = [LG]) => { const p = await c.newPage(); await p.addInitScript(([k, v]) => { if (!sessionStorage.getItem('t_put')) { localStorage.setItem(k, v); sessionStorage.setItem('t_put', '1'); } }, [KEY, JSON.stringify(lg)]); await p.goto(`${HERE}/index.html`); return p; };
 
 const part = async (nm, f) => { try { await f(); } catch (e) { ok(`${nm}. stopped: ${String(e).split('\n')[0].slice(0, 160)}`, false); DEAD.clear(); } };   // one that stops fails, and the rest still run
@@ -60,7 +60,7 @@ const part = async (nm, f) => { try { await f(); } catch (e) { ok(`${nm}. stoppe
   await p.evaluate(() => { localStorage.setItem('dtc_rkpos', 'WR'); location.reload(); }); await sleep(2000); const two = await at(); ok('A. the page\'s own reload brings its note, once', JSON.stringify([one, two]) === '[["TE",false],["WR",false]]', [one, two]); await c.close(); }
 
 // ---- B ----
-await part('B', async () => { const good = JSON.parse(JSON.stringify(LG)); const c = await ctx(), p = await hub(c, [good]); await until(p, 'owners.length === 12'); const back = JSON.parse(await ev(p, 'JSON.stringify(lgStored())'))[0];
+await part('B', async () => { const good = JSON.parse(JSON.stringify(LG)); const c = await ctx(), p = await hub(c, [good]); await until(p, 'owners.length === 12'); const back = JSON.parse(await ev(p, `JSON.stringify(lgClean(${JSON.stringify(good)}))`));
   ok('B. a good saved league comes back as it was', Object.keys(good).filter(k => k !== 'slots').every(k => back[k] === good[k]), back);
   ok('B. a number saved as text stays; what isn\'t a number goes', await ev(p, `JSON.stringify(lgClean({ season: '2026', tep: '0.5', numTeams: 'x', rounds: '4<b>' }))`) === '{"season":"2026","tep":"0.5"}'); await c.close();
   const TABS = ['calc', 'chart', 'trades', 'league', 'rookies', 'pros', 'buckets', 'draft', 'stats', 'scout', 'report', 'mine', 'weather', 'about'], bad = Object.fromEntries(Object.keys(LG).map(k => [k, k === 'slots' ? ['QB', PWN] : PWN]));
@@ -76,6 +76,20 @@ await part('B', async () => { const K = JSON.parse(fs.readFileSync(path.join(ROO
   const c = await ctx(), p = await c.newPage(); await p.addInitScript(([a1, b1, k]) => { localStorage.setItem(a1, b1); localStorage.setItem('dtv_apes_ktc_v1', k); }, [KEY, JSON.stringify([LG]), JSON.stringify(players)]); await p.goto(`${HERE}/index.html`);
   const in1 = await until(p, 'owners.length === 12 && P.some(x => /onerror/.test(x.name))', 60), seen = []; for (const t of ['calc', 'chart', 'league', 'scout', 'stats', 'mine']) { await ev(p, `(switchTab('${t}'), 1)`).catch(() => {}); await sleep(500); if (await ran(p)) { seen.push(t); await p.evaluate(() => { window.__ran = 0; }); } }
   ok('B. code in a saved price list: the list is read and none of it runs', in1 && !seen.length, [in1, seen]); DEAD.clear(); await c.close(); });
+
+// code in every name Sleeper sends (Dec 25, Gemini): anyone who runs a league can name it, and every manager names his team. K and D/ST start here, so their own views open too
+await part('B', async () => { const lg0 = body[`/league/${L}`], named = { ...lg0, name: `League${PWN}`, roster_positions: ['K', 'DEF', ...lg0.roster_positions], metadata: { division_1: `East${PWN}`, division_2: `West${PWN}` }, settings: { ...lg0.settings, divisions: 2, taxi_slots: 3, taxi_years: PWN }, scoring_settings: { ...lg0.scoring_settings, sack: 1, int: 2, pts_allow_0: 10, fgm_30_39: 3, fgm_40_49: 4, xpm: 1 } };
+  const SCHED = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/lines.json'), 'utf8')).g.map(a => ({ week: a[0], home: a[1], away: a[2], date: a[0] < 14 ? '2020-01-01' : '2099-01-01', status: a[0] < 14 ? 'complete' : 'pre_game' }));
+  const c = await ctx(p => (/schedule\/nfl/.test(p) ? SCHED : p === `/league/${L}` ? named : p === `/league/${L}/users` ? body[p].map((u, i) => ({ ...u, display_name: i ? `${u.display_name}${PWN}` : u.display_name, metadata: { team_name: `${u.metadata.team_name}${PWN}` } })) : p === `/league/${L}/rosters` ? body[p].map((r, i) => ({ ...r, settings: { ...r.settings, division: 1 + i % 2 } })) : undefined));
+  const p = await hub(c, [LG]), seen = [], at = async (nm, s, ms = 700) => { try { await ev(p, `(${s}, 1)`); } catch (e) { seen.push(`${nm} stopped: ${String(e).slice(0, 80)}`); } await sleep(ms); if (await ran(p)) { seen.push(nm); await p.evaluate(() => { window.__ran = 0; }); } };
+  const in1 = await until(p, 'owners.length === 12 && /onerror/.test(activeLeague.name) && /onerror/.test(T[owners[3]].n)'); await at('loading', '1', 1500);
+  for (const t of ['calc', 'chart', 'trades', 'league', 'rookies', 'pros', 'buckets', 'draft', 'stats', 'scout', 'report', 'mine', 'weather', 'about']) await at(t, `switchTab('${t}')`);
+  for (const x of ['players', 'usage', 'proj', 'stream']) await at(`stats: ${x}`, `(switchTab('stats'), STV.sub = '${x}', renderStats())`);
+  for (const x of ['QB', 'RB', 'WR', 'TE', 'K', 'DST']) await at(`Schedule Edge: ${x}`, `(STV.sub = 'stream', SF.pos = '${x}', renderStats())`); for (const x of ['K', 'DST']) await at(`Projections: ${x}`, `(STV.sub = 'proj', PROJ.pos = '${x}', renderStats())`);
+  await until(p, `(() => { STV.sub = 'stream'; SF.pos = 'K'; renderStats(); return /K scoring/.test(document.getElementById('streamPane').textContent); })()`, 40); for (const x of ['K', 'DST']) await at(`Schedule Edge, loaded: ${x}`, `(STV.sub = 'stream', SF.pos = '${x}', renderStats())`);
+  const kd = await ev(p, `(() => { const t = []; for (const x of ['K', 'DST']) { STV.sub = 'stream'; SF.pos = x; renderStats(); t.push(/^League/.test((x === 'K' ? kScoringNow() : defScoringNow()).label || '') && document.getElementById('streamPane').textContent.includes('League"><img')); } return JSON.stringify(t); })()`);
+  await at('a trade', `(st.tA = ME, st.tB = owners.find(o => o !== ME), st.A = [{ id: T[ME].ids[3] }], st.B = [{ id: T[owners.find(o => o !== ME)].ids[3] }], switchTab('calc'), renderCalc())`, 1500); await at('league list', 'renderSavedLeaguesModal()'); await at('a player card', 'openPlayerModal(T[owners.find(o => o !== ME)].ids[0])', 1200);
+  ok('B. code in every name Sleeper sends: none of it runs, on any tab, Schedule Edge\'s K and D/ST included', in1 && !seen.length, [in1, seen]); ok('B. and both of those views name the league, as text', kd === '[true,true]', kd); await c.close(); });
 
 // ---- C ----
 await part('C', async () => { const idx = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/trades/index.json'), 'utf8')), ms = Object.keys(idx.months).sort().reverse(), c = await ctx(), p = await c.newPage(), said = () => p.evaluate(() => { const b = document.getElementById('older'); return b.hidden ? '' : b.textContent; });
