@@ -1336,4 +1336,5 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Dec 25, 9:47 a.m.: owner, "Push everything": main 76ca82b (Prospects 2.0 fixes) and this branch at 0f6ee69. 9:49: Gemini confirmed 76ca82b's change, no blockers.
 - Dec 25, mid-morning: Gemini's weekly projection handoff checked (`scripts/backtests/weekly_dec25`). `last_snap` passes and goes on January's list (J67); two other forms fail; the sportsbook yards line was 4 to 5 yards low and is fixed on this branch (N232, no live number uses it). Not pushed.
 - Dec 25, 10:29 a.m.: Gemini agrees with every verdict in weekly_dec25; the kicker blend is closed. 10:30: owner, "Build the news tab" and "Push everything" (this branch; the tab gets its own push once he has seen it).
+- Dec 25, midday (scratch projections lab, docs-only, not pushed): logged failed/stopped weekly projection, D/ST, K2, weather, and props diagnostic checks in `scripts/backtests/REGISTER.md` (no model or code changes; `SP_plays_6` and D/ST `d_refit`/`d_refit_qb` both failed unseen holdout).
 - Next free J68, N233, R74.
