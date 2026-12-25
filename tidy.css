@@ -1,230 +1,232 @@
 /* tidy.css: the opt-in "New layout" for phones (Dec 24 2026). tidy.js links this file only while the switch is on
-   (More -> New layout), and only under 768px wide; every rule is also under html.tidy. Off = the usual page, untouched.
+   (More -> New layout), and only under 768px wide; every rule is also under html.nl.tidy (nl is always on; it's there so these rules win over the page's own html.nl ones whichever loads first). Off = the usual page, untouched.
    It hides and lays out what's already on the page. No number is drawn here. Works with Glass on or off, light or dark. */
 
-html.tidy {
+html.nl.tidy {
   --td-ink: #0f172a; --td-mut: #5d6672; --td-line: rgba(15, 23, 42, .1); --td-btn: #ffffff; --td-btnline: #d6dbe3; --td-acc: #2563eb; --td-on: rgba(37, 99, 235, .1); --td-card: #ffffff; --td-cardline: #e3e6eb;
 }
-html.tidy.dark {
+html.nl.tidy.dark {
   --td-ink: #f1f5f9; --td-mut: #a3adba; --td-line: rgba(255, 255, 255, .09); --td-btn: rgba(255, 255, 255, .06); --td-btnline: rgba(255, 255, 255, .14); --td-acc: #7db4ff; --td-on: rgba(255, 255, 255, .15); --td-card: #111418; --td-cardline: #262b33;
 }
 
 /* ---- the top bar: the page, the league, three buttons; the usual header rows open under it from the settings button ---- */
-html.tidy body > header > div { padding: 10px 16px 0; }
-html.tidy body > header > div > :not(#tidyTop) { display: none !important; }
-html.tidy.tidy-set body > header > div > :nth-child(2):not(#tidyTop) { display: flex !important; padding: 12px 0; border-top: 1px solid var(--td-line); margin: 0; }
-html.tidy.tidy-set body > header > div > :nth-child(2) > :first-child { display: none; }   /* the logo and title: the bar has them */
-html.tidy.tidy-set body > header [data-hdr-extra] { display: flex !important; }
-html.tidy.tidy-set body > header #headerSubtitle { display: none !important; }
-html.tidy.tidy-set body > header :is(#leagueSel, #btnOpenLeagueModal, #btnOpenSync) { min-height: 44px; }
-html.tidy #tidyTop { color: var(--td-ink); }
-html.tidy #tidyTop .td-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-html.tidy #tidyTop .td-title { font-size: 26px; line-height: 32px; font-weight: 700; letter-spacing: -.02em; }
-html.tidy #tidyTop .td-sub { display: flex; align-items: center; justify-content: space-between; gap: 14px; height: 22px; font-size: 13px; color: var(--td-mut); white-space: nowrap; }
-html.tidy #tidyTop .td-lg { position: relative; display: inline-flex; align-items: center; gap: 3px; min-width: 0; flex: 0 1 auto; }
-html.tidy #tidyTop .td-lg > span { overflow: hidden; text-overflow: ellipsis; }
-html.tidy #tidyTop .td-lg svg { width: 14px; height: 14px; flex: none; }
-html.tidy #tidyTop .td-lg select { position: absolute; left: 0; right: 0; top: -14px; height: 44px; width: 100%; opacity: 0; font-size: 16px; cursor: pointer; }
-html.tidy #tidyTop .td-lg:focus-within { outline: 2px solid var(--td-acc); outline-offset: 3px; border-radius: 6px; }
-html.tidy #tidyTop .td-src { font-size: 11px; flex: none; }
-html.tidy #tidyTop .td-src a { text-decoration: underline; text-underline-offset: 2px; padding-block: 12px; }
-html.tidy #tidyTop .td-btns { display: flex; gap: 7px; flex: none; }
-html.tidy #tidyTop .td-round { width: 44px; height: 44px; border-radius: 22px; display: grid; place-items: center; border: 1px solid var(--td-btnline); background: var(--td-btn); color: inherit; cursor: pointer; }
-html.tidy.glass #tidyTop .td-round { box-shadow: inset 0 1px 0 var(--g-rim-t); }
-html.tidy #tidyTop .td-round[hidden] { display: none; }
-html.tidy #tidyTop .td-round[aria-expanded="true"] { background: var(--td-acc); border-color: var(--td-acc); color: #fff; }
-html.tidy.dark #tidyTop .td-round[aria-expanded="true"] { color: #0b0e13; }
-html.tidy #tidyTop .td-round svg { width: 20px; height: 20px; }
-html.tidy #tidyTop .td-warn { display: block; width: 100%; min-height: 44px; margin: 0 0 -6px; padding: 0; border: 0; background: none; text-align: left; font-size: 12px; font-weight: 600; color: #a34a06; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
-html.tidy #tidyTop :is(.td-warn, .td-lg i)[hidden] { display: none; }
-html.tidy #tidyTop .td-lg i { flex: none; font-style: normal; font-size: 11px; font-weight: 600; color: #a34a06; }
-html.tidy.dark #tidyTop .td-lg i { color: #f3c04b; }
-html.tidy.dark #tidyTop .td-warn { color: #f3c04b; }
-html.tidy #tidyTop .td-tabs { display: flex; gap: 22px; margin-top: 2px; overflow-x: auto; scrollbar-width: none; }
-html.tidy #tidyTop .td-tabs::-webkit-scrollbar { display: none; }
-html.tidy #tidyTop .td-tabs[hidden] { display: none; }
-html.tidy #tidyTop .td-tabs a { flex: none; height: 44px; display: flex; align-items: center; font-size: 16px; font-weight: 500; color: var(--td-mut); }
-html.tidy #tidyTop .td-tabs a[aria-current] { color: var(--td-ink); font-weight: 600; box-shadow: inset 0 -3px 0 #3f8cff; }
-html.tidy body > header.hdr-compact #tidyTop :is(.td-row, .td-sub, .td-warn) { display: none; }   /* scrolled down: the tabs stay, the title row comes back at the top */
+html.nl.tidy body > header > div { padding: 10px 16px 0; }
+html.nl.tidy body > header > div > :not(#tidyTop) { display: none !important; }
+html.nl.tidy.tidy-set body > header > div > :nth-child(2):not(#tidyTop) { display: flex !important; padding: 12px 0; border-top: 1px solid var(--td-line); margin: 0; }
+html.nl.tidy.tidy-set body > header > div > :nth-child(2) > :first-child { display: none; }   /* the logo and title: the bar has them */
+html.nl.tidy.tidy-set body > header [data-hdr-extra] { display: flex !important; }
+html.nl.tidy.tidy-set body > header #headerSubtitle { display: none !important; }
+html.nl.tidy.tidy-set body > header :is(#leagueSel, #btnOpenLeagueModal, #btnOpenSync) { min-height: 44px; }
+html.nl.tidy #tidyTop { color: var(--td-ink); }
+html.nl.tidy #tidyTop .td-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+html.nl.tidy #tidyTop .td-title { font-size: 26px; line-height: 32px; font-weight: 700; letter-spacing: -.02em; }
+html.nl.tidy #tidyTop .td-sub { display: flex; align-items: center; justify-content: space-between; gap: 14px; height: 22px; font-size: 13px; color: var(--td-mut); white-space: nowrap; }
+html.nl.tidy #tidyTop .td-lg { position: relative; display: inline-flex; align-items: center; gap: 3px; min-width: 0; flex: 0 1 auto; }
+html.nl.tidy #tidyTop .td-lg > span { overflow: hidden; text-overflow: ellipsis; }
+html.nl.tidy #tidyTop .td-lg svg { width: 14px; height: 14px; flex: none; }
+html.nl.tidy #tidyTop .td-lg select { position: absolute; left: 0; right: 0; top: -14px; height: 44px; width: 100%; opacity: 0; font-size: 16px; cursor: pointer; }
+html.nl.tidy #tidyTop .td-lg:focus-within { outline: 2px solid var(--td-acc); outline-offset: 3px; border-radius: 6px; }
+html.nl.tidy #tidyTop .td-src { font-size: 11px; flex: none; }
+html.nl.tidy #tidyTop .td-src a { text-decoration: underline; text-underline-offset: 2px; padding-block: 12px; }
+html.nl.tidy #tidyTop .td-btns { display: flex; gap: 7px; flex: none; }
+html.nl.tidy #tidyTop .td-round { width: 44px; height: 44px; border-radius: 22px; display: grid; place-items: center; border: 1px solid var(--td-btnline); background: var(--td-btn); color: inherit; cursor: pointer; }
+html.nl.tidy.glass #tidyTop .td-round { box-shadow: inset 0 1px 0 var(--g-rim-t); }
+html.nl.tidy #tidyTop .td-round[hidden] { display: none; }
+html.nl.tidy #tidyTop .td-round[aria-expanded="true"] { background: var(--td-acc); border-color: var(--td-acc); color: #fff; }
+html.nl.tidy.dark #tidyTop .td-round[aria-expanded="true"] { color: #0b0e13; }
+html.nl.tidy #tidyTop .td-round svg { width: 20px; height: 20px; }
+html.nl.tidy #tidyTop .td-warn { display: block; width: 100%; min-height: 44px; margin: 0 0 -6px; padding: 0; border: 0; background: none; text-align: left; font-size: 12px; font-weight: 600; color: #a34a06; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+html.nl.tidy #tidyTop :is(.td-warn, .td-lg i)[hidden] { display: none; }
+html.nl.tidy #tidyTop .td-lg i { flex: none; font-style: normal; font-size: 11px; font-weight: 600; color: #a34a06; }
+html.nl.tidy.dark #tidyTop .td-lg i { color: #f3c04b; }
+html.nl.tidy.dark #tidyTop .td-warn { color: #f3c04b; }
+html.nl.tidy #tidyTop .td-tabs { display: flex; gap: 22px; margin-top: 2px; overflow-x: auto; scrollbar-width: none; }
+html.nl.tidy #tidyTop .td-tabs::-webkit-scrollbar { display: none; }
+html.nl.tidy #tidyTop .td-tabs[hidden] { display: none; }
+html.nl.tidy #tidyTop .td-tabs a { flex: none; height: 44px; display: flex; align-items: center; font-size: 16px; font-weight: 500; color: var(--td-mut); }
+html.nl.tidy #tidyTop .td-tabs a[aria-current] { color: var(--td-ink); font-weight: 600; box-shadow: inset 0 -3px 0 #3f8cff; }
+html.nl.tidy body > header.hdr-compact #tidyTop :is(.td-row, .td-sub, .td-warn) { display: none; }   /* scrolled down: the tabs stay, the title row comes back at the top */
 
 /* the row of tabs replaces these */
-html.tidy #tradeBar { display: none !important; }
+html.nl.tidy #tradeBar { display: none !important; }
 /* "How to use this tab": behind the ? button */
-html.tidy details.tidy-how:not(.tidy-shown) { display: none; }
-html.tidy main > :not(.hidden) > details.tidy-how.tidy-shown { order: -1 !important; margin-bottom: 14px !important; }   /* first on the page, wherever it usually sits */
+html.nl.tidy details.tidy-how:not(.tidy-shown) { display: none; }
+html.nl.tidy main > :not(.hidden) > details.tidy-how.tidy-shown { order: -1 !important; margin-bottom: 14px !important; }   /* first on the page, wherever it usually sits */
 
 /* ---- the bottom bar ---- */
-html.tidy #nlBar { display: none !important; }
-html.tidy #tidyBar { position: fixed; z-index: 40; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); height: 64px; padding: 5px; box-sizing: border-box; border-radius: 32px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: 460px; margin: 0 auto;
+html.nl.tidy #nlBar { display: none !important; }
+html.nl.tidy #tidyBar { position: fixed; z-index: 40; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); height: 64px; padding: 5px; box-sizing: border-box; border-radius: 32px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: 460px; margin: 0 auto;
   background: #ffffff; border: 1px solid var(--td-btnline); box-shadow: 0 10px 30px -6px rgba(15, 23, 42, .18); }
-html.tidy.dark #tidyBar { background: #171b21; box-shadow: 0 14px 36px -6px rgba(0, 0, 0, .55); }
-html.tidy.glass #tidyBar { background: rgba(var(--g-rgb), var(--g-a)); -webkit-backdrop-filter: blur(var(--g-blur)) saturate(185%); backdrop-filter: blur(var(--g-blur)) saturate(185%); border-color: var(--g-border); box-shadow: inset 0 1px 0 var(--g-rim-t), var(--g-shadow); }
-html.tidy #tidyBar button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: 0; background: none; border-radius: 27px; font-size: 11px; line-height: 14px; font-weight: 600; color: var(--td-mut); cursor: pointer; }
-html.tidy.dark #tidyBar button { color: #d5dbe3; }
-html.tidy #tidyBar button[aria-current] { background: var(--td-on); color: var(--td-acc); }
-html.tidy #tidyBar svg { width: 22px; height: 22px; }
-html.tidy body { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
-@media (prefers-reduced-transparency: reduce) { html.tidy.glass #tidyBar { background: #ffffff; -webkit-backdrop-filter: none; backdrop-filter: none; } html.tidy.glass.dark #tidyBar { background: #171b21; } }
+html.nl.tidy.dark #tidyBar { background: #171b21; box-shadow: 0 14px 36px -6px rgba(0, 0, 0, .55); }
+html.nl.tidy.glass #tidyBar { background: rgba(var(--g-rgb), var(--g-a)); -webkit-backdrop-filter: blur(var(--g-blur)) saturate(185%); backdrop-filter: blur(var(--g-blur)) saturate(185%); border-color: var(--g-border); box-shadow: inset 0 1px 0 var(--g-rim-t), var(--g-shadow); }
+html.nl.tidy #tidyBar button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: 0; background: none; border-radius: 27px; font-size: 11px; line-height: 14px; font-weight: 600; color: var(--td-mut); cursor: pointer; }
+html.nl.tidy.dark #tidyBar button { color: #d5dbe3; }
+html.nl.tidy #tidyBar button[aria-current] { background: var(--td-on); color: var(--td-acc); }
+html.nl.tidy #tidyBar svg { width: 22px; height: 22px; }
+html.nl.tidy body { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+@media (prefers-reduced-transparency: reduce) { html.nl.tidy.glass #tidyBar { background: #ffffff; -webkit-backdrop-filter: none; backdrop-filter: none; } html.nl.tidy.glass.dark #tidyBar { background: #171b21; } }
 
 /* ---- pages: less air around the first thing ---- */
-html.tidy main { padding-top: 10px; }
-html.tidy main > [id^="view-"][id] { margin-top: 0; }
+html.nl.tidy main { padding-top: 10px; }
+html.nl.tidy main > [id^="view-"][id] { margin-top: 0; }
 
 /* ---- League -> Rankings: slim rows. The Ideas and Trade buttons, the fit line and the roster come with a tap ---- */
-html.tidy #view-league [data-lgsec="rankings"] { background: none !important; border: 0; padding: 0; box-shadow: none; }
-html.tidy #view-league [data-lgsec="rankings"] h2 { display: none; }
-html.tidy #lgCards { margin: 0 -12px; border-top: 1px solid var(--td-line); }
-html.tidy #lgCards > [data-lgcard] { margin: 0; padding: 8px 14px; border: 0; border-bottom: 1px solid var(--td-line); border-radius: 0; background: none; box-shadow: none; }
-html.tidy #lgCards > .ring-1 { background: rgba(63, 140, 255, .1); }
-html.tidy #lgCards [data-openrow] { position: relative; }
-html.tidy #lgCards [data-openrow] > * { margin: 0; }
-html.tidy #lgCards [data-openrow] > :nth-child(2) { position: absolute; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(4, minmax(45px, auto)); gap: 2px; font-size: 10px; letter-spacing: -.02em; }
-html.tidy #lgCards [data-openrow] > :nth-child(2) > * { padding: 2px 1px; white-space: nowrap; }   /* 45px, or more where a phone's font is wide */
-html.tidy #lgCards [data-openrow] > :first-child { min-height: 42px; }
-html.tidy #lgCards [data-openrow] > :first-child > :first-child > :first-child { flex-wrap: nowrap; }
-html.tidy #lgCards [data-openrow] > :first-child > :first-child > :first-child > :not(strong) { flex: none; }
-html.tidy #lgCards [data-openrow] > :first-child > :first-child > :nth-child(2) { flex-wrap: nowrap; overflow: hidden; max-width: calc(100vw - 230px); margin-top: 3px; }
-html.tidy #lgCards [data-openrow] > :first-child > :first-child > :nth-child(2) > * { flex: none; }
-html.tidy #lgCards [data-openrow] > :first-child > :first-child > :nth-child(2) > :first-child { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }   /* short of room, the record gives way, not the need */
-html.tidy #lgCards [data-openrow] > :first-child > :first-child > :nth-child(2) > :nth-child(n+3) { display: none; }
-html.tidy #lgCards [data-openrow] > :first-child > :last-child { line-height: 1.2; }
-html.tidy #lgCards [data-openrow] > :first-child > :last-child > :nth-child(2) { display: none; }   /* "Total value": the Sort box over the list says it */
-html.tidy #lgCards [data-lgcard]:not(:has(> .border-t)) [data-openrow] ~ * { display: none; }
-html.tidy #lgCards [data-lgcard]:not(:has(> .border-t)) [data-openrow] > :nth-child(3) { display: none; }
-html.tidy #lgCards [data-lgcard]:has(> .border-t) [data-openrow] > :nth-child(3) { padding-top: 8px; }
-html.tidy #lgCards [data-lgcard]:has(> .border-t) [data-openrow] > :nth-child(2) { bottom: 26px; }
+html.nl.tidy #view-league [data-lgsec="rankings"] { background: none !important; border: 0; padding: 0; box-shadow: none; }
+html.nl.tidy #view-league [data-lgsec="rankings"] h2 { display: none; }
+html.nl.tidy #lgCards { margin: 0 -12px; border-top: 1px solid var(--td-line); }
+html.nl.tidy #lgCards > [data-lgcard] { margin: 0; padding: 8px 14px; border: 0; border-bottom: 1px solid var(--td-line); border-radius: 0; background: none; box-shadow: none; }
+html.nl.tidy #lgCards > .ring-1 { background: rgba(63, 140, 255, .1); }
+html.nl.tidy #lgCards [data-openrow] { position: relative; }
+html.nl.tidy #lgCards [data-openrow] > * { margin: 0; }
+html.nl.tidy #lgCards [data-openrow] > :nth-child(2) { position: absolute; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(4, minmax(45px, auto)); gap: 2px; font-size: 10px; letter-spacing: -.02em; }
+html.nl.tidy #lgCards [data-openrow] > :nth-child(2) > * { padding: 2px 1px; white-space: nowrap; }   /* 45px, or more where a phone's font is wide */
+html.nl.tidy #lgCards [data-openrow] > :first-child { min-height: 42px; }
+html.nl.tidy #lgCards [data-openrow] > :first-child > :first-child > :first-child { flex-wrap: nowrap; }
+html.nl.tidy #lgCards [data-openrow] > :first-child > :first-child > :first-child > :not(strong) { flex: none; }
+html.nl.tidy #lgCards [data-openrow] > :first-child > :first-child > :nth-child(2) { flex-wrap: nowrap; overflow: hidden; max-width: calc(100vw - 230px); margin-top: 3px; }
+html.nl.tidy #lgCards [data-openrow] > :first-child > :first-child > :nth-child(2) > * { flex: none; }
+html.nl.tidy #lgCards [data-openrow] > :first-child > :first-child > :nth-child(2) > :first-child { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }   /* short of room, the record gives way, not the need */
+html.nl.tidy #lgCards [data-openrow] > :first-child > :first-child > :nth-child(2) > :nth-child(n+3) { display: none; }
+html.nl.tidy #lgCards [data-openrow] > :first-child > :last-child { line-height: 1.2; }
+html.nl.tidy #lgCards [data-openrow] > :first-child > :last-child > :nth-child(2) { display: none; }   /* "Total value": the Sort box over the list says it */
+html.nl.tidy #lgCards [data-lgcard]:not(:has(> .border-t)) [data-openrow] ~ * { display: none; }
+html.nl.tidy #lgCards [data-lgcard]:not(:has(> .border-t)) [data-openrow] > :nth-child(3) { display: none; }
+html.nl.tidy #lgCards [data-lgcard]:has(> .border-t) [data-openrow] > :nth-child(3) { padding-top: 8px; }
+html.nl.tidy #lgCards [data-lgcard]:has(> .border-t) [data-openrow] > :nth-child(2) { bottom: 26px; }
 
 /* the notes that explain a list (its colours, its tags, how it's ranked) open with the ? button too */
-html.tidy:not(.tidy-help) :is(#chartOwnerKey, #chartStratToggle) { display: none !important; }
-html.tidy :is(#lgRankHow, #lgDraftHow):not(.tidy-shown) { display: none; }
+html.nl.tidy:not(.tidy-help) :is(#chartOwnerKey, #chartStratToggle) { display: none !important; }
+html.nl.tidy :is(#lgRankHow, #lgDraftHow):not(.tidy-shown) { display: none; }
 
 /* ---- Trade Calc: both sides and the verdict on one screen ----
    Order: the two sides, the verdict, the five buttons, the idea finder. Short view of the verdict: the call, the four reads, what it says to you, what each source says and any warning;
-   "See why" brings back the page's whole cards (html.tidy-why). */
-html.tidy #view-calc:not(.hidden) > * { margin-top: 0; margin-bottom: 0; }
-html.tidy #view-calc:not(.hidden) { gap: 12px; }
-html.tidy #view-calc:not(.hidden) > #calcActions { order: 6; }
-html.tidy #view-calc:not(.hidden) > #tradeIdeasSection { order: 7; }
-html.tidy.tidy-why #view-calc:not(.hidden) > #calcActions { order: 2; }
-html.tidy #calcActions > div:last-child { grid-template-columns: repeat(5, auto); gap: 5px; }
-html.tidy #calcActions button { padding-left: 3px; padding-right: 3px; }
+   "See why" brings back the page's whole cards (html.nl.tidy-why). */
+html.nl.tidy #view-calc:not(.hidden) > * { margin-top: 0; margin-bottom: 0; }
+html.nl.tidy #view-calc:not(.hidden) { gap: 12px; }
+html.nl.tidy #view-calc:not(.hidden) > #calcActions { order: 6; }
+html.nl.tidy #view-calc:not(.hidden) > #tradeIdeasSection { order: 7; }
+html.nl.tidy.tidy-why #view-calc:not(.hidden) > #calcActions { order: 2; }
+html.nl.tidy #calcActions > div:last-child { grid-template-columns: repeat(5, auto); gap: 5px; }
+html.nl.tidy #calcActions button { padding-left: 3px; padding-right: 3px; }
 
-html.tidy #view-calc > div:has(> #calcSideA) { gap: 0; background: var(--td-card); border: 1px solid var(--td-cardline); border-radius: 16px; }
-html.tidy :is(#calcSideA, #calcSideB) { position: relative; background: none !important; border: 0 !important; border-radius: 0; box-shadow: none; padding: 7px 14px 5px; display: flex; flex-direction: column; }
-html.tidy #calcSideB { border-top: 1px solid var(--td-line) !important; }
-html.tidy :is(#calcSideA, #calcSideB) > * { margin-top: 0; }
-html.tidy :is(#calcSideA, #calcSideB) > :is(.relative, details, .td-add) { order: 2; }   /* what's in the trade first, then the ways to add */
-html.tidy :is(#calcSideA, #calcSideB):not(:has(.calc-asset)) .text-right > * { visibility: hidden; }   /* 0, raw 0 */
+html.nl.tidy #view-calc > div:has(> #calcSideA) { gap: 0; background: var(--td-card); border: 1px solid var(--td-cardline); border-radius: 16px; }
+html.nl.tidy :is(#calcSideA, #calcSideB) { position: relative; background: none !important; border: 0 !important; border-radius: 0; box-shadow: none; padding: 7px 14px 5px; display: flex; flex-direction: column; }
+html.nl.tidy #calcSideB { border-top: 1px solid var(--td-line) !important; }
+html.nl.tidy :is(#calcSideA, #calcSideB) > * { margin-top: 0; }
+html.nl.tidy :is(#calcSideA, #calcSideB) > :is(.relative, details, .td-add) { order: 2; }   /* what's in the trade first, then the ways to add */
+html.nl.tidy :is(#calcSideA, #calcSideB):not(:has(.calc-asset)) .text-right > * { visibility: hidden; }   /* 0, raw 0 */
 /* the side's head: [A] You send ... total / the team ... raw */
-html.tidy :is(#calcSideA, #calcSideB) > :first-child { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; row-gap: 0; align-items: center; padding-right: 40px; }
-html.tidy :is(#calcSideA, #calcSideB) > :first-child > div { display: contents; }
-html.tidy [data-tdsay] { grid-column: 1; grid-row: 1; justify-self: start; background: none !important; padding: 0; font-size: 0; line-height: 18px; display: flex; align-items: center; gap: 6px; }
-html.tidy [data-tdsay]::before { content: attr(data-tdside); font-size: 10px; line-height: 14px; width: 15px; text-align: center; border-radius: 4px; background: #2563eb; color: #fff; }
-html.tidy [data-tdside="B"]::before { background: #c2410c; }
-html.tidy [data-tdsay]::after { content: attr(data-tdsay); white-space: nowrap; font-size: 13px; font-weight: 500; color: var(--td-mut); }
-html.tidy :is(#teamASel, #teamBSel) { grid-column: 1; grid-row: 2; justify-self: start; min-height: 44px; max-width: 100%; margin: -9px 0; padding: 0 20px 0 0; border: 0; background: no-repeat right 1px center / 14px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2386909c' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") !important; -webkit-appearance: none; appearance: none; field-sizing: content; border-radius: 6px; font-size: 16px; font-weight: 700; color: var(--td-ink); }
-html.tidy :is(#totA, #totB) { grid-column: 2; grid-row: 1; text-align: right; line-height: 20px; }
-html.tidy :is(#rawA, #rawB) { grid-column: 2; grid-row: 2; text-align: right; white-space: nowrap; font-family: inherit !important; font-variant-numeric: tabular-nums; }
+html.nl.tidy :is(#calcSideA, #calcSideB) > :first-child { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; row-gap: 0; align-items: center; padding-right: 40px; }
+html.nl.tidy :is(#calcSideA, #calcSideB) > :first-child > div { display: contents; }
+html.nl.tidy [data-tdsay] { grid-column: 1; grid-row: 1; justify-self: start; background: none !important; padding: 0; font-size: 0; line-height: 18px; display: flex; align-items: center; gap: 6px; }
+html.nl.tidy [data-tdsay]::before { content: attr(data-tdside); font-size: 10px; line-height: 14px; width: 15px; text-align: center; border-radius: 4px; background: #2563eb; color: #fff; }
+html.nl.tidy [data-tdside="B"]::before { background: #c2410c; }
+html.nl.tidy [data-tdsay]::after { content: attr(data-tdsay); white-space: nowrap; font-size: 13px; font-weight: 500; color: var(--td-mut); }
+html.nl.tidy :is(#teamASel, #teamBSel) { grid-column: 1; grid-row: 2; justify-self: start; min-height: 44px; max-width: 100%; margin: -9px 0; padding: 0 20px 0 0; border: 0; background: no-repeat right 1px center / 14px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2386909c' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") !important; -webkit-appearance: none; appearance: none; field-sizing: content; border-radius: 6px; font-size: 16px; font-weight: 700; color: var(--td-ink); }
+html.nl.tidy :is(#totA, #totB) { grid-column: 2; grid-row: 1; text-align: right; line-height: 20px; }
+html.nl.tidy :is(#rawA, #rawB) { grid-column: 2; grid-row: 2; text-align: right; white-space: nowrap; font-family: inherit !important; font-variant-numeric: tabular-nums; }
 /* what's on it */
-html.tidy :is(#listA, #listB) { min-height: 0; }
-html.tidy :is(#listA, #listB) > :not(.calc-asset) { display: none; }   /* "No assets added yet": the Add row says it */
-html.tidy .calc-asset { margin: 0 !important; padding: 6px 0; min-height: 50px; box-sizing: border-box; border: 0; border-top: 1px solid var(--td-line); border-radius: 0; background: none !important; }
-html.tidy .calc-asset > :first-child { flex: 1 1 0; }
-html.tidy .calc-asset > :first-child > .min-w-0 { flex: 1 1 0; }
-html.tidy .calc-asset .min-w-0 > .text-xs.font-bold { display: flex; align-items: center; gap: 4px; height: 20px; overflow: visible; font-size: 15px; line-height: 20px; font-weight: 600; }
-html.tidy .calc-asset .min-w-0 > .text-xs.font-bold > * { flex: none; margin: 0; }
-html.tidy .calc-asset .min-w-0 > .text-xs.font-bold > button { flex: 0 1 auto; display: block; min-width: 0; margin: -12px 0; padding: 12px 0; overflow: hidden; text-overflow: ellipsis; }   /* a 44px tap on a 20px line */
-html.tidy .calc-asset .mt-0\.5 { margin-top: 2px; display: flex; flex-wrap: wrap; gap: 3px 4px; white-space: nowrap; }
-html.tidy .calc-asset .mt-0\.5 > * { flex: none; margin: 0; }
-html.tidy .calc-asset .mt-0\.5 > .inline-flex { flex: 0 1 auto; white-space: normal; }   /* a pick's odds: to a second line, never cut */
-html.tidy .calc-asset .calc-val { font-size: 15px; }
-html.tidy .calc-asset .calc-rm { margin-right: -10px; }
-html.tidy .calc-asset > :last-child { gap: 0; }
+html.nl.tidy :is(#listA, #listB) { min-height: 0; }
+html.nl.tidy :is(#listA, #listB) > :not(.calc-asset) { display: none; }   /* "No assets added yet": the Add row says it */
+html.nl.tidy .calc-asset { margin: 0 !important; padding: 6px 0; min-height: 50px; box-sizing: border-box; border: 0; border-top: 1px solid var(--td-line); border-radius: 0; background: none !important; }
+html.nl.tidy .calc-asset > :first-child { flex: 1 1 0; }
+html.nl.tidy .calc-asset > :first-child > .min-w-0 { flex: 1 1 0; }
+html.nl.tidy .calc-asset .min-w-0 > .text-xs.font-bold { display: flex; align-items: center; gap: 4px; height: 20px; overflow: visible; font-size: 15px; line-height: 20px; font-weight: 600; }
+html.nl.tidy .calc-asset .min-w-0 > .text-xs.font-bold > * { flex: none; margin: 0; }
+html.nl.tidy .calc-asset .min-w-0 > .text-xs.font-bold > button { flex: 0 1 auto; display: block; min-width: 0; margin: -12px 0; padding: 12px 0; overflow: hidden; text-overflow: ellipsis; }   /* a 44px tap on a 20px line */
+html.nl.tidy .calc-asset .min-w-0 > .text-xs.font-bold:has(> .font-normal) > button { flex: none; }
+html.nl.tidy .calc-asset .min-w-0 > .text-xs.font-bold > .font-normal { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }   /* "2027 1.05 (The Under...)": the pick stays whole */
+html.nl.tidy .calc-asset .mt-0\.5 { margin-top: 2px; display: flex; flex-wrap: wrap; gap: 3px 4px; white-space: nowrap; }
+html.nl.tidy .calc-asset .mt-0\.5 > * { flex: none; margin: 0; }
+html.nl.tidy .calc-asset .mt-0\.5 > .inline-flex { flex: 0 1 auto; white-space: normal; }   /* a pick's odds: to a second line, never cut */
+html.nl.tidy .calc-asset .calc-val { font-size: 15px; }
+html.nl.tidy .calc-asset .calc-rm { margin-right: -10px; }
+html.nl.tidy .calc-asset > :last-child { gap: 0; }
 /* adding: the side's own search box and roster list, under its rows */
-html.tidy :is(#calcSideA, #calcSideB):not(.td-adding) > :is(.relative, details) { display: none; }
-html.tidy .td-adding > .relative { margin-top: 6px; }
-html.tidy .td-adding > details { border-top: 0; }
-html.tidy .td-adding > details > summary { display: none; }
-html.tidy .td-adding :is(#rosterA, #rosterB) { max-height: 46vh; margin-top: 4px; }
-html.tidy .td-adding :is(#rosterA, #rosterB) > * { padding: 0 0 0 4px; font-size: 14px; }
-html.tidy .td-add { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--td-acc); font-size: 15px; font-weight: 600; cursor: pointer; }
-html.tidy .td-add svg { width: 18px; height: 18px; flex: none; }
-html.tidy :is(#calcSideA, #calcSideB):is(.td-adding, :has(.calc-asset)) > .td-add { position: absolute; top: 7px; right: 4px; width: 44px; justify-content: center; }
-html.tidy :is(#calcSideA, #calcSideB):not(.td-adding):has(.calc-asset) > .td-add > span { display: none; }
-html.tidy :is(#calcSideA, #calcSideB):not(.td-adding):has(.calc-asset) > .td-add svg { box-sizing: content-box; padding: 5px; border-radius: 50%; background: var(--td-on); }
+html.nl.tidy :is(#calcSideA, #calcSideB):not(.td-adding) > :is(.relative, details) { display: none; }
+html.nl.tidy .td-adding > .relative { margin-top: 6px; }
+html.nl.tidy .td-adding > details { border-top: 0; }
+html.nl.tidy .td-adding > details > summary { display: none; }
+html.nl.tidy .td-adding :is(#rosterA, #rosterB) { max-height: 46vh; margin-top: 4px; }
+html.nl.tidy .td-adding :is(#rosterA, #rosterB) > * { padding: 0 0 0 4px; font-size: 14px; }
+html.nl.tidy .td-add { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--td-acc); font-size: 15px; font-weight: 600; cursor: pointer; }
+html.nl.tidy .td-add svg { width: 18px; height: 18px; flex: none; }
+html.nl.tidy :is(#calcSideA, #calcSideB):is(.td-adding, :has(.calc-asset)) > .td-add { position: absolute; top: 7px; right: 4px; width: 44px; justify-content: center; }
+html.nl.tidy :is(#calcSideA, #calcSideB):not(.td-adding):has(.calc-asset) > .td-add > span { display: none; }
+html.nl.tidy :is(#calcSideA, #calcSideB):not(.td-adding):has(.calc-asset) > .td-add svg { box-sizing: content-box; padding: 5px; border-radius: 50%; background: var(--td-on); }
 
 /* the verdict, short */
-html.tidy:not(.tidy-why) .calc-results-stack { gap: 0; background: var(--td-card); border: 1px solid var(--td-cardline); border-radius: 16px; padding: 12px 14px 14px; }
-html.tidy:not(.tidy-why) .calc-results-stack > :is(#tradeTake, #verdictCard) { background: none !important; border: 0; border-radius: 0; box-shadow: none; padding: 0; }
-html.tidy:not(.tidy-why) :is(#tradeTake, #verdictCard) > * { margin-top: 0; }
-html.tidy:not(.tidy-why) .calc-results-stack > #tradeAnalysis { display: none; }
-html.tidy:not(.tidy-why) #tradeTake > :not(:first-child):not(.take-you) { display: none; }
-html.tidy:not(.tidy-why) #tradeTake > :first-child { display: block; }
-html.tidy:not(.tidy-why) #tradeTake > :first-child > div > :first-child { display: none; }   /* "Would you take it? ..." */
-html.tidy:not(.tidy-why) #tradeTake > :first-child > div > :nth-child(2) { font-size: 17px; line-height: 22px; }
-html.tidy:not(.tidy-why) #tradeTake .mt-1\.5 > :first-child { display: none; }
-html.tidy:not(.tidy-why) #tradeTake .grid.grid-cols-2 { display: flex; gap: 6px; }
-html.tidy:not(.tidy-why) #tradeTake .grid.grid-cols-2 > * { flex: 1 1 0; padding: 6px 4px; text-align: center; }
-html.tidy:not(.tidy-why) #tradeTake .grid.grid-cols-2 > * > :first-child { text-transform: none; letter-spacing: 0; font-size: 11px; font-weight: 600; white-space: nowrap; }
-html.tidy:not(.tidy-why) #tradeTake .grid.grid-cols-2 > * > :nth-child(3), html.tidy:not(.tidy-why) [data-holdchg] { display: none; }
-html.tidy:not(.tidy-why) #tradeTake .take-you { margin-top: 8px; padding: 0; border: 0; background: none; font-weight: 500; font-size: 13px; line-height: 18px; }
-html.tidy:not(.tidy-why) #verdictCard > :not(#consensusBox):not(#balanceChips):not(#lineupImpactBox) { display: none; }
-html.tidy:not(.tidy-why) #verdictCard > #lineupImpactBox:not(:has(> .text-amber-700:only-child)) { display: none; }   /* only its warning that a side holds someone else's player */
-html.tidy:not(.tidy-why):not(.tidy-even) #verdictCard > #balanceChips { display: none; }
-html.tidy:not(.tidy-why) #consensusBox { margin-top: 8px; }
-html.tidy:not(.tidy-why) #consensusBox .font-normal { display: none; }
-html.tidy:not(.tidy-why) #consensusBox :is(span.uppercase, span.border ~ span.border ~ span.border) { display: none; }   /* KTC and FantasyCalc; Blend sits between them and is the first read */
-html.tidy:not(.tidy-why) :is(#balanceChips, #lineupImpactBox) { margin-top: 8px; }
-html.tidy:not(.tidy-why) #balanceChips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-left: -14px; margin-right: -14px; padding: 0 14px; }
-html.tidy:not(.tidy-why) #balanceChips::-webkit-scrollbar { display: none; }
-html.tidy:not(.tidy-why) #balanceChips > * { flex: none; white-space: nowrap; }
+html.nl.tidy:not(.tidy-why) .calc-results-stack { gap: 0; background: var(--td-card); border: 1px solid var(--td-cardline); border-radius: 16px; padding: 12px 14px 14px; }
+html.nl.tidy:not(.tidy-why) .calc-results-stack > :is(#tradeTake, #verdictCard) { background: none !important; border: 0; border-radius: 0; box-shadow: none; padding: 0; }
+html.nl.tidy:not(.tidy-why) :is(#tradeTake, #verdictCard) > * { margin-top: 0; }
+html.nl.tidy:not(.tidy-why) .calc-results-stack > #tradeAnalysis { display: none; }
+html.nl.tidy:not(.tidy-why) #tradeTake > :not(:first-child):not(.take-you) { display: none; }
+html.nl.tidy:not(.tidy-why) #tradeTake > :first-child { display: block; }
+html.nl.tidy:not(.tidy-why) #tradeTake > :first-child > div > :first-child { display: none; }   /* "Would you take it? ..." */
+html.nl.tidy:not(.tidy-why) #tradeTake > :first-child > div > :nth-child(2) { font-size: 17px; line-height: 22px; }
+html.nl.tidy:not(.tidy-why) #tradeTake .mt-1\.5 > :first-child { display: none; }
+html.nl.tidy:not(.tidy-why) #tradeTake .grid.grid-cols-2 { display: flex; gap: 6px; }
+html.nl.tidy:not(.tidy-why) #tradeTake .grid.grid-cols-2 > * { flex: 1 1 0; padding: 6px 4px; text-align: center; }
+html.nl.tidy:not(.tidy-why) #tradeTake .grid.grid-cols-2 > * > :first-child { text-transform: none; letter-spacing: 0; font-size: 11px; font-weight: 600; white-space: nowrap; }
+html.nl.tidy:not(.tidy-why) #tradeTake .grid.grid-cols-2 > * > :nth-child(3), html.nl.tidy:not(.tidy-why) [data-holdchg] { display: none; }
+html.nl.tidy:not(.tidy-why) #tradeTake .take-you { margin-top: 8px; padding: 0; border: 0; background: none; font-weight: 500; font-size: 13px; line-height: 18px; }
+html.nl.tidy:not(.tidy-why) #verdictCard > :not(#consensusBox):not(#balanceChips):not(#lineupImpactBox) { display: none; }
+html.nl.tidy:not(.tidy-why) #verdictCard > #lineupImpactBox:not(:has(> .text-amber-700:only-child)) { display: none; }   /* only its warning that a side holds someone else's player */
+html.nl.tidy:not(.tidy-why):not(.tidy-even) #verdictCard > #balanceChips { display: none; }
+html.nl.tidy:not(.tidy-why) #consensusBox { margin-top: 8px; }
+html.nl.tidy:not(.tidy-why) #consensusBox .font-normal { display: none; }
+html.nl.tidy:not(.tidy-why) #consensusBox :is(span.uppercase, span.border ~ span.border ~ span.border) { display: none; }   /* KTC and FantasyCalc; Blend sits between them and is the first read */
+html.nl.tidy:not(.tidy-why) :is(#balanceChips, #lineupImpactBox) { margin-top: 8px; }
+html.nl.tidy:not(.tidy-why) #balanceChips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-left: -14px; margin-right: -14px; padding: 0 14px; }
+html.nl.tidy:not(.tidy-why) #balanceChips::-webkit-scrollbar { display: none; }
+html.nl.tidy:not(.tidy-why) #balanceChips > * { flex: none; white-space: nowrap; }
 /* one side still empty: no verdict yet, only what would balance it */
-html.tidy:not(.tidy-why) .calc-results-stack:has(> #tradeTake.hidden) #verdictCard > #balanceChips { display: flex; margin-top: 0; }
-html.tidy .calc-results-stack:has(> #tradeTake.hidden) { padding: 8px 14px; }
-html.tidy .calc-results-stack:has(> #tradeTake.hidden) #verdictCard > :not(#balanceChips) { display: none; }
-html.tidy .calc-results-stack:has(> #tradeTake.hidden):not(:has(#balanceChips button)) { display: none; }
-html.tidy #tidyTrade { order: 9; display: flex; gap: 8px; margin-top: 12px !important; }
-html.tidy.tidy-why #tidyTrade { order: 0; margin-top: 0 !important; }
-html.tidy #tidyTrade[hidden], html.tidy #tidyTrade [hidden] { display: none; }
-html.tidy #tidyTrade button { flex: 1 1 0; min-height: 44px; border-radius: 12px; border: 1px solid var(--td-btnline); background: var(--td-btn); color: var(--td-ink); font-size: 15px; font-weight: 600; cursor: pointer; }
-html.tidy #tidyTrade button[data-td="even"][aria-expanded="true"] { border-color: var(--td-acc); color: var(--td-acc); }
-html.tidy #tidyTrade button:first-child { background: #2563eb; border-color: #2563eb; color: #fff; }
+html.nl.tidy:not(.tidy-why) .calc-results-stack:has(> #tradeTake.hidden) #verdictCard > #balanceChips { display: flex; margin-top: 0; }
+html.nl.tidy .calc-results-stack:has(> #tradeTake.hidden) { padding: 8px 14px; }
+html.nl.tidy .calc-results-stack:has(> #tradeTake.hidden) #verdictCard > :not(#balanceChips) { display: none; }
+html.nl.tidy .calc-results-stack:has(> #tradeTake.hidden):not(:has(#balanceChips button)) { display: none; }
+html.nl.tidy #tidyTrade { order: 9; display: flex; gap: 8px; margin-top: 12px !important; }
+html.nl.tidy.tidy-why #tidyTrade { order: 0; margin-top: 0 !important; }
+html.nl.tidy #tidyTrade[hidden], html.nl.tidy #tidyTrade [hidden] { display: none; }
+html.nl.tidy #tidyTrade button { flex: 1 1 0; min-height: 44px; border-radius: 12px; border: 1px solid var(--td-btnline); background: var(--td-btn); color: var(--td-ink); font-size: 15px; font-weight: 600; cursor: pointer; }
+html.nl.tidy #tidyTrade button[data-td="even"][aria-expanded="true"] { border-color: var(--td-acc); color: var(--td-acc); }
+html.nl.tidy #tidyTrade button:first-child { background: #2563eb; border-color: #2563eb; color: #fff; }
 
 /* ---- The player card: a bigger name, the pages' own tabs, four numbers on top; the small print behind the ? ---- */
-html.tidy #pmn #pmnName { font-size: 24px; line-height: 28px; font-weight: 700; letter-spacing: -.02em; }
-html.tidy #pmnHeader > :nth-child(n+2) { font-family: inherit; font-size: 13px; line-height: 18px; margin-top: 3px; }
-html.tidy #pmnDrawer > :first-child { padding-bottom: 0; }
-html.tidy #pmn :is(#pmnClose, #tidyNotes) { width: 44px; height: 44px; min-width: 44px; flex: none; border-radius: 22px; display: grid; place-items: center; border: 1px solid var(--td-btnline); background: var(--td-btn); color: var(--td-ink); cursor: pointer; }
-html.tidy #tidyNotes svg { width: 20px; height: 20px; }
-html.tidy #pmn #tidyNotes[hidden] { display: none; }
-html.tidy #pmn #tidyNotes[aria-expanded="true"] { background: var(--td-acc); border-color: var(--td-acc); color: #fff; }
-html.tidy.dark #pmn #tidyNotes[aria-expanded="true"] { color: #0b0e13; }
-html.tidy #pmn #pmnTabs:not(.hidden) { display: flex; gap: 22px; margin-top: 4px; padding: 0; border: 0; border-radius: 0; background: none !important; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
-html.tidy #pmn #pmnTabs button { flex: none; padding: 0; border-radius: 0; background: none !important; font-size: 16px; font-weight: 500; color: var(--td-mut); box-shadow: none; }
-html.tidy #pmn #pmnTabs button[aria-selected="true"] { color: var(--td-ink); font-weight: 600; box-shadow: inset 0 -3px 0 #3f8cff; }
-html.tidy #pmn:not(.tidy-notes) .td-note, html.tidy #pmn .td-same { display: none; }
-html.tidy #tidyNums { display: flex; padding: 10px 4px; border: 1px solid var(--td-cardline); border-radius: 16px; background: var(--td-card); }
-html.tidy #tidyNums > div { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 0 4px; text-align: center; }
-html.tidy #tidyNums > div + div { border-left: 1px solid var(--td-line); }
-html.tidy #tidyNums b { font-size: 19px; line-height: 24px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-html.tidy #tidyNums > div > span:nth-child(2) { font-size: 12px; line-height: 15px; color: var(--td-mut); }
-html.tidy #tidyNums > div > :nth-child(3) { padding: 1px 6px; font-size: 11px; }
+html.nl.tidy #pmn #pmnName { font-size: 24px; line-height: 28px; font-weight: 700; letter-spacing: -.02em; }
+html.nl.tidy #pmnHeader > :nth-child(n+2) { font-family: inherit; font-size: 13px; line-height: 18px; margin-top: 3px; }
+html.nl.tidy #pmnDrawer > :first-child { padding-bottom: 0; }
+html.nl.tidy #pmn :is(#pmnClose, #tidyNotes) { width: 44px; height: 44px; min-width: 44px; flex: none; border-radius: 22px; display: grid; place-items: center; border: 1px solid var(--td-btnline); background: var(--td-btn); color: var(--td-ink); cursor: pointer; }
+html.nl.tidy #tidyNotes svg { width: 20px; height: 20px; }
+html.nl.tidy #pmn #tidyNotes[hidden] { display: none; }
+html.nl.tidy #pmn #tidyNotes[aria-expanded="true"] { background: var(--td-acc); border-color: var(--td-acc); color: #fff; }
+html.nl.tidy.dark #pmn #tidyNotes[aria-expanded="true"] { color: #0b0e13; }
+html.nl.tidy #pmn #pmnTabs:not(.hidden) { display: flex; gap: 22px; margin-top: 4px; padding: 0; border: 0; border-radius: 0; background: none !important; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.nl.tidy #pmn #pmnTabs button { flex: none; padding: 0; border-radius: 0; background: none !important; font-size: 16px; font-weight: 500; color: var(--td-mut); box-shadow: none; }
+html.nl.tidy #pmn #pmnTabs button[aria-selected="true"] { color: var(--td-ink); font-weight: 600; box-shadow: inset 0 -3px 0 #3f8cff; }
+html.nl.tidy #pmn:not(.tidy-notes) .td-note, html.nl.tidy #pmn .td-same { display: none; }
+html.nl.tidy #tidyNums { display: flex; padding: 10px 4px; border: 1px solid var(--td-cardline); border-radius: 16px; background: var(--td-card); }
+html.nl.tidy #tidyNums > div { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 0 4px; text-align: center; }
+html.nl.tidy #tidyNums > div + div { border-left: 1px solid var(--td-line); }
+html.nl.tidy #tidyNums b { font-size: 19px; line-height: 24px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+html.nl.tidy #tidyNums > div > span:nth-child(2) { font-size: 12px; line-height: 15px; color: var(--td-mut); }
+html.nl.tidy #tidyNums > div > :nth-child(3) { padding: 1px 6px; font-size: 11px; }
 
 /* ---- Trade Chart: slim rows, the list first; the pick-odds fold after it. A tap still opens a row's details ---- */
-html.tidy #view-chart:not(.hidden) { display: flex; flex-direction: column; }
-html.tidy #view-chart > details:not(.tidy-how) { order: 2; margin-top: 16px; }
-html.tidy #view-chart > details:not(.tidy-how) ~ div { background: none !important; border: 0; padding: 0; box-shadow: none; margin-top: 0; }
-html.tidy #chartMobList { margin: 0 -12px; border-top: 1px solid var(--td-line); }
-html.tidy #chartMobList .cm-row { padding: 7px 12px; border: 0; border-bottom: 1px solid var(--td-line); min-height: 58px; box-sizing: border-box; }
-html.tidy #chartMobList .cm-row > :first-child { min-height: 44px; }
-html.tidy #chartMobList .cm-row button[data-player] { min-height: 0; min-width: 0; padding-block: 13px; margin-block: -13px; font-size: 15px; font-weight: 600; }
-html.tidy #chartMobList .cm-row:not(.cm-open) .cm-more { display: none; }
-html.tidy #chartMobList .cm-val { font-size: 15px; }
+html.nl.tidy #view-chart:not(.hidden) { display: flex; flex-direction: column; }
+html.nl.tidy #view-chart > details:not(.tidy-how) { order: 2; margin-top: 16px; }
+html.nl.tidy #view-chart > details:not(.tidy-how) ~ div { background: none !important; border: 0; padding: 0; box-shadow: none; margin-top: 0; }
+html.nl.tidy #chartMobList { margin: 0 -12px; border-top: 1px solid var(--td-line); }
+html.nl.tidy #chartMobList .cm-row { padding: 7px 12px; border: 0; border-bottom: 1px solid var(--td-line); min-height: 58px; box-sizing: border-box; }
+html.nl.tidy #chartMobList .cm-row > :first-child { min-height: 44px; }
+html.nl.tidy #chartMobList .cm-row button[data-player] { min-height: 0; min-width: 0; padding-block: 13px; margin-block: -13px; font-size: 15px; font-weight: 600; }
+html.nl.tidy #chartMobList .cm-row:not(.cm-open) .cm-more { display: none; }
+html.nl.tidy #chartMobList .cm-val { font-size: 15px; }
 
 /* ---- More: the pages with a button or a tab of their own aren't listed twice; the link to the other site stays ---- */
-html.tidy #nlSheet [data-nlsheetgroup="weekly"] :is(a[data-tab="scout"], a[data-tab="stats"]) { display: none; }
-html.tidy #nlSheet [data-nlsheetgroup="team"] :is(a[data-tab], .uppercase) { display: none; }
-html.tidy #nlSheet .nl-sheet-panel { display: flex; flex-direction: column; }   /* pages first, the other site's link after them (never at the bottom: a second tap on More would land on it) */
-html.tidy #nlSheet [data-nlsheetgroup="weekly"] { order: 1; }
-html.tidy #nlSheet [data-nlsheetgroup="team"] { order: 2; margin-bottom: 14px; }
-html.tidy #nlSheet [data-nlsheetgroup="more"] { order: 3; }
+html.nl.tidy #nlSheet [data-nlsheetgroup="weekly"] :is(a[data-tab="scout"], a[data-tab="stats"]) { display: none; }
+html.nl.tidy #nlSheet [data-nlsheetgroup="team"] :is(a[data-tab], .uppercase) { display: none; }
+html.nl.tidy #nlSheet .nl-sheet-panel { display: flex; flex-direction: column; }   /* pages first, the other site's link after them (never at the bottom: a second tap on More would land on it) */
+html.nl.tidy #nlSheet [data-nlsheetgroup="weekly"] { order: 1; }
+html.nl.tidy #nlSheet [data-nlsheetgroup="team"] { order: 2; margin-bottom: 14px; }
+html.nl.tidy #nlSheet [data-nlsheetgroup="more"] { order: 3; }
