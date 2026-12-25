@@ -5,9 +5,9 @@ Owner, Dec 24 2026: "The goal is to beat the market", with one list someone who 
 **Status: live on main since the evening of Dec 24 2026, labeled "In testing", on the owner's word and ahead of this plan.** The plan was no ranking changes before Week 18 is over, and then live or not by the 2024 rule below. Asked whether he wanted it merged to main and live now, ahead of the January test, with Gemini's last confirmation still owed, the owner said "Yes". Nothing about the 2024 test changes: no 2024 result has been opened, the lists are locked, and the rule still runs in January. What it decides now is whether the sort stays: a kind of league under its floor has its button taken away through the data file (`off`), and one at or below 0 says so beside the label. Was: built on branch `draft-list`, not live. Fable read it the same day; what that changed is in "Fable's read", and the rule was tightened for it before any 2024 result was opened.
 
 ## The list (frozen Dec 24 2026, 2024 unopened)
-`value = (what his market place returns)^0.75 x (what our odds say he's worth)^0.25`. Sort by it; take the top name left. Both halves are in the league's own points over a replacement, Years 1-5.
-- **Our half:** his Prospects 2.0 odds (star / hit / starter / bust, on best two of Years 1-3; QB best one) times what each outcome has been worth in that lineup and scoring.
-- **The market's half:** what each rookie pick has returned, all positions together (a falling curve on log pick and pick), read at his place in the rookie market.
+`value = (what his market place returns)^0.75 x (what our odds say he's worth)^0.25`. Sort by it; take the top name left. Both parts are in the league's own points over a replacement, Years 1-5.
+- **Our part (a quarter):** his Prospects 2.0 odds (star / hit / starter / bust, on best two of Years 1-3; QB best one) times what each outcome has been worth in that lineup and scoring.
+- **The market's part (three quarters):** what each rookie pick has returned, all positions together (a falling curve on log pick and pick), read at his place in the rookie market.
 - **Replacement:** each season, fill every lineup with the best by PPG (6+ games; fixed spots, then FLEX, then SUPERFLEX); the mean of the next teams / 2 men at the position.
 
 ## How it was found, looks and all (Dec 24, sandbox; classes 2011-2023 only)
@@ -30,12 +30,12 @@ Everything below had been seen before this folder was written, so `--history` is
 **The clean rebuild at 0.5:** four leagues together +17.0% over the market [+8.5, +26.0] on Years 1-3, up in 12 of 13 classes; +10.2% without the two best. The 12 of 13 comes from averaging two kinds of league whose good years barely overlap: each league alone is up in 9 of 13, superflex together +8.6% and one-QB together +25.4%, 9 of 13 each. **By league it's uneven:** A +8.2%, B +9.0% (superflex prices), C +22.1%, D +28.7% (one-QB prices, where most of the past prices are a stand-in and real drafts were weakest, item 6). The sandbox version built the list on whichever years it was graded on and was up in 10 of 13; this one always builds on Years 1-5.
 
 ## Fable's read (Dec 24): the arithmetic holds, the +17% doesn't travel
-It rebuilt the whole thing in its own code (+17.2%, 12 of 13, the same 2024 lists) and then asked what a new class should expect. Each point was rerun here with this lab's code (`--checks`, out/checks.txt) before anything was changed.
+**This section's figures are the 0.5 list's unless they say 0.75.** It rebuilt the whole thing in its own code (+17.2%, 12 of 13, the same 2024 lists) and then asked what a new class should expect. Each point was rerun here with this lab's code (`--checks`, out/checks.txt) before anything was changed.
 - **With draft slot in place of the site's odds** (same formula, nothing tuned): superflex -0.9%, one QB +11.7%, four together +5.4%. So the superflex gain is the odds and nothing else, and those were designed on these classes.
 - **Worths and curve from classes already finished at the time** (2019-2023): A +8, B +9, C +9, D +15; leaving out only the class itself flatters the one-QB leagues.
 - **The one-QB gain is mostly quarterbacks** (94% and 81% of it, with RBs making up what WRs and TEs lose; Fable counts five men as 71% to 82%). Over 2021-2023, the classes with real one-QB prices, C -2.5% and D -3.2%.
 - **In superflex it is running backs:** 107% and 98% of the gain.
-- **The room matters:** if the others follow the market half as closely as real drafts do, superflex +6.0% and one QB +14.9%.
+- **The room matters:** if the others follow the market half as closely as real drafts do, superflex +6.0% and one QB +14.9% at 0.5 (+5.3% and +8.8% at 0.75, out/checks.txt).
 - **What to expect of a new class:** Fable said, at 0.5, about +6%, about +5% in superflex, one QB somewhere from 0 to +20. At 0.75 one class swings about 9 points in superflex and 14 in one QB. The classes the odds never saw (2005-2010, below) gave +3.6% in superflex. A few percent is the figure to use, not +11% or +17%.
 - It found no class's own results in its own list. The RB odds, which neither of its reads could check, are now: older.py rebuilds 2011-2023 with each class left out and gets the file on record to 0.000 points for RB, WR and TE (QB 0.11, copied from the live file). It couldn't check whether the odds' inputs were picked with the 2024 class's seasons already known; if any were, 2024 isn't fully clean either.
 
