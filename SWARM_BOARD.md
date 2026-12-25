@@ -1118,3 +1118,9 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - GitHub, Dec 24, run 51716069345 (on 0df7438, the commit after these): all five jobs passed, 45 steps on the saved prices and none on live. The run before it (51713616867) was cancelled by that push.
 - Owner, Dec 24, asked whether to fix part D before the push: "Yes. Then push." Pushed Dec 24.
 - Still owed: Gemini's pass (it went up ahead of it), and a look at the first daily run on GitHub.
+
+### Log — AGENTS.md points every agent to CLAUDE.md (Dec 25, branch `agents-md` off main a2cfd33; branch pushed the same day, the owner typed it)
+- Owner: add an AGENTS.md at the repo root that tells every agent to read and follow CLAUDE.md; a pull request, then stop for his review. Nothing goes up until he types `push`.
+- New: AGENTS.md. No page, builder, model, number or data file changed; no NUMBERS rows. Wording only, allowed on main before Week 18 ends.
+- Tests: none cover it (rule 9, light: text with no number and no logic).
+- Branch pushed Dec 25 (the owner typed it) and a pull request to main opened. Not merged, not live. Needs: the owner's review and merge.
