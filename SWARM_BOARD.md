@@ -1107,3 +1107,13 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Live Dec 24, evening. The owner, to the other chat (Fable): "Push everything"; asked whether that meant the draft list merged to main and live now, ahead of the January test, during the playoffs pause and before Gemini's last confirmation: "Yes". Main merged into the branch (the New layout commits, no conflicts), then main moved up to it. Changed in the merge commit: PLAN's status, NOTES (the Draft Board entry and Audit status), this log. No code. Fable also reran the weight's check and the 2005-2010 line in its own code before seeing they were here: the lock, history.json and the fixture came out byte for byte, the older classes' eight figures to the digit, and the replay on a drafts file built that evening +10.2% on 193 drafts (here +7.9% on 162). Its copies were not pushed.
 - Gemini confirmed that night, on a44f658: S10's outcome from the file, the behind-the-market line outside the fold, "mkt N", the weight's words, the older classes' line and the whole note; no blockers. PLAN.md's two 0.5 leftovers it found ("half" for the two parts; the looser room's figures) checked against out/checks.txt and fixed; no code, page or number changed.
 - Still owed: the 2024 class in January, by PLAN's rule.
+
+### Log — Saved prices for the site checks on a push (Dec 24, branch `saved-prices` off main ef798fa, not pushed)
+- Owner: stop the false alarms in the site checks; saved prices on a push, live on the daily run, tests only, no push until he types it.
+- New: tests/site/prices.mjs (the one place that reads `PRICES`; run, again, save), tests/site/check_prices.mjs (74 checks), tests/site/fixtures/prices-2026-12-24 (22 files, main's own of 3bec943, byte for byte).
+- Changed: .github/workflows/site-checks.yml (every page check through prices.mjs, a group for each kind of run, a last step in each job, a prices box for runs by hand), tests/site/check_data.py (stops on a folder with saved prices), tests/site/check_scout_audit.mjs (SC-B2) and
+  tests/site/check_order_cuts.mjs (B), which could fail on timing; tests/site/README.md, NOTES.
+- No page, builder, model, number or data file changed; no NUMBERS rows.
+- Tests: every check on the saved prices with the site's own price files emptied; six other price sets from git; ten faults in the page and 14 in prices.mjs, all caught; five in the workflow file, all caught. Checks that still lean on the day's prices are in the NOTES entry.
+- Not run: the workflow on GitHub (linted only), and check_paths and check_tidy in Safari's engine.
+- Needs: Gemini's pass, then the owner's `push`.

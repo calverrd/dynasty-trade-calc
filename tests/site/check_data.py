@@ -29,11 +29,14 @@ Dec 23 (the Weather tab) adds: data/venues.json and data/weather-effect.json. Th
   week's kickoffs are streamers.json's (all written by the same runs), every team plays once a week, and each stadium has a
   place to ask the forecast for (a NOTE when one hasn't: add it to scripts/proj/stadiums.json). And the weather in data/proj.json
   ("wx"): games of the file's week inside 36 hours, the kinds the effect file has, both teams of a game alike.
+Dec 24: always the site's real files, never the saved prices the page checks use on a push (prices.mjs). It stops if it's given a folder with those.
 Usage: python3 tests/site/check_data.py [repo root]"""
 import csv, json, math, os, re, sys
 from datetime import datetime, timezone
 
 ROOT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else ".")
+if os.path.exists(os.path.join(ROOT, ".saved-prices")):   # (Dec 24) a copy made by prices.mjs: its price files are a saved day's, not the site's
+    sys.exit("check_data.py checks the site's real files, and this folder has the saved prices in their place: run it on the repo")
 fails, notes, passes = [], [], []
 
 

@@ -1435,8 +1435,36 @@ different filter, and it silently looks like a worse model rather than a wrong t
   swapping places after a renewal (`check_new_year` L). Each now sets up what it needs. `check_paths` Z also read the time a file was built as if it had to be the same in every time zone. **Worth a look in January:** the reasons swap because the lineup
   scale (`lineupScale`) starts over in a renewed league, from the number of starters, until it has three weeks. A number, so not now: J61.
   The afternoon's prices broke three more, all in the tests: a better quarterback on the bench of the team whose empty slots are read (`check_matchups` D), a league page whose team had missed the playoffs (`check_paths` M), and the trade ideas' count, kept from before the lineup scale was pinned (`check_new_year` L).
-  **This will come back:** any day's prices can break a check that leans on them. Once it found a real fault, so the live prices are worth keeping in the daily run; a fixed set of prices for the checks on a push would stop the false alarms. Not built.
+  **This will come back:** any day's prices can break a check that leans on them. Once it found a real fault, so the live prices are worth keeping in the daily run; a fixed set of prices for the checks on a push would stop the false alarms. Built that evening: the next entry.
   The checks' time limit is 40 minutes, was 25: that morning the browser took 12 minutes to install, and the last eight checks never ran.
+- **Saved prices for the site checks on a push (Dec 24, owner: "Stop the false alarms in the site checks"; branch `saved-prices`; tests only, no page, model or number changed).** How to use it: tests/site/README.md, "Saved and live prices".
+  - **What runs on what.** A push: one saved day's prices, `tests/site/fixtures/prices-2026-12-24` (22 files: ktc.json, both histories, all of data/fc). The daily run: the day's own. By hand: pick. `PRICES` is set once in site-checks.yml and read once, in
+    `tests/site/prices.mjs`; every check that can see a price runs through it. `check_data.py` always reads the real files and stops if it's handed a folder with saved ones; `check_postdraft.py` runs it on a copy, so that one reads the real files too.
+  - **A copy of the repo, not another folder.** On saved prices the check runs inside a full copy with the price files swapped, itself included (about a second a step). Handing the checks a different folder would have mixed two days: `check_card`, `check_moments`, `check_matchups` and
+    `check_new_year` build their league from the folder they sit in and serve the page from the one they're given, and `r44.mjs` and `test_odds_line.py` take no folder at all.
+  - **The daily run** has its own concurrency group, so a push can't cancel it. What fails on it runs once more on the saved prices at the end of its job, if there's time before the job's limit, then once more on the day's; the Summary says whether it was today's prices, something else, or timing.
+    "Today's prices" is not the same as harmless: the bye was one. It says so.
+  - **Refreshing:** `node tests/site/prices.mjs save`, commit the folder. **Around Feb 17**, when the 2027 rookies join KTC, and in the summer with `moments.mjs`.
+  - **Tested** (locally; GitHub hasn't run it yet): every check passes. 53 of them ran with the site's own price files emptied, so one that still read those would have broken; check_data and check_postdraft ran on the
+    real ones. Every price file the checks opened over four of the other days was logged: all in the copy. The 31 checks run with the page's clock on today pass with the saved day made 62 days older.
+    Ten faults put back one at a time, the bye among them, each caught on the saved prices; the bye is caught by a line older than its own test as well. A made-up daily run on Dec 20's prices with a real fault in the page sorted the two apart.
+  - **Still lean on the day's prices** (six other price sets: Dec 24's morning, Dec 23, 20, 16, 10 and 4). On prices alone they can only go red on the daily run, and the Summary will say so. Left as they are:
+
+    | Check | Failed on | Why |
+    | --- | --- | --- |
+    | `check_matchups` D | Dec 10 (8 lines), Dec 20 (1) | whether your bench can fill an empty slot, and who sits behind whom, come from the made-up draft **and the week's projections: this one can still go red on a push** |
+    | `check_order_cuts` F | Dec 10, Dec 20 | whether your own future 1st is among the balance chips |
+    | `check_sync` S | Dec 10 | the Weekly Report has to name a player the first league's teams own |
+    | `check_tidy`, a row that opens | Dec 10 | the third team in Rankings was your own, which has no Ideas or Trade button |
+    | `r44.mjs --selftest` (the labs' copies) | Dec 10, Dec 20 | each cutoff has to move at least one made-up team |
+    | `check_paths` K and L | prices from before about Dec 21 | the made-up week is Dec 16 to 23, and the page calls prices over 48 hours old stale; newer prices can't do this |
+
+  - **Two checks could fail on any prices, saved ones too; fixed.** `check_scout_audit` SC-B2 needed that day's projections to have come in, and the first free agent on the list to be good enough: it now goes by value alone. `check_order_cuts` B drew the likely drop and read it in two steps, and the tab's own
+    redraw could land in between. Each still catches the fault it's there for.
+  - **Timing, not prices:** `check_cheat` F, `check_paths` F and M and `check_new_year` A each failed at least once while four checks shared two processors, and passed alone on the same prices. Not touched.
+  - **What this doesn't stop:** projections, injuries, depth charts, names and stats are still the day's own on a push. Tried once: 26 checks on the saved prices with those files as they were on Dec 23 (projections, streamers, lines, injuries, depth charts, names, ages). One failed, `check_matchups` D (5 lines).
+  - **Where I'd look hardest for my own error:** (1) the workflow has only been linted, not run: the first push and the first daily run are what prove the groups, `PRICES` and the job clock. (2) A new check added without `prices.mjs` would be back on live prices; check_prices.mjs reads
+    site-checks.yml for that and fails. (3) The saved day has to be good at catching faults, and only ten were tried.
 - **Gemini's pass on the Dec 24 day (`Dec_24_review.zip`, sections 1 to 8, that afternoon): no blockers.** Checked against the code before it was written down: the team inputs read earlier weeks only, `add_context` returning None does load the Dec 22 model, `projOff` takes the extras out before it adds its own,
   the board reader and the backup's fetch are as it says; test_team_context (16), test_fetch_board, check_mix (61) and check_role (36) pass. It left one question open, whether another place takes a bye for a started game: `waiverWeekInfo` keeps the two apart, and nothing else asks. Sections 9 and 10 (rookies,
   the tests themselves) wait for Fable. It also read the redraft branch and would hold it until after Week 18.

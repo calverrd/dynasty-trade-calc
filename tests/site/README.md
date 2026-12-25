@@ -3,8 +3,34 @@
 Run by `.github/workflows/site-checks.yml` on every push to the pages, data or these tests, once a day, and by hand
 (Actions → Site checks → Run workflow). A red run means a check failed; open the run's **Summary** to see which.
 
+## Saved and live prices (Dec 24, owner)
+
+The checks draft made-up leagues from the price files, so a price move could fail a check when the page was fine. Since Dec 24:
+
+| Run | Prices | A red run means |
+| --- | --- | --- |
+| a push | one saved day's, `fixtures/prices-<day>` | not a price move: the page, a check, or other data |
+| daily | that day's own | the end of each job runs what failed once more on the saved prices, and the Summary says which it was |
+| by hand | live or saved, you pick | as above |
+
+What the Summary's table says about a check that failed on a daily run:
+- **Today's prices bring it out**: it passes on the saved ones. Either the check leans on a price, or the page has a fault only these prices show. The starter on his bye was one of those, so read the failing line first.
+- **Not the prices**: it fails on both.
+- **Timing**: it passed on the same prices the second time.
+
+**One switch.** `PRICES` (saved or live; saved if it isn't set) is set once in `site-checks.yml` and read once, in `prices.mjs`. Every check that can see a price runs through it:
+`node tests/site/prices.mjs run check_mine.mjs`. On saved prices the check runs inside a copy of the repo with the price files swapped, so the page and the check's own arithmetic have nothing else to read.
+`check_data.py` and `check_postdraft.py` always read the site's real files. A check run without `prices.mjs` reads the folder it's given, that is, live prices.
+
+**Moving the saved prices up:** `node tests/site/prices.mjs save`, then commit the `fixtures/prices-<day>` folder. It refuses a set from mixed days. Do it when the 2027 rookies join KTC (around Feb 17), and whenever
+the Summary of a run says the saved day is missing players that matter. `save <commit>` takes an older day's.
+
+**Still the day's own on a push:** projections, injuries, depth charts, Sleeper's names and the stats. A check can still fail on those.
+
+
 | Script | What it checks | Fails when |
 | --- | --- | --- |
+| `check_prices.mjs` | the switch above (Dec 24 2026), in a small made-up repo whose saved and live prices differ on purpose: every way a check can reach a price file, on each setting; the two that must read the real files; files that don't match, two saved days or none; what the second try says for a check that leans on a price, a broken one, both, a flaky one, a crash, and when time is short; saving a day, and refusing a mixed or thin one; `site-checks.yml`'s steps, groups and limits; the saved day itself (74 checks, no browser) | a check could read one day's prices while the page shows another's, or a push could go back to live prices without anyone noticing |
 | `check_syntax.mjs` | every inline `<script>` in every page compiles | a syntax error would blank the site |
 | `check_pins.py` | every library an automated job installs has its version named (`scripts/requirements.txt`) | on Dec 24 a new scikit-learn arrived by itself, with a setting the rookie odds use marked for removal |
 | `check_data.py` | the JSON in `data/`, `ktc.json`, `ppg.json` and the history files; once the draft file is for the Prospects page's class, every pick matched to the prospect list (a pick that matches no one while an unpicked prospect at his position has the same last name fails: a name form or nickname to add to `sync_boards.py` ALIAS; Dec 14) | a file doesn't parse; pick-odds rows don't add to 100; Year 2–3 odds out of 0–100 or hit above starter; this season's stats file missing. **Freshness** (patch 119), from each file's own timestamp: values, value history, FantasyCalc cache (or any format kept stale) and depth chart over 48 hours old; trade log over 72; rookie big board over 10 days; in season only (Sep–Jan, current stats file not final): projections and streamers over 8 days, the latest Weekly Report, `ppg.json`, the stats file and the prediction log over 10, Year 2–3 odds 2+ weeks behind the stats. **Integrity**: prospect model rows, classes, tiers and odds (0–100, in order); best-two-seasons model lengths, sd and values; Year 2–3 positions, tiers and projections; projection and streamer ranges; age-table cells, the WR next-year formula, `ppg.json` last-season PPG. **College matching** (patch 121): `build.py`'s transfer rule and six name aliases on made-up rows; the eleven fixed breakout ages in `data/predraft_dataset.csv` (seven transfers, four aliases); a note (not a failure) when `data/predraft-wr.json` hasn't been refit to the dataset yet; `predraft-wr.json`'s two season counts (sc, sc6) disagreeing, which means a strict ">" crept back in (patch 122) |
@@ -60,7 +86,7 @@ check that workflow's last run in Actions. `SKIP_FRESH=1` turns freshness off fo
 To get an email when a run goes red: GitHub → Settings → Notifications → Actions, with email on (and "only failed
 workflows" if you want only the alarms).
 
-Run locally: `node tests/site/check_syntax.mjs . && python3 tests/site/check_data.py . && node tests/site/check_site.mjs .`
+Run locally, on the saved prices: `node tests/site/prices.mjs run <check>`, with the settings below in front and no folder after it; `PRICES=live` in front for today's. Or straight, which is today's prices: `node tests/site/check_syntax.mjs . && python3 tests/site/check_data.py . && node tests/site/check_site.mjs .`
 (and `OFFLINE=1 TW_CSS=<tailwind sheet> node tests/site/check_weather.mjs .`, `OFFLINE=1 TW_CSS=<tailwind sheet> node tests/site/check_mine.mjs .`, `OFFLINE=1 TW_CSS=<tailwind sheet> node tests/site/check_new_year.mjs .`, `OFFLINE=1 TW_CSS=<tailwind sheet> node tests/site/check_room.mjs .`, `OFFLINE=1 TW_CSS=<tailwind sheet> node tests/site/check_order_cuts.mjs .`, `node tests/site/check_hold_odds.mjs .` and `node tests/site/check_strat_track.mjs .` (no browser), `node tests/site/check_ask_ai.mjs .`, `node tests/site/check_pick_pooled.mjs .`, `node tests/site/check_watch_2028.mjs .`, `OFFLINE=1 TW_CSS=<tailwind sheet> node tests/site/check_prospects_beta.mjs .`, `node tests/site/check_ktc_names.mjs .`, `OFFLINE=1 TW_CSS=<tailwind sheet> node tests/site/check_matchups.mjs .`, `node tests/site/check_buckets.mjs .`, `OFFLINE=1 TW_CSS=<tailwind sheet> node tests/site/check_rookies.mjs .`, `OFFLINE=1 TW_CSS=<tailwind sheet> node tests/site/check_league.mjs .`, `OFFLINE=1 TW_CSS=<tailwind sheet> node tests/site/check_draft_board.mjs .`, `python3 tests/site/check_y2_rules.py .`, `OFFLINE=1 node tests/site/check_card_log.mjs .`, `OFFLINE=1 TW_CSS=<tailwind sheet> node tests/site/check_chart.mjs .`, `OFFLINE=1 TW_CSS=<tailwind sheet> node tests/site/check_prospects.mjs .`, `python3 tests/site/check_postdraft.py .`, `OFFLINE=1 TW_CSS=<tailwind sheet> node tests/site/check_card.mjs .`, `python3 tests/site/check_trades.py .`, `node tests/site/check_trades_page.mjs .`, `OFFLINE=1 TW_CSS=<tailwind sheet> node tests/site/check_kdst.mjs .`)
 (needs `npm i playwright` and `npx playwright install chromium`; with no network, set `OFFLINE=1` and `TW_CSS` to a
 built Tailwind stylesheet).

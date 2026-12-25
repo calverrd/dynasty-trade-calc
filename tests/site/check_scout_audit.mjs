@@ -115,11 +115,12 @@ for (const width of [1280, 390]) {
     const r = ['w1', 'w2', 'w3', 'w4'].map(s => weeklyInj({ sid: s })); DEPTH = D0; return r; })()`);
   ok(`${width}: SC-B1 weeklyInj reads Out / Doubtful at every position`, JSON.stringify(b1) === JSON.stringify(['Out', 'Doubtful', 'Out', '']), JSON.stringify(b1));
   // SC-B2: a free agent who starts for you doesn't when he is ruled out
-  const b2 = await ev(page, `(() => { const D0 = DEPTH, U = usageMap(); if (!U) return { skip: 1 }; DEPTH = { updatedAt: '', teams: {}, out: {}, inj: {} };
+  // (Dec 24) on value alone, as when the projections don't load: with them in or still on their way, the first free agent on that day's list did or didn't make this week's lineup
+  const b2 = await ev(page, `(() => { const D0 = DEPTH, J0 = { ...PROJ }, U = usageMap(); if (!U) return { skip: 1 }; DEPTH = { updatedAt: '', teams: {}, out: {}, inj: {} }; PROJ.doc = null; PROJ.err = 'down';
     const fa = P.filter(p => p && !p.pick && !OWN[p.id] && ['QB', 'WR', 'TE'].includes(p.pos) && sidOf(p)); const q = fa[0], r0 = q.rdv, t0 = q.team; q.rdv = 1e6; if (!q.team) q.team = 'KC';
     const u0 = U.get(sidOf(q)); U.set(sidOf(q), { pos: q.pos, last: { g: 3, xg: 3, xfpg: 20, hasX: true }, prior: null, lastW: 99, maxW: 99 });
     const lab = () => (lineupFit([q], U).get(q.id) || {}).label || ''; const a = lab(); DEPTH.inj[sidOf(q)] = ['Out', '', '']; const b = lab();
-    q.rdv = r0; q.team = t0; u0 ? U.set(sidOf(q), u0) : U.delete(sidOf(q)); DEPTH = D0; return { a, b }; })()`);
+    q.rdv = r0; q.team = t0; u0 ? U.set(sidOf(q), u0) : U.delete(sidOf(q)); DEPTH = D0; Object.assign(PROJ, J0); return { a, b }; })()`);
   ok(`${width}: SC-B2 a free agent ruled out isn't "Starts for you"`, b2.skip || (/^Starts for you/.test(b2.a) && b2.b === 'Starts once healthy'), JSON.stringify(b2));
   // SC-B3: a starter hurt this week whose rest-of-season value went to 0 still shows in the strip; one gone since long ago doesn't
   // (Dec 24) the starter tested has someone of worth behind him at his position: a team's only quarterback stays its starter at 0 too, and is out there
