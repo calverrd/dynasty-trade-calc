@@ -1,0 +1,52 @@
+one-QB slot prices rebuilt (theirs: 1.01 6638, 1.02 6175, 1.03 5927, 1.04 5694, 1.06 5248, 1.12 4033, 2.06 3408, 2.12 3052): 1.01 6638 (rank 17), 1.02 6175 (rank 27), 1.03 5927 (rank 36), 1.04 5694 (rank 45), 1.06 5248 (rank 61), 1.12 4033 (rank 104), 2.06 3408 (rank 144), 2.12 3052 (rank 182)
+smooth points curve rebuilt (theirs 191, 133, 107, 90, 70, 58, 49, 42): 191, 133, 107, 90, 70, 58, 49, 42
+even trades 181; giving 1.01-1.02 (14): x0.68 [0.57, 0.82]  (theirs x0.68 [0.57, 0.81], 15 trades of 181)
+   giving 1.03-1.06 (29): x0.89
+   giving 1.07-1.12 (57): x0.92
+   giving 2.01-2.06 (46): x0.93
+   giving 2.07-2.12 (35): x1.00
+
+5. THE CLIFF, League C, Years 1-3, as they fell
+   slot by slot, mean (median): 1.01 209 (214); 1.02 179 (141); 1.03 46 (14); 1.04 103 (101); 1.05 37 (5); 1.06 68 (38); 1.07 41 (24); 1.08 45 (16); 1.09 63 (10); 1.10 61 (5); 1.11 54 (0); 1.12 31 (0)
+   1.01-1.02: 26 men, mean 194, median 185, 100+ points 65%, under 31 19%;  1.03-1.06: 52 men, mean 63, median 31, 100+ 27%, under 31 50%
+   best men out of the top two: without the best 2: 169; without the best 3: 158; without the best 4: 148; without the best 6: 133   (1.03-1.06 stays 63; without ITS best 4: 45)
+   best of 1.03-1.06: Odell Beckham Jr. 2014 409, Le'Veon Bell 2013 319, Jaxon Smith-Njigba 2023 225, DeAndre Hopkins 2013 190, CeeDee Lamb 2020 179, Brandin Cooks 2014 158
+   RB: at 1.01-1.02 18 men mean 219 median 200; at 1.03-1.06 16 men mean 66 median 22
+   WR: at 1.01-1.02 8 men mean 138 median 133; at 1.03-1.06 31 men mean 68 median 36
+   positions at 1.03-1.06: {'WR': 31, 'RB': 16, 'TE': 5}  at 1.01-1.02: {'RB': 18, 'WR': 8}
+   (1.01-1.02 mean) over (1.03-1.06 mean): 3.1x, classes resampled [1.9, 5.1]; by class the top two beat the next four's average in 11 of 13; the 1.01 alone beat the best of 1.03-1.06 in 9 of 13, the 1.02 in 7
+   by class, top two mean / next four mean: 2011 237/12, 2012 57/47, 2013 55/142, 2014 152/156, 2015 269/22, 2016 211/13, 2017 388/8, 2018 151/59, 2019 95/94, 2020 143/85, 2021 215/55, 2022 150/51, 2023 399/80
+   stand-in classes 2011-2018: 1.01 213, 1.02 166, 1.03-1.06 57;  real prices 2019-2023: 202, 199, 73
+   2011-2018 with running backs moved up 0 NFL picks: 1.01 184, 1.02 72, 1.03-1.06 82, 1.07-1.12 41
+   2011-2018 with running backs moved up 9 NFL picks: 1.01 213, 1.02 141, 1.03-1.06 60, 1.07-1.12 48
+   2011-2018 with running backs moved up 18 NFL picks: 1.01 213, 1.02 166, 1.03-1.06 57, 1.07-1.12 46
+   2011-2018 with running backs moved up 27 NFL picks: 1.01 177, 1.02 192, 1.03-1.06 62, 1.07-1.12 42
+   2005-2010 (stand-in order, never used in the lab's curve): 1.01 163, 1.02 44, 1.03-1.06 86, 1.07-1.12 41; men at the top: 2005 Ronnie Brown 137, Cedric Benson 0, 2006 Reggie Bush 242, Laurence Maroney 1, 2007 Adrian Peterson 332, Marshawn Lynch 120, 2008 Darren McFadden 123, Jonathan Stewart 36, 2009 Knowshon Moreno 71, Darrius Heyward-Bey 19, 2010 C.J. Spiller 74, Ryan Mathews 89
+   Years 1-5 (classes 2011-2021): 1.01 312, 1.02 245, 1.03-1.06 125, 1.07-1.12 75; top two over next four 2.2x (same classes on Years 1-3: 2.8x); medians 306 v 68
+   even trades giving 1.01-1.02, points on Years 1-5: x0.75 (same 11 classes on Years 1-3: x0.73); 1.03-1.06 x0.92
+
+   other one-QB lineups (Years 1-3, 13 classes): as-fell means 1.01 / 1.02 / 1.03-1.06 / 1.07-1.12, top-two over next-four, and the even-trade ratio for 1.01-1.02
+      League C as filed (12 teams, 2 RB, 2 WR, 1 FLEX, .05 a pass yard): 209 / 179 / 63 / 49; 3.1x (without the best 3 men 2.5x); even trades x0.68, 1.03-1.06 x0.89
+      12 teams, 3 WR: 241 / 210 / 82 / 59; 2.7x (without the best 3 men 2.3x); even trades x0.70, 1.03-1.06 x0.89
+      14 teams, 3 WR: 276 / 241 / 105 / 74; 2.5x (without the best 3 men 2.1x); even trades x0.74, 1.03-1.06 x0.92
+      14 teams, 3 WR, 2 FLEX: 308 / 270 / 127 / 87; 2.3x (without the best 3 men 2.0x); even trades x0.76, 1.03-1.06 x0.94
+      10 teams, 2 WR: 177 / 152 / 48 / 37; 3.4x (without the best 3 men 2.7x); even trades x0.64, 1.03-1.06 x0.86
+      12 teams, 3 WR, 2 FLEX, TE +0.5: 258 / 225 / 96 / 71; 2.5x (without the best 3 men 2.1x); even trades x0.73, 1.03-1.06 x0.92
+      League D (half a point a catch): 202 / 173 / 56 / 46; 3.4x (without the best 3 men 2.8x); even trades x0.66, 1.03-1.06 x0.88
+
+7. TWO FOR ONE, League C
+   a roster spot priced at what a 4th-round rookie pick returns (9 points) or a 3rd (16): x0.63 and x0.59 (free: x0.68)
+   the side trading up pays 0% over KTC-even: giving 1.01-1.02 (14 trades) x0.68 [0.57, 0.82]; 1.03-1.06 (29) x0.89; e.g. 1.01 for 1.06 + 2.01, 1.01 for 1.02 + 4.02, 1.02 for 1.04 + 4.02
+   the side trading up pays 10% over KTC-even: giving 1.01-1.02 (22 trades) x0.74 [0.62, 0.86]; 1.03-1.06 (45) x0.94; e.g. 1.01 for 1.03 + 2.12, 1.02 for 1.04 + 3.09, 1.01 for 1.06 + 1.11
+   the side trading up pays 17% over KTC-even: giving 1.01-1.02 (22 trades) x0.76 [0.64, 0.89]; 1.03-1.06 (47) x0.97; e.g. 1.02 for 1.04 + 3.05, 1.02 for 1.08 + 1.11, 1.02 for 1.03 + 4.04
+   the side trading up pays 25% over KTC-even: giving 1.01-1.02 (21 trades) x0.80 [0.68, 0.93]; 1.03-1.06 (53) x1.00; e.g. 1.02 for 1.06 + 2.03, 1.01 for 1.05 + 1.10, 1.02 for 1.03 + 3.09
+   the side trading up pays 35% over KTC-even: giving 1.01-1.02 (19 trades) x0.84 [0.70, 0.99]; 1.03-1.06 (45) x1.07; e.g. 1.01 for 1.04 + 1.10, 1.02 for 1.03 + 3.02, 1.02 for 1.04 + 2.06
+   the side trading up pays 50% over KTC-even: giving 1.01-1.02 (13 trades) x0.93 [0.78, 1.10]; 1.03-1.06 (36) x1.20; e.g. 1.02 for 1.03 + 2.04, 1.02 for 1.04 + 1.12, 1.01 for 1.04 + 1.07
+   17% and a roster spot together: x0.70
+   one for three, KTC-even (384 trades): x0.61; with two roster spots charged x0.51
+
+9. ONE TRADE, as the men fell: 14 even trades x 13 classes. The one pick beat the two in 66% of them; median one 186 v two 80; the one returned under half the two in 22%, over double in 52%
+   by class (one / average two / share of trades the one won): 2011 244/80/93%, 2012 61/73/50%, 2013 49/145/29%, 2014 141/195/43%, 2015 274/67/100%, 2016 241/23/57%, 2017 363/210/64%, 2018 172/87/57%, 2019 101/100/57%, 2020 125/129/50%, 2021 226/95/93%, 2022 155/80/93%, 2023 396/175/71%; classes where the one side won on average: 9 of 13
+   giving 1.01: won 69%, mean 209 v 127
+   giving 1.02: won 62%, mean 179 v 92
+   real-price classes only (2019-2023): won 73%, mean 201 v 116

@@ -1,0 +1,11 @@
+men at each one-QB slot, classes 2019-2023 (5): value in June of the rookie year, the next February, and the February after (0 if off the list)
+   1.01-1.01: 6792 -> 7284 -> 7229   (kept 107% and 106%)
+   1.02-1.02: 6064 -> 7765 -> 7149   (kept 128% and 118%)
+   1.01-1.02: 6468 -> 7525 -> 7189   (kept 116% and 111%)
+   1.03-1.06: 5365 -> 5792 -> 5834   (kept 108% and 109%)
+   1.07-1.12: 4416 -> 4749 -> 4399   (kept 108% and 100%)
+   2.01-2.06: 3786 -> 4157 -> 3908   (kept 110% and 103%)
+   2.07-2.12: 3393 -> 3994 -> 3959   (kept 118% and 117%)
+even trades giving 1.01-1.02 (14 trades x 5 classes), raw value of the two over the one: a year on x1.25, two years on x1.23; at the trade itself the two add up to x1.32 of the one in raw value
+by KTC's calculator, the one man was the better side of the same trade a year on in 59% of cases and two years on in 53%
+the ten men: 2019 Josh Jacobs 5468->6435->5989, Miles Sanders 4797->5992->6185; 2020 Clyde Edwards-Helaire 6484->6029->5179, Jonathan Taylor 6438->9110->9996; 2021 Ja'Marr Chase 6030->8110->9112, Najee Harris 6439->8774->5898; 2022 Breece Hall 6863->7863->7863, Kenneth Walker III 0->7466->6030; 2023 Bijan Robinson 9113->7984->7999, Jahmyr Gibbs 6584->7485->7637

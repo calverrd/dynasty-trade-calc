@@ -1,0 +1,4 @@
+today's KTC one-QB value by overall rank: #1 9997, #3 9116, #5 7999, #7 7648, #10 7342, #13 6944, #14 6904, #17 6627, #20 6528, #21 6439, #25 6282, #27 6185, #32 6029, #52 5468
+1.01 over the 1.03-1.06 average: 3.3x, classes resampled [1.9, 5.8]; ahead of that class's 1.03-1.06 average in 10 of 13 classes; 2019-2023 alone 4 of 5; median 214
+1.02 over the 1.03-1.06 average: 2.8x, classes resampled [1.6, 5.0]; ahead of that class's 1.03-1.06 average in 8 of 13 classes; 2019-2023 alone 4 of 5; median 141
+all 19 classes, 2005-2023: 1.01 194, 1.02 136, 1.03-1.06 70, 1.07-1.12 46; top two over next four 2.3x

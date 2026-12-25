@@ -1,0 +1,23 @@
+6. ONE QB: expert rank among all players (DynastyProcess, one-QB list). 'Pick' = the pick itself on the last list before the NFL draft; 'man' = the man who went there, on about June 10
+   2019: pick 1.01 nan, 1.02 nan, 1.03 nan, 1.06 nan  |  men in June (2019-05-27): 1.01 Josh Jacobs 52, 1.02 Miles Sanders 75, 1.03 N'Keal Harry 76, 1.04 David Montgomery 84, 1.05 A.J. Brown 94, 1.06 D.K. Metcalf 98
+   2020: pick 1.01 nan, 1.02 nan, 1.03 nan, 1.06 nan  |  men in June (2020-06-05): 1.01 Clyde Edwards-Helaire 20, 1.02 Jonathan Taylor 21, 1.03 CeeDee Lamb 40, 1.04 D'Andre Swift 36, 1.05 Jerry Jeudy 43, 1.06 J.K. Dobbins 38
+   2021: pick 1.01 31, 1.02 40, 1.03 48, 1.06 72  |  men in June (2021-06-04): 1.01 Ja'Marr Chase 32, 1.02 Najee Harris 21, 1.03 Kyle Pitts 45, 1.04 Travis Etienne 41, 1.05 Javonte Williams 55, 1.06 DeVonta Smith 59
+   2022: pick 1.01 17, 1.02 21, 1.03 26, 1.06 51  |  men in June (2022-06-10): 1.01 Breece Hall 14, 1.02 Kenneth Walker III nan, 1.03 Treylon Burks 48, 1.04 Drake London 39, 1.05 Garrett Wilson 44, 1.06 Jameson Williams 53
+   2023: pick 1.01 21, 1.02 25, 1.03 30, 1.06 57  |  men in June (2023-06-09): 1.01 Bijan Robinson 3, 1.02 Jahmyr Gibbs 18, 1.03 Jaxon Smith-Njigba 34, 1.04 Quentin Johnston 60, 1.05 Jordan Addison 49, 1.06 Dalton Kincaid 86
+   2024: pick 1.01 18, 1.02 23, 1.03 27, 1.06 55  |  men in June (2024-06-07): 1.01 Marvin Harrison Jr. 7, 1.02 Malik Nabers 16, 1.03 Rome Odunze 26, 1.04 Caleb Williams 54, 1.05 Brock Bowers 44, 1.06 Xavier Worthy 57
+   2025: pick 1.01 21, 1.02 26, 1.03 31, 1.06 58  |  (no one-QB draft order on file)
+   median rank by slot, the men in June 2019-2024: 1.01 17, 1.02 21, 1.03 42, 1.04 47, 1.05 46, 1.06 58, 1.07 67, 1.08 78, 1.09 87, 1.10 90, 1.11 94, 1.12 104
+   median rank by slot, the picks before the draft 2021-2025 (the table's reading): 1.01 21, 1.02 25, 1.03 30, 1.04 39, 1.05 48, 1.06 57, 1.07 66, 1.08 74, 1.09 83, 1.10 91, 1.11 99, 1.12 107
+   at today's KTC one-QB values for those ranks: 1.01 men 6609 v picks 6638, 1.02 men 6439 v picks 6175, 1.03 men 5778 v picks 5927, 1.04 men 5603 v picks 5694, 1.06 men 5316 v picks 5248, 1.09 men 4468 v picks 4622, 1.12 men 4062 v picks 4033
+   June price by slot (smoothed): 1.01 6674, 1.02 6195, 1.03 5927, 1.04 5694, 1.06 5251, 1.08 4806, 1.12 4135, 2.06 3630, 2.12 3281
+   even trades on the table's prices (picks before the NFL draft): giving 1.01-1.02 (14) x0.68 [0.57, 0.82]; giving 1.03-1.06 (29) x0.89 [0.81, 0.96]; giving 1.07-1.12 (57) x0.92 [0.86, 0.98]
+   even trades on the men's June prices: giving 1.01-1.02 (14) x0.65 [0.53, 0.79]; giving 1.03-1.06 (41) x0.85 [0.78, 0.92]; giving 1.07-1.12 (63) x0.86 [0.79, 0.92]
+   price at which KTC-even packages for the 1.01 return its points: about 8157 (the table has 6638); that is the value of today's #5 player in one QB
+   price at which KTC-even packages for the 1.02 return its points: about 7095 (the table has 6175); that is the value of today's #13 player in one QB
+
+8. SUPERFLEX AGAINST ONE QB: which part of the difference is the lineup and which is the draft order (Years 1-3, 13 classes, as they fell, and the even-trade ratio at the top on that format's slot prices)
+   League C lineup, one-QB order (the finding): 1.01 209, 1.02 179, 1.03-1.06 63, 1.07-1.12 49; top two over next four 3.1x; even trades giving 1.01-1.02 x0.68 [0.57, 0.81]; QBs among the 26 top-two men: 0
+   League C lineup made superflex, superflex order: 1.01 269, 1.02 171, 1.03-1.06 102, 1.07-1.12 62; top two over next four 2.2x; even trades giving 1.01-1.02 x0.93 [0.84, 1.03]; QBs among the 26 top-two men: 11 (mean 217, the other 15 222)
+   League A lineup made one QB, one-QB order: 1.01 294, 1.02 257, 1.03-1.06 118, 1.07-1.12 83; top two over next four 2.3x; even trades giving 1.01-1.02 x0.75 [0.65, 0.85]; QBs among the 26 top-two men: 0
+   League A lineup, superflex order (as run): 1.01 313, 1.02 216, 1.03-1.06 145, 1.07-1.12 99; top two over next four 1.8x; even trades giving 1.01-1.02 x1.06 [0.96, 1.17]; QBs among the 26 top-two men: 11 (mean 209, the other 15 305)
+   League C lineup, one QB, but drafted in superflex order: 1.01 202, 1.02 129, 1.03-1.06 77, 1.07-1.12 50; top two over next four 2.2x; even trades giving 1.01-1.02 x0.99 [0.88, 1.13]; QBs among the 26 top-two men: 11 (mean 89, the other 15 222)

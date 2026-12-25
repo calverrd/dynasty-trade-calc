@@ -38,9 +38,9 @@ Filed with its code before the first run (rule 10). **J65's list, its 0.75 and i
 | 1.07-1.12 | 1.07 | 1.10 | 0.94 | 0.92 |
 | 2.01-2.06 | 1.02 | 0.88 [0.76, 0.99] | 0.94 | 0.93 |
 
-- **One QB: the top two picks are worth paying up for,** on both readings. Points as they fell, not smoothed: 1.01 gave 209, 1.02 179, then 63 for 1.03-1.06 (2019-2023: 202, 199, 73).
-- **Superflex:** nothing holds across the readings, except that splitting an early 2nd into later picks never gained (1.02, 0.88, and 0.75 on June prices).
-- **Weak spots.** Today's KTC curve against classes of 2011-2023; the eight classes before 2019 have no real one-QB prices (stand-in order); two men count as the sum of the two, so a roster spot is free; real managers pay more to consolidate than KTC's formula credits (NOTES, Lab 60: about 17%), so trading up costs more than "even". One read of many here.
+- **One QB: the top pick, and probably the second, returned more points in Years 1-3 than the packages KTC calls even for them,** on both readings; it is not shown on trade value. (Reworded after Fable's read, below. It said "the top two picks are worth paying up for".) KTC-even packages return the 1.01's points when it is priced about 8,150, between today's #4 and #5 player in one QB (the table has 6,638, #17), and the 1.02's at about 7,100, #13 (the table has 6,175). Points as they fell, not smoothed: 1.01 gave 209, 1.02 179, then 63 for 1.03-1.06 (2019-2023: 202, 199, 73).
+- **Superflex:** a real difference, made by the draft order (Fable's read, below): quarterbacks take 11 of the 26 top-two slots and push the best backs and receivers to 1.03-1.06. Nothing holds across the readings, except that splitting an early 2nd into later picks never gained (1.02, 0.88, and 0.75 on June prices).
+- **Weak spots.** Today's KTC curve against classes of 2011-2023; the eight classes before 2019 have no real one-QB prices (stand-in order); the slot prices are expert ranks from before the NFL draft read at KTC's values, not KTC's own; real managers pay more to consolidate than KTC's formula credits (NOTES, Lab 60: about 17%), so trading up costs more than "even": at 17% over, x0.76 [0.64, 0.89]. (Dropped after Fable's read: "a roster spot is free". Charging the two-pick side for the spot moves x0.68 to x0.63, the finding's way.) One read of many here.
 
 ## Gemini's read (Dec 24): code matches the plan, no overclaims
 Checked here before it was written down.
@@ -48,6 +48,19 @@ Checked here before it was written down.
 - The slot-by-slot prices are fair to one QB (one-QB ranks on one-QB values). **Its caveat:** they're from before the NFL draft. Once 1.01 is a named man he can cost more.
 - **One correction to its reply:** it says the 2% test for an even trade is the calculator's own, word for word. It isn't quite: picks_ktc.py divides the gap by one side's total, the calculator by the bigger side's. Run the calculator's way, one or two more trades come in to some groups, one figure moves by .01 (one QB, 1.03-1.06: 0.80 to 0.79), and 1.01-1.02 doesn't move. Left as it was sent to Fable.
 - Not read by it: all of run.py's body, the full outputs. **Fable's read is still to come,** and nothing here is advice to act on before it.
+
+## Fable's read (Dec 24): real on points and sturdier for the 1.01; not shown on trade value
+Run in Fable's own code from nflverse (`fable/`, each figure printed in `fable/out/`), not rerun in this lab's code. Gemini has read it. It is still a look taken after run 2 with no filed rule.
+- **Every number rebuilds** in separate code: the 26 men and their points, 209 / 179 / 63, the slot prices, the smooth curve, and x0.68 [0.57, 0.82] with 14 trades to this lab's 15 (t2a, t2b).
+- **The cliff is not a few backs.** Without the best four men the top two average 148 against 63; medians 185 against 31; ahead of the next four in 11 of 13 classes. Years 1-5 (classes 2011-2021): 2.2 times the next four, x0.75. 14 teams and three receivers x0.74; with two FLEX x0.76; 10 teams x0.64. 18 of the 26 are running backs (t2b).
+- **The 1.02 rests on less than the 1.01.** Classes 2005-2010 in the stand-in order: 1.01 163, 1.02 44, 1.03-1.06 86; all 19 classes 194 / 136 / 70. The 1.02 beat its own class's 1.03-1.06 average in 8 of 13 classes, the 1.01 in 10 (t2b, t2e).
+- **Points, not trade value.** Classes 2019-2023, expert ranks read at today's KTC values: the two picks' raw value was 1.32 times the one's at the trade, 1.25 a year on and 1.23 two years on. By the calculator the one pick was the better side of the same trade in 59% of cases a year on and 53% two years on (t2d).
+- **The price.** Once named, the men at 1.01 ranked #52, #20, #32, #14, #3 and #7 among all players in June (2019-2024), median #17, so on the median the slot price is fair to the man. In 2023 he cost #3, about 9,100, over the 8,150 break-even; in 2024 #7, about 7,650. It can be bought at the table's price while it is still a pick with no agreed name on it (t2c, t2e).
+- **Two for one.** The roster spot charged at a 4th-round pick's return: x0.63. The side trading up paying 25% over even: x0.80; 50%: x0.93 [0.78, 1.10]; 17% and the spot together: x0.70. One pick for three, KTC-even: x0.61 (t2b).
+- **Superflex.** League C's lineup in one-QB order x0.68; the same lineup and seasons in superflex order x0.99 [0.88, 1.13]; League A's lineup made one QB x0.75 [0.65, 0.85]. The order does it, not the lineup (t2c).
+- **One trade, as the men fell:** the one pick out-scored the two in 66% of cases and in 9 of 13 classes on average, returned under half the package in 22%, and gained about 85 points over three seasons. One top-two pick in five returned almost nothing (t2b).
+- **Not checked:** KTC's own price history; real one-QB orders before 2019; run.py's ideas 1 and 3 (read, not rebuilt); Lab 60's 17%.
+- **Where Fable would look hardest for its own error:** the trade values in t2d (expert ranks at today's KTC values, a man off a list counts 0, and Kenneth Walker isn't matched on the June 2022 list), and the break-even price (one slot's price moved and the even trades solved again).
 
 ## Hand-set, chosen before the run, no source
 The four weights; the slot groups; 45 days; the first 48; 2 places; 6 places.
