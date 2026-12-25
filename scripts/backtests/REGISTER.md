@@ -334,6 +334,13 @@ The rookie drafts of 2025 and 2026 in the same public 12-team superflex leagues,
   passed Dec 23 (one weight) and of NOTES' J46(c), so a repeat on seen seasons.
   - **Passes, 2022-2025 walk-forward:** miss RB 3.124 -> 3.054, WR 2.874 -> 2.804, TE 1.959 -> 1.916, 4 of 4 seasons each, ranges below 0; 2026: RB -0.079, WR -0.080, TE -0.004.
   - **Stopped (2013-2021, development):** his own hurt exits and missing teammates as inputs (RB -0.04 squared error, nothing at WR and TE); the Schedule Edge of his next four games.
+- **Dec 25 2026 (owner's ask, scratch lab outside repo; nothing shipped):** Usage Score (`US3`) & Role Forecast (`RF3`/`RF4_W`), dev `2013–2019` LOSO (`n=33,024`, `onfield`, `nf>=1`, `no_s12` matching `role_build.py`) → unseen holdout `2020–2025` walk-forward (`n=31,385`, `1,040` players, Bonferroni `k=3` 96.7% CI, bar `>=5/6` seasons) + `2026` W1–15 veto (`n=4,352`):
+  - **All three failed the frozen `2020–2025` pass bar:**
+    - `C0_R75_H25` (75% Ridge + 25% HGB, same inputs): `US3` `−0.0350` [−0.0749, +0.0029] 3/6; `RF3` `−0.0341` [−0.0808, +0.0088] 4/6.
+    - `C1_tm_ppr` (`+ tm_ppr_4, tm_ppr_s` in Ridge): `US3` `−0.0096` [−0.0428, +0.0235] 4/6 (`2026` veto `+0.0288`); `RF3` `−0.0036` [−0.0309, +0.0228] 4/6 (`2026` veto `+0.0259`).
+    - `C2_tm_ppr_R75_H25` (`+ tm_ppr_4/s`, 75/25 Ridge+HGB): `US3` **`−0.0617` [−0.1129, −0.0095]** 4/6 (missed `5/6` seasons bar only; `dMAE −0.0091`, `WR4–10 +0.45→+0.37`, `2026 −0.0089` OK); `RF3` `−0.0414` [−0.0957, +0.0104] 4/6 (`2026 −0.0181` OK); on top of `RF4_W` (`2022–2025`, `n=19,210`): `−0.0364` [−0.0693, −0.0034] 3/4, `dMAE −0.0095`, `2026 −0.0063`. Small, real `US3`/`RF4_W` signal (~0.01 PPG MAE, mostly RB); needs tree-export design if revisited in January.
+  - **Failed `2013–2019` dev (stopped):** per-snap earning rates (`+0.0127` US3 / `+0.0194` RF3), snap-weighted L4 (`+0.0110` / `+0.0048`), early-exit `exit_flag` / L1 damping (`+0.0013` to `+0.0347`, 0/7), raw volume alone (RB worse `+0.072`), mid-season trade reset (`US3 +0.0081`, `RF3 −0.0058`, 1.55% rows).
+  - **Side find:** `role_build.py` left `2013` with `has_py=0` for all veterans; restoring `2012` stat rows improved `2013` `full_trend` `dMSE` `−0.326 → −1.433`.
 
 ## K / D/ST (its own dataset; section started Dec 21 2026)
 - **Dec 23 (owner; weather_proj/PLAN.md, as under Weekly projections; k = 2):** the same form on K2 (1) and on the live D/ST formula (1), measured weather 2010–2026 and game-day forecasts 2022–2026. **Result:** kickers −0.080 [−0.136, −0.024], 4 of 5: ships. D/ST +0.013 [−0.014, +0.041], 7 of 17: doesn't.
