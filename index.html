@@ -53,6 +53,34 @@
     #valBar.vals-folded > :not(.vals-keep) { display: none !important; }
     #valBar.vals-folded { flex-direction: column; align-items: flex-start; gap: 2px; }
     @media (min-width: 640px) { #valBar { max-width: 620px; } }
+    /* (Dec 25, owner: "it takes up a lot of space") computers: one row, league, sync status, menus, Search, settings and Sync. The settings button opens a second row with the rest: the league's
+       format, value settings, + League, light / dark and Glass. The two boxes the pieces sit in are taken out of the layout (display: contents), so phones keep the markup as it was.
+       The KeepTradeCut and FantasyCalc links stay in the row. Search is its icon alone under 1360 px. Under 1230 px the menus get a row of their own (the longest
+       league, page and sync wording, with room for a scroll bar) */
+    #hdrSrc { display: none; }
+    @media (min-width: 768px) {
+      html.nl body > header > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-top: 8px; padding-bottom: 8px; }
+      html.nl header .hdr-r1 { display: contents; }
+      html.nl header .hdr-logo { order: 1; }
+      html.nl header #leagueSel { order: 2; flex: 1 1 150px; min-width: 0; max-width: 250px; height: 36px; font-size: 13px; font-weight: 700; }
+      html.nl header #hdrLine { order: 3; flex: 0 0 auto; flex-direction: column; flex-wrap: nowrap; align-items: flex-start; gap: 2px; white-space: nowrap; }
+      html.nl header #headerTitle { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }   /* the league menu beside it says the name; still the page's heading for a screen reader */
+      html.nl header #hdrSrc { display: block; }
+      html.nl header #hdrTabs { order: 4; flex: 1 1 auto; display: block; margin: 0; padding: 0; border: 0; }
+      html.nl header #btnOpenSync { order: 5; height: 36px; }
+      html.nl header.hdr-set > div::after { content: ''; order: 6; flex: 0 0 100%; height: 1px; background: currentColor; opacity: .1; }
+      html.nl header:not(.hdr-set) :is(#headerSubtitle, #valBar, #btnOpenLeagueModal, #btnTheme, #btnGlass, #glassTintWrap), html.nl header #valBar :is(#valToggle, .vals-src) { display: none !important; }
+      html.nl header #headerSubtitle { order: 7; max-width: 420px; }
+      html.nl header #valBar { order: 8; flex: 1 1 auto; max-width: none; margin: 0; gap: 6px 14px; }
+      html.nl header :is(#btnOpenLeagueModal, #btnTheme, #btnGlass, #glassTintWrap) { order: 9; }
+      /* a first visit, or a league with nobody marked as you: "+ League" is the next thing to press, so it's in the row */
+      html.nl header.hdr-new #btnOpenLeagueModal { display: inline-block !important; order: 2; height: 36px; }
+      html.nl header.hdr-new #leagueSel { flex-basis: 110px; }
+      html.nl header.hdr-new .nl-desk [data-nlsearch] :is(span, kbd) { display: none; }
+    }
+    @media (min-width: 1230px) and (max-width: 1359px) { html.nl header .nl-desk [data-nlsearch] :is(span, kbd) { display: none; } }
+    @media (min-width: 768px) and (max-width: 1359px) { html.nl header #headerSubtitle { display: none !important; } }   /* the league menu's tooltip says it too */
+    @media (min-width: 768px) and (max-width: 1229px) { html.nl header #btnOpenSync { order: 4; margin-left: auto; } html.nl header #hdrTabs { order: 5; flex-basis: 100%; } }
     /* Phones: the header is fixed and the page keeps its full height as padding, so collapsing it never moves the page
        (in-flow, the ~200px collapse shoved content up, the scroll fell back under the threshold and it snapped open again) */
     @media (max-width: 639px) { header { position: fixed !important; top: 0; left: 0; right: 0; } body { padding-top: var(--hdr-full, 0px); } }
@@ -374,15 +402,16 @@
   <header class="sticky top-0 z-30 bg-white/95 dark:bg-[#14181f]/95 backdrop-blur border-b border-[#e3e6eb] dark:border-[#242a34]">
     <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 space-y-2.5">
       <!-- Top Row: Brand, League Switcher, Actions -->
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white font-extrabold text-sm flex items-center justify-center shadow-sm shrink-0">
+      <div class="hdr-r1 flex flex-wrap items-center justify-between gap-2">
+        <div class="hdr-r1 flex items-center gap-2.5 min-w-0">
+          <div class="hdr-logo w-8 h-8 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white font-extrabold text-sm flex items-center justify-center shadow-sm shrink-0">
             DT
           </div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-2 flex-wrap">
+          <div class="hdr-r1 min-w-0">
+            <div id="hdrLine" class="flex items-center gap-2 flex-wrap">
               <h1 id="headerTitle" class="text-sm sm:text-base font-extrabold tracking-tight truncate">Planet of the DynastyIM Apes</h1>
               <span id="syncPill" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25">Ready</span>
+              <span id="hdrSrc" class="hidden text-[11px] text-[#5d6672] dark:text-[#98a2ae] whitespace-nowrap">Values: <a href="https://keeptradecut.com" target="_blank" rel="noopener" class="font-semibold underline hover:text-blue-600">KeepTradeCut</a> + <a href="https://fantasycalc.com" target="_blank" rel="noopener" class="font-semibold underline hover:text-blue-600">FantasyCalc</a></span>
             </div>
             <p id="headerSubtitle" data-hdr-extra class="text-[11px] text-[#5d6672] dark:text-[#98a2ae] truncate">12-Team · Superflex · 1.0 PPR · 0.5 TEP · Start 11</p>
           </div>
@@ -398,7 +427,7 @@
             <button type="button" data-src="fc" class="src-btn px-2 py-1 font-semibold cursor-pointer">FC</button>
           </div>
           <!-- Attribution (FantasyCalc API terms: a visible FantasyCalc link near the data, in the static HTML) -->
-          <span class="vals-keep text-[11px] text-[#5d6672] dark:text-[#98a2ae] whitespace-nowrap">Values: <a href="https://keeptradecut.com" target="_blank" rel="noopener" class="font-semibold underline hover:text-blue-600">KeepTradeCut</a> + <a href="https://fantasycalc.com" target="_blank" rel="noopener" class="font-semibold underline hover:text-blue-600">FantasyCalc</a></span>
+          <span class="vals-keep vals-src text-[11px] text-[#5d6672] dark:text-[#98a2ae] whitespace-nowrap">Values: <a href="https://keeptradecut.com" target="_blank" rel="noopener" class="font-semibold underline hover:text-blue-600">KeepTradeCut</a> + <a href="https://fantasycalc.com" target="_blank" rel="noopener" class="font-semibold underline hover:text-blue-600">FantasyCalc</a></span>
           <label id="blendWrap" class="flex items-center gap-1.5 text-[11px] font-medium text-[#5d6672] dark:text-[#98a2ae]">
             <span>KTC <strong id="blendLbl" class="text-[#111827] dark:text-white">50%</strong></span>
             <input id="blendSlider" type="range" min="0" max="100" step="5" value="50" class="w-16 accent-blue-600 cursor-pointer" />
@@ -415,7 +444,7 @@
             <input id="fairSlider" type="range" min="2" max="15" step="1" value="5" class="w-14 accent-blue-600 cursor-pointer" />
           </label>
         </div>
-        <div data-hdr-extra class="flex items-center gap-1.5 flex-wrap">
+        <div data-hdr-extra class="hdr-r1 flex items-center gap-1.5 flex-wrap">
           <select id="leagueSel" aria-label="Select Sleeper League"
             class="bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#d6dbe3] dark:border-[#2e3540] rounded-lg px-2.5 py-1.5 text-xs font-semibold max-w-[190px] sm:max-w-[230px] truncate cursor-pointer">
           </select>
@@ -435,6 +464,7 @@
             class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#f6f7f9] dark:bg-[#1e242d] border border-[#d6dbe3] dark:border-[#2e3540] cursor-pointer">
             Glass
           </button>
+          <label id="glassTintWrap" data-glasstint class="hidden items-center gap-1.5 text-[11px] font-semibold text-[#5d6672] dark:text-[#98a2ae]" title="Glass: from clear to tinted">Clear<input id="glassTint" data-glasstintin type="range" min="0" max="1" step="0.05" value="0.45" class="w-20 accent-blue-600 cursor-pointer" aria-label="Glass, clear to tinted">Tinted</label>
         </div>
       </div>
 
@@ -467,8 +497,8 @@
             <div class="nl-menu hidden absolute left-0 top-full mt-1.5 w-72 rounded-2xl bg-white dark:bg-[#232933] border border-[#d6dbe3] dark:border-[#2e3540] shadow-2xl p-1.5 z-50" data-nlmenu="weekly"><a href="#scout" data-tab="scout" class="nl-item flex flex-col gap-0.5 px-2.5 py-2 rounded-xl hover:bg-[#f6f7f9] dark:hover:bg-[#1e242d]"><span class="nl-it-t text-xs font-semibold text-[#1a1f26] dark:text-[#e8ecf1]">Scout &amp; Waivers</span><span class="text-[11px] leading-snug text-[#5d6672] dark:text-[#98a2ae]">Buys and sells, movers, depth charts, waivers</span></a><a href="#stats" data-tab="stats" class="nl-item flex flex-col gap-0.5 px-2.5 py-2 rounded-xl hover:bg-[#f6f7f9] dark:hover:bg-[#1e242d]"><span class="nl-it-t text-xs font-semibold text-[#1a1f26] dark:text-[#e8ecf1]">Stats</span><span class="text-[11px] leading-snug text-[#5d6672] dark:text-[#98a2ae]">Weekly and season stats</span></a><a href="#report" data-tab="report" class="nl-item flex flex-col gap-0.5 px-2.5 py-2 rounded-xl hover:bg-[#f6f7f9] dark:hover:bg-[#1e242d]"><span class="nl-it-t text-xs font-semibold text-[#1a1f26] dark:text-[#e8ecf1]">Weekly Report</span><span class="text-[11px] leading-snug text-[#5d6672] dark:text-[#98a2ae]">Streamers, risers, fallers and expected points</span></a><a href="#weather" data-tab="weather" class="nl-item flex flex-col gap-0.5 px-2.5 py-2 rounded-xl hover:bg-[#f6f7f9] dark:hover:bg-[#1e242d]"><span class="nl-it-t text-xs font-semibold text-[#1a1f26] dark:text-[#e8ecf1]">Weather</span><span class="text-[11px] leading-snug text-[#5d6672] dark:text-[#98a2ae]">This week's forecasts and what they do to scoring</span></a></div>
           </div>
           <div class="ml-auto flex items-center gap-1.5">
-            <label id="glassTintWrap" data-glasstint class="hidden items-center gap-1.5 mr-1.5 text-[11px] font-semibold text-[#5d6672] dark:text-[#98a2ae]" title="Glass: from clear to tinted">Clear<input id="glassTint" data-glasstintin type="range" min="0" max="1" step="0.05" value="0.45" class="w-20 accent-blue-600 cursor-pointer" aria-label="Glass, clear to tinted">Tinted</label>
-            <button type="button" data-nlsearch class="h-9 px-2.5 rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] bg-white dark:bg-[#0f1216] inline-flex items-center gap-2 text-xs text-[#5d6672] dark:text-[#98a2ae] hover:text-[#1a1f26] dark:hover:text-white cursor-pointer" title="Jump to a page or player (/)"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>Search</span><kbd class="px-1.5 rounded border border-[#d6dbe3] dark:border-[#2e3540] text-[10px]">/</kbd></button>
+            <button type="button" data-nlsearch class="h-9 px-2.5 rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] bg-white dark:bg-[#0f1216] inline-flex items-center gap-2 text-xs text-[#5d6672] dark:text-[#98a2ae] hover:text-[#1a1f26] dark:hover:text-white cursor-pointer" title="Jump to a page or player (/)" aria-label="Search"><svg class="w-3.5 h-3.5 my-0.5 mx-px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>Search</span><kbd class="px-1.5 rounded border border-[#d6dbe3] dark:border-[#2e3540] text-[10px]">/</kbd></button>
+            <button type="button" id="hdrSet" aria-expanded="false" aria-label="Settings: values, leagues, light or dark, Glass" title="Settings: values, leagues, light or dark, Glass" class="w-9 h-9 rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] bg-white dark:bg-[#0f1216] inline-flex items-center justify-center text-[#5d6672] dark:text-[#98a2ae] hover:text-[#1a1f26] dark:hover:text-white cursor-pointer"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
             <a href="#about" data-tab="about" class="nl-help w-9 h-9 rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] bg-white dark:bg-[#0f1216] inline-flex items-center justify-center text-sm font-bold text-[#5d6672] dark:text-[#98a2ae]" title="How it works">?</a>
           </div>
           </div>
@@ -518,7 +548,7 @@
     <section id="view-chart" class="hidden space-y-3">
       <details class="bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl px-4 py-3 text-xs sm:text-sm">
         <summary class="cursor-pointer font-bold">How to use this tab</summary>
-        <ul class="list-disc pl-5 mt-2 space-y-1.5 text-[#3d4652] dark:text-[#c3cad3] leading-relaxed"><li><strong>Values:</strong> each player's value blends KeepTradeCut and FantasyCalc. Use Blend / KTC / FC and the KTC % slider at the top to change the mix; it updates every tab.</li><li><strong>Find a player:</strong> search, filter by position or Pick, or set the owner menu to one team to see just their roster.</li><li><strong>Badges:</strong> the bucket badge shows that player's profile bucket with its hit % and repeat %. A <strong>SELL WINDOW</strong> or <strong>SELL NOW</strong> tag means he's at the age where players like him usually decline, with his odds to post 12+ PPG again next season. Once the strategy tags load, his <strong>R: SELL</strong> tag takes its place on the chart (tap or hover it for SELL NOW / WINDOW and the odds); the player card shows both.</li><li><strong>Build a trade:</strong> tap +A or +B to drop a player or pick into the trade calculator. Tap a name for his value history and next-year odds.</li><li><strong>Rookie picks:</strong> open “What a rookie pick usually becomes” above the list for elite / starter / bust odds by draft slot.</li></ul>
+        <ul class="list-disc pl-5 mt-2 space-y-1.5 text-[#3d4652] dark:text-[#c3cad3] leading-relaxed"><li><strong>Values:</strong> each player's value blends KeepTradeCut and FantasyCalc. Use Blend / KTC / FC and the KTC % slider in the value settings at the top (on a computer, the settings button beside Search) to change the mix; it updates every tab.</li><li><strong>Find a player:</strong> search, filter by position or Pick, or set the owner menu to one team to see just their roster.</li><li><strong>Badges:</strong> the bucket badge shows that player's profile bucket with its hit % and repeat %. A <strong>SELL WINDOW</strong> or <strong>SELL NOW</strong> tag means he's at the age where players like him usually decline, with his odds to post 12+ PPG again next season. Once the strategy tags load, his <strong>R: SELL</strong> tag takes its place on the chart (tap or hover it for SELL NOW / WINDOW and the odds); the player card shows both.</li><li><strong>Build a trade:</strong> tap +A or +B to drop a player or pick into the trade calculator. Tap a name for his value history and next-year odds.</li><li><strong>Rookie picks:</strong> open “What a rookie pick usually becomes” above the list for elite / starter / bust odds by draft slot.</li></ul>
       </details>
       <details class="bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-4">
         <summary class="cursor-pointer text-sm font-extrabold">What a rookie pick usually becomes <span id="pickOddsFmt" class="ml-1 align-middle text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#eef0f3] dark:bg-[#232933] text-[#5d6672] dark:text-[#98a2ae]">Superflex order</span></summary>
@@ -2504,10 +2534,12 @@
 
     // value settings row: folded by default to save header space; remembered per browser
     (function valFold() {
-      const bar = document.getElementById('valBar'), btn = document.getElementById('valToggle'); if (!bar || !btn) return;
+      const bar = document.getElementById('valBar'), btn = document.getElementById('valToggle'), gear = document.getElementById('hdrSet'); if (!bar || !btn) return;
       let open = false; try { open = localStorage.getItem('dtv_vals_open') === '1'; } catch (e) {}
-      const apply = () => { bar.classList.toggle('vals-folded', !open); btn.setAttribute('aria-expanded', String(open)); document.getElementById('valToggleIco').textContent = open ? '▾' : '▸'; };
+      const apply = () => { bar.classList.toggle('vals-folded', !open); btn.setAttribute('aria-expanded', String(open)); document.getElementById('valToggleIco').textContent = open ? '▾' : '▸';
+        bar.closest('header').classList.toggle('hdr-set', open); if (gear) gear.setAttribute('aria-expanded', String(open)); };   // (Dec 25) computers: the same fold, opened from the header's settings button
       btn.addEventListener('click', () => { open = !open; try { localStorage.setItem('dtv_vals_open', open ? '1' : '0'); } catch (e) {} apply(); });
+      if (gear) gear.addEventListener('click', () => btn.click());
       apply();
     })();
     function save() {
@@ -2641,10 +2673,12 @@
       if (subEl) {
         subEl.textContent = `${activeLeague.numTeams}-Team · ${qbLabel} · ${activeLeague.ppr} PPR${tepLabel} · Start ${startN}${others}`;
       }
+      document.querySelector('header')?.classList.toggle('hdr-new', !activeLeague.me);   // (Dec 25) computers: "+ League" stays in the header's row
       if (sel) {
         sel.innerHTML = savedLeagues.map(l =>
           `<option value="${esc(l.id)}" ${l.id === activeLeague.id ? 'selected' : ''}>${esc(l.name)} (${l.numTeams}T)</option>`
         ).join('');
+        sel.title = subEl ? subEl.textContent : '';
       }
     }
 
@@ -3915,7 +3949,7 @@
           // falling back silently showed someone else's roster as yours, which is worse than showing nothing:
           // when + League prefills your usual username and you are not in that league, nothing said so
           if (!foundMe && ME) {
-            toast(`"${activeLeague.me}" is not a team in ${activeLeague.name}; showing ${(T[ME] || {}).n || ME} as yours. Set your username under + League.`);
+            toast(`"${activeLeague.me}" is not a team in ${activeLeague.name}; showing ${(T[ME] || {}).n || ME} as yours. Set your username under + League (on a computer, in the settings beside Search).`);
           }
         }
 
@@ -8512,7 +8546,7 @@
       const nm = esc(activeLeague.name || 'Your league');
       const [t, p, again] = !activeLeague.id ? ['No league synced yet', 'Add your Sleeper league from the top bar (+ League) to see your matchups, playoff odds, value rankings, trade fits and pick ownership.']
         : !SYNC_FAILED ? [`Loading ${nm}…`, 'Its teams are on the way from Sleeper. On a slow connection this can take a few seconds.']
-        : SYNC_FAILED === 'gone' ? [`Sleeper can't find ${nm}`, 'No league has its ID any more. Pick another league in the top bar, or add the new one with + League.']
+        : SYNC_FAILED === 'gone' ? [`Sleeper can't find ${nm}`, 'No league has its ID any more. Pick another league in the top bar, or add the new one with + League (on a computer, in the settings beside Search).']
         : [`${nm} didn't load`, `${{ sleeper: "Sleeper isn't answering right now.", values: "The site's player values didn't come through." }[SYNC_FAILED] || 'Something went wrong on the way.'} The league is still saved here.`, true];
       return `<div class="text-sm font-extrabold">${t}</div><p class="text-xs ${MUTED}">${p}</p>${again ? '<button type="button" data-lgretry class="min-h-[44px] sm:min-h-0 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer">Try again</button>' : ''}`;
     }
@@ -9307,7 +9341,7 @@
       const sev = i => (/^(IR|PUP|NFI|Sus)/i.test(i) ? 0 : /^Out/i.test(i) ? 1 : /^Doubtful/i.test(i) ? 2 : 3), hurt = D.P.filter(p => INJ_OUT_WK.test(p.inj)).sort((a, b) => sev(a.inj) - sev(b.inj) || b.v - a.v);
       const stash = p => p.on.filter(o => !o.slot && o.row.irOpen > 0 && irTakes(o.row.l, p.inj));
       const hurts = box('hurt', `<div><h3 class="text-sm font-bold">Hurt (${hurt.length})</h3><p class="text-xs ${MUTED}">Out, doubtful or on a reserve list, by Sleeper's tags this morning.</p></div>${!DEPTH ? '<p class="text-xs">The injury report didn\'t load. Sync to try again.</p>' : hurt.length ? list('hurt', hurt, p => { const s = stash(p); return row(p, `${ons(p)}${s.length ? `<span class="text-[11px] font-semibold text-amber-800 dark:text-amber-300">${many ? `Open IR slot in ${s.map(o => esc(o.row.nm)).join(', ')}` : 'You have an open IR slot'}</span>` : ''}`, riding(p)); }) : '<p class="text-xs">Nobody. Every player of yours is healthy.</p>'}`);
-      const other = D.ok.reduce((s, x) => s + x.other, 0), how = `<details class="text-[11px] ${MUTED}"><summary class="cursor-pointer select-none font-semibold">How this works</summary><p class="mt-1 leading-relaxed">A player costs something different in each league, so he's priced by that league's rules: superflex or one quarterback, and its tight end premium. Rank is your players' total against every other team's in the same league. KTC lists about ${LIVE_KTC_ARRAY.filter(p => ['QB', 'RB', 'WR', 'TE'].includes(String(p.position).toUpperCase())).length} players${other ? `; ${other} of yours aren't on it (kickers, defenses and deep stashes) and count for nothing here` : ''}. Leagues come from this browser's list: add or remove them with + League.</p></details>`;
+      const other = D.ok.reduce((s, x) => s + x.other, 0), how = `<details class="text-[11px] ${MUTED}"><summary class="cursor-pointer select-none font-semibold">How this works</summary><p class="mt-1 leading-relaxed">A player costs something different in each league, so he's priced by that league's rules: superflex or one quarterback, and its tight end premium. Rank is your players' total against every other team's in the same league. KTC lists about ${LIVE_KTC_ARRAY.filter(p => ['QB', 'RB', 'WR', 'TE'].includes(String(p.position).toUpperCase())).length} players${other ? `; ${other} of yours aren't on it (kickers, defenses and deep stashes) and count for nothing here` : ''}. Leagues come from this browser's list: add or remove them with + League (on a computer, in the settings beside Search).</p></details>`;
       el.innerHTML = head + dup + sits + frees + hurts + how;
       if (focus) { const f = el.querySelector(focus); if (f) f.focus({ preventScroll: true }); }
     }
@@ -12086,6 +12120,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 25', 'Computers: a slimmer header, about half as tall. One row has your league, the sync status, the page menus, Search and Sync. The settings button beside Search opens the rest: value settings, + League, light or dark, and Glass. It stays open or shut the way you left it.'],
       ['Dec 25', 'Player card: a News tab. RotoWire\'s latest headlines on each player, such as missed practices, injuries, who\'s in or out, and game recaps, with when each was posted and a link to his page there for the full note. New ones usually show up within the hour, and on a busy Sunday a few may be missed. The tab fills in as news comes, so many players start with none.'],
       ['Dec 24', 'Small fixes from an audit of the whole site. In TE-premium leagues a tight end\'s FantasyCalc 30-day change now matches the price shown (it left the premium out, and could read as a huge riser). When a team\'s top kicker is ruled out, the one filling in gets our projection. A team over its roster limit is no longer credited with free agents it has no room for. Projections and older months of the Trade Log that don\'t load can be tried again without reloading the page. And another website can no longer change what this site has saved in your browser.'],
       ['Dec 24', 'New layout for phones, to try: More → New layout. One slim bar at the top, five buttons at the bottom, and one-line-a-team rows on League and Trade Chart, a whole trade and its verdict on one screen, and a player card with his main numbers on top. Off unless you turn it on; the numbers are the same either way.'],

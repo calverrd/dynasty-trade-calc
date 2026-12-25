@@ -124,6 +124,11 @@ jobs:
         if: ${{ !cancelled() }}
         run: node tests/site/prices.mjs run check_news.mjs
 
+      # the header on a computer (Dec 25, owner: it took up a lot of space): one row with the longest wording, nothing lost behind the settings button, a first visit, phones as they were
+      - name: Computer header
+        if: ${{ !cancelled() }}
+        run: node tests/site/prices.mjs run check_header.mjs
+
       # the Prospects page's 2028 watch list and look-back (Dec 21, owner): the file's rows and odds, the filed notes, no
       # position totals, filters, look-back years, markup in a name as text, a missing file hidden, phones
       - name: 2028 watch list
