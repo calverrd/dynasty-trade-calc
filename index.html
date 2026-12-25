@@ -9403,11 +9403,13 @@
       const LX = linesIdx(), one = o => Math.max(0, Math.round(o.pj * 10) / 10);
       const kr = projKRows(ksc.sc, () => {}), KP = F && F.k && F.k.length && LX ? kProjector(F, ksc.sc, false) : null, top = {};
       kr.forEach(r => { if (!top[r.team] || r.sl > top[r.team].sl) top[r.team] = r; });
+      const tagK = (tm, r) => { const tag = (r && (r.inj || r.was)) || '', wkTag = /^(Out|Doubtful)/i.test(tag), out = INJ_OUT_WK.test(tag), here = game.has(`${tm}|${w1}`), past = !here || old(tm); return { tag, wkTag, out, here, past, keep: out && here && (wkTag ? past : (Number(r && r.sl) || 0) >= CS_BACK) }; };
+      const fill = {}; kr.forEach(r => { const m = top[r.team]; if (r === m || tagK(r.team, r).out) return; const t = tagK(r.team, m); if (t.out && !t.keep && (!fill[r.team] || r.sl > fill[r.team].sl)) fill[r.team] = r; });
       const kick = (sid, nm, tm, r) => {
-        const main = !r || top[tm] === r, tag = (r && (r.inj || r.was)) || '', wkTag = /^(Out|Doubtful)/i.test(tag), out = INJ_OUT_WK.test(tag), here = game.has(`${tm}|${w1}`), past = !here || old(tm), by = {};
-        const keep = out && here && (wkTag ? past : (Number(r && r.sl) || 0) >= CS_BACK), bye = !plays.has(`${tm}|${w1}`);   // as above; no one counted kickers' returns, so they get the other positions'
-        weeks.forEach(w => { const g = game.get(`${tm}|${w}`), o = g && KP && main ? KP.projOf(tm, g.opp, w) : null;
-          by[w] = !g ? 0 : w === w1 ? (!r ? 0 : keep ? (r.ours != null ? r.ours : r.sl) * CS_HALF : out ? 0 : r.v) : o ? one(o) * (ros && out ? csChance(ros.inj, 'K', 1, tag, 0, nth(tm, w), bye, keep) : 1) : 0; });
+        const main = !r || top[tm] === r, { tag, wkTag, out, here, past, keep } = tagK(tm, r), by = {}, now = r && !main && fill[tm] === r;   // now: the one kicking this week for a top man who's out: our number, not Sleeper's
+        const bye = !plays.has(`${tm}|${w1}`);   // as above; no one counted kickers' returns, so they get the other positions'
+        weeks.forEach(w => { const g = game.get(`${tm}|${w}`), o = g && KP && (main || (now && w === w1)) ? KP.projOf(tm, g.opp, w) : null;
+          by[w] = !g ? 0 : w === w1 ? (!r ? 0 : keep ? (r.ours != null ? r.ours : r.sl) * CS_HALF : out ? 0 : main ? r.v : now && o ? one(o) : r.sl) : o ? one(o) * (ros && out ? csChance(ros.inj, 'K', 1, tag, 0, nth(tm, w), bye, keep) : 1) : 0; });
         const o = SID_OWNER[sid] || null;
         rows.K.push({ sid, pid: null, nm, tm, by, o, st: status(o, ksc.startsK), inRos: main, bye: byeOf(tm), tag: out && !(wkTag && past) ? tag : '', dnp: wkTag && past ? tag : '', hurt: true });
       };
@@ -14372,10 +14374,10 @@
       linesLoad(); if (!F) { if (STATS.index) statsLoad(cur); else statsLoad(); }
       if (!F || !F.k || !LINES.data) { note('Loading the kicker model (team kicking stats + betting lines)…'); }
       const KP = F && F.k && LINES.data ? kProjector(F, ksc, false) : null, w = PROJ.doc.week;
-      const sl = PROJ.slK || {}, best = {};
-      Object.entries(sl).forEach(([sid, x]) => { const tm = teamKey(x.team || (x.player && x.player.team) || ''); if (!tm) return; const v = projPts(x.stats, ksc), out = INJ_ZERO.test(injOf(x).inj); if (!best[tm] || (best[tm].out && !out) || (best[tm].out === out && v > best[tm].v)) best[tm] = { sid, v, out }; });   // (Dec 24) one who can kick before one ruled out: the man filling in had Sleeper's number alone
+      const sl = PROJ.slK || {}, best = {}, first = {};   // first: the team's top kicker, hurt or not; best: the top one who can kick
+      Object.entries(sl).forEach(([sid, x]) => { const tm = teamKey(x.team || (x.player && x.player.team) || ''); if (!tm) return; const v = projPts(x.stats, ksc); if (!first[tm] || v > first[tm].v) first[tm] = { sid, v }; if (!INJ_ZERO.test(injOf(x).inj) && (!best[tm] || v > best[tm].v)) best[tm] = { sid, v }; });   // (Dec 24) the man filling in for one ruled out had Sleeper's number alone; the one who's out keeps his row, at 0
       const out = Object.entries(sl).map(([sid, x]) => {
-        const tm = teamKey(x.team || (x.player && x.player.team) || ''), slv = projPts(x.stats, ksc), top = best[tm] && best[tm].sid === sid;
+        const tm = teamKey(x.team || (x.player && x.player.team) || ''), slv = projPts(x.stats, ksc), top = (best[tm] && best[tm].sid === sid) || (first[tm] && first[tm].sid === sid);
         const o = KP && top ? KP.projOf(tm, teamKey(x.opponent || ''), w) : null;
         const { inj, was } = injOf(x);
         const ours = o ? Math.round(o.pj * 10) / 10 : null;

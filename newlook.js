@@ -10,17 +10,12 @@
      loaded, or a choice it reads back from storage did nothing. The choices are then kept in memory, for this visit and
      for the pages shown inside this one. When it's only full, each one is still written if it fits, and what's removed
      leaves the browser too, or it would stay full for good. */
+  /* (Dec 24, Gemini's audit) What comes along when the page loads itself again (dtcCarry below) waits in this page's own history
+     entry, which a reload keeps and no other site can read or write. It used to be the tab's name: any site can name a tab and
+     send it here, and what it wrote went into the saved leagues, some of it onto the page as code. */
   var came = null;
-  /* (Dec 24, Gemini's audit) Any site can name a tab and send it here, and what it wrote went into the saved leagues, some of
-     it onto the page as code. A note counts only after this page loaded itself again (dtcCarry below), which no other site can
-     make a tab do, and only for the keys these pages use. On any other load the note is dropped, or a later reload would read it. */
-  function again() {
-    try { var n = performance.getEntriesByType('navigation')[0]; if (n) return n.type === 'reload'; } catch (e) { /* older browser */ }
-    try { return performance.navigation.type === 1; } catch (e) { return false; }
-  }
-  try { if (/^dtc:/.test(window.name)) { var note = window.name.slice(4); window.name = ''; if (window.parent === window && again()) came = JSON.parse(note); } } catch (e) { /* not ours */ }
+  try { came = history.state && history.state.dtcNote; if (came) { var rest = Object.assign({}, history.state); delete rest.dtcNote; history.replaceState(Object.keys(rest).length ? rest : null, ''); } } catch (e) { came = null; }
   if (!came || typeof came !== 'object' || Array.isArray(came)) came = {};
-  Object.keys(came).forEach(function (k) { if (!/^(dtc|dtv|dpbe)_[\w-]+$/.test(k) || typeof came[k] !== 'string') delete came[k]; });
   try {
     localStorage.setItem('dtc_try', '1'); localStorage.removeItem('dtc_try');
     /* (Dec 23, Gemini) there's room again, so what came along is written. It was dropped here: the trade was gone */
@@ -35,12 +30,12 @@
       Object.keys(came).forEach(function (k) { kept[k] = String(came[k]); });
     }
     window.dtcKept = kept;
-    /* before the hub loads itself again (index.html, syncAll): what isn't in the browser goes along in the tab's name, the
-       one thing a reload keeps without storage. A league added this visit was gone after an hour away */
+    /* before the hub loads itself again (index.html, syncAll): what isn't in the browser goes along in the history entry (above).
+       A league added this visit was gone after an hour away */
     window.dtcCarry = function () {
       var o = {};
       Object.keys(kept).forEach(function (k) { var r = null; try { r = real.getItem(k); } catch (x) { /* off */ } if (kept[k] !== r) o[k] = kept[k]; });
-      try { window.name = 'dtc:' + JSON.stringify(o); } catch (x) { /* it opens as a first visit */ }
+      try { history.replaceState(Object.assign({}, history.state, { dtcNote: o }), ''); } catch (x) { /* it opens as a first visit */ }
     };
     try {
       Object.defineProperty(window, 'localStorage', { configurable: true, value: {

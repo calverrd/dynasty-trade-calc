@@ -1,6 +1,6 @@
 // What comes from outside, and what doesn't come at all (Dec 24 2026, from Gemini's audit of the whole repo). Headless Chromium, a made-up league, no network:
-//   A. another site names a tab "dtc:..." and sends it here, by a link or window.open: nothing it wrote is saved, nothing runs, the name is gone, and a later reload doesn't read it either.
-//      The page's own reload still brings its note, but only the keys these pages use (check_paths part K has the whole trip with storage off)
+//   A. another site names a tab "dtc:..." and sends it here, by a link or window.open: nothing it wrote is saved and nothing runs, then or after a reload.
+//      The page's own reload still brings its note, once, by its history entry (check_paths part K has the whole trip with storage off)
 //   B. a saved league with code in every field: every tab opens and none of it runs. A good saved league comes back as it was
 //   C. Trade Log: a month that doesn't load keeps its button, and the second try brings its trades
 //   D. projections: neither our file nor Sleeper's comes, then both do: the page asks again by itself after a minute (it kept the empty answer for the visit)
@@ -51,13 +51,13 @@ const part = async (nm, f) => { try { await f(); } catch (e) { ok(`${nm}. stoppe
   for (const way of ['a link', 'window.open']) {
     const c = await ctx(); let p = await c.newPage(); await p.goto(`${OUT}/${way === 'a link' ? 'link' : 'open'}`).catch(() => {});
     if (way !== 'a link') [p] = await Promise.all([c.waitForEvent('page'), p.click('#go')]);
-    await p.waitForURL(/127\.0\.0\.1/); await sleep(2500); const s1 = await saved(p), nm = await p.evaluate(() => window.name);
-    ok(`A. ${way}: nothing another site wrote is saved, nothing runs, the name is gone`, !/From outside/.test(s1) && !(await ran(p)) && nm === '' && await p.evaluate(() => localStorage.getItem('dtc_look')) !== 'x-outside', [s1.slice(0, 120), nm]);
+    await p.waitForURL(/127\.0\.0\.1/); await sleep(2500); const s1 = await saved(p);
+    ok(`A. ${way}: nothing another site wrote is saved and nothing runs`, !/From outside/.test(s1) && !(await ran(p)) && await p.evaluate(() => localStorage.getItem('dtc_look')) !== 'x-outside', s1.slice(0, 120));
     await p.reload(); await sleep(2000); ok(`A. ${way}: nor after a reload`, !/From outside/.test(await saved(p)) && !(await ran(p)), (await saved(p)).slice(0, 120)); await c.close();
   }
   const c = await ctx(), p = await hub(c); await sleep(1500);
-  await p.evaluate(() => { window.name = 'dtc:' + JSON.stringify({ dtc_rkpos: 'TE', not_ours: 'x', 'dtc_bad key': 'x', dtc_num: 5 }); location.reload(); }); await sleep(2500);
-  const got = await p.evaluate(() => ['dtc_rkpos', 'not_ours', 'dtc_bad key', 'dtc_num'].map(k => localStorage.getItem(k))); ok('A. the page\'s own reload brings its note, only the keys these pages use, only text', JSON.stringify(got) === '["TE",null,null,null]', got); await c.close(); }
+  await p.evaluate(() => { history.replaceState({ ...history.state, dtcNote: { dtc_rkpos: 'TE' } }, ''); location.reload(); }); await sleep(2500); const at = () => p.evaluate(() => [localStorage.getItem('dtc_rkpos'), !!(history.state && history.state.dtcNote)]), one = await at();
+  await p.evaluate(() => { localStorage.setItem('dtc_rkpos', 'WR'); location.reload(); }); await sleep(2000); const two = await at(); ok('A. the page\'s own reload brings its note, once', JSON.stringify([one, two]) === '[["TE",false],["WR",false]]', [one, two]); await c.close(); }
 
 // ---- B ----
 await part('B', async () => { const good = JSON.parse(JSON.stringify(LG)); const c = await ctx(), p = await hub(c, [good]); await until(p, 'owners.length === 12'); const back = JSON.parse(await ev(p, 'JSON.stringify(lgStored())'))[0];
@@ -116,7 +116,7 @@ await part('H', async () => { const doc = JSON.parse(fs.readFileSync(path.join(R
   const k = (id, name, team, fgm, inj) => ({ player_id: id, team, opponent: 'DEN', stats: { fgm_30_39: fgm, xpm: 2 }, player: { first_name: name, last_name: 'Kicker', position: 'K', team, injury_status: inj } }), OUTS = { a: 'Out', b: null };
   const c = await ctx(undefined, q => (q.includes('K') ? [k('88881', 'Main', 'KC', 2, OUTS.a), k('88882', 'Fill', 'KC', 1, OUTS.b), k('88883', 'Well', 'BUF', 2, null)] : [])), p = await hub(c); await until(p, 'owners.length === 12');
   const read = async () => { await ev(p, '(PROJ.doc = null, PROJ.failed = 0, projLoad(), linesLoad(), statsLoad(STATS.index ? STATS.index.current : undefined), 1)'); await until(p, 'PROJ.doc && LINES.data && STATS.index && STATS.files[STATS.index.current]', 60); return Object.fromEntries(JSON.parse(await ev(p, `JSON.stringify(projKRows(K_STD_SC, () => {}).map(r => [r.nm.split(' ')[0], r.v, r.ours, r.sl]))`)).map(r => [r[0], r.slice(1)])); };
-  const r1 = await read(); ok('H. the top kicker is Out: he has 0 and the model goes to the one who fills in', r1.Main === undefined || r1.Main[0] === 0 ? !!r1.Fill && r1.Fill[1] != null && r1.Fill[0] === r1.Fill[1] : false, r1); ok('H. another team\'s healthy kicker has the model too', !!r1.Well && r1.Well[1] != null, r1);
+  const r1 = await read(); ok('H. the top kicker is Out: he has 0 and the model goes to the one who fills in', !!r1.Main && r1.Main[0] === 0 && !!r1.Fill && r1.Fill[1] != null && r1.Fill[0] === r1.Fill[1], r1); ok('H. the one who\'s out keeps his row and his number beside the 0 (the Cheat Sheet reads his later weeks from it)', !!r1.Main && r1.Main[1] === r1.Fill[1], r1); ok('H. another team\'s healthy kicker has the model too', !!r1.Well && r1.Well[1] != null, r1);
   OUTS.a = null; const r2 = await read(); ok('H. nobody is hurt: the model goes to the top one only, as before', !!r2.Main && r2.Main[1] != null && r2.Fill[1] == null, r2);
   OUTS.a = 'Out'; OUTS.b = 'Doubtful'; const r3 = await read(); ok('H. both are out: neither has points', ['Main', 'Fill'].every(x => !r3[x] || r3[x][0] === 0), r3); void doc; void tm; await c.close(); });
 
