@@ -24,6 +24,24 @@ Filed with its code before the first run (rule 10). **J65's list, its 0.75 and i
 - **Bar:** above 0: on draft weekend the list also buys what the room will want by August.
 - **Reported:** by position; men the NFL took well ahead of their early price (his place among the class's QB / RB / WR / TE by NFL pick, 6+ places better) against the reverse.
 
+## Results (each run once, Dec 24; out/1.txt, 2.txt, 3.txt). J65's list doesn't change
+1. **A weight for each position: DOES NOT PASS, either kind of league.** Chosen on the other classes, superflex +3.9% against 0.75 everywhere's +8.0% (-4.0 [-6.6, -1.6]); one QB +17.5% against +13.6% (+4.0 [-6.0, +14.9]). On 2005-2010 the best of the 256 was no better in either. One weight for everybody stays.
+2. **Pick slots, on DynastyProcess's prices:** 1.01-1.02 DEAR (their share of the points 0.50 of their share of the price), 2.07-2.12 and round 3 CHEAP, by the filed rule. **It doesn't carry to KTC, so don't act on it:** DynastyProcess's scale puts a late 2nd at 210 against 6,636 for a top-two pick; KTC's puts it at 3,179 against 6,500 or so.
+3. **Dearer by August: DOES NOT PASS.** List higher minus list lower +1.4 [-4.8, +7.5], 3 of 6 classes. Reported: running backs got dearer in 6 of 6 classes (+5.6% of the pick number [+4.3, +6.9], under a place in round 1, about one in round 2), quarterbacks cheaper in 5 of 6 (-10.1 [-19.5, -0.6]).
+
+**After run 2, with its result known (picks_ktc.py, out/picks_ktc.txt; no rule was filed for it).** Idea 2 on the scale the owner trades on: one pick for two, even by KTC's calculator. Points of the two over points of the one (below 1 = keep the one pick, or be the side trading up):
+
+| Giving | Superflex, KTC's Early / Mid / Late | Superflex, slot by slot | One QB, KTC's Early / Mid / Late | One QB, slot by slot |
+|---|---|---|---|---|
+| 1.01-1.02 | 0.76 [0.63, 0.93] | 1.06 [0.97, 1.16] | 0.59 [0.48, 0.72] | **0.68 [0.57, 0.81]** |
+| 1.03-1.06 | 0.95 | 1.08 | 0.80 | 0.89 [0.81, 0.96] |
+| 1.07-1.12 | 1.07 | 1.10 | 0.94 | 0.92 |
+| 2.01-2.06 | 1.02 | 0.88 [0.76, 0.99] | 0.94 | 0.93 |
+
+- **One QB: the top two picks are worth paying up for,** on both readings. Points as they fell, not smoothed: 1.01 gave 209, 1.02 179, then 63 for 1.03-1.06 (2019-2023: 202, 199, 73).
+- **Superflex:** nothing holds across the readings, except that splitting an early 2nd into later picks never gained (1.02, 0.88, and 0.75 on June prices).
+- **Weak spots.** Today's KTC curve against classes of 2011-2023; the eight classes before 2019 have no real one-QB prices (stand-in order); two men count as the sum of the two, so a roster spot is free; real managers pay more to consolidate than KTC's formula credits (NOTES, Lab 60: about 17%), so trading up costs more than "even". One read of many here.
+
 ## Hand-set, chosen before the run, no source
 The four weights; the slot groups; 45 days; the first 48; 2 places; 6 places.
 

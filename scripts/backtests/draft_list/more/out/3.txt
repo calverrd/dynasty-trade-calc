@@ -1,0 +1,12 @@
+stamp: plan more/PLAN.md sha256 e74cbe096b4e, commit ddbf294 at 2026-12-24T19:00:06-06:00; script sha256 56f6b502e359; run started 2026-12-24T19:00:12-06:00
+2021: 23 early drafts, 10 late, 41 men; list 2+ places higher 4, 2+ lower 5
+2022: 32 early drafts, 20 late, 42 men; list 2+ places higher 6, 2+ lower 9
+2023: 52 early drafts, 29 late, 42 men; list 2+ places higher 8, 2+ lower 9
+2024: 96 early drafts, 53 late, 44 men; list 2+ places higher 5, 2+ lower 5
+2025: 92 early drafts, 52 late, 39 men; list 2+ places higher 4, 2+ lower 4
+2026: 112 early drafts, 106 late, 40 men; list 2+ places higher 10, 2+ lower 7
+
+MAIN: rise in % of his pick number, list higher (37, +1) minus list lower (39, -2): +1.4 [-4.8, +7.5], above 0 in 3 of 6: DOES NOT PASS
+reported: the NFL took him 6+ places ahead of his early price (48, +1) minus 6+ behind (56, -0): +0.4 [-7.4, +8.3], above 0 in 2 of 6
+reported, mean rise by position: QB -10.1 [-19.5, -0.6], above 0 in 1 of 6 (37 men); RB +5.6 [+4.3, +6.9], above 0 in 6 of 6 (75 men); WR -1.7 [-4.8, +1.3], above 0 in 1 of 6 (107 men); TE +2.1 [-3.1, +7.4], above 0 in 3 of 6 (29 men)
+the biggest risers in the first 24: Najee Harris 2021 4 to 2, Drake London 2022 4 to 2, Kyle Pitts 2021 5 to 3, Jadarian Price 2026 6 to 4, Dameon Pierce 2022 19 to 13, RJ Harvey 2025 11 to 8, Sam LaPorta 2023 20 to 15, Jonathon Brooks 2024 12 to 9, De'Zhaun Stribling 2026 20 to 16, Javonte Williams 2021 10 to 8; fallers: Justin Fields 2021 2 to 5, Matt Corral 2022 21 to 34, Treylon Burks 2022 4 to 6, Carnell Tate 2026 2 to 3, John Metchie 2022 20 to 30, Will Levis 2023 11 to 16, Trey Lance 2021 3 to 4, Hendon Hooker 2023 20 to 27, Desmond Ridder 2022 14 to 19, Christian Watson 2022 10 to 13
