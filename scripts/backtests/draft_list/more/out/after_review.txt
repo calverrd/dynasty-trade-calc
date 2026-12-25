@@ -1,0 +1,9 @@
+classes 2019-2023 (5), the 14 even trades giving 1.01 or 1.02; expert ranks at today's KTC one-QB values; ranges are 90% t, 5 classes
+at the trade: the two over the one, raw value, x1.32
+a year on: the two over the one x1.25 [1.17, 1.34]  by class [1.35 1.35 1.17 1.22 1.18]
+   the one the better side, by the calculator: 58.57% [37.36, 79.78]  by class [28.57 42.86 64.29 78.57 78.57]
+two years on: the two over the one x1.23 [1.09, 1.37]  by class [1.36 1.42 1.14 1.16 1.09]
+   the one the better side, by the calculator: 52.86% [35.10, 70.62]  by class [28.57 42.86 57.14 57.14 78.57]
+one-QB value read at expert rank 150, 182, 250, 350, 430: [3352 3053 2298 1449  699]
+slots 2.01-2.06: 30 of 30 men on both lists; value kept a year on, those men, x1.10; off the June list 0, off the next February's 0
+slots 2.07-2.12: 30 of 30 men on both lists; value kept a year on, those men, x1.18; off the June list 0, off the next February's 0
