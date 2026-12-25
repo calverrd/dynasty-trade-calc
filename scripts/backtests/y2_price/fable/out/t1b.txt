@@ -1,0 +1,50 @@
+0. main: +42.4 [+23.4, +61.3] 6/6
+
+1. How the three groups did against expected (all classes pooled)
+   MORE  n= 29 price mean   2974 median   2200 | sum-ratio   +24% | mean of ratios   +39% | median ratio   +21% | beat expected  62% | off list a year on 0
+   LESS  n= 35 price mean   3535 median   2674 | sum-ratio   -20% | mean of ratios   -13% | median ratio   -41% | beat expected  26% | off list a year on 0
+   rest  n=257 price mean    678 median     70 | sum-ratio    +0% | mean of ratios   +34% | median ratio   -72% | beat expected  23% | off list a year on 19
+   by price third (all men): T1 n=106 sum-ratio -24% beat 18%; T2 n=108 sum-ratio +6% beat 19%; T3 n=107 sum-ratio -1% beat 42%
+   rest, price over 2000 (n=28): sum-ratio -3%, beat 50%; MORE over 2000 (n=15): +20%, beat 67%; LESS over 2000 (n=24): -19%, beat 29%
+
+2. Same test, other ways to add it up (per class, then t range over classes)
+   sum   : +42.4 [+23.4, +61.3] 6/6
+   mean  : +39.0 [-8.8, +86.9] 5/6
+   median: +51.8 [+26.0, +77.6] 6/6
+   beat  : +23.4 [-7.7, +54.5] 4/6
+   mean log ratio (+50 to both): +52.9 [+15.3, +90.4] 6/6
+   places moved up the superflex list in a year (men still listed): MORE median +13 (n=29), LESS -18 (n=35), rest -17 (n=238)
+
+3. Leave one man out of B (biggest moves of the six-class mean, main = 42.4)
+   drops most without: Garrett Wilson 2022 MORE (5620 to 6766) -7.0; Sony Michel 2018 LESS (3950 to 847) -3.2; Puka Nacua 2023 MORE (6563 to 7042) -3.2; Josh Allen 2018 MORE (2457 to 4962) -2.9; Amon-Ra St. Brown 2021 MORE (1606 to 6306) -2.7; Terry McLaurin 2019 MORE (1388 to 4279) -2.5
+   rises most without: Kyler Murray 2019 MORE (6703 to 8032) +3.2; Daniel Jones 2019 MORE (2829 to 2378) +3.6; Nick Chubb 2018 LESS (5713 to 7042) +3.9; David Montgomery 2019 LESS (2263 to 2003) +3.9
+   share of each group's starting value in its 3 dearest men: MORE 29%, LESS 20%
+
+4. Chance: our gaps dealt again among like men (5000 deals each), main statistic and main yardstick
+   within class                       : as big 14.6 times in 100; a dealt gap averages +7, sd 87 (six-class mean)
+   within class and price third       : as big 9.6 times in 100; a dealt gap averages +5, sd 29 (six-class mean)
+   within class and price fifth       : as big 2.3 times in 100; a dealt gap averages -0, sd 20 (six-class mean)
+   within class, position             : as big 12.2 times in 100; a dealt gap averages +13, sd 40 (six-class mean)
+   within class, position, price half : as big 1.0 times in 100; a dealt gap averages +5, sd 16 (six-class mean)
+   share-beating version, class and price third: 2.5 in 100 (sd 13)
+   mean-of-ratios version, class and price third: 9.4 in 100 (sd 78)
+   ONE class by chance: sd 75 points; 90th pct 61, 95th 99; by class sd {2018: 46.0, 2019: 69.0, 2020: 23.0, 2021: 36.0, 2022: 152.0, 2023: 30.0}
+   the six real class gaps: [33. 87. 35. 40. 39. 20.]  sd 23.0
+
+5. Other choices
+   cut 5: +30.8 [+8.2, +53.4] 6/6  (MORE 53, LESS 59)
+   cut 10: +42.4 [+23.4, +61.3] 6/6  (MORE 29, LESS 35)
+   cut 15: +47.2 [+35.9, +58.4] 5/5  (MORE 22, LESS 21)
+   cut 20: +34.8 [-6.8, +76.5] 3/4  (MORE 10, LESS 14)
+   men off the later list dropped instead of counted 0: +42.4 [+23.4, +61.3] 6/6
+   without 2018 (April list, 178 names): +44.2 [+20.1, +68.2] 5/5
+   QB only: classes with both groups 4: +38.6 [-17.1, +94.3] 3/4
+   RB only: classes with both groups 1: [45.]
+   WR only: classes with both groups 4: +113.4 [-3.0, +229.7] 4/4
+   TE only: classes with both groups 1: [-203.]
+   without receivers: +11.0 [-21.1, +43.1] 4/6 (MORE 15, LESS 23)
+   receivers only: +113.4 [-3.0, +229.7] 4/4 (MORE 14, LESS 12)
+   at two years: +60.0 [+30.3, +89.6] 6/6
+   expected line allowed to bend (log price squared): +41.5 [+22.3, +60.6] 6/6
+   expected line with its own slope by position: +39.2 [+17.6, +60.9] 6/6
+   'expected' = his price unchanged (no line at all): +48.7 [+27.0, +70.4] 6/6

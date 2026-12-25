@@ -1,0 +1,8 @@
+rows 321 classes [np.int64(2018), np.int64(2019), np.int64(2020), np.int64(2021), np.int64(2022), np.int64(2023)] by pos {'WR': 136, 'RB': 93, 'TE': 54, 'QB': 38} hits 47
+blank value_1yr: 19  blank value_2yr: 43
+my price odds v the file's: max abs diff 0.0006
+my gap v the file's: max abs diff 0.062
+MAIN A rebuilt: -3.7 [-21.6, +14.3] 5/6  by class {2018: -47.3, 2019: 11.1, 2020: 2.0, 2021: 1.7, 2022: 9.2, 2023: 1.3}
+my expected v the file's: max rel diff 0.0003
+MAIN B rebuilt: +42.4 [+23.4, +61.3] 6/6  MORE [20. 42. 42. 21. -4. -8.] LESS [-13. -45.   7. -19. -43. -27.] n [[3, 6], [8, 3], [7, 6], [7, 6], [2, 8], [2, 6]]
+   by class diff: [33. 87. 35. 40. 39. 20.]

@@ -1,0 +1,7 @@
+dear receivers, per 10 points of our gap: all six classes +29% (n=36); without 2018 +30% (n=33); without 2019 +27% (n=31); without 2020 +30% (n=30); without 2021 +27% (n=30); without 2022 +28% (n=28); without 2023 +32% (n=28)
+   same for the walk-forward fit of the live inputs: all +41%; without 2018 +42%; without 2019 +39%; without 2020 +43%; without 2021 +35%; without 2022 +41%; without 2023 +48%
+   ours: dear receivers flagged MORE 11 (+31%), LESS 10 (-45%); same flag as ours: 11 MORE, 10 LESS; all receivers: MORE 14, LESS 12
+   live inputs, walk-forward: dear receivers flagged MORE 8 (+35%), LESS 11 (-38%); same flag as ours: 8 MORE, 10 LESS; all receivers: MORE 14, LESS 12
+   NFL pick for the prior, walk-forward: dear receivers flagged MORE 8 (+60%), LESS 12 (-38%); same flag as ours: 7 MORE, 10 LESS; all receivers: MORE 15, LESS 13
+   flagged receivers under 1,000 by ours: Dante Pettis 2018 -11 (768 to 100), N'Keal Harry 2019 -13 (907 to 72), Diontae Johnson 2019 +13 (290 to 2295), Darius Slayton 2019 +11 (223 to 262), Darnell Mooney 2020 +17 (196 to 1291)
+plainest walk-forward receiver odds (NFL pick and targets per team game, fit on finished classes only): per 10 points +38% [+24, +51]; correlation with our gap 0.87; dear receivers MORE 5 (+38%), LESS 15 (-23%); rank correlation by class [np.float64(0.5), np.float64(0.6), np.float64(-0.6), np.float64(1.0), np.float64(0.93), np.float64(0.24)]

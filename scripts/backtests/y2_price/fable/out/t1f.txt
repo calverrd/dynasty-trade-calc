@@ -1,0 +1,36 @@
+A within one position (x1000; price alone against price + our odds, fit on that position's other classes)
+   QB (38 men, 10 hits): -18.9 [-38.5, +0.6] 0/6; by class [ -1. -14. -55.  -1. -42.  -1.]
+   RB (93 men, 14 hits): -6.2 [-19.4, +7.1] 3/6; by class [-16.   1. -28.  10.  11. -16.]
+   WR (136 men, 16 hits): +22.4 [-17.4, +62.2] 3/6; by class [ -9.  48. -13.  54.  89. -36.]
+   TE (54 men, 7 hits): -16.1 [-42.3, +10.1] 2/6; by class [  4. -14.   1. -80.  -5.  -3.]
+
+Receivers priced 1,000+: who and what happened (gap = ours minus price, points; value in February to a year on; against expected)
+   2018: D.J. Moore -13 (2674 to 4938, +57%); Courtland Sutton -6 (1445 to 3554, +88%); Calvin Ridley +2 (2099 to 3101, +21%)
+   2019: Marquise Brown -9 (1372 to 651, -63%); A.J. Brown -7 (3123 to 6593, +92%); Deebo Samuel +2 (1252 to 1200, -26%); D.K. Metcalf +7 (1867 to 7920, +253%); Terry McLaurin +10 (1388 to 4279, +143%)
+   2020: Brandon Aiyuk +9 (1683 to 1735, -17%); Tee Higgins +16 (2966 to 4412, +34%); CeeDee Lamb +22 (3447 to 6044, +62%); Chase Claypool +26 (1087 to 1836, +25%); Jerry Jeudy +28 (1372 to 2085, +18%); Justin Jefferson +34 (6862 to 8379, +29%)
+   2021: Elijah Moore -19 (2856 to 626, -81%); Rashod Bateman -14 (1683 to 1375, -37%); DeVonta Smith -2 (2687 to 4054, +27%); Amon-Ra St. Brown +20 (1606 to 6306, +201%); Ja'Marr Chase +27 (8459 to 8762, +9%); Jaylen Waddle +35 (4559 to 6516, +33%)
+   2022: Jameson Williams -41 (2516 to 832, -75%); Christian Watson -37 (2649 to 1279, -64%); Treylon Burks -35 (2372 to 496, -85%); Jahan Dotson -27 (1683 to 770, -67%); George Pickens -21 (2170 to 1617, -46%); Chris Olave -1 (4485 to 5862, +3%); Drake London -0 (4209 to 3094, -42%); Garrett Wilson +15 (5620 to 6766, -3%)
+   2023: Tank Dell -26 (3175 to 616, -84%); Jaxon Smith-Njigba -18 (2897 to 4790, +32%); Jayden Reed -9 (2175 to 1617, -44%); Jordan Addison +0 (3130 to 2938, -24%); Rashee Rice +3 (3742 to 3760, -16%); Zay Flowers +8 (3312 to 3415, -16%); Josh Downs +9 (1075 to 1346, -16%); Puka Nacua +33 (6563 to 7042, -0%)
+
+What ONE class shows on its own (chance = gaps dealt again inside the class among men of like price: under 1,000, 1,000-3,000, over 3,000)
+   all positions:
+      2018: B +33 (chance 25 in 100); rank correlation among the 14 dear men +0.12 (chance 34 in 100)
+      2019: B +87 (chance 16 in 100); rank correlation among the 12 dear men +0.31 (chance 20 in 100)
+      2020: B +35 (chance 5 in 100); rank correlation among the 17 dear men +0.15 (chance 22 in 100)
+      2021: B +40 (chance 10 in 100); rank correlation among the 17 dear men +0.26 (chance 14 in 100)
+      2022: B +39 (chance 26 in 100); rank correlation among the 15 dear men +0.39 (chance 21 in 100)
+      2023: B +20 (chance 22 in 100); rank correlation among the 17 dear men +0.37 (chance 8 in 100)
+   receivers:
+      2018: B +nan (chance nan in 100); rank correlation among the 3 dear men +nan (chance 0 in 100)
+      2019: B +253 (chance 13 in 100); rank correlation among the 5 dear men +0.80 (chance 8 in 100)
+      2020: B +nan (chance nan in 100); rank correlation among the 6 dear men +0.09 (chance 67 in 100)
+      2021: B +107 (chance 8 in 100); rank correlation among the 6 dear men +0.71 (chance 2 in 100)
+      2022: B +65 (chance 68 in 100); rank correlation among the 8 dear men +0.81 (chance 29 in 100)
+      2023: B +28 (chance 17 in 100); rank correlation among the 8 dear men +0.43 (chance 16 in 100)
+   six classes together, all positions: B +42 (chance 1.4 in 100); mean rank correlation +0.27 (chance 1.2 in 100)
+   six classes together, receivers: B +113 (chance 1.6 in 100); mean rank correlation +0.57 (chance 1.6 in 100)
+   six classes together, not receivers: B +11 (chance 23.9 in 100); mean rank correlation +0.07 (chance 29.6 in 100)
+
+Plain rule, receivers priced 1,000+ (n=36): targets per team game against the price. Per sd +59%; with our gap also in: rule +24%, our gap +17% per 10. Rank correlation with the outcome by class: rule [ 0.5   0.6  -0.6   1.    0.93  0.24] mean +0.44; our gap [-0.5   0.8   0.09  0.71  0.81  0.43] mean +0.39; rule with our gap: +0.89
+   rule's LESS (half an sd under, 9): 8 are in our LESS (of 10 dear receivers there); rule's MORE (12): 9 in ours (of 11)
+   value against expected: rule's MORE +44%, rule's LESS -50%; ours among dear receivers MORE +31%, LESS -45%

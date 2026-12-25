@@ -1,0 +1,4 @@
+rows: 321 rookies of 2018-2023, 47 hits; price = DynastyProcess superflex value at the decision date
+price odds, logit = -1.287977 +0.932392 x log(price) - 7 -0.294910 x RB -0.135199 x WR +1.021201 x TE   (QB is the base; L2, C = 1)
+value a year on, in thousands = exp(+0.374532 +0.826500 x log(price) - 7 -0.124550 x RB +0.054779 x WR +0.015050 x TE)   (off the later list = 0)
+check: mean price odds 0.1464 against a hit rate of 0.1464; expected values sum to 412170 against 412170 on the lists

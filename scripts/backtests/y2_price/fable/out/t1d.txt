@@ -1,0 +1,51 @@
+training pool: 777 rookies with 2+ games, classes 2011-2023, 97 hits; by position {'QB': {'size': 84, 'sum': 25}, 'RB': {'size': 228, 'sum': 28}, 'TE': {'size': 138, 'sum': 12}, 'WR': {'size': 327, 'sum': 32}}
+rookies with no weekly rows: 0
+
+our odds (class left out, form chosen on 2011-2023): log loss alone 0.2953; price alone 0.3028
+
+OUR ODDS: correlation with our odds 1.00; log loss alone 0.2953
+   A (x1000): -3.6 [-21.6, +14.3] 5/6
+   B: +42.4 [+23.4, +61.3] 6/6 (29 MORE, 35 LESS); by class [33. 87. 35. 40. 39. 20.]
+   per 10 points of gap, dear men (n=92): +14% [+10, +19]; receivers +29% [+21, +35]; others +3% [-6, +12]; rank correlation by class +27 [+17, +36] 6/6
+
+THEIRS: BOX BY POSITION, WALK-FORWARD: correlation with our odds 0.90; log loss alone 0.3138
+   A (x1000): -8.0 [-19.2, +3.1] 1/6
+   B: +55.4 [-22.9, +133.7] 4/6 (32 MORE, 43 LESS); by class [-15.  50.  21.  52. 240. -16.]
+   per 10 points of gap, dear men (n=92): +4% [-1, +10]; receivers -4% [-20, +24]; others +1% [-4, +4]; rank correlation by class +10 [-3, +24] 5/6
+
+SAME FORM, CLASS LEFT OUT: correlation with our odds 0.93; log loss alone 0.3173
+   A (x1000): -6.1 [-12.6, +0.4] 1/6
+   B: -7.6 [-39.3, +24.0] 3/6 (25 MORE, 37 LESS); by class [ -7.   3.  14.  37. -77. -16.]
+   per 10 points of gap, dear men (n=92): +4% [-2, +11]; receivers -5% [-20, +19]; others +1% [-9, +7]; rank correlation by class +5 [-11, +21] 3/6
+
+POOLED BOX (ONE FIT, ALL POSITIONS), WALK-FORWARD: correlation with our odds 0.91; log loss alone 0.3044
+   A (x1000): -1.6 [-9.2, +6.1] 4/6
+   B: +9.7 [-10.8, +30.2] 3/5 (23 MORE, 44 LESS); by class [-17.  21.  21.  33.  -9.]
+   per 10 points of gap, dear men (n=92): +6% [+3, +11]; receivers +13% [-29, +36]; others +1% [-3, +4]; rank correlation by class +9 [-6, +23] 4/6
+
+POOLED BOX, CLASS LEFT OUT: correlation with our odds 0.94; log loss alone 0.3034
+   A (x1000): -3.8 [-11.4, +3.8] 4/6
+   B: +19.9 [-10.6, +50.5] 4/5 (28 MORE, 41 LESS); by class [-16.  69.  25.  20.   1.]
+   per 10 points of gap, dear men (n=92): +8% [+4, +14]; receivers +14% [-21, +36]; others +2% [-6, +8]; rank correlation by class +12 [-2, +26] 4/6
+
+USAGE BY POSITION, WALK-FORWARD: correlation with our odds 0.92; log loss alone 0.3203
+   A (x1000): -9.9 [-25.6, +5.8] 2/6
+   B: +23.3 [-23.2, +69.9] 3/5 (30 MORE, 43 LESS); by class [-42.  87.  29.  46.  -3.]
+   per 10 points of gap, dear men (n=92): +6% [-2, +16]; receivers +13% [-6, +43]; others -3% [-8, +2]; rank correlation by class +14 [-9, +37] 4/6
+
+USAGE, CLASS LEFT OUT: correlation with our odds 0.96; log loss alone 0.3181
+   A (x1000): -5.6 [-14.0, +2.9] 0/6
+   B: +30.7 [-2.5, +63.9] 4/5 (27 MORE, 37 LESS); by class [-1. 83. 24. 46.  2.]
+   per 10 points of gap, dear men (n=92): +10% [+1, +20]; receivers +15% [-6, +46]; others +2% [-5, +9]; rank correlation by class +19 [+0, +38] 5/6
+
+training classes a walk-forward fit has, by class scored: 2018: 2011-2016 (6), 2019: 2011-2017 (7), 2020: 2011-2018 (8), 2021: 2011-2019 (9), 2022: 2011-2020 (10), 2023: 2011-2021 (11)
+both gaps together, dear men (n=92): ours +19% per 10 points, the walk-forward usage stand-in -6%
+both gaps together, dear receivers (n=36): ours +31% per 10 points, the walk-forward usage stand-in -3%
+
+Plain rules for receivers (dear = 1000+ in February), scored as B and as a slope
+   dear receivers: 36; ours MORE 11, LESS 10
+   targets a game against the price: half an sd over (11) minus under (8): +19 [-100, +138] 2/3; overlap with ours 8 MORE, 7 LESS; per sd +24%; with our gap also in: rule -11%, our gap +33% per 10
+   receiving yards a game against the price: half an sd over (12) minus under (8): +34 [-573, +640] 1/2; overlap with ours 7 MORE, 7 LESS; per sd +23%; with our gap also in: rule -12%, our gap +33% per 10
+   target share against the price: half an sd over (13) minus under (11): -3 [-103, +96] 1/3; overlap with ours 6 MORE, 7 LESS; per sd +27%; with our gap also in: rule -2%, our gap +30% per 10
+   points a game against the price: half an sd over (11) minus under (11): +8 [-452, +467] 1/2; overlap with ours 7 MORE, 7 LESS; per sd +2%; with our gap also in: rule -19%, our gap +33% per 10
+   touchdowns a game against the price: half an sd over (13) minus under (13): -37 [-58, -17] 0/5; overlap with ours 3 MORE, 6 LESS; per sd -15%; with our gap also in: rule -12%, our gap +28% per 10

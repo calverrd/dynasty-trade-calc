@@ -1,0 +1,8 @@
+one class, gaps dealt again among like-priced men: 2018 real +33, by chance mean +0 sd 49, both groups filled 100%; 2019 real +87, by chance mean +4 sd 88, both groups filled 100%; 2020 real +35, by chance mean -0 sd 22, both groups filled 100%; 2021 real +40, by chance mean -0 sd 31, both groups filled 100%; 2022 real +39, by chance mean +17 sd 34, both groups filled 100%; 2023 real +20, by chance mean -2 sd 27, both groups filled 100%
+1 new class(es) that behave like one of the six (every combination, 6): above 0 in 100%; chance under 10 in 100 in 17%; under 5 in 100 in 0%; median chance 20 in 100
+      if the true gap is half as big: chance under 10 in 100 in 0%, under 5 in 0%
+2 new class(es) that behave like one of the six (every combination, 21): above 0 in 100%; chance under 10 in 100 in 48%; under 5 in 100 in 19%; median chance 10 in 100
+      if the true gap is half as big: chance under 10 in 100 in 0%, under 5 in 0%
+3 new class(es) that behave like one of the six (every combination, 56): above 0 in 100%; chance under 10 in 100 in 86%; under 5 in 100 in 41%; median chance 5 in 100
+      if the true gap is half as big: chance under 10 in 100 in 2%, under 5 in 0%
+with nothing there, one class lands above 0 54% of the time, above +20 33%, above +40 18%, below -20 26%

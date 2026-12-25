@@ -32,15 +32,52 @@ Filed with its code before the first run (CLAUDE.md rule 10). Before this was wr
 ## Result (run once, Dec 24, out/result.txt): NO EDGE SHOWN by the rule, and the two halves disagree
 - **Main A, points: -3.7 [-21.6, +14.2]**, above 0 in 5 of 6 classes. **Main B, trades: +42 points [+23, +61]**, 6 of 6 classes: the 29 men we liked more were worth 19% more a year later than their price said, the 35 we liked less 24% less. At two years +60 [+30, +90].
 - The rule asked for both, so it isn't a pass. It had no line for B without A.
-- **After the run (after.py, out/after.txt; none of it can change the verdict).** One man sinks A: Saquon Barkley, 97% by us and hurt in both years; without him +4.0 [-2.2, +10.2], still not clear of 0. B holds with another yardstick (+50), at 5- and 15-point gaps (+31, +47) and without Barkley (+38). Rookie points a game and NFL pick in the model's place don't give it (-11). Dealt at random among men of the same class and price third, a gap that big comes up 7 times in 100, so it isn't settled. The walk-forward stand-in for our odds was too wide to say (+56 [-22, +134]).
-- **Where it was:** receivers (MORE +36%, LESS -49%), and men we liked less in general. Running backs: one man liked more, 13 less, nothing there.
-- **What would settle it:** the 2024 class in January, with a rule written on B alone, and KTC's own prices.
+- **After the run (after.py, out/after.txt; none of it can change the verdict).** One man sinks A: Saquon Barkley, 97% by us and hurt in both years; without him +4.0 [-2.2, +10.2], still not clear of 0. B holds with another yardstick (+50), at 5- and 15-point gaps (+31, +47) and without Barkley (+38). Rookie points a game and NFL pick in the model's place don't give it (-11). (Fable's read, below: a receiver's targets per team game do.) Dealt at random among men of the same class and price third, a gap that big comes up 7 times in 100, so it isn't settled. The walk-forward stand-in for our odds was too wide to say (+56 [-22, +134]).
+- **Where it was:** receivers (MORE +36%, LESS -49%), and men we liked less in general. (Fable's read, below: receivers only. "Men we liked less in general" isn't shown: without receivers B is +11 [-21, +43].) Running backs: one man liked more, 13 less, nothing there.
+- **What would settle it:** the 2024 class in January, with a rule written on B alone, and KTC's own prices. (Fable's read, below: one class can't. The rule it proposes reads 2024 and then 2025.)
 
 ## Gemini's read (Dec 24): code matches the plan, no overclaims
 Each point rerun here before it was written down. The verdict stays NO EDGE SHOWN.
 - **Nobody is counted as fallen off the list by mistake.** 19 men have no value a year on; the dearest was priced 84, and none is in MORE or LESS.
 - **The price line isn't what makes B.** Value a year on over expected, by price fifth from the bottom: 0.83, 0.58, 1.06, 1.07, 0.97. MORE (mean price 2,974) and LESS (3,535) sit where it's level. All classes thrown together, MORE +24% and LESS -20% (class by class, as filed: +19% and -24%).
 - Not read by it: after.py, ../rookies_v2/forms.py, the full outputs. **Fable's read is still to come.**
+
+## Fable's read (Dec 24): the trade half is rookie receivers' targets, and one class can't settle it
+Run in Fable's own code from this lab's rows (`fable/`, each figure printed in `fable/out/`), not rerun in the lab's code. Gemini has read it. The verdict stays NO EDGE SHOWN.
+- **Both mains rebuild** with separate fits: A -3.7 [-21.6, +14.3], B +42.4 [+23.4, +61.3] (t1.txt).
+- **B is receivers.** Without them +11 [-21, +43], 4 of 6 classes. Among the 92 men priced 1,000 or more, ten points of gap went with +29% a year on for receivers [+21, +35] and +3% for everyone else [-6, +12]. Five of the 10 receivers liked less are the 2022 class and five of the 11 liked more are 2020; without any one class it is +27% to +32% (t1b, t1c, t1h).
+- **[+23, +61] is too sure.** It treats six numbers as a sample. With the gaps dealt again among like-priced men of the class, a gap this big comes up 1.4 times in 100 (price bands at 1,000 and 3,000), 2.3 (price fifths) or 9.6 (thirds; after.py's 7 is thirds on its other yardstick). The line to quote: +42, 6 of 6 classes, 1 to 10 in 100 by chance (t1b, t1f).
+- **The model isn't needed.** A receiver's targets per team game against his price runs .89 with our gap, flags 8 of our 10 LESS and 9 of our 11 MORE among receivers priced 1,000+, and scores MORE +44%, LESS -50% (ours +31%, -45%). Odds from NFL pick and targets per team game alone, fit on finished classes only: +38% per ten points [+24, +51]. after.py's item 5 used points a game, which doesn't give it (+2% per sd). Six plain measures were tried; this one came from forms.py's usage score (t1d, t1f, t1h).
+- **Under-reaction, not a markdown already under way.** 23 of the 28 men liked less (2019-2023) cost more in February than the September before, median +89%. A rule on that price change alone gives +10 [-47, +67] (t1c).
+- **Hindsight in the fit doesn't make it.** forms.py's live inputs refit on finished classes only: receivers +41% per ten points [+29, +55], against +35% [+25, +49] with the class left out; with NFL pick in place of draft-day odds, +41% [+25, +55]. The stand-in here (+56 [-22, +134]) is one class at +240, and the same form with the class left out gives -8 [-39, +24], so it never carried the signal. Fable's rebuild speaks for receivers only: no snap counts for TE, and its QB fit flagged third-string passers (t1d, t1e).
+- **A fails at every position.** WR +22 [-17, +62], RB -6 [-19, +7], TE -16 [-42, +10], QB -19 [-39, +1]: at QB our odds made the price worse in 6 of 6 classes. Worth a look before QB odds sit beside a price anywhere (t1f).
+- **One class can't confirm B.** A class that behaves like one of the six clears "10 in 100 by chance" one time in six, two together about half the time, three 86%. With nothing there a class still lands above 0 54% of the time (t1g).
+- **Not checked:** KTC's own prices; whether the odds' inputs were chosen with the 2024 class's seasons known.
+- **Where Fable would look hardest for its own error:** the plain rule's 1,000 floor and half-sd cut, its join to nflverse by class, position and NFL pick, and the price bands for dealing gaps again. All three are its own choices.
+
+## A rule for B alone (Fable's, Dec 24). NOT FILED: its code and its locks come first (rule 10)
+One class can knock B but not confirm it, so the rule reads two classes and says what each can show. Nothing here has been run, and no 2024, 2025 or 2026 class result has been read.
+- **Rows.** The class's rookies as above: 2+ games, odds on file, on the list at the decision date (the last on or before February 15 after the rookie year).
+- **The price.** DynastyProcess superflex, the same formula, so the yardstick doesn't change in the same test as the class.
+- **The two fits, frozen on all six classes of 2018-2023** (`fable/coef.py`, `fable/out/coef.txt`). Price odds: logit = -1.287977 + 0.932392 x (log price - 7) - 0.294910 RB - 0.135199 WR + 1.021201 TE. Value a year on, in thousands: exp(0.374532 + 0.826500 x (log price - 7) - 0.124550 RB + 0.054779 WR + 0.015050 TE). QB is the base.
+- **The cut.** Ten points, as filed here.
+- **Main.** B as filed here: value a year on over expected, MORE minus LESS. If either group is empty: the rank correlation of the gap with value over expected among men priced 1,000+.
+- **Chance.** The class's gaps dealt again 5,000 times among its own men in the same price band: under 1,000; 1,000 to 3,000; over 3,000.
+- **Beside it, no bar.** Receivers priced 1,000+ alone; the same men by targets per team game against the price, half an sd either side of the 2018-2023 line; KTC's values for the flagged men at both dates.
+
+| 2024 alone (January) | Reading |
+|---|---|
+| B at or below 0 | **AGAINST.** Nothing is built. If 2025 is at or below 0 too, it is dropped |
+| B above 0, chance over 10 in 100 | **NOT CONTRADICTED.** Nothing is built |
+| B above 0, chance 10 in 100 or under | **SUPPORTED ONCE.** Nothing is built; the plan for a receivers card gets written |
+
+- **The 2025 class, read on February 15 2027** (decision list February 2026). Both classes above 0 and the two together at 10 in 100 or under: **AN EDGE ON EXPERT PRICES**, which then has to stand on KTC's values before anything reaches the site. Otherwise **NOT SHOWN**, read again with the 2026 class in February 2028 at 5 in 100.
+- **Why 2025 counts for more.** Its answer doesn't exist until February 2027. The 2024 answer is already in DynastyProcess's history.
+- **Before this can be filed:**
+  1. **The 2024 class has no `livenext` on file.** `../rookies_v2/<pos>_current.csv` holds 2025 and 2026, and `locked_2024_2026.csv` has no such column. It has to be built from the 2024 rookie season alone, on the fit of 2011-2023.
+  2. **The code that scores it,** committed with the rule.
+  3. **The locks, in this order.** 2024's MORE and LESS from the February 2025 list, written and hashed before any script reads the February 2026 list. Then 2025's from the February 2026 list, reading the 2025 rookies' rows only, since that list also holds 2024's answer.
+- **Hand-set, Fable's, no source:** the price bands (1,000 and 3,000), 5,000 deals, 10 and 5 in 100, half an sd, the 1,000 floor.
 
 ## Hand-set, all chosen before the run, no source
 10 points; 15 for the names; 15% for a swap; February 15; September 8; the price fits' strength (C = 1).
