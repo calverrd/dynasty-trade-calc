@@ -34,10 +34,10 @@
   function svg(d, w) { return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (w || 2) + '" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'; }
   var I = {
     search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', set: '<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/>', down: '<path d="M6 9l6 6 6-6"/>',
-    help: '<path d="M9 9.2a3 3 0 1 1 4.400 2.700c-.9.500-1.400 1.100-1.400 2.100M12 17.500h.01"/>', team: '<path d="M4 11l8-7 8 7v9H4z"/>', trade: '<path d="M4 9h15l-4-4M20 15H5l4 4"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>', help: '<path d="M9 9.2a3 3 0 1 1 4.400 2.700c-.9.500-1.400 1.100-1.400 2.100M12 17.500h.01"/>', team: '<path d="M4 11l8-7 8 7v9H4z"/>', trade: '<path d="M4 9h15l-4-4M20 15H5l4 4"/>',
     players: '<circle cx="9" cy="8" r="3.600"/><path d="M2.500 20c.5-4 3-6 6.500-6s6 2 6.500 6M16 4.800a3.600 3.600 0 0 1 0 6.400M18.500 14.500c1.800.9 2.800 2.800 3 5.500"/>', models: '<path d="M4 17l5-6 4 3 7-9M20 5v5M20 5h-5"/>', more: '<path d="M5 12h.01M12 12h.01M19 12h.01"/>'
   };
-  var built = false, lost = false, watch = [], cur = '';
+  var built = false, lost = false, extra = [], watch = [], cur = '';
 
   function tabNow() { var s = all('main > section[id^="view-"]').find(function (x) { return !x.classList.contains('hidden'); }); return s ? s.id.slice(5) : ''; }
   /* the page's own link for a tab does the switching, so the last rookie position, the address and Back behave as they do now */
@@ -64,6 +64,34 @@
     function settings(on) { var v = $('#valToggle'), open = v && v.getAttribute('aria-expanded') === 'true'; H.classList.toggle('tidy-set', on); top.querySelector('[data-td="set"]').setAttribute('aria-expanded', String(on));
       if (on && v && !open) { mine = true; v.click(); } else if (!on) { if (mine && open) v.click(); mine = false; } }
     build.settings = settings;
+    /* Trade Calc: both sides and the verdict on one screen. "+" on a side shows that side's own search box and roster list; "See why" shows the whole card;
+       "Even it out" shows the page's own balance picks. Nothing here works out a value: every word but the buttons' is the page's */
+    var calc = $('#view-calc'), stack = calc && $('.calc-results-stack', calc), adding = '', trade = function () {};
+    function add(side) {   // '' = both shut
+      adding = side; ['A', 'B'].forEach(function (x) { var s = $('#calcSide' + x), d = s.querySelector('details'), on = x === side, b = $('#tidyAdd' + x); s.classList.toggle('td-adding', on); if (d) d.open = on;
+        b.setAttribute('aria-expanded', String(on)); b.innerHTML = on ? '<span>Done</span>' : svg(I.plus, 2.2) + '<span>Add a player or pick</span>'; });
+    }
+    if (calc && stack && $('#calcSideA') && $('#calcSideB')) {
+      ['A', 'B'].forEach(function (x) { var b = el('button', { type: 'button', id: 'tidyAdd' + x, 'class': 'td-add', 'data-td': 'add' + x }); $('#calcSide' + x).appendChild(b); extra.push(b); });
+      var tb = el('div', { id: 'tidyTrade' }, '<button type="button" data-td="why" aria-expanded="false"></button><button type="button" data-td="even" aria-expanded="false">Even it out</button>'); stack.appendChild(tb); extra.push(tb);
+      calc.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-td]'), k = b && b.getAttribute('data-td'); if (!k) return;
+        if (k === 'addA' || k === 'addB') add(adding === k.slice(3) ? '' : k.slice(3));
+        if (k === 'why') { var on = H.classList.toggle('tidy-why'); trade(); if (on) window.scrollTo(0, Math.max(0, stack.getBoundingClientRect().top + window.scrollY - head.offsetHeight - 10)); }
+        if (k === 'even') { H.classList.toggle('tidy-even'); trade(); }
+      });
+      trade = function () {
+        if (!H.classList.contains('tidy')) return;
+        var me = ['A', 'B'].find(function (x) { var s = $('#team' + x + 'Sel'), o = s.options[s.selectedIndex]; return !!o && / \(YOU\)$/.test(o.textContent); });
+        ['A', 'B'].forEach(function (x) { var p = $('#calcSide' + x + ' span'); p.setAttribute('data-tdsay', !me ? 'sends' : me === x ? 'You send' : 'You get from'); p.setAttribute('data-tdside', x); $('#tidyAdd' + x).setAttribute('aria-label', adding === x ? 'Done adding' : 'Add a player or pick to Side ' + x); });
+        var why = H.classList.contains('tidy-why'), even = !!$('#balanceChips button'), w = tb.firstChild, v = tb.lastChild; w.textContent = why ? 'Show less' : 'See why'; w.setAttribute('aria-expanded', String(why)); v.hidden = !even || why; v.setAttribute('aria-expanded', String(H.classList.contains('tidy-even')));
+        tb.hidden = !!$('#tradeTake.hidden');
+      };
+      add('');
+      /* the page writes both roster labels every time it draws a trade */
+      [$('[data-rosterlbl="A"]'), $('[data-rosterlbl="B"]'), $('#balanceChips'), $('#teamASel')].forEach(function (n) { if (!n) return; var o = new MutationObserver(function () { trade(); }); o.observe(n, { childList: true, characterData: true, subtree: true }); });
+      build.shut = function () { add(''); H.classList.remove('tidy-why', 'tidy-even'); };
+    }
     var last = {};   // the page last open in each section, so its button goes back there
     top.addEventListener('click', function (e) {
       var b = e.target.closest('[data-td]'), t = e.target.closest('[data-tdtab]');
@@ -98,7 +126,7 @@
       if (n.innerHTML !== h) n.innerHTML = h; n.hidden = !G.tabs.length;
       all('[data-tdbar]', bar).forEach(function (b) { if (b.getAttribute('data-tdbar') === G.bar) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
       var d = help(), hb = top.querySelector('[data-td="help"]'); hb.hidden = !d; hb.setAttribute('aria-expanded', String(!!(d && d.classList.contains('tidy-shown'))));
-      if (cur && cur !== t) { all('.tidy-shown').forEach(function (x) { x.classList.remove('tidy-shown'); }); H.classList.remove('tidy-help'); hb.setAttribute('aria-expanded', 'false'); if (H.classList.contains('tidy-set')) settings(false); } cur = t;
+      if (cur && cur !== t) { all('.tidy-shown').forEach(function (x) { x.classList.remove('tidy-shown'); }); H.classList.remove('tidy-help'); hb.setAttribute('aria-expanded', 'false'); if (H.classList.contains('tidy-set')) settings(false); if (adding) add(''); } cur = t; trade();
       var s = $('#leagueSel'), m = top.querySelector('.td-lg select'); if (m.innerHTML !== s.innerHTML) m.innerHTML = s.innerHTML; m.value = s.value;
       var nm = $('#headerTitle'), lb = top.querySelector('.td-lg span'), tx = nm ? nm.textContent.trim() : ''; if (lb.textContent !== tx) lb.textContent = tx;
       var p = $('#syncPill'), w = top.querySelector('.td-warn'), pt = p ? p.textContent.trim() : '', busy = /^Syncing/.test(pt), good = /^(Live|Ready)\b/.test(pt) && !/amber|rose/.test(p.className), bad = pt && !busy && !good;   // good: the words and the page's own color ("Live + Auto KTC (Dec 24)" in green); a "Live" in amber still shows
@@ -122,8 +150,8 @@
     if (on) css();
     if (!on && l) l.parentNode.removeChild(l);
     if (on) build();
-    H.classList.toggle('tidy', on && built); if (built) ['tidyTop', 'tidyBar'].forEach(function (id) { var e = document.getElementById(id); e.hidden = !on; e.style.display = on ? '' : 'none'; });   // the style sheet is gone when it's off
-    if (!on) { if (H.classList.contains('tidy-set')) build.settings(false); H.classList.remove('tidy-help'); all('.tidy-shown').forEach(function (d) { d.classList.remove('tidy-shown'); }); }
+    H.classList.toggle('tidy', on && built); if (built) [document.getElementById('tidyTop'), document.getElementById('tidyBar')].concat(extra).forEach(function (e) { e.hidden = !on; e.style.display = on ? '' : 'none'; });   // the style sheet is gone when it's off
+    if (!on) { if (build.shut) { build.shut(); all('[data-tdsay]').forEach(function (x) { x.removeAttribute('data-tdsay'); x.removeAttribute('data-tdside'); }); } if (H.classList.contains('tidy-set')) build.settings(false); H.classList.remove('tidy-help'); all('.tidy-shown').forEach(function (d) { d.classList.remove('tidy-shown'); }); }
     else if (built) build.sync();
     all('[data-tidylbl]').forEach(function (x) { x.textContent = wanted() ? 'On' : 'Off'; }); all('[data-tidysw]').forEach(function (x) { x.setAttribute('aria-pressed', String(wanted())); });
     if (on !== was) window.dispatchEvent(new Event('resize'));   // the page measures its header again

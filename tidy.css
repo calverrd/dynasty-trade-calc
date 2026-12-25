@@ -3,10 +3,10 @@
    It hides and lays out what's already on the page. No number is drawn here. Works with Glass on or off, light or dark. */
 
 html.tidy {
-  --td-ink: #0f172a; --td-mut: #5d6672; --td-line: rgba(15, 23, 42, .1); --td-btn: #ffffff; --td-btnline: #d6dbe3; --td-acc: #2563eb; --td-on: rgba(37, 99, 235, .1);
+  --td-ink: #0f172a; --td-mut: #5d6672; --td-line: rgba(15, 23, 42, .1); --td-btn: #ffffff; --td-btnline: #d6dbe3; --td-acc: #2563eb; --td-on: rgba(37, 99, 235, .1); --td-card: #ffffff; --td-cardline: #e3e6eb;
 }
 html.tidy.dark {
-  --td-ink: #f1f5f9; --td-mut: #a3adba; --td-line: rgba(255, 255, 255, .09); --td-btn: rgba(255, 255, 255, .06); --td-btnline: rgba(255, 255, 255, .14); --td-acc: #7db4ff; --td-on: rgba(255, 255, 255, .15);
+  --td-ink: #f1f5f9; --td-mut: #a3adba; --td-line: rgba(255, 255, 255, .09); --td-btn: rgba(255, 255, 255, .06); --td-btnline: rgba(255, 255, 255, .14); --td-acc: #7db4ff; --td-on: rgba(255, 255, 255, .15); --td-card: #111418; --td-cardline: #262b33;
 }
 
 /* ---- the top bar: the page, the league, three buttons; the usual header rows open under it from the settings button ---- */
@@ -98,9 +98,97 @@ html.tidy #lgCards [data-lgcard]:has(> .border-t) [data-openrow] > :nth-child(2)
 html.tidy:not(.tidy-help) :is(#chartOwnerKey, #chartStratToggle) { display: none !important; }
 html.tidy :is(#lgRankHow, #lgDraftHow):not(.tidy-shown) { display: none; }
 
-/* ---- Trade Calc: the five buttons on one line ---- */
+/* ---- Trade Calc: both sides and the verdict on one screen ----
+   Order: the two sides, the verdict, the five buttons, the idea finder. Short view of the verdict: the call, the four reads, what it says to you, what each source says and any warning;
+   "See why" brings back the page's whole cards (html.tidy-why). */
+html.tidy #view-calc:not(.hidden) > * { margin-top: 0; margin-bottom: 0; }
+html.tidy #view-calc:not(.hidden) { gap: 12px; }
+html.tidy #view-calc:not(.hidden) > #calcActions { order: 6; }
+html.tidy #view-calc:not(.hidden) > #tradeIdeasSection { order: 7; }
+html.tidy.tidy-why #view-calc:not(.hidden) > #calcActions { order: 2; }
 html.tidy #calcActions > div:last-child { grid-template-columns: repeat(5, auto); gap: 5px; }
 html.tidy #calcActions button { padding-left: 3px; padding-right: 3px; }
+
+html.tidy #view-calc > div:has(> #calcSideA) { gap: 0; background: var(--td-card); border: 1px solid var(--td-cardline); border-radius: 16px; }
+html.tidy :is(#calcSideA, #calcSideB) { position: relative; background: none !important; border: 0 !important; border-radius: 0; box-shadow: none; padding: 7px 14px 5px; display: flex; flex-direction: column; }
+html.tidy #calcSideB { border-top: 1px solid var(--td-line) !important; }
+html.tidy :is(#calcSideA, #calcSideB) > * { margin-top: 0; }
+html.tidy :is(#calcSideA, #calcSideB) > :is(.relative, details, .td-add) { order: 2; }   /* what's in the trade first, then the ways to add */
+html.tidy :is(#calcSideA, #calcSideB):not(:has(.calc-asset)) .text-right > * { visibility: hidden; }   /* 0, raw 0 */
+/* the side's head: [A] You send ... total / the team ... raw */
+html.tidy :is(#calcSideA, #calcSideB) > :first-child { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; row-gap: 0; align-items: center; padding-right: 40px; }
+html.tidy :is(#calcSideA, #calcSideB) > :first-child > div { display: contents; }
+html.tidy [data-tdsay] { grid-column: 1; grid-row: 1; justify-self: start; background: none !important; padding: 0; font-size: 0; line-height: 18px; display: flex; align-items: center; gap: 6px; }
+html.tidy [data-tdsay]::before { content: attr(data-tdside); font-size: 10px; line-height: 14px; width: 15px; text-align: center; border-radius: 4px; background: #2563eb; color: #fff; }
+html.tidy [data-tdside="B"]::before { background: #c2410c; }
+html.tidy [data-tdsay]::after { content: attr(data-tdsay); white-space: nowrap; font-size: 13px; font-weight: 500; color: var(--td-mut); }
+html.tidy :is(#teamASel, #teamBSel) { grid-column: 1; grid-row: 2; justify-self: start; min-height: 44px; max-width: 100%; margin: -9px 0; padding: 0 20px 0 0; border: 0; background: no-repeat right 1px center / 14px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2386909c' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") !important; -webkit-appearance: none; appearance: none; field-sizing: content; border-radius: 6px; font-size: 16px; font-weight: 700; color: var(--td-ink); }
+html.tidy :is(#totA, #totB) { grid-column: 2; grid-row: 1; text-align: right; line-height: 20px; }
+html.tidy :is(#rawA, #rawB) { grid-column: 2; grid-row: 2; text-align: right; white-space: nowrap; font-family: inherit !important; font-variant-numeric: tabular-nums; }
+/* what's on it */
+html.tidy :is(#listA, #listB) { min-height: 0; }
+html.tidy :is(#listA, #listB) > :not(.calc-asset) { display: none; }   /* "No assets added yet": the Add row says it */
+html.tidy .calc-asset { margin: 0 !important; padding: 6px 0; min-height: 50px; box-sizing: border-box; border: 0; border-top: 1px solid var(--td-line); border-radius: 0; background: none !important; }
+html.tidy .calc-asset > :first-child { flex: 1 1 0; }
+html.tidy .calc-asset > :first-child > .min-w-0 { flex: 1 1 0; }
+html.tidy .calc-asset .min-w-0 > .text-xs.font-bold { display: flex; align-items: center; gap: 4px; height: 20px; overflow: visible; font-size: 15px; line-height: 20px; font-weight: 600; }
+html.tidy .calc-asset .min-w-0 > .text-xs.font-bold > * { flex: none; margin: 0; }
+html.tidy .calc-asset .min-w-0 > .text-xs.font-bold > button { flex: 0 1 auto; display: block; min-width: 0; margin: -12px 0; padding: 12px 0; overflow: hidden; text-overflow: ellipsis; }   /* a 44px tap on a 20px line */
+html.tidy .calc-asset .mt-0\.5 { margin-top: 2px; display: flex; flex-wrap: wrap; gap: 3px 4px; white-space: nowrap; }
+html.tidy .calc-asset .mt-0\.5 > * { flex: none; margin: 0; }
+html.tidy .calc-asset .mt-0\.5 > .inline-flex { flex: 0 1 auto; white-space: normal; }   /* a pick's odds: to a second line, never cut */
+html.tidy .calc-asset .calc-val { font-size: 15px; }
+html.tidy .calc-asset .calc-rm { margin-right: -10px; }
+html.tidy .calc-asset > :last-child { gap: 0; }
+/* adding: the side's own search box and roster list, under its rows */
+html.tidy :is(#calcSideA, #calcSideB):not(.td-adding) > :is(.relative, details) { display: none; }
+html.tidy .td-adding > .relative { margin-top: 6px; }
+html.tidy .td-adding > details { border-top: 0; }
+html.tidy .td-adding > details > summary { display: none; }
+html.tidy .td-adding :is(#rosterA, #rosterB) { max-height: 46vh; margin-top: 4px; }
+html.tidy .td-adding :is(#rosterA, #rosterB) > * { padding: 0 0 0 4px; font-size: 14px; }
+html.tidy .td-add { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--td-acc); font-size: 15px; font-weight: 600; cursor: pointer; }
+html.tidy .td-add svg { width: 18px; height: 18px; flex: none; }
+html.tidy :is(#calcSideA, #calcSideB):is(.td-adding, :has(.calc-asset)) > .td-add { position: absolute; top: 7px; right: 4px; width: 44px; justify-content: center; }
+html.tidy :is(#calcSideA, #calcSideB):not(.td-adding):has(.calc-asset) > .td-add > span { display: none; }
+html.tidy :is(#calcSideA, #calcSideB):not(.td-adding):has(.calc-asset) > .td-add svg { box-sizing: content-box; padding: 5px; border-radius: 50%; background: var(--td-on); }
+
+/* the verdict, short */
+html.tidy:not(.tidy-why) .calc-results-stack { gap: 0; background: var(--td-card); border: 1px solid var(--td-cardline); border-radius: 16px; padding: 12px 14px 14px; }
+html.tidy:not(.tidy-why) .calc-results-stack > :is(#tradeTake, #verdictCard) { background: none !important; border: 0; border-radius: 0; box-shadow: none; padding: 0; }
+html.tidy:not(.tidy-why) :is(#tradeTake, #verdictCard) > * { margin-top: 0; }
+html.tidy:not(.tidy-why) .calc-results-stack > #tradeAnalysis { display: none; }
+html.tidy:not(.tidy-why) #tradeTake > :not(:first-child):not(.take-you) { display: none; }
+html.tidy:not(.tidy-why) #tradeTake > :first-child { display: block; }
+html.tidy:not(.tidy-why) #tradeTake > :first-child > div > :first-child { display: none; }   /* "Would you take it? ..." */
+html.tidy:not(.tidy-why) #tradeTake > :first-child > div > :nth-child(2) { font-size: 17px; line-height: 22px; }
+html.tidy:not(.tidy-why) #tradeTake .mt-1\.5 > :first-child { display: none; }
+html.tidy:not(.tidy-why) #tradeTake .grid.grid-cols-2 { display: flex; gap: 6px; }
+html.tidy:not(.tidy-why) #tradeTake .grid.grid-cols-2 > * { flex: 1 1 0; padding: 6px 4px; text-align: center; }
+html.tidy:not(.tidy-why) #tradeTake .grid.grid-cols-2 > * > :first-child { text-transform: none; letter-spacing: 0; font-size: 11px; font-weight: 600; white-space: nowrap; }
+html.tidy:not(.tidy-why) #tradeTake .grid.grid-cols-2 > * > :nth-child(3), html.tidy:not(.tidy-why) [data-holdchg] { display: none; }
+html.tidy:not(.tidy-why) #tradeTake .take-you { margin-top: 8px; padding: 0; border: 0; background: none; font-weight: 500; font-size: 13px; line-height: 18px; }
+html.tidy:not(.tidy-why) #verdictCard > :not(#consensusBox):not(#balanceChips):not(#lineupImpactBox) { display: none; }
+html.tidy:not(.tidy-why) #verdictCard > #lineupImpactBox:not(:has(> .text-amber-700:only-child)) { display: none; }   /* only its warning that a side holds someone else's player */
+html.tidy:not(.tidy-why):not(.tidy-even) #verdictCard > #balanceChips { display: none; }
+html.tidy:not(.tidy-why) #consensusBox { margin-top: 8px; }
+html.tidy:not(.tidy-why) #consensusBox .font-normal { display: none; }
+html.tidy:not(.tidy-why) #consensusBox :is(span.uppercase, span.border ~ span.border ~ span.border) { display: none; }   /* KTC and FantasyCalc; Blend sits between them and is the first read */
+html.tidy:not(.tidy-why) :is(#balanceChips, #lineupImpactBox) { margin-top: 8px; }
+html.tidy:not(.tidy-why) #balanceChips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-left: -14px; margin-right: -14px; padding: 0 14px; }
+html.tidy:not(.tidy-why) #balanceChips::-webkit-scrollbar { display: none; }
+html.tidy:not(.tidy-why) #balanceChips > * { flex: none; white-space: nowrap; }
+/* one side still empty: no verdict yet, only what would balance it */
+html.tidy:not(.tidy-why) .calc-results-stack:has(> #tradeTake.hidden) #verdictCard > #balanceChips { display: flex; margin-top: 0; }
+html.tidy .calc-results-stack:has(> #tradeTake.hidden) { padding: 8px 14px; }
+html.tidy .calc-results-stack:has(> #tradeTake.hidden) #verdictCard > :not(#balanceChips) { display: none; }
+html.tidy .calc-results-stack:has(> #tradeTake.hidden):not(:has(#balanceChips button)) { display: none; }
+html.tidy #tidyTrade { order: 9; display: flex; gap: 8px; margin-top: 12px !important; }
+html.tidy.tidy-why #tidyTrade { order: 0; margin-top: 0 !important; }
+html.tidy #tidyTrade[hidden], html.tidy #tidyTrade [hidden] { display: none; }
+html.tidy #tidyTrade button { flex: 1 1 0; min-height: 44px; border-radius: 12px; border: 1px solid var(--td-btnline); background: var(--td-btn); color: var(--td-ink); font-size: 15px; font-weight: 600; cursor: pointer; }
+html.tidy #tidyTrade button[data-td="even"][aria-expanded="true"] { border-color: var(--td-acc); color: var(--td-acc); }
+html.tidy #tidyTrade button:first-child { background: #2563eb; border-color: #2563eb; color: #fff; }
 
 /* ---- Trade Chart: slim rows, the list first; the pick-odds fold after it. A tap still opens a row's details ---- */
 html.tidy #view-chart:not(.hidden) { display: flex; flex-direction: column; }
