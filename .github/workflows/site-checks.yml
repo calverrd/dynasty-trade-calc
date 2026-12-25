@@ -446,10 +446,10 @@ jobs:
           npm install --no-save --no-package-lock playwright@1
           npx playwright install --with-deps webkit
 
-      - name: Two roads, a page left open, a phone
+      - name: Two roads, a page left open, a phone, storage off
         env:
           BROWSER: webkit
-          ONLY: R,L,P
+          ONLY: R,L,P,K   # (Dec 25) K, storage off: the note a reload reads sits in the history entry, and only Chrome had tried it
           JOBS: 2
         run: node tests/site/prices.mjs run check_paths.mjs
 
