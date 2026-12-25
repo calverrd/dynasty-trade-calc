@@ -15104,7 +15104,7 @@
       let hdrFull = 0, hdrCompact = 0;
       const hdrMeasure = () => {
         if (!hdr) return;
-        if (window.innerWidth >= 640) { document.documentElement.style.setProperty('--hdr-full', '0px'); return; }
+        if (window.innerWidth >= 640) { hdrFull = 0; document.documentElement.style.setProperty('--hdr-full', '0px'); return; }   // (Dec 24) forgotten too: a phone turned sideways and back measured the same height, kept 0px, and the header lay over the page
         const was = hdr.classList.contains('hdr-compact');
         hdr.classList.remove('hdr-compact'); const full = hdr.offsetHeight;
         hdr.classList.add('hdr-compact'); const comp = hdr.offsetHeight;

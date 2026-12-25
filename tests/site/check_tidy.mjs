@@ -196,6 +196,13 @@ for (const width of [390, 1280]) {
   ok('no error on the page in all that', !errs.length, errs); await ctx.close();
 }
 
+// ================================================================ 8: a phone turned sideways and back, in both layouts
+for (const v of ['0', '1']) {
+  const { ctx, page, until } = await open({ store: { dtc_tidy: v } }); await until(READY); await settle(page, 1000); const gap = () => page.evaluate(() => Math.round(document.querySelector('#view-league').getBoundingClientRect().top - document.querySelector('body > header').getBoundingClientRect().bottom)), g0 = await gap(), got = [];
+  for (let i = 0; i < 2; i++) { await page.setViewportSize({ width: 844, height: 390 }); await settle(page, 600); got.push(await gap()); await page.setViewportSize({ width: 390, height: 844 }); await settle(page, 700); got.push(await gap()); }
+  ok(`turned sideways and back twice, ${v === '1' ? 'the new layout' : 'the usual page'}: the page starts under the header each time (${g0}px)`, g0 >= 0 && got[1] === g0 && got[3] === g0 && got[0] >= 0 && got[2] >= 0, [g0, got]); await ctx.close();
+}
+
 // ================================================================ 2: one visit
 { const { ctx, page, until } = await open({ q: '?layout=1' }); await until(READY); await settle(page); ok('?layout=1: on for this visit, nothing saved', await on(page) && await page.evaluate(() => localStorage.getItem('dtc_tidy')) === null); await ctx.close(); }
 { const { ctx, page, until } = await open({ q: '?layout=0', store: { dtc_tidy: '1' } }); await until(READY); await settle(page); ok('?layout=0: off for this visit, the saved choice kept', !(await on(page)) && await page.evaluate(() => localStorage.getItem('dtc_tidy')) === '1'); await ctx.close(); }
