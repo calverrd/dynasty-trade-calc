@@ -36,6 +36,12 @@ Filed with its code before the first run (CLAUDE.md rule 10). Before this was wr
 - **Where it was:** receivers (MORE +36%, LESS -49%), and men we liked less in general. Running backs: one man liked more, 13 less, nothing there.
 - **What would settle it:** the 2024 class in January, with a rule written on B alone, and KTC's own prices.
 
+## Gemini's read (Dec 24): code matches the plan, no overclaims
+Each point rerun here before it was written down. The verdict stays NO EDGE SHOWN.
+- **Nobody is counted as fallen off the list by mistake.** 19 men have no value a year on; the dearest was priced 84, and none is in MORE or LESS.
+- **The price line isn't what makes B.** Value a year on over expected, by price fifth from the bottom: 0.83, 0.58, 1.06, 1.07, 0.97. MORE (mean price 2,974) and LESS (3,535) sit where it's level. All classes thrown together, MORE +24% and LESS -20% (class by class, as filed: +19% and -24%).
+- Not read by it: after.py, ../rookies_v2/forms.py, the full outputs. **Fable's read is still to come.**
+
 ## Hand-set, all chosen before the run, no source
 10 points; 15 for the names; 15% for a swap; February 15; September 8; the price fits' strength (C = 1).
 
