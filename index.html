@@ -5145,7 +5145,7 @@
       PMN_DREW = drew;
       const bar = document.getElementById('pmnTabs');
       bar.classList.toggle('hidden', tabs.length < 2);
-      bar.style.gridTemplateColumns = `repeat(${tabs.length}, minmax(0, 1fr))`;
+      bar.style.gridTemplateColumns = `repeat(${tabs.length}, minmax(min-content, 1fr))`;   // (Dec 25) alike when the words fit; with five tabs on a 360 px phone and a wide fallback font "Overview" ran past its own
       bar.querySelectorAll('[data-pmntab]').forEach(b => { const on = b.dataset.pmntab === tab; b.setAttribute('aria-selected', String(on)); b.className = `pmn-h44 rounded-lg cursor-pointer ${on ? 'bg-blue-600 text-white' : PMN_MUT}${tabs.includes(b.dataset.pmntab) ? '' : ' hidden'}`; });
       document.getElementById('pmnHeader').innerHTML = pmnHeaderHtml(p, kind);
       [['pmnOverview', 'overview'], ['pmnValue', 'value'], ['pmnOutlook', 'outlook'], ['pmnStatsWrap', 'stats'], ['pmnNews', 'news']].forEach(([id, t]) => document.getElementById(id).classList.toggle('hidden', tab !== t));
