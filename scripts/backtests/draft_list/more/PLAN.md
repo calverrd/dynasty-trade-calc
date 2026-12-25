@@ -42,6 +42,13 @@ Filed with its code before the first run (rule 10). **J65's list, its 0.75 and i
 - **Superflex:** nothing holds across the readings, except that splitting an early 2nd into later picks never gained (1.02, 0.88, and 0.75 on June prices).
 - **Weak spots.** Today's KTC curve against classes of 2011-2023; the eight classes before 2019 have no real one-QB prices (stand-in order); two men count as the sum of the two, so a roster spot is free; real managers pay more to consolidate than KTC's formula credits (NOTES, Lab 60: about 17%), so trading up costs more than "even". One read of many here.
 
+## Gemini's read (Dec 24): code matches the plan, no overclaims
+Checked here before it was written down.
+- Runs 1 to 3 follow this plan, and picks_ktc.py says plainly it came after run 2's result.
+- The slot-by-slot prices are fair to one QB (one-QB ranks on one-QB values). **Its caveat:** they're from before the NFL draft. Once 1.01 is a named man he can cost more.
+- **One correction to its reply:** it says the 2% test for an even trade is the calculator's own, word for word. It isn't quite: picks_ktc.py divides the gap by one side's total, the calculator by the bigger side's. Run the calculator's way, one or two more trades come in to some groups, one figure moves by .01 (one QB, 1.03-1.06: 0.80 to 0.79), and 1.01-1.02 doesn't move. Left as it was sent to Fable.
+- Not read by it: all of run.py's body, the full outputs. **Fable's read is still to come,** and nothing here is advice to act on before it.
+
 ## Hand-set, chosen before the run, no source
 The four weights; the slot groups; 45 days; the first 48; 2 places; 6 places.
 
