@@ -39,6 +39,24 @@ class Board(unittest.TestCase):
             if p == "TE": self.assertEqual(X(n)[0, 1], 270.0 - LB.RT.TE_HEAVY)      # the live weight is what the model reads
             if p != "WR": np.testing.assert_allclose(X(n)[:, 0], np.log(f.pick.values.astype(float)))
 
+    def test_the_numbers_beside_the_odds(self):
+        """(Dec 25, Gemini) position(), which writes the Prospects 2.0 tab's rows: draft slot alone goes by today's pick. It read the inputs file's, and anyone who had moved got the middle rookie's odds"""
+        say, LB.say = LB.say, lambda *a: None
+        try:
+            for p in POS:
+                LB.live = REAL; f, _ = REAL(p); real = LB.position(p); known = f[f.st == "proj"].n.tolist()[:5]; self.steady(real, p)
+                def moved(f): i = f.index[f.n.isin(known) & (f.st == "proj")]; f.loc[i, "pick"] = f.loc[i, "pick"] + 11; f.loc[i[2], "pick"] = f.pick[i[1]]; u = f.index[(f.st == "proj") & f.pick.notna()]; f.loc[u, "rk"] = f.pick[u].rank(method="first"); return f
+                self.put(moved); R = LB.position(p); self.steady(R, p); a, b = (x[x.yr < 2027].reset_index(drop=True) for x in (real, R)); pd.testing.assert_frame_equal(a, b)
+                for n in known: self.assertLess(float(R.slot[(R.yr == 2027) & (R.name == n)].iloc[0]), float(real.slot[(real.yr == 2027) & (real.name == n)].iloc[0]) + (1e-9 if n != known[2] else 100), (p, n))      # eleven picks later, never better odds (one shares a pick)
+                if p == "WR": at = lambda n: float(R.slot[(R.yr == 2027) & (R.name == n)].iloc[0]); self.assertGreater(at(known[1]), at(known[2]))      # at one pick, the receiver ranked first: his rank counts too
+                if p == "QB": continue      # his projection is fit here, not read
+                self.put(lambda f: f.assign(n=f.n.where(f.n != known[0], "Nobody Listed")))
+                with self.assertRaisesRegex(AssertionError, "Nobody Listed", msg=p): LB.position(p)
+        finally: LB.say = say
+    def steady(self, R, p):
+        n = R[R.yr == 2027].sort_values(["pick", "slot"], ascending=[True, False]); self.assertTrue(np.isfinite(n.slot).all(), p); self.assertGreater(n.slot.nunique(), len(n) // 2, p)
+        self.assertTrue((np.diff(n.slot) <= 1e-9).all(), (p, list(zip(n.name, n.pick, n.slot))[:8]))
+
     def test_no_board(self):
         """the class has been drafted, or the next one has no board yet"""
         self.put(lambda f: f[f.st != "proj"])
