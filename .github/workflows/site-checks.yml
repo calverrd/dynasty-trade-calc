@@ -56,50 +56,50 @@ jobs:
           python-version: "3.12"
 
       - name: Script syntax
-        if: always()
+        if: ${{ !cancelled() }}
         run: node tests/site/prices.mjs run check_syntax.mjs
 
       # (Dec 24) the switch between saved and live prices itself, in a small made-up repo, and this file's steps against it; a few seconds
       - name: Saved and live prices
-        if: always()
+        if: ${{ !cancelled() }}
         run: node tests/site/check_prices.mjs .
 
       - name: Data files
-        if: always()
+        if: ${{ !cancelled() }}
         run: python3 tests/site/check_data.py .
 
       # (Dec 24) every library a job installs has its version named, so a release can't move a number or stop a Sunday build
       - name: Library versions
-        if: always()
+        if: ${{ !cancelled() }}
         run: python3 tests/site/check_pins.py . --selftest
 
       - name: KTC name matching
-        if: always()
+        if: ${{ !cancelled() }}
         run: node tests/site/prices.mjs run check_ktc_names.mjs
 
       - name: Install Playwright
-        if: always()
+        if: ${{ !cancelled() }}
         run: |
           npm install --no-save --no-package-lock playwright@1
           npx playwright install --with-deps chromium
 
       - name: Pages in a browser
-        if: always()
+        if: ${{ !cancelled() }}
         run: node tests/site/prices.mjs run check_site.mjs
 
       # the Value chart (Gemini's audit, Dec 13): filters, sorts, Show more, the Tier Grid on each source, strategy tags and
       # their pills, a league switch, the player card's Career view with a failed season, phones; Tailwind from its CDN here
       - name: Value chart
-        if: always()
+        if: ${{ !cancelled() }}
         run: node tests/site/prices.mjs run check_chart.mjs
       - name: Trade calc / Value chart (493310f's archetype lineup and source grading)
-        if: always()
+        if: ${{ !cancelled() }}
         run: node tests/site/prices.mjs run check_arch_cal.mjs
 
       # the player card as one piece (Dec 22, owner): whose stats it shows, against every tab it shares a number with, its words
       # at game time, in January, in May, in the next Week 1 and after the draft, late files, Back on a phone, the seconds before the values are in; about 3 minutes
       - name: Player card
-        if: always()
+        if: ${{ !cancelled() }}
         run: node tests/site/prices.mjs run check_card.mjs   # Tailwind from its CDN, as the Rookies step: the phone check measures the layout
 
       # the Prospects page (Gemini's audit, Dec 14): the page's odds and best-two formulas against every row the model files
@@ -107,53 +107,53 @@ jobs:
       # its saved edits, an injected draft file / 404 model file / slow model file, phones, and every prospect's player
       # card in the hub (Pending ones too); the nickname lists against scripts/predraft/sync_boards.py
       - name: Prospects page
-        if: always()
+        if: ${{ !cancelled() }}
         run: node tests/site/prices.mjs run check_prospects.mjs
 
       # the big board's reader (Dec 24): the source's old and new column orders, and the check that refuses a misread page
       - name: Big board reader
-        if: always()
+        if: ${{ !cancelled() }}
         run: python3 -W ignore tests/predraft/test_fetch_board.py
 
       # the Prospects page's 2028 watch list and look-back (Dec 21, owner): the file's rows and odds, the filed notes, no
       # position totals, filters, look-back years, markup in a name as text, a missing file hidden, phones
       - name: 2028 watch list
-        if: always()
+        if: ${{ !cancelled() }}
         run: node tests/site/prices.mjs run check_watch_2028.mjs   # Tailwind from its CDN, as the Prospects page step
 
       # the Prospects page's Prospects 2.0 Beta tab (Dec 22, owner): its own file for QB / RB / WR / TE against every row, sort,
       # filter and opened row it draws, no 2024 player, phones, a missing file, and the live board unchanged by it
       - name: Prospects 2.0 Beta
-        if: always()
+        if: ${{ !cancelled() }}
         run: node tests/site/prices.mjs run check_prospects_beta.mjs   # Tailwind from its CDN, as the Prospects page step
 
       # the Rookies tab's Rookies 2.0 Beta view (Dec 22, owner): its own file against the lab's and every row it draws, no 2024
       # rookie, phones, a missing file, the switch in the hub, and the four Year 2-3 cards unchanged by it
       - name: Rookies 2.0 Beta
-        if: always()
+        if: ${{ !cancelled() }}
         run: node tests/site/prices.mjs run check_rookies_beta.mjs   # Tailwind from its CDN, as the Prospects page step
 
       # its sources (Dec 22, Fable): every finished game has stats for both teams before the page's file can be written, on
       # made-up schedules; and the committed file was built from week files that passed. And its Tuesday run (Dec 22, owner):
       # what it does with a gap, a failed step or data that looks wrong, and that its job can't touch the live refresh
       - name: Rookies 2.0 Beta sources
-        if: always()
+        if: ${{ !cancelled() }}
         run: python3 tests/site/check_rookies_refresh.py .
 
       # the Rookies tab (Gemini's Rookies audit, Dec 14): every position's card, an empty class, the sort reset, the owner
       # lookup, the track record, one number everywhere, the young-core count for early hitters, an injected offseason file
       # and a missing one, phones; and the Year 2-3 builders' shared rules (y2_rules.py) on made-up inputs
       - name: Rookies tab
-        if: always()
+        if: ${{ !cancelled() }}
         run: node tests/site/prices.mjs run check_rookies.mjs   # Tailwind from its CDN, as the Prospects page step: the phone check measures the layout
       - name: Year 2-3 rules
-        if: always()
+        if: ${{ !cancelled() }}
         run: python3 tests/site/check_y2_rules.py .
 
       # the Tuesday refresh's missing-game check (Dec 22, owner): the rule on made-up files, and stats-refresh.yml's own if:
       # lines walked for each slot, so a finished game without stats can't be built into the site by a later edit
       - name: Tuesday refresh waits for missing stats
-        if: always()
+        if: ${{ !cancelled() }}
         run: python3 tests/site/check_tuesday_games.py .
 
       # the League tab (Gemini's League audit, Dec 14): an orphan and a co-owned roster, the lottery, both draft orders,
@@ -161,35 +161,35 @@ jobs:
       # QB injected), Fit, the filter pills, matchups, a traded pick, Trade History (FAAB-only, the manager filter across a
       # league switch, a switch while trades load), the sell card, an injected finished season, phones
       - name: League tab
-        if: always()
+        if: ${{ !cancelled() }}
         run: node tests/site/prices.mjs run check_league.mjs   # Tailwind from its CDN, as the Rookies step: the phone check measures the layout
 
       # the Draft Board (Gemini's Draft Board audit and F14's Draft Board part, Dec 14), embedded in the hub: the handoff,
       # the lottery draw against the exact odds, Lottery / What-if / Reset, pick edits in both saved forms, the big-board
       # players, the sorts and ghost picks, a live league draft with a nickname pick and replay, the post-draft files, phones
       - name: Draft Board
-        if: always()
+        if: ${{ !cancelled() }}
         run: node tests/site/prices.mjs run check_draft_board.mjs   # Tailwind from its CDN: the phone check measures the layout
 
       # the board's Draft list sort (J65, Dec 24): the page's maths against the lab's, the league's row, the order, "Take next", what it says without odds or a file
       - name: Draft list
-        if: always()
+        if: ${{ !cancelled() }}
         run: node tests/site/prices.mjs run check_draft_list.mjs   # Tailwind from its CDN, as above
 
       # the same functions lifted out of the page and run in Node (Dec 24, Fable's second read): odd leagues, a rookie with no odds, the note. No browser, about a second
       - name: Draft list, the maths alone
-        if: always()
+        if: ${{ !cancelled() }}
         run: node tests/site/prices.mjs run check_draft_list_maths.mjs
 
       # the Draft Board's real-draft averages (scripts/drafts/rookie_adp.py, Dec 24) against a made-up Sleeper; no network, a few seconds
       - name: Rookie draft averages
-        if: always()
+        if: ${{ !cancelled() }}
         run: python3 tests/site/check_rookie_adp.py .
 
       # the calculator's draft-pick values on made-up leagues of 8-32 teams (Dec 14, Gemini's trade calculator confirmation):
       # no later pick worth more, one FantasyCalc / KTC ratio past the priced rounds, and the Consolidation line's wording
       - name: Calculator picks
-        if: always()
+        if: ${{ !cancelled() }}
         env:
           OFFLINE: "1"
         run: node tests/site/prices.mjs run check_calc_picks.mjs
@@ -197,7 +197,7 @@ jobs:
       # the Value chart's pick-odds table (Dec 21, Fable review 8): pooled rows say they're pooled, with each group's own
       # rate in the tooltip, and every row the build pooled sits in a run the page tags (a hit-only pool would fail)
       - name: Pick-odds pooled rows
-        if: always()
+        if: ${{ !cancelled() }}
         env:
           OFFLINE: "1"
         run: node tests/site/prices.mjs run check_pick_pooled.mjs
@@ -205,19 +205,19 @@ jobs:
       # Profile Buckets with only the new models (Dec 14, the owner retired the legacy profile buckets): no legacy / bucket
       # words on any view, no legacy bucket name in anything the site serves, search / card / Compare on the model rows
       - name: Profile Buckets, new models only
-        if: always()
+        if: ${{ !cancelled() }}
         run: node tests/site/prices.mjs run check_buckets.mjs
 
       # after the NFL draft (Gemini's reviews, Dec 14): the class snapshot (scripts/snapshot_class.py) on the builders' own
       # post-draft files, and the data check's draft-name alarm on made-up drafts; both only act once a draft is in
       - name: After the draft (class snapshot, draft-name alarm)
-        if: always()
+        if: ${{ !cancelled() }}
         run: python3 tests/site/check_postdraft.py .
 
       # the weekly trade-card log (scripts/log/card_log.mjs, Lab 61 R43) on the made-up league with made-up trades, and its
       # replay (scripts/log/card_replay.mjs) against the page's own scores
       - name: Trade-card log
-        if: always()
+        if: ${{ !cancelled() }}
         env:
           OFFLINE: "1"
         run: node tests/site/prices.mjs run check_card_log.mjs
@@ -225,20 +225,20 @@ jobs:
       # (Dec 17, swarm Pass 2) the trade log crawler against a made-up Sleeper API on localhost: a lost cache after a season
       # rollover, next season's renewed leagues, 3-team and pick-only trades, a gap of several weeks, a failed week injected
       - name: Trade log crawler
-        if: always()
+        if: ${{ !cancelled() }}
         run: python3 tests/site/check_trades.py .
 
       # (Dec 17, swarm Pass 2) the Trade Log page on made-up files: a card's ?pid= link matches that id only (two players with
       # one name), a hand-edited box is a name search again, the Updated stamp with or without seconds
       - name: Trade Log page
-        if: always()
+        if: ${{ !cancelled() }}
         run: node tests/site/prices.mjs run check_trades_page.mjs
 
       # (Dec 17, swarm Pass 2) D/ST and K in every league: Schedule Edge pills and rows, the scoring labels and keys, the K
       # projections pill and the header search, in a made-up league that starts no K / DEF and one that starts both, at 1280
       # and 390 (its Matchups before/after comparison runs locally on uncommitted changes and notes a skip here)
       - name: D/ST and K in every league
-        if: always()
+        if: ${{ !cancelled() }}
         env:
           OFFLINE: "1"
         # (Dec 22) pandas: the test holds the page's kicker and D/ST numbers against scripts/proj/kdst_log.py, which imports it
@@ -249,52 +249,52 @@ jobs:
       # (Dec 18) Schedule Edge's Roster column: every listed player's line names the team the page's ownership maps say,
       # names level with their roster lines (Tailwind live from the CDN here), gone with no synced league; 1280 and 390
       - name: January changes staged off
-        if: always()
+        if: ${{ !cancelled() }}
         run: node tests/site/prices.mjs run check_jan_staged.mjs
 
       - name: Scout & Waivers audit fixes
-        if: always()
+        if: ${{ !cancelled() }}
         run: node tests/site/prices.mjs run check_scout_audit.mjs
 
       # (Dec 22, owner) the Cheat Sheet on Waivers: every number worked out again from data/ros.json, the schedule and the league's scoring, the yours / available marks
       # against the rosters, injury tags before and after Wednesday evening, byes, a week under way, missing files, phones
       - name: Cheat Sheet
-        if: always()
+        if: ${{ !cancelled() }}
         run: node tests/site/prices.mjs run check_cheat.mjs
 
       # (Dec 24) the labs that run the page's own playoff odds and team types outside the page (January's J8): that night's changes to the page had broken both, and nothing said so
       - name: The labs' copies of the page's code
-        if: always()
+        if: ${{ !cancelled() }}
         run: node tests/site/prices.mjs run scripts/backtests/playoff_odds/po_core_step0.mjs && node tests/site/prices.mjs run scripts/backtests/lab61/r44.mjs --selftest
 
       - name: Schedule Edge roster column
-        if: always()
+        if: ${{ !cancelled() }}
         run: node tests/site/prices.mjs run check_se_roster.mjs
 
       # (Dec 22) the three rebuilt numbers, each against the lab's own fitted model (tests/site/fixtures), and every fallback: the shown projection
       # (proj.json "m"), the Role Forecast and usage score ("rf" in the season file), Schedule Edge's Edge (and Raw FPA / PAE as before)
       - name: Projections mix
-        if: always()
+        if: ${{ !cancelled() }}
         run: node tests/site/prices.mjs run check_mix.mjs
 
       - name: Role Forecast and usage score
-        if: always()
+        if: ${{ !cancelled() }}
         run: node tests/site/prices.mjs run check_role.mjs
 
       - name: Schedule Edge rating
-        if: always()
+        if: ${{ !cancelled() }}
         run: node tests/site/prices.mjs run check_se_edge.mjs
 
       # (Dec 17, swarm Pass 2) Weekly Report on the live edition with injected fixtures: smoke at 1280 / 390, the "mostly
       # priced" pill (graded.value.cheap), "also Running hot", Doubtful without Expect next, the Movers position toggle,
       # "another X+ PPG (hit as rookie)", the Streamers D/ST pill with no empty tags, no empty league cache after a 500
       - name: Weekly Report
-        if: always()
+        if: ${{ !cancelled() }}
         run: node tests/site/prices.mjs run check_report.mjs
 
       # (Dec 21) the column's starter-odds line, from the writer to the page's own pattern; "Weeks 16–18" late in the season
       - name: Weekly Report odds line
-        if: always()
+        if: ${{ !cancelled() }}
         run: node tests/site/prices.mjs run tests/report/test_odds_line.py
 
       # (Dec 24) after a daily run: each check that failed here, once more on the saved prices, while there is time. Says which it was in the Summary
@@ -373,7 +373,7 @@ jobs:
         run: node tests/site/prices.mjs run check_sync.mjs   # Tailwind from its CDN: the phone check measures the layout
 
       - name: The same place by another road
-        if: always()
+        if: ${{ !cancelled() }}
         env:
           JOBS: 3
         run: node tests/site/prices.mjs run check_paths.mjs
@@ -381,7 +381,7 @@ jobs:
       # (Dec 23, owner) Weekly -> Weather and the weather in Proj, on a made-up sky: hours, kinds, levels, what's left of a week, a service that fails, every number in the words against
       # the labs' printouts, Proj in three scorings. In this job because `check` has 4 minutes to spare. LIVE: one real request to the forecast service, noted (not failed) if it's down
       - name: Weather
-        if: always()
+        if: ${{ !cancelled() }}
         env:
           LIVE: "1"
         run: node tests/site/prices.mjs run check_weather.mjs   # Tailwind from its CDN: the phone check measures the layout
@@ -389,28 +389,33 @@ jobs:
       # (Dec 24) these three moved here from `check`: with them it ran 27 minutes, past its 25, and GitHub cancelled it with every step passed. This job ran 11 without them. Before adding a check to a job, add up its last run
       # (Dec 24) My Team -> My Players: five made-up leagues, every number worked out again from ktc.json and the rosters
       - name: My Players
-        if: always()
+        if: ${{ !cancelled() }}
         run: node tests/site/prices.mjs run check_mine.mjs
 
       # (Dec 24) a league that renews for the next season: found and offered, every pick of its rookie draft still there until it's held, in last season's order or the one set on Sleeper
       - name: A league's new year
-        if: always()
+        if: ${{ !cancelled() }}
         run: node tests/site/prices.mjs run check_new_year.mjs
 
       # (Dec 24) League -> Draft & Picks -> Roster room: every team's room and who'd be missed, worked out again under eight kinds of roster rules
       - name: Roster room
-        if: always()
+        if: ${{ !cancelled() }}
         run: node tests/site/prices.mjs run check_room.mjs
 
       # (Dec 24) the League and Trade Calc numbers that didn't match Sleeper: the draft order once the playoffs are on, who a trade makes you cut, roster counts, trades graded, the best-fit sweep (about a minute)
       - name: Draft order, cuts and roster counts
-        if: always()
+        if: ${{ !cancelled() }}
         run: node tests/site/prices.mjs run check_order_cuts.mjs
 
       # (Dec 24) the opt-in New layout for phones: off changes nothing, on keeps every page and number. About 3 minutes; this job took 17 of its 40 before it
       - name: New layout
-        if: always()
+        if: ${{ !cancelled() }}
         run: node tests/site/prices.mjs run check_tidy.mjs   # Tailwind from its CDN: the row heights are the point
+
+      # (Dec 24) what comes from outside: a tab another site named, a saved league or price list with code in it; and what doesn't come (a month of trades, the projections). About a minute
+      - name: From outside
+        if: ${{ !cancelled() }}
+        run: node tests/site/prices.mjs run check_outside.mjs
 
       # (Dec 24) after a daily run: each check that failed here, once more on the saved prices, while there is time. Says which it was in the Summary
       - name: A price move, or something else?
@@ -450,7 +455,7 @@ jobs:
 
       # (Dec 24) the slim rows use :has(), and an iPhone is what they're for
       - name: New layout, in Safari's engine
-        if: always()
+        if: ${{ !cancelled() }}
         env:
           BROWSER: webkit
         run: node tests/site/prices.mjs run check_tidy.mjs

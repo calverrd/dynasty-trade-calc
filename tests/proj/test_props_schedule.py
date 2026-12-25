@@ -77,9 +77,13 @@ class Schedule(unittest.TestCase):
         for c in ADDED:
             self.assertTrue(missed([x for x in LINES if x != c], timedelta(0)), f"{c} covers nothing the others don't")
 
-    def test_weekend_lines_unchanged(self):
-        for c in ("0 18 * * 6", "0 15 * * 0", "30 16 * * 0"):
+    def test_weekend_lines_keep_their_times_in_the_season(self):
+        for c in ("0 18 * 1,9-12 6", "0 15 * 1,9-12 0", "30 16 * 1,9-12 0"):
             self.assertIn(c, LINES)
+
+    def test_nothing_runs_from_february_to_august(self):
+        """(Dec 24) The weekend lines ran all year: three empty runs a week, each filed under the last week of the season."""
+        self.assertEqual([t for c in LINES for t in fires(c, datetime(2027, 2, 1, tzinfo=UTC), datetime(2027, 8, 31, tzinfo=UTC))], [])
 
     def test_a_weeks_runs_fit_the_file(self):
         for y in range(2020, 2027):

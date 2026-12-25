@@ -4,3 +4,4 @@ gemini-handoff*.md
 __pycache__/
 *.pyc
 .adp-state/
+.trade-state/

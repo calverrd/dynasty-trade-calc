@@ -2146,7 +2146,7 @@
     let SC_NL = { inj: null, injOpen: true, rpt: false, buy: 0, wait: 0, cold: 0, hot: 0, age: 0, mov: 'up' };
     const SC_WEXP = new Set(), wexpKey = p => sidOf(p) || p.name;   // waiver rows showing all their chips: by player (by his place in the list, another league's player showed his)
     function posTag(pos, label) {
-      const p = String(pos || 'WR').toUpperCase();
+      const p = String(pos || 'WR').toUpperCase().replace(/[^A-Z0-9]/g, '');
       return `<span class="pos-${p} px-1.5 py-0.5 rounded text-[10px] font-extrabold tracking-wide shrink-0">${esc(label || p)}</span>`;
     }
     function ownTxt(id) {
@@ -2543,7 +2543,10 @@
     }
 
     // the browser's saved list, without broken rows; null when there's none. LG_KNOWN: that list, league by league, as this tab last read or wrote it
-    const lgStored = () => { try { const a = JSON.parse(localStorage.getItem(LEAGUES_KEY) || 'null'); return Array.isArray(a) ? a.filter(l => l && l.id) : null; } catch (e) { return null; } };
+    // (Dec 24) its number fields are drawn as they are, so one that isn't a number is dropped (the next sync fills it in)
+    const LG_NUMS = ['numTeams', 'rounds', 'season', 'ppr', 'tep', 'playoffTeams', 'playoffWeekStart', 'irSlots', 'taxiSlots'];
+    const lgClean = l => { LG_NUMS.forEach(k => { if (l[k] != null && typeof l[k] !== 'number' && !/^-?\d+(\.\d+)?$/.test(l[k])) delete l[k]; }); return l; };
+    const lgStored = () => { try { const a = JSON.parse(localStorage.getItem(LEAGUES_KEY) || 'null'); return Array.isArray(a) ? a.filter(l => l && l.id).map(lgClean) : null; } catch (e) { return null; } };
     // (Dec 24) last season's entry of a league that has moved to its new ID (its was) goes: a tab still open on it would write it back beside the new one, and My Players would count that team twice.
     // Kept: the one this tab is showing, and one added back by hand to look at (keep)
     const notPast = (a, open) => { const past = new Set(a.flatMap(l => l.was || [])); return a.filter(l => !past.has(l.id) || l.keep || l.id === open); };
@@ -3232,7 +3235,7 @@
       const list = [], byKey = new Map(), byName = new Map(), bySid = new Map(), picks = [];
       (arr || []).forEach(item => {
         const name = item.playerName || item.name;
-        const pos = String(item.position || '').toUpperCase();
+        const pos = String(item.position || '').toUpperCase().replace(/[^A-Z0-9]/g, '');   // letters only: it goes into class names
         if (!name) return;
         const { val, base } = ktcFormatValue(item, lg);
         if (!(val > 0)) return;
@@ -3615,7 +3618,7 @@
           // FantasyCalc's own TE-premium files lift every TE by a flat ×1.149 (0.5 TEP) / ×1.29 (1.0 TEP) (checked Dec 1),
           // so FC stays independent of KTC's per-player TE opinion (it used to borrow KTC's ratio)
           const fMult = tep >= 1 ? 1.29 : 1.149;
-          newP.forEach(p => { if (p.pos === 'TE' && p.fRaw) { p.fcTeMult = fMult; p.fRaw = Math.round(p.fRaw * p.fcTeMult); } });
+          newP.forEach(p => { if (p.pos === 'TE' && p.fRaw) { p.fcTeMult = fMult; p.fRaw = Math.round(p.fRaw * p.fcTeMult); p.fcTrend30 = Math.round(p.fcTrend30 * p.fcTeMult); } });   // (Dec 24) his 30-day change with it: it was in points of the price without the premium
           // Redraft (Win Now) values: FantasyCalc's own TE-premium files lift TEs by about ×1.149 (TE+, 0.5) or ×1.29 (TE++,
           // 1.0) and change nothing else. Unlike the dynasty files, the redraft lift isn't flat: ×1.12–1.21 by player on the Dec 9
           // cache (median 1.145 superflex, 1.152 1-QB; audit R10-03), so this one factor is the median, a few % off per TE.
@@ -5358,7 +5361,7 @@
     // (values are today's, so older trades say more about value changes than about the formula).
     function calibrateAdj(graded) {
       const cutoff = Date.now() - 120 * 864e5;   // fit settings (120 days, 4 trades, 0-1.50 by 0.05, median): NUMBERS.md N100
-      const usable = graded.filter(g => g.sides.length === 2 && g.when.getTime() >= cutoff
+      const usable = graded.filter(g => g.sides.length === 2 && !g.faabOnly && g.when.getTime() >= cutoff   // (Dec 24) a player for FAAB alone isn't graded, so it isn't fitted either: it read as a 100% gap
         && g.sides.every(sd => sd.got.length && sd.got.every(a => a.v > 0 || a.pos === 'FAAB')));
       if (usable.length < 4) return { n: usable.length };
       const median = arr => { const a = arr.slice().sort((x, y) => x - y); const m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; };
@@ -12043,6 +12046,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 24', 'Small fixes from an outside audit. In TE-premium leagues a tight end\'s FantasyCalc 30-day change now matches the price shown (it left the premium out, and could read as a huge riser). When a team\'s top kicker is ruled out, the one filling in gets our projection. Projections and older months of the Trade Log that don\'t load can be tried again without reloading the page. And another website can no longer change what this site has saved in your browser.'],
       ['Dec 24', 'New layout for phones, to try: More → New layout. One slim bar at the top, five buttons at the bottom, and one-line-a-team rows on League and Trade Chart, a whole trade and its verdict on one screen, and a player card with his main numbers on top. Off unless you turn it on; the numbers are the same either way.'],
       ['Dec 24', 'League: the projected draft order follows the playoffs. Playoff teams pick in the order they go out, the champion last, and a team that has lost its Toilet Bowl game no longer shows at 1.01. All nine rookie drafts that three of the built-in leagues have held since 2024 went that way. An order your league sets on Sleeper still comes first.'],
       ['Dec 24', 'Trade Calc: the trade card\'s roster line. A player sent from an IR or taxi slot frees no active spot, and when someone has to go, a player with no trade value goes first (a spare kicker or defense too). Scout\'s likely drop goes by the same rule. The card also said a backup "missed" games he only played on special teams; it says no offensive snaps now. Ask AI: the text says KTC and FantasyCalc each use their own scale (it said FantasyCalc\'s were converted). League: a team\'s roster count is Sleeper\'s, and Trade History says how many trades are graded.'],
@@ -13619,7 +13623,7 @@
           <div><span class="font-bold">Your ${pos}s on ${r.tm}:</span> ${r.mine.length ? r.mine.map(p => `<button type="button" data-player="${p.id}" class="underline cursor-pointer">${esc(p.name)}</button>`).join(', ') : `<span class="${MUTED}">none</span>`}</div>
           <div><span class="font-bold">Top free agents:</span> ${r.fa.length ? r.fa.map(p => `<button type="button" data-player="${p.id}" class="underline cursor-pointer">${esc(p.name)}</button> <span class="${MUTED}">${fmt(V[p.id] || 0)}</span>`).join(', ') : `<span class="${MUTED}">none valued</span>`}</div></div>`;
       const myBadge = r => (isTP ? (synced && r.mine.length ? `<span class="ml-1 px-1 rounded bg-blue-600 text-white text-[9px] font-bold" title="Your ${isK ? 'kicker' : 'D/ST'}">MY</span>` : synced && r.avail ? '<span class="ml-1 px-1 rounded bg-emerald-600 text-white text-[9px] font-bold" title="Not on any roster in this league">FA</span>' : '')
-        : synced && r.mine.length ? `<span class="ml-1 px-1 rounded bg-blue-600 text-white text-[9px] font-bold" title="You roster ${r.mine.map(p => p.name).join(', ')}">MY ${r.mine.length}</span>` : '');
+        : synced && r.mine.length ? `<span class="ml-1 px-1 rounded bg-blue-600 text-white text-[9px] font-bold" title="You roster ${esc(r.mine.map(p => p.name).join(', '))}">MY ${r.mine.length}</span>` : '');
       // your players on that team (offense positions), shown under the team name
       // starters (RB: + handcuff) for every team, your players in blue, free agents in green; your other players at the position after
       const crew = !isTP ? sfCrew(F, pos) : {};
@@ -14193,8 +14197,9 @@
         const get = ps => fetch(`https://api.sleeper.com/projections/nfl/${season}/${week}?season_type=regular&${ps}`).then(r => (r.ok ? r.json() : [])).catch(() => []);
         const byId = a => { const o = {}; (Array.isArray(a) ? a : []).forEach(x => { if (x && x.player_id && x.stats) o[String(x.player_id)] = x; }); return o; };
         const [m, mk] = (await Promise.all([get(q), get('position[]=K')])).map(byId);   // side by side: in turn, they took twice as long to give up on a Sleeper that's down
-        PROJ.doc = doc || { season, week, p: {}, blend: {} }; PROJ.sl = m; PROJ.slK = mk; PROJ.wk = week; PROJ.loading = false;
-        if (!Object.keys(m).length && !doc) PROJ.err = 'Sleeper\'s projections didn\'t load.';
+        // (Dec 24) neither came: ask again later, as above. An empty week was kept here, so a weak signal at the start left the page without projections until it was loaded again
+        if (!doc && !Object.keys(m).length) { PROJ.err = 'Sleeper\'s projections didn\'t load.'; PROJ.loading = false; PROJ.failed = Date.now(); projRerender(); return; }
+        PROJ.err = ''; PROJ.doc = doc || { season, week, p: {}, blend: {} }; PROJ.sl = m; PROJ.slK = mk; PROJ.wk = week; PROJ.loading = false;
         projRerender();
       });
     }
@@ -14359,7 +14364,7 @@
       if (!F || !F.k || !LINES.data) { note('Loading the kicker model (team kicking stats + betting lines)…'); }
       const KP = F && F.k && LINES.data ? kProjector(F, ksc, false) : null, w = PROJ.doc.week;
       const sl = PROJ.slK || {}, best = {};
-      Object.entries(sl).forEach(([sid, x]) => { const tm = teamKey(x.team || (x.player && x.player.team) || ''); if (!tm) return; const v = projPts(x.stats, ksc); if (!best[tm] || v > best[tm].v) best[tm] = { sid, v }; });
+      Object.entries(sl).forEach(([sid, x]) => { const tm = teamKey(x.team || (x.player && x.player.team) || ''); if (!tm) return; const v = projPts(x.stats, ksc), out = INJ_ZERO.test(injOf(x).inj); if (!best[tm] || (best[tm].out && !out) || (best[tm].out === out && v > best[tm].v)) best[tm] = { sid, v, out }; });   // (Dec 24) one who can kick before one ruled out: the man filling in had Sleeper's number alone
       const out = Object.entries(sl).map(([sid, x]) => {
         const tm = teamKey(x.team || (x.player && x.player.team) || ''), slv = projPts(x.stats, ksc), top = best[tm] && best[tm].sid === sid;
         const o = KP && top ? KP.projOf(tm, teamKey(x.opponent || ''), w) : null;

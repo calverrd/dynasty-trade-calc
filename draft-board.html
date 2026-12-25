@@ -479,7 +479,13 @@
       }
       S.loading = false; render();
     }
-    const nextSeason = () => CTX.nextSeason || (S.league ? Number(S.league.season) + 1 : new Date().getFullYear());
+    // (Dec 24) on its own (?league=), a league that has renewed has this season's draft ahead of it until it's held, as in the hub (index.html beforeDraft): it read a year too far
+    const draftAhead = l => {
+      const rookie = S.drafts.filter(d => Number(d.season) === Number(l.season) && Number(d.settings && d.settings.player_type) === 1);
+      return (l.status === 'drafting' || (l.status === 'pre_draft' && Date.now() < Date.UTC(Number(l.season), 8, 1))) && !rookie.some(d => d.status === 'complete')
+        && S.rosters.some(r => (r.players || []).length) && (Number(l.previous_league_id) > 0 || rookie.length > 0);
+    };
+    const nextSeason = () => CTX.nextSeason || (S.league ? Number(S.league.season) + (draftAhead(S.league) ? 0 : 1) : new Date().getFullYear());
     const isLive = d => d && ['drafting', 'paused', 'pre_draft'].includes(d.status);
     function pickDefaultDraft() {
       const live = S.drafts.find(d => d.status === 'drafting' || d.status === 'paused') || S.drafts.find(d => d.status === 'pre_draft');

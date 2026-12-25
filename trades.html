@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
 <title>Trade Log — real dynasty trades</title>
 <link rel="stylesheet" href="./newlook.css">
 <script src="./newlook.js"></script>
@@ -960,7 +961,8 @@
       s[2] ? [{ txt: `$${s[2]} FAAB`, sm: '', pos: 'FAAB', tm: '', kind: 'faab', key: 'faab' }] : []);
   async function loadMonth(m) {
     if (loaded.has(m)) return; loaded.add(m);
-    const d = await get(`./data/trades/${m}.json`); if (!d || !Array.isArray(d.rows)) return;
+    const d = await get(`./data/trades/${m}.json`);
+    if (!d || !Array.isArray(d.rows)) { loaded.delete(m); if (!monthsLeft.includes(m)) monthsLeft = [...monthsLeft, m].sort().reverse(); return; }   // (Dec 24) back on the list for its button: a month that failed once was gone for the visit
     d.rows.forEach(r => ROWS.push({ id: r[0], t: r[1], qb: r[2], tep: r[3], teams: r[4], ppr: r[5], bb: r[6], sides: r[7].map(assets) }));
     ROWS.sort((a, b) => b.t - a.t || (a.id < b.id ? 1 : -1));
   }

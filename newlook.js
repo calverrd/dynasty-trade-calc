@@ -11,8 +11,16 @@
      for the pages shown inside this one. When it's only full, each one is still written if it fits, and what's removed
      leaves the browser too, or it would stay full for good. */
   var came = null;
-  try { if (/^dtc:/.test(window.name)) { var note = window.name.slice(4); window.name = ''; came = JSON.parse(note); } } catch (e) { /* not ours */ }
+  /* (Dec 24, an outside audit) Any site can name a tab and send it here, and what it wrote went into the saved leagues, some of
+     it onto the page as code. A note counts only after this page loaded itself again (dtcCarry below), which no other site can
+     make a tab do, and only for the keys these pages use. On any other load the note is dropped, or a later reload would read it. */
+  function again() {
+    try { var n = performance.getEntriesByType('navigation')[0]; if (n) return n.type === 'reload'; } catch (e) { /* older browser */ }
+    try { return performance.navigation.type === 1; } catch (e) { return false; }
+  }
+  try { if (/^dtc:/.test(window.name)) { var note = window.name.slice(4); window.name = ''; if (window.parent === window && again()) came = JSON.parse(note); } } catch (e) { /* not ours */ }
   if (!came || typeof came !== 'object' || Array.isArray(came)) came = {};
+  Object.keys(came).forEach(function (k) { if (!/^(dtc|dtv|dpbe)_[\w-]+$/.test(k) || typeof came[k] !== 'string') delete came[k]; });
   try {
     localStorage.setItem('dtc_try', '1'); localStorage.removeItem('dtc_try');
     /* (Dec 23, Gemini) there's room again, so what came along is written. It was dropped here: the trade was gone */
