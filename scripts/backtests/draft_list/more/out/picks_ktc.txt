@@ -1,4 +1,4 @@
-stamp: plan more/PLAN.md sha256 e74cbe096b4e, commit ddbf294 at 2026-12-24T19:00:06-06:00; script sha256 d65434298325 (not committed as run); run started 2026-12-24T19:03:48-06:00
+stamp: plan more/PLAN.md sha256 836c4684a368, commit e37bd88 at 2026-12-24T19:04:20-06:00; script sha256 d65434298325; run started 2026-12-24T19:04:22-06:00
 
 League A (superflex; KTC's own Early / Mid / Late; KTC of 2026-12-24). Slot: KTC price, points it has returned, points per 1,000 of price
   1.01 6904, 281, 40.7; 1.02 6624, 219, 33.0; 1.03 6355, 186, 29.2; 1.04 6097, 164, 26.8; 1.06 5613, 134, 23.8; 1.08 5245, 113, 21.5; 1.10 4927, 97, 19.8; 1.12 4547, 85, 18.7; 2.03 4004, 71, 17.6; 2.06 3555, 59, 16.7; 2.09 3290, 50, 15.2; 2.12 2986, 43, 14.3; 3.06 2619, 31, 12.0; 3.12 2298, 23, 10.2; 4.06 1922, 18, 9.1; 4.12 1774, 13, 7.5
