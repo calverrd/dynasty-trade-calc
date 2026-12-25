@@ -1342,4 +1342,8 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Dec 25, evening (Breakout Score follow-up, docs-only, not pushed): added to `REGISTER.md` — WR `clip(prod, −1.0)` rejected as overfitting (`p=0.18`), RB proxies flat/worse, `TE ryd_adj` added to January pre-registration (`−0.0060`, `p=0.05`; `+ prog_te_10y` `−0.0131`, `p=0.03`, `05–10 −0.0037`).
 - Dec 25, 11:17 a.m.: owner pushed the player card's News tab (main 44707c7; NOTES has it all). It writes to the branch `news-data`: leave that branch to its workflow. Gemini read the first version (no blockers); the lighter workflow that followed needs its confirmation. The first real look saved a note in 7 seconds. After Sunday, Dec 27: read the
   runs' logs for "some notes may have gone by".
+- Dec 25, 12:20 p.m.: owner pushed the player card's tab-width fix (main 7e0f501); every job of GitHub's site checks passed on it. 12:21: owner, the header on a computer takes up a lot of space.
+  Branch `slim-header` (00cef59: index.html, check_header.mjs, check_sync.mjs, site-checks.yml, NOTES, tests README): one row, 127 to 62 px at 1280; the rest opens from a settings button; phones unchanged.
+  check_header 35 of 35; the other header suites pass. Not live: waits for the owner's push, and needs Gemini's confirmation (`header_review.zip`). No number or model change.
+- Dec 25, 1:22 p.m.: Player news had started no scheduled run in its first two hours (two runs, both from pushes); looked at again that afternoon.
 - Next free J68, N235, R74.
