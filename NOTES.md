@@ -1452,7 +1452,6 @@ different filter, and it silently looks like a worse model rather than a wrong t
 
     | Check | Failed on | Why |
     | --- | --- | --- |
-    | `check_matchups` D | Dec 10 (8 lines), Dec 20 (1) | whether your bench can fill an empty slot, and who sits behind whom, come from the made-up draft **and the week's projections: this one can still go red on a push** |
     | `check_order_cuts` F | Dec 10, Dec 20 | whether your own future 1st is among the balance chips |
     | `check_sync` S | Dec 10 | the Weekly Report has to name a player the first league's teams own |
     | `check_tidy`, a row that opens | Dec 10 | the third team in Rankings was your own, which has no Ideas or Trade button |
@@ -1462,7 +1461,10 @@ different filter, and it silently looks like a worse model rather than a wrong t
   - **Two checks could fail on any prices, saved ones too; fixed.** `check_scout_audit` SC-B2 needed that day's projections to have come in, and the first free agent on the list to be good enough: it now goes by value alone. `check_order_cuts` B drew the likely drop and read it in two steps, and the tab's own
     redraw could land in between. Each still catches the fault it's there for.
   - **Timing, not prices:** `check_cheat` F, `check_paths` F and M and `check_new_year` A each failed at least once while four checks shared two processors, and passed alone on the same prices. Not touched.
-  - **What this doesn't stop:** projections, injuries, depth charts, names and stats are still the day's own on a push. Tried once: 26 checks on the saved prices with those files as they were on Dec 23 (projections, streamers, lines, injuries, depth charts, names, ages). One failed, `check_matchups` D (5 lines).
+  - **`check_matchups` D no longer depends on the day (owner, that evening: "Yes. Then push.").** It failed on Dec 10's and Dec 20's prices, and on Dec 23's projections with the saved prices, so it could still have gone red on a push. Its two teams are now made up whole, players and projections
+    both: Team 1 has two changes to make, Team 2 none. It passes on all six other price sets and on Dec 23's projections; 14 faults put into the lineup check one at a time are each
+    caught.
+  - **What this doesn't stop:** projections, injuries, depth charts, names and stats are still the day's own on a push. Tried once: 26 checks on the saved prices with those files as they were on Dec 23 (projections, streamers, lines, injuries, depth charts, names, ages). Only `check_matchups` D failed, and that is the one fixed above.
   - **Where I'd look hardest for my own error:** (1) the workflow has only been linted, not run: the first push and the first daily run are what prove the groups, `PRICES` and the job clock. (2) A new check added without `prices.mjs` would be back on live prices; check_prices.mjs reads
     site-checks.yml for that and fails. (3) The saved day has to be good at catching faults, and only ten were tried.
 - **Gemini's pass on the Dec 24 day (`Dec_24_review.zip`, sections 1 to 8, that afternoon): no blockers.** Checked against the code before it was written down: the team inputs read earlier weeks only, `add_context` returning None does load the Dec 22 model, `projOff` takes the extras out before it adds its own,
