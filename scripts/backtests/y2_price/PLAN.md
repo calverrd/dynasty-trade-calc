@@ -29,6 +29,13 @@ Filed with its code before the first run (CLAUDE.md rule 10). Before this was wr
 - **Same-price swaps:** every pair of one class and position within 15% in price and 10+ points apart in our odds: how often the one we liked gave more in Years 2-3 and was worth more a year later.
 - Who they were: every man we liked 15+ points more or less than his price, and what happened.
 
+## Result (run once, Dec 24, out/result.txt): NO EDGE SHOWN by the rule, and the two halves disagree
+- **Main A, points: -3.7 [-21.6, +14.2]**, above 0 in 5 of 6 classes. **Main B, trades: +42 points [+23, +61]**, 6 of 6 classes: the 29 men we liked more were worth 19% more a year later than their price said, the 35 we liked less 24% less. At two years +60 [+30, +90].
+- The rule asked for both, so it isn't a pass. It had no line for B without A.
+- **After the run (after.py, out/after.txt; none of it can change the verdict).** One man sinks A: Saquon Barkley, 97% by us and hurt in both years; without him +4.0 [-2.2, +10.2], still not clear of 0. B holds with another yardstick (+50), at 5- and 15-point gaps (+31, +47) and without Barkley (+38). Rookie points a game and NFL pick in the model's place don't give it (-11). Dealt at random among men of the same class and price third, a gap that big comes up 7 times in 100, so it isn't settled. The walk-forward stand-in for our odds was too wide to say (+56 [-22, +134]).
+- **Where it was:** receivers (MORE +36%, LESS -49%), and men we liked less in general. Running backs: one man liked more, 13 less, nothing there.
+- **What would settle it:** the 2024 class in January, with a rule written on B alone, and KTC's own prices.
+
 ## Hand-set, all chosen before the run, no source
 10 points; 15 for the names; 15% for a swap; February 15; September 8; the price fits' strength (C = 1).
 

@@ -1,0 +1,11 @@
+stamp: plan y2_price/PLAN.md sha256 98baa63f30ea, commit 72c0741 at 2026-12-24T18:57:48-06:00; script sha256 ba80654c8afb (not committed as run); run started 2026-12-24T18:58:25-06:00
+1. A by class (x 1000): 2018 -47, 2019 +11, 2020 +2, 2021 +2, 2022 +9, 2023 +1; the five men who cost it most: Saquon Barkley 2018 -1356, Kyle Pitts 2021 -641, James Cook 2022 -274, Rachaad White 2022 -215, Trey McBride 2022 -184
+   without Saquon Barkley (our 97%, hurt in both years): A +4.0 [-2.2, +10.2], above 0 in 4 of 6 classes
+   and B +38 points [+27, +49], above 0 in 6 of 6 classes
+2. B by class, MORE / LESS against expected: 2018 +20% / -13%, 2019 +42% / -45%, 2020 +42% / +7%, 2021 +21% / -19%, 2022 -4% / -43%, 2023 -8% / -27%
+3. B with the 20 nearest prices of other classes as the yardstick: +50 points [+30, +69], above 0 in 6 of 6 classes
+   share of men who beat that yardstick: MORE 76% of 29, LESS 29% of 35, the rest 24%
+4. B at a 5-point gap: +31 points [+8, +53], above 0 in 6 of 6 classes (53 MORE, 59 LESS)
+4. B at a 15-point gap: +47 points [+36, +58], above 0 in 5 of 5 classes (22 MORE, 21 LESS)
+5. The box score instead of the model (rookie points a game and NFL pick, class left out): B -11 points [-36, +15], above 0 in 1 of 4 classes (11 MORE, 34 LESS)
+6. Disagreements dealt at random among men of the same class and price third: as big a gap 139 times in 2000
