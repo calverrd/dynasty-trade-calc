@@ -186,6 +186,10 @@ Nothing comes off the January list; 2024-2026 weren't read.
   - **RB `wyd_car` (weighted yds/carry on top of `LIVE_RB`):** `11–23 −0.0037` (`−0.0186` vs `DC_ONLY 0.2892`, `9/13`, `11–17 −0.0028`, `18–23 −0.0048`, `no3 −0.0013`, `WF −0.0050`, `05–10 −0.0108`), `8/100` shuffle (`p=0.08`). Binary `C=0.3 + wyd_car`: `−0.0118` (`9/13`, `WF −0.0212`, `05–10 −0.0006`, `Brier 0.0752`, `AUC 0.871`). (`td_pg` also cleared cross-era: `−0.0032`, `5/100` `p=0.05`.)
   - **TE `prog_te_10y` ("TE-U", prior 10-yr TE draft capital):** `11–23 −0.0064` (`−0.0109` vs `DC_ONLY 0.2184`, `8/13`, `11–17 −0.0076`, `18–23 −0.0051`, `no1 −0.0041`, `WF −0.0051`, `05–10 −0.0005`, `AUC 0.867→0.880`), `6/100` shuffle (`p=0.06`).
   - **WR `tm_2yr_pos` (drafted WR teammates in `[yr-1, yr]`):** `11–23 −0.0052` (`−0.0201` vs `DC_ONLY 0.2668`, `11–17 −0.0042`, `18–23 −0.0065`, `no1 −0.0034`, `WF −0.0055`, `AUC 0.822→0.828`), **`1/100` shuffle (`p=0.01`)**; reversed on `05–10` (`+0.0103`).
+- **Breakout Score follow-up (Dec 25 2026, `yr <= 2023`, overfitting-checked):**
+  - **WR (`14+`):** `site_breakout_score`, smooth `breakout_age` curves, and `best_ypta × age` proxies flat/worse (`−0.0002` to `+0.0023`). `clip(prod, −1.0)` **rejected** as overfitting (clips `59.7%` of WRs; only `−0.0007` vs `lr+ed` with no breakout, `18/100` shuffle `p=0.18`).
+  - **RB (`14+`):** `boa_exp`, `pts_adj`, `wyd_adj`, `ryd_adj`, `jj_rb_*` flat/worse (`−0.0002` to `+0.0013`); replacing `rs` much worse (`+0.0042` to `+0.0124`).
+  - **TE (`12+`, pre-register for `2024–2026`, `n=14` hits):** **`ryd_adj`** (age+SOS-adj receiving yds/team pass att, zero tuned cutoffs) `11–23 −0.0060` (`−0.0105` vs DC, `90% CI [−0.0112, −0.0004]`, `8/13`, `Brier 0.0602→0.0588`, `AUC 0.867→0.873`, `no1 −0.0034`, `WF −0.0060`, `05–10 −0.0023`), `5/100` shuffle (`p=0.05`). Stacked with `prog_te_10y`: `−0.0131` (`Brier 0.0576`, `AUC 0.885`, `no1 −0.0089`, `WF −0.0110`, `05–10 −0.0037`), `3/100` shuffle (`p=0.03`).
 
 ## Next-year odds (age / Year 1–3 players)
 - contracts_lab: own cap share, new paid competition, both (WR, TE).
