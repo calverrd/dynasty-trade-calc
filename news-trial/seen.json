@@ -1,11 +1,11 @@
 {
 "started": "2026-12-24T13:49:19+00:00",
 "every": 120.0,
-"checks": 326,
+"checks": 489,
 "failed": {},
 "allnew": [],
 "size": {
-"5": 326
+"5": 489
 },
 "notes": {
 "nfl654926": {
@@ -319,7 +319,79 @@
 "n": 134,
 "seen": "2026-12-24T23:55:54+00:00",
 "sid": "9502"
+},
+"nfl655091": {
+"t": "Woody Marks: Injures ankle in Week 16",
+"l": "https://www.rotowire.com/football/player/woody-marks-18449",
+"d": "Thu, 24 Dec 2026 6:58:00 PM PST",
+"n": 133,
+"seen": "2026-12-25T03:00:22+00:00",
+"sid": "12474"
+},
+"nfl655092": {
+"t": "Woody Marks: Back in Thursday's game",
+"l": "https://www.rotowire.com/football/player/woody-marks-18449",
+"d": "Thu, 24 Dec 2026 7:21:00 PM PST",
+"n": 160,
+"seen": "2026-12-25T03:26:23+00:00",
+"sid": "12474"
+},
+"nfl655094": {
+"t": "Nico Collins: Three catches in win",
+"l": "https://www.rotowire.com/football/player/nico-collins-15200",
+"d": "Thu, 24 Dec 2026 8:58:00 PM PST",
+"n": 200,
+"seen": "2026-12-25T05:02:25+00:00",
+"sid": "7569"
+},
+"nfl655095": {
+"t": "DeVonta Smith: Paces pass catchers in loss",
+"l": "https://www.rotowire.com/football/player/devonta-smith-15406",
+"d": "Thu, 24 Dec 2026 9:12:00 PM PST",
+"n": 164,
+"seen": "2026-12-25T05:16:25+00:00",
+"sid": "7525"
+},
+"nfl655096": {
+"t": "C.J. Stroud: Two TD strikes in win",
+"l": "https://www.rotowire.com/football/player/cj-stroud-16886",
+"d": "Thu, 24 Dec 2026 9:26:00 PM PST",
+"n": 238,
+"seen": "2026-12-25T05:32:25+00:00",
+"sid": "9758"
+},
+"nfl655097": {
+"t": "Woody Marks: Navigates ankle issue in win",
+"l": "https://www.rotowire.com/football/player/woody-marks-18449",
+"d": "Thu, 24 Dec 2026 9:33:00 PM PST",
+"n": 191,
+"seen": "2026-12-25T05:36:25+00:00",
+"sid": "12474"
+},
+"nfl655098": {
+"t": "Tank Bigsby: Efficient performance in expanded role",
+"l": "https://www.rotowire.com/football/player/tank-bigsby-16705",
+"d": "Thu, 24 Dec 2026 9:40:00 PM PST",
+"n": 207,
+"seen": "2026-12-25T05:42:25+00:00",
+"sid": "9225"
+},
+"nfl655099": {
+"t": "Marvin Harrison: Game-winning TD grab Thursday",
+"l": "https://www.rotowire.com/football/player/marvin-harrison-17674",
+"d": "Thu, 24 Dec 2026 9:47:00 PM PST",
+"n": 182,
+"seen": "2026-12-25T05:52:26+00:00",
+"sid": "11628"
+},
+"nfl655100": {
+"t": "Tanner McKee: Lackluster showing in start",
+"l": "https://www.rotowire.com/football/player/tanner-mckee-16686",
+"d": "Thu, 24 Dec 2026 9:56:00 PM PST",
+"n": 227,
+"seen": "2026-12-25T06:02:26+00:00",
+"sid": "9230"
 }
 },
-"last": "2026-12-25T00:37:55+00:00"
+"last": "2026-12-25T06:02:26+00:00"
 }
