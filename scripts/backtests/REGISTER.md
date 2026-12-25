@@ -194,6 +194,16 @@ Nothing comes off the January list; 2024-2026 weren't read.
 ## Next-year odds (age / Year 1–3 players)
 - contracts_lab: own cap share, new paid competition, both (WR, TE).
 - Near-miss items 8–9 and R2-E / R2-F: young WR / TE cap share, log pick, Years 1–4, QB quality, QB change.
+- **Dec 25 2026, owner's request (Rookies 2.0 Rounds 1–3 discovery & anti-overfitting audit, scratch `rookies_lab/`, `yr <= 2023` ONLY — `2024–2026` untouched; docs-only note):** tested rookie-year trajectory, TD-stripped/usage features, JJ-style snap-efficiency proxies (`2012–2023`), regularization (`C_go`, `ridge`), tail clipping, and `cmp_z_p3 + lstarts` QB prior against `forms.py` baseline (`gP >= 2`, `2011–2023` LOCO, `2016–2023` WF, and unseen `1999–2010` cross-era w/ `lp` prior).
+  - **Pre-register for `2024–2026` (passed smoothness & permutation):**
+    - **QB (`20+`, `n=84/29`, BASE `LL 0.3956`, `Brier 0.1323`, `AUC 0.882`, `RPS 0.6870`):** `shown->ppg_exp(λ=0.20)` `0.3614` (`−0.0342 [−0.0693, −0.0016]`, `9/13`, `no3 −0.0052`, `WF −0.0366`, **`1/100` shuffle `p=0.01`**; smooth monotonic across `λ=0.00..0.40`). Swapping draft-day prior to `cmp_z_p3 + lstarts`: `0.3563` (`−0.0393 [−0.0765, −0.0025]`, `10/13`, `AUC 0.905`, `WF −0.0479`). **Stacked:** `0.3326` (**`−0.0630 [−0.1170, −0.0112]`, −15.9%**), `Brier 0.1143`, `AUC 0.919`, `RPS 0.6353`, `WF −0.0713`, `9/13`, `no3 −0.0111`. (Caveat: `99–10` has only 4 QB hits at `20+`, `+0.0038..+0.0094`.)
+    - **TE (`12+`, `n=138/13`, BASE `LL 0.2351`, `AUC 0.905`):** `shown->ppg_exp(λ=0.10..0.15)` `0.2258` (`−0.0093` at `λ=0.10`, **`1/100` shuffle `p=0.01`**, `AUC 0.917`, `WF −0.0167`; smooth on BOTH `11–23` and unseen `99–10` `n=126/11` `−0.0011..−0.0057`). Caveat: `11–23` `no2 = +0.0030` (`6/13`, driven by McBride/Kraft).
+  - **Rejected (overfitting / noise):**
+    - `TE spike_rate >= 12 PPG`: jagged threshold curve (`10: +0.0021`, `12: −0.0062`, `14: −0.0014`), reversed on `99–10` (`+0.0028`).
+    - `RB/QB C_go=0.3`: reversed on `99–10` (`RB +0.0016`, `QB +0.0010`), flipped at `no3`/`no5` (softened Richardson/Martin/Pitts).
+    - `QB last4_ppg`: `no3 = +0.0001` (Foles-driven); `ppg_exp` is smoother.
+    - JJ snap-efficiency proxies (`2012–2023`, `snap` fraction `0..1`): `ryd/snap`, `tgt/snap`, `pts/snap`, `u/snap`, `touch/snap` + EB-shrunk — 0 winners (best `TE tgt_ps_eb −0.0034`, `p=0.11`, hurt `WF +0.0041`; raw snaps include blocking).
+    - **WR (`14+`, `n=327/39`):** no clean win (`ppg_exp` hurt `99–10 +0.0059`; `td_luck −0.0017`, `p=0.09`).
 
 ## Team timeline and the multi-year outlook (its own dataset; section started Dec 23 2026)
 Player-seasons with 8+ games, base 1999–2024, and what the player did 1, 2 and 3 seasons later. Cap 8 a year.

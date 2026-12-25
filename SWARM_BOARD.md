@@ -1349,4 +1349,5 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Dec 25, 1:23 p.m.: owner pushed the slimmer header (main 00cef59); every job of GitHub's site checks passed. Still needs Gemini's confirmation.
 - Dec 25, 4:04 p.m.: Player news' first scheduled run, 4 h 41 min after it went live (set for every 15 minutes); notes from about 11:50 to 4:04 went by. Looked at again Dec 26, 9:10 a.m.
 - Dec 25, 4:15 p.m.: owner, "Push everything": check_tidy.mjs takes the Mixed market label too (main 082324a; the daily run failed on that day's prices, a test fault), and this board. January work stays off main.
+- Dec 25, evening (Rookies 2.0 lab + anti-overfitting audit, docs-only, not pushed): logged in `REGISTER.md` (`yr <= 2023` only; `2024–2026` untouched). Pre-register: `QB cmp_z_p3+lstarts + ppg_exp(λ=0.20)` (`−0.0630` / −15.9%, `AUC 0.919`, `WF −0.0713`, `ppg_exp` `p=0.01` smooth across `λ`), `TE ppg_exp(λ=0.10..0.15)` (`−0.0093`, `p=0.01`, smooth on `11–23` and `99–10`, `no2 +0.0030` caveat). Rejected: `TE spike_rate`, `RB/QB C_go=0.3`, `QB last4_ppg`, snap-efficiency proxies (no routes-run), WR flat.
 - Next free J68, N235, R74.
