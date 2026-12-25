@@ -72,6 +72,23 @@ class MeanTests(unittest.TestCase):
             self.assertAlmostEqual(0.5 * math.erfc(-z / math.sqrt(2)), p, places=7)
 
 
+class RootMeanTests(unittest.TestCase):
+    """(Dec 25) rushing and receiving yards: Normal on the square root, cut off at 0"""
+    def test_against_a_simulation(self):
+        import random
+        r = random.Random(4)
+        for stat in ("rush_yds", "rec_yds"):
+            for line, p in ((8.5, 0.45), (32.5, 0.5), (74.5, 0.58), (4.5, 0.2)):
+                s = PI.SQRT_SD[stat]; m = line ** 0.5 + PI.norm_ppf(p) * s; x = [max(0.0, r.gauss(m, s)) ** 2 for _ in range(120000)]
+                self.assertAlmostEqual(sum(v > line for v in x) / len(x), p, delta=0.006); self.assertAlmostEqual(sum(x) / len(x), PI.root_mean(line, p, stat), delta=0.02 * line + 0.15)
+
+    def test_over_the_line_at_even_odds_and_never_below_0(self):
+        for stat in ("rush_yds", "rec_yds"):
+            for line in (0.5, 10.5, 40.5, 95.5): self.assertTrue(3 < PI.root_mean(line, 0.5, stat) - line < 6.5 or line < 5, (stat, line))
+            self.assertGreaterEqual(PI.root_mean(0.5, PI.P_MIN, stat), 0); L = [PI.root_mean(30.5, p, stat) for p in (0.1, 0.3, 0.5, 0.7, 0.9)]; self.assertEqual(L, sorted(L))
+        self.assertAlmostEqual(PI.normal_mean(249.5, 0.5, "pass_yds"), 249.5, places=3)      # passing yards stay as they were
+
+
 class ConsensusTests(unittest.TestCase):
     def test_median_over_books_and_anytime_td(self):
         rows = [row("WR A", "player_reception_yds", 60.5, -110, -110, book="b1"),
@@ -82,7 +99,7 @@ class ConsensusTests(unittest.TestCase):
                 row("WR A", "player_anytime_td", 1.5, over=900, book="b3"),   # 2+ TDs: not anytime
                 row("WR A", "player_receptions", 4.5, -120, -105, book="b1")]
         c = PI.consensus(rows)["wr a"]
-        self.assertAlmostEqual(c["rec_yds"][0], 62.5, places=6); self.assertEqual(c["rec_yds"][1], 3)
+        self.assertAlmostEqual(c["rec_yds"][0], PI.root_mean(62.5, 0.5, "rec_yds"), places=6); self.assertEqual(c["rec_yds"][1], 3)
         self.assertEqual(c["td"][1], 2)
         p = PI.shin([PI.american_to_prob(150), PI.american_to_prob(-190)])[0]
         p2 = PI.shin([PI.american_to_prob(140), PI.american_to_prob(-180)])[0]

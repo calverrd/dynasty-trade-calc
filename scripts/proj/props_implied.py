@@ -6,13 +6,13 @@ Under) get the missing side filled in so the pair carries that book's typical tw
 all-book median when it has none), then the same Shin de-vig; every probability is clamped to [P_MIN, P_MAX] so none
 can reach 0, 1 or beyond. Each book's de-vigged P(over) at its line
 gives that book's mean: Poisson for counts (receptions, passing TDs, interceptions, FGs made: the mean whose P(X >= the
-line rounded up) matches), Normal for yards and kicking points (sd from the fit below). The consensus is the median
+line rounded up) matches), Normal for passing yards and kicking points (sd from the fit below), Normal on the square root for rushing and receiving yards. The consensus is the median
 over books. Anytime TD: expected TDs = -ln(1 - P(yes)) (Poisson), counted as rushing + receiving TDs.
 
 Then fantasy points: PPR (nflverse's fantasy_points_ppr: 0.04 a passing yard, 4 a passing TD, -2 an interception,
 0.1 a rushing or receiving yard, 1 a reception, 6 a TD), QB 6-point (build_proj.py's QB6, read from its source) and K
 (the kicking-points market). Fumbles and 2-point conversions have no market and are left out (a slight under-count).
-Hand-set numbers: NUMBERS N138-N141.
+Hand-set numbers: NUMBERS N138-N141, N232.
 """
 from __future__ import annotations
 
@@ -30,9 +30,12 @@ P_MIN, P_MAX = 0.005, 0.995   # N138: probability clamp (keeps one-way prices an
 # N139: sd = a x mean^b, fit Dec 18 on 2021-2025 regular-season games (nflverse weekly stats, player-seasons with 8+
 # games and a mean over 5; kickers: team-seasons of data/stats kicker points)
 SD_FIT = {"pass_yds": (67.008, 0.015), "rush_yds": (3.691, 0.538), "rec_yds": (3.244, 0.583), "k_pts": (2.356, 0.310)}
+# N232 (Dec 25, Gemini): a back's or receiver's yards lean to the right and stop at 0, so his mean is 4 to 5 yards over the middle game a line sits at, and Normal put the two in one place. The square root of his yards is
+# close to Normal; this is its spread from game to game, the middle one of player-seasons 2013-2025 (8+ games, 10+ yards a game: 990 rushing, 3,156 receiving). scripts/backtests/weekly_dec25
+SQRT_SD = {"rush_yds": 2.22, "rec_yds": 2.32}
 MARKETS = {   # PropLine key -> (our name, kind)
-    "player_pass_yds": ("pass_yds", "normal"), "player_rush_yds": ("rush_yds", "normal"),
-    "player_reception_yds": ("rec_yds", "normal"), "player_kicking_points": ("k_pts", "normal"),
+    "player_pass_yds": ("pass_yds", "normal"), "player_rush_yds": ("rush_yds", "root"),
+    "player_reception_yds": ("rec_yds", "root"), "player_kicking_points": ("k_pts", "normal"),
     "player_receptions": ("rec", "poisson"), "player_pass_tds": ("pass_tds", "poisson"),
     "player_pass_interceptions": ("pass_int", "poisson"), "player_field_goals_made": ("fgm", "poisson"),
     "player_anytime_td": ("td", "anytime"),
@@ -123,6 +126,14 @@ def normal_mean(line, p_over, stat):
     for _ in range(50):
         mu = max(0.0, line + z * a * max(mu, 1.0) ** b)
     return mu
+
+
+def root_mean(line, p_over, stat):
+    """The mean of X = max(0, Y)^2, Y ~ Normal(m, s), when P(X > line) = p_over: right-leaning yards that stop at 0."""
+    s = SQRT_SD[stat]
+    m = math.sqrt(max(line, 0.0)) + norm_ppf(p_over) * s
+    u = m / s
+    return (m * m + s * s) * 0.5 * (1.0 + math.erf(u / math.sqrt(2.0))) + m * s * math.exp(-0.5 * u * u) / math.sqrt(2.0 * math.pi)
 
 
 def book_overrounds(rows):
@@ -308,7 +319,7 @@ def consensus(rows):
         elif kind == "poisson":
             mean = poisson_mean(float(r["point"]), p)
         else:
-            mean = normal_mean(float(r["point"]), p, stat)
+            mean = (root_mean if kind == "root" else normal_mean)(float(r["point"]), p, stat)
         per.setdefault(player_key(r["player"])[0], {}).setdefault(stat, []).append(mean)
     return {pl: {s: (statistics.median(v), len(v)) for s, v in st.items()} for pl, st in per.items()}
 

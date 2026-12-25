@@ -207,6 +207,7 @@ Stats page's disagree until then.
 - re-scoring the weekly items that passed (WR / TE ESPN blends, WR garbage-free shares) under bias-matched scoring,
   with 2026 unseen;
 - the Questionable active-odds lab.
+- **J67 (Dec 25): `last_snap` in build_proj.py's inputs and the correction's,** in the refit with 2026 in. Passed on 2018-2025, 8 of 8 seasons (scripts/backtests/weekly_dec25). 2026 can veto it, once; Weeks 16-18 are the only fresh ones. Small: about -0.036 squared error.
 
 Non-weekly leads (young TE paid competition, contracts_lab) stay. See REGISTER.
 

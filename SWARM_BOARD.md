@@ -1333,4 +1333,6 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - **News trial, answer (Dec 25; `news-trial` 4d46af0).** RotoWire's free feed let GitHub in every time: 489 checks over 16 h 13 min (Dec 24 7:49 a.m. to Dec 25 12:02 a.m. CT), none unanswered. 48 notes: 5 already up, 43 new, about 33 players. All 48 matched a Sleeper player and all are QB / RB / WR / TE on our lists.
   18 practice, 18 status (inactive, activated, cleared, hurt in a game and back), 7 recaps of Texans-Eagles. Seen a median 4 minutes after posting, 15 at most. No check found only new notes, so none of the feed's own went by; five newer notes took 21 minutes at the fastest. **Not tested:** a Sunday, when inactives and
   recaps come in bunches; the last recaps after midnight CT. The note numbers skip about two in three, so the free feed is likely not all RotoWire writes. Recommended to the owner: build it, headline + time + link + credit, saved to a branch of its own. Waits for his word.
-- Next free J67, N232, R74.
+- Dec 25, 9:47 a.m.: owner, "Push everything": main 76ca82b (Prospects 2.0 fixes) and this branch at 0f6ee69. 9:49: Gemini confirmed 76ca82b's change, no blockers.
+- Dec 25, mid-morning: Gemini's weekly projection handoff checked (`scripts/backtests/weekly_dec25`). `last_snap` passes and goes on January's list (J67); two other forms fail; the sportsbook yards line was 4 to 5 yards low and is fixed on this branch (N232, no live number uses it). Not pushed.
+- Next free J68, N233, R74.
