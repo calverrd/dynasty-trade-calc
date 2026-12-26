@@ -10,6 +10,10 @@
 - [ ] **Shadow-score P-04 hit window:** Switch to Years 1–3 in shadow mode and compare drift on prospects/buckets before promoting.
 
 ## Handoff Log
+### Dec 26, New layout phone fixes (DESIGN.md stage 1) — Claude (Opus 5.6)
+- **Branch `tidy-phone`, 8fe5782, off main at 739fc86. Not pushed; needs Gemini's confirmation.** Files: `tidy.css`, `tests/site/check_tidy.mjs` (part S), `DESIGN.md` (new), `NOTES.md`. Styles only; no model or number.
+- At 360px over 32 pages, pop-ups and tabs (made-up league, saved prices of Dec 24): boxes under 16px 36 of 42 to 0; taps under 44px 293 of 1,414 to 0; numbers in the typewriter font or with uneven digits 3,795 of 4,033 to 0. check_tidy 131 of 131 in Chromium; Safari's engine only runs on GitHub.
+
 ### Dec 24, one engine for both sites — Claude (Opus 5.6), another chat, at the owner's request
 - **Plan only, no code and no numbers.** One `engine/` folder here, copied to the redraft site, so a weekly model gets changed once. It's in the redraft repo: `docs/one-engine-plan.md`.
 - **Reviewed:** Gemini confirmed version 2 the same day. The owner decided: redraft's catch-up (`dec24-same-numbers`) waits until after Week 18; shared data follows by itself, shared code waits for his "push"; expert ranks stay on redraft only.
