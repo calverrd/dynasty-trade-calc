@@ -12,8 +12,8 @@ FINAL = 99; GRID = 60
 SPEC = {      # rungs: the marks shown. head / second: hit and starter. kind: "two" = best two of Years 1-3 averaged, "one" = best one of them. gate: games that make a season. live / C: the live rookie page's inputs and strength
     "WR": dict(rungs=[10, 12, 14, 16, 18, 20], head=14, second=12, kind="two", gate=7, how="healthy", live=["prior", "U", "A"], C=.3, first=2011),
     "RB": dict(rungs=[10, 12, 14, 16, 18, 20], head=14, second=12, kind="two", gate=7, how="healthy", live=["prior", "ppg", "A"], C=.3, first=2011),
-    "TE": dict(rungs=[8, 10, 12, 14, 16, 18], head=12, second=10, kind="two", gate=7, how="healthy", live=["lp", "U", "A"], C=.3, first=2013),
-    "QB": dict(rungs=[16, 18, 20, 22, 24, 26], head=20, second=16, kind="one", gate=8, how="played", live=["prior", "ppg", "A"], C=.03, first=2011)}
+    "TE": dict(rungs=[8, 10, 12, 14, 16, 18], head=12, second=10, kind="two", gate=7, how="healthy", live=["lp", "U", "A"], C=.3, first=2013, lam=.15),
+    "QB": dict(rungs=[16, 18, 20, 22, 24, 26], head=20, second=16, kind="one", gate=8, how="played", live=["prior", "ppg", "A"], C=.03, first=2011, lam=.15)}
 ll = lambda y, p: -(y * np.log(np.clip(p, 1e-3, 1 - 1e-3)) + (1 - y) * np.log(1 - np.clip(p, 1e-3, 1 - 1e-3))); lgt = lambda p: np.log(np.clip(p, 1e-3, 1 - 1e-3) / (1 - np.clip(p, 1e-3, 1 - 1e-3))); sig = lambda z: 1 / (1 + np.exp(-z))
 def auc(y, p): a, b = p[y == 1], p[y == 0]; return float((a[:, None] > b[None]).mean() + .5 * (a[:, None] == b[None]).mean()) if len(a) and len(b) else np.nan
 def rps(v, P, rungs): return ((P - (v[:, None] >= np.array(rungs) - 1e-9)) ** 2).sum(1)
@@ -33,15 +33,24 @@ def after(R, W, k, S):
     for c in "PSHBU": A["g" + c] = b[c].values if c in b else 0.0
     q = w[w.box.isin(["P"] if S["how"] == "played" else list("PSB"))].groupby(["yr", "pick"]).pts; A["var"] = q.var().where(q.size() >= 4).reindex(key).values; A["tg"] = g.size().reindex(key).fillna(0).values.astype(float); A["on"] = g.box.last().reindex(key).isin(["P", "S"]).values * 1.0
     total = 16 + (S["kind"] == "one") * (A.yr >= 2021); A["left"] = 0 if k == FINAL else (total - k).clip(lower=0); t = A.tg.clip(lower=1); A["A"], A["ppg"], A["lp"] = A.gP / t, A.pts / A.gP.clip(lower=1), np.log(A.pick); A["U"] = (2.2 * A.tgt + A.rec + .12 * A.ryd + .5 * A.rtd) / t if S["head"] == 14 else (A.tgt + 10 * A.snap) / t; A["t"] = (A.tg if k == FINAL else k) / 17; A["k"] = k
+    lam = S.get("lam", 0)
+    if lam > 0:
+        wb = w[w.box.isin(["P"] if S["how"] == "played" else list("PSB"))].copy()
+        wb["pts_"] = pd.to_numeric(wb.pts, errors="coerce").fillna(0)
+        wb["lag_"] = wb.groupby(["yr", "pick"]).k.transform("max") - wb.k
+        ew = np.exp(-lam * wb["lag_"])
+        rec = ((wb["pts_"] * ew).groupby([wb.yr, wb.pick]).sum() / ew.groupby([wb.yr, wb.pick]).sum()).reindex(key).values
+        ga = (A.gP if S["how"] == "played" else A.gP + A.gS + A.gB).values.astype(float)
+        A["pts_rec"] = np.where(np.isnan(rec), A.ppg.values, rec) * ga
     return A
 
 
 def shown(T, Q, S):
     """points a game so far, pulled toward what his draft-day odds say. How many games of pull: the spread from game to game over the spread between rookies"""
-    games = lambda A: (A.gP if S["how"] == "played" else A.gP + A.gS + A.gB).values.astype(float); one = lambda A: np.column_stack([np.ones(len(A)), A.prior.values]); n = games(T)
-    def wls(m): r = np.sqrt(n[m]); return np.linalg.lstsq(one(T)[m] * r[:, None], T.pts.values[m] / np.maximum(n[m], 1) * r, rcond=None)[0]
-    m = n >= 4; e = T.pts.values[m] / n[m] - one(T)[m] @ wls(m); v = T["var"].values[m]; ok = ~np.isnan(v); s2 = float(np.average(v[ok], weights=n[m][ok])); pull = s2 / max(float(np.average(e ** 2, weights=n[m])) - s2 * m.sum() / n[m].sum(), .5); b = wls(np.ones(len(T), bool))
-    return [(A.pts.values + pull * np.maximum(one(A) @ b, 0)) / (games(A) + pull) for A in (T, Q)]
+    games = lambda A: (A.gP if S["how"] == "played" else A.gP + A.gS + A.gB).values.astype(float); pts = lambda A: (A.pts_rec if "pts_rec" in A and S.get("lam", 0) > 0 else A.pts).values.astype(float); one = lambda A: np.column_stack([np.ones(len(A)), A.prior.values]); n = games(T)
+    def wls(m): r = np.sqrt(n[m]); return np.linalg.lstsq(one(T)[m] * r[:, None], pts(T)[m] / np.maximum(n[m], 1) * r, rcond=None)[0]
+    m = n >= 4; e = pts(T)[m] / n[m] - one(T)[m] @ wls(m); v = T["var"].values[m]; ok = ~np.isnan(v); s2 = float(np.average(v[ok], weights=n[m][ok])); pull = s2 / max(float(np.average(e ** 2, weights=n[m])) - s2 * m.sum() / n[m].sum(), .5); b = wls(np.ones(len(T), bool))
+    return [(pts(A) + pull * np.maximum(one(A) @ b, 0)) / (games(A) + pull) for A in (T, Q)]
 
 
 def paths(S, what=("main",), cols=("y1", "y2", "y3"), gate=None):

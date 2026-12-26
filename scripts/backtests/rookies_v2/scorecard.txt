@@ -53,45 +53,45 @@ career number, classes 2011-2020, everyone drafted: said 49.9, did 50; 0-10% sai
   draft-day odds alone                       error 0.2911  AUC 0.842  ladder 0.4030
   draft-day odds + points a game + Year 1    error 0.2645  AUC 0.897  ladder 0.3419
   R: the live rookie model, converted        error 0.2805  AUC 0.863  ladder 0.3602
-  the new model                              error 0.2592  AUC 0.905  ladder 0.3534
-  new minus R, season end: -0.0213 [90% -0.0760, +0.0300], better in 7 of 11 classes, sign flips 0.556, ladder -0.0067
-  new minus the fair rival, season end: -0.0053 [90% -0.0480, +0.0430], better in 8 of 11 classes, sign flips 0.863, ladder +0.0116
-  new minus R, Games 4-15 and season end, every rookie counting once: -0.0094 [90% -0.0461, +0.0277], better in 6 of 11
+  the new model                              error 0.2366  AUC 0.925  ladder 0.3420
+  new minus R, season end: -0.0439 [90% -0.0897, +0.0003], better in 8 of 11 classes, sign flips 0.171, ladder -0.0181
+  new minus the fair rival, season end: -0.0279 [90% -0.0596, +0.0154], better in 10 of 11 classes, sign flips 0.292, ladder +0.0002
+  new minus R, Games 4-15 and season end, every rookie counting once: -0.0135 [90% -0.0463, +0.0195], better in 6 of 11
   VERDICT: leaning better. The tab shows the new model
 the next two years alone at 12+: 12 hits
-  new minus R retrained on it: -0.0390 [90% -0.0833, +0.0018], better in 7 of 11 classes, sign flips 0.182, ladder -0.0195
-  new minus the fair rival fit to it: -0.0153 [90% -0.0469, +0.0149], better in 8 of 11 classes, sign flips 0.477, ladder +0.0049
-hits among the same number of names: top 10: new 5, R 4, points a game 3, draft day 5; top 20: new 9, R 7, points a game 5, draft day 8; top 30: new 11, R 9, points a game 9, draft day 9
-  new tier A:   6  said 82%  hit 3  next two years 3
-  new tier B:   7  said 38%  hit 3  next two years 2
-  new tier C:  16  said 16%  hit 5  next two years 5
-  new tier D:  89  said 2%  hit 2  next two years 2
+  new minus R retrained on it: -0.0622 [90% -0.0953, -0.0342], better in 10 of 11 classes, sign flips 0.004, ladder -0.0307
+  new minus the fair rival fit to it: -0.0386 [90% -0.0596, -0.0161], better in 10 of 11 classes, sign flips 0.024, ladder -0.0063
+hits among the same number of names: top 10: new 5, R 4, points a game 3, draft day 5; top 20: new 9, R 7, points a game 5, draft day 8; top 30: new 12, R 9, points a game 9, draft day 9
+  new tier A:   6  said 78%  hit 3  next two years 3
+  new tier B:  11  said 32%  hit 5  next two years 4
+  new tier C:  14  said 16%  hit 5  next two years 5
+  new tier D:  87  said 2%  hit 0  next two years 0
   R   tier A:   6  said 63%  hit 3  next two years 3
   R   tier B:   9  said 33%  hit 2  next two years 1
   R   tier C:  17  said 17%  hit 4  next two years 4
   R   tier D:  86  said 3%  hit 4  next two years 4
-career number, classes 2011-2020, everyone drafted: said 26.3, did 26; 0-10% said 5 did 5 (n 79); 10-25% said 17 did 8 (n 26); 25-50% said 37 did 47 (n 17); 50-75% said 61 did 50 (n 8); 75-100% said 89 did 100 (n 8). AUC 0.880. Shown
+career number, classes 2011-2020, everyone drafted: said 26.5, did 26; 0-10% said 5 did 5 (n 78); 10-25% said 18 did 18 (n 28); 25-50% said 38 did 33 (n 15); 50-75% said 59 did 50 (n 10); 75-100% said 90 did 100 (n 7). AUC 0.876. Shown
 
 ==== QB: best single season of Years 1-3 20+ ====
 150 drafted, 30 hits. Played 2+ games as rookies: 84, 29 hits
-  draft-day odds alone                       error 0.5213  AUC 0.793  ladder 0.8188
-  draft-day odds + points a game + Year 1    error 0.3937  AUC 0.887  ladder 0.7016
-  R: the live rookie model, converted        error 0.3970  AUC 0.890  ladder 0.7102
-  the new model                              error 0.3846  AUC 0.892  ladder 0.6703
-  new minus R, season end: -0.0124 [90% -0.0605, +0.0286], better in 9 of 13 classes, sign flips 0.650, ladder -0.0399
-  new minus the fair rival, season end: -0.0091 [90% -0.0488, +0.0222], better in 7 of 13 classes, sign flips 0.683, ladder -0.0314
-  new minus R, Games 4-15 and season end, every rookie counting once: -0.0007 [90% -0.0443, +0.0421], better in 7 of 13
+  draft-day odds alone                       error 0.4601  AUC 0.851  ladder 0.7917
+  draft-day odds + points a game + Year 1    error 0.3634  AUC 0.912  ladder 0.6809
+  R: the live rookie model, converted        error 0.3658  AUC 0.912  ladder 0.6938
+  the new model                              error 0.3295  AUC 0.924  ladder 0.6187
+  new minus R, season end: -0.0363 [90% -0.0906, +0.0120], better in 9 of 13 classes, sign flips 0.257, ladder -0.0751
+  new minus the fair rival, season end: -0.0339 [90% -0.0728, -0.0016], better in 9 of 13 classes, sign flips 0.126, ladder -0.0622
+  new minus R, Games 4-15 and season end, every rookie counting once: -0.0107 [90% -0.0461, +0.0216], better in 7 of 13
   VERDICT: leaning better. The tab shows the new model
 the next two years alone at 20+: 25 hits
-  new minus R retrained on it: +0.0145 [90% -0.0371, +0.0665], better in 6 of 13 classes, sign flips 0.746, ladder +0.0025
-  new minus the fair rival fit to it: -0.0021 [90% -0.0292, +0.0251], better in 8 of 13 classes, sign flips 0.909, ladder -0.0009
-hits among the same number of names: top 10: new 10, R 9, points a game 10, draft day 7; top 20: new 16, R 16, points a game 15, draft day 15; top 30: new 22, R 22, points a game 20, draft day 19
-  new tier A:  17  said 87%  hit 14  next two years 10
-  new tier B:  22  said 37%  hit 11  next two years 11
-  new tier C:  11  said 19%  hit 3  next two years 3
-  new tier D:  34  said 2%  hit 1  next two years 1
-  R   tier A:  31  said 70%  hit 22  next two years 18
-  R   tier B:  14  said 36%  hit 5  next two years 5
-  R   tier C:   8  said 16%  hit 1  next two years 1
-  R   tier D:  31  said 4%  hit 1  next two years 1
-career number, classes 2011-2020, everyone drafted: said 33.1, did 33; 0-10% said 5 did 5 (n 57); 10-25% said 16 did 6 (n 17); 25-50% said 34 did 33 (n 18); 50-75% said 60 did 67 (n 6); 75-100% said 93 did 100 (n 19). AUC 0.932. Shown
+  new minus R retrained on it: -0.0151 [90% -0.0669, +0.0334], better in 8 of 13 classes, sign flips 0.633, ladder -0.0395
+  new minus the fair rival fit to it: -0.0268 [90% -0.0623, +0.0083], better in 8 of 13 classes, sign flips 0.249, ladder -0.0342
+hits among the same number of names: top 10: new 10, R 9, points a game 10, draft day 9; top 20: new 17, R 16, points a game 15, draft day 14; top 30: new 23, R 23, points a game 20, draft day 20
+  new tier A:  18  said 87%  hit 16  next two years 12
+  new tier B:  20  said 36%  hit 10  next two years 10
+  new tier C:   9  said 18%  hit 2  next two years 2
+  new tier D:  37  said 3%  hit 1  next two years 1
+  R   tier A:  28  said 74%  hit 21  next two years 17
+  R   tier B:  16  said 38%  hit 6  next two years 6
+  R   tier C:  10  said 15%  hit 2  next two years 2
+  R   tier D:  30  said 4%  hit 0  next two years 0
+career number, classes 2011-2020, everyone drafted: said 32.9, did 33; 0-10% said 4 did 3 (n 58); 10-25% said 16 did 13 (n 15); 25-50% said 35 did 28 (n 18); 50-75% said 65 did 80 (n 10); 75-100% said 95 did 100 (n 16). AUC 0.943. Shown

@@ -1,12 +1,12 @@
 The live prospect models retrained on B2S (QB: unchanged). live_on_b2s.py, Dec 22 2026
-QB: the refit form is within 0.11 points of the live file; the live file's odds and tiers are what the tab shows
+QB (staging cmp_z_p3 + log_starts): max diff vs live file is 53.71 points; showing refit odds and tiers
 
-QB, classes 2011-2023, each held out: 150 players, 30 at 20+. Error at 20+: retrained 0.3296, draft slot alone 0.3486. AUC 20+ / 16+: retrained 0.868 / 0.875, draft order 0.861 / 0.857
-  Blue Chip      50%+  n  23  said  67%  hit 17  starter  4  bust   2  any year 19
-  Cornerstone    25%+  n  15  said  36%  hit  6  starter  1  bust   8  any year  7
-  Upside         10%+  n  32  said  16%  hit  3  starter  2  bust  27  any year  6
-  Longshot        0%+  n  80  said   5%  hit  4  starter  1  bust  75  any year  5
-  classes 2005-2010, never trained on (75 players, 2 at 20+): 1 of its 5 Blue Chips hit, 1 of the first 5 by draft slot
+QB, classes 2011-2023, each held out: 150 players, 30 at 20+. Error at 20+: retrained 0.2937, draft slot alone 0.3486. AUC 20+ / 16+: retrained 0.914 / 0.895, draft order 0.861 / 0.857
+  Blue Chip      50%+  n  20  said  73%  hit 15  starter  2  bust   3  any year 16
+  Cornerstone    25%+  n  19  said  36%  hit  8  starter  2  bust   9  any year 11
+  Upside         10%+  n  27  said  18%  hit  5  starter  3  bust  19  any year  6
+  Longshot        0%+  n  84  said   4%  hit  2  starter  1  bust  81  any year  4
+  classes 2005-2010, never trained on (75 players, 2 at 20+): 1 of its 7 Blue Chips hit, 1 of the first 7 by draft slot
 
 RB, classes 2011-2023, each held out: 283 players, 36 at 14+. Error at 14+: retrained 0.2744, draft slot alone 0.2887. AUC 14+ / 12+: retrained 0.863 / 0.835, live odds as they are 0.870 / 0.838, draft order 0.857 / 0.822
   Blue Chip      50%+  n  12  said  77%  hit 10  starter  1  bust   1  any year 11
