@@ -53,7 +53,7 @@ Every rule here exists because something went wrong without it.
   runners on happy-path-only fixtures.
 - **Runtime & bundle-completeness checks:** For any Actions runner making rate-limited API calls,
   check `total_calls / rate_limit` against the workflow's `timeout-minutes` before running. For any
-  review zip, assert that every file listed in `REDACTIONS.json` and `FOR_GEMINI.md` is actually
+  review zip, assert that every file listed in `REDACTIONS.json` and the brief (`FOR_GEMINI.md`, or `FABLE_BRIEF.md` in a Fable bundle, rule 11) is actually
   present inside the archive (`tests/check_review_zip.py <zip> --terms <local file>` does this, plus the identifying-text
   scan; the list of names to keep out stays outside the repo, since writing it here would publish it).
 
@@ -103,6 +103,15 @@ Every rule here exists because something went wrong without it.
 ### 10. File a Test's Plan and Code Together
 - Commit the plan, its pass rule and the code that scores it in one commit, before the first run. Results go in a later commit.
 - Note any partial or trial run in the plan, with what was seen.
+
+### 11. Start Fable's Review Files With "fable"
+- Owner (Dec 25 2026): "anytime you need something reviewed, you start the file name with fable since that is who will be
+  reviewing it." Gemini still helps (rules 7 and 8); Fable is the last line of defense and gives everything a final look.
+- Fable's look comes last: after Gemini's review and any fixes from it, before the owner merges.
+- A bundle for Fable is named `fable-<topic>-<mon><day>.zip` (for example `fable-agents-md-dec25.zip`), with its brief
+  inside as `FABLE_BRIEF.md`. Like every review zip, it is kept outside the repo.
+- Run `tests/check_review_zip.py` on it before it goes out (rule 4). For a zip whose name starts with `fable`, it reads
+  `FABLE_BRIEF.md` in place of `FOR_GEMINI.md`. Gemini's bundles keep their names.
 
 ## Commit attribution
 Co-Authored-By: Claude <the model doing the work, e.g. Opus 5.6> <noreply@anthropic.com>
