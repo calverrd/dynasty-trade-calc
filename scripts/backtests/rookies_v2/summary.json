@@ -41,7 +41,7 @@
   "auc": {
    "new": 0.959,
    "live": 0.938,
-   "ppg": 0.955,
+   "ppg": 0.956,
    "draft": 0.787
   },
   "tiers": [
@@ -231,41 +231,41 @@
   "verdict": "leaning better",
   "shows": "new",
   "test": {
-   "diff": -0.0213,
-   "lo": -0.076,
-   "hi": 0.03,
-   "better": 7,
-   "classes": 11,
-   "flips": 0.5557,
-   "ladder": -0.0067
-  },
-  "fair": {
-   "diff": -0.0053,
-   "lo": -0.048,
-   "hi": 0.043,
+   "diff": -0.0439,
+   "lo": -0.0897,
+   "hi": 0.0003,
    "better": 8,
    "classes": 11,
-   "flips": 0.8633,
-   "ladder": 0.0116
+   "flips": 0.1709,
+   "ladder": -0.0181
+  },
+  "fair": {
+   "diff": -0.0279,
+   "lo": -0.0596,
+   "hi": 0.0154,
+   "better": 10,
+   "classes": 11,
+   "flips": 0.292,
+   "ladder": 0.0002
   },
   "weekly": {
-   "diff": -0.0094,
-   "lo": -0.0461,
-   "hi": 0.0277,
+   "diff": -0.0135,
+   "lo": -0.0463,
+   "hi": 0.0195,
    "better": 6,
    "classes": 11
   },
   "next": {
-   "diff": -0.039,
-   "lo": -0.0833,
-   "hi": 0.0018,
-   "better": 7,
+   "diff": -0.0622,
+   "lo": -0.0953,
+   "hi": -0.0342,
+   "better": 10,
    "classes": 11,
-   "flips": 0.1816,
-   "ladder": -0.0195
+   "flips": 0.0039,
+   "ladder": -0.0307
   },
   "auc": {
-   "new": 0.905,
+   "new": 0.925,
    "live": 0.863,
    "ppg": 0.853,
    "draft": 0.842
@@ -275,33 +275,33 @@
     "model": "new",
     "tier": "A",
     "n": 6,
-    "said": 81.6,
+    "said": 77.5,
     "hit": 3,
     "next": 3
    },
    {
     "model": "new",
     "tier": "B",
-    "n": 7,
-    "said": 37.7,
-    "hit": 3,
-    "next": 2
+    "n": 11,
+    "said": 32.5,
+    "hit": 5,
+    "next": 4
    },
    {
     "model": "new",
     "tier": "C",
-    "n": 16,
-    "said": 15.7,
+    "n": 14,
+    "said": 16.4,
     "hit": 5,
     "next": 5
    },
    {
     "model": "new",
     "tier": "D",
-    "n": 89,
-    "said": 2.0,
-    "hit": 2,
-    "next": 2
+    "n": 87,
+    "said": 1.8,
+    "hit": 0,
+    "next": 0
    },
    {
     "model": "R",
@@ -344,41 +344,41 @@
   "verdict": "leaning better",
   "shows": "new",
   "test": {
-   "diff": -0.0124,
-   "lo": -0.0605,
-   "hi": 0.0286,
-   "better": 9,
+   "diff": -0.038,
+   "lo": -0.0944,
+   "hi": 0.0093,
+   "better": 8,
    "classes": 13,
-   "flips": 0.6501,
-   "ladder": -0.0399
+   "flips": 0.2261,
+   "ladder": -0.075
   },
   "fair": {
-   "diff": -0.0091,
-   "lo": -0.0488,
-   "hi": 0.0222,
-   "better": 7,
+   "diff": -0.0347,
+   "lo": -0.0781,
+   "hi": -0.0013,
+   "better": 8,
    "classes": 13,
-   "flips": 0.6831,
-   "ladder": -0.0314
+   "flips": 0.1392,
+   "ladder": -0.0665
   },
   "weekly": {
-   "diff": -0.0007,
-   "lo": -0.0443,
-   "hi": 0.0421,
-   "better": 7,
+   "diff": -0.0105,
+   "lo": -0.052,
+   "hi": 0.0278,
+   "better": 8,
    "classes": 13
   },
   "next": {
-   "diff": 0.0145,
-   "lo": -0.0371,
-   "hi": 0.0665,
-   "better": 6,
+   "diff": -0.0045,
+   "lo": -0.0636,
+   "hi": 0.0448,
+   "better": 7,
    "classes": 13,
-   "flips": 0.7463,
-   "ladder": 0.0025
+   "flips": 0.896,
+   "ladder": -0.0302
   },
   "auc": {
-   "new": 0.892,
+   "new": 0.902,
    "live": 0.89,
    "ppg": 0.855,
    "draft": 0.793
@@ -387,32 +387,32 @@
    {
     "model": "new",
     "tier": "A",
-    "n": 17,
-    "said": 86.9,
-    "hit": 14,
-    "next": 10
+    "n": 18,
+    "said": 87.4,
+    "hit": 15,
+    "next": 11
    },
    {
     "model": "new",
     "tier": "B",
     "n": 22,
-    "said": 36.9,
-    "hit": 11,
-    "next": 11
+    "said": 36.3,
+    "hit": 10,
+    "next": 10
    },
    {
     "model": "new",
     "tier": "C",
-    "n": 11,
-    "said": 19.1,
+    "n": 9,
+    "said": 17.3,
     "hit": 3,
     "next": 3
    },
    {
     "model": "new",
     "tier": "D",
-    "n": 34,
-    "said": 2.1,
+    "n": 35,
+    "said": 1.7,
     "hit": 1,
     "next": 1
    },

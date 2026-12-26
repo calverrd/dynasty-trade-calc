@@ -91,3 +91,11 @@ The owner asked for the colored row of marks in place of the list of facts under
   which in-between marks were asked. Now RB and QB use even marks only, the six on the page among them, with straight lines between. So the projection can be read off the row. WR and TE are untouched: their model gives one whole set of outcomes. The reason was the jump, not the score; both scores are in the README.
 - Moved onto Amendment 3 (Dec 22): it was filed as Amendment 3 the same hour as the one above, on its own branch. The career marks are now that amendment's number at each mark, not Amendment 1's. The check is asked twice: at the season's end as before, and after team games 4-15 on average, for rookies with 4+ games.
   Written before the new in-season totals were seen.
+
+## Amendment 5 (Dec 25, staging): recency weighting (λ = 0.15)
+Added for Rookies 2.0 Beta after the Dec 25 audit (NUMBERS.md N235). No 2024–2026 outcomes read.
+- **Change:** QB and TE weight each counted rookie game by `exp(-0.15 * lag)` (`after()` / `shown()` in `forms.py`, half-life ~4.6 games; middle of the tested 0.10–0.20 grid) before the same pull toward draft-day odds. WR and RB stay unweighted (recency hurt RB and was flat on WR).
+- **QB display (Amendment 2 stands):** QB continues to show `"live"` (`SHOWS["QB"] = "live"`, `AMENDED = {"QB": "live"}`). Against the real pooled live model `R` on open answers (`n = 73`, `18` hits), QB recency leads by only `-0.0110 [-0.0799, +0.0510]` (`+0.0255` without its best three), too thin to undo Amendment 2.
+- **TE display:** TE keeps `"new"` on staging with the caveat that it rests on 13 hits and its gain over the lab base vanishes without its best three players (`+0.0017`). Against pooled `R` it is `-0.0439 [-0.0897, +0.0003]` (recency's own part is `-0.0226` at season end, `-0.0027` during the season).
+- **January rule:** Judge QB and TE recency separately against pooled `R` on open answers with a pre-set margin written before any 2024–2026 grading.
+

@@ -126,44 +126,44 @@
    2023
   ],
   "miss": 2.03,
-  "middle": 1.56,
+  "middle": 1.68,
   "line_miss": 2.48,
   "bands": [
    {
     "lo": 0,
     "hi": 6,
-    "n": 71,
-    "said": 3.0,
-    "did": 3.6,
-    "middle": 3.3,
-    "beat": 61,
-    "miss": 1.6
+    "n": 68,
+    "said": 2.9,
+    "did": 3.5,
+    "middle": 3.2,
+    "beat": 59,
+    "miss": 1.7
    },
    {
     "lo": 6,
     "hi": 10,
     "n": 34,
-    "said": 8.1,
-    "did": 9.2,
-    "middle": 8.7,
-    "beat": 56,
-    "miss": 2.7
+    "said": 7.9,
+    "did": 8.6,
+    "middle": 8.4,
+    "beat": 53,
+    "miss": 2.5
    },
    {
     "lo": 10,
     "hi": 14,
-    "n": 10,
-    "said": 11.7,
-    "did": 11.6,
-    "middle": 12.0,
-    "beat": 60,
-    "miss": 2.3
+    "n": 13,
+    "said": 11.2,
+    "did": 11.3,
+    "middle": 11.9,
+    "beat": 46,
+    "miss": 2.1
    },
    {
     "lo": 14,
     "hi": 40,
     "n": 3,
-    "said": 16.8,
+    "said": 16.5,
     "did": 13.9,
     "middle": 15.1,
     "beat": 33,
