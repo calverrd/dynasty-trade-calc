@@ -367,6 +367,8 @@ The rookie drafts of 2025 and 2026 in the same public 12-team superflex leagues,
   - **Side find:** `role_build.py` left `2013` with `has_py=0` for all veterans; restoring `2012` stat rows improved `2013` `full_trend` `dMSE` `−0.326 → −1.433`.
 
 ## K / D/ST (its own dataset; section started Dec 21 2026)
+- **Dec 26, a data fault, not a look (r69_review/README.md):** play-by-play's `qb_hit` is sacks only in 1999–2002 and empty in 2003–2005. Any QB-hits figure on 2002–2017 or 2004–2017 (R69's t +2.7, the +0.08 / −0.07 pairs)
+  includes those seasons; the clean older window is 2007–2017. R69's 2018–2025 figure is unaffected. No D/ST points were read.
 - **Dec 23 (owner; weather_proj/PLAN.md, as under Weekly projections; k = 2):** the same form on K2 (1) and on the live D/ST formula (1), measured weather 2010–2026 and game-day forecasts 2022–2026. **Result:** kickers −0.080 [−0.136, −0.024], 4 of 5: ships. D/ST +0.013 [−0.014, +0.041], 7 of 17: doesn't.
 - Earlier: the Dec 9-10 kicker refit check, k_dome_wind, dst_lab (QB, SOS, pace, weather). **Lab F was run Dec 18 and failed for both** (jan_prework/out/lab_f.txt); entries calling it "never run" are out of date.
 - **Dec 21, filed before scoring (scripts/backtests/kdst_new/PLAN.md; scored in 2026; k = 3):** kicker averaged with Sleeper (1); D/ST averaged with Sleeper (1); D/ST built from parts (1).
