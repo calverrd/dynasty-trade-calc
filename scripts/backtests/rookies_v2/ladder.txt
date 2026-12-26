@@ -21,21 +21,21 @@ projected points, classes 2011-2023, 228 rookies with 2+ games, each class held 
   career 20+, classes 2011-2020: at season's end (223 drafted) said 14.8, did 15, AUC 0.889; after team games 4-15, once he has played 4: said 12.5, did 14.5 on average  shown
 
 ==== TE, B2S, new model ====
-projected points, classes 2013-2023, 118 rookies with 2+ games, each class held out: average miss 2.03, middle miss 1.56; from rookie points a game alone 2.48 (difference -0.44 [90% -0.78, -0.11])
-  projected 0-6 (n 71): said 3.0, average 3.6, middle 3.3, 61% reached it, average miss 1.6; projected 6-10 (n 34): said 8.1, average 9.2, middle 8.7, 56% reached it, average miss 2.7; projected 10-14 (n 10): said 11.7, average 11.6, middle 12.0, 60% reached it, average miss 2.3; projected 14-40 (n 3): said 16.8, average 13.9, middle 15.1, 33% reached it, average miss 3.1
-  career 8+, classes 2011-2020: at season's end (138 drafted) said 49.7, did 50, AUC 0.878; after team games 4-15, once he has played 4: said 34.2, did 38.8 on average  shown
-  career 10+, classes 2011-2020: at season's end (138 drafted) said 36.4, did 36, AUC 0.871; after team games 4-15, once he has played 4: said 26.7, did 29.6 on average  shown
-  career 12+, classes 2011-2020: at season's end (138 drafted) said 26.3, did 26, AUC 0.880; after team games 4-15, once he has played 4: said 20.6, did 22.4 on average  shown
-  career 14+, classes 2011-2020: at season's end (138 drafted) said 18.2, did 18, AUC 0.843; after team games 4-15, once he has played 4: said 14.1, did 14.8 on average  shown
-  career 16+, classes 2011-2020: at season's end (138 drafted) said 11.8, did 12, AUC 0.796; after team games 4-15, once he has played 4: said 9.3, did 9.7 on average  shown
-  career 18+, classes 2011-2020: at season's end (138 drafted) said 4.7, did 5, AUC 0.835; after team games 4-15, once he has played 4: said 3.4, did 3.9 on average  shown
+projected points, classes 2013-2023, 118 rookies with 2+ games, each class held out: average miss 2.03, middle miss 1.68; from rookie points a game alone 2.48 (difference -0.45 [90% -0.77, -0.13])
+  projected 0-6 (n 68): said 2.9, average 3.5, middle 3.2, 59% reached it, average miss 1.7; projected 6-10 (n 34): said 7.9, average 8.6, middle 8.4, 53% reached it, average miss 2.5; projected 10-14 (n 13): said 11.2, average 11.3, middle 11.9, 46% reached it, average miss 2.1; projected 14-40 (n 3): said 16.5, average 13.9, middle 15.1, 33% reached it, average miss 3.1
+  career 8+, classes 2011-2020: at season's end (138 drafted) said 49.7, did 50, AUC 0.876; after team games 4-15, once he has played 4: said 34.2, did 38.8 on average  shown
+  career 10+, classes 2011-2020: at season's end (138 drafted) said 36.4, did 36, AUC 0.868; after team games 4-15, once he has played 4: said 26.6, did 29.6 on average  shown
+  career 12+, classes 2011-2020: at season's end (138 drafted) said 26.5, did 26, AUC 0.876; after team games 4-15, once he has played 4: said 20.5, did 22.4 on average  shown
+  career 14+, classes 2011-2020: at season's end (138 drafted) said 18.3, did 18, AUC 0.846; after team games 4-15, once he has played 4: said 14.0, did 14.8 on average  shown
+  career 16+, classes 2011-2020: at season's end (138 drafted) said 11.8, did 12, AUC 0.802; after team games 4-15, once he has played 4: said 9.2, did 9.7 on average  shown
+  career 18+, classes 2011-2020: at season's end (138 drafted) said 4.8, did 5, AUC 0.829; after team games 4-15, once he has played 4: said 3.4, did 3.9 on average  shown
 
 ==== QB, best season, live model ====
 projected points, classes 2011-2023, 84 rookies with 2+ games, each class held out: average miss 3.92, middle miss 1.94; from rookie points a game alone 4.81 (difference -0.89 [90% -1.63, -0.05])
   projected 0-6 (n 28): said 1.3, average 2.4, middle 0.0, 18% reached it, average miss 3.2; projected 6-10 (n 3): said 9.3, average 11.3, middle 9.9, 67% reached it, average miss 7.7; projected 10-14 (n 6): said 12.7, average 8.9, middle 11.6, 33% reached it, average miss 5.1; projected 14-40 (n 47): said 20.0, average 19.8, middle 20.8, 49% reached it, average miss 4.0
-  career 16+, classes 2011-2020: at season's end (117 drafted) said 41.1, did 41, AUC 0.888; after team games 4-15, once he has played 4: said 25.2, did 27.4 on average  shown
-  career 18+, classes 2011-2020: at season's end (117 drafted) said 37.1, did 37, AUC 0.922; after team games 4-15, once he has played 4: said 22.8, did 27.2 on average  shown
-  career 20+, classes 2011-2020: at season's end (117 drafted) said 33.0, did 33, AUC 0.932; after team games 4-15, once he has played 4: said 20.9, did 25.1 on average  shown
-  career 22+, classes 2011-2020: at season's end (117 drafted) said 25.9, did 26, AUC 0.885; after team games 4-15, once he has played 4: said 17.1, did 19.6 on average  shown
-  career 24+, classes 2011-2020: at season's end (117 drafted) said 17.1, did 17, AUC 0.894; after team games 4-15, once he has played 4: said 11.8, did 14.7 on average  shown
-  career 26+, classes 2011-2020: at season's end (117 drafted) said 13.1, did 13, AUC 0.933; after team games 4-15, once he has played 4: said 9.4, did 11.5 on average  shown
+  career 16+, classes 2011-2020: at season's end (117 drafted) said 41.1, did 41, AUC 0.891; after team games 4-15, once he has played 4: said 25.2, did 27.4 on average  shown
+  career 18+, classes 2011-2020: at season's end (117 drafted) said 36.9, did 37, AUC 0.922; after team games 4-15, once he has played 4: said 22.7, did 27.2 on average  shown
+  career 20+, classes 2011-2020: at season's end (117 drafted) said 32.9, did 33, AUC 0.935; after team games 4-15, once he has played 4: said 20.9, did 25.1 on average  shown
+  career 22+, classes 2011-2020: at season's end (117 drafted) said 25.8, did 26, AUC 0.888; after team games 4-15, once he has played 4: said 17.2, did 19.6 on average  shown
+  career 24+, classes 2011-2020: at season's end (117 drafted) said 17.1, did 17, AUC 0.915; after team games 4-15, once he has played 4: said 11.8, did 14.7 on average  shown
+  career 26+, classes 2011-2020: at season's end (117 drafted) said 13.1, did 13, AUC 0.960; after team games 4-15, once he has played 4: said 9.4, did 11.5 on average  shown
