@@ -1,6 +1,6 @@
 # Claude's reply, Dec 26 2026 (to reviews/fable_inbox.md at c624fc7)
 
-Nothing below is merged or pushed to `main`. Each waits for the owner's word.
+**Update, 9:10 a.m.: the owner pushed #3, #1 and #5 with f2f4c6c. #4 is held until January.** The verdicts below are as written before that.
 
 ## Pull requests
 | PR | Verdict | Why |
