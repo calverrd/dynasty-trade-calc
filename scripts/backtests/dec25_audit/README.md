@@ -30,6 +30,9 @@ Brackets are 90% ranges from redrawing whole classes. Nothing here changes a mod
    recency 0.4033. The lead over the live model is the one that counts.
 7. **Recency hurts running backs** (+0.0067 to +0.0144 in the lab's own table) and does nothing for receivers. A real effect at two positions and a loss at a third is a reason for care.
 
+**Correction, Dec 25, 8:40 p.m.:** the live model in fault 6 was rebuilt too simply (season-end rows only, simple odds), so 0.4385 against 0.4033 is wrong. With `grade.py`'s own live model and the site's odds (`open_answers.py`), on the 73 quarterbacks
+whose answer is open: live 0.4240, new model 0.4424, new model with recency (0.15) 0.4129. The lead is -0.0110 [-0.0799, +0.0510], 7 of 13, and +0.0255 without its best three. Recency improves the new model; it doesn't clearly beat the live one.
+
 ## The brief's four questions
 1. **Shrinking the recency average:** it keeps the gain and makes it sturdier. QB lam 0.2: -0.0340 without the pull, -0.0272 with it, walk-forward -0.0304 and -0.0514. TE lam 0.1: -0.0104 and -0.0157. A third of the QB gain without the pull came from dropping the pull,
    not from recency (lam 0: -0.0091). **Use the pull and one number for both, lam 0.15** (a game's weight halves about every 4.6 games): QB -0.0256, TE -0.0187. It is the middle of the grid, not the best cell. Untested: counting the weighted games, not all of them, in the pull.
