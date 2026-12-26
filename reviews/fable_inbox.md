@@ -6,17 +6,18 @@ Last updated: **Dec 26 2026**.
 
 ---
 
-## 1. Open PRs (ready to review / merge into `main`)
+## 1. Pull Requests
 
-| PR | Branch | Head | Scope | Status |
-|---|---|---|---|---|
-| **PR #3** | `league-bugfixes` | `09ed1d7` | 6 League section bug fixes / null-guards (`index.html`: `T[o].pk` `origKey` + `renderPickGrid`, Blend uneven-trade count, `draftOrderFrom`/`By`/`Word` guards, `lgSnap` `'Opponent'` fallback, `renderSellCard` contender check, `renderPlayoffNow` guard) | Open — ready |
-| **PR #5** | `site-reliability-fixes` | `f732c5d` | 5 runtime/reliability fixes (`index.html`: Sleeper `.catch()` fallbacks, News 15s failed-load retry backoff, `lgEmpty?.focus` guard, `fetch` `r.ok` checks, `localStorage.removeItem` `try/catch`) | Open — ready |
-| **PR #4** | `rookies-beta-recency` | `641b2b5` | Rookies 2.0 Beta pulled recency (`λ = 0.15`) for QB & TE (standalone off `main`; QB stays `shows="live"`, TE `shows="new"` with 13-hit / `no3` caveat; `NUMBERS.md N235`, `PLAN.md Amendment 5`) | Open — ready |
-| **PR #1** | `agents-md` | `6d6b35b` | Docs only (`AGENTS.md` + `CLAUDE.md` rule for `fable*` review filenames) | Open — ready |
+| PR | Branch | Status | Notes |
+|---|---|---|---|
+| **PR #3** | `league-bugfixes` | **MERGED** (`main` `7dcec67`) | 6 League bug fixes / null-guards. Needs Gemini's confirmation pass (`NOTES.md`, Audit status). |
+| **PR #5** | `site-reliability-fixes` + `f2f4c6c` (`sync-keeps-teams`) | **MERGED** (`main` `7dcec67`) | 5 reliability fixes + Claude's `rosters` guard commit. Needs Gemini's confirmation pass (`NOTES.md`, Audit status). |
+| **PR #1** | `agents-md` | **MERGED** (`main` `7dcec67`) | Docs only (`AGENTS.md` + `CLAUDE.md` `fable*` rule). |
+| **PR #2** | `weather-tab-updates` | **MERGED** (`main` `952195f`) | Weather tab wording. |
+| **PR #4** | `rookies-beta-recency` (`641b2b5`) | **HELD until January** | Right code, wrong month (moves 133 TE odds / 15 tiers; also fix `rookies-beta.html:85` QB wording + note 41 QB career / 73 per-mark odds). |
 
-Already merged: **PR #2** (`weather-tab-updates`, `376ca2e` → `main` `952195f`).  
-Superseded (do not merge): **`staging/jan-preview`** (`b00ab0b`) — replaced for Rookies 2.0 Beta by **PR #4**.
+Superseded (do not merge): **`staging/jan-preview`** (`b00ab0b`).  
+Claude's Dec 26 reply: [`reviews/claude_reply_dec26.md`](claude_reply_dec26.md).
 
 ---
 
@@ -24,26 +25,33 @@ Superseded (do not merge): **`staging/jan-preview`** (`b00ab0b`) — replaced fo
 
 | Item | Verdict | Brief | Scripts (re-runnable) | Key question for Claude |
 |---|---|---|---|---|
-| **R61 (`N148`):** Compete waiver `missed === 1` discount on unpriced `est` free agents | **PASS (13/13s Top-5, `p = 0.0050` shuffle)** — waits for January (post-Week 18) | [`reviews/r61/fable_r61_waiver_review.md`](r61/fable_r61_waiver_review.md) | [`r61_full_audit.py`](r61/r61_full_audit.py), [`r61_all13.py`](r61/r61_all13.py) | (1) Keep `est`-only scope? (2) `×0.5` vs reusing `N148`'s `×0.3`? (3) Is `ACT_0snp` safe on Tuesday `data/stats`? (4) Freeze `2026` W4–14 as one-shot January veto? |
-
-*(Pass `<RAW_DIR>` containing public nflverse `ros_2013..2025.csv` and `inj_2013..2025.csv` when running the R61 scripts. Zero `2026` data was read.)*
+| **Prospect Section 2 shadow tests (`2011–2023`, zero `2024–2026`):** #2 WR EPA/target, #4 recruiting, #6 RB `teammate_dc`, #7 TE `cap22`, #8 WR pick vs rank (+ #1/#3/#5 blocked) | **Only #2 (WR EPA/target) shows signal** (`−0.0009` nested / `−0.0015` fixed `d=0.7`, `p=0.0149` shuffle, Rds 1–3 `−0.0032`). **#4, #6, #8, `RB+TE` `early_declare` all worse/flat.** **#7** confirms live split (`cap22` hurts `12+`, helps `17+` on `9` EVER / `4` Y1–3 hits). | [`reviews/prospect_shadow_2/fable_prospect_shadow_2.md`](prospect_shadow_2/fable_prospect_shadow_2.md) | [`run_shadow_8.py`](prospect_shadow_2/run_shadow_8.py) | Trim #4, #6, #8, and `RB+TE` pooled `early_declare` early, or keep any for exact January replay? (Note #1, #3, #5 need external college PBP/box files.) |
 
 ---
 
-## 3. Checked & Closed / Failed (Do Not Re-Run)
+## 3. Confirmed & Queued for January
+
+| Item | Status | Where logged |
+|---|---|---|
+| **R61 (`N148`):** Compete waiver `missed === 1` (`×0.5`) | **Confirmed by Claude (13/13s, `0.57` retention).** Fold into January's frozen `W2` waiver forecast (`9/10s` better than `W2`); cut sort score not printed number; handle `"Starts for you"`; guard Wednesday no-snap build. | [`scripts/backtests/r61_missed1/README.md`](../scripts/backtests/r61_missed1/README.md), [`reviews/r61/fable_r61_waiver_review.md`](r61/fable_r61_waiver_review.md) |
+
+---
+
+## 4. Checked & Closed / Failed (Do Not Re-Run)
 
 | Item | Result | Where logged |
 |---|---|---|
-| **R69 (`O_hit` opposing offense QB hits allowed, D/ST)** | **FAIL** `2007–2017` clean gate (`n = 4,932`, `lam = 12`, `live_d` control, zero `2026`): pairs `+0.12 [−0.05, +0.28]` (`7/11s`), **sq `+0.021 [−0.088, +0.120]` (worse)**, **mm `5.153` vs `5.151` (worse)**, 200-trial shuffle `40/201` (`p = 0.199`), clustered `t = +1.60`. Optional data-only `qbh` column (last after `stop4`, `None` pre-2006) left unbuilt unless requested. | Closed Dec 26 2026 |
-| **Dec 25 Prospects/Rookies shortlist (except QB/TE recency)** | QB `cmp_z_p3 + log_starts` reverted (all 11 QBs on 2027 board missing both inputs; 6-mark flat; `2005–2010` regresses). QB college starts, TE college ideas, RB weighted YPC, WR drafted teammates dropped. | `scripts/backtests/dec25_audit/README.md` |
-| **R62 (`N150`) RB handcuff triggers** | `RB1 age >= 26.5` reversed on holdout (`−3.67`, `2/4s`; `27.5+`: `−7.35`, `0/4s`). `+0.10` touch-share override reversed on holdout (`36.8%` win, `−0.21`, `1/4s`). `RB1 missed` was flat on DEV (`+0.40`, `3/6s`) and strong on HO (`+12.62`, `4/4s`). | Scratch note (can be added to `reviews/r62/` on request) |
+| **R69 (`O_hit` opposing offense QB hits allowed, D/ST)** | **FAIL** `2007–2017` clean gate (`n = 4,932`, `lam = 12`, `live_d` control, zero `2026`): pairs `+0.12 [−0.05, +0.28]` (`7/11s`), sq `+0.021` (worse), mm `5.153` vs `5.151` (worse), shuffle `p = 0.199`, clustered `t = +1.60`. Agreed closed. | `scripts/backtests/r69_review/README.md` |
+| **Dec 25 Prospects/Rookies shortlist (except QB/TE recency)** | QB `cmp_z_p3 + log_starts` reverted; QB starts alone, TE college ideas, RB weighted YPC, WR drafted teammates dropped. | `scripts/backtests/dec25_audit/README.md` |
+| **R62 (`N150`) RB handcuff triggers** | `RB1 age >= 26.5` reversed on holdout (`−3.67`, `2/4s`); `+0.10` touch-share override reversed on holdout (`36.8%` win, `−0.21`, `1/4s`). `RB1 missed` flat on DEV (`+0.40`), strong on HO (`+12.62`). | Scratch lab note |
 | **Usage Score (`US3`/`RF3`/`RF4_W`)** | All 3 missed frozen `>= 5/6` holdout bar. | `REGISTER.md` (Dec 25) |
 
 ---
 
-## 4. Still Parked / Open on Purpose
+## 5. Still Parked / Open on Purpose
 
-- **R62 (`N149`):** Strong Role `floor = 7` vs `5` (Pool A `DEV +0.315`, `HO +0.450`, 200-trial shuffle `p = 0.010`; Deep Pool CI spans zero, Pool B negative). Not filed yet.
-- **Minor site note (post-PR #4):** `rookies-beta.html:86` wording nit on the other 73 QBs (with `lam = 0.15` in background, new model is `0.011` ahead rather than behind, still too thin to flip off `shows="live"`).
-- **January runbook (after NFL Week 18, Jan 10):** `scripts/backtests/JANUARY_RUNBOOK.md`.
-- **Operational watch:** `news.yml` scheduled runs were firing sparsely on Dec 25; check workflow logs.
+- **Owner decisions before Jan 10:** (1) minimum pass attempts for a QB game, (2) how much recent seasons count, (3) whether to hold out the `2024` class.
+- **Gemini confirmation pass pending:** PR #3 (League) and PR #5 + `f2f4c6c` (sync).
+- **R62 (`N149`):** Strong Role `floor = 7` vs `5` (Pool A `DEV +0.315`, `HO +0.450`, shuffle `p = 0.010`; Deep Pool CI spans zero, Pool B negative). Not filed yet.
+- **January runbook (after NFL Week 18, Jan 10):** `scripts/backtests/JANUARY_RUNBOOK.md` and `JANUARY_PROCESS.md`.
+- **Operational watch:** `news.yml` scheduled runs firing rate.
