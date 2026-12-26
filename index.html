@@ -3557,9 +3557,9 @@
           : Promise.resolve([[], []]);
         const [fcRes, uRes, rRes, tpRes] = await Promise.all([
           fetch(fcUrl, { cache: 'no-cache' }).catch(() => ({ ok: false })),
-          fetch(`https://api.sleeper.app/v1/league/${activeLeague.id}/users`),
-          fetch(`https://api.sleeper.app/v1/league/${activeLeague.id}/rosters`),
-          fetch(`https://api.sleeper.app/v1/league/${activeLeague.id}/traded_picks`),
+          fetch(`https://api.sleeper.app/v1/league/${activeLeague.id}/users`).catch(() => ({ ok: false, status: 'network' })),
+          fetch(`https://api.sleeper.app/v1/league/${activeLeague.id}/rosters`).catch(() => ({ ok: false, status: 'network' })),
+          fetch(`https://api.sleeper.app/v1/league/${activeLeague.id}/traded_picks`).catch(() => ({ ok: false, status: 'network' })),
           fetchHostedKtc(),
           fetchTrending()
         ]);
@@ -5144,7 +5144,7 @@
     function newsLoad(again) {
       if (NEWS.busy || (!again && NEWS.at && Date.now() - NEWS.at < NEWS_FRESH)) return;
       NEWS.busy = true; NEWS.at = Date.now();
-      fetch(NEWS_URL, { cache: 'no-cache' }).then(r => (r.ok ? r.json() : Promise.reject(new Error(r.status)))).then(d => { if (!d || !d.p || typeof d.p !== 'object') throw new Error('not the news file'); NEWS.d = d; NEWS.failed = false; }).catch(() => { NEWS.failed = true; })
+      fetch(NEWS_URL, { cache: 'no-cache' }).then(r => (r.ok ? r.json() : Promise.reject(new Error(r.status)))).then(d => { if (!d || !d.p || typeof d.p !== 'object') throw new Error('not the news file'); NEWS.d = d; NEWS.failed = false; }).catch(() => { NEWS.failed = true; NEWS.at = Date.now() - NEWS_FRESH + 15000; })
         .finally(() => { NEWS.busy = false; if (st.pm && st.pm.nlTab === 'news' && NLON() && pmIsOpen()) renderPmNl(); });
     }
     function newsAgo(t) {   // t in ms
@@ -8621,7 +8621,7 @@
       if (!NLON()) return;
       const da = e.target.closest('[data-lgdraftall]');
       if (da) { LG_DRAFT_ALL = !LG_DRAFT_ALL; renderLeague(); return; }
-      if (e.target.closest('[data-lgretry]')) { syncAll(false); document.getElementById('lgEmpty').focus({ preventScroll: true }); return; }   // the button is gone once it's loading
+      if (e.target.closest('[data-lgretry]')) { syncAll(false); document.getElementById('lgEmpty')?.focus({ preventScroll: true }); return; }   // the button is gone once it's loading
       const b = e.target.closest('[data-lgsub]');
       if (!b || !owners.length) return;
       const sub = b.dataset.lgsub, o = b.dataset.lgopen;
@@ -11797,7 +11797,7 @@
     async function y2Load() {
       if (Y2.data || Y2.loading || (Y2.errAt && Date.now() - Y2.errAt < 60000)) return;   // (Dec 21) a failed load waits a minute: its own redraw asked again, without end
       Y2.loading = true;
-      try { Y2.data = await (await fetch('data/rookie-y2.json', { cache: 'no-cache' })).json(); }
+      try { const r = await fetch('data/rookie-y2.json', { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status); Y2.data = await r.json(); }
       catch (e) { Y2.err = 'Year 2–3 odds aren’t available yet.'; Y2.errAt = Date.now(); }
       Y2.loading = false;
       if (ROOKIE_TABS.includes(st.tab)) renderY2(ROK_POS[st.tab]);
@@ -12939,7 +12939,7 @@
       if (y == null) {
         if (STATS.index || STATS.loading.idx) return;
         STATS.loading.idx = true;
-        try { STATS.index = await (await fetch('data/stats/index.json', { cache: 'no-cache' })).json(); } catch (e) { STATS.err = 'Stats data isn’t available yet.'; STATS.fail.idx = Date.now(); }
+        try { const r = await fetch('data/stats/index.json', { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status); STATS.index = await r.json(); } catch (e) { STATS.err = 'Stats data isn’t available yet.'; STATS.fail.idx = Date.now(); }
         STATS.loading.idx = false;
         if (st.pm && st.pm.tab === 'stats') renderPmStats(pmCurrent());
         if (st.pm && NLON() && pmIsOpen()) renderPmNl();
@@ -15662,7 +15662,7 @@
         LIVE_KTC_ARRAY = null;
         KTC_SOURCE = '';
         KTC_UPDATED_AT = '';
-        localStorage.removeItem(KTC_STORAGE_KEY);
+        try { localStorage.removeItem(KTC_STORAGE_KEY); } catch (e) {}
         toast('Cleared saved KTC data.');
         syncLiveSleeperAndFC(false);
       });
