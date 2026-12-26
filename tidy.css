@@ -71,6 +71,7 @@ html.nl.tidy body { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)
 html.nl.tidy body :is(select, textarea, input:not([type="range"], [type="checkbox"], [type="radio"], [type="file"])) { font-size: 16px !important; }
 html.nl.tidy body select { font-weight: 500; }
 html.nl.tidy body :is(input, textarea)::placeholder { font-size: 14px; }   /* the zoom goes by the box, not its hint */
+html.nl.tidy :is(#uvSearch, #projSearch) { width: 156px; }   /* 144 cut the hint by 2px in a wider font */
 html.nl.tidy :is(#searchA, #searchB) { padding-inline: 10px; }
 html.nl.tidy :is(#searchA, #searchB)::placeholder { font-size: 13px !important; }
 /* numbers: the page's own font, every digit the same width, so they line up. The usual layout sets some of them in a typewriter font */
