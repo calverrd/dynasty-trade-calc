@@ -37,24 +37,24 @@ PART 2: ROOKIES 2.0 — QB & TE lam=0.15 pulled (strictly nested, no leak)
 
 --- QB (2011-2023, n=84, hits=29, answer open n=73, hits=18) ---
   Base (live odds, lam=0)       : LL 0.3845 | AUC 0.892
-  Live page R (yr>=2011)        : LL 0.4772 | AUC 0.892
+  Live page R (yr>=2011)        : LL 0.3970 | open 0.4240 | AUC 0.890
   lam=0.15 vs lab base (lam=0)  : LL 0.3588 | chg -0.0256 [-0.0534, -0.0010] | flip p=0.044 | WF -0.0445 | no3 -0.0069 | open -0.0295 | AUC 0.902
-  lam=0.15 vs live R            : LL 0.3588 | chg -0.1184 [-0.1568, -0.0833] | flip p=0.000 | WF -0.0445 | no3 -0.0965 | open -0.0530 | AUC 0.902
+  lam=0.15 vs live R            : LL 0.3588 | chg -0.0381 [-0.0941, +0.0092] | flip p=0.056 | WF n/a    | no3 -0.0075 | open -0.0111 | AUC 0.902
   cmp+lst prior only (lam=0)    : LL 0.3480 | chg -0.0364 [-0.0711, -0.0010] | flip p=0.068 | WF -0.0529 | no3 -0.0018 | open -0.0419 | AUC 0.911
   stacked (cmp+lst + lam=0.15)  : LL 0.3294 | chg -0.0551 [-0.1062, -0.0080] | flip p=0.031 | WF -0.0900 | no3 -0.0144 | open -0.0634 | AUC 0.924
-  stacked vs live R             : LL 0.3294 | chg -0.1479 [-0.1989, -0.1000] | flip p=0.000 | WF -0.0900 | no3 -0.1270 | open -0.0869 | AUC 0.924
+  stacked vs live R             : LL 0.3294 | chg -0.0676 [-0.1369, -0.0069] | flip p=0.029 | WF n/a    | no3 -0.0285 | open -0.0450 | AUC 0.924
   All 6 rungs (lam=0.15 vs 0): 16:-0.0081 18:-0.0159 20:-0.0256 22:-0.0296 24:-0.0365 26:-0.0173
-  OWN-GAME-ORDER SHUFFLE (200 trials, live prior): base 0.3845, obs 0.3588 (-0.0256) | random order beat obs: 2/200 (p=0.010)
+  OWN-GAME-ORDER SHUFFLE (200 trials, live prior): base 0.3845, obs 0.3588 (-0.0256) | random order beat obs: 2/200 (3/201 incl obs, p=0.015)
   2005-2010 out-of-era (n=36, hits=2): lam=0 0.2047 | lam=0.15 0.2007 (chg -0.0040)
   2005-2010 QB cmp+lst (n=36, hits=2): prior only chg +0.0028 | stacked chg +0.0145
 
 --- TE (2011-2023, n=138, hits=13, answer open n=138, hits=13) ---
   Base (live odds, lam=0)       : LL 0.2242 | AUC 0.910
-  Live page R (yr>=2013)        : LL 0.2640 | AUC 0.885
+  Live page R (yr>=2013)        : LL 0.2805 | open 0.2805 | AUC 0.863
   lam=0.15 vs lab base (lam=0)  : LL 0.2055 | chg -0.0187 [-0.0450, +0.0049] | flip p=0.127 | WF -0.0283 | no3 +0.0017 | open -0.0187 | AUC 0.931
-  lam=0.15 vs live R            : LL 0.2347 | chg -0.0293 [-0.0728, +0.0139] | flip p=0.197 | WF -0.0283 | no3 -0.0019 | open -0.0293 | AUC 0.924
+  lam=0.15 vs live R            : LL 0.2347 | chg -0.0457 [-0.0877, -0.0071] | flip p=0.053 | WF n/a    | no3 -0.0137 | open -0.0457 | AUC 0.924
   All 6 rungs (lam=0.15 vs 0): 8:-0.0018 10:-0.0097 12:-0.0187 14:-0.0098 16:-0.0008 18:-0.0008
-  OWN-GAME-ORDER SHUFFLE (200 trials, live prior): base 0.2242, obs 0.2055 (-0.0187) | random order beat obs: 4/200 (p=0.020)
+  OWN-GAME-ORDER SHUFFLE (200 trials, live prior): base 0.2242, obs 0.2055 (-0.0187) | random order beat obs: 4/200 (5/201 incl obs, p=0.025)
   2005-2010 out-of-era (n=68, hits=7): lam=0 0.1902 | lam=0.15 0.1898 (chg -0.0005)
 
 ==========================================================================
@@ -65,4 +65,4 @@ PART 3: DATA INTEGRITY & LOCK CHECK
   rookies-beta.json WR: shows=new, rows=481, auc={'new': 0.959, 'live': 0.938, 'ppg': 0.956, 'draft': 0.787}
   rookies-beta.json RB: shows=live, rows=320, auc={'new': 0.872, 'live': 0.865, 'ppg': 0.881, 'draft': 0.836}
   rookies-beta.json TE: shows=new, rows=221, auc={'new': 0.925, 'live': 0.863, 'ppg': 0.853, 'draft': 0.842}
-  rookies-beta.json QB: shows=new, rows=174, auc={'new': 0.924, 'live': 0.912, 'ppg': 0.855, 'draft': 0.852}
+  rookies-beta.json QB: shows=live, rows=174, auc={'new': 0.902, 'live': 0.9, 'ppg': 0.855, 'draft': 0.796}

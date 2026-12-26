@@ -23,6 +23,7 @@ PV3 = os.path.join(ROOT, "scripts", "backtests", "prospects_v3")
 RV2 = os.path.join(ROOT, "scripts", "backtests", "rookies_v2")
 sys.path.insert(0, RV2)
 import forms as F
+from career import states
 sys.path.insert(0, os.path.join(ROOT, "scripts", "predraft"))
 import rbte_model as RT
 
@@ -213,25 +214,14 @@ def eval_rookies_final(R, W, S, cols, lam, mode="loco"):
         P[B.yr.values == c] = pf(B[tr], B[B.yr.values == c])["main"]
     return P, E
 
-def eval_live_R(R, W, S, cols, mode="loco"):
-    """Live rookie model converted (forms.pooled) at season end, strictly nested prior."""
+def eval_live_R(R, W, S, cols):
+    """Live rookie model converted (forms.pooled, Games 4-15 + season end), strictly nested prior."""
     allc = np.unique(R.yr.values)
     S0 = {**S, "lam": 0}
-    E = F.after(R, W, F.FINAL, S0)
-    P = np.full((len(R), len(S["rungs"])), np.nan)
-    for c in allc:
-        if mode == "wf" and c < 2016: continue
-        pool = [k for k in allc if (k != c if mode == "loco" else k < c)]
-        B = E.assign(prior=nested_prior(R, cols, S["head"], pool))
-        tr = (B.yr.values != c if mode == "loco" else B.yr.values < c) & (B.gP.values >= 2) & (B.yr.values >= S["first"])
-        te = (B.yr.values == c)
-        Xtr, Xte = B[S["live"]].values.astype(float)[tr], B[S["live"]].values.astype(float)[te]
-        row_p = []
-        for g in S["rungs"]:
-            yy = (B.hit.values >= g - 1e-9).astype(int)[tr]
-            row_p.append(fit_logit(Xtr, yy, Xte, S["C"]))
-        P[te] = np.minimum.accumulate(np.column_stack(row_p), 1)
-    return P
+    KS = list(range(4, 16)) + [F.FINAL]
+    A = states(R, W, S0, KS)
+    priors = {c: nested_prior(R, cols, S["head"], [k for k in allc if k != c]) for c in allc}
+    return F.pooled(A, S0, "hit", priors)[F.FINAL]
 
 def shuffle_game_order_test(R, W, S, cols, lam=0.15, n_shuf=200, seed=7):
     """Shuffle each player's OWN weekly pts order (keeps exact games, boxes, and total season PPG)."""
@@ -291,7 +281,7 @@ for pos in ("QB", "TE"):
     P_rec, _ = eval_rookies_final(R, W, S, cols["live"], 0.15, "loco")
     P_base_wf, _ = eval_rookies_final(R, W, S, cols["live"], 0.0, "wf")
     P_rec_wf, _ = eval_rookies_final(R, W, S, cols["live"], 0.15, "wf")
-    P_R = eval_live_R(R, W, S, cols["live"], "loco")
+    P_R = eval_live_R(R, W, S, cols["live"])
 
     m = (E0.gP >= 2).values
     mR = m & ~np.isnan(P_R[:, j]) & (R.yr >= S["first"]).values
@@ -299,14 +289,18 @@ for pos in ("QB", "TE"):
     say(f"\n--- {pos} (2011-2023, n={m.sum()}, hits={y[m].sum()}, answer open n={open_m.sum()}, hits={y[open_m].sum()}) ---")
     def report(label, P, P_wf, ref=P_base, ref_wf=P_base_wf, mask=m):
         d = ll(y, P[:, j]) - ll(y, ref[:, j])
-        w = mask & (yr >= 2016)
-        dw = (ll(y, P_wf[:, j]) - ll(y, ref_wf[:, j]))[w]
-        say(f"  {label:30s}: LL {ll(y,P[:,j])[mask].mean():.4f} | chg {d[mask].mean():+.4f} {ci90(d[mask],yr[mask])} | flip p={exact_flip(d[mask],yr[mask]):.3f} | WF {dw.mean():+.4f} | no3 {np.sort(d[mask])[3:].mean():+.4f} | open {d[mask&~done].mean():+.4f} | AUC {auc(y[mask],P[mask,j]):.3f}")
+        if ref_wf is None:
+            wf_str = "WF n/a   "
+        else:
+            w = mask & (yr >= 2016)
+            dw = (ll(y, P_wf[:, j]) - ll(y, ref_wf[:, j]))[w]
+            wf_str = f"WF {dw.mean():+.4f}"
+        say(f"  {label:30s}: LL {ll(y,P[:,j])[mask].mean():.4f} | chg {d[mask].mean():+.4f} {ci90(d[mask],yr[mask])} | flip p={exact_flip(d[mask],yr[mask]):.3f} | {wf_str} | no3 {np.sort(d[mask])[3:].mean():+.4f} | open {d[mask&~done].mean():+.4f} | AUC {auc(y[mask],P[mask,j]):.3f}")
 
     say(f"  {'Base (live odds, lam=0)':30s}: LL {ll(y,P_base[:,j])[m].mean():.4f} | AUC {auc(y[m],P_base[m,j]):.3f}")
-    say(f"  {'Live page R (yr>={})'.format(S['first']):30s}: LL {ll(y,P_R[:,j])[mR].mean():.4f} | AUC {auc(y[mR],P_R[mR,j]):.3f}")
+    say(f"  {'Live page R (yr>={})'.format(S['first']):30s}: LL {ll(y,P_R[:,j])[mR].mean():.4f} | open {ll(y,P_R[:,j])[mR&~done].mean():.4f} | AUC {auc(y[mR],P_R[mR,j]):.3f}")
     report("lam=0.15 vs lab base (lam=0)", P_rec, P_rec_wf)
-    report("lam=0.15 vs live R", P_rec, P_rec_wf, ref=P_R, ref_wf=P_base_wf, mask=mR)
+    report("lam=0.15 vs live R", P_rec, P_rec_wf, ref=P_R, ref_wf=None, mask=mR)
 
     if pos == "QB":
         P_cmp, _ = eval_rookies_final(R, W, S, cols["cmp"], 0.0, "loco")
@@ -315,15 +309,15 @@ for pos in ("QB", "TE"):
         P_stk_wf, _ = eval_rookies_final(R, W, S, cols["cmp"], 0.15, "wf")
         report("cmp+lst prior only (lam=0)", P_cmp, P_cmp_wf)
         report("stacked (cmp+lst + lam=0.15)", P_stk, P_stk_wf)
-        report("stacked vs live R", P_stk, P_stk_wf, ref=P_R, ref_wf=P_base_wf, mask=mR)
+        report("stacked vs live R", P_stk, P_stk_wf, ref=P_R, ref_wf=None, mask=mR)
 
     # All 6 rungs diff (lam=0.15 vs lam=0)
     rungs_str = " ".join(f"{g}:{(ll((R.hit.values>=g-1e-9).astype(int),P_rec[:,i])-ll((R.hit.values>=g-1e-9).astype(int),P_base[:,i]))[m].mean():+.4f}" for i, g in enumerate(S["rungs"]))
     say(f"  All 6 rungs (lam=0.15 vs 0): {rungs_str}")
 
-    # Own-game-order shuffle (200 trials)
+    # Own-game-order shuffle (200 trials; include observed run in p-value)
     bl, ol, beats = shuffle_game_order_test(R, W, S, cols["live"], lam=0.15, n_shuf=200, seed=7)
-    say(f"  OWN-GAME-ORDER SHUFFLE (200 trials, live prior): base {bl:.4f}, obs {ol:.4f} ({ol-bl:+.4f}) | random order beat obs: {beats}/200 (p={beats/200:.3f})")
+    say(f"  OWN-GAME-ORDER SHUFFLE (200 trials, live prior): base {bl:.4f}, obs {ol:.4f} ({ol-bl:+.4f}) | random order beat obs: {beats}/200 ({beats+1}/201 incl obs, p={(beats+1)/201:.3f})")
 
     # Older classes check (2005-2010)
     R_old, W_old, cols_old = load_rookies(pos, min_yr=2005)

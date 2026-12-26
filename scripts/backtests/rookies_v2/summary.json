@@ -344,59 +344,59 @@
   "verdict": "leaning better",
   "shows": "new",
   "test": {
-   "diff": -0.0363,
-   "lo": -0.0906,
-   "hi": 0.012,
-   "better": 9,
+   "diff": -0.038,
+   "lo": -0.0944,
+   "hi": 0.0093,
+   "better": 8,
    "classes": 13,
-   "flips": 0.2573,
-   "ladder": -0.0751
+   "flips": 0.2261,
+   "ladder": -0.075
   },
   "fair": {
-   "diff": -0.0339,
-   "lo": -0.0728,
-   "hi": -0.0016,
-   "better": 9,
+   "diff": -0.0347,
+   "lo": -0.0781,
+   "hi": -0.0013,
+   "better": 8,
    "classes": 13,
-   "flips": 0.1257,
-   "ladder": -0.0622
+   "flips": 0.1392,
+   "ladder": -0.0665
   },
   "weekly": {
-   "diff": -0.0107,
-   "lo": -0.0461,
-   "hi": 0.0216,
-   "better": 7,
+   "diff": -0.0105,
+   "lo": -0.052,
+   "hi": 0.0278,
+   "better": 8,
    "classes": 13
   },
   "next": {
-   "diff": -0.0151,
-   "lo": -0.0669,
-   "hi": 0.0334,
-   "better": 8,
+   "diff": -0.0045,
+   "lo": -0.0636,
+   "hi": 0.0448,
+   "better": 7,
    "classes": 13,
-   "flips": 0.6326,
-   "ladder": -0.0395
+   "flips": 0.896,
+   "ladder": -0.0302
   },
   "auc": {
-   "new": 0.924,
-   "live": 0.912,
+   "new": 0.902,
+   "live": 0.89,
    "ppg": 0.855,
-   "draft": 0.851
+   "draft": 0.793
   },
   "tiers": [
    {
     "model": "new",
     "tier": "A",
     "n": 18,
-    "said": 87.1,
-    "hit": 16,
-    "next": 12
+    "said": 87.4,
+    "hit": 15,
+    "next": 11
    },
    {
     "model": "new",
     "tier": "B",
-    "n": 20,
-    "said": 35.8,
+    "n": 22,
+    "said": 36.3,
     "hit": 10,
     "next": 10
    },
@@ -404,49 +404,49 @@
     "model": "new",
     "tier": "C",
     "n": 9,
-    "said": 17.6,
-    "hit": 2,
-    "next": 2
+    "said": 17.3,
+    "hit": 3,
+    "next": 3
    },
    {
     "model": "new",
     "tier": "D",
-    "n": 37,
-    "said": 2.7,
+    "n": 35,
+    "said": 1.7,
     "hit": 1,
     "next": 1
    },
    {
     "model": "R",
     "tier": "A",
-    "n": 28,
-    "said": 74.1,
-    "hit": 21,
-    "next": 17
+    "n": 31,
+    "said": 69.8,
+    "hit": 22,
+    "next": 18
    },
    {
     "model": "R",
     "tier": "B",
-    "n": 16,
-    "said": 38.0,
-    "hit": 6,
-    "next": 6
+    "n": 14,
+    "said": 36.3,
+    "hit": 5,
+    "next": 5
    },
    {
     "model": "R",
     "tier": "C",
-    "n": 10,
-    "said": 14.5,
-    "hit": 2,
-    "next": 2
+    "n": 8,
+    "said": 16.0,
+    "hit": 1,
+    "next": 1
    },
    {
     "model": "R",
     "tier": "D",
-    "n": 30,
-    "said": 3.7,
-    "hit": 0,
-    "next": 0
+    "n": 31,
+    "said": 3.8,
+    "hit": 1,
+    "next": 1
    }
   ],
   "career_ok": true

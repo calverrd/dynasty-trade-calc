@@ -40,14 +40,7 @@ def frame(pos):
     if pos == "RB":      # no forty on file yet: its expected value for his pick, and the Day 3 cut fades in for a pick that isn't made yet, as rbte_model.build does
         m, P = d["model"], PM.load("RB"); nf = D.nf.where(new, P.no_forty).astype(float); nf = nf.where(nf.notna(), 1 / (1 + np.exp(-(m["nf"]["intercept"] + m["nf"]["coef"] * lp)))); a, b = m["d3_ramp"]; d3 = np.where(D.st == "proj", ((D.pick - a) / (b - a)).clip(0, 1), D.pick > m["d3_from"]); X = [lp, (D.rs_l / 100).where(new, P.rs) if "rs_l" in D else (D.rs / 100).where(new, P.rs), nf * d3]; c = "ph"
     if pos == "TE": P = PM.load("TE"); wt = D.wt_l.where(new, P.wt).astype(float); D["wt"], D["share"] = wt, D.ms_l.where(new, P.ms) if "ms_l" in D else D.ms.where(new, P.ms); X = [lp, (wt - RT.TE_HEAVY).clip(lower=0), D.share.clip(upper=RT.TE_CAP)]; c = "ph"
-    if pos == "QB":
-        P = PM.load("QB"); D["share"] = (D.cs / 100).where(new, P.rush_share)
-        cf = pd.to_numeric(D.cmp_final, errors="coerce"); z3 = pd.Series(np.nan, index=D.index)
-        for y in sorted(D.yr.unique()):
-            h = cf[(D.yr >= y - 3) & (D.yr < y)].dropna()
-            if len(h) >= 15 and h.std() > 0: z3.loc[D.yr == y] = (cf.loc[D.yr == y] - h.mean()) / h.std()
-        D["z3"] = z3; D["lst"] = pd.to_numeric(D.log_starts, errors="coerce")
-        X = [lp, D.share, D.z3, D.lst]; c = "ph"
+    if pos == "QB": P = PM.load("QB"); D["share"] = (D.cs / 100).where(new, P.rush_share); X = [lp, D.share]; c = "ph"
     D["X"] = list(np.column_stack([np.asarray(x, float) for x in X])); D["now"], D["now_tier"] = D[c], D.tier; return D.drop(columns=["tier"]), d
 
 
@@ -70,14 +63,14 @@ def held(A, f): return np.vstack([f(A[A.yr != y], A[A.yr == y]) for y in sorted(
 def position(pos):
     S = SPEC[pos]; h, s2, t = S["head"], S["second"], S["top"]; M = [s2, h, t]; D, d = frame(pos); A = D[D.yr.between(FIRST, LAST)].sort_values(["yr", "pick"], kind="stable").reset_index(drop=True); N, O = D[D.yr > LAST].reset_index(drop=True), D[D.yr.between(*OLD)].reset_index(drop=True); F = pd.concat([A, N], ignore_index=True); f = lambda label, m: lambda T, Q: odds(pos, T, Q, label, m)
     two, any_ = np.vstack([held(A, f("two", M)), f("two", M)(A, N)]), np.vstack([held(A, f("any", [h])), f("any", [h])(A, N)])[:, 0]; col = {k: 100 * two[:, j] for j, k in enumerate(M)}
-    if pos == "QB": gap = max(np.abs(col[k] - F[c]).max() for k, c in ((h, "ph"), (s2, "p2"), (t, "pe"))); say(f"QB (staging cmp_z_p3 + log_starts): max diff vs live file is {gap:.2f} points; showing refit odds and tiers")
+    if pos == "QB": gap = max(np.abs(col[k] - F[c]).max() for k, c in ((h, "ph"), (s2, "p2"), (t, "pe"))); cap = F.now_tier.map({n: ([100.1] + list(S["tiers"].values()))[i] for i, n in enumerate(S["tiers"])}); col[h], col[s2], col[t] = F.ph.where(F.ph < cap, F.ph - .1).values, F.p2.values, F.pe.values; say(f"QB: the refit form is within {gap:.2f} points of the live file; the live file's odds and tiers are what the tab shows")      # cap: the live tiers are cut on unrounded odds, so a 49.96% the file rounds to 50.0 is a Cornerstone; shown as 49.9
     if pos in ("WR", "TE"): any_ = F.now.values / 100
     slot = W.draft_only if pos == "WR" else PM.others(pos)["draft slot"]; Z = lambda B: (W.on(W.load(os.path.join(HERE, "wr_inputs.csv")), "two") if pos == "WR" else PM.on(PM.load(pos), "two")).merge(B[["yr", "pick"]], on=["yr", "pick"]).sort_values(["yr", "pick"], kind="stable").reset_index(drop=True); ja = (W.MARKS if pos == "WR" else PM.SPEC[pos]["marks"]).index(h); m = (N.st == "proj").values; a0, o0 = Z(A), Z(O); n0 = N.loc[~m, ["yr", "pick"]].merge(Z(N[~m]), on=["yr", "pick"], how="left")
     # (Dec 25, Gemini) a class still on the mock boards: his pick and rank as they are now. The inputs file has them as they were, and anyone who had moved got the middle rookie's odds
     up = N.loc[m, ["yr", "pick"]].assign(rank=N.rk[m].astype(float)); up["lp"], up["lr"], up["sq"] = np.log(up.pick), np.log(up["rank"] + 2), np.sqrt(up.pick); assert (np.diff(m * 1) >= 0).all(); n0 = pd.concat([n0, up], ignore_index=True)
     sl = np.r_[(W.held_out if pos == "WR" else PM.held_out)(a0, slot)[:, ja], slot(a0, n0)[:, ja]]
     if pos == "QB":      # the live projection's form (ridge, alpha 1, on log pick and rushing share) aimed at the best single season
-        g = lambda T, Q: BP.pred(BP.fit(np.stack(T.X.values)[:, :2], T.best_two.values), np.stack(Q.X.values)[:, :2]).clip(0); pb = np.r_[np.concatenate([g(A[A.yr != y], A[A.yr == y]) for y in sorted(A.yr.unique())]), g(A, N)].round(1)
+        g = lambda T, Q: BP.pred(BP.fit(np.stack(T.X.values), T.best_two.values), np.stack(Q.X.values)).clip(0); pb = np.r_[np.concatenate([g(A[A.yr != y], A[A.yr == y]) for y in sorted(A.yr.unique())]), g(A, N)].round(1)
     else: b = {(n, y): v for n, y, v in json.load(open(os.path.join(ROOT, "data", "predraft-b2s.json")))["pos"][pos]["rows"]}; gone = [n for n, y in zip(F.n, F.yr) if (n, y) not in b]; assert not gone, (pos, "no projection in data/predraft-b2s.json (run scripts/predraft/b2s_proj.py first)", gone); pb = np.array([b[(n, y)] for n, y in zip(F.n, F.yr)])      # not left blank: the page can't draw a row without one
     R = pd.DataFrame(dict(pos=pos, yr=F.yr, name=F.n, pick=F.pick, rd=F.rd_l if "rd_l" in F else F.rd, school=[next((x for x in q if isinstance(x, str)), "") for q in zip(F.last_college, F.college)], status=F.status, best_two=F.best_two, best_any=F.best_any, best_any_year=F.best_any_year, tier=[next(n for n, c in S["tiers"].items() if x >= c) for x in col[h]], p_head=col[h], p_second=np.maximum(col[s2], col[h]), p_top=np.minimum(col[t], col[h]), p_any=np.maximum(100 * any_, col[h]), projected=pb, slot=100 * sl, now=F.now, now_tier=F.now_tier))
     if pos == "TE": F["ms100"] = 100 * F.share

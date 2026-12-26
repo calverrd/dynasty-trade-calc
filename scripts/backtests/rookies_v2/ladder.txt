@@ -30,12 +30,12 @@ projected points, classes 2013-2023, 118 rookies with 2+ games, each class held 
   career 16+, classes 2011-2020: at season's end (138 drafted) said 11.8, did 12, AUC 0.802; after team games 4-15, once he has played 4: said 9.2, did 9.7 on average  shown
   career 18+, classes 2011-2020: at season's end (138 drafted) said 4.8, did 5, AUC 0.829; after team games 4-15, once he has played 4: said 3.4, did 3.9 on average  shown
 
-==== QB, best season, new model ====
-projected points, classes 2011-2023, 84 rookies with 2+ games, each class held out: average miss 3.84, middle miss 1.14; from rookie points a game alone 4.81 (difference -0.96 [90% -1.96, -0.09])
-  projected 0-6 (n 35): said 0.6, average 4.1, middle 0.0, 26% reached it, average miss 4.4; projected 6-10 (n 3): said 9.7, average 11.9, middle 9.9, 67% reached it, average miss 2.4; projected 10-14 (n 4): said 13.5, average 13.1, middle 13.4, 25% reached it, average miss 0.7; projected 14-40 (n 42): said 19.7, average 20.3, middle 21.2, 48% reached it, average miss 3.8
-  career 16+, classes 2011-2020: at season's end (117 drafted) said 41.2, did 41, AUC 0.884; after team games 4-15, once he has played 4: said 24.7, did 27.4 on average  shown
-  career 18+, classes 2011-2020: at season's end (117 drafted) said 36.7, did 37, AUC 0.919; after team games 4-15, once he has played 4: said 22.5, did 27.2 on average  shown
-  career 20+, classes 2011-2020: at season's end (117 drafted) said 32.9, did 33, AUC 0.943; after team games 4-15, once he has played 4: said 21.0, did 25.1 on average  shown
-  career 22+, classes 2011-2020: at season's end (117 drafted) said 25.8, did 26, AUC 0.897; after team games 4-15, once he has played 4: said 17.1, did 19.6 on average  shown
-  career 24+, classes 2011-2020: at season's end (117 drafted) said 17.2, did 17, AUC 0.932; after team games 4-15, once he has played 4: said 11.9, did 14.7 on average  shown
-  career 26+, classes 2011-2020: at season's end (117 drafted) said 13.2, did 13, AUC 0.961; after team games 4-15, once he has played 4: said 9.5, did 11.5 on average  shown
+==== QB, best season, live model ====
+projected points, classes 2011-2023, 84 rookies with 2+ games, each class held out: average miss 3.92, middle miss 1.94; from rookie points a game alone 4.81 (difference -0.89 [90% -1.63, -0.05])
+  projected 0-6 (n 28): said 1.3, average 2.4, middle 0.0, 18% reached it, average miss 3.2; projected 6-10 (n 3): said 9.3, average 11.3, middle 9.9, 67% reached it, average miss 7.7; projected 10-14 (n 6): said 12.7, average 8.9, middle 11.6, 33% reached it, average miss 5.1; projected 14-40 (n 47): said 20.0, average 19.8, middle 20.8, 49% reached it, average miss 4.0
+  career 16+, classes 2011-2020: at season's end (117 drafted) said 41.1, did 41, AUC 0.891; after team games 4-15, once he has played 4: said 25.2, did 27.4 on average  shown
+  career 18+, classes 2011-2020: at season's end (117 drafted) said 36.9, did 37, AUC 0.922; after team games 4-15, once he has played 4: said 22.7, did 27.2 on average  shown
+  career 20+, classes 2011-2020: at season's end (117 drafted) said 32.9, did 33, AUC 0.935; after team games 4-15, once he has played 4: said 20.9, did 25.1 on average  shown
+  career 22+, classes 2011-2020: at season's end (117 drafted) said 25.8, did 26, AUC 0.888; after team games 4-15, once he has played 4: said 17.2, did 19.6 on average  shown
+  career 24+, classes 2011-2020: at season's end (117 drafted) said 17.1, did 17, AUC 0.915; after team games 4-15, once he has played 4: said 11.8, did 14.7 on average  shown
+  career 26+, classes 2011-2020: at season's end (117 drafted) said 13.1, did 13, AUC 0.960; after team games 4-15, once he has played 4: said 9.4, did 11.5 on average  shown

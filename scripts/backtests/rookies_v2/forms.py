@@ -12,8 +12,8 @@ FINAL = 99; GRID = 60
 SPEC = {      # rungs: the marks shown. head / second: hit and starter. kind: "two" = best two of Years 1-3 averaged, "one" = best one of them. gate: games that make a season. live / C: the live rookie page's inputs and strength
     "WR": dict(rungs=[10, 12, 14, 16, 18, 20], head=14, second=12, kind="two", gate=7, how="healthy", live=["prior", "U", "A"], C=.3, first=2011),
     "RB": dict(rungs=[10, 12, 14, 16, 18, 20], head=14, second=12, kind="two", gate=7, how="healthy", live=["prior", "ppg", "A"], C=.3, first=2011),
-    "TE": dict(rungs=[8, 10, 12, 14, 16, 18], head=12, second=10, kind="two", gate=7, how="healthy", live=["lp", "U", "A"], C=.3, first=2013, lam=.15),
-    "QB": dict(rungs=[16, 18, 20, 22, 24, 26], head=20, second=16, kind="one", gate=8, how="played", live=["prior", "ppg", "A"], C=.03, first=2011, lam=.15)}
+    "TE": dict(rungs=[8, 10, 12, 14, 16, 18], head=12, second=10, kind="two", gate=7, how="healthy", live=["lp", "U", "A"], C=.3, first=2013, lam=.15),      # NUMBERS.md N235, PLAN.md Amendment 5 (half-life ~4.6 games)
+    "QB": dict(rungs=[16, 18, 20, 22, 24, 26], head=20, second=16, kind="one", gate=8, how="played", live=["prior", "ppg", "A"], C=.03, first=2011, lam=.15)}      # NUMBERS.md N235, PLAN.md Amendment 5 (tab still shows live, Amendment 2)
 ll = lambda y, p: -(y * np.log(np.clip(p, 1e-3, 1 - 1e-3)) + (1 - y) * np.log(1 - np.clip(p, 1e-3, 1 - 1e-3))); lgt = lambda p: np.log(np.clip(p, 1e-3, 1 - 1e-3) / (1 - np.clip(p, 1e-3, 1 - 1e-3))); sig = lambda z: 1 / (1 + np.exp(-z))
 def auc(y, p): a, b = p[y == 1], p[y == 0]; return float((a[:, None] > b[None]).mean() + .5 * (a[:, None] == b[None]).mean()) if len(a) and len(b) else np.nan
 def rps(v, P, rungs): return ((P - (v[:, None] >= np.array(rungs) - 1e-9)) ** 2).sum(1)
