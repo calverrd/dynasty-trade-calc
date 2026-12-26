@@ -66,6 +66,50 @@ html.nl.tidy #tidyBar svg { width: 22px; height: 22px; }
 html.nl.tidy body { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
 @media (prefers-reduced-transparency: reduce) { html.nl.tidy.glass #tidyBar { background: #ffffff; -webkit-backdrop-filter: none; backdrop-filter: none; } html.nl.tidy.glass.dark #tidyBar { background: #171b21; } }
 
+/* ---- every page (Dec 26, DESIGN.md stage 1) ----
+   Boxes you type in or pick from: 16px. An iPhone zooms the whole page in when one under 16px is tapped, and leaves it there. League, Sync and search windows too. */
+html.nl.tidy body :is(select, textarea, input:not([type="range"], [type="checkbox"], [type="radio"], [type="file"])) { font-size: 16px !important; }
+html.nl.tidy body select { font-weight: 500; }
+html.nl.tidy body :is(input, textarea)::placeholder { font-size: 14px; }   /* the zoom goes by the box, not its hint */
+html.nl.tidy :is(#searchA, #searchB) { padding-inline: 10px; }
+html.nl.tidy :is(#searchA, #searchB)::placeholder { font-size: 13px !important; }
+/* numbers: the page's own font, every digit the same width, so they line up. The usual layout sets some of them in a typewriter font */
+html.nl.tidy body { font-variant-numeric: tabular-nums; }
+html.nl.tidy body :is(button, select, input, textarea) { font-variant-numeric: inherit; }
+html.nl.tidy body :is(.tabular-nums, .font-mono, .num, .pmn-mono, .cm-rk, .cm-val, .cm-num, .calc-val), html.nl.tidy body :is(#totA, #totB, #rawA, #rawB, #chartBody td), html.nl.tidy body svg text {   /* ids on their own: in one list they'd lend the classes their weight, and check_tidy's wide font couldn't reach them */
+  font-family: 'Inter', system-ui, -apple-system, sans-serif !important; }
+/* 44px to tap. A name in a row gets a taller tap, not a taller row */
+html.nl.tidy :is(#ideaSelGrid select, #chartCtlRight select, #chartCtlRight button, #ideaTolRow button, #ideaArchRow button, #ideaMeRow button) { min-height: 44px; }
+html.nl.tidy :is(#ideaTolRow button, #ideaArchRow button, #ideaMeRow button, [data-mktwhy], [data-y2own]) { min-width: 44px; }
+html.nl.tidy :is(#sellCard button[data-player], #roomCard button[data-player], button[data-y2open].truncate) { padding-block: 14px; margin-block: -14px; }
+html.nl.tidy #roomCard tr:has(button[data-player]) > td { height: 44px; }
+html.nl.tidy #view-stats li:has(> button[data-player]) { min-height: 44px; align-items: center; }   /* Usage's two lists: the rows were 19px apart under 44px names, so a tap could open the next man's card */
+html.nl.tidy [data-projrange] { min-width: 44px; margin-inline: -8px; }
+html.nl.tidy #nlPalList [role="option"], html.nl.tidy #nlPalList button { min-height: 44px; }
+html.nl.tidy #nlPalInput { padding-block: 12px; margin-block: -12px; }
+html.nl.tidy #pmn #pmnTabs button { min-width: 44px; }
+html.nl.tidy div:has(> #projCmpA) { grid-template-columns: auto minmax(0, 1fr); }   /* a whole name at 16px needs the row */
+html.nl.tidy #projCmpA { grid-column: 1 / -1; }
+/* the value settings, opened: a finger's height for the three buttons and the sliders */
+html.nl.tidy.tidy-set #valBar .src-btn { min-width: 48px; min-height: 44px; }
+html.nl.tidy.tidy-set #valBar input[type="range"] { flex: 1 1 120px; width: 120px; height: 44px; }
+html.nl.tidy.tidy-set #valBar :is(#blendWrap, label:has(> #fairSlider), span:has(> label > #adjSlider), label:has(> #adjSlider)) { flex: 1 1 100%; }
+/* the League and Sync windows: at 16px the two boxes no longer fit side by side, so one goes under the other; a saved league's name, then its box, then its buttons */
+html.nl.tidy :is(#leagueModal, #syncModal) :is(button, input) { min-height: 44px; }
+html.nl.tidy :is(#btnCloseLeagueModal, #btnCloseSync) { min-width: 44px; margin: -8px -8px -8px 0; }
+html.nl.tidy #leagueModal div:has(> #newLeagueInput) { flex-direction: column; }
+html.nl.tidy #leagueModal :is(#newLeagueInput, #newLeagueUser) { width: 100%; flex: none; }
+html.nl.tidy #savedLeaguesList { max-height: 42vh; }
+html.nl.tidy #savedLeaguesList > div { flex-direction: column; align-items: stretch; }
+html.nl.tidy #savedLeaguesList label { display: flex; align-items: center; gap: 8px; width: 100%; font-size: 12px; }
+html.nl.tidy #savedLeaguesList input { flex: 1 1 0; width: auto; min-width: 0; padding-inline: 8px; }
+html.nl.tidy #savedLeaguesList > div > :last-child > button { flex: 1 1 auto; font-size: 12px; }
+html.nl.tidy #savedLeaguesList [data-delleague] { flex: none; min-width: 44px; }
+/* the idea finder: his name and value whole at 16px, so Filters goes under it */
+html.nl.tidy #ideaMobBar { flex-wrap: wrap; }
+html.nl.tidy #ideaMobSlot, html.nl.tidy #ideaFiltersBtn { flex: 1 1 100%; }
+html.nl.tidy #chartSheetMount select { max-width: none; }
+
 /* ---- pages: less air around the first thing ---- */
 html.nl.tidy main { padding-top: 10px; }
 html.nl.tidy main > [id^="view-"][id] { margin-top: 0; }
@@ -221,7 +265,7 @@ html.nl.tidy #view-chart > details:not(.tidy-how) ~ div { background: none !impo
 html.nl.tidy #chartMobList { margin: 0 -12px; border-top: 1px solid var(--td-line); }
 html.nl.tidy #chartMobList .cm-row { padding: 7px 12px; border: 0; border-bottom: 1px solid var(--td-line); min-height: 58px; box-sizing: border-box; }
 html.nl.tidy #chartMobList .cm-row > :first-child { min-height: 44px; }
-html.nl.tidy #chartMobList .cm-row button[data-player] { min-height: 0; min-width: 0; padding-block: 13px; margin-block: -13px; font-size: 15px; font-weight: 600; }
+html.nl.tidy #chartMobList .cm-row button[data-player] { min-height: 0; min-width: 0; padding-block: 14px; margin-block: -14px; font-size: 15px; font-weight: 600; }
 html.nl.tidy #chartMobList .cm-row:not(.cm-open) .cm-more { display: none; }
 html.nl.tidy #chartMobList .cm-val { font-size: 15px; }
 
