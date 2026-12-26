@@ -193,7 +193,9 @@ Nothing comes off the January list; 2024-2026 weren't read.
 
 **Dec 26 2026, shadow run of six of 2027's filed looks (reviews/prospect_shadow_2, another tool; checked in scripts/backtests/shadow2_check; scored in 2026):** recruiting rating pooled +0.0009 [−0.0009, +0.0026]; RB + TE early declare +0.0019 [−0.0021, +0.0061] (both in the filed form;
 the run's own +0.0029 and +0.0057 are more than half a scoring fault); RB shared backfield +0.0005 at 15+; WR pick against rank +0.0051 (its trigger hadn't fired); TE yard share capped, 12+, worse. **None passes. Proposed: struck from 2027's eight, no replay** (Fable and the owner decide).
-WR EPA: a stand-in for the frozen form, −0.0009 [−0.0023, +0.0004]: stays on the list as frozen. Left for January: QB sack rate, WR EPA, WR breakout by games played, QB career starts.
+WR EPA: a stand-in for the frozen form, −0.0009 [−0.0023, +0.0004]: stays on the list as frozen.
+**Same day, the last three (a55cda6; reproduced and checked, shadow2_check/PLAN2.md):** QB sack rate +0.0062 [+0.0043, +0.0082], 0 of 13; WR breakout by games played +0.0018 [−0.0023, +0.0053] after a repair (as run +0.0028); QB career starts −0.0013 [−0.0068, +0.0046], 8 of 13, gone without its best three. **None passes.**
+WR EPA in its exact form: −0.0013 [−0.0025, −0.0000] with the decay picked in the folds, 9 of 13; −0.0006 without its best three. **Not a pass; January runs it as frozen.** Proposed: the other seven leave 2027's list (Fable and the owner decide).
 
 ## Next-year odds (age / Year 1–3 players)
 - contracts_lab: own cap share, new paid competition, both (WR, TE).

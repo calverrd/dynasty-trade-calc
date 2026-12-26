@@ -3,6 +3,7 @@ WR expected points with the decay picked inside each fold; what columns of rando
 import contextlib, io, os, sys
 import numpy as np, pandas as pd
 R, RAW = os.path.abspath(sys.argv[1]), sys.argv[2]; os.environ["REPO_DIR"] = R; f = f"{R}/reviews/prospect_shadow_2/phase1_5_3_2.py"; S = open(f).read(); sys.argv = [f, RAW]
+a=S.index("    # 200-trial whole-search shuffle across EPA_GRID"); b=S.index("    # Y1-3 14+ LL"); N={"__file__":f,"__name__":"x"}
 with contextlib.redirect_stdout(io.StringIO()): exec(compile(S[:a].replace("for _ in range(200)","for _ in range(1)")+S[b:],"p1","exec"),N)
 g=lambda k:N[k]; Y,yr,X0,ep,cy,ms,G=g("Y_WR_B2S"),g("yrs_wr"),g("X_wr0"),g("ep_ex"),g("cy_ex"),g("ms_ex"),g("EPA_GRID"); L,rps,st,fmt=g("loco_b2s_irls"),g("rps_vec"),g("class_stats"),g("fmt_st"); W=g("WR"); assert W.yr.max()<=2023
 X=lambda d:np.column_stack([X0,np.where(np.isfinite(ep),ep*d**(cy-1),np.nan),ms]); base=rps(L(yr,X0,Y),Y); full={d:L(yr,X(d),Y) for d in G}

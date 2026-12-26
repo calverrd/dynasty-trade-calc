@@ -31,3 +31,30 @@ Fit the way the plan filed it (one shared coefficient inside a pooled fit), both
 - My plan asked for a 0.0001 match between the pooled fit at zero and the separate models. It came out 0.0005 and 0.0002. That's likely solver tolerance, far too small to matter here, but it missed what I wrote.
 - The RB part of both pooled tests uses a plain logistic, not the live ridge, as the shadow run did.
 - All of this is on today's inputs, before January's refit. The new baseline could move a flat result a little, not turn it into a clear pass.
+
+---
+
+# Second check: the last four tests (a55cda6; rules for the one repair in PLAN2.md, filed at f5a9c70)
+
+`check2.py`'s first run stopped on a line lost in copying, before it computed anything; the line was put back and nothing else changed. Printout: `out2.txt`. `phase1_5_3_2.py` and `phase2_qb_sacks.py` were rerun from the public files, and every number they print matches the brief.
+
+| Idea | Result | Read |
+|---|---|---|
+| #1 QB sack rate | 20+: +0.0062 [+0.0043, +0.0082], better in 0 of 13 classes. Repeats year to year (+0.47) | **Drop.** It fits every input at once, so this morning's scoring fault isn't in it |
+| #3 WR breakout, games played | As run: +0.0028 log loss, +0.0007 RPS. Repaired: +0.0018 [−0.0023, +0.0053], +0.0007 [−0.0001, +0.0015] | **Drop.** The run counted only games with a catch, see below |
+| #5 QB career starts, 15+ attempts | 20+: −0.0013 [−0.0068, +0.0046], 8 of 13; +0.0025 without its best three | **Drop** |
+| #7 TE yard share, cap 22% | 12+: +0.0050; 17+: −0.0107 on 9 hits. The committed code prints the brief's numbers, and separate code agrees | **Drop at 12+, leave 17+ as live** |
+| #2 WR EPA per target, exact form | Decay picked inside each fold: −0.0013 [−0.0025, −0.0000], 9 of 13; −0.0006 without its best three | **Keep as frozen. Not a pass** |
+
+- **Sack rate:** random numbers in the same two columns cost +0.0040 on average, and +0.0062 or worse in 41% of 200 tries. So the size is ordinary for a column with nothing in it. Losing all 13 classes is rarer (2%), but nothing here says sack rate helps.
+- **Breakout:** the box score lists a receiver only when he has a catch. 14 of the 26 receivers it newly calls early breakouts had a target in a game left out, so their share was too high. Counting those games leaves 16 and the same verdict. A game played with no target still can't be seen.
+- **WR EPA:** quote the −0.0013, not the −0.0022. The −0.0022 uses the decay (0.7) that did best on these same classes; picked fairly, most folds choose 0.8. The +0.0030 on 2005–2010 still stands against it.
+- **Side note, not a finding:** the brief says dropping breakout altogether helps by 0.0255 walking forward. With each class held out it's 0.0000, better in 4 of 13 classes. That's a question for February's F2, not a reason to act.
+
+**Still missing from the repo:** the code for the nested WR number and for the sack rate's no-idea check. `check2.py` now covers both.
+
+**Budget:** all of 2027's eight filed prospect looks but WR EPA have now been scored, in 2026. None can be January evidence.
+
+## Where I'd look hardest for my own error
+- The breakout repair scales the team's yards by a ratio of game counts, because neither file says which games had a target and no catch.
+- I reran their scripts and didn't rebuild the player matching. A wrong match by name would be in both.
