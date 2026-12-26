@@ -1,0 +1,40 @@
+=== 100-SEED WITHIN-CLASS PERMUTATION TESTS (yr<=2023) ===
+  RB cont + wyd_car           : real=-0.0036 | null med=+0.0009 min=-0.0062 | 8/100 beat real (p=0.08)
+  RB cont + td_pg             : real=-0.0032 | null med=+0.0008 min=-0.0048 | 5/100 beat real (p=0.05)
+  RB bin(C=0.3) + wyd_car     : real=-0.0041 | null med=+0.0017 min=-0.0084 | 8/100 beat real (p=0.08)
+  TE + prog_te_10y (TE-U)     : real=-0.0064 | null med=+0.0017 min=-0.0282 | 6/100 beat real (p=0.06)
+  TE + ys6_log                : real=-0.0162 | null med=+0.0015 min=-0.0165 | 1/100 beat real (p=0.01)
+  TE ys6_log consistent: 11-23 dLL=-0.0162 AUC=0.895 | 05-10 dLL=+0.0245 AUC=0.743
+  WR + tm_2yr_pos (WR)        : real=-0.0052 | null med=+0.0010 min=-0.0088 | 1/100 beat real (p=0.01)
+
+=== TOP MOVERS ===
+  Top 5 helped (RB + wyd_car):
+    Kyren Williams         (2022 Notre Dame   pk164, B2S=19.1):  4.7% ->  6.2% | dLL=-0.261 | wyd_car_c=0.829
+    Jonathan Taylor        (2020 Wisconsin    pk 41, B2S=19.7): 29.8% -> 37.7% | dLL=-0.233 | wyd_car_c=1.125
+    Dalvin Cook            (2017 Florida St.  pk 41, B2S=17.4): 29.3% -> 36.3% | dLL=-0.216 | wyd_car_c=1.123
+    Trent Richardson       (2012 Alabama      pk  3, B2S=13.0): 98.7% -> 98.4% | dLL=-0.191 | wyd_car_c=0.874
+    Rashaad Penny          (2018 San Diego St pk 27, B2S= 6.9): 49.3% -> 38.9% | dLL=-0.187 | wyd_car_c=0.228
+  Top 3 hurt (RB + wyd_car):
+    James Cook             (2022 Georgia      pk 63, B2S=15.6): 16.7% -> 12.3% | dLL=+0.301 | wyd_car_c=0.294
+    Kenneth Walker III     (2022 Michigan St. pk 41, B2S=15.0): 22.9% -> 19.3% | dLL=+0.171 | wyd_car_c=0.403
+    Josh Jacobs            (2019 Alabama      pk 24, B2S=15.1): 40.3% -> 34.2% | dLL=+0.164 | wyd_car_c=0.369
+  Top 5 helped (TE + prog_te_10y):
+    Mark Andrews           (2018 Oklahoma     pk 86, B2S=15.1):  6.8% -> 10.3% | dLL=-0.414 | prog_pos_10y=0.073
+    Sam LaPorta            (2023 Iowa         pk 34, B2S=15.4): 21.3% -> 32.1% | dLL=-0.410 | prog_pos_10y=0.766
+    George Kittle          (2017 Iowa         pk146, B2S=18.9):  3.3% ->  4.5% | dLL=-0.314 | prog_pos_10y=-0.206
+    Zach Ertz              (2013 Stanford     pk 35, B2S=12.3): 16.1% -> 21.0% | dLL=-0.265 | prog_pos_10y=0.311
+    Tyler Eifert           (2013 Notre Dame   pk 21, B2S=12.2): 26.7% -> 34.3% | dLL=-0.250 | prog_pos_10y=0.500
+  Top 3 hurt (TE + prog_te_10y):
+    Dallas Goedert         (2018 South Dakota pk 49, B2S=12.1): 13.7% ->  7.3% | dLL=+0.633 | prog_pos_10y=-2.303
+    Evan Engram            (2017 Mississippi  pk 23, B2S=15.1): 33.4% -> 19.0% | dLL=+0.561 | prog_pos_10y=-2.303
+    Trey McBride           (2022 Colorado St. pk 55, B2S=15.7): 12.7% -> 10.9% | dLL=+0.147 | prog_pos_10y=-1.220
+  Top 5 helped (WR + tm_2yr_pos):
+    DeVonta Smith          (2021 Alabama      pk 10, B2S=14.7):  8.7% -> 18.5% | dLL=-0.759 | tm_2yr_pos=0.972
+    Martavis Bryant        (2014 Clemson      pk118, B2S=14.2):  4.4% ->  9.0% | dLL=-0.707 | tm_2yr_pos=0.530
+    Jarvis Landry          (2014 LSU          pk 63, B2S=15.9): 10.3% -> 17.9% | dLL=-0.554 | tm_2yr_pos=-0.050
+    Jaylen Waddle          (2021 Alabama      pk  6, B2S=15.6): 29.3% -> 48.2% | dLL=-0.499 | tm_2yr_pos=0.950
+    Amon-Ra St. Brown      (2021 USC          pk112, B2S=18.7):  9.9% -> 15.8% | dLL=-0.466 | tm_2yr_pos=-0.390
+  Top 3 hurt (WR + tm_2yr_pos):
+    Cooper Kupp            (2017 Eastern Wash pk 69, B2S=16.9):  4.8% ->  2.8% | dLL=+0.532 | tm_2yr_pos=-2.303
+    Kenny Golladay         (2017 Northern Ill pk 96, B2S=14.7):  7.9% ->  4.8% | dLL=+0.494 | tm_2yr_pos=-2.303
+    Deebo Samuel           (2019 South Caroli pk 36, B2S=16.6): 21.8% -> 13.6% | dLL=+0.468 | tm_2yr_pos=-2.303

@@ -1,0 +1,19 @@
+=== TE `ryd_adj` (JJ-style age+SOS adj rec yds / team pass att) & + `prog_te_10y` ===
+  TE + ryd_adj                : 11-23 dLL=-0.0060 Brier=0.0588 AUC=0.873 | no1=-0.0034 | WF=-0.0060 | 05-10=-0.0023 AUC05=0.812
+  TE + prog_te_10y            : 11-23 dLL=-0.0064 Brier=0.0593 AUC=0.880 | no1=-0.0041 | WF=-0.0051 | 05-10=-0.0005 AUC05=0.850
+  TE + ryd_adj + prog_te_10y  : 11-23 dLL=-0.0131 Brier=0.0576 AUC=0.885 | no1=-0.0089 | WF=-0.0110 | 05-10=-0.0037 AUC05=0.847
+  TE + ryd_adj (100-perm)     : real=-0.0060 | null med=+0.0024 min=-0.0098 | 5/100 beat real (p=0.05)
+  TE + ryd_adj + prog_te_10y  : real=-0.0131 | null med=+0.0038 min=-0.0248 | 3/100 beat real (p=0.03)
+
+=== WR `lr + ed + clip(prod, floor)` SENSITIVITY (vs LIVE `lr + ed + eb`) ===
+  no clip        ( 0.0% clipped): 11-23 dLL=-0.0003 AUC=0.820 | WF=-0.0070 | 05-10=-0.0010 AUC05=0.806
+  clip >= -2.00  ( 5.6% clipped): 11-23 dLL=-0.0002 AUC=0.820 | WF=-0.0066 | 05-10=-0.0011 AUC05=0.807
+  clip >= -1.50  (25.1% clipped): 11-23 dLL=+0.0000 AUC=0.820 | WF=-0.0047 | 05-10=-0.0019 AUC05=0.805
+  clip >= -1.25  (40.6% clipped): 11-23 dLL=-0.0006 AUC=0.823 | WF=-0.0048 | 05-10=-0.0039 AUC05=0.804
+  clip >= -1.00  (59.7% clipped): 11-23 dLL=-0.0018 AUC=0.828 | WF=-0.0093 | 05-10=-0.0060 AUC05=0.804
+  clip >= -0.75  (72.7% clipped): 11-23 dLL=-0.0002 AUC=0.824 | WF=-0.0140 | 05-10=-0.0020 AUC05=0.800
+  clip >= -0.50  (86.2% clipped): 11-23 dLL=+0.0004 AUC=0.826 | WF=-0.0173 | 05-10=+0.0036 AUC05=0.794
+
+  WR `lr+ed+clip(prod,-1.0)` vs `lr+ed` (no breakout at all): dLL=-0.0007
+  WR `lr+ed+eb` (live binary) vs `lr+ed` (no breakout at all): dLL=+0.0011
+  WR pc(-1.0) over lr+ed      : real=-0.0007 | null med=+0.0010 min=-0.0062 | 18/100 beat real (p=0.18)
