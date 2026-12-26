@@ -1,0 +1,68 @@
+==========================================================================
+PART 1: PROSPECTS 2.0 — QB cmp_z_p3 + log_starts (yr <= 2023 only)
+==========================================================================
+
+QB 2011-2023, n=150; class held out (LOCO), C=0.3, vs [lp, rush_share]:
+  14+ hits 45 | base 0.3863 | chg +0.0022 [-0.0143, +0.0195] | flip p=0.642 | WF -0.0013 | no3 +0.0126 | AUC 0.874->0.877 | Rd1-3 +0.0099
+  16+ hits 38 | base 0.3407 | chg -0.0006 [-0.0270, +0.0272] | flip p=0.551 | WF +0.0000 | no3 +0.0100 | AUC 0.876->0.895 | Rd1-3 +0.0007
+  17+ hits 34 | base 0.3292 | chg -0.0343 [-0.0702, +0.0035] | flip p=0.087 | WF -0.0262 | no3 -0.0123 | AUC 0.887->0.925 | Rd1-3 -0.0414
+  18+ hits 32 | base 0.3248 | chg -0.0418 [-0.0771, -0.0054] | flip p=0.052 | WF -0.0361 | no3 -0.0191 | AUC 0.881->0.930 | Rd1-3 -0.0520
+  19+ hits 32 | base 0.3248 | chg -0.0418 [-0.0771, -0.0054] | flip p=0.052 | WF -0.0361 | no3 -0.0191 | AUC 0.881->0.930 | Rd1-3 -0.0520
+  20+ hits 30 | base 0.3296 | chg -0.0401 [-0.0751, -0.0048] | flip p=0.040 | WF -0.0285 | no3 -0.0184 | AUC 0.868->0.919 | Rd1-3 -0.0472
+  21+ hits 25 | base 0.3349 | chg -0.0296 [-0.0789, +0.0197] | flip p=0.154 | WF -0.0143 | no3 -0.0105 | AUC 0.833->0.890 | Rd1-3 -0.0310
+  22+ hits 19 | base 0.2915 | chg -0.0008 [-0.0432, +0.0451] | flip p=0.452 | WF +0.0167 | no3 +0.0125 | AUC 0.815->0.854 | Rd1-3 +0.0079
+  24+ hits 13 | base 0.2140 | chg +0.0092 [-0.0083, +0.0327] | flip p=0.625 | WF +0.0200 | no3 +0.0142 | AUC 0.851->0.851 | Rd1-3 +0.0181
+  26+ hits  9 | base 0.1751 | chg +0.0153 [-0.0018, +0.0403] | flip p=0.847 | WF +0.0167 | no3 +0.0193 | AUC 0.880->0.846 | Rd1-3 +0.0296
+
+  ALL 6 PAGE MARKS AVG (16,18,20,22,24,26+): chg -0.0098 [-0.0356, +0.0179] | flip p=0.273 | no3 +0.0006
+
+  Component breakdown at 20+ (n=150, hits=30):
+    z3 only           : 0.2940 (chg -0.0356 [-0.0699, -0.0009], flip p=0.059, no3 -0.0148, AUC 0.916)
+    log_starts only   : 0.3242 (chg -0.0054 [-0.0112, +0.0007], flip p=0.109, no3 +0.0001, AUC 0.873)
+    z3 + log_starts   : 0.2895 (chg -0.0401 [-0.0751, -0.0048], flip p=0.040, no3 -0.0184, AUC 0.919)
+
+  2005-2010 out-of-era check (clean z3 only; NO raw % mixing):
+    16+ (hits 10) z3 only         : all +0.0109 (n=75) | real-z classes +0.0158 (n=53)
+    16+ (hits 10) log_starts only : all -0.0149 (n=75) | real-z classes -0.0065 (n=53)
+    16+ (hits 10) z3 + log_starts : all -0.0014 (n=75) | real-z classes +0.0110 (n=53)
+    20+ (hits  2) z3 only         : all +0.0195 (n=75) | real-z classes +0.0334 (n=53)
+    20+ (hits  2) log_starts only : all -0.0224 (n=75) | real-z classes -0.0073 (n=53)
+    20+ (hits  2) z3 + log_starts : all +0.0031 (n=75) | real-z classes +0.0299 (n=53)
+
+  Parity check: [lp, rsh] base vs data/predraft-qb.json held-out ph: max diff 0.11 pts (mean 0.03 pts)
+
+==========================================================================
+PART 2: ROOKIES 2.0 — QB & TE lam=0.15 pulled (strictly nested, no leak)
+==========================================================================
+
+--- QB (2011-2023, n=84, hits=29, answer open n=73, hits=18) ---
+  Base (live odds, lam=0)       : LL 0.3845 | AUC 0.892
+  Live page R (yr>=2011)        : LL 0.4772 | AUC 0.892
+  lam=0.15 vs lab base (lam=0)  : LL 0.3588 | chg -0.0256 [-0.0534, -0.0010] | flip p=0.044 | WF -0.0445 | no3 -0.0069 | open -0.0295 | AUC 0.902
+  lam=0.15 vs live R            : LL 0.3588 | chg -0.1184 [-0.1568, -0.0833] | flip p=0.000 | WF -0.0445 | no3 -0.0965 | open -0.0530 | AUC 0.902
+  cmp+lst prior only (lam=0)    : LL 0.3480 | chg -0.0364 [-0.0711, -0.0010] | flip p=0.068 | WF -0.0529 | no3 -0.0018 | open -0.0419 | AUC 0.911
+  stacked (cmp+lst + lam=0.15)  : LL 0.3294 | chg -0.0551 [-0.1062, -0.0080] | flip p=0.031 | WF -0.0900 | no3 -0.0144 | open -0.0634 | AUC 0.924
+  stacked vs live R             : LL 0.3294 | chg -0.1479 [-0.1989, -0.1000] | flip p=0.000 | WF -0.0900 | no3 -0.1270 | open -0.0869 | AUC 0.924
+  All 6 rungs (lam=0.15 vs 0): 16:-0.0081 18:-0.0159 20:-0.0256 22:-0.0296 24:-0.0365 26:-0.0173
+  OWN-GAME-ORDER SHUFFLE (200 trials, live prior): base 0.3845, obs 0.3588 (-0.0256) | random order beat obs: 2/200 (p=0.010)
+  2005-2010 out-of-era (n=36, hits=2): lam=0 0.2047 | lam=0.15 0.2007 (chg -0.0040)
+  2005-2010 QB cmp+lst (n=36, hits=2): prior only chg +0.0028 | stacked chg +0.0145
+
+--- TE (2011-2023, n=138, hits=13, answer open n=138, hits=13) ---
+  Base (live odds, lam=0)       : LL 0.2242 | AUC 0.910
+  Live page R (yr>=2013)        : LL 0.2640 | AUC 0.885
+  lam=0.15 vs lab base (lam=0)  : LL 0.2055 | chg -0.0187 [-0.0450, +0.0049] | flip p=0.127 | WF -0.0283 | no3 +0.0017 | open -0.0187 | AUC 0.931
+  lam=0.15 vs live R            : LL 0.2347 | chg -0.0293 [-0.0728, +0.0139] | flip p=0.197 | WF -0.0283 | no3 -0.0019 | open -0.0293 | AUC 0.924
+  All 6 rungs (lam=0.15 vs 0): 8:-0.0018 10:-0.0097 12:-0.0187 14:-0.0098 16:-0.0008 18:-0.0008
+  OWN-GAME-ORDER SHUFFLE (200 trials, live prior): base 0.2242, obs 0.2055 (-0.0187) | random order beat obs: 4/200 (p=0.020)
+  2005-2010 out-of-era (n=68, hits=7): lam=0 0.1902 | lam=0.15 0.1898 (chg -0.0005)
+
+==========================================================================
+PART 3: DATA INTEGRITY & LOCK CHECK
+==========================================================================
+  locked_2024_2026.csv SHA-256 matches: ad4a3b3b8d32
+  prospects-beta.json: 2024 excluded on all 4 positions (2026-12-24)
+  rookies-beta.json WR: shows=new, rows=481, auc={'new': 0.959, 'live': 0.938, 'ppg': 0.956, 'draft': 0.787}
+  rookies-beta.json RB: shows=live, rows=320, auc={'new': 0.872, 'live': 0.865, 'ppg': 0.881, 'draft': 0.836}
+  rookies-beta.json TE: shows=new, rows=221, auc={'new': 0.925, 'live': 0.863, 'ppg': 0.853, 'draft': 0.842}
+  rookies-beta.json QB: shows=new, rows=174, auc={'new': 0.924, 'live': 0.912, 'ppg': 0.855, 'draft': 0.852}
