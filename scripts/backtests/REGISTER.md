@@ -191,6 +191,10 @@ Nothing comes off the January list; 2024-2026 weren't read.
   - **RB (`14+`):** `boa_exp`, `pts_adj`, `wyd_adj`, `ryd_adj`, `jj_rb_*` flat/worse (`−0.0002` to `+0.0013`); replacing `rs` much worse (`+0.0042` to `+0.0124`).
   - **TE (`12+`, pre-register for `2024–2026`, `n=14` hits):** **`ryd_adj`** (age+SOS-adj receiving yds/team pass att, zero tuned cutoffs) `11–23 −0.0060` (`−0.0105` vs DC, `90% CI [−0.0112, −0.0004]`, `8/13`, `Brier 0.0602→0.0588`, `AUC 0.867→0.873`, `no1 −0.0034`, `WF −0.0060`, `05–10 −0.0023`), `5/100` shuffle (`p=0.05`). Stacked with `prog_te_10y`: `−0.0131` (`Brier 0.0576`, `AUC 0.885`, `no1 −0.0089`, `WF −0.0110`, `05–10 −0.0037`), `3/100` shuffle (`p=0.03`).
 
+**Dec 26 2026, shadow run of six of 2027's filed looks (reviews/prospect_shadow_2, another tool; checked in scripts/backtests/shadow2_check; scored in 2026):** recruiting rating pooled +0.0009 [−0.0009, +0.0026]; RB + TE early declare +0.0019 [−0.0021, +0.0061] (both in the filed form;
+the run's own +0.0029 and +0.0057 are more than half a scoring fault); RB shared backfield +0.0005 at 15+; WR pick against rank +0.0051 (its trigger hadn't fired); TE yard share capped, 12+, worse. **None passes. Proposed: struck from 2027's eight, no replay** (Fable and the owner decide).
+WR EPA: a stand-in for the frozen form, −0.0009 [−0.0023, +0.0004]: stays on the list as frozen. Left for January: QB sack rate, WR EPA, WR breakout by games played, QB career starts.
+
 ## Next-year odds (age / Year 1–3 players)
 - contracts_lab: own cap share, new paid competition, both (WR, TE).
 - Near-miss items 8–9 and R2-E / R2-F: young WR / TE cap share, log pick, Years 1–4, QB quality, QB change.
