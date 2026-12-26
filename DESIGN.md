@@ -58,7 +58,7 @@ The New layout is opt-in (`dtc_tidy`, everything under `html.nl.tidy`). Off by d
 - **[changed]** One builder at a time in `tidy.css` and `tidy.js`. Each stage is its own branch off `main`, confirmed by Gemini, live only on the owner's push.
 
 ## 7. Stages
-1. **Phone fixes:** typing boxes to 16px, small tap targets, numbers in one font. Built Dec 26 (branch `tidy-phone`); needs Gemini's confirmation.
+1. **Phone fixes:** typing boxes to 16px, small tap targets, numbers in one font. Built Dec 26 (branch `tidy-phone`); Gemini confirmed it the same day.
 2. **Computer:** the switch, the tokens, Trade Calc and Trade Chart.
 3. **Computer:** League's four tabs and the player card.
 4. **Draft Board,** then the other framed pages.
