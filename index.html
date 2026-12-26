@@ -3913,7 +3913,7 @@
               const pkId = pickLookup[`${yr}_${rd}_${slot}`];
               if (pkId !== undefined) {
                 const via = currOwnerRid === origR.roster_id ? 'own' : (newT[origKey]?.n || 'traded');
-                newT[ownerKey].pk.push([pkId, via]);
+                newT[ownerKey].pk.push([pkId, via, origKey]);
               }
             });
           }
@@ -5508,7 +5508,7 @@
             <div class="text-[#5d6672] dark:text-[#98a2ae]">${Math.abs(cal.best - 1) <= 0.15 ? 'Your league trades about the way KTC’s adjustment expects.' : cal.best < 1 ? 'Your league pays less of a premium for studs than KTC assumes.' : 'Your league pays more of a premium for studs than KTC assumes.'} Accepted trades aren’t all fair, so treat this as a sanity check — a small sample can swing it.
               ${(() => { const a = autoAdjFor(st.src), bl = st.src === 'blend', aK = autoAdjFor('ktc'), aF = autoAdjFor('fc'), pctOf = z => z.fit != null ? Math.round(100 * z.uneven / (z.uneven + ADJ_SHRINK_N)) : 0;
                 const kTxt = bl ? `KTC ×${aK.k.toFixed(2)} / FC ×${aF.k.toFixed(2)}` : `×${a.k.toFixed(2)}`;
-                const why = bl ? `Blend grades the KTC half at KTC's Auto and the FantasyCalc half at FantasyCalc's; each starts at its default (×${aK.prior.toFixed(2)} / ×${aF.prior.toFixed(2)}) and moves ${pctOf(aK)}% of the way to its best fit, based on ${aK.uneven} uneven trades`
+                const why = bl ? `Blend grades the KTC half at KTC's Auto and the FantasyCalc half at FantasyCalc's; each starts at its default (×${aK.prior.toFixed(2)} / ×${aF.prior.toFixed(2)}) and moves ${pctOf(aK)}% of the way to its best fit, based on ${aK.uneven === aF.uneven ? aK.uneven : `${aK.uneven} KTC / ${aF.uneven} FC`} uneven trades`
                   : `starts at ×${a.prior.toFixed(2)} and moves ${pctOf(a)}% of the way to the best fit, based on ${a.uneven} uneven trades`;
                 return `<span class="block mt-0.5">Auto for ${esc(st.src === 'ktc' ? 'KTC' : st.src === 'fc' ? 'FantasyCalc' : 'Blend')}: <strong>${kTxt}</strong> <span class="text-[#5d6672] dark:text-[#98a2ae]">(${why})</span>${st.adjAuto ? ' <span class="px-1.5 py-0.5 rounded bg-blue-500/12 text-blue-700 dark:text-blue-300 text-[10px] font-bold">In use</span>' : ` <button type="button" data-useadj="auto" class="ml-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer">Apply best fit (Auto ${kTxt})</button>`}</span>`; })()}
               ${Math.abs(st.adj - 1) > 0.001 || st.adjAuto ? `<button type="button" data-useadj="1" class="ml-1 px-2 py-0.5 rounded-md text-[11px] font-bold border border-blue-500/40 text-blue-700 dark:text-blue-300 cursor-pointer">Back to KTC ×1.00</button>` : ''}</div>
@@ -8243,8 +8243,10 @@
           ? ` In a ${nTeams}-team league each pick is valued by its overall pick number (e.g. 1.${nTeams} = overall #${nTeams}, priced like a 12-team ${Math.ceil(nTeams / 12)}.${String(nTeams - (Math.ceil(nTeams / 12) - 1) * 12).padStart(2, '0')}).`
           : '';
         // (Dec 24) renewed, and the draft still to come: whose order this is
-        const own = !!(DRAFT_DUE && DRAFT_DUE.set), from = document.getElementById('draftOrderFrom'); from.classList.toggle('hidden', !DRAFT_DUE); document.getElementById('draftOrderBy').classList.toggle('hidden', own);
-        from.textContent = own ? 'Your league set this order on Sleeper.' : `By last season's finish, until your league sets the order on Sleeper.`; document.getElementById('draftOrderWord').textContent = own ? 'The' : 'Projected';
+        const own = !!(DRAFT_DUE && DRAFT_DUE.set), from = document.getElementById('draftOrderFrom'), by = document.getElementById('draftOrderBy'), word = document.getElementById('draftOrderWord');
+        if (from) { from.classList.toggle('hidden', !DRAFT_DUE); from.textContent = own ? 'Your league set this order on Sleeper.' : `By last season's finish, until your league sets the order on Sleeper.`; }
+        if (by) by.classList.toggle('hidden', own);
+        if (word) word.textContent = own ? 'The' : 'Projected';
         draftSub.textContent = own ? `The ${DRAFT_YEARS[0]} draft hasn't been held yet, so its picks are still in play, each at its real slot.${scaleNote}` : `${DRAFT_DUE ? `The ${DRAFT_YEARS[0]} draft hasn't been held yet, so its picks are still in play. ` : ''}${activeLeague.draftOrder === 'maxpf' ? 'Teams that miss the playoffs pick first, lowest Max PF first (Max PF = what the best possible lineup would have scored each week); the playoff teams pick after them in the order they go out, the champion last.' : activeLeague.draftLottery ? `Projected by standings (worst record first, lower PF breaks ties), with the playoff teams last in the order they go out; this league uses a weighted lottery, so ${DRAFT_YEARS[0]} .01–.10 picks in every round are valued at the lottery average for their projected slot (the Draft Board has each slot's lottery odds).` : rulesOf(activeLeague)?.draft === 'toiletbowl' ? `Toilet Bowl league: the 4 non-playoff teams play for picks 1–4 (winner gets 1.01), other playoff teams pick 5–10 worst record first, runner-up 11, champion 12; projected by standings until those games are final.` : 'Worst record picks first (lower PF breaks ties), with the playoff teams last in the order they go out, the champion last.'}${BRACKET_NOTE ? ` ${BRACKET_NOTE.charAt(0).toUpperCase()}${BRACKET_NOTE.slice(1)}.` : ''} Saved per league. Sets Early (1–${earlyCut}), Mid (${earlyCut + 1}–${midCut}), and Late (${midCut + 1}–${nTeams}) ${DRAFT_YEARS[0]} pick tiers. ${DRAFT_YEARS[0]} picks are valued at their projected slot (e.g. 1.03).${scaleNote}`;
       }
 
@@ -8520,7 +8522,7 @@
         const res = m.opp && m.status !== 'upcoming' ? `${m.status === 'final' ? (m.a > m.b ? 'W ' : m.a < m.b ? 'L ' : 'T ') : 'Live '}${f1(m.a)}–${f1(m.b)}` : '';
         if (m.notYet && !m.opp) { muLbl = 'Season'; muVal = 'Not started'; }
         else if (m.over) { muVal = 'Season over'; muNote = res ? `Wk ${m.w}: ${res}` : ''; }
-        else if (m.opp) { muVal = `vs ${esc(T[m.opp] ? T[m.opp].n : '')}`; muNote = [res, m.pa != null && (!res || m.live) ? `${pc(m.pa)} to win` : ''].filter(Boolean).join(' · '); }
+        else if (m.opp) { muVal = `vs ${esc(T[m.opp] ? T[m.opp].n : 'Opponent')}`; muNote = [res, m.pa != null && (!res || m.live) ? `${pc(m.pa)} to win` : ''].filter(Boolean).join(' · '); }
         else if (m.idle && m.idle.endsWith(MU_NOPOST)) { muVal = m.idle.slice(0, -MU_NOPOST.length); muNote = 'Opponent not posted yet'; }
         else if (m.idle === 'Not decided yet') muVal = m.idle;   // he may well have a game: last round's result isn't in
         else if (m.idle) { muVal = / bye$/.test(m.idle) ? 'Bye' : 'No game'; muNote = m.idle; }
@@ -9914,7 +9916,7 @@
         <p class="text-xs text-[#5d6672] dark:text-[#98a2ae]">${sellSub}</p></div>`;
       if (!mine.length) { el.innerHTML = head + `<div class="text-xs text-[#5d6672] dark:text-[#98a2ae]">${noSells('No players on your roster are in a sell window right now.')}</div>`; return; }
       const { rows } = getLeaguePartnerProfiles();
-      const buyers = pos => rows.filter(r => r.o !== ME && r.arch.label === 'Contender').sort((a, b) => a.posTotals[pos] - b.posTotals[pos]).slice(0, 2).map(r => r.t.n);
+      const buyers = pos => rows.filter(r => r.o !== ME && r.arch.archetype === 'contender').sort((a, b) => a.posTotals[pos] - b.posTotals[pos]).slice(0, 2).map(r => r.t.n);
       el.innerHTML = head + `<div class="grid sm:grid-cols-2 gap-2">${mine.map(p => {
         const x = sellInfo(p);
         const b = buyers(p.pos);
@@ -10223,11 +10225,11 @@
       const grid = {};
       owners.forEach(o => {
         grid[o] = {};
-        (T[o].pk || []).forEach(([id, via]) => {
+        (T[o].pk || []).forEach(([id, via, origKey]) => {
           const p = P[id];
           if (!p || !p.pick) return;
           const k = `${p.year}_${p.rd}`;
-          (grid[o][k] = grid[o][k] || []).push(via === 'own' ? 'own' : via);
+          (grid[o][k] = grid[o][k] || []).push({ via: via === 'own' ? 'own' : via, k: origKey });
         });
       });
       // Teams whose own future 1sts could land early: an aging roster (value-weighted age in the league's top quarter)
@@ -10240,10 +10242,10 @@
       const byFirsts = owners.slice().sort((a, b) => firsts(b) - firsts(a) || (T[a].slot || 99) - (T[b].slot || 99));
       const cell = (o, y, rd) => {
         const v = grid[o][`${y}_${rd}`] || [];
-        const n = v.length, others = v.filter(x => x !== 'own');
+        const n = v.length, others = v.filter(x => x.via !== 'own');
         const cls = n === 0 ? 'bg-rose-500/12 text-rose-700 dark:text-rose-300' : n >= 2 ? 'bg-emerald-500/20 text-emerald-800 dark:text-emerald-200 font-extrabold' : '';
-        const tip = n ? v.map(x => (x === 'own' ? 'own pick' : `via ${x}`)).join(', ') : 'traded away';
-        const flagged = rd === 1 && y > DRAFT_YEARS[0] ? v.map(x => x === 'own' ? o : owners.find(k => T[k].n === x)).filter(k => k && weakOrigin[k]) : [];
+        const tip = n ? v.map(x => (x.via === 'own' ? 'own pick' : `via ${x.via}`)).join(', ') : 'traded away';
+        const flagged = rd === 1 && y > DRAFT_YEARS[0] ? v.map(x => x.via === 'own' ? o : (x.k && T[x.k] ? x.k : owners.find(k => T[k].n === x.via))).filter(k => k && weakOrigin[k]) : [];
         return `<td class="py-1 px-1 text-center tabular-nums ${cls}" title="${esc(tip)}${flagged.length ? ` · could land early: ${flagged.map(k => `${esc(T[k].n)} (${weakOrigin[k]})`).join(', ')}` : ''}">${n || '–'}${others.length ? '<sup>*</sup>' : ''}${flagged.length ? '<span class="text-amber-600 dark:text-amber-400" aria-label="could land early"> ⚑</span>' : ''}</td>`;
       };
       el.innerHTML = cardHead('Pick ownership', `How many of each future pick every team holds (from Sleeper's traded picks): rounds 1–${maxRd} of ${DRAFT_YEARS[0]}, rounds 1–2 after${(activeLeague.rounds || 4) > 2 ? ` (the league drafts ${activeLeague.rounds || 4}, all in Trade Calc)` : ''}. Green = extra picks, red = traded away, * = includes a pick acquired from another team (hover for whose). Sorted by total 1sts. ⚑ = a future 1st from a team with an aging roster or a thin lineup, so it could land early (hover for whose; a rule, not tested on past drafts).`) +
@@ -11614,7 +11616,7 @@
       const opp = {}; x.o.games[x.cur].forEach(e => { if (e.t1 != null && e.t2 != null) { opp[e.t1] = e.t2; opp[e.t2] = e.t1; } });
       const rows = Object.keys(x.o.champ).map(Number).concat(Object.keys(opp).map(Number)).filter((r, i, a) => a.indexOf(r) === i && x.keyOf[r])
         .map(rid => ({ rid, k: x.keyOf[rid], t: x.o.champ[rid] || 0, f: x.o.fin[rid] || 0, op: opp[rid] })).filter(r => r.t > 0 || r.op != null).sort((a, b) => b.t - a.t || b.f - a.f);
-      const wk = r => (r.op == null ? (x.later(r.rid) ? 'Bye' : `<span class="${MUTED}">Opponent not posted yet</span>`) : (p => `<b class="tabular-nums">${pc(p)}</b> <span class="${MUTED}">vs ${esc(T[x.keyOf[r.op]].n)}${x.posted && x.row[r.rid] && x.row[r.op] ? ` · ${ptsOf(x.row[r.rid]).toFixed(1)}–${ptsOf(x.row[r.op]).toFixed(1)}` : ''}</span>`)(x.pOf(x.cur, r.rid, r.op)));
+      const wk = r => (r.op == null ? (x.later(r.rid) ? 'Bye' : `<span class="${MUTED}">Opponent not posted yet</span>`) : (p => `<b class="tabular-nums">${pc(p)}</b> <span class="${MUTED}">vs ${T[x.keyOf[r.op]] ? esc(T[x.keyOf[r.op]].n) : 'Unknown team'}${x.posted && x.row[r.rid] && x.row[r.op] ? ` · ${ptsOf(x.row[r.rid]).toFixed(1)}–${ptsOf(x.row[r.op]).toFixed(1)}` : ''}</span>`)(x.pOf(x.cur, r.rid, r.op)));
       const rd = x.cur === x.R ? 'Championship week' : `Round ${x.cur} of ${x.R}`, sub = `${rd}, Week ${x.w}${x.live ? ', games in progress' : x.done ? ', games over' : ''}. This week's chances ${x.pjUsed ? `${x.posted ? 'count the score so far and' : 'use'} the projections of starters still to play, as on the Matchups card` : 'use each team\'s season strength (its projections aren\'t loaded)'}${x.cur < x.R ? '; later rounds use season strength (points per game so far and the Win Now lineup)' : ''}. The bracket is Sleeper's${x.est ? ' (it hasn\'t filled in last week\'s results yet, so those are read off the scores)' : ''}, and every way it can still go is added up. The weekly chance was tested on 1,225 finished games (2023–2025); title odds can't be tested on this few champions, so read them loosely.`;
       const tb = x.tb ? Object.entries(x.tb.champ).sort((a, b) => b[1] - a[1]).filter(z => z[1] > 0) : [];
       el.innerHTML = cardHead('Title odds', sub) + (x.lost ? `<div class="text-xs ${MUTED}">Sleeper didn't send Week ${x.lost}'s scores, so that round counts as not played yet.</div>${PO_AGAIN}` : '') + `<div class="overflow-x-auto"><table class="w-full text-xs border-collapse">
