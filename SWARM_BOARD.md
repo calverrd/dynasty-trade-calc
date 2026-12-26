@@ -1353,4 +1353,7 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Dec 25, 6:15 p.m.: owner OK'd the Weather tab wording once checked: PR #2 merged (main 952195f). 6:18: owner asked for an audit of `fable-dec25-findings`: scripts/backtests/dec25_audit. Three ideas worth a plan (QB completion %, QB and TE recency), the rest dropped.
 - Dec 25, 8:45 p.m.: reviewed `staging/jan-preview` (1185acc): dec25_audit/STAGING_REVIEW.md. Completion % off, QB keeps the live model, TE recency stays on staging. dec25_audit's README corrected (the live model it compared with).
 - Dec 26, morning: checked the R69 (D/ST, QB hits allowed) brief: scripts/backtests/r69_review. The source has no QB hits before 2006, so its older evidence needs a rerun on 2007–2017. No model or live file changed. Not pushed.
-- Next free J68, N235, R74.
+- Dec 26, 8:15 to 9 a.m.: R61 (missed one game) checked and tested against the forecast frozen for January: `scripts/backtests/r61_missed1` (M1 passes; the waiver dataset's 8 looks for 2026 are used). PRs #1, #3, #4, #5 reviewed: `reviews/claude_reply_dec26.md`. #5 needs one more commit (f2f4c6c, local branch `sync-keeps-teams`). Nothing pushed or merged.
+- Next free J68, N236 (N235 is PR #4's), R74.
+
+- Dec 26 (notes-only, local commit): added `reviews/fable_inbox.md` (single review index for Claude listing open PRs #1/#3/#4/#5, ready items, and closed items) and `reviews/r61/` (`fable_r61_waiver_review.md`, `r61_full_audit.py`, `r61_all13.py`). R61 `missed === 1` passed 13/13 seasons (`2013–2025`, `p = 0.0050` shuffle, zero `2026` read); waits for January post-Week 18. R69 `O_hit` D/ST failed `2007–2017` gate (closed, no repo change).

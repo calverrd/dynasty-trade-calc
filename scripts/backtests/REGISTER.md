@@ -436,6 +436,10 @@ those looks are counted there.
   **Check on the page's real blend (blend.py, Fable's question; rule filed first): doesn't hold in the deep pool** (+0.42 [-0.00, +0.78] at 90%, 3 of 4 seasons); clear in pool A (+1.15 [+0.72, +1.59], 4 of 4).
   Held for January.
 
+- **Dec 26, filed with its code before scoring (scripts/backtests/r61_missed1/PLAN.md; looks 7 and 8 of 8 for 2026):** the brief's cut for a free agent who missed exactly one team game (1; reviews/r61, about 10 multipliers and 3 pools tried, not filed first);
+  W2 plus that as an input, M1 (1). **Both hold:** the page × 0.5 +0.038 Spearman, 13 of 13 seasons (2013–2025). **M1 passes** against W2: 0.486 -> 0.506, +0.0202 [+0.0143, +0.0253], 9 of 10; top 3 7.51 -> 7.74; deep pool not worse. W2 × 0.5 scored higher (0.518) but was
+  a report, so it isn't picked here. **2026's eight are used.**
+
 ## Weekly Report: starter odds and "expect next" (its own dataset; section started Dec 21 2026)
 - Earlier: starter odds with the role score (Dec 10), lab 52's forms (Dec 12), J13 frozen (Dec 18).
 - **Dec 21, filed before scoring (scripts/backtests/waiver_report/PLAN.md, part R; scored in 2026; k = 5):** starter odds + last season's PPG, RB / WR / TE (3); a fitted "expect next",
