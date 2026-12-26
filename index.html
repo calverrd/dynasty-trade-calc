@@ -3569,6 +3569,8 @@
         // (Dec 9 audit R12-01) a Sleeper error (429 / 5xx) used to become an empty list and a green "Live" pill; values
         // still load, but the pill and status row now say the league didn't
         const sleeperBad = [['users', uRes], ['rosters', rRes], ['traded picks', tpRes]].filter(([, x]) => !x.ok).map(([n, x]) => `${n} ${x.status}`);
+        // (Dec 26) teams already up for this league stay up: an empty answer used to take them all down on a re-sync, or show traded picks as never traded. A first load goes on with what came
+        if (sleeperBad.length && TEAMS_LID === lid) throw Object.assign(new Error(`Sleeper didn't answer (${sleeperBad.join(', ')})`), { why: 'sleeper' });
         const [fcData, users, rosters, tradedPicks] = await Promise.all([
           fcRes.json().then(fcFromCache).catch(e => { throw Object.assign(e, { why: 'values' }); }),
           uRes.ok ? uRes.json() : [],
