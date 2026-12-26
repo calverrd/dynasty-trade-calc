@@ -5,6 +5,7 @@
 //      before the failure or after it; the other tabs say it didn't load; Try again loads it
 //   S. another league picked: "Loading Bravo" at once, with none of Alpha's teams on the League tab; when it's in, or when it fails, none of Alpha's teams on any tab, in any menu or
 //      in the Weekly Report and Profile Buckets
+//      (Dec 26) or the rosters, managers or traded picks missing on their own: a re-sync keeps the teams, a first load keeps the values
 //   O. a league picked while another is loading, whichever answers first: the page ends on the picked one and every saved league keeps its own username, draft order and QB setting
 //   T. a trade, the Finder's player and an open card stay on the same players when the list is rebuilt; a pick the new list doesn't have leaves the trade and is named
 //   N. no league saved, a wrong ID under + League, 390 px
@@ -40,7 +41,7 @@ async function open(net, o = {}) {
     if (/api\.sleeper\.app/.test(u.host)) { if (/schedule\/nfl/.test(p)) return js(r, B.schedOf(+p.split('/').pop())); const m = /^\/league\/(\d+)(\/.*)?$/.exec(p); if (!m) { const x = B.body[p]; return js(r, x !== undefined ? x : []); }
       const k = m[1] === LA ? 'A' : m[1] === LB ? 'B' : null, n = k ? S.net[k] : 'gone', sub = m[2] || '';
       if (n === 'hang') await new Promise(z => held.push(z)); else if (typeof n === 'number' && n) await sleep(n); if (k === 'A' && sub && S.net.late) await sleep(S.net.late);
-      const w = k ? S.net[k] : 'gone'; if (w === 'down') return r.abort().catch(() => 0); if (w === 'e503' || (w === 'rosters' && sub === '/rosters')) return js(r, {}, 503); if (w === 'json' && !sub) return js(r, '<html>busy</html>'); if (w === 'gone') return js(r, 'null', 404); if (w === 'null' && !sub) return js(r, 'null');
+      const w = k ? S.net[k] : 'gone'; const drop = k === 'A' && S.net.drop, e5 = k === 'A' && S.net.e5; if (drop && drop.includes(sub)) return r.abort().catch(() => 0); if (e5 && e5.includes(sub)) return js(r, {}, 503); if (w === 'down') return r.abort().catch(() => 0); if (w === 'e503' || (w === 'rosters' && sub === '/rosters')) return js(r, {}, 503); if (w === 'json' && !sub) return js(r, '<html>busy</html>'); if (w === 'gone') return js(r, 'null', 404); if (w === 'null' && !sub) return js(r, 'null');
       let x = B.body[`/league/${LA}${sub}`]; x = x === undefined ? [] : JSON.parse(JSON.stringify(x)); if (!sub) { x.league_id = m[1]; x.name = NAME[k]; } if (sub === '/users') x.forEach((z, i) => { z.metadata = { ...(z.metadata || {}), team_name: `${NAME[k]} ${i + 1}` }; }); return js(r, x); }
     if (/fantasycalc/.test(u.host)) return r.fulfill({ status: 500, body: 'x' }); return r.fulfill({ body: '' }); });
   await page.goto(`http://localhost:${PORT}/index.html#${o.tab || 'league'}`); if (OFF && process.env.TW_CSS) await page.addStyleTag({ content: fs.readFileSync(process.env.TW_CSS, 'utf8') });
@@ -96,6 +97,13 @@ const got = S => Promise.all(inner(S).map(f => f.evaluate(() => window.__got || 
 }
 {
   const S = await open({ A: 0, B: 0 }); await S.in('A'); S.net.A = 'down'; await S.ev('syncLiveSleeperAndFC(false)'); await S.failed(); await sleep(500); ok('S. Sync on the league that\'s up, and Sleeper is down: its teams stay', /Alpha 1\b/.test(await S.league()) && !/didn't load/.test(await S.league()), (await S.league()).slice(0, 90)); await done(S, 'S. re-sync');
+}
+// (Dec 26) the league answers, then the connection drops or errors partway: on a re-sync everything stays as it was; a first load still gets the values
+for (const [nm, bad, first] of [['all three', { drop: ['/users', '/rosters', '/traded_picks'] }, 0], ['the rosters', { drop: ['/rosters'] }, 0], ['the traded picks', { drop: ['/traded_picks'] }, 12], ['the managers', { drop: ['/users'] }, 12], ['the rosters, an error', { e5: ['/rosters'] }, 0], ['the traded picks, an error', { e5: ['/traded_picks'] }, 12]]) {
+  const S = await open({ A: 0, B: 0 }), all = `JSON.stringify(owners.map(o => [T[o].n, T[o].ids.length, T[o].pk]))`; await S.in('A'); await sleep(500); const was = await S.ev(all); Object.assign(S.net, bad); await S.ev('syncLiveSleeperAndFC(false)'); await S.failed(); await sleep(500);
+  ok(`S. re-sync, ${nm} missing: teams, names and picks stay`, await S.ev('owners.length') === 12 && await S.ev(all) === was, [await S.ev('owners.length'), (await S.ev(all)).slice(0, 80)]); ok(`S. re-sync, ${nm} missing: the top bar says so`, /Offline/.test(await S.page.$eval('#syncPill', e => e.textContent)), await S.page.$eval('#syncPill', e => e.textContent));
+  S.net.drop = S.net.e5 = null; await S.ev('syncLiveSleeperAndFC(false)'); await S.until('!SYNC_FAILED'); await sleep(900); ok(`S. re-sync, ${nm} missing: the next Sync is clean`, await S.ev('owners.length') === 12 && !/Offline|unavailable/.test(await S.page.$eval('#syncPill', e => e.textContent)), await S.page.$eval('#syncPill', e => e.textContent)); await done(S, `S. re-sync, ${nm}`);
+  const N = await open({ A: 0, B: 0, ...bad }); await N.until('P.length > 300'); await sleep(500); ok(`S. first load, ${nm} missing: player values are up, and the top bar says Sleeper isn't`, await N.ev('P.length') > 300 && await N.ev('owners.length') === first && /unavailable/.test(await N.page.$eval('#syncPill', e => e.textContent)), [await N.ev('P.length'), await N.ev('owners.length')]); await done(N, `S. first load, ${nm}`);
 }
 // ---------------------------------------------------------------- O. one picked while another is loading
 for (const [nm, net, act, end] of [['Bravo answers first', { A: 1500, B: 100 }, async S => { await S.pick('B'); }, 'B'], ['Alpha answers first', { A: 500, B: 1500 }, async S => { await S.pick('B'); }, 'B'], ['Alpha\'s teams answer after Bravo is in', { A: 0, B: 0, late: 2500 }, async S => { await S.pick('B'); }, 'B'], ['there and back', { A: 600, B: 300 }, async S => { await S.pick('B'); await sleep(150); await S.pick('A'); }, 'A'],
