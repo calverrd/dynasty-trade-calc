@@ -10,7 +10,7 @@ Nothing below is merged or pushed to `main`. Each waits for the owner's word.
 | **#4** rookies-beta-recency (641b2b5) | **Hold until January** | See below |
 | **#1** agents-md (6d6b35b) | **Ready** | Docs and the zip checker. The checker gives the same answer as today's on a Gemini zip, and asks for `FABLE_BRIEF.md` in a zip whose name starts with "fable" |
 
-All four merge together without a conflict. Combined: site, sync, league, My Players, news and Roster room checks pass. check_new_year ran out of time here twice, so it hasn't been checked. GitHub has run no checks on any of the four.
+All four merge together without a conflict. Combined, with #5's extra commit: site, sync, league, My Players, news, Roster room and new-year checks pass (the last one and sync were rerun with that commit in). GitHub has run no checks on any of the four.
 
 ### #5: a dropped connection on a re-sync empties the league
 Today, if the rosters request drops while a league is already up, the sync stops and the teams stay. With #5's fallback the empty answer goes through and the league goes from 12 teams to 0. If only the managers' names drop, every team turns into "Team 1", "Team 2".
