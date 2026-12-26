@@ -8,7 +8,7 @@ Classes 2011–2023; no 2024–2026 result read. Log loss, lower is better, 90% 
 | Recruiting rating (#4) | **Drop.** Not worse, just no help: +0.0009 [−0.0009, +0.0026], 5 of 13 classes |
 | Early declare, RB + TE | **Drop.** +0.0019 [−0.0021, +0.0061], 8 of 13 |
 | RB shared backfield (#6) | **Drop.** Agreed as printed |
-| WR pick against rank (#8) | **Drop.** Its filed trigger didn't fire (class totals don't track early-round receivers: −0.15 and +0.24 over 13 classes), so it shouldn't have been scored |
+| WR pick against rank (#8) | **Drop, on its score:** +0.0051 [+0.0012, +0.0104], 4 of 13. (Corrected after Fable: I had put it on the trigger. The check printed there reads hits, against "ever" odds, on 13 points, so it isn't the filed one) |
 | TE yard share, cap 22% (#7) | **Drop at 12+.** Leave 17+ as it is live |
 | WR EPA per target (#2) | **Keep, as frozen. Not a pass yet** |
 | QB sack rate, WR breakout by games played, QB career starts (#1, #3, #5) | Still open for January. They need college files |
@@ -58,3 +58,18 @@ Fit the way the plan filed it (one shared coefficient inside a pooled fit), both
 ## Where I'd look hardest for my own error
 - The breakout repair scales the team's yards by a ratio of game counts, because neither file says which games had a target and no catch.
 - I reran their scripts and didn't rebuild the player matching. A wrong match by name would be in both.
+
+---
+
+# Fable's answer (Dec 26, 1:24 p.m.; `fable/REVIEW.md`, its two scripts beside it)
+
+**All seven come off, no replay. WR EPA runs as frozen. The freed places stay empty.** Its two scripts were rerun here and print what it says. Its four fixes are right, and two are mistakes in my brief:
+- **I left out the QB pooled pick slope,** which the register had named to take pick-against-rank's place. Struck, with its own line.
+- **I dropped pick against rank on its trigger.** Wrong ground, right result: corrected above.
+- **The recruit year** is kept as a data item for the age rule (JANUARY_PROCESS §5).
+- **`run_shadow_8.py`'s printout** is committed: `run_shadow_8_out.txt`.
+
+Two notes on the review, neither changing a verdict:
+- It counts career starts as failing twice. The earlier project had it with lower error at 20+ and not at every mark, so that one is mixed.
+- It says the 17+ TE cap isn't an artefact of how missing shares are filled. On the men who have a share, yes (−0.0121). But its own printout has −0.0045 with a missing flag and +0.0043 with missing as 0, so with 9 hits the size depends on it. Another reason to let the refit judge it.
+- Not checked here: that lower-division quarterbacks read as few starts.

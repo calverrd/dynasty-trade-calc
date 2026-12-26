@@ -122,6 +122,8 @@ Gemini's confirmation pass still follows for any page change.
   - ages are estimated from the first season with stats, so a redshirt reads a year young;
   - replay the rule on settled classes and count the early-breakout / early-declare flips;
   - needed before April.
+  - **The recruit year is still wanted here (Fable, Dec 26):** the recruiting *rating* is dropped, but `cfb_recruits` also gives a true first college fall. It reads no outcomes, so it isn't a look. Known first: 77 of 865 matched players have two or more recruits of that name in the window, and the
+    shadow run takes the highest rated, the wrong tie-break for a year; the file starts in 2008, so 79% of the 2011 class and 43% of 2012 don't match; and the 2026 class matches 53–71% by position.
 - **WR rank-in-class:** every class gets the same odds ladder, so a WR1 at pick 4 equals one at pick 20. Check class
   totals against the count of early-round WRs.
 - **Rounds 1–3:** the build report's AUCs there are 0.65–0.74, against 0.86–0.91 pooled. Every prospect lab reports
@@ -311,6 +313,7 @@ table used `up` (best season ever, career to date); January redoes it on the Yea
 - **The 2028 prospect lab (scripts/backtests/prospects_2028/PLAN.md, revision 1):** Fable reads the plan before any
   scored run. Looks 1–3 and 5 can run before January; Look 4 and the stars-only hit baseline wait for jan_ideas_lab
   test 5.
+  - **Dec 26:** test 5 (recruiting rating) was scored early and failed, and Fable keeps the freed prospect places empty. As I read it, **Look 4 then waits past 2027 too:** it needs one of those places and it uses the recruit rank. (Claude's reading; Fable to confirm.)
 - **Scored Dec 21, none passed (REGISTER); its left-out spread block was run Dec 22 and passed.** Kicker "where drives stall" lab (owner, Dec 21): scripts/backtests/k_drive_stall/PLAN.md, shadow. 3 looks:
   fourth-down rate, red-zone stall, component model. The bar is within-week pair order, with bias-matched MAE and raw
   bias as guards. Scored 2002–2025, with 2026 as the holdout after Week 18. Fable reads the plan before the run.

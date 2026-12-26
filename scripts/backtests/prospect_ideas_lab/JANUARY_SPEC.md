@@ -61,7 +61,12 @@ use no outcomes, so they're done now; steps 4–7 are January's.
 - An exact sign-flip test on the 13 class means is printed beside the bootstrap range. In Fable's simulation the
   13-class bootstrap's nominal 90% covered about 85%.
 
+- **Which gain counts (pinned Dec 26, before any January run; Fable):** the one with the decay **picked inside each training fold** (section 1, and step 2's "January re-chooses d inside each fold"). On today's inputs that is −0.0013 RPS. The −0.0022 is the decay fixed at 0.7, which was picked on
+  these same classes; it's printed, never used against the bar. Every shuffle picks its decay the same way, inside its own folds. Scoring the form again on 2011–2023 (Dec 26, reviews/prospect_shadow_2) added no evidence.
+
 ## 5. Shortened-label vetoes (January; a veto, not proof)
+- **How the 2024 and 2025 classes are read (filed Dec 26):** the play-by-play names the receiver on 72% of incompletions in 2020, then 55, 48, 42 and 20% (2024), then 88 and 94% (`out/capture_by_season.csv`). A percentile fixes level and spread, not which targets were counted. The 2024 class peaks in
+  2021–2023 and the 2025 class in 2024. So the capture table is printed beside both. **The veto rule below doesn't loosen:** a worse result in either still counts toward the two of three, and a better one isn't quoted as support. (Claude's wording, on Fable's ask to settle it now; Fable to confirm.)
 - Refit both models on 2011–2023 with a Years 1–2 label and score the 2025 class, then with a Year 1 label and score
   2026. Also score the 2024 class on its full Years 1–3 once Week 18 is final.
 - **Veto:** the frozen form is worse than today's on two or more of the three.

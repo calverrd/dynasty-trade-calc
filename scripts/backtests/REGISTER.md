@@ -23,7 +23,15 @@ little, while late-season usage is less likely and would matter more (Fable 9b).
 - P-04 step 4's two RB receiving forms ("reshaped receiving shares", stopped; test 7 scored close cousins).
 - Year 2–3 QB passing quality ("QB quality for young players", stopped under next-year odds).
 
-**Prospect classes 2011–2023 (8 slots):**
+**Running a filed idea early (Fable, Dec 26; the owner's push of this line is his yes):**
+1. An early run can remove an idea. It can't pass one, and nothing printed beside it (another mark, Rounds 1–3, a position split, another form) becomes a new idea.
+2. The register line comes first, and the form is copied from the filed line.
+3. A conditional idea isn't scored until its condition is checked the way it was filed.
+4. An early drop is final only after a check in separate code.
+
+**Prospect classes 2011–2023: closed for 2027 but for WR EPA (Dec 26; Fable, and the owner's push of this line).** All eight were scored early and none passed (the Dec 26 lines in the prospect section; shadow2_check). **Struck, no replay after the refit:** 1 and 4–8 below, TE yard share capped
+at 22% at 12+, early declare pooled, and **the pooled pick slope at QB** (named to take 8a's slot; not scored, about 5%, below what the QB frame can see). WR EPA (2) runs as frozen. The freed places stay empty, and nothing moves up from "Wait for 2028".
+Pressure-to-sack rate isn't scored in January either: last, about 10%, sack rate was the one form for the two, and the 2024 class has 11 QBs. The live TE cap at 17+ is judged by the refit's own rule, not carried over. The list, for the record:
 1. sack rate 25% (**partly seen Dec 24 2026**, through its relative, pressure-to-sack rate: see the prospect section. Fable to re-rank);
 2. WR EPA, frozen form 20%;
 3. early declare, pooled 20%;
@@ -192,10 +200,10 @@ Nothing comes off the January list; 2024-2026 weren't read.
   - **TE (`12+`, pre-register for `2024–2026`, `n=14` hits):** **`ryd_adj`** (age+SOS-adj receiving yds/team pass att, zero tuned cutoffs) `11–23 −0.0060` (`−0.0105` vs DC, `90% CI [−0.0112, −0.0004]`, `8/13`, `Brier 0.0602→0.0588`, `AUC 0.867→0.873`, `no1 −0.0034`, `WF −0.0060`, `05–10 −0.0023`), `5/100` shuffle (`p=0.05`). Stacked with `prog_te_10y`: `−0.0131` (`Brier 0.0576`, `AUC 0.885`, `no1 −0.0089`, `WF −0.0110`, `05–10 −0.0037`), `3/100` shuffle (`p=0.03`).
 
 **Dec 26 2026, shadow run of six of 2027's filed looks (reviews/prospect_shadow_2, another tool; checked in scripts/backtests/shadow2_check; scored in 2026):** recruiting rating pooled +0.0009 [−0.0009, +0.0026]; RB + TE early declare +0.0019 [−0.0021, +0.0061] (both in the filed form;
-the run's own +0.0029 and +0.0057 are more than half a scoring fault); RB shared backfield +0.0005 at 15+; WR pick against rank +0.0051 (its trigger hadn't fired); TE yard share capped, 12+, worse. **None passes. Proposed: struck from 2027's eight, no replay** (Fable and the owner decide).
+the run's own +0.0029 and +0.0057 are more than half a scoring fault); RB shared backfield +0.0005 [−0.0005, +0.0018] at 15+; WR pick against rank +0.0051 [+0.0012, +0.0104] (dropped on its score; the trigger check printed beside it read hits, against "ever" odds, so it wasn't the filed one); TE yard share capped, 12+, worse. **None passes. Proposed: struck from 2027's eight, no replay** (Fable and the owner decide).
 WR EPA: a stand-in for the frozen form, −0.0009 [−0.0023, +0.0004]: stays on the list as frozen.
 **Same day, the last three (a55cda6; reproduced and checked, shadow2_check/PLAN2.md):** QB sack rate +0.0062 [+0.0043, +0.0082], 0 of 13; WR breakout by games played +0.0018 [−0.0023, +0.0053] after a repair (as run +0.0028); QB career starts −0.0013 [−0.0068, +0.0046], 8 of 13, gone without its best three. **None passes.**
-WR EPA in its exact form: −0.0013 [−0.0025, −0.0000] with the decay picked in the folds, 9 of 13; −0.0006 without its best three. **Not a pass; January runs it as frozen.** Proposed: the other seven leave 2027's list (Fable and the owner decide).
+WR EPA in its exact form: −0.0013 [−0.0025, −0.0000] with the decay picked in the folds, 9 of 13; −0.0006 without its best three. **Not a pass; January runs it as frozen.** Fable, Dec 26: the other seven come off (shadow2_check/fable/REVIEW.md; the budget section has the ruling).
 
 ## Next-year odds (age / Year 1–3 players)
 - contracts_lab: own cap share, new paid competition, both (WR, TE).

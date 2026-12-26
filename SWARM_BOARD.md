@@ -1358,6 +1358,7 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Dec 26, 9:45 a.m.: the prospect shadow run (550e69b) checked: scripts/backtests/shadow2_check. Verdicts stand; two losses were overstated by a scoring fault; WR EPA stays as frozen and isn't a pass. Not pushed.
 - Dec 26, 9:45 a.m.: Player news ran 3 times on schedule since it went live (4:04 p.m., 8:21 p.m., 2:55 a.m.), gaps of 4 to 6 1/2 hours; 2 of the 3 said some notes may have gone by. Too rare for game days.
 - Dec 26, 1 p.m.: the last four prospect shadow tests (a55cda6) rerun and checked: scripts/backtests/shadow2_check (second half of README). All drops stand; WR EPA's fair number is −0.0013, not −0.0022, and it stays as frozen. A file for Fable is built. Not pushed.
+- Dec 26, 1:30 p.m.: Fable's answer on the eight prospect ideas (shadow2_check/fable/REVIEW.md): seven off with no replay, WR EPA as frozen, freed places empty. REGISTER's budget section, JANUARY_SPEC (which gain counts; how 2024 and 2025 are read) and JANUARY_PROCESS §5 (recruit year) changed to match.
 - Next free J68, N236 (N235 is PR #4's), R74.
 
 - Dec 26 (notes-only, local commit): added `reviews/fable_inbox.md` (single review index for Claude listing open PRs #1/#3/#4/#5, ready items, and closed items) and `reviews/r61/` (`fable_r61_waiver_review.md`, `r61_full_audit.py`, `r61_all13.py`). R61 `missed === 1` passed 13/13 seasons (`2013–2025`, `p = 0.0050` shuffle, zero `2026` read); waits for January post-Week 18. R69 `O_hit` D/ST failed `2007–2017` gate (closed, no repo change).
