@@ -87,6 +87,7 @@ html.nl.tidy :is(#ideaSelGrid select, #chartCtlRight select, #chartCtlRight butt
 html.nl.tidy :is(#ideaTolRow button, #ideaArchRow button, #ideaMeRow button, [data-mktwhy], [data-y2own]) { min-width: 44px; }
 html.nl.tidy :is(#sellCard button[data-player], #roomCard button[data-player], button[data-y2open].truncate) { padding-block: 14px; margin-block: -14px; }
 html.nl.tidy #roomCard tr:has(button[data-player]) > td { height: 44px; }
+html.nl.tidy #roomCard td:has(> button[data-player] ~ button[data-player]) { line-height: 44px; } html.nl.tidy #roomCard td:has(> button[data-player] ~ button[data-player]) > button { line-height: 16px; }   /* two men in one cell can fall on two lines: 16px apart, a tap could open the other's card (Dec 27, a daily run) */
 html.nl.tidy #view-stats li:has(> button[data-player]) { min-height: 44px; align-items: center; }   /* Usage's two lists: the rows were 19px apart under 44px names, so a tap could open the next man's card */
 html.nl.tidy [data-projrange] { min-width: 44px; margin-inline: -8px; }
 html.nl.tidy #nlPalList [role="option"], html.nl.tidy #nlPalList button { min-height: 44px; }
