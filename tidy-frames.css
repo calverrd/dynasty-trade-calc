@@ -1,0 +1,114 @@
+/* tidy-frames.css: how the opt-in "New layout" looks on the pages the hub shows in a frame (Dec 27 2026, DESIGN.md stage 4, "Obsidian Glass"):
+   Draft Board, Prospects, Profile Buckets, Real trades, Rookies 2.0 and the Weekly Report. tidy-frames.js links it, after tidy-look.css (where the
+   colours and the room come from), only while the New layout is on. Colours, room and motion only: nothing is added, hidden or worked out here.
+   A white bordered box is a card, one inside another a tile, as on the hub. No blur on a row or a card. */
+
+/* ---- the page: inside the hub its cards sit on the hub's own page ---- */
+html.nl[class].tidy-in { color-scheme: normal !important; background: transparent; }   /* a frame is only see-through if both pages say the same here */
+html.nl[class].tidy-in body { background: none !important; min-height: 0 !important; }
+html.nl[class].tidy-in main, html.nl[class].tidy-in body > header > div { max-width: none; padding-inline: 0 !important; }
+html.nl[class].tidy-in main { padding-top: 4px !important; }
+html.nl[class].tidy-fr :is(body, button, input, select) { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+html.nl[class].tidy-fr body > header { border: 0; background: none !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html.nl[class].tidy-fr :is([class~="text-slate-500"], [class~="text-slate-400"], .mute, .n-mut) { color: var(--ob-muted); }
+html.nl[class].tidy-fr body :not(svg, svg *) { font-family: inherit !important; }   /* every number in the page's font, its digits one width */
+html.nl[class].tidy-fr :is(td, [class~="tabular-nums"], .num, .mono, .n-mono, .meta-date, .pk) { font-variant-numeric: tabular-nums; }
+html.nl[class].tidy-fr ::placeholder { color: var(--ob-muted); opacity: 1; }
+
+/* position marks: the hub's square */
+html.nl[class].tidy-fr :is(.n-pos, .a .pos) { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 28px; height: 22px; padding: 0 5px; border-radius: 7px; border: 1px solid color-mix(in srgb, currentColor 40%, transparent); font-family: inherit; font-weight: 800; }
+
+/* ---- cards and tiles ---- */
+html.nl[class].tidy-fr :where(:is(div, section, details, a, button)[class~="border"]:is([class~="rounded-xl"], [class~="rounded-2xl"])[class~="bg-white"]) { border: 1px solid var(--ob-border) !important; border-radius: 16px; background: var(--ob-card) !important; box-shadow: var(--ob-highlight), var(--ob-shadow) !important; }
+html.nl[class].tidy-fr main > :where(:is(div, section, details, a, button)[class~="border"]:is([class~="rounded-xl"], [class~="rounded-2xl"])[class~="bg-white"]) { padding: var(--pad-card); transition: padding 260ms var(--ease-spring); }
+html.nl[class].tidy-fr :where(:is(div, section, details, a, button)[class~="border"]:is([class~="rounded-xl"], [class~="rounded-2xl"])[class~="bg-white"]) :where(:is(div, section, details, a, button)[class~="border"]:is([class~="rounded-xl"], [class~="rounded-2xl"])[class~="bg-white"]), html.nl[class].tidy-fr :where(:is(div, section, details, a, button)[class~="border"]:is([class~="rounded-xl"], [class~="rounded-2xl"])[class~="bg-white"]) :where([class~="rounded-xl"][class~="border"]) { border-color: transparent !important; border-radius: 12px; background: var(--ob-inset) !important; box-shadow: none !important; }
+html.nl[class].tidy-fr main > :where(details[class~="rounded-xl"]) { border: 1px solid var(--ob-border); border-radius: 16px; background: var(--ob-card); box-shadow: var(--ob-highlight), var(--ob-shadow); }
+
+html.nl[class].tidy-fr :is(span, div, kbd)[class~="rounded"]:is([class~="bg-slate-100"], [class~="bg-slate-200"]) { background: var(--ob-inset-on); }
+/* the odds bars' greens and reds a step darker: white on them reads */
+html.nl[class].tidy-fr :is(.db-e, .pr-e, .rk-e) { background: #047857; }
+html.nl[class].tidy-fr .pr-e2 { background: #064e3b; }
+html.nl[class].tidy-fr :is(.db-b, .pr-b, .rk-b) { background: #be123c; }
+
+/* words that were too faint for 4.5 to 1: a darker step in light, less see-through in both */
+html.nl[class].tidy-fr:not(.dark) [class~="text-emerald-600"], html.nl[class].tidy-fr:not(.dark) [class~="text-emerald-700"], html.nl[class].tidy-fr:not(.dark) :is(.t-up, .n-own.fa, .sm-lg.fa, .n-pos.RB, .pos-RB) { color: #065f46; }
+html.nl[class].tidy-fr:not(.dark) [class~="text-amber-600"], html.nl[class].tidy-fr:not(.dark) [class~="text-amber-700"], html.nl[class].tidy-fr:not(.dark) :is(.n-pos.TE, .pos-TE) { color: #92400e; }
+html.nl[class].tidy-fr:not(.dark) [class~="text-rose-600"], html.nl[class].tidy-fr:not(.dark) [class~="text-rose-700"], html.nl[class].tidy-fr:not(.dark) :is(.n-pos.QB, .pos-QB) { color: #9f1239; }
+html.nl[class].tidy-fr:not(.dark) [class~="text-sky-600"], html.nl[class].tidy-fr:not(.dark) [class~="text-sky-700"], html.nl[class].tidy-fr:not(.dark) :is(.n-pos.WR, .pos-WR) { color: #075985; }
+html.nl[class].tidy-fr:not(.dark) [class~="text-blue-600"], html.nl[class].tidy-fr:not(.dark) .chip-sf { color: #1d4ed8; }
+html.nl[class].tidy-fr :is(.pr-esbkey, .rk-key, .db-hit small) { color: var(--ob-muted); }
+html.nl[class].tidy-fr [class~="opacity-70"] { opacity: 1; }
+html.nl[class].tidy-fr :is(td, div)[class~="opacity-60"][style*="background"] { opacity: .9; }   /* fewer than 15 players: still fainter than its neighbours */
+html.nl[class].tidy-fr button[data-star][aria-pressed="false"][class~="text-slate-300"] { color: var(--ob-muted); }
+html.nl[class].tidy-fr [class~="bg-[#1f9e3a]"] { background-color: #15803d; }
+html.nl[class].tidy-fr [class~="bg-rose-600"][class~="text-white"] { background-color: #be123c; }
+html.nl[class].tidy-fr:not(.dark) [class~="bg-emerald-600"][class~="text-white"] { background-color: #047857; }
+html.nl[class].tidy-fr .sc7 { background: #047857; }
+html.nl[class].tidy-fr body > header [class~="bg-gradient-to-br"] { background: linear-gradient(135deg, #047857, #1d4ed8); }
+
+/* ---- boxes to type in and pick from, and plain buttons ---- */
+html.nl[class].tidy-fr :is(select, input:not([type="range"], [type="checkbox"], [type="radio"])) { border-color: var(--ob-border-on) !important; background-color: var(--ob-inset) !important; }
+html.nl[class].tidy-fr.dark select option { background: #101319; }
+html.nl[class].tidy-fr.tidy :is(select, input:not([type="range"], [type="checkbox"], [type="radio"])) { font-size: 16px !important; }   /* an iPhone zooms the page in on a smaller one */
+html.nl[class].tidy-fr.tidy input::placeholder { font-size: 14px; }
+html.nl[class].tidy-fr button:is([class~="bg-slate-100"], [class~="bg-slate-50"], [class~="bg-white"]):not(:is([aria-pressed="true"], [aria-selected="true"], .bg-blue-600, .bg-violet-600, .bg-sky-600, .text-white, .on, .on-up, .on-dn, .on-am)) { border-color: var(--ob-border) !important; background: var(--ob-inset); }
+html.nl[class].tidy-fr button:is([class~="bg-slate-100"], [class~="bg-slate-50"], [class~="bg-white"]):not(:is([aria-pressed="true"], [aria-selected="true"], .bg-blue-600, .bg-violet-600, .bg-sky-600, .text-white, .on, .on-up, .on-dn, .on-am)):hover { background: var(--ob-inset-on); }
+
+/* ---- rows of buttons: the hub's frosted strip, one lit block that slides ---- */
+html.nl[class].tidy-fr :is(main, [id$="Modal"]) :is([class~="overflow-hidden"][class~="border"]:is([class~="rounded-lg"], [class~="rounded-xl"]):has(> button):not(:has(> :not(button))), [class~="gap-1"][class~="p-1"][class~="rounded-xl"]:has(> button):not(:has(> :not(button))), [class~="gap-1"][class~="overflow-x-auto"][class~="pb-0.5"]:has(> button):not(:has(> :not(button))), .db-rds, #dbNlSub, #bkNlTabs, #jump, .pb-seg, .n-seg, .n-tog, .seg, .q2mode) { padding: 3px; gap: 0; border: 1px solid var(--ob-border) !important; border-radius: 11px; background: var(--ob-inset) !important; box-shadow: none !important; }
+html.nl[class].tidy-fr:not(.dark) :is(main, [id$="Modal"]) :is([class~="overflow-hidden"][class~="border"]:is([class~="rounded-lg"], [class~="rounded-xl"]):has(> button):not(:has(> :not(button))), [class~="gap-1"][class~="p-1"][class~="rounded-xl"]:has(> button):not(:has(> :not(button))), [class~="gap-1"][class~="overflow-x-auto"][class~="pb-0.5"]:has(> button):not(:has(> :not(button))), .db-rds, #dbNlSub, #bkNlTabs, #jump, .pb-seg, .n-seg, .n-tog, .seg, .q2mode) { background: var(--ob-inset-on) !important; }
+html.nl[class].tidy-fr :is(main, [id$="Modal"]) :is([class~="overflow-hidden"][class~="border"]:is([class~="rounded-lg"], [class~="rounded-xl"]):has(> button):not(:has(> :not(button))), [class~="gap-1"][class~="p-1"][class~="rounded-xl"]:has(> button):not(:has(> :not(button))), [class~="gap-1"][class~="overflow-x-auto"][class~="pb-0.5"]:has(> button):not(:has(> :not(button))), .db-rds, #dbNlSub, #bkNlTabs, #jump, .pb-seg, .n-seg, .n-tog, .seg, .q2mode) > button { border: 0; border-radius: 8px; background: none; color: var(--ob-muted); }
+html.nl[class].tidy-fr :is(main, [id$="Modal"]) :is([class~="overflow-hidden"][class~="border"]:is([class~="rounded-lg"], [class~="rounded-xl"]):has(> button):not(:has(> :not(button))), [class~="gap-1"][class~="p-1"][class~="rounded-xl"]:has(> button):not(:has(> :not(button))), [class~="gap-1"][class~="overflow-x-auto"][class~="pb-0.5"]:has(> button):not(:has(> :not(button))), .db-rds, #dbNlSub, #bkNlTabs, #jump, .pb-seg, .n-seg, .n-tog, .seg, .q2mode):not([data-obpill]) > :is([aria-pressed="true"], [aria-selected="true"], .bg-blue-600, .bg-violet-600, .bg-sky-600, .text-white, .on, .on-up, .on-dn, .on-am) { background: var(--ob-pill) !important; box-shadow: var(--ob-pill-shadow); color: var(--ob-ink) !important; }
+html.nl[class].tidy-fr [data-obpill] > :is([aria-pressed="true"], [aria-selected="true"], .bg-blue-600, .bg-violet-600, .bg-sky-600, .text-white, .on, .on-up, .on-dn, .on-am) { color: var(--ob-ink) !important; }
+
+/* what a button does is blue; sky was these pages' own */
+html.nl[class].tidy-fr :is(button, a)[class~="bg-sky-600"]:not(:is(main, [id$="Modal"]) :is([class~="overflow-hidden"][class~="border"]:is([class~="rounded-lg"], [class~="rounded-xl"]):has(> button):not(:has(> :not(button))), [class~="gap-1"][class~="p-1"][class~="rounded-xl"]:has(> button):not(:has(> :not(button))), [class~="gap-1"][class~="overflow-x-auto"][class~="pb-0.5"]:has(> button):not(:has(> :not(button))), .db-rds, #dbNlSub, #bkNlTabs, #jump, .pb-seg, .n-seg, .n-tog, .seg, .q2mode) > *, [data-opt]) { background: #2563eb; }
+/* pinned columns: solid, whatever slides under them */
+html.nl[class].tidy-fr :is(td, th):is([class~="sticky"], .rd-col) { background: var(--ob-solid) !important; }
+
+/* ---- Draft Board ---- */
+html.nl[class].tidy-fr.tidy .db-rds > button { min-width: 46px; }
+html.nl[class].tidy-fr.tidy #nextpick summary { padding-block: 14px; }
+html.nl[class].tidy-fr #nextpick { border-left-width: 1px !important; --top: 59, 130, 246; background: radial-gradient(120% 220px at 50% 0, rgba(var(--top), .12), transparent 70%), var(--ob-solid) !important; }
+html.nl[class].tidy-fr #nextpick :is(.v-qb, .v-rb, .v-wr, .v-te) { border: 0; border-radius: 12px; background: radial-gradient(120% 90px at 0 0, color-mix(in srgb, var(--pc) 16%, transparent), transparent 75%), var(--ob-inset); }
+html.nl[class].tidy-fr #syncBtn { background: #2563eb; }
+html.nl[class].tidy-fr #status { background: var(--ob-inset) !important; color: var(--ob-muted); }
+html.nl[class].tidy-fr #board td > div[data-hl][class~="opacity-30"], html.nl[class].tidy-fr .db-pk.db-dim, html.nl[class].tidy-fr #rail [class~="opacity-40"], html.nl[class].tidy-fr main [class~="opacity-75"] { opacity: 1; }   /* the team you picked is ringed and tinted; the rest stay readable */
+html.nl[class].tidy-fr #board td > div[data-hl][class~="ring-violet-500"], html.nl[class].tidy-fr .db-pk.db-me { background-color: rgba(139, 92, 246, .12); }
+html.nl[class].tidy-fr #board th[class~="who"], html.nl[class].tidy-fr th.who, html.nl[class].tidy-fr td.who { background: var(--ob-solid) !important; }
+html.nl[class].tidy-fr #chips button { border-color: var(--ob-border) !important; background: var(--ob-inset); }
+html.nl[class].tidy-fr #summary { border-color: var(--ob-border) !important; border-radius: 14px; background: rgba(139, 92, 246, .10); }
+html.nl[class].tidy-fr #chips button[class~="bg-violet-600"] { background: rgba(139, 92, 246, .20) !important; border-color: rgba(139, 92, 246, .40) !important; color: #6d28d9; }
+html.nl[class].tidy-fr.dark #chips button[class~="bg-violet-600"] { color: #c4b5fd; }
+/* filters that share a line with something else: the same strip, made of its own buttons. Each carries its piece of the strip, 3px around the lit block */
+html.nl[class].tidy-fr :is(.pb-bar > .pb-chip, #rail [data-opt]:not([data-opt="more"])) { margin: 0; min-height: 50px; padding-inline: 11px; border: 3px solid transparent; border-radius: 0; background: var(--ob-inset) border-box; color: var(--ob-muted); box-shadow: 0 0 0 0 transparent; }
+html.nl[class].tidy-fr :is(.pb-bar > .pb-chip + .pb-chip, #rail [data-opt] + [data-opt]:not([data-opt="more"])) { margin-left: -6px; }
+html.nl[class].tidy-fr :is(.pb-bar > .pb-chip:first-child, #rail [data-opt]:not([data-opt] + [data-opt])) { border-radius: 11px 0 0 11px; }
+html.nl[class].tidy-fr :is(.pb-bar > .pb-chip:not(:has(+ .pb-chip)), #rail [data-opt]:not(:has(+ [data-opt])):not([data-opt="more"])) { border-radius: 0 11px 11px 0; }
+html.nl[class].tidy-fr :is(.pb-bar > .pb-chip[aria-pressed="true"], #rail [data-opt].text-white) { position: relative; isolation: isolate; color: var(--ob-ink) !important; }
+html.nl[class].tidy-fr :is(.pb-bar > .pb-chip[aria-pressed="true"], #rail [data-opt].text-white)::before { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: 8px; background: var(--ob-pill); box-shadow: var(--ob-pill-shadow); }
+html.nl[class].tidy-fr:not(.dark) :is(.pb-bar > .pb-chip, #rail [data-opt]:not([data-opt="more"])) { background: var(--ob-inset-on) border-box; }
+html.nl[class].tidy-fr :is(.db-rds, [class~="gap-1"][class~="overflow-x-auto"][class~="pb-0.5"]) { width: fit-content; max-width: 100%; scrollbar-width: none; }
+html.nl[class].tidy-fr .db-pk { border-color: transparent; background: var(--ob-inset); }
+
+/* ---- Profile Buckets ---- */
+html.nl[class].tidy-fr.tidy span:has(> #wrmYlo) { flex-wrap: wrap; max-width: 100%; }
+html.nl[class].tidy-fr.tidy :is(#wrmYlo, #wrmYhi) { flex: 1 1 110px; min-width: 0; }
+html.nl[class].tidy-fr .bk-fold { border-color: transparent; background: var(--ob-inset); }
+html.nl[class].tidy-fr :is(#wrmModalClose, #modalCloseBtn) { background: var(--ob-inset-on) !important; }
+html.nl[class].tidy-fr :is(#wrmModalPanel, #outcomeModalPanel) { border: 1px solid var(--ob-border) !important; background: var(--ob-solid) !important; box-shadow: var(--ob-highlight), var(--ob-shadow) !important; }
+
+html.nl[class].tidy-fr #rows .pk-edit { border-color: transparent; background: var(--ob-inset); }
+/* ---- Prospects' and Rookies 2.0's rows, on a phone ---- */
+@media (max-width: 1023.98px) { html.nl[class].tidy-fr :is(.bt-list tr.bt-row, .rk-list tr.rk-row) { border-color: transparent; background: var(--ob-inset); } }
+@media (max-width: 639.98px) { html.nl[class].tidy-fr :is(#rows > tr[data-open], #wrmOut tbody > tr, #wrmClass tbody > tr) { border-color: transparent !important; background: var(--ob-inset) !important; } }
+
+/* ---- the Weekly Report ---- */
+html.nl[class].tidy-fr { --nl-bg: var(--ob-canvas); --nl-card: var(--ob-solid); --nl-panel: var(--ob-inset); --nl-ink: var(--ob-ink); --nl-mut: var(--ob-muted); --nl-line: var(--ob-border); --nl-tab: var(--ob-inset); --nl-shadow: var(--ob-highlight), var(--ob-shadow); }
+html.nl[class].tidy-fr :is(#app :is(.n-card, .card), main > header, .t) { background: var(--ob-card) !important; }
+html.nl[class].tidy-fr .n-panel { border-color: transparent; }
+
+/* ---- Real trades ---- */
+html.nl[class].tidy-fr { --bg: var(--ob-canvas); --card: var(--ob-solid); --raised: var(--ob-inset); --ink: var(--ob-ink); --ink2: var(--ob-ink); --mut: var(--ob-muted); --line: var(--ob-border); --card-line: var(--ob-border); --chip: var(--ob-inset); --chip-line: transparent; --shadow: var(--ob-highlight), var(--ob-shadow); --bar-glass: transparent; }
+html.nl[class].tidy-fr .bar { margin-inline: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+

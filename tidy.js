@@ -14,7 +14,7 @@
    settings button shows the usual header rows. Everything it adds has an id that starts with "tidy".
 
    (Dec 26, DESIGN.md stage 3A, "Obsidian Glass") Both widths also link tidy-look.css: the surfaces, the position marks,
-   the motion and the room around things, for every page of the main site and its windows (the framed pages are stage 4). Room comes in two sizes: Comfortable, or
+   the motion and the room around things, for every page of the main site and its windows (the pages in a frame: tidy-frames.js). Room comes in two sizes: Comfortable, or
    Compact (localStorage dtc_density = 'compact' = data-density="compact" on <html>), switched beside New layout.
 
    Kept in view on purpose: the KeepTradeCut and FantasyCalc links (FantasyCalc's terms ask for a link near the data),

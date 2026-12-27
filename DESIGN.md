@@ -75,9 +75,11 @@ Three levels and no more: the page, a card on it, a tile set into the card. A ca
 - Trade Calc: both sides and the short verdict on one screen; "See why" and "Even it out" one tap away; every warning in view.
 - Player card: the numbers on top of Overview are copied from the page, never worked out again. Fine print goes behind ? only if it's on the `NOTES` list, so a new warning can't be hidden by accident.
 
-## 5. Framed pages
-- `draft-board.html` first, read the way Glass is read. Then Prospects and Profile Buckets. Real trades and Rookies 2.0 last.
-- **[changed]** Each framed page switches with the hub while open, and works opened by itself.
+## 5. Framed pages (stage 4)
+- Draft Board, Prospects, Profile Buckets, Real trades, Rookies 2.0 and the Weekly Report (owner, Dec 27). One small script (`tidy-frames.js`) and one sheet (`tidy-frames.css`) for all six, after `tidy-look.css`, so a colour or a size is still set in one place.
+- **[changed]** Each framed page switches with the hub while open, and works opened by itself. In the hub it copies the hub's own classes, so one switch, one Comfortable / Compact and one phone's width decide for both. It has no ground of its own there: its cards sit on the hub's page, edge to edge with the hub's.
+- The same strips, cards, tiles, marks and contrast as section 3. What keeps its colour: the players' tiles on the Draft Board, the odds bars (their green and red a step darker so white reads), heat tables, tiers.
+- Picking a team on the Draft Board rings and tints his picks; the others no longer fade to where they can't be read.
 
 ## 6. Rules
 - **[changed]** Layout only. Wrappers and copied numbers are allowed, as `tidy.js` does now; no change to what a number is or how it's worked out.
@@ -89,8 +91,8 @@ Three levels and no more: the page, a card on it, a tile set into the card. A ca
 ## 7. Stages
 1. **Phone fixes:** typing boxes to 16px, small tap targets, numbers in one font. Built Dec 26 (branch `tidy-phone`); Gemini confirmed it the same day.
 2. **Computer:** the switch, the tokens, Trade Calc and Trade Chart. Built Dec 26 (branch `tidy-computer`); Gemini confirmed it the same day.
-3. **Obsidian Glass**, phones and computers. **3A:** the tokens above, Comfortable / Compact, Trade Calc and the player card. Built Dec 26 (branch `tidy-obsidian-3a`), live Dec 27. **3B:** every other page of the main site (League, My Players, Trade Chart, Stats, Projections, Scout, Year 2-3 odds, Weather, How it works), the windows and sheets, and the phone's Trade Calc as approved Dec 27. Built Dec 27 (branch `tidy-obsidian-3b`).
-4. **Draft Board,** then the other framed pages, with the same two switches.
+3. **Obsidian Glass**, phones and computers. **3A:** the tokens above, Comfortable / Compact, Trade Calc and the player card. Built Dec 26 (branch `tidy-obsidian-3a`), live Dec 27. **3B:** every other page of the main site (League, My Players, Trade Chart, Stats, Projections, Scout, Year 2-3 odds, Weather, How it works), the windows and sheets, and the phone's Trade Calc as approved Dec 27. Built and live Dec 27.
+4. **The framed pages,** all six, with the same two switches. Built Dec 27 (branch `tidy-stage-4`).
 
 ## 8. Why the changed lines changed
 - **Typing boxes:** iPhones zoom the page when a box under 16px is tapped. Today the League sort, the Trade Chart search and filters and the idea finder are 12px. The draft's 13px would keep that.
