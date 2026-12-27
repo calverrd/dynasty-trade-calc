@@ -121,7 +121,7 @@ html.nl[class].tidy #view-calc :is(#totA, #totB) { font-size: 20px; line-height:
 /* 1. the pages of a section: a strip with a lit tab, not an underline */
 html.nl[class].tidy #tidyTop .td-tabs { gap: 4px; padding: 4px; margin-top: 4px; margin-bottom: 4px; border-radius: 14px; background: var(--ob-inset); border: 1px solid var(--ob-border); box-shadow: var(--ob-highlight); }
 html.nl[class].tidy:not(.dark) #tidyTop .td-tabs { background: var(--ob-inset-on); }
-html.nl[class].tidy #tidyTop .td-tabs a { flex: 1 0 auto; justify-content: center; height: 44px; padding: 0 clamp(6px, 2.6vw, 12px); border-radius: 10px; font-size: 14px; font-weight: 600; color: var(--ob-muted); transition: background-color 240ms var(--ease-spring), color 240ms var(--ease-spring); }
+html.nl[class].tidy #tidyTop .td-tabs a { flex: 1 0 auto; justify-content: center; height: 44px; padding: 0 4px; border-radius: 10px; font-size: 14px; font-weight: 600; color: var(--ob-muted); transition: background-color 240ms var(--ease-spring), color 240ms var(--ease-spring); }
 html.nl[class].tidy #tidyTop .td-tabs a[aria-current] { background: var(--ob-pill); color: var(--ob-ink); box-shadow: var(--ob-pill-shadow); }
 /* 2. a card for each side, and an add button as wide as the card while it's empty */
 html.nl[class].tidy #view-calc > div:has(> #calcSideA) { display: flex; flex-direction: column; gap: 12px; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }
