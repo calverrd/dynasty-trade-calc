@@ -273,6 +273,10 @@ html.nl.tidy #chartMobList .cm-row button[data-player] { min-height: 0; min-widt
 html.nl.tidy #chartMobList .cm-row:not(.cm-open) .cm-more { display: none; }
 html.nl.tidy #chartMobList .cm-val { font-size: 15px; }
 
+/* ---- Stats: Projections has a tab of its own at the top (Dec 26), so it's not in the row of Stats' views, and the row isn't on it ---- */
+html.nl.tidy #view-stats [data-statssub="proj"], html.nl.tidy #view-stats > div:first-child > div:first-child:has([data-statssub="proj"][aria-pressed="true"]) :is(h2, [role="group"]) { display: none; }
+html.nl.tidy #view-stats > div:first-child > div:first-child [role="group"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
 /* ---- More: the pages with a button or a tab of their own aren't listed twice; the link to the other site stays ---- */
 html.nl.tidy #nlSheet [data-nlsheetgroup="weekly"] :is(a[data-tab="scout"], a[data-tab="stats"]) { display: none; }
 html.nl.tidy #nlSheet [data-nlsheetgroup="team"] :is(a[data-tab], .uppercase) { display: none; }

@@ -41,6 +41,7 @@ The New layout is opt-in (`dtc_tidy`): phones get `html.nl.tidy` and `tidy.css`,
 
 **Phone, under 768px (mostly live)**
 - Five buttons at the bottom: My Team, Trade, Players, Models, More.
+- The tabs under them (owner, Dec 26): Trade has Calculator, Trade Chart, Real trades; Players has Stats, Projections, Scout. Projections is still a view of Stats underneath, so its address is `#stats`.
 - **[changed]** Top bar as live: the title and three buttons, then the league and the two source links, then the tabs. Not one line.
 - Tap targets 44 by 44px. **[changed]** Exempt: links inside a sentence, the Weather page's names in running text, and the two source links in the top bar (38px tall; taller would cover the round buttons). Rank cells and chips aren't taps; the row is.
 - League rows 72px at most, Trade Chart rows 64px at most, rank cells `minmax(45px, auto)`.

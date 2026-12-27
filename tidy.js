@@ -24,8 +24,8 @@
   /* the pages that go together: [page's own tab, its name in the row]; more = reached from More, so nothing at the bottom but More lights up */
   var GROUPS = {
     team: { title: 'My Team', bar: 'team', tabs: [['league', 'League'], ['mine', 'My Players']] },
-    trade: { title: 'Trade', bar: 'trade', tabs: [['calc', 'Calculator'], ['trades', 'Real trades']] },
-    players: { title: 'Players', bar: 'players', tabs: [['chart', 'Values'], ['stats', 'Stats'], ['scout', 'Scout']] },
+    trade: { title: 'Trade', bar: 'trade', tabs: [['calc', 'Calculator'], ['chart', 'Trade Chart'], ['trades', 'Real trades']] },   // (Dec 26, owner) the chart sat under Players as "Values"
+    players: { title: 'Players', bar: 'players', tabs: [['stats', 'Stats'], ['proj', 'Projections'], ['scout', 'Scout']] },   // (Dec 26, owner) proj: Stats' fourth view, with a tab of its own; the page still calls it Stats, so its address is #stats
     models: { title: 'Models', bar: 'models', tabs: [['rookies', 'Rookies'], ['pros', 'Prospects'], ['draft', 'Draft'], ['buckets', 'Buckets']] },
     weekly: { title: 'Weekly', bar: 'more', tabs: [['report', 'Report'], ['weather', 'Weather']] },
     about: { title: 'How it works', bar: 'more', tabs: [] }
@@ -45,8 +45,11 @@
   function tabNow() { var s = all('main > section[id^="view-"]').find(function (x) { return !x.classList.contains('hidden'); }); if (s) return s.id.slice(5);
     var b = $('#rookBeta'), p = b && !b.classList.contains('hidden') && $('.rook-pos[aria-pressed="true"]');   // (Dec 26) Rookies 2.0 Beta has a section of its own: every view-* is hidden while it's open, and the bars stayed on the page before it
     return p ? p.getAttribute('data-rookpos') : ''; }
+  var statsSub = 'players', sub = function () { var b = $('[data-statssub][aria-pressed="true"]'); return b ? b.getAttribute('data-statssub') : 'players'; };   // the view of Stats that's open, by its own buttons
+  function pageNow() { var t = tabNow(); return t === 'stats' && sub() === 'proj' ? 'proj' : t; }
   /* the page's own link for a tab does the switching, so the last rookie position, the address and Back behave as they do now */
-  function go(t) { var a = $('#nlSheet a[data-tab="' + t + '"]') || $('#hdrTabs a[data-tab="' + t + '"]'); if (a) a.click(); window.scrollTo(0, 0); }
+  function go(t) { var proj = t === 'proj'; if (proj) t = 'stats'; go1(t); if (t === 'stats' && (sub() === 'proj') !== proj) { var b = $('[data-statssub="' + (proj ? 'proj' : statsSub) + '"]'); if (b) b.click(); } }
+  function go1(t) { var a = $('#nlSheet a[data-tab="' + t + '"]') || $('#hdrTabs a[data-tab="' + t + '"]'); if (a) a.click(); window.scrollTo(0, 0); }
 
   function build() {
     if (built) return;
@@ -147,7 +150,7 @@
       if (v && v.classList.contains('hidden')) return null;   // Rookies 2.0: the page under it has one, out of sight
       return v && all('details', v).find(function (d) { var s = d.firstElementChild; return s && /^\s*How to use/i.test(s.textContent); }); }
     function sync() {
-      var t = tabNow(); if (!t) return; var g = groupOf(t), G = GROUPS[g]; last[g] = ROOK[t] ? 'rookies' : t;
+      var t = pageNow(); if (!t) return; if (t === 'stats') statsSub = sub(); var g = groupOf(t), G = GROUPS[g]; last[g] = ROOK[t] ? 'rookies' : t;
       all('details').forEach(function (d) { var s = d.firstElementChild; if (s && s.tagName === 'SUMMARY' && /^\s*How to use/i.test(s.textContent)) d.classList.add('tidy-how'); });
       top.querySelector('.td-title').textContent = G.title;
       var on = ROOK[t] ? 'rookies' : t, h = G.tabs.map(function (x) { return '<a href="#' + x[0] + '" data-tdtab="' + x[0] + '"' + (x[0] === on ? ' aria-current="page"' : '') + '>' + x[1] + '</a>'; }).join(''), n = top.querySelector('.td-tabs');
@@ -160,7 +163,7 @@
       var p = $('#syncPill'), w = top.querySelector('.td-warn'), pt = p ? p.textContent.trim() : '', busy = /^Syncing/.test(pt), good = /^(Live|Ready)\b/.test(pt) && !/amber|rose/.test(p.className), bad = pt && !busy && !good;   // good: the words and the page's own color ("Live + Auto KTC (Dec 24)" in green); a "Live" in amber still shows
       top.querySelector('.td-lg i').hidden = !busy; w.hidden = !bad; if (w.textContent !== (bad ? pt : '')) w.textContent = bad ? pt : '';
     }
-    [[main, { attributes: true, attributeFilter: ['class', 'data-lgsub'], subtree: true }, function (r) { return r.some(function (x) { return x.target.parentNode === main; }); }], [$('#leagueSel'), { childList: true, attributes: true }], [$('#headerTitle'), { childList: true, characterData: true, subtree: true }], [$('#syncPill'), { childList: true, characterData: true, subtree: true }]].forEach(function (z) {
+    [[$('[data-statssub="proj"]'), { attributes: true, attributeFilter: ['aria-pressed'] }], [main, { attributes: true, attributeFilter: ['class', 'data-lgsub'], subtree: true }, function (r) { return r.some(function (x) { return x.target.parentNode === main; }); }], [$('#leagueSel'), { childList: true, attributes: true }], [$('#headerTitle'), { childList: true, characterData: true, subtree: true }], [$('#syncPill'), { childList: true, characterData: true, subtree: true }]].forEach(function (z) {
       if (!z[0]) return; var o = new MutationObserver(function (r) { if (!z[2] || z[2](r)) sync(); }); o.observe(z[0], z[1]); watch.push(o);
     });
     $('#leagueSel').addEventListener('change', function () { setTimeout(sync, 0); });
