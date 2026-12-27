@@ -311,6 +311,13 @@ jobs:
         if: ${{ !cancelled() }}
         run: node tests/site/prices.mjs run tests/report/test_odds_line.py
 
+      # (Dec 26) the New layout on a computer: off changes nothing, on keeps every word and number of Trade Calc and Trade Chart. About 2 minutes; this job took 22 of its 40 before it
+      - name: New layout, computer
+        if: ${{ !cancelled() }}
+        env:
+          PART: pc
+        run: node tests/site/prices.mjs run check_tidy.mjs
+
       # (Dec 24) after a daily run: each check that failed here, once more on the saved prices, while there is time. Says which it was in the Summary
       - name: A price move, or something else?
         if: failure()
@@ -424,6 +431,8 @@ jobs:
       # (Dec 24) the opt-in New layout for phones: off changes nothing, on keeps every page and number. About 3 minutes; this job took 17 of its 40 before it
       - name: New layout
         if: ${{ !cancelled() }}
+        env:
+          PART: phone   # the computer half is in the first job, which has the time
         run: node tests/site/prices.mjs run check_tidy.mjs   # Tailwind from its CDN: the row heights are the point
 
       # (Dec 24) what comes from outside: a tab another site named, a saved league or price list with code in it; and what doesn't come (a month of trades, the projections). About a minute
@@ -440,9 +449,9 @@ jobs:
   # failing the run; take continue-on-error off once it has passed a few times
   safari:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25   # (Dec 26) 12 of 20 before the New layout's computer half
     env:
-      JOB_MINUTES: 20   # the same as timeout-minutes: the last step stops in time for it
+      JOB_MINUTES: 25   # the same as timeout-minutes: the last step stops in time for it
     continue-on-error: true
     steps:
       - uses: actions/checkout@v6

@@ -47,6 +47,9 @@ html.nl.tidy #tidyTop .td-tabs a { flex: none; height: 44px; display: flex; alig
 html.nl.tidy #tidyTop .td-tabs a[aria-current] { color: var(--td-ink); font-weight: 600; box-shadow: inset 0 -3px 0 #3f8cff; }
 html.nl.tidy body > header.hdr-compact #tidyTop :is(.td-row, .td-sub, .td-warn) { display: none; }   /* scrolled down: the tabs stay, the title row comes back at the top */
 
+/* Glass: at the top of the page the position bar has nothing to frost, and showed as a pale box (the owner's screenshot, Dec 26) */
+html.nl.tidy.glass:not(.glass-edge) #rookiePosBar { background-color: transparent !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+
 /* the row of tabs replaces these */
 html.nl.tidy #tradeBar { display: none !important; }
 /* "How to use this tab": behind the ? button */
@@ -78,7 +81,7 @@ html.nl.tidy :is(#searchA, #searchB)::placeholder { font-size: 13px !important; 
 html.nl.tidy body { font-variant-numeric: tabular-nums; }
 html.nl.tidy body :is(button, select, input, textarea) { font-variant-numeric: inherit; }
 html.nl.tidy body :is(.tabular-nums, .font-mono, .num, .pmn-mono, .cm-rk, .cm-val, .cm-num, .calc-val), html.nl.tidy body :is(#totA, #totB, #rawA, #rawB, #chartBody td), html.nl.tidy body svg text {   /* ids on their own: in one list they'd lend the classes their weight, and check_tidy's wide font couldn't reach them */
-  font-family: 'Inter', system-ui, -apple-system, sans-serif !important; }
+  font-family: inherit !important; }   /* not a font's name: with Glass on the page is in the phone's own font, and a number should be too */
 /* 44px to tap. A name in a row gets a taller tap, not a taller row */
 html.nl.tidy :is(#ideaSelGrid select, #chartCtlRight select, #chartCtlRight button, #ideaTolRow button, #ideaArchRow button, #ideaMeRow button) { min-height: 44px; }
 html.nl.tidy :is(#ideaTolRow button, #ideaArchRow button, #ideaMeRow button, [data-mktwhy], [data-y2own]) { min-width: 44px; }

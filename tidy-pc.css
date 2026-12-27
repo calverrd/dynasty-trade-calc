@@ -1,0 +1,99 @@
+/* tidy-pc.css: the opt-in "New layout" on a computer, 768px and up (Dec 26 2026, DESIGN.md stage 2). tidy.js links this file and sets html.tidy-pc only while
+   the switch is on (the header's settings button -> New layout). Phones have their own file, tidy.css, under html.tidy; no rule here reaches them.
+   Off = the usual page, untouched. It lays out what's already on the page: nothing is added, hidden or worked out here but the one line named below.
+   Trade Calc and Trade Chart so far; League and the player card are stage 3. Works with Glass on or off, light or dark; no blur of its own. */
+
+html.nl.tidy-pc { --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-6: 24px; }
+
+/* ---- every page: numbers in the page's own font, every digit the same width, so columns line up ----
+   "inherit", not a font's name: with Glass on the page is in the computer's own font, and a number should be too.
+   Ids on their own: in one list they'd lend the classes their weight, and check_tidy's wide font couldn't reach them. */
+html.nl.tidy-pc body { font-variant-numeric: tabular-nums; }
+html.nl.tidy-pc body :is(button, select, input, textarea) { font-variant-numeric: inherit; }
+html.nl.tidy-pc body :is(.tabular-nums, .font-mono, .num, .pmn-mono, .cm-rk, .cm-val, .cm-num, .calc-val), html.nl.tidy-pc body svg text { font-family: inherit !important; }
+html.nl.tidy-pc body :is(#totA, #totB, #rawA, #rawB, #chartBody td) { font-family: inherit !important; }
+
+/* ---- the row of tabs: one slim line, close under the header ---- */
+html.nl.tidy-pc main { padding-top: var(--sp-2); }
+html.nl.tidy-pc main > :is(#tradeBar, #view-calc, #view-chart, #view-trades) { margin-top: 0; }
+html.nl.tidy-pc #tradeBar { height: 44px; box-sizing: border-box; padding-block: 2px; margin-bottom: 0; }
+html.nl.tidy-pc #tradeBar > div { box-sizing: border-box; height: 40px; padding: 3px; }
+html.nl.tidy-pc #tradeBar .trade-sub { padding-block: 0; font-size: 13px; font-weight: 700; }
+html.nl.tidy-pc :is(#view-calc, #view-chart, #view-trades) { padding-top: var(--sp-2); }
+
+/* Glass: at the top of the page the bars under the header have nothing to frost, and showed as a pale box. Clear until the page is scrolled, as the header is (glass-edge, newlook.js) */
+html.nl.tidy-pc.glass:not(.glass-edge) :is(#tradeBar, #rookiePosBar) { background-color: transparent !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* cards: 12px corners, 12px of room */
+html.nl.tidy-pc :is(#calcSideA, #calcSideB, #tradeTake, #verdictCard, #tradeAnalysis, #tradeIdeasSection, #view-chart > div) { border-radius: 12px; padding: var(--sp-3) var(--sp-4); }
+
+/* folds that explain a page: a line of text, not a card */
+html.nl.tidy-pc :is(#calcHowTo, #view-chart > details):not([open]) { padding: 0; border: 0; background: none !important; box-shadow: none; }
+html.nl.tidy-pc :is(#calcHowTo, #view-chart > details) > summary { min-height: 28px; display: list-item; align-content: center; font-size: 13px; font-weight: 600; }
+html.nl.tidy-pc :is(#calcHowTo, #view-chart > details)[open] { border-radius: 12px; padding: var(--sp-2) var(--sp-4) var(--sp-3); }
+
+/* ---- Trade Calc: both sides and the call on one screen ---- */
+html.nl.tidy-pc #view-calc:not(.hidden) { gap: var(--sp-3); }
+html.nl.tidy-pc #calcActions > div:first-child { display: none; }   /* "Build a deal below, ...": the page says what it is */
+html.nl.tidy-pc #calcActions button { min-height: 36px; border-radius: 8px; }
+html.nl.tidy-pc #view-calc > div:has(> #calcSideA) { gap: var(--sp-3); }
+html.nl.tidy-pc :is(#calcSideA, #calcSideB) > * { margin-top: var(--sp-2); }
+html.nl.tidy-pc :is(#calcSideA, #calcSideB) > :first-child { margin-top: 0; }
+html.nl.tidy-pc :is(#teamASel, #teamBSel) { min-height: 36px; border-radius: 8px; }
+html.nl.tidy-pc :is(#searchA, #searchB) { min-height: 38px; border-radius: 8px; padding-block: 6px; font-size: 13px; }
+html.nl.tidy-pc :is(#totA, #totB) { font-size: 20px; line-height: 24px; }
+html.nl.tidy-pc :is(#listA, #listB) { min-height: 0; }
+html.nl.tidy-pc :is(#listA, #listB) > :not(.calc-asset) { padding-block: 10px; }
+/* a player: his name, then his tags beside it; one line where there's room */
+html.nl.tidy-pc .calc-asset { min-height: 44px; box-sizing: border-box; padding: 2px var(--sp-1) 2px 10px; border-radius: 8px; }
+html.nl.tidy-pc :is(#listA, #listB) > .calc-asset + .calc-asset { margin-top: var(--sp-1); }
+html.nl.tidy-pc .calc-asset > :first-child { flex: 1 1 0; }
+html.nl.tidy-pc .calc-asset > :first-child > .min-w-0 { flex: 1 1 0; display: flex; flex-wrap: wrap; align-items: center; gap: 2px var(--sp-2); }
+html.nl.tidy-pc .calc-asset > :first-child > .min-w-0 > * { margin: 0; min-width: 0; }
+html.nl.tidy-pc .calc-asset .min-w-0 > .text-xs.font-bold { font-size: 13px; line-height: 20px; }
+html.nl.tidy-pc .calc-asset .calc-val { font-size: 13px; }
+html.nl.tidy-pc .calc-asset .calc-rm { width: 36px; height: 36px; border-radius: 8px; }
+html.nl.tidy-pc .calc-asset .calc-tier button { min-height: 28px; }
+html.nl.tidy-pc .calc-add { width: 32px; height: 32px; border-radius: 8px; }   /* the open roster list: seven to a screen, not four */
+html.nl.tidy-pc .calc-results-stack { gap: var(--sp-3); }
+html.nl.tidy-pc :is(#tradeTake, #verdictCard) > * { margin-top: var(--sp-2); }
+html.nl.tidy-pc :is(#tradeTake, #verdictCard) > :first-child { margin-top: 0; }
+html.nl.tidy-pc :is(#balanceChips button, [data-flipadd]) { min-height: 32px; border-radius: 8px; }
+html.nl.tidy-pc #tradeTake .take-you { border-radius: 8px; padding: var(--sp-2) var(--sp-3); }
+@media (min-width: 1024px) {   /* the five buttons on the tabs' line */
+  html.nl.tidy-pc #view-calc:not(.hidden) > #calcActions { margin-top: -52px !important; align-self: flex-end; height: 44px; position: relative; z-index: 21; }
+}
+@media (min-width: 1200px) {   /* the call on the left, what the market says on the right */
+  html.nl.tidy-pc .calc-results-stack:not(:has(> #tradeTake.hidden)) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  html.nl.tidy-pc .calc-results-stack:not(:has(> #tradeTake.hidden)) > #tradeAnalysis { grid-column: 1 / -1; }
+  html.nl.tidy-pc #lineupImpactBox :is(td, th) { white-space: normal; padding-inline: 2px; letter-spacing: 0; }   /* half as wide: a changed rank takes two lines before a column goes off the side */
+  html.nl.tidy-pc #lineupImpactBox td strong { white-space: nowrap; }
+}
+
+/* ---- Trade Chart: the filters on a line, the two folds on a line, a player on two short lines ---- */
+html.nl.tidy-pc #view-chart:not(.hidden) { display: grid; grid-template-columns: auto auto 1fr; gap: 0 var(--sp-6); }
+html.nl.tidy-pc #view-chart > :is(div, details[open]) { grid-column: 1 / -1; margin-block: var(--sp-1); }
+html.nl.tidy-pc #view-chart > * { margin-top: 0; }
+html.nl.tidy-pc #view-chart > div { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-4); }
+html.nl.tidy-pc #view-chart > div > * { margin: 0; flex: 0 0 100%; min-width: 0; }
+html.nl.tidy-pc #view-chart > div > :is(#chartOwnerKey, #chartStratToggle) { flex: 0 0 auto; }
+html.nl.tidy-pc #view-chart > div > :first-child { flex-wrap: wrap; justify-content: flex-start; gap: var(--sp-2); }
+html.nl.tidy-pc :is(#chartSearch, #chartSort, #chartOwnerFilter, #chartStrat) { min-height: 36px; border-radius: 8px; font-size: 13px; }
+html.nl.tidy-pc :is(#chartPosGroup .pos-filter, #chartViewGroup .cview-btn) { min-height: 34px; }
+html.nl.tidy-pc #chartTableWrap thead th { padding-block: 6px; }
+html.nl.tidy-pc #chartBody td { padding-block: var(--sp-1); }
+html.nl.tidy-pc #chartBody td:nth-child(2) .min-w-0 > * { margin-top: 0; }
+html.nl.tidy-pc #chartBody td:nth-child(2) .min-w-0 > div:not([class*="hidden"]) { display: inline-flex; margin-right: var(--sp-2); }   /* the "hidden" ones are the columns a narrow screen drops, said again */
+html.nl.tidy-pc :is(#chartBody, #chartTableWrap thead) :is(td, th):nth-child(n+5) { white-space: nowrap; }
+html.nl.tidy-pc #chartBody :is([data-smartadd], [data-addside]) { min-height: 32px; border-radius: 8px; }
+/* the idea finder's five menus: each whole, the first says the most. Three to a line where five don't fit */
+@media (min-width: 1024px) { html.nl.tidy-pc #ideaSelGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2); } }
+@media (min-width: 1200px) { html.nl.tidy-pc #ideaSelGrid { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1.1fr) minmax(0, .8fr); } }
+/* 768 to 1199px: Trade Chart's middle is short of room, so the button and number columns give up their air to the names */
+@media (max-width: 1199.98px) {
+  html.nl.tidy-pc #chartTableWrap :is(td, th):first-child { width: 28px; padding-right: 0; }
+  html.nl.tidy-pc #chartTableWrap thead th { letter-spacing: 0; white-space: nowrap; }
+  html.nl.tidy-pc #chartBody :is([data-smartadd], [data-addside]) { padding-inline: 6px; margin-inline: 0; }
+  html.nl.tidy-pc #chartBody td:nth-child(2) .min-w-0 { line-height: 18px; }
+  html.nl.tidy-pc #chartBody td:nth-child(2) .min-w-0 > div:not([class*="hidden"]) { margin-right: var(--sp-1); }
+}

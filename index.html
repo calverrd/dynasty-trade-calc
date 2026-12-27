@@ -21,7 +21,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="./newlook.css">
 <script src="./newlook.js"></script>
-<script src="./tidy.js"></script>   <!-- (Dec 24) the opt-in New layout for phones: off by default, More -> New layout -->
+<script src="./tidy.js"></script>   <!-- (Dec 24) the opt-in New layout: off by default; phones: More -> New layout, computers: the settings button -> New layout -->
   <style>
     /* desktop reads like 110% browser zoom; embedded tabs (iframes) scale with it, phones unchanged */
     @media (min-width: 1024px) { html { zoom: 1.1; } }
@@ -48,7 +48,7 @@
     /* Phones: once you scroll, the header keeps only the title row and the tabs (league, source and sliders come back at the top) */
     @media (max-width: 639px) { header.hdr-compact [data-hdr-extra] { display: none !important; } }
     /* (Dec 12) the Glass button: phones use More → Glass instead (the header's theme button is hidden there too) */
-    @media (max-width: 767px) { html.nl #btnGlass { display: none !important; } }
+    @media (max-width: 767px) { html.nl :is(#btnGlass, #btnTidy) { display: none !important; } }
     /* value settings row: folded to one line (the FantasyCalc / KTC attribution always stays visible) */
     #valBar.vals-folded > :not(.vals-keep) { display: none !important; }
     #valBar.vals-folded { flex-direction: column; align-items: flex-start; gap: 2px; }
@@ -69,10 +69,11 @@
       html.nl header #hdrTabs { order: 4; flex: 1 1 auto; display: block; margin: 0; padding: 0; border: 0; }
       html.nl header #btnOpenSync { order: 5; height: 36px; }
       html.nl header.hdr-set > div::after { content: ''; order: 6; flex: 0 0 100%; height: 1px; background: currentColor; opacity: .1; }
-      html.nl header:not(.hdr-set) :is(#headerSubtitle, #valBar, #btnOpenLeagueModal, #btnTheme, #btnGlass, #glassTintWrap), html.nl header #valBar :is(#valToggle, .vals-src) { display: none !important; }
+      html.nl header:not(.hdr-set) :is(#headerSubtitle, #valBar, #btnOpenLeagueModal, #btnTheme, #btnGlass, #btnTidy, #glassTintWrap), html.nl header #valBar :is(#valToggle, .vals-src) { display: none !important; }
       html.nl header #headerSubtitle { order: 7; max-width: 420px; }
       html.nl header #valBar { order: 8; flex: 1 1 auto; max-width: none; margin: 0; gap: 6px 14px; }
-      html.nl header :is(#btnOpenLeagueModal, #btnTheme, #btnGlass, #glassTintWrap) { order: 9; }
+      html.nl header :is(#btnOpenLeagueModal, #btnTheme, #btnGlass, #btnTidy, #glassTintWrap) { order: 9; }
+      html.nl header #btnTidy[aria-pressed="true"] { background-color: #2563eb !important; border-color: #2563eb !important; color: #fff !important; }
       /* a first visit, or a league with nobody marked as you: "+ League" is the next thing to press, so it's in the row */
       html.nl header.hdr-new #btnOpenLeagueModal { display: inline-block !important; order: 2; height: 36px; }
       html.nl header.hdr-new #leagueSel { flex-basis: 110px; }
@@ -463,6 +464,10 @@
           <button id="btnGlass" type="button" aria-pressed="false" title="Glass style: frosted header, menus and player card. Off by default; off is the usual look."
             class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#f6f7f9] dark:bg-[#1e242d] border border-[#d6dbe3] dark:border-[#2e3540] cursor-pointer">
             Glass
+          </button>
+          <button id="btnTidy" data-tidysw type="button" aria-pressed="false" title="New layout: more on one screen on Trade Calc and Trade Chart. Off by default; off is the usual page."
+            class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#f6f7f9] dark:bg-[#1e242d] border border-[#d6dbe3] dark:border-[#2e3540] cursor-pointer">
+            New layout
           </button>
           <label id="glassTintWrap" data-glasstint class="hidden items-center gap-1.5 text-[11px] font-semibold text-[#5d6672] dark:text-[#98a2ae]" title="Glass: from clear to tinted">Clear<input id="glassTint" data-glasstintin type="range" min="0" max="1" step="0.05" value="0.45" class="w-20 accent-blue-600 cursor-pointer" aria-label="Glass, clear to tinted">Tinted</label>
         </div>

@@ -4,6 +4,9 @@
    Off by default. On (localStorage dtc_tidy = '1') = class "tidy" on <html> plus tidy.css linked, on screens under
    768px wide. Off = neither, and nothing on the page is touched, so it's exactly the usual layout. The switch is in
    the phone menu: More -> New layout. ?layout=1 / ?layout=0 in the address turns it on or off for this visit only.
+   (Dec 26, DESIGN.md stage 2) From 768px up the same switch means class "tidy-pc" and tidy-pc.css, and that's all: no
+   bar, nothing added or moved. The two never meet, so a change to one can't reach the other. Its button is in the
+   header's settings row, next to Glass.
 
    What it does: one slim bar at the top of every page (the page's name, the league, search, settings, help), one row of
    tabs for the pages that go together, five buttons at the bottom, and slim rows on League and Trade Chart. It changes
@@ -37,7 +40,7 @@
     plus: '<path d="M12 5v14M5 12h14"/>', help: '<path d="M9 9.2a3 3 0 1 1 4.400 2.700c-.9.500-1.400 1.100-1.400 2.100M12 17.500h.01"/>', team: '<path d="M4 11l8-7 8 7v9H4z"/>', trade: '<path d="M4 9h15l-4-4M20 15H5l4 4"/>',
     players: '<circle cx="9" cy="8" r="3.600"/><path d="M2.500 20c.5-4 3-6 6.500-6s6 2 6.500 6M16 4.800a3.600 3.600 0 0 1 0 6.400M18.500 14.500c1.800.9 2.800 2.800 3 5.500"/>', models: '<path d="M4 17l5-6 4 3 7-9M20 5v5M20 5h-5"/>', more: '<path d="M5 12h.01M12 12h.01M19 12h.01"/>'
   };
-  var built = false, lost = false, extra = [], watch = [], cur = '';
+  var built = false, lost = false, lostPc = false, extra = [], watch = [], cur = '';
 
   function tabNow() { var s = all('main > section[id^="view-"]').find(function (x) { return !x.classList.contains('hidden'); }); return s ? s.id.slice(5) : ''; }
   /* the page's own link for a tab does the switching, so the last rookie position, the address and Back behave as they do now */
@@ -164,8 +167,15 @@
   function css() { if (document.getElementById('tidy-css')) return; var l = document.createElement('link'); l.id = 'tidy-css'; l.rel = 'stylesheet'; l.href = './tidy.css'; (document.head || H).appendChild(l);
     var hold = el('style', {}, 'html.tidy body > header > div > :not(#tidyTop), html.tidy #nlBar { display: none !important; }'), done = function () { if (hold.parentNode) hold.parentNode.removeChild(hold); };   // until the sheet is in
     (document.head || H).appendChild(hold); l.onload = done; l.onerror = function () { lost = true; done(); apply(); }; }   // no sheet, no new layout: the usual page
+  /* a computer: the class and its sheet, nothing else */
+  function pc() {
+    var on = wanted() && !small.matches && !lostPc, was = H.classList.contains('tidy-pc'), l = document.getElementById('tidy-pc-css');
+    if (on && !l) { l = document.createElement('link'); l.id = 'tidy-pc-css'; l.rel = 'stylesheet'; l.href = './tidy-pc.css'; l.onload = function () { if (l.parentNode) window.dispatchEvent(new Event('resize')); }; l.onerror = function () { lostPc = true; pc(); }; (document.head || H).appendChild(l); }
+    if (!on && l) l.parentNode.removeChild(l);
+    H.classList.toggle('tidy-pc', on); return on !== was;
+  }
   /* this runs in the head, before the page is drawn: on, the usual bars never flash up first */
-  if (wanted() && small.matches) { css(); H.classList.add('tidy'); }
+  if (wanted()) { if (small.matches) { css(); H.classList.add('tidy'); } else pc(); }
 
   function apply() {
     var on = wanted() && small.matches && !lost, was = built && H.classList.contains('tidy'), l = document.getElementById('tidy-css');
@@ -177,18 +187,19 @@
     if (!on) { if (build.shut) { build.shut(); all('[data-tdsay]').forEach(function (x) { x.removeAttribute('data-tdsay'); x.removeAttribute('data-tdside'); }); } if (H.classList.contains('tidy-set')) build.settings(false); H.classList.remove('tidy-help'); all('.tidy-shown').forEach(function (d) { d.classList.remove('tidy-shown'); }); }
     else if (built) build.sync();
     all('[data-tidylbl]').forEach(function (x) { x.textContent = wanted() ? 'On' : 'Off'; }); all('[data-tidysw]').forEach(function (x) { x.setAttribute('aria-pressed', String(wanted())); });
-    if (on !== was) window.dispatchEvent(new Event('resize'));   // the page measures its header again
+    if (pc() || on !== was) window.dispatchEvent(new Event('resize'));   // the page measures its header again
   }
   window.dtcTidy = { on: wanted, set: function (v) { try { localStorage.setItem(KEY, v ? '1' : '0'); sessionStorage.removeItem(SKEY); } catch (e) { /* */ } apply(); } };
 
   function start() {
     /* the switch: a row in the phone's More menu, next to Glass */
     var g = $('#nlSheet [data-nlglass]');
-    if (g && !$('[data-tidysw]')) {
+    if (g && !$('#nlSheet [data-tidysw]')) {
       var b = el('button', { type: 'button', 'data-tidysw': '', 'class': g.className }, '<span class="text-xs font-semibold text-[#1a1f26] dark:text-[#e8ecf1]">New layout</span><span data-tidylbl class="text-[11px] leading-snug text-[#5d6672] dark:text-[#98a2ae]"></span>');
       b.addEventListener('click', function () { var c = $('#nlSheet [data-nlclose]'); if (c) c.click(); window.dtcTidy.set(!wanted()); window.scrollTo(0, 0); });
       g.parentNode.insertBefore(b, g);
     }
+    var d = $('#btnTidy'); if (d) d.addEventListener('click', function () { window.dtcTidy.set(!wanted()); });   // a computer: beside Glass in the header's settings row
     apply();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
