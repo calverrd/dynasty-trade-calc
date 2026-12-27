@@ -169,6 +169,8 @@ html.nl[class].tidy:not(.tidy-why) #view-calc .calc-asset .calc-val { grid-colum
 html.nl[class].tidy:not(.tidy-why) #view-calc .calc-asset .calc-rm { grid-column: 4; grid-row: 1 / 3; margin-left: -8px; }
 html.nl[class].tidy:not(.tidy-why) #view-calc .calc-asset .calc-tier { grid-column: 2 / 5; grid-row: 3; justify-self: start; }
 html.nl[class].tidy:not(.tidy-why) #view-calc .calc-asset .min-w-0 > .mt-0\.5, html.nl[class].tidy:not(.tidy-why) #view-calc .calc-asset .text-xs.font-bold > [title="7d change"] { display: none; }
+html.nl[class]:is(.tidy, .tidy-pc) #view-calc :is(#tradeIdeasSection select, #tradeIdeasSection input:not([type="range"], [type="checkbox"]), #ideaFiltersBtn) { border-color: var(--ob-border-on); background-color: var(--ob-inset); }   /* the idea finder's boxes */
+html.nl[class].tidy-pc #calcActions :is(#btnSwapSides, #btnCopySummary) { border-color: var(--ob-border-on); background: var(--ob-inset); }
 /* Early / Mid / Late: a slim strip with a violet light. The tap is still 44px: it reaches past the strip */
 html.nl[class]:is(.tidy, .tidy-pc) #view-calc .calc-tier { overflow: visible; padding: 2px; border: 1px solid var(--ob-border); border-radius: 9px; background: var(--ob-inset); }
 html.nl[class]:is(.tidy, .tidy-pc) #view-calc .calc-tier button { position: relative; min-height: 26px; padding: 0 12px; border-radius: 7px; background: none; color: var(--ob-muted); transition: background-color 240ms var(--ease-spring), color 240ms var(--ease-spring); }
