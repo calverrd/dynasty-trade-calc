@@ -10,6 +10,9 @@
 - [ ] **Shadow-score P-04 hit window:** Switch to Years 1–3 in shadow mode and compare drift on prospects/buckets before promoting.
 
 ## Handoff Log
+### Dec 26 night, New layout, computer: fewer columns on Trade Chart — Claude (Opus 5.6)
+- **Branch `tidy-simpler`, a31777c (with a622d7a, the test fix GitHub's red run needs). Not pushed; needs Gemini's confirmation.** Files: `tidy-pc.css`, `index.html` (What changed), `tests/site/check_tidy.mjs`, `NOTES.md`. KTC / FC and KTC vs FC hidden on the chart, the gap back when sorted by a source. At 1280px, players on two lines 42 to 0 of 150. check_tidy 60 (pc), with Inter and without.
+
 ### Dec 26 night, New layout: phone tabs, and the computer layout in a wide font — Claude (Opus 5.6)
 - Stage 2 (`tidy-computer`) went live at 62468ea on the owner's push. GitHub's run on it failed four lines of check_tidy part P: its machines have no Inter.
 - **Branch `tidy-tabs`, 7340393. Gemini confirmed it; live on main on the owner's push, Dec 26.** Trade Chart under Trade, Projections a tab under Players (phones); the settings row, League's columns and Trade Chart's buttons in a wide font. Files: `tidy.js`, `tidy.css`, `tidy-pc.css`, `index.html`, `tests/site/check_tidy.mjs`, `DESIGN.md`, `NOTES.md`. check_tidy 145 (phone), 56 (pc), 56 (pc, NOINTER=1).
