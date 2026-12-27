@@ -13,6 +13,10 @@
    no number and moves none of the page's own controls: the bar's buttons press the ones that are already there, and the
    settings button shows the usual header rows. Everything it adds has an id that starts with "tidy".
 
+   (Dec 26, DESIGN.md stage 3A, "Obsidian Glass") Both widths also link tidy-look.css: the surfaces, the position marks,
+   the motion and the room around things, for Trade Calc and the player card. Room comes in two sizes: Comfortable, or
+   Compact (localStorage dtc_density = 'compact' = data-density="compact" on <html>), switched beside New layout.
+
    Kept in view on purpose: the KeepTradeCut and FantasyCalc links (FantasyCalc's terms ask for a link near the data),
    and what the sync pill says whenever it isn't "Live". */
 (function () {
@@ -100,28 +104,6 @@
       [$('[data-rosterlbl="A"]'), $('[data-rosterlbl="B"]'), $('#balanceChips'), $('#teamASel')].forEach(function (n) { if (!n) return; var o = new MutationObserver(function () { trade(); }); o.observe(n, { childList: true, characterData: true, subtree: true }); });
       build.shut = function () { add(''); H.classList.remove('tidy-why', 'tidy-even'); };
     }
-    /* The player card: its four numbers on top of Overview, copied from the page's own two boxes below (never worked out here), and the small print that explains a box behind a ? button.
-       NOTES is a list on purpose: a line it doesn't know stays in view, so a new warning can't be hidden by accident */
-    var NOTES = [/^Regular season, nflverse/, /^From the \d+ past/, /^Completed trades in public Sleeper/, /^Blend: FantasyCalc is first put/, /^Positional rank is the player/, /^The \d+ past \w+ \(drafted/, /^(PPR|[\w. -]*PPR|[\w.-]+ pass TDs?), regular season/, /^Similar = same position/, /^Now = his chance of/];
-    var pmn = $('#pmn'), card = function () {};
-    if (pmn && $('#pmnHeader') && $('#pmnOverview') && $('#pmnClose')) {
-      var q = el('button', { type: 'button', id: 'tidyNotes', 'class': 'td-round', 'data-td': 'notes', 'aria-label': 'What these numbers are', 'aria-expanded': 'false' }, svg(I.help)); $('#pmnClose').parentNode.insertBefore(q, $('#pmnClose')); extra.push(q);
-      q.addEventListener('click', function () { q.setAttribute('aria-expanded', String(pmn.classList.toggle('tidy-notes'))); });
-      card = function () {
-        var o = $('#pmnOverview'), old = $('#tidyNums'); if (!H.classList.contains('tidy')) { if (old) old.parentNode.removeChild(old); all('.td-same', pmn).forEach(function (x) { x.classList.remove('td-same'); }); return; }
-        var tab = ['#pmnOverview', '#pmnValue', '#pmnOutlook', '#pmnStatsWrap'].map(function (i) { return $(i); }).find(function (x) { return x && !x.classList.contains('hidden'); }), any = false;
-        if (tab) all('div, p', tab).forEach(function (d) { if (d.children.length > 3 || d.closest('details, #tidyNums')) return; var t = d.textContent.trim(), n = /text-\[1[01](\.5)?px\]/.test(d.className) && NOTES.some(function (r) { return r.test(t); }); d.classList.toggle('td-note', n); any = any || n; });
-        q.hidden = !any;
-        if (tab !== o || old) return;   // drawn once for each time the page draws Overview
-        var box = o.firstElementChild, big = box && box.querySelector('.text-2xl'); if (!big || !/^Calculator value/.test(box.textContent.trim())) return;
-        var two = box.lastElementChild !== box.firstElementChild && box.lastElementChild.lastElementChild, chip = big.nextElementSibling, season = all(':scope > .pmn-panel', o).find(function (x) { return /^(This|Last) season ·/.test(x.textContent.trim()); });
-        var line = season && all('.font-bold, b', season).map(function (x) { return x.textContent; }), g = line && line.join(' | ').match(/· (−?[\d.]+) PPG/), w = line && line.map(function (x) { return x.match(/^Week (\d+) proj ([\d.]+)/); }).find(Boolean), last = season && /^Last/.test(season.textContent.trim());
-        var c = [[big.textContent, 'value', chip && chip.cloneNode(true)]]; if (two) c.push([two.textContent, 'in 2 years']); if (g) c.push([g[1], last ? 'a game last season' : 'a game']); if (w) c.push([w[2], 'Week ' + w[1]]);
-        var n = el('div', { id: 'tidyNums' }); c.forEach(function (x) { var d = el('div', {}); d.appendChild(el('b')).textContent = x[0]; d.appendChild(el('span')).textContent = x[1]; if (x[2]) d.appendChild(x[2]); n.appendChild(d); });
-        o.insertBefore(n, o.firstChild); box.classList.add('td-same');
-      };
-      new MutationObserver(card).observe($('#pmnHeader'), { childList: true }); card();
-    }
     var last = {};   // the page last open in each section, so its button goes back there
     top.addEventListener('click', function (e) {
       var b = e.target.closest('[data-td]'), t = e.target.closest('[data-tdtab]');
@@ -167,8 +149,58 @@
       if (!z[0]) return; var o = new MutationObserver(function (r) { if (!z[2] || z[2](r)) sync(); }); o.observe(z[0], z[1]); watch.push(o);
     });
     $('#leagueSel').addEventListener('change', function () { setTimeout(sync, 0); });
-    built = true; build.sync = sync; build.card = card; sync();
+    built = true; build.sync = sync; sync();
   }
+
+  var cardNow = null, lookOn = function () { return H.classList.contains('tidy') || H.classList.contains('tidy-pc'); };
+  /* The player card, both widths: its four numbers on top of Overview, copied from the page's own two boxes below (never worked out here), and the small print that explains a box behind a ? button.
+     NOTES is a list on purpose: a line it doesn't know stays in view, so a new warning can't be hidden by accident */
+  function cardInit() {
+  var NOTES = [/^Regular season, nflverse/, /^From the \d+ past/, /^Completed trades in public Sleeper/, /^Blend: FantasyCalc is first put/, /^Positional rank is the player/, /^The \d+ past \w+ \(drafted/, /^(PPR|[\w. -]*PPR|[\w.-]+ pass TDs?), regular season/, /^Similar = same position/, /^Now = his chance of/];
+  var pmn = $('#pmn'); if (cardNow || !pmn || !$('#pmnHeader') || !$('#pmnOverview') || !$('#pmnClose')) return;
+    var q = el('button', { type: 'button', id: 'tidyNotes', 'class': 'td-round', 'data-td': 'notes', 'aria-label': 'What these numbers are', 'aria-expanded': 'false' }, svg(I.help)); $('#pmnClose').parentNode.insertBefore(q, $('#pmnClose'));
+    q.addEventListener('click', function () { q.setAttribute('aria-expanded', String(pmn.classList.toggle('tidy-notes'))); });
+    cardNow = function () {
+      var o = $('#pmnOverview'), old = $('#tidyNums'); q.style.display = lookOn() ? '' : 'none'; if (!lookOn()) { if (old) old.parentNode.removeChild(old); all('.td-same, .td-note', pmn).forEach(function (x) { x.classList.remove('td-same', 'td-note'); }); pmn.classList.remove('tidy-notes'); q.setAttribute('aria-expanded', 'false'); return; }
+      var tab = ['#pmnOverview', '#pmnValue', '#pmnOutlook', '#pmnStatsWrap'].map(function (i) { return $(i); }).find(function (x) { return x && !x.classList.contains('hidden'); }), any = false;
+      if (tab) all('div, p', tab).forEach(function (d) { if (d.children.length > 3 || d.closest('details, #tidyNums')) return; var t = d.textContent.trim(), n = /text-\[1[01](\.5)?px\]/.test(d.className) && NOTES.some(function (r) { return r.test(t); }); d.classList.toggle('td-note', n); any = any || n; });
+      q.hidden = !any;
+      if (tab !== o || old) return;   // drawn once for each time the page draws Overview
+      var box = o.firstElementChild, big = box && box.querySelector('.text-2xl'); if (!big || !/^Calculator value/.test(box.textContent.trim())) return;
+      var two = box.lastElementChild !== box.firstElementChild && box.lastElementChild.lastElementChild, chip = big.nextElementSibling, season = all(':scope > .pmn-panel', o).find(function (x) { return /^(This|Last) season ·/.test(x.textContent.trim()); });
+      var line = season && all('.font-bold, b', season).map(function (x) { return x.textContent; }), g = line && line.join(' | ').match(/· (−?[\d.]+) PPG/), w = line && line.map(function (x) { return x.match(/^Week (\d+) proj ([\d.]+)/); }).find(Boolean), last = season && /^Last/.test(season.textContent.trim());
+      var c = [[big.textContent, 'value', chip && chip.cloneNode(true)]]; if (two) c.push([two.textContent, 'in 2 years']); if (g) c.push([g[1], last ? 'a game last season' : 'a game']); if (w) c.push([w[2], 'Week ' + w[1]]);
+      var n = el('div', { id: 'tidyNums' }); c.forEach(function (x) { var d = el('div', {}); d.appendChild(el('b')).textContent = x[0]; d.appendChild(el('span')).textContent = x[1]; if (x[2]) d.appendChild(x[2]); n.appendChild(d); });
+      o.insertBefore(n, o.firstChild); box.classList.add('td-same');
+    };
+    new MutationObserver(cardNow).observe($('#pmnHeader'), { childList: true });
+  }
+
+  /* the lit tab: one soft block behind a row of buttons that slides to the one in use. It is drawn by the sheet from two sizes measured here (--pl, --pw); with neither, the button keeps its own colour */
+  var PILLS = [['#tradeBar > div', '[aria-pressed="true"]'], ['#pmnTabs', '[aria-selected="true"]'], ['#tidyBar', '[aria-current]']], pills = [];
+  function pillAt(p) {
+    var b = lookOn() && $(p.on, p.box), w = b ? b.offsetWidth : 0; if (!lookOn() || (!b && p.box.offsetWidth)) { p.box.removeAttribute('data-obpill'); p.box.style.removeProperty('--pl'); p.box.style.removeProperty('--pw'); return; }
+    if (!w) return;   // the row is out of sight: measured when it's back
+    p.box.style.setProperty('--pl', b.offsetLeft + 'px'); p.box.style.setProperty('--pw', w + 'px');
+    if (!p.box.hasAttribute('data-obpill')) { p.box.setAttribute('data-obpill', ''); requestAnimationFrame(function () { requestAnimationFrame(function () { if (p.box.hasAttribute('data-obpill')) p.box.setAttribute('data-obpill', 'on'); }); }); }   // in place first, sliding from then on
+  }
+  function pillsInit() { PILLS.forEach(function (x) { var box = $(x[0]); if (!box || pills.some(function (p) { return p.box === box; })) return; var p = { box: box, on: x[1] }; pills.push(p); var go = function () { pillAt(p); };
+    new MutationObserver(go).observe(box, { attributes: true, subtree: true, attributeFilter: ['aria-pressed', 'aria-selected', 'aria-current'] }); if (window.ResizeObserver) new ResizeObserver(go).observe(box); }); pills.forEach(pillAt); }
+
+  /* the room around things: Comfortable or Compact */
+  var DKEY = 'dtc_density', dens = function () { try { return localStorage.getItem(DKEY) === 'compact' ? 'compact' : 'comfortable'; } catch (e) { return densNow; } }, densNow = 'comfortable';
+  function density() { densNow = dens(); if (lookOn() && densNow === 'compact') H.setAttribute('data-density', 'compact'); else H.removeAttribute('data-density'); all('[data-tddens]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-tddens') === densNow)); }); }
+  function densityInit() {
+    var on = lookOn(), two = '<button type="button" data-tddens="comfortable">Comfortable</button><button type="button" data-tddens="compact">Compact</button>';
+    var press = function (e) { var b = e.target.closest('[data-tddens]'); if (!b) return; densNow = b.getAttribute('data-tddens'); try { localStorage.setItem(DKEY, densNow); } catch (x) { /* this visit only */ } density(); window.dispatchEvent(new Event('resize')); };
+    var pcBtn = $('#btnTidy'), sheet = $('#nlSheet [data-tidysw]'), a = $('#densityPc'), b = $('#densityPhone');
+    if (on && !a && pcBtn) { a = el('span', { id: 'densityPc', 'class': 'td-dens', role: 'group', 'aria-label': 'Room around things' }, two); a.addEventListener('click', press); pcBtn.parentNode.insertBefore(a, pcBtn.nextSibling); }
+    if (on && !b && sheet) { b = el('div', { id: 'densityPhone', 'class': sheet.className }, '<span class="text-xs font-semibold text-[#1a1f26] dark:text-[#e8ecf1]">Spacing</span><span class="td-dens" role="group" aria-label="Spacing">' + two + '</span>'); b.addEventListener('click', press); sheet.parentNode.insertBefore(b, sheet.nextSibling); }
+    if (!on) [a, b].forEach(function (x) { if (x) x.parentNode.removeChild(x); });
+    density();
+  }
+  /* the sheet for both widths. If it doesn't come, the layout is there without it */
+  function lookCss() { var l = document.getElementById('tidy-look-css'), on = lookOn(); if (on && !l) { l = document.createElement('link'); l.id = 'tidy-look-css'; l.rel = 'stylesheet'; l.href = './tidy-look.css'; l.onload = function () { if (l.parentNode) { pills.forEach(pillAt); window.dispatchEvent(new Event('resize')); } }; (document.head || H).appendChild(l); } if (!on && l) l.parentNode.removeChild(l); if (on && dens() === 'compact') H.setAttribute('data-density', 'compact'); }
 
   function css() { if (document.getElementById('tidy-css')) return; var l = document.createElement('link'); l.id = 'tidy-css'; l.rel = 'stylesheet'; l.href = './tidy.css'; (document.head || H).appendChild(l);
     var hold = el('style', {}, 'html.tidy body > header > div > :not(#tidyTop), html.tidy #nlBar { display: none !important; }'), done = function () { if (hold.parentNode) hold.parentNode.removeChild(hold); };   // until the sheet is in
@@ -184,7 +216,7 @@
     H.classList.toggle('tidy-pc', on); return on !== was;
   }
   /* this runs in the head, before the page is drawn: on, the usual bars never flash up first */
-  if (wanted()) { if (small.matches) { css(); H.classList.add('tidy'); } else pc(); }
+  if (wanted()) { if (small.matches) { css(); H.classList.add('tidy'); } else pc(); lookCss(); }
 
   function apply() {
     var on = wanted() && small.matches && !lost, was = built && H.classList.contains('tidy'), l = document.getElementById('tidy-css');
@@ -192,11 +224,11 @@
     if (!on && l) l.parentNode.removeChild(l);
     if (on) build();
     H.classList.toggle('tidy', on && built); if (built) [document.getElementById('tidyTop'), document.getElementById('tidyBar')].concat(extra).forEach(function (e) { e.hidden = !on; e.style.display = on ? '' : 'none'; });   // the style sheet is gone when it's off
-    if (build.card) build.card();
     if (!on) { if (build.shut) { build.shut(); all('[data-tdsay]').forEach(function (x) { x.removeAttribute('data-tdsay'); x.removeAttribute('data-tdside'); }); } if (H.classList.contains('tidy-set')) build.settings(false); H.classList.remove('tidy-help'); all('.tidy-shown').forEach(function (d) { d.classList.remove('tidy-shown'); }); }
     else if (built) build.sync();
     all('[data-tidylbl]').forEach(function (x) { x.textContent = wanted() ? 'On' : 'Off'; }); all('[data-tidysw]').forEach(function (x) { x.setAttribute('aria-pressed', String(wanted())); });
-    if (pc() || on !== was) window.dispatchEvent(new Event('resize'));   // the page measures its header again
+    var moved = pc(); lookCss(); if (lookOn()) cardInit(); if (cardNow) cardNow(); densityInit(); pillsInit();
+    if (moved || on !== was) window.dispatchEvent(new Event('resize'));   // the page measures its header again
   }
   window.dtcTidy = { on: wanted, set: function (v) { try { localStorage.setItem(KEY, v ? '1' : '0'); sessionStorage.removeItem(SKEY); } catch (e) { /* */ } apply(); } };
 
@@ -213,5 +245,5 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   if (small.addEventListener) small.addEventListener('change', apply); else if (small.addListener) small.addListener(apply);
-  window.addEventListener('storage', function (e) { if (e.key === KEY) apply(); });
+  window.addEventListener('storage', function (e) { if (e.key === KEY) apply(); if (e.key === DKEY) density(); });
 })();

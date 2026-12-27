@@ -5,6 +5,14 @@ Corrected by Claude, Dec 26 2026, after measuring the live site (main at 739fc86
 The New layout is opt-in (`dtc_tidy`): phones get `html.nl.tidy` and `tidy.css`, computers (768px and up) `html.nl.tidy-pc` and `tidy-pc.css`. The two never meet. Off by default. **Off means no class, no extra bar, no style sheet, and the same page mark for mark.** No model or calculator number changes.
 
 ## 1. Spacing
+- **(Stage 3A)** Two sizes, the reader's choice, beside New layout in settings (`dtc_density`; Compact sets `data-density="compact"` on `<html>`, Comfortable sets nothing). Changing it eases over 260ms.
+
+| | Card | Between cards | Row, up and down | Row, sides | Between rows |
+|---|---|---|---|---|---|
+| Comfortable (default) | 20px (phone 16) | 16px | 12px | 14px | 8px |
+| Compact | 12px | 10px | 6px | 10px | 4px |
+
+  On a phone a trade's row takes 4px less up and down than the table says, so both sides and the short verdict stay close to one screen. These replace the fixed steps below on Trade Calc and the player card now, on the rest in stages 3B and 4.
 - `--sp-1` 4px, `--sp-2` 8px, `--sp-3` 12px, `--sp-4` 16px, `--sp-6` 24px.
 - **[changed]** Applies to the page's frame: page edges, cards, gaps between cards, rows, section heads. Inside a chip, 2px is allowed. Don't rewrite every inner margin.
 
@@ -24,19 +32,34 @@ The New layout is opt-in (`dtc_tidy`): phones get `html.nl.tidy` and `tidy.css`,
 | Chips, rank badges | 10px / 1.2 / 700 |
 | **[changed]** Boxes you type in or pick from, phone | 16px, always |
 
-## 3. Surfaces
-- Card 12px corners, inner tile 8px, buttons 8px, status and position chips round.
-- **[changed]** Glass stays its own switch. The New layout must look right with Glass off (solid surfaces) and on. With it on, use Glass's own values (`--g-a`, `--g-blur`), so the clear-to-tinted slider keeps working. No fixed 16px blur.
-- **[changed]** Blur only on the top bar, the bottom bar, sheets and the player card. Never on rows or on each card.
-- **[changed]** Keep Glass's solid fallback for "reduce transparency" and "more contrast".
-- Text contrast at least 4.5:1 (3:1 for large text and controls), **[changed]** measured with the Glass slider at both ends, light and dark. Never color alone for a warning.
+## 3. Surfaces: "Obsidian Glass" (stage 3A, `tidy-look.css`, both widths)
+Three levels and no more: the page, a card on it, a tile set into the card. A card has one hairline and a light top edge; a tile has no line.
+
+| | Dark | Light |
+|---|---|---|
+| Page `--ob-canvas` | `#050507`, on a computer with a faint blue wash at the top | `#f4f6fa` |
+| Card `--ob-card` | solid `#101319`; with Glass on, a gradient `rgba(24,27,34,.92)` to `rgba(14,16,21,.96)` | `#ffffff` |
+| Tile `--ob-inset` (under the pointer) | white at 3.5% (6.5%) | `#f1f4f9` (`#e8edf5`) |
+| Line `--ob-border` (in use) | white at 8% (18%) | `rgba(15,23,42,.08)` (`rgba(37,99,235,.28)`) |
+| Top edge `--ob-highlight` | `inset 0 1px 0`, white at 7% | white at 90% |
+| Shadow | `0 16px 40px -12px rgba(0,0,0,.65)` | `0 10px 28px -10px rgba(15,23,42,.10)` |
+| Words, quiet words | `#f3f5f8`, `#8b95a5` | `#0f172a`, `#5b6472` |
+
+- Corners: card 16px (phone 18), player card 18px, tile 11 to 14px, position mark 9px.
+- Position marks: a square 28px (32 on the player card), a 1px line and a soft light from the top, in QB rose, RB emerald, WR sky, TE amber, pick violet. In light the letters are the dark step of each hue, or they can't be read.
+- Motion: one curve, `cubic-bezier(.22, 1, .36, 1)`, 240 to 320ms. The lit tab is one block that slides (row of tabs, player card, phone bottom bar); `tidy.js` measures where. `prefers-reduced-motion` turns all of it off.
+- Glass stays its own switch, with its own slider (`--g-a`, `--g-blur`). The look is right with Glass off (solid) and on. "Reduce transparency" and "more contrast" give solid cards and no blur.
+- Blur only on the top bar, the bottom bar, the tab rows, sheets, and the page behind the player card. Never on a row, a tile or a card, and not on the player card's own panel: it holds tables with pinned columns.
+- Every word at least 4.5:1 (3:1 for big ones), measured on both pages, every tab of the card, light and dark, Glass on and off. Never color alone for a warning.
 
 ## 4. Pages
 **Computer, 768px and up**
 - The tokens, sizes, numbers and row rhythm above, on Trade Calc, League (Rankings, Season, Draft & Picks, History), Trade Chart and the player card.
 - Keep the one-row header from Dec 25 as it is. No bottom bar.
 - **[changed]** The switch: "New layout" beside Glass in the header's settings row (`#btnTidy`).
-- Trade Calc, from 1200px: the two sides, then the call on the left and the market check on the right. Trade Chart: a player on one line, a second only for a strategy tag or a note.
+- Trade Calc: a grid. "How to use this tab" and the five buttons share the first row, then the two sides; from 1200px the call is on the left and the market check on the right. The side you're working in lifts. Main numbers 24 to 26px (20 to 24 in Compact).
+- Player card: a floating panel with 18px corners, 560px wide; the four numbers on top and the ? button, as on a phone.
+- Trade Chart: a player on one line, a second only for a strategy tag or a note.
 - **[changed]** `check_tidy.mjs` has a test that a computer with the switch saved still gets the usual page. Replaced by part P (stage 2).
 
 **Phone, under 768px (mostly live)**
@@ -62,14 +85,15 @@ The New layout is opt-in (`dtc_tidy`): phones get `html.nl.tidy` and `tidy.css`,
 ## 7. Stages
 1. **Phone fixes:** typing boxes to 16px, small tap targets, numbers in one font. Built Dec 26 (branch `tidy-phone`); Gemini confirmed it the same day.
 2. **Computer:** the switch, the tokens, Trade Calc and Trade Chart. Built Dec 26 (branch `tidy-computer`); Gemini confirmed it the same day.
-3. **Computer:** League's four tabs and the player card.
-4. **Draft Board,** then the other framed pages.
+3. **Obsidian Glass**, phones and computers. **3A:** the tokens above, Comfortable / Compact, Trade Calc and the player card. Built Dec 26 (branch `tidy-obsidian-3a`). **3B:** League (four tabs), Trade Chart, Stats and Projections.
+4. **Draft Board,** then the other framed pages, with the same two switches.
 
 ## 8. Why the changed lines changed
 - **Typing boxes:** iPhones zoom the page when a box under 16px is tapped. Today the League sort, the Trade Chart search and filters and the idea finder are 12px. The draft's 13px would keep that.
 - **Names and title:** the draft would shrink player names from 15 to 13px and the phone title from 26 to 18px, on the layout the owner already approved.
 - **One slim bar:** at 390px, three 44px buttons and the page edges leave about 210px for the title, the league's name and two links. They don't fit.
-- **Glass:** the draft builds glass into the layout. That would override the Glass switch and its slider, and blurring every card is slow on phones.
+- **Glass:** the draft builds glass into the layout. That would override the Glass switch and its slider, and blurring every card is slow on phones. Stage 3A keeps both apart.
+- **Stage 3A, off its brief:** the player card's own panel isn't blurred, the page behind it is (pinned columns); two dark hues and all five light ones moved a step so the letters reach 4.5:1; the four reads on Trade Calc are 18px, not 24, so "+1040%" fits its tile.
 - **Spacing:** measured on the live pages, 42 to 88% of the spacing values are off the 4 / 8 scale, nearly all from inner margins and chips. Forcing them all is a rewrite of the page, and it works against the 64 and 72px row limits.
 - **Phone fixes, measured at 360px over 32 pages, pop-ups and tabs** (made-up league, saved prices of Dec 24, every fold open; before = main at 739fc86, after = stage 1). This replaces the first version's counts, which were partly wrong: they were taken with the Trade Calc and Trade Chart filters on the page, and on a real phone they sit in a pop-up.
 
@@ -81,4 +105,4 @@ The New layout is opt-in (`dtc_tidy`): phones get `html.nl.tidy` and `tidy.css`,
 
   Most of the small taps: Trade Chart 157 (150 names 42px tall, 7 "why" buttons 42px wide), Projections 60 range buttons 28px wide, Trade Calc's Filters pop-up 11, the League window 12 of 12, search 11 of 11.
 
-Not measured: contrast with the Glass slider at its ends, and the framed pages' own insides (stage 4). Tailwind here is the saved test copy, so a size can differ a little from the live site.
+Not measured: the framed pages' own insides (stage 4). Tailwind here is the saved test copy, so a size can differ a little from the live site.

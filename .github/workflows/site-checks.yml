@@ -449,9 +449,9 @@ jobs:
   # failing the run; take continue-on-error off once it has passed a few times
   safari:
     runs-on: ubuntu-latest
-    timeout-minutes: 25   # (Dec 26) 12 of 20 before the New layout's computer half
+    timeout-minutes: 40   # (Dec 26) 15 of 25 before the New layout's look was measured at five sizes
     env:
-      JOB_MINUTES: 25   # the same as timeout-minutes: the last step stops in time for it
+      JOB_MINUTES: 40   # the same as timeout-minutes: the last step stops in time for it
     continue-on-error: true
     steps:
       - uses: actions/checkout@v6

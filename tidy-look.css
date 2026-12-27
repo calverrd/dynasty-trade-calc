@@ -1,0 +1,177 @@
+/* tidy-look.css: how the opt-in "New layout" looks, on phones and computers alike (Dec 26 2026, DESIGN.md stage 3A, "Obsidian Glass").
+   tidy.js links it only while the New layout is on, beside tidy.css (phones) or tidy-pc.css (computers), which lay the page out. Off = not linked: the usual page, untouched.
+   Colours, room and motion only: nothing is added, hidden or worked out here. Stage 3A = Trade Calc and the player card; League, Trade Chart and Stats are 3B.
+   Every rule starts with html.nl[class]: the [class] is only weight, so it wins over the two layout sheets whichever loads first.
+
+   Three levels, no more: the page (--ob-canvas), a card on it (--ob-card), a tile set into the card (--ob-inset).
+   Glass stays its own switch, with its own slider: without it a card is solid; with it, a little see-through. No blur here on a row or a card. */
+
+html.nl[class]:is(.tidy, .tidy-pc) {
+  --ob-canvas: #f4f6fa; --ob-wash: none;
+  --ob-solid: #ffffff; --ob-card: #ffffff;
+  --ob-inset: #f1f4f9; --ob-inset-on: #e8edf5; --ob-inset-solid: #f1f4f9;   /* -solid: the same tile where something scrolls under it (pinned columns) */
+  --ob-border: rgba(15, 23, 42, .08); --ob-border-on: rgba(37, 99, 235, .28);
+  --ob-highlight: inset 0 1px 0 rgba(255, 255, 255, .9); --ob-shadow: 0 10px 28px -10px rgba(15, 23, 42, .10);
+  --ob-ink: #0f172a; --ob-muted: #5b6472;
+  --ob-pill: #ffffff; --ob-pill-shadow: 0 1px 2px rgba(15, 23, 42, .10), 0 4px 12px -4px rgba(15, 23, 42, .16);
+  --ease-spring: cubic-bezier(.22, 1, .36, 1);
+  /* Comfortable (space.200) */
+  --pad-card: 20px; --gap-grid: 16px; --pad-row-y: 12px; --pad-row-x: 14px; --gap-row: 8px;
+}
+html.nl[class]:is(.tidy, .tidy-pc).dark {
+  --ob-canvas: #050507;
+  --ob-solid: #101319; --ob-card: #101319;
+  --ob-inset: rgba(255, 255, 255, .035); --ob-inset-on: rgba(255, 255, 255, .065); --ob-inset-solid: #181b21;
+  --ob-border: rgba(255, 255, 255, .08); --ob-border-on: rgba(255, 255, 255, .18);
+  --ob-highlight: inset 0 1px 0 rgba(255, 255, 255, .07); --ob-shadow: 0 16px 40px -12px rgba(0, 0, 0, .65);
+  --ob-ink: #f3f5f8; --ob-muted: #8b95a5;
+  --ob-pill: rgba(255, 255, 255, .10); --ob-pill-shadow: inset 0 1px 0 rgba(255, 255, 255, .10);
+}
+html.nl[class]:is(.tidy, .tidy-pc).glass.dark { --ob-card: linear-gradient(180deg, rgba(24, 27, 34, .92), rgba(14, 16, 21, .96)); }
+html.nl[class].tidy-pc.dark { --ob-wash: radial-gradient(1100px 520px at 50% -120px, rgba(59, 130, 246, .06), transparent 70%); }
+html.nl[class].tidy { --pad-card: 16px; }
+html.nl[class]:is(.tidy, .tidy-pc)[data-density="compact"] { --pad-card: 12px; --gap-grid: 10px; --pad-row-y: 6px; --pad-row-x: 10px; --gap-row: 4px; }   /* Compact (space.100) */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { html.nl[class]:is(.tidy, .tidy-pc).glass.dark { --ob-card: #101319; } }
+
+/* ---- the page ---- */
+html.nl[class]:is(.tidy, .tidy-pc) body { background-color: var(--ob-canvas) !important; background-image: var(--ob-wash) !important; }
+html.nl[class]:is(.tidy, .tidy-pc).glass { --g-canvas: var(--ob-canvas); }
+html.nl[class]:is(.tidy, .tidy-pc):not(.glass) .sticky[class*="bg-[#f6f7f9]/95"] { background-color: var(--ob-canvas) !important; }   /* bars that stick under the header, in the page's colour */
+html.nl[class]:is(.tidy, .tidy-pc).dark:not(.glass) body > header { background-color: #0a0c10 !important; border-color: var(--ob-border) !important; }
+
+/* ---- the lit tab: one soft block that slides (tidy.js measures where) ---- */
+html.nl[class]:is(.tidy, .tidy-pc) [data-obpill] { position: relative; isolation: isolate; }
+html.nl[class].tidy #tidyBar[data-obpill] { position: fixed; }
+html.nl[class]:is(.tidy, .tidy-pc) [data-obpill]::before { content: ''; position: absolute; z-index: -1; left: 0; width: var(--pw); top: 4px; bottom: 4px; border-radius: 9px; background: var(--ob-pill); box-shadow: var(--ob-pill-shadow); transform: translateX(var(--pl)); pointer-events: none; }
+html.nl[class]:is(.tidy, .tidy-pc) [data-obpill="on"]::before { transition: transform 300ms var(--ease-spring), width 300ms var(--ease-spring); }
+html.nl[class]:is(.tidy, .tidy-pc) [data-obpill] :is([aria-pressed], [aria-selected]) { background: none !important; box-shadow: none !important; color: var(--ob-muted) !important; transition: color 240ms var(--ease-spring); }
+html.nl[class]:is(.tidy, .tidy-pc) [data-obpill] :is([aria-pressed="true"], [aria-selected="true"]) { color: var(--ob-ink) !important; }
+html.nl[class]:is(.tidy, .tidy-pc) [data-obpill] :is([aria-pressed="false"], [aria-selected="false"]):hover { color: var(--ob-ink) !important; }
+html.nl[class].tidy-pc #tradeBar > div { background-color: var(--ob-inset) !important; border-color: var(--ob-border) !important; }
+html.nl[class].tidy-pc:not(.dark) #tradeBar > div { background-color: var(--ob-inset-on) !important; }
+html.nl[class].tidy #tidyBar[data-obpill]::before { top: 5px; bottom: 5px; border-radius: 27px; background: var(--td-on); box-shadow: none; }
+html.nl[class].tidy.dark #tidyBar[data-obpill]::before { box-shadow: var(--ob-pill-shadow); }
+html.nl[class].tidy #tidyBar[data-obpill] button[aria-current] { background: none; }
+
+/* ---- position marks ---- */
+html.nl[class]:is(.tidy, .tidy-pc) { --q: 244, 63, 94; --qi: #9f1239; --r: 16, 185, 129; --ri: #065f46; --w: 14, 165, 233; --wi: #075985; --t: 245, 158, 11; --ti: #78350f; --k: 139, 92, 246; --ki: #5b21b6; --glow: .20; }
+html.nl[class]:is(.tidy, .tidy-pc).dark { --qi: #fb7f91; --ri: #34d399; --wi: #38bdf8; --ti: #fbbf24; --ki: #b29bfb; --glow: .10; }
+html.nl[class]:is(.tidy, .tidy-pc) :is(#view-calc, #pmn) .pos-QB { --p: var(--q); --pi: var(--qi); }
+html.nl[class]:is(.tidy, .tidy-pc) :is(#view-calc, #pmn) .pos-RB { --p: var(--r); --pi: var(--ri); }
+html.nl[class]:is(.tidy, .tidy-pc) :is(#view-calc, #pmn) .pos-WR { --p: var(--w); --pi: var(--wi); }
+html.nl[class]:is(.tidy, .tidy-pc) :is(#view-calc, #pmn) .pos-TE { --p: var(--t); --pi: var(--ti); }
+html.nl[class]:is(.tidy, .tidy-pc) :is(#view-calc, #pmn) .pos-PICK { --p: var(--k); --pi: var(--ki); }
+html.nl[class]:is(.tidy, .tidy-pc) :is(#view-calc, #pmn) :is(.pos-QB, .pos-RB, .pos-WR, .pos-TE, .pos-PICK) { background: radial-gradient(circle at 50% 18%, rgba(var(--p), var(--glow)), transparent 72%), rgba(var(--p), .14); color: var(--pi); border: 1px solid rgba(var(--p), .32); }
+html.nl[class]:is(.tidy, .tidy-pc) :is(.calc-asset .pos-QB, .calc-asset .pos-RB, .calc-asset .pos-WR, .calc-asset .pos-TE, .calc-asset .pos-PICK, #pmnHeader [class*="pos-"]) { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 28px; height: 28px; padding: 0 5px; border-radius: 9px; letter-spacing: 0; }
+html.nl[class]:is(.tidy, .tidy-pc) #pmnHeader [class*="pos-"] { min-width: 32px; height: 32px; font-size: 11px; }
+
+/* ---- words you can read: 4.5 to 1 on these surfaces (check_tidy measures them all). The same hues, a step darker by day; nothing faded ---- */
+html.nl[class]:is(.tidy, .tidy-pc):not(.dark) :is(#view-calc, #pmn) :is([class~="text-rose-600"], [class~="text-rose-700"]):not(.calc-rm) { color: #be123c; }
+html.nl[class]:is(.tidy, .tidy-pc):not(.dark) :is(#view-calc, #pmn) :is([class~="text-emerald-600"], [class~="text-emerald-700"]) { color: #065f46; }
+html.nl[class]:is(.tidy, .tidy-pc):not(.dark) :is(#view-calc, #pmn) :is([class~="text-amber-600"], [class~="text-amber-700"]), html.nl[class]:is(.tidy, .tidy-pc):not(.dark) body > header [class~="text-amber-700"] { color: #92400e; }
+html.nl[class]:is(.tidy, .tidy-pc):not(.dark) body > header .nl-trig.nl-on .nl-trig-lbl { color: #1e40af; }
+html.nl[class]:is(.tidy, .tidy-pc) :is(#view-calc, #pmn) :is([class~="opacity-70"], [class~="opacity-80"]) { opacity: 1; }
+html.nl[class]:is(.tidy, .tidy-pc) #pmn [class~="bg-emerald-600"] { background-color: #047857; }
+html.nl[class]:is(.tidy, .tidy-pc):not(.dark) #pmn [data-pmnadd="B"] { color: #9a3412; }
+html.nl[class]:is(.tidy, .tidy-pc).dark #pmn .pmn-tile { --ob-muted: #a3adba; }
+
+/* ---- Trade Calc ---- */
+html.nl[class].tidy-pc #view-calc:not(.hidden), html.nl[class].tidy-pc #view-calc > div:has(> #calcSideA), html.nl[class].tidy-pc #view-calc .calc-results-stack { gap: var(--gap-grid); }
+html.nl[class]:is(.tidy, .tidy-pc) :is(#view-calc, #pmn) [class~="text-[#5d6672]"], html.nl[class]:is(.tidy, .tidy-pc) #pmn [class~="text-[#697480]"] { color: var(--ob-muted); }
+html.nl[class].tidy-pc :is(#calcSideA, #calcSideB, #tradeTake, #verdictCard, #tradeAnalysis, #tradeIdeasSection) { padding: var(--pad-card); border: 1px solid var(--ob-border) !important; border-radius: 16px; background: var(--ob-card) !important; box-shadow: var(--ob-highlight), var(--ob-shadow) !important; }
+html.nl[class].tidy-pc :is(#calcSideA, #calcSideB) { transition: border-color 240ms var(--ease-spring), box-shadow 240ms var(--ease-spring), padding 260ms var(--ease-spring); }
+html.nl[class].tidy-pc :is(#calcSideA, #calcSideB):focus-within { border-color: var(--ob-border-on) !important; box-shadow: var(--ob-highlight), var(--ob-shadow), 0 18px 44px -18px rgba(37, 99, 235, .34) !important; }
+html.nl[class].tidy-pc #tradeTake { border-color: var(--ob-border-on) !important; }
+/* tiles set into a card: the page's own grey boxes, without the line round each */
+html.nl[class]:is(.tidy, .tidy-pc) #view-calc :is(div, details, li)[class~="bg-[#f6f7f9]"][class~="border"]:not(.calc-side-tabs) { background: var(--ob-inset) !important; border-color: transparent !important; }
+html.nl[class].tidy-pc #view-calc [class~="border-[#eef0f4]"] { border-color: var(--ob-border) !important; }
+html.nl[class].tidy-pc #view-calc :is(select, input[type="text"], input:not([type])) { background-color: var(--ob-inset) !important; transition: background-color 240ms var(--ease-spring), border-color 240ms var(--ease-spring), min-height 260ms var(--ease-spring); }
+html.nl[class].tidy-pc.dark #view-calc select option { background: #101319; }
+html.nl[class].tidy-pc #view-calc :is(select, input[type="text"], input:not([type])):hover { background-color: var(--ob-inset-on) !important; }
+html.nl[class].tidy-pc .calc-asset { min-height: 0; padding: var(--pad-row-y) var(--sp-1, 4px) var(--pad-row-y) var(--pad-row-x) !important; border-radius: 11px; transition: background-color 240ms var(--ease-spring), padding 260ms var(--ease-spring); }
+html.nl[class].tidy-pc .calc-asset:hover { background: var(--ob-inset-on) !important; }
+html.nl[class].tidy-pc .calc-asset > :first-child { gap: 10px; }
+html.nl[class].tidy-pc #view-calc .calc-asset .calc-rm { margin-block: -6px; background: none; color: var(--ob-muted); transition: background-color 240ms var(--ease-spring), color 240ms var(--ease-spring); }
+html.nl[class].tidy-pc #view-calc .calc-asset .calc-rm:is(:hover, :focus-visible) { background: rgba(244, 63, 94, .14); color: var(--qi); }
+html.nl[class].tidy-pc :is(#listA, #listB) > .calc-asset + .calc-asset { margin-top: var(--gap-row); transition: background-color 240ms var(--ease-spring), padding 260ms var(--ease-spring), margin 260ms var(--ease-spring); }
+html.nl[class].tidy-pc :is(#calcSideA, #calcSideB, #tradeTake, #verdictCard) > * { margin-top: calc(var(--gap-row) + 4px); }
+html.nl[class].tidy-pc :is(#calcSideA, #calcSideB, #tradeTake, #verdictCard) > :first-child { margin-top: 0; }
+html.nl[class].tidy-pc :is(#totA, #totB) { font-size: 26px; line-height: 30px; font-weight: 700; letter-spacing: -.025em; }
+html.nl[class].tidy-pc #verdictHeadline, html.nl[class].tidy-pc #tradeTake > :first-child > div > :nth-child(2) { font-size: 24px; line-height: 30px; font-weight: 700; letter-spacing: -.025em; text-wrap: balance; }
+html.nl[class].tidy-pc #tradeTake > :first-child, html.nl[class].tidy-pc #tradeTake > :first-child > div { width: 100%; }
+html.nl[class].tidy-pc #tradeTake .grid.grid-cols-2 { gap: var(--gap-row); }
+html.nl[class].tidy-pc #tradeTake .grid.grid-cols-2 > * { padding: 8px 10px; border-radius: 11px; }
+html.nl[class].tidy-pc #tradeTake .grid.grid-cols-2 > * > :nth-child(2) { font-size: 18px; line-height: 24px; font-weight: 700; letter-spacing: -.025em; }
+html.nl[class].tidy-pc[data-density="compact"] :is(#totA, #totB) { font-size: 24px; line-height: 28px; }
+html.nl[class].tidy-pc[data-density="compact"] #verdictHeadline, html.nl[class].tidy-pc[data-density="compact"] #tradeTake > :first-child > div > :nth-child(2) { font-size: 20px; line-height: 26px; }
+html.nl[class].tidy-pc[data-density="compact"] #tradeTake .grid.grid-cols-2 > * > :nth-child(2) { font-size: 16px; line-height: 20px; }
+html.nl[class].tidy-pc #calcActions button { border-radius: 10px; transition: background-color 240ms var(--ease-spring), transform 240ms var(--ease-spring); }
+html.nl[class]:is(.tidy, .tidy-pc) :is(#calcActions, #tradeIdeasSection, #pmnFoot) button:active { transform: scale(.97); }
+/* the balance bar: a soft light under it */
+html.nl[class]:is(.tidy, .tidy-pc) :is(#barA, #barB) { background-image: linear-gradient(180deg, rgba(255, 255, 255, .28), transparent 60%); }
+html.nl[class]:is(.tidy, .tidy-pc).dark #verdictCard > div:has(> #barA) { box-shadow: 0 0 18px -2px rgba(59, 130, 246, .35); }
+/* phones: the same three levels on the two blocks tidy.css makes */
+html.nl[class].tidy #view-calc > div:has(> #calcSideA), html.nl[class].tidy:not(.tidy-why) #view-calc .calc-results-stack, html.nl[class].tidy.tidy-why :is(#tradeTake, #verdictCard, #tradeAnalysis), html.nl[class].tidy #tradeIdeasSection { border: 1px solid var(--ob-border) !important; background: var(--ob-card) !important; box-shadow: var(--ob-highlight), var(--ob-shadow) !important; border-radius: 18px; }
+html.nl[class].tidy #view-calc :is(#listA, #listB) > .calc-asset { min-height: 0; padding: calc(var(--pad-row-y) - 4px) 0 calc(var(--pad-row-y) - 4px) 10px; margin-bottom: 6px !important; border-radius: 12px; border: 0; background: var(--ob-inset) !important; transition: padding 260ms var(--ease-spring); }
+html.nl[class].tidy #view-calc :is(#listA, #listB) > .calc-asset .calc-rm { margin-right: 0; margin-block: -4px; background: none; color: var(--ob-muted); }
+html.nl[class].tidy[data-density="compact"] #view-calc :is(#listA, #listB) > .calc-asset { margin-bottom: 4px !important; }
+html.nl[class].tidy #view-calc :is(#totA, #totB) { font-size: 20px; line-height: 20px; font-weight: 700; letter-spacing: -.025em; }
+
+/* ---- the player card: one shell, tiles set into it ---- */
+html.nl[class]:is(.tidy, .tidy-pc) #pmn { --pmn-card: var(--ob-inset-solid); }
+html.nl[class]:is(.tidy, .tidy-pc) #pmn #pmnDrawer { background: var(--ob-card) !important; color: var(--ob-ink); border-color: var(--ob-border) !important; }
+html.nl[class]:is(.tidy, .tidy-pc).dark #pmn #pmnBack { background-color: rgba(3, 4, 7, .62) !important; }
+html.nl[class].tidy-pc #pmn #pmnBack { -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); background-color: rgba(15, 23, 42, .28) !important; }
+html.nl[class].tidy-pc.dark #pmn #pmnBack { background-color: rgba(3, 4, 7, .55) !important; }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { html.nl[class].tidy-pc #pmn #pmnBack { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: rgba(3, 4, 7, .8) !important; } }
+html.nl[class].tidy-pc #pmn #pmnDrawer { top: 12px; right: 12px; bottom: 12px; width: min(560px, calc(100vw - 24px)); border: 1px solid var(--ob-border) !important; border-radius: 18px; overflow: hidden; box-shadow: var(--ob-highlight), var(--ob-shadow); animation: ob-in 320ms var(--ease-spring); }
+@keyframes ob-in { from { transform: translateX(24px); opacity: 0; } }
+html.nl[class].tidy-pc #pmnDrawer > :first-child { padding: var(--pad-card) var(--pad-card) 12px; border-color: transparent; }
+html.nl[class].tidy-pc #pmn #pmnScroll { padding: 4px var(--pad-card) var(--pad-card); transition: padding 260ms var(--ease-spring); }
+html.nl[class]:is(.tidy, .tidy-pc) #pmn #pmnFoot { border-color: var(--ob-border); }
+html.nl[class].tidy-pc #pmn #pmnFoot { padding-inline: var(--pad-card); }
+html.nl[class].tidy-pc #pmn #pmnName { font-size: 24px; line-height: 30px; font-weight: 700; letter-spacing: -.025em; }
+html.nl[class].tidy-pc #pmnHeader > :nth-child(n+2) { font-size: 12px; line-height: 18px; margin-top: 3px; }
+html.nl[class].tidy-pc #pmn :is(#pmnClose, #tidyNotes) { width: 40px; height: 40px; min-width: 40px; min-height: 40px; flex: none; border-radius: 20px; display: grid; place-items: center; border: 1px solid var(--ob-border); background: var(--ob-inset); color: var(--ob-ink); cursor: pointer; transition: background-color 240ms var(--ease-spring); }
+html.nl[class].tidy-pc #pmn :is(#pmnClose, #tidyNotes):hover { background: var(--ob-inset-on); }
+html.nl[class].tidy-pc #tidyNotes svg { width: 18px; height: 18px; }
+html.nl[class].tidy-pc #pmn #tidyNotes[hidden] { display: none; }
+html.nl[class].tidy-pc #pmn #tidyNotes[aria-expanded="true"] { background: #2563eb; border-color: #2563eb; color: #fff; }
+html.nl[class].tidy-pc #pmn:not(.tidy-notes) .td-note, html.nl[class].tidy-pc #pmn .td-same { display: none; }
+/* the five tabs, both widths */
+html.nl[class]:is(.tidy, .tidy-pc) #pmn #pmnTabs[data-obpill]:not(.hidden) { display: grid; gap: 0; margin-top: 12px; padding: 4px; max-width: none; border: 1px solid var(--ob-border); border-radius: 13px; background: var(--ob-inset) !important; }
+html.nl[class]:is(.tidy, .tidy-pc):not(.dark) #pmn #pmnTabs[data-obpill]:not(.hidden) { background: var(--ob-inset-on) !important; }
+html.nl[class]:is(.tidy, .tidy-pc) #pmn #pmnTabs[data-obpill] button { font-size: 13px; font-weight: 600; min-height: 36px; box-shadow: none !important; }
+html.nl[class].tidy #pmn #pmnTabs[data-obpill] { margin-bottom: 10px; }
+html.nl[class].tidy #pmn #pmnTabs[data-obpill] button { min-height: 44px; min-width: 44px; padding: 0; }
+/* four numbers on top */
+html.nl[class].tidy-pc #tidyNums { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--gap-row); }
+html.nl[class]:is(.tidy, .tidy-pc) #tidyNums { border: 0; background: none; padding: 0; gap: var(--gap-row); }
+html.nl[class]:is(.tidy, .tidy-pc) #pmn #tidyNums > div { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; text-align: left; padding: var(--pad-row-y) var(--pad-row-x); border: 0; border-radius: 12px; background: var(--ob-inset); box-shadow: var(--ob-highlight); transition: padding 260ms var(--ease-spring); }
+html.nl[class].tidy #pmn #tidyNums > div { padding: calc(var(--pad-row-y) - 2px) 8px; align-items: center; text-align: center; }
+html.nl[class]:is(.tidy, .tidy-pc) #tidyNums b { font-size: 24px; line-height: 28px; font-weight: 700; letter-spacing: -.025em; }
+html.nl[class].tidy #tidyNums b { font-size: 19px; line-height: 24px; }
+html.nl[class]:is(.tidy, .tidy-pc) #tidyNums > div > span:nth-child(2) { font-size: 12px; line-height: 15px; color: var(--ob-muted); }
+html.nl[class]:is(.tidy, .tidy-pc) #tidyNums > div > :nth-child(3) { padding: 1px 6px; font-size: 11px; }
+/* its boxes: tiles, no lines round them */
+html.nl[class]:is(.tidy, .tidy-pc) #pmn .pmn-panel { background: var(--ob-inset); border-color: transparent; border-radius: 14px; box-shadow: var(--ob-highlight); }
+html.nl[class].tidy-pc #pmn .pmn-panel[class~="p-3.5"] { padding: var(--pad-row-y) var(--pad-row-x); transition: padding 260ms var(--ease-spring); }
+html.nl[class].tidy-pc[data-density="compact"] #pmn :is(#pmnOverview, #pmnValue, #pmnOutlook, #pmnStatsWrap, #pmnNews) > * + * { margin-top: 8px; }
+html.nl[class]:is(.tidy, .tidy-pc) #pmn .pmn-tile { background: var(--ob-inset-on); border-color: transparent; border-radius: 11px; }
+html.nl[class]:is(.tidy, .tidy-pc):not(.dark) #pmn .pmn-panel .pmn-tile { background: #ffffff; }
+html.nl[class]:is(.tidy, .tidy-pc) #pmn .pmn-lbl { color: var(--ob-muted); }
+html.nl[class]:is(.tidy, .tidy-pc) #pmn #pmnStatsWrap table thead :is(th, td):nth-child(-n+3) { background: var(--ob-inset-solid); }
+html.nl[class]:is(.tidy, .tidy-pc).dark #pmn #pmnStatsWrap [class~="dark:bg-[#0f1216]"]:not([data-heat]) { background-color: var(--ob-inset-on); }
+/* the value line: a little light under it */
+html.nl[class]:is(.tidy, .tidy-pc).dark #pmn #pmnValue svg polyline { filter: drop-shadow(0 0 5px rgba(96, 165, 250, .55)); }
+
+/* ---- Comfortable / Compact, beside New layout ---- */
+html.nl[class]:is(.tidy, .tidy-pc) .td-dens { display: inline-flex; padding: 2px; gap: 2px; border-radius: 9px; border: 1px solid var(--ob-border-on); background: var(--ob-inset); }
+html.nl[class]:is(.tidy, .tidy-pc) .td-dens button { padding: 4px 9px; border-radius: 7px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--ob-muted); cursor: pointer; transition: background-color 240ms var(--ease-spring), color 240ms var(--ease-spring); }
+html.nl[class]:is(.tidy, .tidy-pc) .td-dens button[aria-pressed="true"] { background: #2563eb; color: #fff; }
+html.nl[class].tidy .td-dens button { min-height: 44px; padding-inline: 12px; }
+html.nl[class].tidy-pc body > header #densityPc { order: 9; }
+html.nl[class].tidy-pc body > header:not(.hdr-set) #densityPc, html.nl[class].tidy #densityPc, html.nl[class].tidy-pc #densityPhone { display: none; }
+
+/* ---- less motion, when the device asks for it ---- */
+@media (prefers-reduced-motion: reduce) { html.nl[class]:is(.tidy, .tidy-pc) *, html.nl[class]:is(.tidy, .tidy-pc) *::before, html.nl[class]:is(.tidy, .tidy-pc) *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; } }
