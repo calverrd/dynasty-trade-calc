@@ -10,6 +10,10 @@
 - [ ] **Shadow-score P-04 hit window:** Switch to Years 1–3 in shadow mode and compare drift on prospects/buckets before promoting.
 
 ## Handoff Log
+### Dec 26 evening, New layout: Models button fix, and the computer (DESIGN.md stage 2) — Claude (Opus 5.6)
+- **Branch `tidy-models-fix`, c1be365, off main at 3578b01.** Live bug: with Rookies 2.0 as the saved view, Models never lit and its other pages were missing. `tidy.js`, `tests/site/check_tidy.mjs` (part 9), `NOTES.md`. Not pushed; needs Gemini's confirmation.
+- **Branch `tidy-computer`, 838d49a (includes the fix).** `tidy-pc.css` (new), `tidy.js`, `tidy.css`, `index.html`, `tests/site/check_tidy.mjs` (part P, PART=phone / pc), `tests/site/prices.mjs`, `.github/workflows/site-checks.yml`, `DESIGN.md`, `NOTES.md`. Styles only; no model or number. At 1280 by 900 (made-up league, saved prices of Dec 24): players on Trade Chart's first screen 3 to 12; the call on Trade Calc from 679px to 454px. check_tidy 53 (pc) and 142 (phone), all passed in Chromium. Not pushed; needs Gemini's confirmation.
+
 ### Dec 26, New layout phone fixes (DESIGN.md stage 1) — Claude (Opus 5.6)
 - **Branch `tidy-phone`, 8fe5782. Gemini confirmed it, no blockers; live on main at 67d5454 on the owner's push, Dec 26.** Files: `tidy.css`, `tests/site/check_tidy.mjs` (part S), `DESIGN.md` (new), `NOTES.md`. Styles only; no model or number.
 - At 360px over 32 pages, pop-ups and tabs (made-up league, saved prices of Dec 24): boxes under 16px 36 of 42 to 0; taps under 44px 293 of 1,414 to 0; numbers in the typewriter font or with uneven digits 3,795 of 4,033 to 0. check_tidy 131 of 131 in Chromium; Safari's engine only runs on GitHub.
