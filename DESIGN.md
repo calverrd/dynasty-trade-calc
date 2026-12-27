@@ -2,7 +2,7 @@
 
 Corrected by Claude, Dec 26 2026, after measuring the live site (main at 739fc86). Lines marked **[changed]** differ from the first draft; the reason is in section 8.
 
-The New layout is opt-in (`dtc_tidy`, everything under `html.nl.tidy`). Off by default. **Off means no class, no extra bar, no style sheet, and the same page mark for mark.** No model or calculator number changes.
+The New layout is opt-in (`dtc_tidy`): phones get `html.nl.tidy` and `tidy.css`, computers (768px and up) `html.nl.tidy-pc` and `tidy-pc.css`. The two never meet. Off by default. **Off means no class, no extra bar, no style sheet, and the same page mark for mark.** No model or calculator number changes.
 
 ## 1. Spacing
 - `--sp-1` 4px, `--sp-2` 8px, `--sp-3` 12px, `--sp-4` 16px, `--sp-6` 24px.
@@ -10,7 +10,7 @@ The New layout is opt-in (`dtc_tidy`, everything under `html.nl.tidy`). Off by d
 
 ## 2. Type and numbers
 - **[changed]** Font: the site's own (Inter, with the system fonts behind it).
-- Numbers: `font-variant-numeric: tabular-nums` on `html.nl.tidy body`, so every page inherits it. The monospace numbers become the page font.
+- Numbers: `font-variant-numeric: tabular-nums` on `body`, so every page inherits it. The monospace numbers become the page font by `inherit`, not by name: with Glass on the page is in the device's own font.
 - Sizes:
 
 | Use | Size / line / weight |
@@ -32,11 +32,12 @@ The New layout is opt-in (`dtc_tidy`, everything under `html.nl.tidy`). Off by d
 - Text contrast at least 4.5:1 (3:1 for large text and controls), **[changed]** measured with the Glass slider at both ends, light and dark. Never color alone for a warning.
 
 ## 4. Pages
-**Computer, 768px and up (new: today the switch does nothing here)**
+**Computer, 768px and up**
 - The tokens, sizes, numbers and row rhythm above, on Trade Calc, League (Rankings, Season, Draft & Picks, History), Trade Chart and the player card.
 - Keep the one-row header from Dec 25 as it is. No bottom bar.
-- **[changed]** Needs a switch: "New layout" beside Glass in the header's settings row. Today it's only in the phone's More menu.
-- **[changed]** `check_tidy.mjs` has a test that a computer with the switch saved still gets the usual page. Replace it with the new rule in the same commit.
+- **[changed]** The switch: "New layout" beside Glass in the header's settings row (`#btnTidy`).
+- Trade Calc, from 1200px: the two sides, then the call on the left and the market check on the right. Trade Chart: a player on one line, a second only for a strategy tag or a note.
+- **[changed]** `check_tidy.mjs` has a test that a computer with the switch saved still gets the usual page. Replaced by part P (stage 2).
 
 **Phone, under 768px (mostly live)**
 - Five buttons at the bottom: My Team, Trade, Players, Models, More.
@@ -59,7 +60,7 @@ The New layout is opt-in (`dtc_tidy`, everything under `html.nl.tidy`). Off by d
 
 ## 7. Stages
 1. **Phone fixes:** typing boxes to 16px, small tap targets, numbers in one font. Built Dec 26 (branch `tidy-phone`); Gemini confirmed it the same day.
-2. **Computer:** the switch, the tokens, Trade Calc and Trade Chart.
+2. **Computer:** the switch, the tokens, Trade Calc and Trade Chart. Built Dec 26 (branch `tidy-computer`); needs Gemini's confirmation.
 3. **Computer:** League's four tabs and the player card.
 4. **Draft Board,** then the other framed pages.
 

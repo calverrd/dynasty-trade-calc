@@ -21,7 +21,7 @@ export const PRICE_FILES = ['ktc.json', 'ktc-history.json', 'fc-history.json', '
 export const REAL = ['tests/site/check_data.py', 'tests/site/check_postdraft.py'];
 export const MARK = '.saved-prices';   // lies in the copy only; check_data.py refuses a folder that has it
 // a step's own settings, kept with a failure so `again` runs the check the way the step did (check_prices.mjs holds this list against site-checks.yml)
-export const STEP_ENV = ['OFFLINE', 'SHARD', 'JOBS', 'LIVE', 'BROWSER', 'ONLY'];
+export const STEP_ENV = ['OFFLINE', 'PART', 'SHARD', 'JOBS', 'LIVE', 'BROWSER', 'ONLY'];
 const FAILED = path.join(process.env.RUNNER_TEMP || os.tmpdir(), 'site-checks-failed.jsonl');
 
 const die = m => { console.error(`prices.mjs: ${m}`); process.exit(2); };
