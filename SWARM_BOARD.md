@@ -12,7 +12,7 @@
 ## Handoff Log
 ### Dec 26 night, New layout: phone tabs, and the computer layout in a wide font — Claude (Opus 5.6)
 - Stage 2 (`tidy-computer`) went live at 62468ea on the owner's push. GitHub's run on it failed four lines of check_tidy part P: its machines have no Inter.
-- **Branch `tidy-tabs`, 7340393. Not pushed; needs Gemini's confirmation.** Trade Chart under Trade, Projections a tab under Players (phones); the settings row, League's columns and Trade Chart's buttons in a wide font. Files: `tidy.js`, `tidy.css`, `tidy-pc.css`, `index.html`, `tests/site/check_tidy.mjs`, `DESIGN.md`, `NOTES.md`. check_tidy 145 (phone), 56 (pc), 56 (pc, NOINTER=1).
+- **Branch `tidy-tabs`, 7340393. Gemini confirmed it; live on main on the owner's push, Dec 26.** Trade Chart under Trade, Projections a tab under Players (phones); the settings row, League's columns and Trade Chart's buttons in a wide font. Files: `tidy.js`, `tidy.css`, `tidy-pc.css`, `index.html`, `tests/site/check_tidy.mjs`, `DESIGN.md`, `NOTES.md`. check_tidy 145 (phone), 56 (pc), 56 (pc, NOINTER=1).
 
 ### Dec 26 evening, New layout: Models button fix, and the computer (DESIGN.md stage 2) — Claude (Opus 5.6)
 - **Branch `tidy-models-fix`, c1be365, off main at 3578b01.** Live bug: with Rookies 2.0 as the saved view, Models never lit and its other pages were missing. `tidy.js`, `tests/site/check_tidy.mjs` (part 9), `NOTES.md`. Gemini confirmed it; live on main at c1be365 on the owner's push, Dec 26.
