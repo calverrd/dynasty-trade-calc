@@ -42,7 +42,9 @@
   };
   var built = false, lost = false, lostPc = false, extra = [], watch = [], cur = '';
 
-  function tabNow() { var s = all('main > section[id^="view-"]').find(function (x) { return !x.classList.contains('hidden'); }); return s ? s.id.slice(5) : ''; }
+  function tabNow() { var s = all('main > section[id^="view-"]').find(function (x) { return !x.classList.contains('hidden'); }); if (s) return s.id.slice(5);
+    var b = $('#rookBeta'), p = b && !b.classList.contains('hidden') && $('.rook-pos[aria-pressed="true"]');   // (Dec 26) Rookies 2.0 Beta has a section of its own: every view-* is hidden while it's open, and the bars stayed on the page before it
+    return p ? p.getAttribute('data-rookpos') : ''; }
   /* the page's own link for a tab does the switching, so the last rookie position, the address and Back behave as they do now */
   function go(t) { var a = $('#nlSheet a[data-tab="' + t + '"]') || $('#hdrTabs a[data-tab="' + t + '"]'); if (a) a.click(); window.scrollTo(0, 0); }
 
@@ -142,6 +144,7 @@
 
     /* what the ? opens: the page's "How to use this tab"; on League, which has none on a phone, the open sub-tab's own "How ... work" */
     function help() { var t = tabNow(), v = $('#view-' + t); if (t === 'league') { var id = { rankings: '#lgRankHow', draft: '#lgDraftHow' }[v.getAttribute('data-lgsub')]; return id ? $(id) : null; }
+      if (v && v.classList.contains('hidden')) return null;   // Rookies 2.0: the page under it has one, out of sight
       return v && all('details', v).find(function (d) { var s = d.firstElementChild; return s && /^\s*How to use/i.test(s.textContent); }); }
     function sync() {
       var t = tabNow(); if (!t) return; var g = groupOf(t), G = GROUPS[g]; last[g] = ROOK[t] ? 'rookies' : t;
