@@ -83,15 +83,15 @@ html.nl[class].tidy-fr #summary { border-color: var(--ob-border) !important; bor
 html.nl[class].tidy-fr #chips button[class~="bg-violet-600"] { background: rgba(139, 92, 246, .20) !important; border-color: rgba(139, 92, 246, .40) !important; color: #6d28d9; }
 html.nl[class].tidy-fr.dark #chips button[class~="bg-violet-600"] { color: #c4b5fd; }
 /* filters that share a line with something else: the same strip, made of its own buttons. Each carries its piece of the strip, 3px around the lit block */
-html.nl[class].tidy-fr :is(.pb-bar > .pb-chip, #rail [data-opt]:not([data-opt="more"])) { margin: 0; min-height: 50px; padding-inline: 11px; border: 3px solid transparent; border-radius: 0; background: var(--ob-inset) border-box; color: var(--ob-muted); box-shadow: 0 0 0 0 transparent; }
-html.nl[class].tidy-fr .pb-bar > .pb-chip + .pb-chip { margin-left: -6px; }
+html.nl[class].tidy-fr :is(.pb-bar > .pb-chip, #rail [data-opt]:not([data-opt="more"])) { margin: 0; min-height: 50px; padding-inline: 11px; border: 3px solid transparent !important; border-radius: 0; background: var(--ob-inset) border-box !important; background-clip: border-box; color: var(--ob-muted); box-shadow: 0 0 0 0 transparent; }
+html.nl[class].tidy-fr .pb-bar > .pb-chip + .pb-chip { margin-left: -6px !important; }
 html.nl[class].tidy-fr #rail [data-opt] + [data-opt]:not([data-opt="more"]) { margin-left: -4px; }   /* the room each row leaves between them */
 html.nl[class].tidy-fr.tidy #rail span:empty[class~="w-2"] { flex-basis: 100%; width: 0; }
 html.nl[class].tidy-fr :is(.pb-bar > .pb-chip:first-child, #rail [data-opt]:not([data-opt] + [data-opt])) { border-radius: 11px 0 0 11px; }
 html.nl[class].tidy-fr :is(.pb-bar > .pb-chip:not(:has(+ .pb-chip)), #rail [data-opt]:not(:has(+ [data-opt])):not([data-opt="more"])) { border-radius: 0 11px 11px 0; }
 html.nl[class].tidy-fr :is(.pb-bar > .pb-chip[aria-pressed="true"], #rail [data-opt].text-white) { position: relative; isolation: isolate; color: var(--ob-ink) !important; }
 html.nl[class].tidy-fr :is(.pb-bar > .pb-chip[aria-pressed="true"], #rail [data-opt].text-white)::before { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: 8px; background: var(--ob-pill); box-shadow: var(--ob-pill-shadow); }
-html.nl[class].tidy-fr:not(.dark) :is(.pb-bar > .pb-chip, #rail [data-opt]:not([data-opt="more"])) { background: var(--ob-inset-on) border-box; }
+html.nl[class].tidy-fr:not(.dark) :is(.pb-bar > .pb-chip, #rail [data-opt]:not([data-opt="more"])) { background: var(--ob-inset-on) border-box !important; }
 html.nl[class].tidy-fr :is(.db-rds, [class~="gap-1"][class~="overflow-x-auto"][class~="pb-0.5"]) { width: fit-content; max-width: 100%; scrollbar-width: none; }
 html.nl[class].tidy-fr .db-pk { border-color: transparent; background: var(--ob-inset); }
 
@@ -116,6 +116,8 @@ html.nl[class].tidy-fr.tidy .n-panel .n-chips span { overflow-wrap: anywhere; }
 
 /* ---- Real trades ---- */
 html.nl[class].tidy-fr { --bg: var(--ob-canvas); --card: var(--ob-solid); --raised: var(--ob-inset); --ink: var(--ob-ink); --ink2: var(--ob-ink); --mut: var(--ob-muted); --line: var(--ob-border); --card-line: var(--ob-border); --chip: var(--ob-inset); --chip-line: transparent; --shadow: var(--ob-highlight), var(--ob-shadow); --bar-glass: transparent; }
+@media (max-width: 1023.98px) { html.nl[class].tidy-fr.tidy-pc .filters-inline select { font-size: 12.5px; letter-spacing: -.02em; padding-inline: 8px 18px; background-position-x: calc(100% - 5px); } }   /* five menus on one line */
+html.nl[class].tidy-fr:not(.dark) .db-tag.text-pink-700 { color: #9d174d; }   /* a QB's mark on a pick with no odds loaded: was 4.39 */
 html.nl[class].tidy-fr .t { margin-bottom: var(--gap-row); }
 html.nl[class].tidy-fr[data-density="compact"] .t { padding: 9px 12px; }
 html.nl[class].tidy-fr[data-density="compact"] :is(.n-pos, .a .pos) { height: 18px; border-radius: 6px; }
