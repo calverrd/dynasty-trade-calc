@@ -10,7 +10,7 @@ html.nl.tidy-pc { --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-6: 
    Ids on their own: in one list they'd lend the classes their weight, and check_tidy's wide font couldn't reach them. */
 html.nl.tidy-pc body { font-variant-numeric: tabular-nums; }
 html.nl.tidy-pc body :is(button, select, input, textarea) { font-variant-numeric: inherit; }
-html.nl.tidy-pc body :is(.tabular-nums, .font-mono, .num, .pmn-mono, .cm-rk, .cm-val, .cm-num, .calc-val), html.nl.tidy-pc body svg text { font-family: inherit !important; }
+html.nl.tidy-pc body :is(.tabular-nums, .font-mono, .num, .pmn-mono, .cm-rk, .cm-val, .cm-num, .calc-val, td.tabular-nums > span:only-child), html.nl.tidy-pc body svg text { font-family: inherit !important; }
 html.nl.tidy-pc body :is(#totA, #totB, #rawA, #rawB, #chartBody td) { font-family: inherit !important; }
 
 /* ---- the row of tabs: one slim line, close under the header ---- */
@@ -86,6 +86,10 @@ html.nl.tidy-pc #chartBody td:nth-child(2) .min-w-0 > * { margin-top: 0; }
 html.nl.tidy-pc #chartBody td:nth-child(2) .min-w-0 > div:not([class*="hidden"]) { display: inline-flex; margin-right: var(--sp-2); }   /* the "hidden" ones are the columns a narrow screen drops, said again */
 html.nl.tidy-pc :is(#chartBody, #chartTableWrap thead) :is(td, th):nth-child(n+5) { white-space: nowrap; }
 html.nl.tidy-pc #chartBody :is([data-smartadd], [data-addside]) { min-height: 32px; border-radius: 8px; padding-inline: 7px; margin-inline: 0; }
+/* (Dec 26, owner: "Those probably don't need to be shown") the two sources' prices and the gap between them: Value is their blend, the lightning mark says where they're 20% apart, and the player card's Value tab has all three.
+   Sorted by who the crowd or the trades like more, the gap is what the list goes by, so it's back */
+html.nl.tidy-pc #chartTableWrap :is(thead th, tbody tr > td):nth-child(5), html.nl.tidy-pc #view-chart:not(:has(#chartSort > :is([value="ktc"], [value="fc"]):checked)) #chartTableWrap :is(thead th, tbody tr > td):nth-child(6) { display: none !important; }
+
 /* the idea finder's five menus: each whole, the first says the most. Three to a line where five don't fit */
 @media (min-width: 1024px) { html.nl.tidy-pc #ideaSelGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2); } }
 @media (min-width: 1200px) { html.nl.tidy-pc #ideaSelGrid { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1.1fr) minmax(0, .8fr); } }
