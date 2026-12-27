@@ -14,7 +14,7 @@
    settings button shows the usual header rows. Everything it adds has an id that starts with "tidy".
 
    (Dec 26, DESIGN.md stage 3A, "Obsidian Glass") Both widths also link tidy-look.css: the surfaces, the position marks,
-   the motion and the room around things, for Trade Calc and the player card. Room comes in two sizes: Comfortable, or
+   the motion and the room around things, for every page of the main site and its windows (the framed pages are stage 4). Room comes in two sizes: Comfortable, or
    Compact (localStorage dtc_density = 'compact' = data-density="compact" on <html>), switched beside New layout.
 
    Kept in view on purpose: the KeepTradeCut and FantasyCalc links (FantasyCalc's terms ask for a link near the data),
@@ -84,6 +84,7 @@
         b.setAttribute('aria-expanded', String(on)); b.innerHTML = on ? '<span>Done</span>' : svg(I.plus, 2.2) + '<span>Add a player or pick</span>'; });
     }
     if (calc && stack && $('#calcSideA') && $('#calcSideB')) {
+      var say = $('#tradeIdeasSection > div:first-child'); if (say) { var sq = el('button', { type: 'button', 'class': 'td-say', 'aria-expanded': 'false', 'aria-label': 'How the idea finder works' }, '<span aria-hidden="true">?</span>'); sq.addEventListener('click', function () { sq.setAttribute('aria-expanded', String($('#tradeIdeasSection').classList.toggle('td-says'))); }); say.appendChild(sq); extra.push(sq); }
       ['A', 'B'].forEach(function (x) { var b = el('button', { type: 'button', id: 'tidyAdd' + x, 'class': 'td-add', 'data-td': 'add' + x }); $('#calcSide' + x).appendChild(b); extra.push(b); });
       var tb = el('div', { id: 'tidyTrade' }, '<button type="button" data-td="why" aria-expanded="false"></button><button type="button" data-td="even" aria-expanded="false">Even it out</button>'); stack.appendChild(tb); extra.push(tb);
       calc.addEventListener('click', function (e) {
@@ -102,7 +103,7 @@
       add('');
       /* the page writes both roster labels every time it draws a trade */
       [$('[data-rosterlbl="A"]'), $('[data-rosterlbl="B"]'), $('#balanceChips'), $('#teamASel')].forEach(function (n) { if (!n) return; var o = new MutationObserver(function () { trade(); }); o.observe(n, { childList: true, characterData: true, subtree: true }); });
-      build.shut = function () { add(''); H.classList.remove('tidy-why', 'tidy-even'); };
+      build.shut = function () { add(''); H.classList.remove('tidy-why', 'tidy-even'); var f = $('#tradeIdeasSection'), q = $('.td-say'); if (f && q) { f.classList.remove('td-says'); q.setAttribute('aria-expanded', 'false'); } };
     }
     var last = {};   // the page last open in each section, so its button goes back there
     top.addEventListener('click', function (e) {
@@ -176,16 +177,35 @@
     new MutationObserver(cardNow).observe($('#pmnHeader'), { childList: true });
   }
 
-  /* the lit tab: one soft block behind a row of buttons that slides to the one in use. It is drawn by the sheet from two sizes measured here (--pl, --pw); with neither, the button keeps its own colour */
-  var PILLS = [['#tradeBar > div', '[aria-pressed="true"]'], ['#pmnTabs', '[aria-selected="true"]'], ['#tidyBar', '[aria-current]']], pills = [];
-  function pillAt(p) {
-    var b = lookOn() && $(p.on, p.box), w = b ? b.offsetWidth : 0; if (!lookOn() || (!b && p.box.offsetWidth)) { p.box.removeAttribute('data-obpill'); p.box.style.removeProperty('--pl'); p.box.style.removeProperty('--pw'); return; }
-    if (!w) return;   // the row is out of sight: measured when it's back
-    p.box.style.setProperty('--pl', b.offsetLeft + 'px'); p.box.style.setProperty('--pw', w + 'px');
-    if (!p.box.hasAttribute('data-obpill')) { p.box.setAttribute('data-obpill', ''); requestAnimationFrame(function () { requestAnimationFrame(function () { if (p.box.hasAttribute('data-obpill')) p.box.setAttribute('data-obpill', 'on'); }); }); }   // in place first, sliding from then on
+  /* the lit tab: one soft block behind a row of buttons that slides to the one in use. It is drawn by the sheet from four sizes measured here (--pl, --pw, --pt, --ph); without them the button lights up by itself.
+     The page is drawn a tenth bigger on a computer, so what's measured is brought back to the sheet's own pixels (z). A filter bar too long for a phone slides, and the block with it.
+     A page that redraws its row throws the old one away, so where the block last was is kept by the row's name, and the new row slides from there */
+  var ROWS = '#tradeBar > div, #pmnTabs, #tidyBar', SEGS = ':is(main, #chartFilterSheet, #ideaFilterSheet, #playerModal) :is([class~="overflow-hidden"][class~="border"][class~="rounded-lg"], [class~="overflow-hidden"][class~="border"][class~="rounded-xl"], [class~="gap-1"][class~="p-1"][class~="rounded-xl"], [class~="gap-1.5"][class~="overflow-x-auto"][class~="pb-0.5"], #stColBar)', LIT = '[aria-pressed="true"], [aria-selected="true"], [aria-current], .bg-blue-600, [class~="bg-[#2563eb]"], .shadow-sm, .text-white', wasAt = {}, pillsOn = false;
+  function pillRows() { return all(ROWS).concat(all(SEGS).filter(function (g) { return g.children.length > 1 && [].every.call(g.children, function (b) { return b.tagName === 'BUTTON'; }); })); }
+  function pillName(g) { var b = g.querySelector('button'); return g.id || (b ? [].map.call(b.attributes, function (a) { return a.name; }).filter(function (n) { return n.indexOf('data-') === 0; })[0] || '' : ''); }
+  function pillSet(g, at) { ['l', 't', 'w', 'h'].forEach(function (k, i) { g.style.setProperty('--p' + k, at[i] + 'px'); }); }
+  function pillOff(g) { g.removeAttribute('data-obpill'); ['l', 't', 'w', 'h'].forEach(function (k) { g.style.removeProperty('--p' + k); }); if (!g.getAttribute('style')) g.removeAttribute('style'); }
+  function pillAt(g) {
+    var lit = [].filter.call(g.children, function (b) { return b.matches(LIT); }), b = lit[0]; if (!g.offsetWidth) return;   // out of sight: measured when it's back
+    if (lit.length !== 1) { pillOff(g); return; }   // none, or two at once: each lights up by itself
+    var x = g.getBoundingClientRect(), y = b.getBoundingClientRect(), z = x.width / g.offsetWidth || 1, at = [(y.left - x.left) / z - g.clientLeft + g.scrollLeft, (y.top - x.top) / z - g.clientTop + g.scrollTop, y.width / z, y.height / z].map(function (v) { return Math.round(v * 10) / 10; }), n = pillName(g), old = n && wasAt[n]; if (n) wasAt[n] = at;
+    if (g.hasAttribute('data-obpill')) { pillSet(g, at); return; }
+    pillSet(g, old && old.join() !== at.join() ? old : at); g.setAttribute('data-obpill', '');   // in place first, sliding from then on
+    requestAnimationFrame(function () { requestAnimationFrame(function () { if (g.hasAttribute('data-obpill')) { g.setAttribute('data-obpill', 'on'); if (g.offsetWidth) pillAt(g); } }); });
   }
-  function pillsInit() { PILLS.forEach(function (x) { var box = $(x[0]); if (!box || pills.some(function (p) { return p.box === box; })) return; var p = { box: box, on: x[1] }; pills.push(p); var go = function () { pillAt(p); };
-    new MutationObserver(go).observe(box, { attributes: true, subtree: true, attributeFilter: ['aria-pressed', 'aria-selected', 'aria-current'] }); if (window.ResizeObserver) new ResizeObserver(go).observe(box); }); pills.forEach(pillAt); }
+  function pills() { if (lookOn()) pillRows().forEach(pillAt); else all('[data-obpill]').forEach(pillOff); }
+  function pillsInit() {
+    if (!pillsOn) { pillsOn = true; var due = false, go = function () { if (due || !lookOn()) return; due = true; requestAnimationFrame(function () { due = false; pills(); }); };
+      var mo = new MutationObserver(go), ro = window.ResizeObserver && new ResizeObserver(go);
+      all('main, #tidyBar, #pmnTabs, #chartFilterSheet, #ideaFilterSheet, #playerModal').forEach(function (x) { mo.observe(x, { attributes: true, childList: true, subtree: true, attributeFilter: ['aria-pressed', 'aria-selected', 'aria-current', 'class'] }); if (ro) ro.observe(x); }); window.addEventListener('resize', go); }
+    pills();
+  }
+
+  /* the five buttons, the idea finder's name and the warning line on a phone, in words alone. The page's own words come back with the switch off, whatever they say by then */
+  var plain = {}, plainOn = false, SAID = [['#calcActions', 'button', /^[^\p{L}\p{N}]+/u], ['#tradeIdeasSection h2', 'h2', /^[^\p{L}\p{N}]+/u], ['#consensusBox', 'div', /^\p{Extended_Pictographic}\uFE0F?\s*/u]];   // the warning line sits among numbers: only a picture comes off there, never a sign
+  function words() { SAID.forEach(function (q) { var box = $(q[0]); if (!box) return; var on = H.classList.contains('tidy'), t = document.createTreeWalker(box, NodeFilter.SHOW_TEXT), n;
+      while ((n = t.nextNode())) { var was = n.data, k = was.trim(); if (!k || !n.parentNode.closest(q[1])) continue; if (on) { var now = k.replace(q[2], ''); if (now && now !== k) { plain[now] = was; n.data = now; } } else if (plain[k]) n.data = plain[k]; } });
+    if (!plainOn) { plainOn = true; ['#calcActions', '#consensusBox'].forEach(function (q) { var b = $(q); if (b) new MutationObserver(words).observe(b, { childList: true, subtree: true, characterData: true }); }); } }
 
   /* the room around things: Comfortable or Compact */
   var DKEY = 'dtc_density', dens = function () { try { return localStorage.getItem(DKEY) === 'compact' ? 'compact' : 'comfortable'; } catch (e) { return densNow; } }, densNow = 'comfortable';
@@ -200,7 +220,7 @@
     density();
   }
   /* the sheet for both widths. If it doesn't come, the layout is there without it */
-  function lookCss() { var l = document.getElementById('tidy-look-css'), on = lookOn(); if (on && !l) { l = document.createElement('link'); l.id = 'tidy-look-css'; l.rel = 'stylesheet'; l.href = './tidy-look.css'; l.onload = function () { if (l.parentNode) { pills.forEach(pillAt); window.dispatchEvent(new Event('resize')); } }; (document.head || H).appendChild(l); } if (!on && l) l.parentNode.removeChild(l); if (on && dens() === 'compact') H.setAttribute('data-density', 'compact'); }
+  function lookCss() { var l = document.getElementById('tidy-look-css'), on = lookOn(); if (on && !l) { l = document.createElement('link'); l.id = 'tidy-look-css'; l.rel = 'stylesheet'; l.href = './tidy-look.css'; l.onload = function () { if (l.parentNode) { pills(); window.dispatchEvent(new Event('resize')); } }; (document.head || H).appendChild(l); } if (!on && l) l.parentNode.removeChild(l); if (on && dens() === 'compact') H.setAttribute('data-density', 'compact'); }
 
   function css() { if (document.getElementById('tidy-css')) return; var l = document.createElement('link'); l.id = 'tidy-css'; l.rel = 'stylesheet'; l.href = './tidy.css'; (document.head || H).appendChild(l);
     var hold = el('style', {}, 'html.tidy body > header > div > :not(#tidyTop), html.tidy #nlBar { display: none !important; }'), done = function () { if (hold.parentNode) hold.parentNode.removeChild(hold); };   // until the sheet is in
@@ -227,7 +247,7 @@
     if (!on) { if (build.shut) { build.shut(); all('[data-tdsay]').forEach(function (x) { x.removeAttribute('data-tdsay'); x.removeAttribute('data-tdside'); }); } if (H.classList.contains('tidy-set')) build.settings(false); H.classList.remove('tidy-help'); all('.tidy-shown').forEach(function (d) { d.classList.remove('tidy-shown'); }); }
     else if (built) build.sync();
     all('[data-tidylbl]').forEach(function (x) { x.textContent = wanted() ? 'On' : 'Off'; }); all('[data-tidysw]').forEach(function (x) { x.setAttribute('aria-pressed', String(wanted())); });
-    var moved = pc(); lookCss(); if (lookOn()) cardInit(); if (cardNow) cardNow(); densityInit(); pillsInit();
+    var moved = pc(); lookCss(); if (lookOn()) cardInit(); if (cardNow) cardNow(); densityInit(); pillsInit(); words();
     if (moved || on !== was) window.dispatchEvent(new Event('resize'));   // the page measures its header again
   }
   window.dtcTidy = { on: wanted, set: function (v) { try { localStorage.setItem(KEY, v ? '1' : '0'); sessionStorage.removeItem(SKEY); } catch (e) { /* */ } apply(); } };

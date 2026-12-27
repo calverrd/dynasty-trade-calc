@@ -12,7 +12,7 @@ The New layout is opt-in (`dtc_tidy`): phones get `html.nl.tidy` and `tidy.css`,
 | Comfortable (default) | 20px (phone 16) | 16px | 12px | 14px | 8px |
 | Compact | 12px | 10px | 6px | 10px | 4px |
 
-  On a phone a trade's row takes 4px less up and down than the table says, so both sides and the short verdict stay close to one screen. These replace the fixed steps below on Trade Calc and the player card now, on the rest in stages 3B and 4.
+  On a phone a trade's row takes 4px less up and down than the table says, so both sides and the short verdict stay close to one screen. These replace the fixed steps below on every page but the framed ones (stage 4).
 - `--sp-1` 4px, `--sp-2` 8px, `--sp-3` 12px, `--sp-4` 16px, `--sp-6` 24px.
 - **[changed]** Applies to the page's frame: page edges, cards, gaps between cards, rows, section heads. Inside a chip, 2px is allowed. Don't rewrite every inner margin.
 
@@ -32,7 +32,7 @@ The New layout is opt-in (`dtc_tidy`): phones get `html.nl.tidy` and `tidy.css`,
 | Chips, rank badges | 10px / 1.2 / 700 |
 | **[changed]** Boxes you type in or pick from, phone | 16px, always |
 
-## 3. Surfaces: "Obsidian Glass" (stage 3A, `tidy-look.css`, both widths)
+## 3. Surfaces: "Obsidian Glass" (stages 3A and 3B, `tidy-look.css`, both widths)
 Three levels and no more: the page, a card on it, a tile set into the card. A card has one hairline and a light top edge; a tile has no line.
 
 | | Dark | Light |
@@ -47,6 +47,9 @@ Three levels and no more: the page, a card on it, a tile set into the card. A ca
 
 - Corners: card 16px (phone 18), player card 18px, tile 11 to 14px, position mark 9px.
 - Position marks: a square 28px (32 on the player card), a 1px line and a soft light from the top, in QB rose, RB emerald, WR sky, TE amber, pick violet. In light the letters are the dark step of each hue, or they can't be read.
+- What gets which (3B): a white box with a line on the page is a card, whatever tag it is; the same box inside a card is a tile; a table's box, a typing box and a menu are tiles. Windows, sheets and the header's menus are cards. A card whose colour means something (Scout's sell and buy, the injury box) keeps it as a light from the top, at 10 to 12%.
+- Rows of buttons: a tile with one lit block that slides (`#tradeBar`, League's tabs, Stats' columns, Scout, How it works, Year 2-3, the filters' sheets). The filter bars are the same strip (owner, Dec 27); one too long for a phone slides under a finger. Solid blue is left for buttons that do something (See why, Trade, Sync).
+- Early / Mid / Late: a strip 32px tall on a phone, the lit one violet at 18%. The tap still reaches 44px.
 - Motion: one curve, `cubic-bezier(.22, 1, .36, 1)`, 240 to 320ms. The lit tab is one block that slides (row of tabs, player card, phone bottom bar); `tidy.js` measures where. `prefers-reduced-motion` turns all of it off.
 - Glass stays its own switch, with its own slider (`--g-a`, `--g-blur`). The look is right with Glass off (solid) and on. "Reduce transparency" and "more contrast" give solid cards and no blur.
 - Blur only on the top bar, the bottom bar, the tab rows, sheets, and the page behind the player card. Never on a row, a tile or a card, and not on the player card's own panel: it holds tables with pinned columns.
@@ -67,7 +70,8 @@ Three levels and no more: the page, a card on it, a tile set into the card. A ca
 - The tabs under them (owner, Dec 26): Trade has Calculator, Trade Chart, Real trades; Players has Stats, Projections, Scout. Projections is still a view of Stats underneath, so its address is `#stats`.
 - **[changed]** Top bar as live: the title and three buttons, then the league and the two source links, then the tabs. Not one line.
 - Tap targets 44 by 44px. **[changed]** Exempt: links inside a sentence, the Weather page's names in running text, and the two source links in the top bar (38px tall; taller would cover the round buttons). Rank cells and chips aren't taps; the row is.
-- League rows 72px at most, Trade Chart rows 64px at most, rank cells `minmax(45px, auto)`.
+- League rows 72px at most, Trade Chart rows 66px at most (54 in Compact), rank cells `minmax(45px, auto)`.
+- Trade Calc (owner approved the picture, Dec 27): each side is its own card; a player's row is his mark, name, position and age, value and ×, with an injury always in view and the other marks back under See why; the verdict's order is the call, its numbers, See why and Even it out, then any warning. No picture letters: the page's own labels come back when the layout is off. How the idea finder works is behind its "?".
 - Trade Calc: both sides and the short verdict on one screen; "See why" and "Even it out" one tap away; every warning in view.
 - Player card: the numbers on top of Overview are copied from the page, never worked out again. Fine print goes behind ? only if it's on the `NOTES` list, so a new warning can't be hidden by accident.
 
@@ -85,7 +89,7 @@ Three levels and no more: the page, a card on it, a tile set into the card. A ca
 ## 7. Stages
 1. **Phone fixes:** typing boxes to 16px, small tap targets, numbers in one font. Built Dec 26 (branch `tidy-phone`); Gemini confirmed it the same day.
 2. **Computer:** the switch, the tokens, Trade Calc and Trade Chart. Built Dec 26 (branch `tidy-computer`); Gemini confirmed it the same day.
-3. **Obsidian Glass**, phones and computers. **3A:** the tokens above, Comfortable / Compact, Trade Calc and the player card. Built Dec 26 (branch `tidy-obsidian-3a`). **3B:** League (four tabs), Trade Chart, Stats and Projections.
+3. **Obsidian Glass**, phones and computers. **3A:** the tokens above, Comfortable / Compact, Trade Calc and the player card. Built Dec 26 (branch `tidy-obsidian-3a`), live Dec 27. **3B:** every other page of the main site (League, My Players, Trade Chart, Stats, Projections, Scout, Year 2-3 odds, Weather, How it works), the windows and sheets, and the phone's Trade Calc as approved Dec 27. Built Dec 27 (branch `tidy-obsidian-3b`).
 4. **Draft Board,** then the other framed pages, with the same two switches.
 
 ## 8. Why the changed lines changed

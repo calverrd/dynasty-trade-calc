@@ -11,7 +11,7 @@ name: Site checks
 on:
   push:
     branches: [main]
-    paths: ["*.html", "newlook.js", "newlook.css", "glass.css", "tidy.js", "tidy.css", "beta-classes.js", "ktc.json", "data/**", "tests/site/**", "scripts/update-ktc.mjs", "scripts/log/card_log.mjs", "scripts/log/card_replay.mjs", "scripts/trades/crawl_trades.py", "scripts/predraft/sync_boards.py", "scripts/predraft/fetch_board.py", "tests/predraft/test_fetch_board.py", "scripts/snapshot_class.py", "scripts/requirements.txt", "scripts/refresh/check_games.py", "scripts/backtests/rookies_v2/**", "scripts/backtests/weather_report/out/**", "scripts/backtests/weather_proj/out/**", ".github/workflows/stats-refresh.yml", ".github/workflows/site-checks.yml", "scripts/drafts/rookie_adp.py", "scripts/news/**", "tests/news/**", ".github/workflows/news.yml"]
+    paths: ["*.html", "newlook.js", "newlook.css", "glass.css", "tidy.js", "tidy.css", "tidy-pc.css", "tidy-look.css", "beta-classes.js", "ktc.json", "data/**", "tests/site/**", "scripts/update-ktc.mjs", "scripts/log/card_log.mjs", "scripts/log/card_replay.mjs", "scripts/trades/crawl_trades.py", "scripts/predraft/sync_boards.py", "scripts/predraft/fetch_board.py", "tests/predraft/test_fetch_board.py", "scripts/snapshot_class.py", "scripts/requirements.txt", "scripts/refresh/check_games.py", "scripts/backtests/rookies_v2/**", "scripts/backtests/weather_report/out/**", "scripts/backtests/weather_proj/out/**", ".github/workflows/stats-refresh.yml", ".github/workflows/site-checks.yml", "scripts/drafts/rookie_adp.py", "scripts/news/**", "tests/news/**", ".github/workflows/news.yml"]
   schedule:
     - cron: "47 12 * * *"     # daily, 12:47 UTC (6:47am Central), after the 11:17 value update
   workflow_dispatch:
@@ -311,13 +311,6 @@ jobs:
         if: ${{ !cancelled() }}
         run: node tests/site/prices.mjs run tests/report/test_odds_line.py
 
-      # (Dec 26) the New layout on a computer: off changes nothing, on keeps every word and number of Trade Calc and Trade Chart. About 2 minutes; this job took 22 of its 40 before it
-      - name: New layout, computer
-        if: ${{ !cancelled() }}
-        env:
-          PART: pc
-        run: node tests/site/prices.mjs run check_tidy.mjs
-
       # (Dec 24) after a daily run: each check that failed here, once more on the saved prices, while there is time. Says which it was in the Summary
       - name: A price move, or something else?
         if: failure()
@@ -428,17 +421,47 @@ jobs:
         if: ${{ !cancelled() }}
         run: node tests/site/prices.mjs run check_order_cuts.mjs
 
-      # (Dec 24) the opt-in New layout for phones: off changes nothing, on keeps every page and number. About 3 minutes; this job took 17 of its 40 before it
-      - name: New layout
-        if: ${{ !cancelled() }}
-        env:
-          PART: phone   # the computer half is in the first job, which has the time
-        run: node tests/site/prices.mjs run check_tidy.mjs   # Tailwind from its CDN: the row heights are the point
-
       # (Dec 24) what comes from outside: a tab another site named, a saved league or price list with code in it; and what doesn't come (a month of trades, the projections). About a minute
       - name: From outside
         if: ${{ !cancelled() }}
         run: node tests/site/prices.mjs run check_outside.mjs
+
+      # (Dec 24) after a daily run: each check that failed here, once more on the saved prices, while there is time. Says which it was in the Summary
+      - name: A price move, or something else?
+        if: failure()
+        run: node tests/site/prices.mjs again
+
+  # (Dec 24, a job of its own since Dec 27) the opt-in New layout: off changes nothing, on keeps every page, word and number, and every page and window is measured in the new look.
+  # A phone and a computer side by side, 10 to 15 minutes each: `between` took 34 of its 40 with the phone's half in it
+  layout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [phone, pc]
+    env:
+      JOB_MINUTES: 40   # the same as timeout-minutes: the last step stops in time for it
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+
+      - name: When this job began
+        run: |
+          echo "JOB_START=$(date +%s)" >> "$GITHUB_ENV"
+
+      - name: Playwright
+        run: |
+          npm install --no-save --no-package-lock playwright@1
+          npx playwright install --with-deps chromium
+
+      - name: New layout
+        env:
+          PART: ${{ matrix.part }}
+        run: node tests/site/prices.mjs run check_tidy.mjs   # Tailwind from its CDN: the row heights are the point
 
       # (Dec 24) after a daily run: each check that failed here, once more on the saved prices, while there is time. Says which it was in the Summary
       - name: A price move, or something else?
