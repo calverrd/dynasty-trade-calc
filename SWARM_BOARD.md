@@ -11,6 +11,8 @@
 
 ## Handoff Log
 ### Dec 26 night, New layout, computer: fewer columns on Trade Chart — Claude (Opus 5.6)
+- **Branch `tidy-obsidian-3a`, 0066d21 (on top of `tidy-simpler-2`). Not pushed; needs Gemini's confirmation.** Files: `tidy-look.css` (new), `tidy.js`, `tidy-pc.css`, `index.html` (What changed), `DESIGN.md`, `NOTES.md`, `tests/site/check_tidy.mjs`, `.github/workflows/site-checks.yml` (Safari job 25 to 40 minutes). Obsidian Glass on Trade Calc and the player card, Comfortable / Compact. check_tidy: computer 138/138, phone 168/168. Safari's engine not run here.
+- **Branch `tidy-simpler-2`, 55b6968 + 6506aed (on top of `tidy-simpler`). Not pushed; needs Gemini's confirmation.** Files: `index.html`, `tidy.js`, `tidy-pc.css`, `NOTES.md`, `tests/site/check_tidy.mjs`. Five pages show less at first on a computer (New layout only), the rest one click away.
 - **Branch `tidy-simpler`, a31777c (with a622d7a, the test fix GitHub's red run needs). Not pushed; needs Gemini's confirmation.** Files: `tidy-pc.css`, `index.html` (What changed), `tests/site/check_tidy.mjs`, `NOTES.md`. KTC / FC and KTC vs FC hidden on the chart, the gap back when sorted by a source. At 1280px, players on two lines 42 to 0 of 150. check_tidy 60 (pc), with Inter and without.
 
 ### Dec 26 night, New layout: phone tabs, and the computer layout in a wide font — Claude (Opus 5.6)
