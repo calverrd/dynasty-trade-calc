@@ -1,7 +1,6 @@
 /* tidy-pc.css: the opt-in "New layout" on a computer, 768px and up (Dec 26 2026, DESIGN.md stage 2). tidy.js links this file and sets html.tidy-pc only while
    the switch is on (the header's settings button -> New layout). Phones have their own file, tidy.css, under html.tidy; no rule here reaches them.
-   Off = the usual page, untouched. It lays out what's already on the page: nothing is added, hidden or worked out here but the one line named below.
-   Trade Calc and Trade Chart so far; League and the player card are stage 3. Works with Glass on or off, light or dark; no blur of its own. */
+   Off = the usual page, untouched. It lays out what's already on the page, and works nothing out. What it leaves out is one click away ("what each page leaves out", below). Works with Glass on or off, light or dark; no blur of its own. */
 
 html.nl.tidy-pc { --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-6: 24px; }
 
@@ -105,3 +104,52 @@ html.nl.tidy-pc #view-league [data-lgsec="rankings"] table td:nth-child(n+4) { l
   html.nl.tidy-pc #chartBody td:nth-child(2) .min-w-0 { line-height: 18px; }
   html.nl.tidy-pc #chartBody td:nth-child(2) .min-w-0 > div:not([class*="hidden"]) { margin-right: var(--sp-1); }
 }
+
+/* ---- what each page leaves out (Dec 26, owner: "We should probably look for ways to simplify what we are showing to people") ----
+   Every number is still one click away: in the row that opens, behind the link beside the table, or on the player card. A warning is never left out. */
+html.nl.tidy-pc .tp-link { display: inline-flex; align-items: center; min-height: 32px; padding: 0; border: 0; background: none; font-size: 12px; font-weight: 600; white-space: nowrap; color: #1d4ed8; cursor: pointer; }
+html.nl.tidy-pc.dark .tp-link { color: #93c5fd; }
+html.nl.tidy-pc .tp-link:hover { text-decoration: underline; }
+html.nl.tidy-pc:not(.tp-open-league) [data-tpmore="league"] > .tp-b, html.nl.tidy-pc.tp-open-league [data-tpmore="league"] > .tp-a, html.nl.tidy-pc:not(.tp-open-calc) [data-tpmore="calc"] > .tp-b, html.nl.tidy-pc.tp-open-calc [data-tpmore="calc"] > .tp-a, html.nl.tidy-pc:not(.tp-open-proj) [data-tpmore="proj"] > .tp-b, html.nl.tidy-pc.tp-open-proj [data-tpmore="proj"] > .tp-a { display: none; }
+html.nl.tidy-pc .tp-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+html.nl.tidy-pc .tp-two { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 6px; }
+html.nl.tidy-pc .tp-tiles > div { padding: 6px 10px; border: 1px solid rgba(37, 99, 235, .3); border-radius: 8px; background: rgba(37, 99, 235, .05); }
+html.nl.tidy-pc .tp-tiles span { display: block; font-size: 11px; font-weight: 600; opacity: .8; }
+html.nl.tidy-pc .tp-tiles b { font-size: 14px; font-weight: 800; }
+html.nl.tidy-pc .tp-tiles i { font-style: normal; font-size: 11px; opacity: .8; }
+html.nl.tidy-pc #view-league div:has(> [data-tpmore="league"]) { display: flex; flex-wrap: wrap; align-items: center; column-gap: 16px; flex: 1 1 0; min-width: 0; }
+html.nl.tidy-pc #leagueFilterBar { flex: none; }   /* it ran 34px past the card at 768 */
+html.nl.tidy-pc #view-league div:has(> [data-tpmore="league"]) > h2 { flex: 0 0 100%; }
+/* League: 12 columns of 17. One the table is sorted by stays */
+html.nl.tidy-pc:not(.tp-open-league) #view-league [data-lgsec="rankings"] table:not(:has(> thead th:nth-child(5) > .lsort-arrow:not(:empty))) > * > tr > :is(th, td):nth-child(5),
+html.nl.tidy-pc:not(.tp-open-league) #view-league [data-lgsec="rankings"] table:not(:has(> thead th:nth-child(10) > .lsort-arrow:not(:empty))) > * > tr > :is(th, td):nth-child(10),
+html.nl.tidy-pc:not(.tp-open-league) #view-league [data-lgsec="rankings"] table:not(:has(> thead th:nth-child(13) > .lsort-arrow:not(:empty))) > * > tr > :is(th, td):nth-child(13),
+html.nl.tidy-pc:not(.tp-open-league) #view-league [data-lgsec="rankings"] table:not(:has(> thead th:nth-child(14) > .lsort-arrow:not(:empty))) > * > tr > :is(th, td):nth-child(14),
+html.nl.tidy-pc:not(.tp-open-league) #view-league [data-lgsec="rankings"] table:not(:has(> thead th:nth-child(15) > .lsort-arrow:not(:empty))) > * > tr > :is(th, td):nth-child(15)
+{ display: none !important; }
+html.nl.tidy-pc:not(.tp-open-league) #view-league [data-lgsec="rankings"] tr[data-openrow] > td { padding-block: 6px; }
+html.nl.tidy-pc:not(.tp-open-league) #view-league [data-lgsec="rankings"] tr[data-openrow] > td:last-child, html.nl.tidy-pc:not(.tp-open-league) #view-league [data-lgsec="rankings"] thead th { white-space: nowrap; }
+html.nl.tidy-pc:not(.tp-open-league) #view-league [data-lgsec="rankings"] tr[data-openrow] > td:nth-child(11) > div + div { display: none; }   /* which positions make the fit: "What you give each other" says it in the row that opens */
+html.nl.tidy-pc #view-league [data-lgsec="rankings"] tr[data-openrow] > td:nth-child(2)::before { content: '▸'; display: inline-block; width: 14px; font-size: 11px; opacity: .6; }
+html.nl.tidy-pc #view-league [data-lgsec="rankings"] tr[data-openrow]:has(+ tr [data-teamdetail]) > td:nth-child(2)::before { content: '▾'; }
+/* Trade Calc: under the call, the four reads' numbers (their words open with "How this rules-based read works"); in the market card, the call, any warning, the sources, what would even it out and the lineup. The rest opens from its link */
+html.nl.tidy-pc #tradeTake:not(:has(> details.nl-fold[open])) .grid.grid-cols-2 > * > :nth-child(3) { display: none; }
+html.nl.tidy-pc #verdictCard { display: flex; flex-direction: column; }
+html.nl.tidy-pc #verdictCard > * { flex: none; }
+html.nl.tidy-pc #lineupImpactBox:not(.hidden) { display: contents; }
+html.nl.tidy-pc #lineupImpactBox > * { order: 1; font-size: 12px; margin-top: 8px; }
+html.nl.tidy-pc #lineupImpactBox > :first-child { padding-top: 8px; border-top: 1px solid rgba(100, 116, 139, .22); }
+html.nl.tidy-pc #verdictCard > .tp-link { order: 2; align-self: flex-start; }
+html.nl.tidy-pc #verdictDetails { order: 3; }
+html.nl.tidy-pc #lineupImpactBox > [data-tpfold] { order: 4; }
+html.nl.tidy-pc #verdictCard:has(#lineupImpactBox:not(.hidden) > [data-tpfold]) .tp-sum, html.nl.tidy-pc #verdictCard:not(:has(#lineupImpactBox:not(.hidden) > [data-tpfold])) .tp-odds { display: none; }
+html.nl.tidy-pc:not(.tp-open-calc) .calc-results-stack:not(:has(> #tradeTake.hidden)) :is(#verdictDetails, [data-tpfold]) { display: none; }
+html.nl.tidy-pc .calc-results-stack:has(> #tradeTake.hidden) .tp-link { display: none; }
+/* Projections: Proj is made from Sleeper's number and ours, and both are in the row that opens. The one the list is sorted by stays */
+html.nl.tidy-pc:not(.tp-open-proj) #projPane table:not(:has(> thead th:nth-child(5)[aria-sort])) > * > tr:not(:has(> td[colspan])) > :is(th, td):nth-child(5),
+html.nl.tidy-pc:not(.tp-open-proj) #projPane table:not(:has(> thead th:nth-child(6)[aria-sort])) > * > tr:not(:has(> td[colspan])) > :is(th, td):nth-child(6) { display: none; }
+/* Trade Chart: the 7-day change stays, the 30-day one is on the player card; the colour key opens with "How to use this tab" */
+html.nl.tidy-pc #chartBody [data-t30] { display: none; }
+html.nl.tidy-pc #view-chart:not(:has(> details:first-child[open])) :is(#chartOwnerKey, #chartStratToggle, #chartStratNote) { display: none !important; }
+/* Scout: what the tags mean opens with "Record and method"; a note that only repeats the line over it is left out */
+html.nl.tidy-pc #view-scout p:has(+ details:not([open])) [data-tpx], html.nl.tidy-pc #view-scout [data-tpsame] { display: none; }

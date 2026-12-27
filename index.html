@@ -102,6 +102,7 @@
     .dark .lg-heat, .dark [data-heat] { background: rgba(var(--hc), 0.34); color: #f3f4f6; }
 
     /* ---- Trade Calc, New look (Dec 8, Gemini's design). Classic matches none of these except the two hide rules. ---- */
+    .tp-only { display: none; }   /* (Dec 26) pieces only the New layout on a computer shows (tidy-pc.css): what it takes out of a table, one click away */
     .nl-lbl, #ideaMobBar { display: none; }
     html.nl .cl-lbl { display: none; } html.nl .nl-lbl { display: inline; }
     /* answer first: "Would you take it?" above the Market check, actions above "How to use" (CSS order: Classic's DOM is unchanged) */
@@ -756,6 +757,7 @@
         <div id="verdictDetails" class="text-xs text-[#5d6672] dark:text-[#98a2ae]"></div>
         <div id="balanceChips" class="flex flex-wrap items-center gap-1.5"></div>
         <div id="lineupImpactBox" class="hidden pt-2 border-t border-[#eef0f4] dark:border-[#232933] text-xs space-y-2"></div>
+        <button type="button" data-tpmore="calc" aria-expanded="false" class="tp-only tp-link"><span class="tp-a"><span class="tp-odds">Playoff odds, league ranks and how this adds up</span><span class="tp-sum">How this adds up</span></span><span class="tp-b"><span class="tp-odds">Hide playoff odds, league ranks and how this adds up</span><span class="tp-sum">Hide how this adds up</span></span></button>
       </div>
 
       <!-- "Would you take it?" card: value + timeline + lineup + future value + fit -->
@@ -878,6 +880,7 @@
           <div>
             <h2 class="text-sm font-bold">League Value Rankings &amp; Trade Partner Matcher</h2>
             <p class="text-xs text-[#5d6672] dark:text-[#98a2ae]">Rank (#) = total roster value today, players plus picks (the active value source), highest first: a value rank, not a record or strength-of-schedule rank. Auto-tagged by Contender/Rebuild status, weakest starting position, and next-draft 1st ownership. QB–TE columns rank each team's value at that position; QB–TE and Max PF are shaded red → yellow → green from lowest to highest in the league. Age is value-weighted (blue = youngest quarter, amber = oldest). Fit (0–100) scores how well a team's surpluses and needs complement yours; "you→WR" means you can send them WR value they lack. Max PF is what each team's best possible lineup scored; it shows true strength better than record. Win Now ranks each team's best lineup by FantasyCalc redraft (this-season) value, so rosters stacked with future value don't look like contenders. Young Core is the other side: expected hits among Years 0–3 players and rookie picks (sum of their projected hit odds; a Year 1–3 player who already had a hit season counts as 1; small number = players counted). Click a column header to sort, or a row to expand.</p>
+            <button type="button" data-tpmore="league" aria-expanded="false" class="tp-only tp-link"><span class="tp-a">All columns</span><span class="tp-b">Fewer columns</span></button>
           </div>
           <div id="leagueFilterBar" class="inline-flex flex-wrap rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] overflow-hidden text-xs bg-[#f6f7f9] dark:bg-[#0f1216]">
             <button type="button" data-lfilter="ALL" class="lfilter-btn px-2.5 py-1.5 font-semibold cursor-pointer">All</button>
@@ -5669,7 +5672,7 @@
     // are 30 days of snapshots, otherwise FantasyCalc's own 30-day trend
     function chartTrendTags(p) {
       if (!p || p.pick) return '';
-      const tag = (d, lbl) => d ? `<span class="text-[10px] font-bold ${d > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}" title="${esc(lbl)} change">${d > 0 ? '+' : '−'}${fmt(Math.abs(d))} · ${esc(lbl)}</span>` : '';
+      const tag = (d, lbl) => d ? `<span${/30d$/.test(lbl) ? ' data-t30' : ''} class="text-[10px] font-bold ${d > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}" title="${esc(lbl)} change">${d > 0 ? '+' : '−'}${fmt(Math.abs(d))} · ${esc(lbl)}</span>` : '';
       const m = listMode(), t7 = trendWindow(p, 7, m), t30 = trendWindow(p, 30, m);
       const a = t7 && t7.delta ? tag(t7.delta, t7.full ? '7d' : `since ${shortDate(t7.from)}`) : '';
       const b = t30 && t30.full && t30.delta ? tag(t30.delta, '30d') : p.fcTrend30 ? tag(Math.round(p.fcTrend30), 'FC 30d') : '';
@@ -7280,7 +7283,7 @@
     // Playoff / bye / title odds before → after the trade in the calculator, for both teams
     function tradeOddsStrip(sendAIds, sendBIds) {
       if (owners.length < 4 || !activeLeague.id || !st.A.length || !st.B.length) return '';
-      if (!playoffData()) { return `<div class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]">${playoffFailed() ? 'No playoff odds right now: Sleeper didn\'t send all of this season\'s matchups.' : 'Loading playoff odds…'}</div>`; }
+      if (!playoffData()) { return `<div data-tpfold class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]">${playoffFailed() ? 'No playoff odds right now: Sleeper didn\'t send all of this season\'s matchups.' : 'Loading playoff odds…'}</div>`; }
       const idsA = [...(T[st.tA].ids || []).filter(id => !sendAIds.has(id)), ...sendBIds];
       const idsB = [...(T[st.tB].ids || []).filter(id => !sendBIds.has(id)), ...sendAIds];
       const x = tradeOddsImpact([{ key: st.tA, idsAfter: idsA }, { key: st.tB, idsAfter: idsB }]);
@@ -7295,7 +7298,7 @@
       const outAll = r => r.po.before === 0 && r.po.after === 0;
       const row = r => outAll(r) ? `<tr class="border-t border-[#eef0f4] dark:border-[#232933]"><td class="py-1 pr-1 sm:pr-2 font-semibold"><span class="block max-w-[5.5rem] sm:max-w-none truncate sm:inline" title="${esc(T[r.key].n)}">${esc(T[r.key].n)}</span>${r.key === ME ? '<span class="sm:ml-1 text-[10px] px-1 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400">YOU</span>' : ''}</td><td colspan="${m.byes ? 2 : 1}" class="py-1 px-0.5 sm:px-1.5 text-center text-[#5d6672] dark:text-[#98a2ae]">Out in every simulation, before and after</td></tr>` : `<tr class="border-t border-[#eef0f4] dark:border-[#232933]"><td class="py-1 pr-1 sm:pr-2 font-semibold"><span class="block max-w-[5.5rem] sm:max-w-none truncate sm:inline" title="${esc(T[r.key].n)}">${esc(T[r.key].n)}</span>${r.key === ME ? '<span class="sm:ml-1 text-[10px] px-1 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400">YOU</span>' : ''}</td>
         ${cell(r.po, r.po.before >= 95 && r.po.after >= 95)}${m.byes ? cell(r.bye) : ''}</tr>`;
-      return `<div class="pt-1">
+      return `<div class="pt-1" data-tpfold>
         <div class="font-bold mb-1">Playoff odds before → after</div>
         <div class="overflow-x-auto"><table class="w-full text-[11px] sm:text-xs border-collapse">
           <thead><tr class="text-[10px] uppercase sm:tracking-wider text-[#5d6672] dark:text-[#98a2ae]"><th class="text-left py-1 pr-1 sm:pr-2">Team</th><th class="py-1 px-0.5 sm:px-1.5 text-center font-semibold">Playoffs</th>${m.byes ? '<th class="py-1 px-0.5 sm:px-1.5 text-center font-semibold">Bye</th>' : ''}</tr></thead>
@@ -7351,7 +7354,7 @@
       const tblOut = NLON() ? `<div class="sm:hidden space-y-1.5">${phoneRow(st.tA)}${phoneRow(st.tB)}</div>
         <details class="nl-fold sm:hidden mt-1.5 text-[11px]"><summary class="cursor-pointer select-none font-semibold text-blue-600 dark:text-blue-400">Show all ${cats.length} columns</summary><div class="mt-1.5">${tbl}</div></details>
         <div class="hidden sm:block">${tbl}</div>` : tbl;
-      return `<div class="pt-1">
+      return `<div class="pt-1" data-tpfold>
         <div class="font-bold mb-1 flex flex-wrap items-center gap-x-2 gap-y-1"><span>League rank before → after (of ${n})</span><span class="inline-flex rounded-md border border-[#d6dbe3] dark:border-[#2e3540] overflow-hidden text-[10px] font-semibold bg-[#f6f7f9] dark:bg-[#0f1216]" role="group" aria-label="Position ranks count">${[['start', 'Starters', 'Value of the players who start at each position in each team\'s best lineup (a TE in a FLEX counts as TE)'], ['all', 'All players', 'Total value of every player at each position, starters and bench (the League tab\'s basis)']].map(([k, l, t]) => `<button type="button" data-rankbasis="${k}" aria-pressed="${st.rankBasis === k}" title="${esc(t)}" class="px-2 py-0.5 cursor-pointer ${st.rankBasis === k ? 'bg-blue-600 text-white' : 'text-[#5d6672] dark:text-[#98a2ae]'}">${l}</button>`).join('')}</span><span class="rk-swipe sm:hidden font-normal text-[10px] text-[#5d6672] dark:text-[#98a2ae]">· swipe for more →</span></div>
         ${tblOut}
         <div class="text-[10px] mt-1 text-[#5d6672] dark:text-[#98a2ae]">${sb ? 'Position ranks count the players who start there in each team\'s best lineup (a TE in a FLEX counts as TE); All players ranks total value at each position, like the League tab.' : 'Position ranks are total value at each position, starters and bench, like the League tab; Starters counts only the players who start there.'} Starting lineup ranks each team's best lineup by dynasty value${HAS_RDV() ? '; Win now uses FantasyCalc redraft (this-season) value' : ''}. Screenshot this to pitch the deal.</div>
@@ -8381,7 +8384,10 @@
           }).join('');
 
           // The League table scrolls sideways on phones; the detail is pinned to the visible width (set after render)
+          const small = [['Starters', fmt(r.startVal), '', 'Starting lineup value'], ['Max PF', r.t.mpf ? fmt(r.t.mpf) : '—', r.t.mpf ? `#${mpfRank[r.o]}` : '', 'Points the best possible lineup would have scored'],
+            ['Young core', r.yN ? r.yHits.toFixed(1) : '—', r.yN ? `#${yRank[r.o]} · ${r.yN} assets` : '', 'Expected hits among Years 0–3 players and rookie picks'], ['Average age', r.age == null ? '—' : r.age.toFixed(1), '', 'Value-weighted roster age']];   // the columns the New layout's table leaves out (Picks is in the cards under it)
           return `
+              <div class="tp-only tp-tiles">${small.map(x => `<div title="${x[3]}"><span>${x[0]}</span><b>${x[1]}</b>${x[2] ? ` <i>${x[2]}</i>` : ''}</div>`).join('')}</div>
               <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">${posCards}</div>
               ${r.o !== ME && fit[r.o] && (fit[r.o].send || fit[r.o].recv) ? `<div class="text-xs"><strong>What you give each other:</strong> ${fit[r.o].send ? `your ${esc(fit[r.o].send === 'PICK' ? 'picks' : fit[r.o].send + 's')} fill their thin spot` : 'no clear surplus of yours fills a need of theirs'}; ${fit[r.o].recv ? `their ${esc(fit[r.o].recv === 'PICK' ? 'picks' : fit[r.o].recv + 's')} fill yours` : 'nothing of theirs fills a clear need of yours'}. <button type="button" data-ideapartner="${esc(r.o)}" class="ml-1 font-bold text-blue-700 dark:text-blue-300 underline cursor-pointer">Find trades with ${esc(r.t.n)}</button></div>` : ''}
               ${sortBar}
@@ -10049,6 +10055,8 @@
       const reportRows = (list, side, line) => (list || []).map(r => { const n = Array.isArray(r) ? r[0] : r.n, pos = Array.isArray(r) ? r[1] : r.pos, p = byName(n, pos); return p ? { p, o: OWN[p.id], r } : null; })
         .filter(x => x && keep(x.o, side) && (V[x.p.id] || 0) > 0);
       const cards = {};
+      // a note that only says his row's two numbers over: marked, so the New layout can leave it out. Any other words in it (borrowed, hurt, fell off) keep it whole
+      const sameLine = t => /^Role score \d+ to \d+(?:[.;] (?:Plan on|expect) about [\d.]+ a game)?\.$/.test(t) ? `<span data-tpsame>${t}</span>` : t;
       const card = (key, title, tone, horizon, rec, rows, empty, src, short) => {
         const cap = (st.scoutAll || {})['bs_' + key] ? rows.length : scoutCap('bs_' + key, 8, 4);
         const toneC = { buy: 'text-emerald-700 dark:text-emerald-400', sell: 'text-rose-700 dark:text-rose-400', hold: 'text-amber-700 dark:text-amber-300', info: 'text-blue-700 dark:text-blue-300' }[tone];
@@ -10093,9 +10101,9 @@
         up.map((x, i) => [x, i]).sort((a, b) => { const k = x => ({ BUY: 0, 'WAIT A GAME': 2 }[riserTag(x.r)] ?? 1); return k(a[0]) - k(b[0]) || a[1] - b[1]; }).map(([x]) => { const m = x.r, nt = notes[m.n], off = !!(G.late && m.late && m.late.off), tg = riserTag(m), sit = riserInj(m), out = INJ_OUT_WK.test(sit);   // out: no points number, as the report (W-06)
           const lt = rptLateTxt(m), rg = (m.log || []).length && m.log[0].length > 7 ? `Role by game: ${m.log.map(r => `Wk ${r[0]} <b>${r[7]}</b>`).join(' · ')}` : '';
           return rowHtml(x.p, x.o, `${tg !== 'BUY' && !NL ? scTag(tg) + ' ' : ''}Role ${Math.round(m.was)} → ${Math.round(m.now)} · ${out ? `${esc(sit.split(' ')[0])} now` : `expect ${m.exp != null ? m.exp.toFixed(1) : '—'} PPG next`}`,
-            (nt ? esc(nt.t.replace(/^Takeaway \d+\.\s*/, '').replace(/\s*His newest game fell off: wait a game\./, '').replace(out ? /[.;]?\s*(?:Plan on|expect) about [\d.]+ a game\./ : /$^/, '.')) : esc((m.why || []).join('; '))) + (lt ? `<div class="font-semibold text-violet-700 dark:text-violet-300">${esc(lt)}</div>` : '') + (rg ? `<div>${rg}</div>` : ''), x.o && x.o !== ME && tg === 'BUY' ? offerBtn(x.p) : '', tg, 'buy'); }),
+            (nt ? sameLine(esc(nt.t.replace(/^Takeaway \d+\.\s*/, '').replace(/\s*His newest game fell off: wait a game\./, '').replace(out ? /[.;]?\s*(?:Plan on|expect) about [\d.]+ a game\./ : /$^/, '.'))) : esc((m.why || []).join('; '))) + (lt ? `<div class="font-semibold text-violet-700 dark:text-violet-300">${esc(lt)}</div>` : '') + (rg ? `<div>${rg}</div>` : ''), x.o && x.o !== ME && tg === 'BUY' ? offerBtn(x.p) : '', tg, 'buy'); }),
         notYet || (view === 'mine' ? 'No role risers on your roster this week.' : 'No role risers on other rosters this week.'), rptWk,
-        (VG ? `${VG.up_beat}% gained on similar players' trade values over six weeks (${VG.up_cheap_beat}% of cheaper risers, ${VG.up_priced_beat}% of those valued ${VG.cheap.toLocaleString()}+, marked mostly priced).` : 'Role score up 8+ over his last 3 games.') + ` Tags are the Weekly Report\'s: HOLD for a borrowed role, WATCH for one that is still small (expect next under ${RISER_BUY}), WAIT A GAME when his newest game fell off (listed last), otherwise BUY.`);
+        (VG ? `${VG.up_beat}% gained on similar players' trade values over six weeks (${VG.up_cheap_beat}% of cheaper risers, ${VG.up_priced_beat}% of those valued ${VG.cheap.toLocaleString()}+, marked mostly priced).` : 'Role score up 8+ over his last 3 games.') + `<span data-tpx> Tags are the Weekly Report\'s: HOLD for a borrowed role, WATCH for one that is still small (expect next under ${RISER_BUY}), WAIT A GAME when his newest game fell off (listed last), otherwise BUY.</span>`);
       // 2. Age sells
       const sells = [];
       P.forEach(p => { if (!p || p.pick) return; const si = sellInfo(p); if (!si || !si.flag) return; const o = OWN[p.id]; if (!keep(o, 'sell')) return;
@@ -10106,7 +10114,7 @@
         sells.map(x => rowHtml(x.p, x.o, `${NL ? '' : `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${x.si.flag === 'now' ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300' : 'bg-amber-400/20 text-amber-800 dark:text-amber-300'}">${x.si.flag === 'now' ? 'SELL NOW' : 'SELL WINDOW'}</span> `}age ${x.si.age.toFixed(1)} · ${x.si.last ? `under 8 games in ${PPG_SEASON}: no repeat odds` : `${x.si.odds}% repeat 12+ (${x.si.k} of ${x.si.n} like him)`}`,
           `${x.si.ppg} PPG in ${x.si.season}${x.p.f > 0 && x.p.k > 0 ? ` · ask ${fmt(Math.max(x.p.f, x.p.k))} (${x.p.f >= x.p.k ? 'FantasyCalc' : 'KTC'}, the higher price)` : ''}`, x.o === ME ? findBtn(x.p) : '', x.si.flag === 'now' ? 'SELL NOW' : 'SELL WINDOW', 'age')),
         noSells(view === 'mine' || view === 'suggested' ? 'No age sells on your roster right now.' : 'No age sells right now.'), 'Age table',
-        `Past his position's age cliff. 2026 check (through Week ${SELL_CHECK.thru}): ${SELL_CHECK.hit} of ${SELL_CHECK.n} repeated 12+ against about ${Math.round(SELL_CHECK.exp)} expected; refit after Week 18.`);
+        `Past his position's age cliff. 2026 check (through Week ${SELL_CHECK.thru}): ${SELL_CHECK.hit} of ${SELL_CHECK.n} repeated 12+ against about ${Math.round(SELL_CHECK.exp)} expected<span data-tpx>; refit after Week 18</span>.`);
       // 3. Sell-lean: running cold
       const cold = R ? reportRows(R.cold, 'sell') : [];
       card('cold', 'Sell-lean · running cold', 'sell', 'next 6 weeks', VG
@@ -12129,7 +12137,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
-      ['Dec 26', 'New layout, on computers too: the settings button in the header, then New layout, beside Glass. Trade Chart shows about three times as many players at once, without the KTC / FC and KTC vs FC columns (a player\'s card has both, on its Value tab), and Trade Calc puts the verdict beside the market check. On phones with the New layout, Trade Chart is now under Trade, and Projections has its own tab under Players. Off unless you turn it on.'],
+      ['Dec 26', 'New layout, on computers too: the settings button in the header, then New layout, beside Glass. Trade Chart shows about three times as many players at once, without the KTC / FC and KTC vs FC columns (a player\'s card has both, on its Value tab), and Trade Calc puts the verdict beside the market check. It also shows less at first, one click from the rest: League Rankings has 12 columns, and a team\'s Max PF, age, young core, starters and picks open with its row; Projections shows Proj, and Sleeper\'s number and ours open with the player; Trade Calc keeps playoff odds and league ranks behind a link; Scout drops notes that repeat the line above them. On phones with the New layout, Trade Chart is now under Trade, and Projections has its own tab under Players. Off unless you turn it on.'],
       ['Dec 25', 'Computers: a slimmer header, about half as tall. One row has your league, the sync status, the page menus, Search and Sync. The settings button beside Search opens the rest: value settings, + League, light or dark, and Glass. It stays open or shut the way you left it.'],
       ['Dec 25', 'Player card: a News tab. RotoWire\'s latest headlines on each player, such as missed practices, injuries, who\'s in or out, and game recaps, with when each was posted and a link to his page there for the full note. New ones usually show up within the hour, and on a busy Sunday a few may be missed. The tab fills in as news comes, so many players start with none.'],
       ['Dec 24', 'Small fixes from an audit of the whole site. In TE-premium leagues a tight end\'s FantasyCalc 30-day change now matches the price shown (it left the premium out, and could read as a huge riser). When a team\'s top kicker is ruled out, the one filling in gets our projection. A team over its roster limit is no longer credited with free agents it has no room for. Projections and older months of the Trade Log that don\'t load can be tried again without reloading the page. And another website can no longer change what this site has saved in your browser.'],
@@ -14682,6 +14690,7 @@
           ${grpX(['ALL', 'QB', 'RB', 'WR', 'TE', 'FLEX', 'K', 'DST'].map(x => pill('data-projpos', x, PROJ.pos === x, x === 'ALL' ? 'All' : x === 'DST' ? 'D/ST' : x)).join(''), 'Position')}
           ${ownOpts}
           <input id="projSearch" type="search" placeholder="Find a player…" value="${esc(PROJ.q)}" class="w-36 bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#d6dbe3] dark:border-[#2e3540] rounded-lg px-2.5 py-1.5" />
+          <button type="button" data-tpmore="proj" aria-expanded="${document.documentElement.classList.contains('tp-open-proj')}" class="tp-only tp-link"><span class="tp-a">All columns</span><span class="tp-b">Fewer columns</span></button>
         </div>
         <div class="text-[11px] ${MUTED}"><b>Week ${d.week} projections</b>, ${lead}${fold ? `${built}<details data-projhow class="nl-fold"${PROJ.how ? ' open' : ''}><summary class="cursor-pointer select-none font-semibold text-blue-700 dark:text-blue-300">How this works</summary><p class="mt-1 leading-relaxed">${how}${shade}</p></details>` : `${how ? ` ${how}${hasOurs ? built : ''}` : ''}${shade}`}</div>
         ${NFL_ST && (NFL_ST.season_type !== 'regular' || Number(NFL_ST.season) > Number(d.season)) ? `<div class="rounded-lg border border-amber-500/50 bg-amber-500/5 p-2 text-[11px] font-semibold text-amber-800 dark:text-amber-200">These are last season's Week ${esc(d.week)} projections (${esc(d.season)}). New ones start with Week 1.</div>` : ''}
@@ -14723,7 +14732,7 @@
           <td class="px-2 py-1 text-right tabular-nums font-extrabold"><span class="inline-block min-w-[2.6rem] px-1.5 py-0.5 rounded-md"${projHeat(r)}>${r.v.toFixed(1)}</span></td>
           <td class="px-2 py-1 text-right tabular-nums ${MUTED}">${r.sl == null ? '—' : r.sl.toFixed(1)}</td>
           <td class="px-2 py-1 text-right tabular-nums ${MUTED}"${noOursTip(r)}>${oursOf(r) == null ? '—' : oursOf(r).toFixed(1)}</td>
-          <td class="px-2 py-1 truncate max-w-[9rem] ${o ? '' : MUTED}">${o ? esc(o) : (tagsOn ? 'FA' : '')}</td></tr>${PROJ.open.has(String(r.sid)) ? `<tr><td colspan="7" class="px-2 pb-2">${drawer(r)}</td></tr>` : ''}`;
+          <td class="px-2 py-1 truncate max-w-[9rem] ${o ? '' : MUTED}">${o ? esc(o) : (tagsOn ? 'FA' : '')}</td></tr>${PROJ.open.has(String(r.sid)) ? `<tr><td colspan="7" class="px-2 pb-2"><div class="tp-only tp-tiles tp-two"><div><span>Sleeper</span><b>${r.sl == null ? '—' : r.sl.toFixed(1)}</b></div><div><span>Ours</span><b>${oursOf(r) == null ? '—' : oursOf(r).toFixed(1)}</b></div></div>${drawer(r)}</td></tr>` : ''}`;
       }).join('');
       const more = rows.length > PROJ.show ? `<button type="button" data-projmore="1" class="mt-2 px-3 py-1.5 rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] text-xs font-semibold cursor-pointer">Show more (${rows.length - PROJ.show} left)</button>` : '';
       const NLp = NLON();

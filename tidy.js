@@ -4,8 +4,8 @@
    Off by default. On (localStorage dtc_tidy = '1') = class "tidy" on <html> plus tidy.css linked, on screens under
    768px wide. Off = neither, and nothing on the page is touched, so it's exactly the usual layout. The switch is in
    the phone menu: More -> New layout. ?layout=1 / ?layout=0 in the address turns it on or off for this visit only.
-   (Dec 26, DESIGN.md stage 2) From 768px up the same switch means class "tidy-pc" and tidy-pc.css, and that's all: no
-   bar, nothing added or moved. The two never meet, so a change to one can't reach the other. Its button is in the
+   (Dec 26, DESIGN.md stage 2) From 768px up the same switch means class "tidy-pc" and tidy-pc.css: no bar, nothing
+   moved. What the sheet leaves out of a table opens from a link beside it. The two never meet, so a change to one can't reach the other. Its button is in the
    header's settings row, next to Glass.
 
    What it does: one slim bar at the top of every page (the page's name, the league, search, settings, help), one row of
@@ -173,11 +173,14 @@
   function css() { if (document.getElementById('tidy-css')) return; var l = document.createElement('link'); l.id = 'tidy-css'; l.rel = 'stylesheet'; l.href = './tidy.css'; (document.head || H).appendChild(l);
     var hold = el('style', {}, 'html.tidy body > header > div > :not(#tidyTop), html.tidy #nlBar { display: none !important; }'), done = function () { if (hold.parentNode) hold.parentNode.removeChild(hold); };   // until the sheet is in
     (document.head || H).appendChild(hold); l.onload = done; l.onerror = function () { lost = true; done(); apply(); }; }   // no sheet, no new layout: the usual page
-  /* a computer: the class and its sheet, nothing else */
+  /* a computer: the class and its sheet, and its links that open what the sheet takes out of a table (index.html's .tp-only buttons, data-tpmore) */
+  var MORE = ['league', 'calc', 'proj'];
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-tpmore]'); if (!b) return; var k = b.getAttribute('data-tpmore'), on = H.classList.toggle('tp-open-' + k); all('[data-tpmore="' + k + '"]').forEach(function (x) { x.setAttribute('aria-expanded', String(on)); }); });
   function pc() {
     var on = wanted() && !small.matches && !lostPc, was = H.classList.contains('tidy-pc'), l = document.getElementById('tidy-pc-css');
     if (on && !l) { l = document.createElement('link'); l.id = 'tidy-pc-css'; l.rel = 'stylesheet'; l.href = './tidy-pc.css'; l.onload = function () { if (l.parentNode) window.dispatchEvent(new Event('resize')); }; l.onerror = function () { lostPc = true; pc(); }; (document.head || H).appendChild(l); }
     if (!on && l) l.parentNode.removeChild(l);
+    if (!on) { MORE.forEach(function (k) { H.classList.remove('tp-open-' + k); }); all('[data-tpmore]').forEach(function (x) { x.setAttribute('aria-expanded', 'false'); }); }
     H.classList.toggle('tidy-pc', on); return on !== was;
   }
   /* this runs in the head, before the page is drawn: on, the usual bars never flash up first */
