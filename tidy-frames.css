@@ -51,6 +51,8 @@ html.nl[class].tidy-fr :is(select, input:not([type="range"], [type="checkbox"], 
 html.nl[class].tidy-fr.dark select option { background: #101319; }
 html.nl[class].tidy-fr.tidy :is(select, input:not([type="range"], [type="checkbox"], [type="radio"])) { font-size: 16px !important; }   /* an iPhone zooms the page in on a smaller one */
 html.nl[class].tidy-fr.tidy input::placeholder { font-size: 14px; }
+html.nl[class].tidy-fr.tidy :is(#btCls, #btTier, #btSort, #rkCls, #rkTier, #rkSort) { padding-inline: 8px 2px; letter-spacing: -.02em; }   /* two of them share a 360px line */
+@media (max-width: 374px) { html.nl[class].tidy-fr.tidy :is(#btSort, #rkSort) { grid-column: 1 / -1; } }   /* and there the longest gets a line to itself */
 html.nl[class].tidy-fr button:is([class~="bg-slate-100"], [class~="bg-slate-50"], [class~="bg-white"]):not(:is([aria-pressed="true"], [aria-selected="true"], .bg-blue-600, .bg-violet-600, .bg-sky-600, .text-white, .on, .on-up, .on-dn, .on-am)) { border-color: var(--ob-border) !important; background: var(--ob-inset); }
 html.nl[class].tidy-fr button:is([class~="bg-slate-100"], [class~="bg-slate-50"], [class~="bg-white"]):not(:is([aria-pressed="true"], [aria-selected="true"], .bg-blue-600, .bg-violet-600, .bg-sky-600, .text-white, .on, .on-up, .on-dn, .on-am)):hover { background: var(--ob-inset-on); }
 
@@ -82,7 +84,9 @@ html.nl[class].tidy-fr #chips button[class~="bg-violet-600"] { background: rgba(
 html.nl[class].tidy-fr.dark #chips button[class~="bg-violet-600"] { color: #c4b5fd; }
 /* filters that share a line with something else: the same strip, made of its own buttons. Each carries its piece of the strip, 3px around the lit block */
 html.nl[class].tidy-fr :is(.pb-bar > .pb-chip, #rail [data-opt]:not([data-opt="more"])) { margin: 0; min-height: 50px; padding-inline: 11px; border: 3px solid transparent; border-radius: 0; background: var(--ob-inset) border-box; color: var(--ob-muted); box-shadow: 0 0 0 0 transparent; }
-html.nl[class].tidy-fr :is(.pb-bar > .pb-chip + .pb-chip, #rail [data-opt] + [data-opt]:not([data-opt="more"])) { margin-left: -6px; }
+html.nl[class].tidy-fr .pb-bar > .pb-chip + .pb-chip { margin-left: -6px; }
+html.nl[class].tidy-fr #rail [data-opt] + [data-opt]:not([data-opt="more"]) { margin-left: -4px; }   /* the room each row leaves between them */
+html.nl[class].tidy-fr.tidy #rail span:empty[class~="w-2"] { flex-basis: 100%; width: 0; }
 html.nl[class].tidy-fr :is(.pb-bar > .pb-chip:first-child, #rail [data-opt]:not([data-opt] + [data-opt])) { border-radius: 11px 0 0 11px; }
 html.nl[class].tidy-fr :is(.pb-bar > .pb-chip:not(:has(+ .pb-chip)), #rail [data-opt]:not(:has(+ [data-opt])):not([data-opt="more"])) { border-radius: 0 11px 11px 0; }
 html.nl[class].tidy-fr :is(.pb-bar > .pb-chip[aria-pressed="true"], #rail [data-opt].text-white) { position: relative; isolation: isolate; color: var(--ob-ink) !important; }
@@ -93,7 +97,7 @@ html.nl[class].tidy-fr .db-pk { border-color: transparent; background: var(--ob-
 
 /* ---- Profile Buckets ---- */
 html.nl[class].tidy-fr.tidy span:has(> #wrmYlo) { flex-wrap: wrap; max-width: 100%; }
-html.nl[class].tidy-fr.tidy :is(#wrmYlo, #wrmYhi) { flex: 1 1 110px; min-width: 0; }
+html.nl[class].tidy-fr.tidy :is(#wrmYlo, #wrmYhi) { flex: 1 1 auto; min-width: max-content; }
 html.nl[class].tidy-fr .bk-fold { border-color: transparent; background: var(--ob-inset); }
 html.nl[class].tidy-fr :is(#wrmModalClose, #modalCloseBtn) { background: var(--ob-inset-on) !important; }
 html.nl[class].tidy-fr :is(#wrmModalPanel, #outcomeModalPanel) { border: 1px solid var(--ob-border) !important; background: var(--ob-solid) !important; box-shadow: var(--ob-highlight), var(--ob-shadow) !important; }
@@ -105,10 +109,15 @@ html.nl[class].tidy-fr #rows .pk-edit { border-color: transparent; background: v
 
 /* ---- the Weekly Report ---- */
 html.nl[class].tidy-fr { --nl-bg: var(--ob-canvas); --nl-card: var(--ob-solid); --nl-panel: var(--ob-inset); --nl-ink: var(--ob-ink); --nl-mut: var(--ob-muted); --nl-line: var(--ob-border); --nl-tab: var(--ob-inset); --nl-shadow: var(--ob-highlight), var(--ob-shadow); }
-html.nl[class].tidy-fr :is(#app :is(.n-card, .card), main > header, .t) { background: var(--ob-card) !important; }
+html.nl[class].tidy-fr :is(#app :is(.n-card, .card), main > header:has(#ed), .t) { background: var(--ob-card) !important; }
 html.nl[class].tidy-fr .n-panel { border-color: transparent; }
+html.nl[class].tidy-fr.tidy :is(.n-grid2, .n-pair) > * { min-width: 0; }
+html.nl[class].tidy-fr.tidy .n-panel .n-chips span { overflow-wrap: anywhere; }
 
 /* ---- Real trades ---- */
 html.nl[class].tidy-fr { --bg: var(--ob-canvas); --card: var(--ob-solid); --raised: var(--ob-inset); --ink: var(--ob-ink); --ink2: var(--ob-ink); --mut: var(--ob-muted); --line: var(--ob-border); --card-line: var(--ob-border); --chip: var(--ob-inset); --chip-line: transparent; --shadow: var(--ob-highlight), var(--ob-shadow); --bar-glass: transparent; }
+html.nl[class].tidy-fr .t { margin-bottom: var(--gap-row); }
+html.nl[class].tidy-fr[data-density="compact"] .t { padding: 9px 12px; }
+html.nl[class].tidy-fr[data-density="compact"] :is(.n-pos, .a .pos) { height: 18px; border-radius: 6px; }
 html.nl[class].tidy-fr .bar { margin-inline: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
 
