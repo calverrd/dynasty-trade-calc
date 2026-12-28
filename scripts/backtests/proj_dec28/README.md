@@ -125,10 +125,53 @@ model file leaving the number as it was, the switch. Each was broken on purpose 
 team context switched off again; the switch off; the 0.35 step dropped; ranks not cleared for a model fit without them, which first slipped through and got its own
 test). `test_mix.py` 20, `test_team_context.py` 16, `check_mix.mjs` 62, `check_site.mjs` and `check_syntax.mjs` pass.
 
-**What is not known.** (1) No fresh test: 2026 Weeks 16-18 and 2027 are the first. Each build now logs the consensus points it used (`consensus_ppr`, data/projlog), so
-both S4-fresh and S4-early can be graded from the logs; nothing more needs saving. (2) Thursday's ranks are older than the Friday ones tested. (3) The ranges and the
-weather step were fit around the number before; neither is re-checked. Friday's ranks may already carry the forecast, so some weather may count twice. (4) A full-slate
-build with ranks has not been seen; the one real build had two teams.
+**What is not known.** (1) No fresh test: 2026 Weeks 16-18 and 2027 are the first. [Corrected after the checker's second review: this said the run log was enough to
+grade it. It wasn't: the log kept the shown number and the consensus points, not the number the page would have shown without the ranks, so a fresh week could not be
+set against the number this replaced. The build now logs it; "The checker's second review" below.] (2) [Corrected: this said Thursday's ranks were untested. The checker
+tested each morning's ranks; "By day" below.] (3) The ranges and the weather step were fit around the number before; neither is re-checked. Friday's ranks may already
+carry the forecast, so some weather may count twice. (4) A full-slate build with ranks has not been seen; the one real build had two teams.
+
+## The checker's second review (Opus 5.6, Dec 28): "build right, with corrections", and what was done
+
+The model and its fixture reproduce to the byte, every test passes, and the checker's own rebuild agrees (-0.139). It would not turn the build on as it stood. Each
+point below was checked against the code or the data before anything was changed (CLAUDE.md rule 8); all of them held.
+
+**By day (the checker's test; `weekday/`, report only, on the same used seasons; rerun by the builder with the same numbers).** Squared error against the number shown
+before, with the ranks as they stood each morning (DynastyProcess's file history), our fits unchanged and Sleeper's numbers still the kickoff ones:
+
+| Ranks as of | 2022-2025 (23,144) | 2026 Weeks 1-15 (4,988) |
+|---|---|---|
+| Wednesday | -0.065 [-0.147, +0.020] | -0.078 [-0.262, +0.149] |
+| Thursday | -0.128 [-0.215, -0.046] | -0.110 [-0.283, +0.104] |
+| Friday | -0.173 [-0.258, -0.093] | -0.180 [-0.340, -0.022] |
+| Sunday | -0.207 [-0.292, -0.118] | -0.251 [-0.398, -0.109] |
+
+The gain grows as the ranks get newer; Wednesday's is not clear of zero and RB leans worse that day (+0.118). No rule for the day of the week is supported, and none
+was built. In 2026 the week's list was up by Tuesday morning in 4 of 15 weeks, Wednesday in 13, Thursday in 14.
+
+**Fixed on `consensus-team` (the commit after 4cbf3d3).**
+1. *Ranks that match nobody.* The build asked "are there ranks?" before matching them to the players Sleeper projects. One rank for a player with no Sleeper number
+   picked the new model and ran it with nobody ranked. Ranks are matched first now.
+2. *A damaged model file.* A file that still parsed but had lost a part passed the loader, failed in the build, and dropped the page to the fixed blend, not to the
+   Dec 24 number. The loader checks every part the code reads.
+3. *The log.* Each run keeps the number it would have shown with the ranks off (field 11, `shown_no_ranks_ppr`, same weather) and which fitted mix made it. In a real
+   build on pinned inputs that field equals main's shown number for 25 of 25 players.
+4. *Two page states.* With team context failed and no ranks in, the note printed 57.5%; the run's own rate is 57.3%. The tooltip for a player with no number of ours
+   said "moved toward the expert consensus" whenever anyone was ranked; now only when his own number was moved.
+5. *The short note* gives the lead over Sleeper (1.4 points, 1.1 without the rankings): 57.3% beside the old 57.5% read as a step back.
+6. *Wording.* "No ranks on a Monday" was wrong: the list stays this week's through Monday night (my Monday build used ranks for 25 of 25). Builds also run Tuesday
+   (three) and Wednesday. "On that one-game slate" in the first note about the ranges error was wrong too (corrected in 3f67566: the cause was the scratch copy).
+
+**Tests after the fixes.** `test_mix_cons.py` 18 (ranks for nobody Sleeper projects; eleven ways to damage the model file, each falling to the model before; the
+log's field 11 with the weather in it, and a blank when it can't be made), `test_mix.py` 20, `test_team_context.py` 16, `test_wx.py` 21, `check_mix.mjs` 67 (the note
+with no team context and no ranks; the tooltip for a ranked and an unranked player), `check_proj_ranges.mjs` 85, `check_syntax.mjs`: all pass. Seven mutations, one
+per fix, each failed a test. Real builds on the same pinned inputs: with the switch off the file equals main's in every field but the build time; as built it equals
+the build from before the fixes in every field but the build time.
+
+**Still true and not fixed.** The redraft site carries copies of these files and shows the Dec 24 number until it has them. The live scorecard counts the Dec 22,
+Dec 24 and Dec 28 versions as one "New mix" (the log now says which made each run, so January can split them). If the ranges step ever fails, `carry_over` drops the
+ranges of teams that have played (older than this change). A handful of ranks is not turned down: the checker found no floor is needed, and the build prints how many
+players were ranked.
 
 ## For the owner to decide
 
@@ -142,9 +185,10 @@ build with ranks has not been seen; the one real build had two teams.
    A middle road, if you want the checker's fresh test without waiting to decide: the same build with the number held back and only logged.
    - *S4-fresh (proposed, not filed):* S4 exactly as it is, fit on 2018-2025, on the ranked games of 2026 Weeks 16-18 and all of 2027. Pass: squared error lower with its
      95% range below 0, pairs not lower, no position clearly worse. Weeks 16-18 alone are too few to decide it.
-   - *S4-early (proposed, not filed):* the same with the ranks and Sleeper's numbers as they stood at each midweek build, on 2027. The archive can't test this, so the
-     lists would have to be saved from now on, outside the public repo. [Dec 28, later: with the build on, each run's log keeps the consensus points it used, so the
-     logs are enough.]
+   - *S4-early (proposed, not filed):* the same with the ranks and Sleeper's numbers as they stood at each midweek build, on 2027. [Corrected after the checker's
+     second review: "the archive can't test this" was wrong for the ranks. The checker rebuilt each morning's ranks from the file's history ("By day" above), which
+     answers most of it; what is left is Sleeper's midweek numbers, which only the run logs have. "The logs are enough" was wrong until the build logged the number
+     without the ranks; it does now.]
 2. **Kickers from 2011:** refit the weights in January; and decide whether a form whose inputs were picked on older seasons stands. **D/ST:** nothing to decide; D1 shows
    only that a D/ST refit could start at 2011. It gives no reason to replace the live formula (a refit already failed on 2018-2025, REGISTER Dec 25).
 

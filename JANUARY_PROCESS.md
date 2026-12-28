@@ -422,30 +422,58 @@ The era check inside 2011 on (2011–16 against 2017+; NUMBERS R64) stays.
 checker found what that missed on `main`. Neither of us read every lab script on `main` line by line, so there may be more old windows. A window set by a variable
 with no year written beside it would not show up. `main`'s own CLAUDE.md, README and METHODS still carry the old rule 5 until the January merge.
 
-## 14. Weekly projections: what looks worth the time (Dec 28; a recommendation, nothing is dropped or added until the owner says)
+## 14. Weekly projections: what looks worth the time (Dec 28; the owner approved the worth-the-time list the same day)
 
 Owner, Dec 28: "Run through our projections January list as well to see what is and isn't worth our time." The list was read from this file, REGISTER, the runbook and
 `main`'s NOTES and NUMBERS (R65–R72, J-items); the evidence lines below were checked against those files. Nothing here was run. Odds are judgments, not measurements.
+
+**Owner, Dec 28, after reading the list:** "I would do the things that are worth it. I'm in the playoffs and can use the projections. Particularly if they are more
+accurate than what sleeper is saying. Check to see if weather is included already or not in projections."
+
+How that is read here (the owner can correct it): the worth-the-time list is approved, and whatever on it can be done honestly before the season ends is done now, on
+branches, each held for his `push`. It is not read as opening 2026 Weeks 16–18 (they stay unseen until Week 18 is final), as dropping the plan-first rule, or as a `push`.
+The not-worth-the-time list is not run; it stays a recommendation to strike until he says strike.
+
+**Weather: yes, it has been in the shown number since Dec 23** (scripts/proj/wx.py; NUMBERS N203, N205, N206). Within 36 hours of kickoff, in a game outdoors, Proj is
+multiplied by a percent for the position (QB, RB, WR, TE and K; not D/ST). The live file for Week 16 carried it for four teams (HOU and PHI: QB −9.4%, WR −8.5%, TE −6.9%,
+RB −2.3%; GB and CHI: QB −3.7%, WR −2.9%). Earlier in the week it is not in yet, and the Weather tab says so game by game. With the consensus on, some of it may count
+twice (the experts' late ranks already lean on the forecast): at most about a third of what the experts took off, untested.
+
+**What can run before Week 18 ends, and what can't (Dec 28).**
+
+| When | Item | Why then |
+|---|---|---|
+| Now, built | The consensus with team context (`consensus-team`) | Built, checked twice, fixed. On the same games it leads Sleeper by 1.4 points of close start / sit pairs, where the page leads by 1.1 today. Waits for `push`, the publisher's permission (the owner's) and Gemini's pass |
+| Now, next | Active odds for Questionable players, Stage A then B | Plan and code on file since Dec 20. It needs an amendment first: run on 2020–2025 and 2026 Weeks 1–15, Weeks 16–18 held back as the fresh check |
+| Now | Start / sit odds: the 70% cap and the divisors | A shown number known to be off; the order of players doesn't change, so it helps how sure to be, not whom to start |
+| Now | Ranges: re-check around the consensus number | The centre moved with the build; coverage can be recounted on the same games |
+| Now | `carry_over` and a mid-week team change | A bug fix; allowed during the pause |
+| Now | The contradictions between the files | Wording |
+| January | The refits with 2026 in, and J30, J39, J42 with them | They need the finished season |
+| January | J67 `last_snap` | It changes our model, so all three mix models must be refit around it. Doing that now means doing it twice, for about a quarter of the consensus's gain on the number before, and less on top of the consensus. It rides the refit, as filed |
+| January | S4-fresh, J29, "expect next", J31, J34 part A, J45 (a) and (c) | Each is graded on Weeks 16–18 or on the whole of 2026 |
+| 2027 | ESPN (J24), props | A season of logs, or 2026 as the unseen season |
 
 **Three yardsticks from the record.**
 1. **What has paid is new information, not new settings.** Passed: team context (−0.15 squared error), the expert consensus (−0.14), `last_snap` (−0.036). Failed: the week of
    the season, counting startable players twice, a lighter QB penalty, the penalty by rows, six curved inputs, about 25 of Gemini's forms, PROE, aFPA, aDOT.
 2. **The correction sits on top of our model and takes back most of what a change to our model adds.** Training on no-stat games was worth −0.013 with the mix on top;
    `last_snap` in our model and the correction is −0.036, in the correction alone −0.015.
-3. **Anything expected to move the page by less than about 0.02 squared error can't be told from a rerun.** The same form fit twice four days apart differs by 0.004 to
-   0.016 (proj_dec28/README.md, point 3). In MAE, a pure 0.05 shift in level buys 0.0075 (section 7), more than several items on the list.
+3. **Anything expected to move the page by less than about 0.02 squared error is too small to matter.** The live form's own score moved by 0.004 to 0.016 between the
+   Dec 25 printout and Dec 28's (proj_dec28/README.md, point 3): a move in our own model between two copies of the data, not noise on the same rows. In MAE, a pure 0.05
+   shift in level buys 0.0075 (section 7), more than several items on the list. [Reworded after the checker's review, Dec 28: first written as "can't be told from a rerun".]
 
 **Worth the time** (in this order):
 
 | Item | Why | Size or odds on file |
 |---|---|---|
 | The refits with 2026 in: the three mix models, Role weights, the next-game step, kicker weights from 2011 | Required. J30 (old team codes: 2,184 of 70,007 training games lost), J39 (neutral sites), J42 (two-way players) go in with them: bug fixes, no look | — |
-| S4-fresh: the consensus build on 2026 Weeks 16–18 and 2027 | The only fair test it will get; costs nothing, the build logs every run's consensus points (`consensus_ppr` in data/projlog), which also gives the early-week test (S4-early) | Not a look if it is graded as filed |
+| S4-fresh: the consensus build on 2026 Weeks 16–18 and 2027 | The only fair test it will get. It needs the number the page would have shown without the ranks in each run's log: the build did not keep it until the checker's review (field 11 of data/projlog now does). S4-early, the ranks by the day of the week, is mostly answered by the checker's test (proj_dec28/weekday): file it; only Sleeper's midweek numbers are left for the logs | Not a look if it is graded as filed |
 | J67 `last_snap` | New information, 8 of 8 seasons, goes in with the refit. Score it against the number the site shows then (with the consensus if it is on): its gain was at WR and TE, where the consensus gained too | −0.036 [−0.058, −0.015] |
 | Active odds for Questionable players, Stage A then B | The one thing no source in the mix knows: who plays. It moves the numbers a manager acts on. B only if A passes; the double-discount check first | 85% and 65% (REGISTER) |
-| J24 ESPN as a third source | A new source, a plan on file, 2026 unseen. Must be scored against the number shown now and on what ESPN showed at build time; expect less than on the old blend, since the consensus gained at the same positions | WR −0.021, TE −0.024 MAE on the old blend; the checker's odds 45% |
+| J24 ESPN as a third source | A new source, a plan on file, 2026 unseen. After J67, and on top of the consensus if it is on: scored against the number shown then and on what ESPN showed at build time; expect less than on the old blend, since the consensus gained at the same positions | WR −0.021, TE −0.024 MAE on the old blend. 45% is the first checker's own estimate (Opus 5.6, Dec 28), not a number from the files |
 | Start / sit odds: the 70% cap and the divisors | A shown number known to be off: 75–82% observed at gaps of 5+, and the divisors were fit on our number, not the page's | Section 7 |
-| Ranges: re-check around the new number, with J60 and the TE lower tail in one plan | Known to be off under 5 points and for QBs (28% of weeks under a floor meant to hold 20%); never re-checked around the consensus build | J60 failed its own rule; needs a new plan |
+| Ranges: re-check around the new number, with J60 and the TE lower tail in one plan | Known to be off: counting every game he was on the field for, 28% of weeks fall under a floor meant to hold 20% (all positions together); for QBs and TEs the fault is at the top, 23–24% over a ceiling meant to hold 20%. Never re-checked around the consensus build. [Corrected after the checker's review: first written as a QB floor fault] | J60 failed its own rule; needs a new plan |
 | J31 the Cheat Sheet's chance to play moves between builds | A shown number that moves with no new stats: 1.1 points on average, 7.4 at most | NOTES J31 |
 | J34 part A: the lines as they stood on each build day | An audit, no look. The model learns from closing lines and builds on Tuesday's, 0.73 points a team apart on average | — |
 | J45 (a) and (c): weather shares refit on the number shown now; showers counted as the lab counts them | The shares were fit to what the Dec 22 number still missed. Friday's expert ranks may already carry the forecast, so with the consensus in the weather step may count some of it twice: untested | −0.036 [−0.089, +0.022] on the shown number when it shipped |
@@ -459,13 +487,13 @@ Owner, Dec 28: "Run through our projections January list as well to see what is 
 
 | Item | Why |
 |---|---|
-| WR garbage-free target shares | −0.0068 MAE on our number; about 0.3 of that reaches the page: about −0.002, under yardstick 3 |
+| WR garbage-free target shares | −0.0068 MAE on our number; about 0.3 of that reaches the page, about −0.002 MAE. That is MAE and yardstick 3 is squared error: by the consensus build's own ratio it is about −0.02 squared error, at the line and not under it. The reason to strike is that it is small and part of it is lost in the mix. [Corrected after the checker's review: the first version set an MAE against a squared-error bar] |
 | P1 × 0.75, R4 alpha 10, R2 last 3 to 2 | −0.004 and −0.001 MAE; P1 is a level shift, which bias matching exists to catch; three files disagree on whether they run |
 | The snap-rows look (train on every offensive-snap game) | Worth −0.013 with the mix on top; its odds were cut from 60% to 25%; its grading set (step 0) is already what stack_lab grades on |
 | J7 the betting-line step | 30% by its author; the mix already reads the lines; needs three other items first. Keep J34 part A, which is the useful part |
 | J64 (our number and Sleeper's 3+ apart) | 10% by its author; the page ran 0.30 high where our half ran 3.15 |
 | R67 kicker season weights | Run early Dec 23: none passed, "the premise was overstated". The refit from 2011 already gives own pace more weight (0.29 against 0.19) |
-| R70 D/ST spread shrink | The order of D/STs doesn't change; a related refit failed on 2018–2025 |
+| R70 D/ST spread shrink | **Two positions.** Builder: strike; the order of D/STs doesn't change and a related refit failed on 2018–2025. Checker (Opus 5.6): wait, don't strike; the shown points are about an eighth too wide (a projected point is worth 0.87), which matters where a D/ST is set against other positions. The owner's call |
 | R65 Role Forecast windows | 2, 6 and 10 games land within 0.002 PPG of 4 |
 | R66 Schedule Edge pulls | Designed on 2002–2013, which the floor rules out; needs a new plan or goes |
 | "Teammate out" from the reserve list (2028) | Team context has read the reserve lists since Dec 24 |
@@ -477,10 +505,15 @@ J45 (b) heat (can't matter before September); J37 wind gusts (log only); blend w
 file, so it can't be judged); ± xFP label width (slot 3: likely to pass, changes little); J62 one plain weight for the next-game step (as good on average miss, behind on
 squared error: the owner's call, simpler against slightly better).
 
+**Left off the first list (found by the checker, Dec 28; each checked against the files):** active odds Stage A with role and body part (REGISTER slot 6, 35%): only if
+the plain Stage A passes. R74, the K and D/ST range constants, which reach back to 1999: rebuild from 2011 and compare coverage, with the ranges item. N221, a hand-set
+number in team context (a teammate's normal share) with no source: due with the team-context refit. The QB start / sit words at 11.2 (runbook step 14): 2026 is its first
+unseen check, so it runs as filed. J45 (d) to (f): stop or repoint the WR rain logger, one stadium with empty hours, a high chance with no amount: small fixes, no look.
+
 **The owner's calls the floor already left open, unchanged:** the K2 form (level with the formula before it on 2016–2025: I'd keep it and refit the weights from 2011);
 Schedule Edge and the weather table from 2011 or an exception (section 13); R68.
 
-**If all of "worth the time" runs, the 2027 looks on the weekly data are six:** J67, active odds A and B, ESPN, the start / sit odds, the ranges. Two are left of eight.
+**If all of "worth the time" runs, the 2027 looks on the weekly data are seven:** J67, active odds A and B, ESPN, the start / sit odds, the ranges, and the weather shares refit (J45 a), which the first count left out. One is left of eight.
 
 **Contradictions between the files, to clean before January (found Dec 28; wording only):** (1) the runbook step 23 still refits J17 / R33, which section 7 drops; (2) this
 branch's runbook step 17 and NOTES still give J7 the "4 of 5 weeks" rule, which is stopped; (3) P1 / R4 / R2: the runbook scores them, `jan_prework` re-scores them, section 7

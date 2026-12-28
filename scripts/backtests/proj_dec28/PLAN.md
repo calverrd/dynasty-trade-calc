@@ -142,6 +142,8 @@ inputs plus the consensus three are S4's inputs in the same order. `export_cons.
   A model fit without the ranks is never handed them.
 - **Not built: any rule for the day of the week.** The ranks S4 was scored on are Friday scrapes. The page builds Monday, Thursday, Friday, Saturday and Sunday; on
   Thursday it will use ranks a day or more older than any that were tested. That is untested (S4-early needs lists saved from now on) and the write-up says so.
+  [Corrected after the checker's second review, Dec 28: the page also builds on Tuesday (three times) and Wednesday (stats-refresh.yml). And it is no longer untested: the
+  checker rebuilt each morning's ranks from DynastyProcess's file history (`weekday/`, report only). Still no day-of-week rule.]
 
 **Checks, all in `export_cons.py export`. Any FAIL stops the build; nothing is committed to the branch.** Bar: 0.000001 points (`TOL`).
 - A. Rank to points: the page's curve against the lab's on every ranked row of 2026 Weeks 1-15; no rank gives no points.
@@ -186,7 +188,9 @@ NOTES with its Audit status (the Projections page needs a Gemini confirmation pa
 
 **Where I'd look hardest:** (1) rule 2 is a form S4 was not scored as; the as-built line is there to show it costs nothing, on seasons S4 has already used. (2) The page's
 ranges (P20 / P80) sit around the shown number and their widths were fit around today's number; they are not re-checked here. (3) Parity is against rows the lab builds,
-not against a live run with ranks in: this week's list isn't out on a Monday, so the first live build with ranks can only be watched. (4) The curve is fit again here
+not against a live run with ranks in: this week's list isn't out on a Monday, so the first live build with ranks can only be watched. [Corrected, Dec 28: wrong about
+Monday. The list stays this week's through Monday night; a build on pinned inputs that Monday used ranks for 25 of 25 players. It turns over to the new week by Tuesday
+morning in 4 of 15 weeks of 2026 and by Wednesday in 13.] (4) The curve is fit again here
 from this lab's join of the archive; the one in the two models on main came from stack_lab's join on Dec 22. The gap between them is printed. (5) Thursday's older ranks, above.
 
 ## Hand-set for the lab (a NUMBERS row only if something is built)
@@ -211,7 +215,8 @@ season (5 training seasons from 2011); the 8-game pull (the live pace's, P13).
 3. **S2's pool is ranked among players who took the field,** not Sleeper's whole feed. The weights touch training rows only, so nothing leaks, but the live build would rank
    the feed.
 4. **K1 and D1 with 5 to 14 training seasons** will be noisier than fits on 16 to 25. "No worse" with a wide range is not "the same".
-5. **The live form's own numbers moved a little with today's downloads** (above). If a candidate's gain is of that size, it is nothing.
+5. **The live form's own numbers moved a little from the Dec 25 printout** (above; first written as "with today's downloads": the move is in our own model, and why is a
+   guess). If a candidate's gain is of that size, it is nothing.
 6. **Cutting 2026 Weeks 16-18:** done on the raw files (weekly stats, snaps, injuries, rosters, expected points, play-by-play, team stats, and the scores in games.csv)
    before any table was built. Both scripts stop if a 2026 week past 15 is in their rows.
 
