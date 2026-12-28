@@ -43,14 +43,18 @@ def load_model(path=MODEL):
         with open(path) as f:
             m = json.load(f)
         assert m["features"] and m["trees"] and set(m["ridge"]) == set(POS) and set(m["curve"]) == set(POS)
-        # (Dec 28 2026, Opus's check) every field shown() and correction() read, so a file that parses but has lost a part is turned down here and
-        # pick_model() goes to the next model down; before, it passed here, failed in the build, and the page fell all the way to the fixed blend
-        float(m["trees_base"]), float(m["we"]), str(m["form"]), list(m["trained"])
-        assert all(len(t) == 6 and len({len(a) for a in t}) == 1 for t in m["trees"])
+        # (Dec 28 2026, Opus's checks) the parts shown() and correction() read, their shapes, that every number is a number, that no spread is 0 and that
+        # every tree link points inside its tree: a file that parses but has lost or spoiled one is turned down here and pick_model() goes to the next
+        # model down. Before, it passed here, failed in the build, and the page fell all the way to the fixed blend. Not caught: whole trees missing
+        num = lambda a: bool(np.isfinite(np.asarray(a, dtype=float)).all())
+        assert num([m["trees_base"], m["we"]]) and str(m["form"]) and len(list(m["trained"])) == 2
+        for t in m["trees"]:
+            assert len(t) == 6 and len({len(a) for a in t}) == 1 and all(num(a) for a in t)
+            assert -1 <= min(t[0]) and max(t[0]) < len(m["features"]) and 0 <= min(min(t[3]), min(t[4])) and max(max(t[3]), max(t[4])) < len(t[0])
         for p in POS:
             r = m["ridge"][p]
             assert len(m["curve"][p]) == 4 and all(c in m["features"] for c in r["f"]) and len(r["f"]) == len(r["med"]) == len(r["mu"]) == len(r["sd"]) == len(r["b"])
-            float(r["b0"])
+            assert num(m["curve"][p]) and all(num(r[k]) for k in ("med", "mu", "sd", "b")) and num([r["b0"]]) and float(np.min(np.abs(r["sd"]))) > 0
         return m
     except (OSError, ValueError, KeyError, TypeError, AssertionError) as e:
         print(f"  mix: no usable model ({type(e).__name__}: {str(e)[:120]}); the page keeps the fixed-weight blend")

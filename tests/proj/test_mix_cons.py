@@ -90,7 +90,12 @@ class Pick(unittest.TestCase):
         bad = {"no trees_base": lambda m: m.pop("trees_base"), "no we": lambda m: m.pop("we"), "no form": lambda m: m.pop("form"), "no trained": lambda m: m.pop("trained"),
                "trees_base not a number": lambda m: m.update(trees_base=None), "a ridge part gone": lambda m: m["ridge"]["WR"].pop("b0"),
                "a ridge list short": lambda m: m["ridge"]["TE"]["b"].pop(), "a ridge input not in the list": lambda m: m["features"].remove(m["ridge"]["QB"]["f"][0]),
-               "a curve short": lambda m: m["curve"]["RB"].pop(), "a tree short": lambda m: m["trees"][3].pop(), "a tree ragged": lambda m: m["trees"][7][2].pop()}
+               "a curve short": lambda m: m["curve"]["RB"].pop(), "a tree short": lambda m: m["trees"][3].pop(), "a tree ragged": lambda m: m["trees"][7][2].pop(),
+               # (the checker's second pass) the right shape with a spoiled number in it
+               "a ridge weight null": lambda m: m["ridge"]["WR"]["b"].__setitem__(0, None), "a curve value null": lambda m: m["curve"]["QB"].__setitem__(1, None),
+               "a tree value null": lambda m: m["trees"][5][5].__setitem__(2, None), "a tree link out of range": lambda m: m["trees"][9][3].__setitem__(0, 99),
+               "a tree input out of range": lambda m: m["trees"][2][0].__setitem__(0, 9999), "a spread of 0": lambda m: m["ridge"]["RB"]["sd"].__setitem__(0, 0.0),
+               "the base not a number": lambda m: m.update(trees_base="x"), "the weight null": lambda m: m.update(we=None)}
         try:
             with tempfile.TemporaryDirectory() as d:
                 MX.MODEL_TEAM_CONS = os.path.join(d, "m.json")
@@ -178,7 +183,8 @@ class Build(unittest.TestCase):
             ns = {"pd": pd, "np": np, "os": os, "json": json, "OUT": os.path.join(d, "proj.json"), "SL_STATUS_SID": {}, "FIRST_TRAIN": 2013}
             exec(compile(ast.Module(keep, []), "snapshot", "exec"), ns)
             doc = {"season": 2026, "week": 17, "built": "b1", "teams": ["AAA"], "blend": {}, "p": {str(i): [10.0] for i in range(6)}, "mix": info, "wx": wxd}
-            quiet(ns["snapshot"], doc, None, self.feed, D); quiet(ns["snapshot"], {**doc, "built": "b2", "wx": None}, None, self.feed, D.drop(columns=["no_ranks"]))
+            feed = self.feed + [{"player_id": "77", "team": "BBB", "stats": {"pts_ppr": 3.0}, "player": {"position": "WR"}}]   # Sleeper projects him; the mix doesn't have him
+            quiet(ns["snapshot"], doc, None, feed, D); quiet(ns["snapshot"], {**doc, "built": "b2", "wx": None}, None, self.feed, D.drop(columns=["no_ranks"]))
             quiet(ns["snapshot"], {**doc, "built": "b3", "wx": None, "mix": None}, None, self.feed, None)
             with open(os.path.join(d, "projlog", "2026-w17.json")) as fh: log = json.load(fh)
         import wx
@@ -188,6 +194,7 @@ class Build(unittest.TestCase):
             self.assertEqual(s2["p"][r.sid][10], s2["p"][r.sid][8])       # a frame with no such column (an older caller): the shown number
             self.assertEqual(len(s3["p"][r.sid]), 8)                      # no mix this run: the row as it always was
         self.assertTrue(any(s1["p"][s][10] != s1["p"][s][8] for s in s1["p"])); self.assertIsNone(s1["p"]["5"][9])
+        self.assertEqual(s1["p"]["77"], [None, None, 3.0, None, "", "BBB", "WR", None, None, None, None])   # a player the mix has no row for: still 11 fields, the last three blank
         self.assertEqual((s1["model"]["mix"], s3["model"]["mix"]), (info["form"], None))
 
     def test_the_log_number_fails_soft(self):

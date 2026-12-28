@@ -151,6 +151,9 @@ const proj = (page, sid, sc = 'STATS_STD_SC') => ev(page, `(r => r && { v: r.v, 
   // How it works
   await ev(page, `(() => { switchTab('about'); return 1; })()`); await page.waitForTimeout(500);
   const about = await ev(page, `JSON.stringify([(ABOUT_R.find(r => r.includes('Projections') && r.some(x => /^Proj = /.test(x))) || []).join(' '), AB_GRADES.find(g => g.live === 'proj')])`);
+  // (Dec 28, the checker's second pass) the page gives one answer on when the week's rankings arrive: the note, the rule and What changed
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  ok('when the rankings arrive: said the same way in all three places', (html.match(/usually by Wednesday/g) || []).length === 3 && !/Wednesday or Thursday/.test(html), `${(html.match(/usually by Wednesday/g) || []).length} of 3`);
   const srcOn = /^CONSENSUS_ON = True/m.test(fs.readFileSync(path.join(ROOT, 'scripts/proj/build_proj.py'), 'utf8'));
   ok('How it works: the rule and the report card describe the mix, with the numbers of the version the build makes', /points a model adds or takes off/.test(about) && about.includes('"metric":"57.3%"') && about.includes('Sleeper 55.9%') && !about.includes('"metric":"57.5%"') && /teammates are out or back/.test(about) && fs.existsSync(path.join(ROOT, 'scripts/proj/mix_model_team.json')) && fs.existsSync(path.join(ROOT, 'scripts/proj/mix_model_team_cons.json')) && /FantasyPros/.test(about) && /Edges Sleeper/.test(about), about.slice(0, 300));
   ok('How it works mentions the consensus only when the build uses it', /consensus/i.test(about) === srcOn, `build ${srcOn}`);
