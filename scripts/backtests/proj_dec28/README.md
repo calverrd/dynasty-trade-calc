@@ -234,14 +234,20 @@ floor and 20% over the ceiling; the range lab's bar is 17-23% for each. Shares a
 | TE | 20.2 / 24.9 | 20.3 / 24.9 | 27.7 / 23.3 | 27.5 / 23.7 |
 | All | 19.8 / 23.1 | 20.2 / 22.4 | 23.1 / 23.3 | 23.1 / 23.1 |
 
-- **The ranges hold around the build's number about as well as around today's, and a little better.** On these rows no end left the bar. Four came into it on
-  2022-2025 (QB floor 16.8 to 17.6, QB ceiling 23.1 to 21.8, RB floor 16.5 to 17.0, WR ceiling 23.2 to 22.2). Pinball loss is lower in 7 of 8 position-windows
+- **The ranges hold around the build's number about as well as around today's.** That is not a clean pass on the 17-23% bar: the ends that were outside it stay
+  outside (below). On these rows no end left the bar. Four came into it on 2022-2025 (QB floor 16.8 to 17.6, QB ceiling 23.1 to 21.8, RB floor 16.5 to 17.0, WR
+  ceiling 23.2 to 22.2); these are small moves, RB's lands right on the line, and they are not a gain to claim. Pinball loss is lower in 7 of 8 position-windows
   (all rows: -0.0060 on 2022-2025, -0.0073 on 2026); TE in 2026 is +0.0012. Widths are the same to 0.1.
-- **One sub-row left the bar:** ranked RBs with a stat line in 2026 Weeks 1-15, floor 17.5% to 16.8% (944 games). A move of 0.7 points on that many games is
-  inside what chance does. Named here as the plan requires; it goes to January's ranges item.
-- **The old faults are still there and are not this build's:** in 2026, WR 25 / 24 and TE 27.5 under the floor; counting everyone with a number of ours (players
+- **One sub-row left the bar:** ranked RBs with a stat line in 2026 Weeks 1-15, floor 17.5% to 16.8% (944 games). Eight games left the "under" group and two joined it. The checker computed the range the builder had not: the move is -0.64 points, 95% [-1.51, +0.11] by week
+  and [-1.29, 0.00] by player, and the level as built is 16.8% [15.1, 18.2], so 17% is well inside. "Inside what chance does" is fair for the side of the line; the
+  move itself leans down. Named here as the plan requires; it goes to January's ranges item.
+- **The old faults are still there and are not this build's:** the TE ceiling on 2022-2025 (24.9% over it, before and after); in 2026, WR 25.3 / 24.1 and TE
+  27.5 / 23.7; counting everyone with a number of ours (players
   without a stat line too), TE 34% under the floor on 2022-2025 and 41% in 2026, WR 29% and 30%. Those are January's ranges item (J60 and the TE lower tail).
 
-**Where I'd look hardest:** the rows are the lab's stack rows joined to the scored rows (as ranges_check.py did on Dec 22), not the builder's own frame; and "inside
-chance" for the RB sub-row is a judgment from its size, not a computed range.
+**Two ways this differs from the live build** (the checker, Dec 28): the live build multiplies the centre by the weather percent and rounds the ends to one decimal;
+the lab does neither. Floors just above 0 are where rounding matters (REGISTER, J60).
+
+**Where I'd look hardest:** the rows are the lab's stack rows joined to the scored rows (as ranges_check.py did on Dec 22), not the builder's own frame. The first
+version called the RB sub-row "inside chance" from its size alone; the checker's range is above.
 

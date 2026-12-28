@@ -45,10 +45,31 @@ Both pass the filed rule (range below 0, 5 of 7 seasons, the DNP cell within 0.0
 
 - Starters by position, actually played: WR 85% full (123), 77% limited (481), 54% no practice (139). RB 95% (20), 74% (112), 45% (31). TE 87% (38), 75% (155),
   48% (27). QB 79% (29), 42% (139), 28% (25).
-- **The QB row is not what it looks like.** "Played" means an offensive snap. A backup QB who started lately has a starter's snap share, is listed, dresses and
-  never takes the field once the starter is back. For fantasy the answer is the same (he scores nothing), but it is his role, not his injury. Small samples too.
+- **The QB row.** [Corrected after the checker's review, Dec 28: this said these were mostly backups who dressed and never took the field, "his role, not his
+  injury". The roster file says otherwise.] Of 105 starter-share QB weeks with no snap, 90 were ruled inactive, 2 were on reserve and 13 dressed and didn't play. A
+  limited, Questionable QB really does sit more often than not, and variant b reads those rows too high (53% shown, 42% played, 139 weeks).
 - **Late in the season** (Weeks 16-18 of 2020-2025, every role): 39% played after no practice (99), 61% limited (301), 71% full (83); over the whole season 43%,
   64% and 71%. A little lower late, inside the noise. 2026's late weeks are not in the test.
+
+**The table to read: starters at RB, WR and TE** (the checker's split, Dec 28; rerun by the builder, same numbers). QBs pull the all-position rows down.
+
+| Last practice | All starters | RB / WR / TE starters |
+|---|---|---|
+| Full | 85% (210) | 86% (181) |
+| Limited | 71% (887) | 76% (748) |
+| None | 49% (222) | 52% (197) |
+
+- For these starters the label is sound: of 299 weeks with no snap, 268 were ruled inactive, 25 were on reserve and 6 dressed.
+- **A caution for this season: limited starters have played less often lately.** RB / WR / TE: 78% in 2020-2023 (496) and 72% in 2024-2026 (252), while b showed 77%
+  and 79%. All positions: 74% (583) and 64% (304). The seasons were split after the results were seen, so it is a caution and not a finding.
+- **The season b lost to a is 2026,** the newest, by +0.0045 log loss. "6 of 7" is true and that is the one.
+- **Where b's gain comes from** (the checker's runs; not rerun by the builder): role alone -0.037, games missed alone -0.008, body part alone -0.000, all three
+  -0.043. About half of it is telling apart players who dressed and had no role; with those 140 rows out, b's gain is -0.023 [-0.036, -0.010].
+- **Late weeks are thin for starters.** Weeks 16-18 of 2020-2025, RB / WR / TE starters: 79% after a full practice (24), 77% limited (115), 48% with none (40).
+- **Using it this week:** only after Friday's final report. It is the chance he plays, not how well he plays or how long he lasts.
+- The file keeps a player's latest report only. If a Friday "Questionable" later changed to "Out" drops from the sample, the odds read a little high; that can't be
+  told from the file.
+- The 60% / 30% role bands are report bands set after the scores were read. No number on the site reads them; a NUMBERS row is due before any "plays N%" note does.
 
 **What it does not show.** Whether multiplying a projection by these odds makes the page's number better (Stage B). That can't be graded on the past: Sleeper's
 archive keeps a number for 93-99% of the Questionable players who played and for 5-12% of those who sat (PLAN.md), so "what the page would have shown" is missing
