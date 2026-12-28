@@ -50,7 +50,7 @@ in five seasons and only Koerner repeated at kicker.
   significance, after implied score is taken into account"; "past defensive sacks are not strongly predictive"; yards allowed count more than fumbles.
 - **QB:** overall offense, QB rushing, the opposing defense, the opposing quarterback. "QB points allowed" predicts at 0.03.
 - **Time of season:** "different models tuned to the time of season"; last season's data early "seems to be the biggest cause of the improved correlation".
-- **Ceilings he reports:** kickers 0.15 (most sources) to 0.30; D/ST 0.35 to 0.40; QB about 0.35. "There are not many ways to beat betting line consensus." More seasons did
+- **Levels he reports:** kickers "Most sources yield a projection accuracy of 0.15, and the best ones reach 0.20-ish", his own target 0.30; D/ST 0.35 to 0.40; QB about 0.35. "There are not many ways to beat betting line consensus." More seasons did
   not always help: some inputs "got slightly worse" going from 5 seasons to 12.
 - His accuracy claims are self-reported against unnamed sources.
 

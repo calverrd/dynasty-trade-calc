@@ -14,13 +14,17 @@ Shadow only. The playoff pause holds: nothing live changes, nothing is pushed. A
 - **Most have published almost nothing about how they rank.** What is on record: start from volume and team totals (Thorman, Ratcliffe / PFF, Draft Sharks), update late in the
   week (Koerner, Boone), game simulations (Koerner, 2019), expected touchdowns over a player's own rate (Spratt).
 - **Subvertadown is the one full account:** plain linear models, 10 to 15 inputs kept only if they help with each season held out, betting lines near the top, models tuned to the
-  time of season, and a stated ceiling: kickers 0.15 to 0.30 correlation, D/ST 0.35 to 0.40.
+  time of season, and stated levels: kickers 0.15 for most sources, about 0.20 for the best, 0.30 his target; D/ST 0.35 to 0.40.
 - **The strongest public finding is not a method.** An average of sources beat a single source in 63% of comparisons, 2015-2025 (Fantasy Football Analytics); FantasyPros' own
   consensus finished second of all its experts in 2010.
 
 ## What that means here: 20 ideas against the record
 
-RESEARCH.md lists the 20 ideas. Seventeen are already tested, live or on the January list (REGISTER.md, "Weekly projections 2013-2026" and "K / D/ST"):
+The table below is the list of 20 (RESEARCH.md has the sources, not a numbered list). **Corrected Dec 28 after the checker's review:** 14 were already tested or are live
+(three partly on seasons before 2011: the kicker's bend at high totals, the D/ST parts, Lab F; two partly on Gemini's runs, which nobody filed first: the opponent split, QB by
+parts), 2 are waiting (active odds, a 2027 slot; props, once logged), 3 are tested here for the first time (S1, S2, K2f) and 1 is not run (kickers on teams expected to lose).
+This first said "seventeen are already tested, live or on the January list". Also in RESEARCH.md and not in the table: game simulation, play counts weighted 5 / 3 / 1 by
+season, RB work split by role (REGISTER.md, "Weekly projections 2013-2026" and "K / D/ST"):
 
 | Idea from the research | Where it stands here |
 |---|---|
@@ -28,7 +32,7 @@ RESEARCH.md lists the 20 ideas. Seventeen are already tested, live or on the Jan
 | Shrink toward the position average | The correction can learn it; Dec 25's curved inputs (form B) failed |
 | Kicker: own implied total, not the game total | Live (K2) |
 | Kicker: volume by parts, long kicks, accuracy | Screened on 2002-2017 (kdst_v2), worse than the points pace. **Not tested since the pace began to matter (2013 on): K2f below** |
-| Kicker: the implied total bends at the top | Tested (`k_dimp_sq`), no |
+| Kicker: the implied total bends at the top | Screened on 2004-2017 only (`k_dimp_sq`, "directional only", its holdout never opened): not a "no" under the floor |
 | D/ST: opponent implied points; the spread adds nothing | Live; the spread failed here too (Dec 22) |
 | D/ST: opponent traits, sacks and picks by parts | dst_lab, kdst_new (parts passed small, not built), R69 (closed) |
 | Opponent-adjusted "points allowed", tuned windows | aFPA failed development; the opponent split was rejected; the Schedule Edge inside the mix was stopped |
@@ -123,8 +127,8 @@ season (5 training seasons from 2011); the 8-game pull (the live pace's, P13).
 ## Before this was filed (no candidate was fit or scored)
 
 - **Step 0, players:** our own model, walk-forward: 4.7007 average miss on 25,131 rows through 2026 Week 14 (4.7005 on file). The live form on the 42,514 rows: RMSE 6.2993
-  on 2018-2021 and 5.8351 on 2022-2025 here, 6.3006 and 5.8354 on file (Dec 25); the fixed blend and Sleeper match to the last digit. The team-context inputs come from
-  today's downloads, which nflverse has since corrected. Every candidate is set against the live form as built here, on the same rows.
+  on 2018-2021 and 5.8351 on 2022-2025 here, 6.3006 and 5.8354 on file (Dec 25); Sleeper matches; the fixed blend differs in the last digit (6.3222 and 5.8604 against 6.3221 and 5.8603). [Corrected after the checker's
+  review: this said the blend matched and blamed the team-context inputs. The drift is in our own model; README.md, "Where I'd look hardest", 3.] Every candidate is set against the live form as built here, on the same rows.
 - **Step 0, K and D/ST:** kdst_v2's three printouts rerun: kickers match exactly, D/ST to the last digit. `kd.py check`: the fit from 2000 equals `forms.walk` on 4,637
   team-weeks (largest gap 0); the field-goal pace is made the way the table's pace is (checked against the table's own column); a row with a missing input is left out.
 - `sk.py check` printed the live form's rows and counts only: 41.5% of rows are in the pool, 23.4% in Weeks 1-4.
