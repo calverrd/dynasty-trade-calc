@@ -1,0 +1,36 @@
+name: Safari look (one-off)
+
+# Dec 27 2026: pictures and widths of the six framed pages in the same Safari engine the Site checks use. Reads only, runs on this branch alone, and isn't meant for main.
+on:
+  push:
+    branches: [safari-look]
+
+permissions:
+  contents: read
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Playwright with WebKit
+        run: |
+          npm install --no-save --no-package-lock playwright@1
+          npx playwright install --with-deps webkit
+      - name: Look
+        env:
+          BROWSER: webkit
+          PRICES: saved
+        run: |
+          mkdir -p look
+          node -e "const fs=require('fs'),p='tests/site/',s=fs.readFileSync(p+'check_tidy.mjs','utf8'),a=s.indexOf('const PART = '),b=s.indexOf('const FRAMES = '),c=s.indexOf('// every tab, a row open');fs.writeFileSync(p+'check_look.mjs',s.slice(0,a)+s.slice(b,c)+fs.readFileSync(p+'look_frames.js','utf8').replaceAll('look/', process.cwd()+'/look/'))"
+          node tests/site/prices.mjs run check_look.mjs
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: safari-look
+          path: look/
