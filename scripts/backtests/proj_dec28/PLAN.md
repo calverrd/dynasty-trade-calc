@@ -21,7 +21,8 @@ Shadow only. The playoff pause holds: nothing live changes, nothing is pushed. A
 ## What that means here: 20 ideas against the record
 
 The table below is the list of 20 (RESEARCH.md has the sources, not a numbered list). **Corrected Dec 28 after the checker's review:** 14 were already tested or are live
-(three partly on seasons before 2011: the kicker's bend at high totals, the D/ST parts, Lab F; two partly on Gemini's runs, which nobody filed first: the opponent split, QB by
+(at least five partly on seasons before 2011: the kicker's bend at high totals, the D/ST parts, Lab F, and, found by the checker's second pass, K2 itself (fit from 2000,
+developed on 2004-2017) and the D/ST spread (developed on 2004-2017, judged on 2004-2025 pooled as well as on 2018-2025); two partly on Gemini's runs, which nobody filed first: the opponent split, QB by
 parts), 2 are waiting (active odds, a 2027 slot; props, once logged), 3 are tested here for the first time (S1, S2, K2f) and 1 is not run (kickers on teams expected to lose).
 This first said "seventeen are already tested, live or on the January list". Also in RESEARCH.md and not in the table: game simulation, play counts weighted 5 / 3 / 1 by
 season, RB work split by role (REGISTER.md, "Weekly projections 2013-2026" and "K / D/ST"):
@@ -111,8 +112,8 @@ about nothing. The two together have never been scored. The owner's decision nee
   clusters); (2) lower in 3 of 4 seasons; (3) no position worse with its 95% range wholly above 0; (4) bias-matched miss not higher, start / sit pairs not lower; (5) lower
   than today's switch (the consensus without team context) too, or team context adds nothing to it. Then 2026 Weeks 1-15 once as a veto (squared error higher and pairs
   lower); 2026 is not read if it fails.
-- **What passing means:** the size of the gain the owner would be choosing. Nothing ships; the consensus stays off unless the owner says otherwise; building it would be a
-  January item with its own parity tests.
+- **What passing means:** the size of the gain the owner would be choosing. Nothing ships; the consensus stays off unless the owner says otherwise [added after the checker's review: and the publisher agrees,
+  NUMBERS N177 on main]; building it would be a January item with its own parity tests.
 - **Beside it, report only:** today's number, Sleeper and S4 against the consensus by itself (the rank turned into points), on the ranked rows.
 
 **Where I'd look hardest:** (1) both parents passed on these same four seasons, so their sum passing there is the expected result and weak evidence; 2026 Weeks 1-15 are a

@@ -6,7 +6,7 @@ Shadow only: nothing live changed, nothing is pushed. Data downloaded Dec 28 202
 ## The short answer
 
 - **The research mostly confirms what is already built.** Of 20 ideas drawn from the most accurate FantasyPros rankers and Subvertadown, 14 were already tested here or are
-  live (three of them partly on seasons before 2011, two partly on runs nobody filed first), 2 are waiting (active odds in 2027, props once a season is logged), 3 were
+  live (at least five of them partly on seasons before 2011, two partly on runs nobody filed first), 2 are waiting (active odds in 2027, props once a season is logged), 3 were
   tested here for the first time and 1 was not run. The leaders publish very little; the strongest public finding is that an average of sources beats a single source.
 - **Four new tests of single ideas: none passes** (time of season, the contest's startable pool, a lighter QB penalty, field goals alone in the kicker's pace).
 - **One thing does pass: the experts' consensus and team context together.** It is the owner's call (the consensus has been "for comparison only" since Dec 18), **and the record says it also needs the publisher's written permission**
@@ -72,9 +72,10 @@ has an edge here too).
 - **WR:** the only position whose gain from the consensus is clear of 0 on 2022-2025 (-0.263).
 - **TE:** small and not clear (-0.081).
 - **K:** weekly rank correlation 0.18 here. Subvertadown reports 0.15 for most sources, about 0.20 for the best, and 0.30 as his own target, so this is near the best
-  public level and short of his target. Field-goal volume adds nothing to the points pace.
-- **D/ST:** weekly rank correlation 0.28; his target is 0.35 to 0.40 with inputs already tested here (opponent traits, parts). Nothing I would try first; several of those were screened mostly on seasons before 2011
-  (the D/ST parts test covered 24 seasons, Lab F started in 2002, and the kicker's bend at high totals ran on 2004-2017 only, "directional only", its holdout never opened).
+  public level and short of his target. A rough comparison: his measure ranks points over the season and normalizes them; ours is a weekly rank correlation. Field-goal volume adds nothing to the points pace.
+- **D/ST:** weekly rank correlation 0.28; his target is 0.35 to 0.40 with inputs already tested here (opponent traits, parts). Nothing I would try first; several of those were screened partly on seasons before 2011
+  (the D/ST parts test covered 2002-2025, 9 of its 24 seasons before 2011; Lab F started in 2002; the kicker's bend at high totals ran on 2004-2017 only, 7 of 14, "directional only",
+  its holdout never opened).
 
 ## For the owner to decide
 
