@@ -32,7 +32,7 @@ Pass: it goes into January's refit. Fail: closed, no re-run, no second form (the
 - **As written,** 2026 needs about -0.023, because rule 2 is a little harder than rule 1 on today's data. What that lets in and keeps out, by rules 1 and 2 (rules 3 and 4 can only lower these):
   - **wrong passes:** an input with no gain at all passes about 1 time in 11; one worth the -0.012 measured, which yardstick 3 calls too small to matter, about 1 time in 4;
   - a true gain of exactly 0.02 is close to a coin flip (43%); a true 0.03 passes about 2 times in 3.
-- **The middle option, for the owner** (the checker's): 2026 alone with its own 95% range below 0. That needs about -0.034; no gain passes 2% of the time, -0.012 10%, -0.030 41%. The checker would keep the rule as written.
+- **The middle option, for the owner** (the checker's): 2026 alone with its own 95% range below 0. That needs about -0.034; no gain passes 2.5% of the time, -0.012 10%, -0.030 41% (out/power.txt). The checker would keep the rule as written.
 - **Rule 1 is not just rule 2 again:** the seen seasons move when the data is downloaded again (-0.041 on Dec 25 and -0.031 on Dec 28, both without ranks). If they move in its favour, rule 1 still asks 2026 for the full 0.02.
 - **What this lets through:** a pass can leave the five-season average near -0.015, under yardstick 3. That is softer than the bar R2 was closed on (0.02 on its eight-season average). R2 would have failed rule 2 here as well: on the page's form,
   2022-2025, -0.0128 [-0.0315, +0.0059]. That is the same size as J67's -0.0123: R2 was closed and J67 gets a look at 2026 because the owner chose so. The other reasons to allow it: 2026 is the only season not already looked at, and the refit happens anyway. **The owner can ask for the strict bar instead; that is the same as dropping J67 now.**
@@ -52,22 +52,27 @@ It stops, and scores nothing, if 2026 is not whole: not 272 games, a game with n
 | Rows with `last_snap`, Weeks 2-18 | 80% | 84% | 85% |
 | Rows with a number of ours | 80% | 83% | 86% |
 | Rows a team | 9 | 10.1 | 10.8 |
+| The same three shares **within each position** | 50% | ranks 73% (WR), `last_snap` 73% (TE), ours 76% (TE) | 66% (RB), 78% (TE), 83% (WR) |
+
+This catches files that are missing, by week or by position. It does not catch thinning: 30% of one week's ranks lost still gets through. A cancelled game (2022 had one) also stops it: then the owner decides, and `GAMES` is not edited quietly.
 
 If the ranks can't be had for 2026, J67 waits; it is not scored without them. Weeks 1 and 18 are scored with or without ranks (no seen season had them there).
 
 ## Runs before filing, and what was seen
-- `selftest`: each rule fails by itself, 11 kinds of hole each stop the run (six at filing; five added after the checker's review).
-- `dry`: the scoring code on 2022-2025, seen seasons only: -0.0123 on 23,144 player-games, equal to r2_last2's (out/dry.txt); since the review it also damages 2025 in four ways and each stops. It splits 2025 off (-0.004) and its Weeks 16-18 (-0.017 [-0.105, +0.062]); the second had not been printed before.
+- `selftest`: each rule fails by itself, 13 kinds of hole each stop the run (six at filing; seven added after the checker's two reviews).
+- `dry`: the scoring code on 2022-2025, seen seasons only: -0.0123 on 23,144 player-games, equal to r2_last2's (out/dry.txt); since the review it also damages 2025 in six ways and each stops. It splits 2025 off (-0.004) and its Weeks 16-18 (-0.017 [-0.105, +0.062]); the second had not been printed before.
 - `power.py`: the arithmetic above (out/power.txt). The bars were set after seeing it, and after knowing the -0.012.
 - The model step (`ours`) on 2018, 2022 and 2025 in a scratch folder: equal to the stored numbers, largest gap 0.
 - `score` on today's data: refuses (48 games with no score, no rows for Weeks 16-18). No 2026 number was printed.
 
 ## The checker's review (Fable 5.2, Dec 28, on dc4c727): "fix first", all taken before any run
 The rule stays as filed. Two faults in the guard: ranks missing for Weeks 16-17 got through (which leans toward a pass, since `last_snap` gains more without ranks), and so did a blank `last_snap`. Both checked here and true. The floors above are
-the fix. The checker's idea, a floor "anywhere" under the seen weeks' 74%, would have refused a whole 2026 near the top of that span: its Week 12 has ranks on 68%. Also added: the wrong-pass rates, the middle option, the limits marked (checker) below.
+the fix. The checker's idea, a floor "anywhere" under the seen weeks' 74%, would have refused a whole 2026 near the top of that span: its Week 12 has ranks on 68%. **Second pass (on 1dfd882): one more hole.** The floors pooled the positions, and the ranks come one page a position, so a season with no TE ranks would have been scored. Recounted here and true; floors within each position added.
+Also added: the wrong-pass rates, the middle option, the limits marked (checker) below.
 
 ## Where I'd look hardest for my own error
 - **Weeks with no ranks (checker).** The site falls back to the model without ranks there (N237, on `main`); the lab scores those rows on the ranks model with the ranks blank. Week 18 is about 6% of the seen rows.
+- **Week 1 (checker).** 2026's Week 1 has ranks on 87% of rows and no season before it had any, so the ranks model has never learned from a ranked Week 1. Both sides get the same rows.
 - **The blend weight between Sleeper and us is not refit around `last_snap` (checker).** The same weight is on both sides, so the comparison is fair; the refit might use a slightly different one.
 - **I set the bar knowing 2022-2025.** Rule 2 leans on those seasons, so only rule 1 is a clean test.
 - **The ranks.** The lab reads Friday's saved ranks; the page reads them at each build. Weeks 1 and 18 had none in 2022-2025.

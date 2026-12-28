@@ -7,3 +7,4 @@ if the true gain is | 2026 below 0 | rules 1 and 2 | 0.02 on the five-season ave
    -0.0200         | 88%          | 43%           | 4%
    -0.0300         | 96%          | 66%           | 11%
    -0.0400         | 99%          | 84%           | 27%
+a middle option, 2026 alone with its own 95% range below 0: needs about -0.0340; passes 2.5% at +0.0000, 10.5% at -0.0123, 21.0% at -0.0200, 40.9% at -0.0300

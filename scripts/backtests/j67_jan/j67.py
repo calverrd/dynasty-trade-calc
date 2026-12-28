@@ -12,6 +12,7 @@ from run import np, pd                 # noqa: E402
 OUTD = os.path.expanduser(os.environ.get("J67_DIR", "~/proj_lab/j67")); SEEN, NEW = [2022, 2023, 2024, 2025], 2026; L = []; say = lambda t="": (print(t, flush=True), L.append(str(t)))
 SIZE = -.02          # rule 1: hand-set (NUMBERS N238). JANUARY_PROCESS section 14's yardstick 3 (a judgement, not tested), put on 2026 alone; PLAN.md, "Why these bars"
 FLOOR = dict(ranks=.50, last_snap=.80, ours=.80, rows=9.)   # the guard, week by week (NUMBERS N239, hand-set between what a whole week has shown and a hole): share of rows with a rank, with last_snap, with our number; rows a team
+FLOOR_POS = .50      # and each of the three shares within every position, since the ranks come one page a position (N239)
 GAMES = 272          # the league's regular season since 2021 (17 games, 32 teams)
 TM = {"OAK": "LV", "SD": "LAC", "STL": "LA", "LAR": "LA", "JAC": "JAX"}
 
@@ -40,6 +41,9 @@ def holes(G, g, S=NEW):
         else:
             z = q[q.week == w]; c = dict(rows=len(z) / len(t), ours=z.inpool.mean()); c.update({} if w == 1 else dict(last_snap=z.last_snap.notna().mean())); c.update({} if w in (1, 18) else dict(ranks=z.ecr.notna().mean()))
             out += [f"Week {w}: {k} {v:.2f}, under {FLOOR[k]:.2f}" for k, v in c.items() if not v >= FLOOR[k]]
+            for p in R2.POS:   # a position with no rows at all gives nan, which is not >= anything: it stops too
+                y = z[z.position == p]; c = dict(ours=y.inpool.mean()); c.update({} if w == 1 else dict(last_snap=y.last_snap.notna().mean())); c.update({} if w in (1, 18) else dict(ranks=y.ecr.notna().mean()))
+                out += [f"Week {w}, {p}: {k} {v:.2f}, under {FLOOR_POS:.2f}" for k, v in c.items() if not v >= FLOOR_POS]
     if q.tm_sl.isna().mean() > max(G[G.season == s].tm_sl.isna().mean() for s in SEEN) + 1e-9: out.append("team context is missing on more rows than in any seen season")
     return out
 
@@ -87,12 +91,12 @@ def selftest():
     bad = [dict(fresh=(-.0199, -.05, .01)), dict(all=(-.01, -.03, .0001)), dict(pos=dict(good["pos"], TE=(.04, .01, .07))), dict(bm=.0001), dict(ss=(.569, .57, 9))]
     for want, b in zip((0, 1, 2, 3, 3), bad): v = list(verdict(dict(good, **b)).values()); assert [i for i, x in enumerate(v) if not x] == [want], (b, v)
     T = [f"T{i:02d}" for i in range(32)]; g = pd.DataFrame([(s, w, T[i], T[i + 16], 20., 17.) for s in SEEN + [NEW] for w in range(1, 19) for i in range(16 if w in (1, 18) else 15)], columns=["season", "week", "home_team", "away_team", "home_score", "away_score"])
-    G = pd.concat([g[["season", "week", c]].rename(columns={c: "team"}) for c in ("home_team", "away_team")]).assign(ecr=1., tm_sl=1., last_snap=.5, inpool=True); G = pd.concat([G.assign(k=i) for i in range(10)], ignore_index=True); assert holes(G, g) == []; assert holes(G.assign(ecr=G.ecr.where(~G.week.isin([1, 18])), last_snap=G.last_snap.where(G.week > 1)), g) == []; n = G.season == NEW; at = lambda *w: n & G.week.isin(w)
+    G = pd.concat([g[["season", "week", c]].rename(columns={c: "team"}) for c in ("home_team", "away_team")]).assign(ecr=1., tm_sl=1., last_snap=.5, inpool=True); G = pd.concat([G.assign(k=i, position=("QB", "RB", "WR", "WR", "TE")[i // 2]) for i in range(10)], ignore_index=True); assert holes(G, g) == []; assert holes(G.assign(ecr=G.ecr.where(~G.week.isin([1, 18])), last_snap=G.last_snap.where(G.week > 1)), g) == []; n = G.season == NEW; at = lambda *w: n & G.week.isin(w)
     for lab, a, b in (("a game with no score", G, g.assign(home_score=g.home_score.where(~((g.season == NEW) & (g.week == 18) & (g.home_team == "T00"))))), ("Sleeper's file cut at Week 15", G[~(n & (G.week > 15))], g), ("one team's rows gone", G[~(n & (G.week == 9) & (G.team == "T07"))], g),
                       ("no Week 18 on the schedule", G, g[~((g.season == NEW) & (g.week == 18))]), ("the ranks missing", G.assign(ecr=G.ecr.where(~n)), g), ("the team inputs missing", G.assign(tm_sl=G.tm_sl.where(~at(3))), g),
                       ("the ranks missing in Week 17 alone", G.assign(ecr=G.ecr.where(~at(17))), g), ("last_snap blank in Weeks 16-18", G.assign(last_snap=G.last_snap.where(~at(16, 17, 18))), g), ("no number of ours in Week 18", G.assign(inpool=G.inpool & ~at(18)), g),
-                      ("half of every team's rows gone in Week 16", G[~(at(16) & (G.k < 5))], g), ("one game off the schedule", G, g[~((g.season == NEW) & (g.week == 18) & (g.home_team == "T00"))])): h = holes(a, b); assert h, lab; print(f"stops on {lab}: {h[0]}")
-    print("selftest passed: each rule fails by itself, 11 of 11 holes stop the run")
+                      ("half of every team's rows gone in Week 16", G[~(at(16) & (G.k % 2 == 0))], g), ("the TE ranks alone missing in Week 9", G.assign(ecr=G.ecr.where(~(at(9) & (G.position == "TE")))), g), ("QBs' last_snap alone blank in Week 5", G.assign(last_snap=G.last_snap.where(~(at(5) & (G.position == "QB")))), g), ("one game off the schedule", G, g[~((g.season == NEW) & (g.week == 18) & (g.home_team == "T00"))])): h = holes(a, b); assert h, lab; print(f"stops on {lab}: {h[0]}")
+    print("selftest passed: each rule fails by itself, 13 of 13 holes stop the run")
 
 
 def main():
@@ -100,7 +104,7 @@ def main():
     G, d, T, X = rows(); F = list(d["F"])
     if MODE == "dry":
         h = holes(G, games(), 2025); assert not h, h; q = lambda *w: (G.season == 2025) & G.week.isin(w)
-        for lab, Z in (("ranks gone in Week 17", G.assign(ecr=G.ecr.where(~q(17)))), ("last_snap blank in Weeks 16-18", G.assign(last_snap=G.last_snap.where(~q(16, 17, 18)))), ("no number of ours in Week 18", G.assign(inpool=G.inpool & ~q(18))), ("every other row gone in Weeks 16-18", G[~(q(16, 17, 18) & (G.index % 2 == 0))])): h = holes(Z, games(), 2025); assert h, lab; print(f"2025 with {lab}: stops, {h[0]}")
+        for lab, Z in (("ranks gone in Week 17", G.assign(ecr=G.ecr.where(~q(17)))), ("last_snap blank in Weeks 16-18", G.assign(last_snap=G.last_snap.where(~q(16, 17, 18)))), ("no number of ours in Week 18", G.assign(inpool=G.inpool & ~q(18))), ("TE ranks gone in every week", G.assign(ecr=G.ecr.where(~((G.season == 2025) & (G.position == "TE"))))), ("QBs' last_snap blank in Week 9", G.assign(last_snap=G.last_snap.where(~(q(9) & (G.position == "QB"))))), ("every other row gone in Weeks 16-18", G[~(q(16, 17, 18) & (G.index % 2 == 0))])): h = holes(Z, games(), 2025); assert h, lab; print(f"2025 with {lab}: stops, {h[0]}")
         print("2025 counts as whole; 2026 today:", len(holes(G, games())), "holes"); src = os.path.expanduser("~/proj_lab/r2/ls.pkl"); src = OUTD + "/ls.pkl" if os.path.exists(OUTD + "/ls.pkl") else src
         R = numbers(G, F, SEEN, src); z = figures(R, 2025); show(z, 2025); assert len(R) == 23144 and round(z["all"][0], 4) == -.0123, "not r2_last2/out/run.txt's 2022-2025 figure"; print("equals r2_last2's -0.0123 on 23,144 player-games. DRY RUN: all of it seen before, no verdict"); open(os.path.join(HERE, "out", "dry.txt"), "w").write("# DRY RUN on 2022-2025, all seen before; not a verdict; full PPR, the page's form\n" + "\n".join(L) + "\n"); return
     stop_unless_final(G)
