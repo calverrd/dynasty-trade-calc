@@ -1,6 +1,6 @@
 # Rookies 2.0: what is left in a rookie year (run once, Dec 28 2026)
 
-**Answer: nothing found that makes it more predictive. The tab stays as it is.** The search would nearly always find an input worth 0.014 of error and a bit over half the time one worth 0.007; smaller ones, and ones that only tell hits apart, it can miss (below). Checked by Fable 5.2, Dec 28: confirmed, with fixes made here. Plan, rule and code filed in the commit before the run (PLAN.md). Classes 2011-2023, 777 drafted rookies with 2+ games, 116 hits
+**Answer: nothing found that makes it more predictive. The tab stays as it is.** The search would nearly always find an input worth 0.010 of error and a bit over half the time one worth 0.004, which is under the 0.005 bar. Smaller ones, and ones that only tell hits apart, it can miss (below). Fable 5.2 confirmed the result on Dec 28, and its two rounds of fixes are in. Plan, rule and code filed in the commit before the run (PLAN.md). Classes 2011-2023, 777 drafted rookies with 2+ games, 116 hits
 (WR 327/39, RB 228/35, TE 138/13, QB 84/29), each class graded by fits and choices that never saw it. No 2024+ result read. Numbers are log loss at the hit mark, lower is better, and point differences.
 
 ## The test: does not pass
@@ -20,20 +20,20 @@ By position: WR +0.0011, RB -0.0003, TE -0.0025, QB +0.0132. Rules 1, 2 and 4 fa
 - Rule 6 (dealt-out inputs) had nothing to test, since no input was kept. In 20 deals the step kept 1 of 1,820.
 
 ## Could the search have missed something? (after_check.py, written after the result to check Fable's review; reports only)
-| Made-up input | Really worth | Kept |
+| Made-up input | Really worth (30 tries) | Kept |
 |---|---|---|
-| Years 2-3 average + noise 16 | -0.0139 | 92% |
-| Years 2-3 average + noise 24 | -0.0071 | 58% |
-| Years 2-3 average + noise 32 | -0.0044 | 26% |
-| Hit (1 or 0) + noise 1 | -0.0165 | 28% |
-| QB only, Years 2-3 average + noise 12 | -0.0066 | 70% |
+| Years 2-3 average + noise 16 | -0.0101 | 92% |
+| Years 2-3 average + noise 24 | -0.0038 | 58% |
+| Years 2-3 average + noise 32 | -0.0019 | 26% |
+| Hit (1 or 0) + noise 1 | -0.0137 | 28% |
+| QB only, Years 2-3 average + noise 12 | -0.0069 | 70% |
 
-So the weak spot is an input that tells hits apart without moving the average. To cover it, each input was put in by itself, unchosen, at every position. **Only late form at QB stands out: -0.0227, 90% range [-0.0668, +0.0187], against 2.0's own QB form, which the tab doesn't show.** The rest run from -0.0062 (games missed, QB) to +0.0199 (QB rushing), and over all four positions every one but late form is worse.
+(First filed with the worth averaged over 4 tries, which ran high; Fable caught it.) So the weak spot is an input that tells hits apart without moving the average. To cover it, each input was put in by itself, unchosen, at every position. **Only late form at QB stands out: -0.0227, 90% range [-0.0668, +0.0187], against 2.0's own QB form, which the tab doesn't show.** The rest run from -0.0062 (games missed, QB) to +0.0199 (QB rushing), and over all four positions every one but late form is worse.
 
 ## January's items for this tab
 | Item | What this shows | Builder's advice |
 |---|---|---|
-| PR #4, late games weighted more at QB and TE (held) | **The 2024 class can't settle it** (out/gate.txt). One class is about 6 QBs and 12 TEs. If the new odds were exactly right they would clear a fair margin 11% of the time at QB (3% for luck) and 13% at TE (6%). QB and TE together: 59% with three classes, 73% with five (10% for luck), a best case. Its lead against the tab (QB -0.0105, TE -0.0202) rests on few players: without the three it helps most, +0.0261 and +0.0014; without those and the three it hurts most, -0.0187 and -0.0035. PR #4 filed the live model as TE's rival; there it is -0.0430, but most of that lead is 2.0's own | Hold it; don't judge it on 2024 alone. Grade QB and TE together once 2024, 2025 and 2026 have finished (January 2029). The owner's call |
+| PR #4, late games weighted more at QB and TE (held) | **The 2024 class can't settle it** (out/gate.txt). One class is about 6 QBs and 12 TEs. If the new odds were exactly right they would clear a fair margin 11% of the time at QB (3% for luck) and 13% at TE (6%). QB and TE together: 57% with three classes (48% to 65% by which classes they look like), 74% with five (10% for luck), a best case. Its lead against the tab (QB -0.0105, TE -0.0202) rests on few players: without the three it helps most, +0.0261 and +0.0014; without those and the three it hurts most, -0.0187 and -0.0035. PR #4 filed the live model as TE's rival; there it is -0.0430, but most of that lead is 2.0's own | Hold it; don't judge it on 2024 alone. Grade QB and TE together once 2024, 2025 and 2026 have finished (January 2029). That is a new rule, not the one PR #4 filed: it and its margin are filed before any 2024 row is opened. The owner's call |
 | R80, healthy or played games, on 2011-2023 | WR +0.0003, RB -0.0034, TE +0.0029, QB -0.0047 for the way it ships (a minus: the shipped way is better); every 90% range takes in 0, RB's only just (+0.0001) | Settled: keep what ships |
 | J63, a ceiling on the odds | A different model (Year 2-3), so not run here. On this tab, answer still open: at 75% and up it said 91% and 22 of 27 hit (81%). That leans the way Year 2-3 does, on too few to act | For this tab, not now. For Year 2-3 its evidence from 2011 is on file: 26 of 35 hit at 75% and up, given 87% (y2_retest) |
 | A new gate for 2.0 on the 2024 class | There is no new form to take to it | Not needed |

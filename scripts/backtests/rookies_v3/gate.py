@@ -6,7 +6,7 @@ usage, from the repo: python3 scripts/backtests/rookies_v3/gate.py"""
 import io, os, subprocess, numpy as np, pandas as pd
 HERE = os.path.dirname(os.path.abspath(__file__)); L = []; say = lambda s: (print(s), L.append(s)); NEW, OLD = "641b2b5", "be259bd"
 LUCK = .10      # how often a no-better form may pass; rookies_v2/v21_check's advice, a convention, not tuned (NUMBERS N242)
-DEALS = 40000   # deals for several classes together, where counting every answer is too much; for steadiness only (N242)
+DEALS, SETS = 10000, 150   # several classes together, where counting every answer is too much: deals of the answers, and draws of which past classes the coming ones look like; for steadiness only (N242)
 get = lambda ref, p: pd.read_csv(io.StringIO(subprocess.run(["git", "show", f"{ref}:scripts/backtests/rookies_v2/{p}_odds.csv"], capture_output=True, text=True, check=True, cwd=HERE).stdout)); ll = lambda y, p: -(y * np.log(p) + (1 - y) * np.log(1 - p))
 
 
@@ -33,8 +33,8 @@ for ps in (["qb"], ["te"], ["qb", "te"]):
     yr, n, t = (np.concatenate([K[p][i] for p in ps]) for i in range(3)); out = []
     for k in (1, 3, 5, 8):
         lk, pw = [], []
-        for _ in range(12):     # twelve draws of which past classes the coming ones look like
-            i = np.concatenate([np.flatnonzero(yr == c) for c in r.choice(np.arange(2011, 2024), k, replace=False)]); g = lambda q: (lambda Y: (ll(Y, n[i]) - ll(Y, t[i])).mean(1))((r.random((DEALS // 4, len(i))) < q[i]).astype(int)); m, c = margin(x := g(t), np.full(DEALS // 4, 4 / DEALS)); lk.append(c); pw.append((np.round(g(n), 10) <= m).mean())
-        out.append(f"{k}: {np.mean(pw):.0%} (luck {np.mean(lk):.0%})")
+        for _ in range(SETS):
+            i = np.concatenate([np.flatnonzero(yr == c) for c in r.choice(np.arange(2011, 2024), k, replace=False)]); g = lambda q: (lambda Y: (ll(Y, n[i]) - ll(Y, t[i])).mean(1))((r.random((DEALS, len(i))) < q[i]).astype(int)); m, c = margin(x := g(t), np.full(DEALS, 1 / DEALS)); lk.append(c); pw.append((np.round(g(n), 10) <= m).mean())
+        out.append(f"{k}: {np.mean(pw):.0%}, middle 80% of draws {np.quantile(pw, .1):.0%} to {np.quantile(pw, .9):.0%} (luck {np.mean(lk):.0%})")
     say(f"{' and '.join(ps).upper()} against the tab, if the new odds are exactly right, by classes finished: " + "; ".join(out))
 open(os.path.join(HERE, "out", "gate.txt"), "w").write("\n".join(L) + "\n")

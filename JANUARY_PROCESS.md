@@ -542,7 +542,7 @@ weather double count is a reason to test, not a finding. Verdicts on items with 
 ## 15. Rookies 2.0: the January list, looked at early (Dec 28)
 
 Owner, Dec 28: "Take a look at the rookie 2.0 model. See if you can make it more predictive. Look at it from all angles. Check things on our January list for it." Nothing found (scripts/backtests/rookies_v3/README.md); the tab stays as it is.
-- **PR #4 (late games weighted more at QB and TE, N235):** the 2024 class can't settle it. If it is exactly right it clears a fair margin 11% of the time at QB and 13% at TE (luck 3% and 6%). QB and TE together over three classes: 59% (luck 10%). Builder's advice: hold it, and grade both together once 2024, 2025 and 2026 have finished, January 2029. **The owner's call.** [Corrected after Fable's check.]
+- **PR #4 (late games weighted more at QB and TE, N235):** the 2024 class can't settle it. If it is exactly right it clears a fair margin 11% of the time at QB and 13% at TE (luck 3% and 6%). QB and TE together over three classes: 57% at best (luck 10%). Builder's advice: hold it, and grade both together once 2024, 2025 and 2026 have finished, January 2029, by a rule and margin filed before any 2024 row is opened. **The owner's call.** [Corrected after Fable's check.]
 - **R80, healthy or played games:** rechecked on 2011-2023; no difference shows at any position. Keep what ships.
 - **J63:** not for this tab. For Year 2-3, the evidence from 2011 is 26 of 35 hit at 75% and up, given 87%.
 - **Still to do in January:** rebuild and regrade the tab after the prospect refit, M and the shared Year 2-3 update, since it is built on them; move `NOW` in rookies_v2/build.py for the next class.

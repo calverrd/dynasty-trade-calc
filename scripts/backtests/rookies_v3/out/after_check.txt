@@ -11,9 +11,9 @@
   comp  all +0.0029  WR +0.0007  RB +0.0032  TE +0.0023  QB +0.0113
   late at QB, 90% range [-0.0668, +0.0187]
 
-## Made-up inputs: what they are really worth (average of 4), and how often the choosing step keeps them (30 each)
-  Years 2-3 average + noise 16: worth -0.0139; kept 92% of the time
-  Years 2-3 average + noise 24: worth -0.0071; kept 58% of the time
-  Years 2-3 average + noise 32: worth -0.0044; kept 26% of the time
-  hit (1 or 0) + noise 1: worth -0.0165; kept 28% of the time
-  QB only, Years 2-3 average + noise 12: worth -0.0066; kept 70% of the time
+## Made-up inputs: what they are really worth (average of 30, its standard error), and how often the choosing step keeps them (30 each)
+  Years 2-3 average + noise 16: worth -0.0101 (0.0009); kept 92% of the time
+  Years 2-3 average + noise 24: worth -0.0038 (0.0007); kept 58% of the time
+  Years 2-3 average + noise 32: worth -0.0019 (0.0006); kept 26% of the time
+  hit (1 or 0) + noise 1: worth -0.0137 (0.0009); kept 28% of the time
+  QB only, Years 2-3 average + noise 12: worth -0.0069 (0.0007); kept 70% of the time

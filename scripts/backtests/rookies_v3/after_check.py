@@ -23,12 +23,12 @@ def keep(job): X = fake(*job); return np.mean([Z.gains(D, X, c, ["late"])["late"
 
 
 if __name__ == "__main__":
-    J = [("real", s) for s in Z.SIG + ["comp"]] + [(k, s) for k in KIND for s in range(4)]; H = [(k, s) for k in KIND for s in range(DRAWS)]
-    with mp.get_context("fork").Pool(4) as o: T = o.map(score, J, chunksize=1); V = o.map(keep, H, chunksize=2)
+    J = [("real", s) for s in Z.SIG + ["comp"]] + [(k, s) for k in KIND for s in range(DRAWS)]; H = [(k, s) for k in KIND for s in range(DRAWS)]
+    with mp.get_context("fork").Pool(4) as o: T = o.map(score, J, chunksize=2); V = o.map(keep, H, chunksize=2)
     own = Z.table(D, A, {p: {FIN: Z.held(A[p][FIN], D[p][2], lambda e, p=p: Z.F.paths(Z.F.SPEC[p]), {})} for p in Z.POS}, FIN); d = {j: t.ll.values - own.ll.values for j, t in zip(J, T)}; pos = own.pos.values; yr = own.yr.values
     Z.say(f"# After the check: {len(own)} rookies with 2+ games, classes 2011-2023, season end, log loss at the hit mark, against 2.0's own form; point differences\n\n## Each input by itself, at every position, unchosen")
     for s in Z.SIG + ["comp"]: x = d[("real", s)]; Z.say(f"  {s:5s} all {x.mean():+.4f}  " + "  ".join(f"{p} {x[pos == p].mean():+.4f}" for p in Z.POS))
     q = pos == "QB"; lo, hi = Z.F.boot(d[("real", "late")][q], yr[q]); Z.say(f"  late at QB, 90% range [{lo:+.4f}, {hi:+.4f}]")
-    Z.say(f"\n## Made-up inputs: what they are really worth (average of 4), and how often the choosing step keeps them ({DRAWS} each)")
-    for k in KIND: Z.say(f"  {k}: worth {np.mean([d[(k, s)].mean() for s in range(4)]):+.4f}; kept {np.mean([v for h, v in zip(H, V) if h[0] == k]):.0%} of the time")
+    Z.say(f"\n## Made-up inputs: what they are really worth (average of {DRAWS}, its standard error), and how often the choosing step keeps them ({DRAWS} each)")
+    for k in KIND: Z.say(f"  {k}: worth {np.mean(w := [d[(k, s)].mean() for s in range(DRAWS)]):+.4f} ({np.std(w, ddof=1) / DRAWS ** .5:.4f}); kept {np.mean([v for h, v in zip(H, V) if h[0] == k]):.0%} of the time")
     open(os.path.join(Z.HERE, "out", "after_check.txt"), "w").write("\n".join(Z.L) + "\n")
