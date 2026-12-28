@@ -15,6 +15,10 @@
 - **Under way on a branch off main, `dec28-fixes`:** `carry_over` and a mid-week team change. The contradictions between the files come after it.
 - **Fable read both plans before any run: "fix first".** All eight points hold and are in: start / sit gets a rule for small gaps, one for pairs past the cap, and a cap that stops at a thin bucket; J31 is graded on the sheet's own numbers and must also hold still when every row moves by a hair.
 - **The eleven contradictions between the files, cleaned (wording only):** JANUARY_PROCESS.md, NOTES.md, NUMBERS.md, REGISTER.md, JANUARY_RUNBOOK.md, jan_prework/PLAN.md, k_drive_stall/PLAN.md here; main's copies on `dec28-fixes`. Left for the owner: whether P1 / R4 / R2 run, and who gets the free slots.
+- **Start / sit, run and built (`dec28-fixes`):** divisors stay (none beat today's on 1,014,058 pairs of 2022-2025); the % now stops at 90, 80 for two QBs (was 70, and 83 for a QB against another position). index.html, check_proj_ranges.mjs, NUMBERS N142 / R59.
+- **J31, run and built (`dec28-fixes`):** 20 fits on halves in place of one: miss 4.0563 -> 4.0527 (level), movement with no news 1.39 -> 0.27 points on average. ros_model.py, test_ros.py (29 checks), NUMBERS N195.
+- **`carry_over`, built (`dec28-fixes`):** real builds on pinned inputs: only `built` and the new `tm` differ from main's; one player moved to a team that has played gets no number. build_proj.py, test_mix.py (23 tests).
+- **Next:** Fable checks `dec28-fixes`, then Gemini, then the owner's `push`.
 - **Filed:** J68 (a traded player is projected on his old team until he plays for the new one) and J69 (the Cheat Sheet's model reads 2015 on), JANUARY_PROCESS section 14.
 
 ### Dec 28, the consensus build is live: pushed to `main` on the owner's `push` — Claude (Fable 5.2)

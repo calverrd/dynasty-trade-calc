@@ -1,0 +1,26 @@
+halves: 5505 player-seasons, each fit has 49-52% of them, any two fits agree on 48-52%; leaving a man out moves nobody else's draw
+# J31: 20 fits on halves against one fit; 2026-12-28 20:44Z
+
+How still: 611 players, 2026 after Week 15; one past player-season left out (points of chance; averages over the players at his position, the only ones who can move)
+   draw 1: a TE of 2018 (in 11 of 20 fits): one fit moves 1.37 on average, 7.5 at most; 20 halves 0.29, 0.9
+   draw 2: a WR of 2016 (in 12 of 20 fits): one fit moves 1.47 on average, 6.3 at most; 20 halves 0.30, 1.2
+   draw 3: a TE of 2019 (in 9 of 20 fits): one fit moves 1.28 on average, 5.4 at most; 20 halves 0.23, 1.3
+   draw 4: a RB of 2019 (in 11 of 20 fits): one fit moves 1.30 on average, 4.4 at most; 20 halves 0.28, 1.2
+   draw 5: a RB of 2025 (in 8 of 20 fits): one fit moves 1.55 on average, 7.7 at most; 20 halves 0.25, 0.9
+   over the five: 1.39 and 6.3 -> 0.27 and 1.1
+Every row changed by a hair, all 611 players: one fit 1.28 on average, 6.1 at most; 20 halves 0.31, 1.5
+The day it changes: the sheet's chance moves 2.11 points on average, 11.8 at most, 5+ for 44 of 611
+672 fits
+
+Graded on the sheet's numbers (these decide): 8064 player-cutoffs, 610 players, 2019-2025 (7 seasons), after Weeks 4-14, each season by fits on earlier ones; no injury tags
+miss, PPR points a team game: one fit 4.0563, 20 halves 4.0527, difference -0.00365 [95% -0.01768, +0.01071] (point difference; range by bootstrap over players), lower in 3 of 7 | 2019 +0.0252 2020 -0.0518 2021 -0.0382 2022 +0.0176 2023 -0.0044 2024 +0.0109 2025 +0.0152 | QB -0.0201 RB -0.0083 TE -0.0131 WR +0.0111
+chance, mean squared gap: one fit 0.0715, 20 halves 0.0714, difference -0.00011 [95% -0.00074, +0.00056] (point difference; range by bootstrap over players), lower in 4 of 7 | 2019 -0.0006 2020 -0.0011 2021 -0.0021 2022 +0.0024 2023 -0.0004 2024 +0.0009 2025 +0.0002 | QB -0.0007 RB -0.0005 TE -0.0004 WR +0.0006
+spread of the chance (standard deviation): one fit 0.1209, 20 halves 0.1118; what happened 0.2998
+
+Graded on step 2, before the sheet's last lines (decides nothing): 8064 player-cutoffs, 610 players, 2019-2025 (7 seasons), after Weeks 4-14, each season by fits on earlier ones; no injury tags
+miss, PPR points a team game: one fit 4.0526, 20 halves 4.0468, difference -0.00577 [95% -0.02193, +0.00997] (point difference; range by bootstrap over players), lower in 3 of 7 | 2019 +0.0192 2020 -0.0478 2021 -0.0409 2022 +0.0120 2023 -0.0056 2024 +0.0074 2025 +0.0152 | QB -0.0278 RB -0.0034 TE -0.0202 WR +0.0074
+chance, mean squared gap: one fit 0.0720, 20 halves 0.0715, difference -0.00049 [95% -0.00123, +0.00028] (point difference; range by bootstrap over players), lower in 5 of 7 | 2019 -0.0015 2020 -0.0015 2021 -0.0024 2022 +0.0025 2023 -0.0008 2024 +0.0005 2025 -0.0002 | QB -0.0012 RB -0.0006 TE -0.0009 WR +0.0001
+spread of the chance (standard deviation): one fit 0.1412, 20 halves 0.1306; what happened 0.2998
+
+Rule 1, miss no worse by more than 0.005: holds | Rule 2, chance no worse: holds | Rule 3, moves half as much or less: holds -> the 20 halves pass
+(470 seconds)

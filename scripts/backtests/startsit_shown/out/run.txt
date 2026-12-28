@@ -1,0 +1,81 @@
+# Start / sit odds on the shown number as built; 2026-12-28 20:44Z; both projected 6+ (QB 12+), both on the field, ties out; full PPR, no weather step
+2022-2025: 23144 player-games, 1014058 pairs, 72 season-weeks | 2026 Weeks 1-15 (a used veto): 4988 player-games, 204766 pairs
+
+## B. The divisors: today's against one fit on the other three seasons, log loss, no cap
+RB / WR / TE, same position: 280233 pairs; today 9.6, fit 9.6 (season left out: 9.5, 9.9, 9.6, 9.4; each season alone: 9.9, 8.8, 9.6, 10.1; 2026 alone 9.4)
+   log loss 0.61995 today, difference +0.00013 [98.75% +0.00000, +0.00026] (point difference; range by bootstrap over season-weeks), lower in 1 of 4; 2026 Weeks 1-15 +0.00000 (53249 pairs); on the 134320 pairs under today's 63% line +0.00003 -> today's stays: nothing to test, the fit is today's
+QB with QB: 23695 pairs; today 11.2, fit 10.9 (season left out: 12.5, 10.9, 10.4, 10.1; each season alone: 8.2, 11.0, 12.8, 13.6; 2026 alone 10.3)
+   log loss 0.65090 today, difference +0.00161 [98.75% +0.00040, +0.00280] (point difference; range by bootstrap over season-weeks), lower in 1 of 4; 2026 Weeks 1-15 -0.00015 (5047 pairs); on the 14657 pairs under today's 63% line +0.00037 -> today's stays
+RB / WR / TE, mixed: 442744 pairs; today 9.6, fit 9.7 (season left out: 9.6, 9.8, 9.8, 9.5; each season alone: 9.9, 9.1, 9.3, 10.2; 2026 alone 9.3)
+   log loss 0.61816 today, difference +0.00011 [98.75% -0.00001, +0.00024] (point difference; range by bootstrap over season-weeks), lower in 0 of 4; 2026 Weeks 1-15 +0.00006 (91259 pairs); on the 209588 pairs under today's 63% line +0.00002 -> today's stays
+a QB with another position: 267386 pairs; today 9.8, fit 9.9 (season left out: 9.9, 9.9, 9.9, 9.9; each season alone: 9.8, 10.0, 9.9, 10.0; 2026 alone 9.5)
+   log loss 0.55725 today, difference -0.00001 [98.75% -0.00014, +0.00013] (point difference; range by bootstrap over season-weeks), lower in 2 of 4; 2026 Weeks 1-15 +0.00009 (55211 pairs); on the 69917 pairs under today's 63% line -0.00001 -> today's stays
+
+## A. The cap, on those divisors: the chance shown against the share won, 5 points at a time
+RB / WR / TE, same position: 1% of pairs are 12.5+ points apart; the rule's cap 90, today's 70
+   50-55%: shown 52.5, won 52.9 (56179 pairs)  (not judged)
+   55-60%: shown 57.4, won 58.2 (50579 pairs)  (not judged)
+   60-65%: shown 62.5, won 63.3 (44962 pairs)  (not judged)
+   65-70%: shown 67.4, won 68.2 (39456 pairs)  (not judged)
+   70-75%: shown 72.4, won 73.0 (33375 pairs)
+   75-80%: shown 77.4, won 77.2 (25430 pairs)
+   80-85%: shown 82.3, won 81.6 (16794 pairs)
+   85-90%: shown 87.2, won 86.3 (10193 pairs)
+   90-95%: shown 91.6, won 88.9 (3225 pairs)  (not judged)
+   95-100%: shown 95.4, won 92.5 (40 pairs)  (not judged)
+   2026 Weeks 1-15, 70% to 90%: shown 78.2, won 78.5 (17168 pairs)
+   past 90%, 2022-2025: won 88.9 (3265 pairs)
+   -> cap 70 becomes 90; 89057 of 280233 pairs read a higher %
+QB with QB: 1% of pairs are 9.9+ points apart; the rule's cap 80, today's 70
+   50-55%: shown 52.5, won 52.8 (6191 pairs)  (not judged)
+   55-60%: shown 57.4, won 56.2 (5421 pairs)  (not judged)
+   60-65%: shown 62.4, won 62.7 (4748 pairs)  (not judged)
+   65-70%: shown 67.3, won 66.3 (3402 pairs)  (not judged)
+   70-75%: shown 72.3, won 74.3 (2256 pairs)
+   75-80%: shown 77.2, won 77.1 (1282 pairs)
+   80-85%: shown 81.6, won 88.6 (387 pairs)  (not judged)
+   85-90%: shown 85.7, won 87.5 (8 pairs)  (not judged)
+   2026 Weeks 1-15, 70% to 80%: shown 73.8, won 77.1 (647 pairs)
+   past 80%, 2022-2025: won 88.6 (395 pairs)
+   -> cap 70 becomes 80; 3933 of 23695 pairs read a higher %
+RB / WR / TE, mixed: 1% of pairs are 12.6+ points apart; the rule's cap 90, today's 70
+   50-55%: shown 52.4, won 52.8 (88827 pairs)  (not judged)
+   55-60%: shown 57.5, won 58.2 (78278 pairs)  (not judged)
+   60-65%: shown 62.4, won 63.7 (69051 pairs)  (not judged)
+   65-70%: shown 67.5, won 68.0 (61021 pairs)  (not judged)
+   70-75%: shown 72.4, won 73.0 (52660 pairs)
+   75-80%: shown 77.4, won 77.3 (40983 pairs)
+   80-85%: shown 82.3, won 81.1 (29031 pairs)
+   85-90%: shown 87.2, won 85.7 (17166 pairs)
+   90-95%: shown 91.6, won 89.1 (5645 pairs)  (not judged)
+   95-100%: shown 95.4, won 91.5 (82 pairs)  (not judged)
+   2026 Weeks 1-15, 70% to 90%: shown 78.3, won 79.0 (30065 pairs)
+   past 90%, 2022-2025: won 89.1 (5727 pairs)
+   -> cap 70 becomes 90; 145567 of 442744 pairs read a higher %
+a QB with another position: 1% of pairs are 15.4+ points apart; the rule's cap 90, today's 83
+   50-55%: shown 52.5, won 52.4 (26057 pairs)  (not judged)
+   55-60%: shown 57.5, won 57.3 (26950 pairs)  (not judged)
+   60-65%: shown 62.5, won 62.1 (28668 pairs)  (not judged)
+   65-70%: shown 67.6, won 67.3 (32056 pairs)  (not judged)
+   70-75%: shown 72.5, won 73.1 (37580 pairs)
+   75-80%: shown 77.5, won 78.0 (38039 pairs)
+   80-85%: shown 82.4, won 82.6 (34212 pairs)
+   85-90%: shown 87.3, won 86.0 (26853 pairs)
+   90-95%: shown 92.2, won 91.3 (15721 pairs)  (not judged)
+   95-100%: shown 95.5, won 95.7 (1250 pairs)  (not judged)
+   2026 Weeks 1-15, 70% to 90%: shown 79.3, won 79.9 (28994 pairs)
+   past 90%, 2022-2025: won 91.7 (16971 pairs)
+   -> cap 83 becomes 90; 56973 of 267386 pairs read a higher %
+
+## What ships if the owner pushes it: divisors {'same': 9.6, 'qbqb': 11.2, 'mixed': 9.6, 'qbx': 9.8}, caps {'same': 90, 'qbqb': 80, 'mixed': 90, 'qbx': 90}
+
+## Also printed, deciding nothing
+same position, all four (303928 pairs), share won by gap: 0-1: 52.5% (51510), 1-2: 56.9% (47031), 2-3: 60.4% (41511), 3-5: 66.5% (68188), 5-8: 74.5% (63154), 8+: 83.7% (32534)
+QB (23695 pairs), share won by gap: 0-1: 52.5% (4435), 1-2: 54.5% (4137), 2-3: 57.5% (3633), 3-5: 63.5% (5813), 5-8: 71.9% (4409), 8+: 81.6% (1268)
+RB (74020 pairs), share won by gap: 0-1: 52.8% (10841), 1-2: 57.1% (10004), 2-3: 61.0% (9159), 3-5: 67.3% (16448), 5-8: 75.5% (16833), 8+: 85.6% (10735)
+WR (186097 pairs), share won by gap: 0-1: 52.3% (31211), 1-2: 57.2% (28554), 2-3: 60.5% (25292), 3-5: 66.6% (41607), 5-8: 74.4% (39548), 8+: 82.7% (19885)
+TE (20116 pairs), share won by gap: 0-1: 52.8% (5023), 1-2: 56.1% (4336), 2-3: 60.5% (3427), 3-5: 67.3% (4320), 5-8: 74.5% (2364), 8+: 82.8% (646)
+mixed RB / WR / TE (442744 pairs), share won by gap: 0-1: 52.2% (74553), 1-2: 56.8% (66229), 2-3: 61.4% (58662), 3-5: 66.8% (96360), 5-8: 74.8% (93362), 8+: 83.3% (53578)
+a QB with another position (267386 pairs), share won by gap: 0-1: 52.1% (21205), 1-2: 55.7% (21354), 2-3: 59.5% (21741), 3-5: 65.7% (46018), 5-8: 75.0% (73683), 8+: 85.4% (83385)
+pairs with someone under the floor (2233101): RB / WR / TE, mixed shown 71.4, won 78.7 (1233017); QB with QB shown 68.5, won 70.5 (8882); a QB with another position shown 84.6, won 88.4 (337301); RB / WR / TE, same position shown 71.2, won 78.7 (653901)
+calls that change word: RB / WR / TE, mixed 0.0%, QB with QB 0.0%, a QB with another position 0.0%, RB / WR / TE, same position 0.0%
