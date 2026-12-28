@@ -13,6 +13,7 @@ RAW = a folder with nflverse `stats_<year>.csv` (weekly player stats, 1999-2026)
 | 1 | Data check | `python3 -I tests/proj/check_asof_leakage.py RAW` and the unit suites (`tests/proj`, `tests/age`) | must pass first |
 | 2 | Weekly graders (Jan 10) | `bash scripts/backtests/jan_grade/run_jan10.sh RAW` | PropLine Phase 3 only. The script also prints the WR rain grade: skip it, N133 is out of use since Dec 23 (N205 is the live weather) |
 | ~~3~~ | ~~P1 / R4 / R2 + combined~~ | — | **Closed** Dec 28: the owner dropped them ("drop them"). R2 was tested once more first (r2_last2 on `swarm/dec-updates`): it adds almost nothing on top of `last_snap` |
+| 3b | J67 `last_snap`, before the mix refit | `python3 scripts/backtests/j67_jan/j67.py selftest`, then `ours`, then `score` (environment and rebuild steps in its PLAN.md) | j67_jan/PLAN.md: four rules, one run; it stops by itself if 2026 isn't whole |
 | 4 | TE range tail | `jan_prework/gate2_range_blend.py` with 2026 (Sleeper from the projlog) | same PLAN: 17-23% below P20 in 2026 |
 | 5 | J7 betting-line step | step 20 of `main`'s copy of this file. (`jan_prework/j7_betting_line.py` still prints a verdict by the stopped "4 of 5 weeks" rule: don't use it) | j7_lines_step/PLAN.md on `main` |
 | ~~6~~ | ~~J13 RB starter odds~~ | — | **Stopped** (Fable, Dec 20: one more season can't decide it; JANUARY_PROCESS.md "Stopped") |
