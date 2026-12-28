@@ -29,7 +29,9 @@
 
   numbers, or rankings. Bug fixes and wording only.
 - Every hand-set number must be documented with its source.
-- Model fits use every season the data supports. A shorter window
+- Model fits use every season the data supports, from 2011 on (the
+
+  floor: nothing before 2011 trains, grades or checks). A shorter window
 
   needs a stated reason.
 - Anything new must be graded and shown to beat its source.

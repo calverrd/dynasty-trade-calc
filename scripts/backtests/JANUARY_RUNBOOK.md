@@ -16,7 +16,7 @@ RAW = a folder with nflverse `stats_<year>.csv` (weekly player stats, 1999-2026)
 | 4 | TE range tail | `jan_prework/gate2_range_blend.py` with 2026 (Sleeper from the projlog) | same PLAN: 17-23% below P20 in 2026 |
 | 5 | J7 betting-line step | `python3 -I scripts/backtests/jan_prework/j7_betting_line.py . OUT` | NOTES J7 (4 of 5 weeks, start / sit not worse) |
 | ~~6~~ | ~~J13 RB starter odds~~ | — | **Stopped** (Fable, Dec 20: one more season can't decide it; JANUARY_PROCESS.md "Stopped") |
-| 7 | J1 sell table | `python3 -I scripts/age/build_sell_table.py RAW --parity`, then without `--parity` (2000-2025) | parity must pass; `--write` on the owner's go; R60 first if the layout changes |
+| 7 | J1 sell table | `python3 -I scripts/age/build_sell_table.py RAW --parity`, then without `--parity` (2011-2025: the 2011 floor, Dec 28; was 2000-2025) | parity must pass; `--write` on the owner's go; R60 first if the layout changes |
 | 8 | J2 / J4 | `python3 -I scripts/backtests/jan_age/jan_age_lab.py RAW OUT` | jan_age/PLAN.md (after J1 if J1 changes the TE layout) |
 | 9 | J11 QB next-year | `python3 -I scripts/age/next_year_qb.py RAW --check` | jan_age/PLAN.md tiebreak; then `--write` (the page's QB branch is staged: the line appears once nextYear.QB exists; ppg.json gets q6 / pv6 at the first refresh after the merge) |
 | 10 | J3 missed-season | `python3 -I scripts/backtests/jan_age/j3_missed_season.py RAW OUT` | NOTES J3 (bins under 20: "can't tell") |

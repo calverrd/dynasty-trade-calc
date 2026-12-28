@@ -195,7 +195,7 @@ game just played: 28 players on Dec 22, nine of them projected for 10+ points by
 Stats page's disagree until then.
 - **Seen once, with no plan filed (rule 10):** the first Tuesday run of Weeks 14 and 15, players with 3+ points from Sleeper. 31 had such a tag and 22 of them played. Sleeper said 10.2 on average and they scored 5.7 (0 for those who sat). Squared
   error 82 showing 0, 45 showing Sleeper's number; average miss 5.65 and 5.94. So neither number is right, and a discount may beat both.
-- **To test:** 0, the Thursday rule, and Sleeper's number × the share who play, on the Tuesday runs of Weeks 14-18 (data/projlog), with the share from 2010-2025 injury reports. Everything that reads the tag changes together: `projOf`,
+- **To test:** 0, the Thursday rule, and Sleeper's number × the share who play, on the Tuesday runs of Weeks 14-18 (data/projlog), with the share from 2011-2025 injury reports (was 2010-2025; the 2011 floor, section 13). Everything that reads the tag changes together: `projOf`,
   `weeklyInj` / `INJ_OUT_WK`, build_proj.py's `RULED_OUT`, and the redraft site's `vorp.js` and `stats.html`.
 - **The dynasty Cheat Sheet (Dec 22) uses half until Wednesday evening** (NUMBERS N196; scripts/backtests/ros_tags/PLAN_2.md) and splits these players in two: DNP if he missed his last game, HURT if he played in it. In the
   same two Tuesday files, at any Sleeper number: 34 of 73 played (0–1 points 10 of 32, 1–3 points 5 of 14, 3+ 19 of 27) and scored 56% of what Sleeper had for them. Of 20 hurt in their last game (Tuesday depth charts, Weeks
@@ -348,3 +348,52 @@ would say 1.36 × the line, about 9,380. Taking 1.22 × Early would give 7,937, 
 **Display only, any time after Week 18:** J47 (e), a likely price a year out on the player card (branch `price-range`); J55, who might still be there: live since Dec 24 as the Draft Board's Odds view, by another chat's build, so branch `still-there` is done with.
 
 **Its own check first:** J50, team types between seasons by the lineup (`winter_types.py --jan`, once the 2026 season is over). **With Roster room:** J49, the trade card's roster points before the rookie draft.
+
+## 13. The 2011 floor (owner, Dec 28)
+**The rule (CLAUDE.md rule 5).** Owner: "start doing 2011 onward. That obviously leaves us with less players but a more modern era of football" / "make 2011 the floor".
+No lab, backtest, model fit or check trains on, grades on or is judged on a draft class or an NFL season before 2011. An earlier season is read only as an input
+to a 2011-or-later row. Pages that only show history (the Stats tab, back to 1999) keep their seasons. The reason on record, and what is on record against a clean
+break at 2011, are in NUMBERS N233. No model, number or page changes with this; live numbers wait for January as always.
+
+**What changes before anything runs** (plans and their scripts amended together, Dec 28, before any run):
+
+| Item | As filed | Under the floor | Where |
+|---|---|---|---|
+| J1 sell table recount | base seasons 2000–2025 | 2011–2025 | `scripts/age/build_sell_table.py` (default), JANUARY_RUNBOOK step 7, NUMBERS R60 |
+| J2 WR and J4 TE next-year tests | 2000–2024 graded (25 seasons), walk-forward from 2005 | 2011–2024 graded (14), walk-forward from 2016 | `scripts/backtests/jan_age/PLAN.md`, `jan_age_lab.py` |
+| J11 QB next-year line | fits and base rate on 2000–2024 | on 2011–2024 | the same plan, `scripts/age/next_year_qb.py`, NUMBERS N145 |
+| J3 missed-season veterans | s = 2001–2024, walk-forward from 2006 | s = 2011–2024, walk-forward from 2016 | `scripts/backtests/jan_age/j3_missed_season.py` |
+| Questionable tag: the share who play (section 7) | injury reports 2010–2025 | 2011–2025 | section 7 |
+| F3, a 2009 first class for the prospect models (February) | a test | struck | NOTES F3, `scripts/backtests/p04_years13/PLAN.md` |
+| Shared Year 2–3 update (a draft, not filed) | cites 1999–2010 for its next-season half | those figures don't count; step 6 needs a new reason or goes | `scripts/backtests/y2_shared/PLAN.md` |
+| 2-year starter odds check on the 2026 season | a model trained and judged on base seasons from before 2011 too | **on hold: the owner's call** (refit from 2011 as a new look, or drop it) | `scripts/backtests/outlook_lab/JAN_PLAN.md` |
+
+**What it costs the age tests.** 14 graded seasons where the plans had 25, and 9 walk-forward seasons where they had 20. A real gain is less likely to clear 0. The QB
+formula's edge over PPG alone came mostly from 2000–10 (NUMBERS N145). J3 on 2011–2024 is the window lab 50 already scored (87 graded rows; NOTES J3), so only
+base season 2025 is new there. The J2, J4 and J11 rows haven't been counted on the new window.
+
+**Unchanged, and why.**
+- WR EPA (JANUARY_SPEC), the label switch, the challengers, the refit, challenger M's gate and the Hold test already run on classes from 2011. College seasons before
+  2011 are inputs to those classes.
+- The weekly projection model trains from 2013 (NUMBERS N1) and the finish ranges are built from 2016 (N20).
+- The live sell table (2015–2024), the WR formula (from 2011, N72) and the pick-odds table (classes 2015–2023, N69) hold nothing from before 2011. The pick-odds
+  table's first class becomes 2011 at the January rebuild (NUMBERS R66; NOTES F7).
+
+**Live numbers that do reach back before 2011** (not changed now; on the rework list):
+- The K and D/ST range constants are built from every season from 1999 (`ranges.py` `kdst_constants`; NUMBERS R65).
+- Not traced: whether any other live number was kept or changed on a result that needed seasons before 2011 (NUMBERS R67).
+
+**Finished labs that used earlier classes or seasons.** Their files stay as filed. What they found before 2011 no longer counts for or against anything:
+- `p2_refine` and `p2_more` (Dec 28): the 2005–2010 lines, test 6, and the stand-in for test 7 in `p2_more`. No verdict changes: no look in either lab failed
+  only on those. The three averages that passed `p2_refine` still pass tests 1–5, all on 2011–2023; that is now five tests, not six.
+- `dec24_day` (1999–2010 and 2005–2010 classes): challenger M and today's Year 2–3 update "held" on 1999–2010 (parts R1 and S1), forms were picked there
+  (part S), and one gate was passed there (part T2). M's January gate
+  (`y2_unified/FREEZE.md`) is on 2011–2023 and the 2024 class, so it stands on its own; its support from 1999–2010 is gone.
+- `prospect_scouts` (its unseen check on 2004–2010, and look B), `prospect_unified` (1999–2010 as a tuning choice), `qb_change_lab` (2000–2024), `outlook_lab`
+  (from 2004), `waiver_report` W1 (2006–2025), and the kicker and D/ST labs (scored from 1999 or 2002 to 2025).
+
+**What replaces the older classes as the untouched check:** the forward-in-time view, and each new class or season as it finishes (2024, 2025 and 2026 this January).
+The era check inside 2011 on (2011–16 against 2017+; NUMBERS R64) stays.
+
+**Where I'd look hardest for my own error:** the list above came from a search for years before 2011 in the plans, the January files, NUMBERS and the live scripts and
+pages. A window set by a variable with no year written beside it would not show up. The kicker and D/ST numbers are the part I traced least (R67).

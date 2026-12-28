@@ -11,6 +11,11 @@ every mark the January exam uses. Snapshot: `main` at 0b3022b (Dec 27 2026). No 
 difference** in log loss, new minus the tab's model (below 0 is better); brackets are ranges from 20,000 redraws of whole classes, 90% divided over the
 position's looks.
 
+**Dec 28, after the confirmation: the owner set 2011 as the floor (CLAUDE.md rule 5).** The 2005-2010 lines below, and test 6, no longer count for or
+against anything. No verdict changes: the three passes still pass tests 1-5, which are all on 2011-2023 (test 7 was never run for the averages), and no other look failed on
+test 6 alone. A pass here is now five tests, not six. This paragraph is new and waits for
+the checker.
+
 ## The answer
 1. **No single idea makes the Prospects 2.0 model better.** 25 ideas already on file (v3's inputs, the Dec 25 shortlist, the January list's that can be
    built from the repo) were each added to the tab's model. None passes. **The January ideas were not fresh:** all eight had been scored early on

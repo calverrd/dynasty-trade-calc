@@ -1,5 +1,10 @@
 # 2-year starter odds on the 2026 season (filed Dec 24 2026 with jan_check.py, before any 2026 result is in reach; J46 (b))
 
+**On hold since Dec 28 2026 (the 2011 floor; CLAUDE.md rule 5, JANUARY_PROCESS section 13). The owner's call.** Look 5's model is trained on
+base seasons from before 2011 as well (PLAN.md: scored base seasons run from 2004), and its 2-year conditions were met on base seasons 2004–2023,
+seven of them before 2011. Under the floor that isn't the model to score. Two ways on: (a) refit it on base seasons from 2011 and count the
+conditions again on 2011–2023 first, which is a new form and a new look; (b) drop the check. `jan_check.py` is unchanged.
+
 **Runs only if the owner says so, after a reviewer has read this.** Look 5 failed on its 3-year half. The 2-year half met every
 2-year condition on base seasons 2004–2023. This asks whether that half alone holds on a season nobody has scored.
 

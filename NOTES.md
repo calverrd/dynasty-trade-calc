@@ -511,7 +511,7 @@ different filter, and it silently looks like a worse model rather than a wrong t
       n 2178); the W3 candidate is fit on 2016-2025 and frozen in j13_candidate.json (b0 -0.2805, x1 0.243, x2 0.027,
       td 0.2518: the td weight is positive as in lab 52, and x1 takes most of x2's weight once td is in); `--confirm`
       scores both on 2026 weeks 5-13 once (ship if the gain is above 0).
-    - J3 `scripts/backtests/jan_age/j3_missed_season.py`: lab 50 Part D's rows and model from 2001 (J12); on 2011-2024
+    - J3 `scripts/backtests/jan_age/j3_missed_season.py`: lab 50 Part D's rows and model from 2001 (J12; **from 2011 since Dec 28, the floor**); on 2011-2024
       it reproduces lab 50 (87 graded, 23 repeated, 935 fitted rows, Brier -0.0144, walk-forward -0.0185). Bins with
       under 20 players read "can't tell" (P50-5). Base season 2025 scored once.
     - J7 `scripts/backtests/jan_prework/j7_betting_line.py`: reads the live scorecard; Weeks 13-14 graded so far (tdg
@@ -577,6 +577,8 @@ different filter, and it silently looks like a worse model rather than a wrong t
     is built on 2015-2024 by an old choice: recount it on every season nflverse covers (weekly stats from 1999,
     so base seasons from 2000); the SELL rules don't change, the cell counts do. The WR formula (J2), the RB / TE
     recheck (J4) and the QB line (J11) refit and grade from 2000 too. Each plan states its window first.
+    **Dec 28: reversed by the 2011 floor (owner; CLAUDE.md rule 5, NUMBERS N233, JANUARY_PROCESS section 13). The sell table
+    recount and J2 / J3 / J4 / J11 start at base season 2011, not 2000.**
   - J13. Weekly Report starter odds, RB (lab 52, Dec 12): add points over xFP (season PPG minus season xFP per game) as a
     third input. It passed every condition, but the bound cleared zero by 0.00001 and the gain is 0.7 skill points, so
     low odds. Its weight is positive: RBs who outscore their xFP keep doing so. Refit on 2016-2025, then confirm once on
@@ -872,7 +874,7 @@ different filter, and it silently looks like a worse model rather than a wrong t
     (d) mostly reuse the classes V3 was picked on (one of four forms), so the new evidence is (c), one class, plus
     whatever the F1 / F8 input fixes change. Form D stays in the race on the house rule.
   - F3. A 2009 start (PD_FIRST=2009, 65 more WRs, 14 more hits) against the current fit, graded on the recent classes
-    only (walk-forward 2016 on), rule as F2.
+    only (walk-forward 2016 on), rule as F2. **Struck Dec 28: the 2011 floor (CLAUDE.md rule 5) rules out classes before 2011.**
   - F4. RB and TE transfers: the same check patch 121 ran for WR breakout age, on RB / TE college features (carry and
     target shares, best and final seasons). Fix only inputs shown wrong; refit only if a fixed input changes odds.
   - F5. R37-02: drop fullbacks from the RB frame and retest the no-forty flag (nf_d3); also whether its weight should
@@ -907,6 +909,8 @@ different filter, and it silently looks like a worse model rather than a wrong t
     15+ the other way (14-15 against 10-13; rechecked here on the vet table). So "every season the data supports" would
     mix in a different game; Gemini proposes classes 2011-2023 (n 1,030 against 714 today), the prospect and Year 2-3
     models' start. That reason is not one CLAUDE.md rule 5 lists (data limit, unfinished season, holdout): owner's call.
+    **Dec 28: the owner set 2011 as the floor for every fit, backtest and check (rule 5, NUMBERS N233). The table's first class
+    becomes 2011 at the January rebuild (N69, R66).**
     (2) Horizon: a settled Years 1-5 table stops at the 2021 class; Years 1-3 (this item's clock) runs through 2023.
     2011-2023 SF hit, Years 1-3: 75 / 42 / 38 / 24 / 21 / 13 / 4 / 3 (picks 1-4 .. 49+); 1QB 65 / 46 / 37 / 28 / 23 /
     10 / 7 / 3. Career (today's definition), 2011-2023 SF: 79 / 54 / 52 / 32 / 24 / 17 / 7 / 4. (3) Fable's Dec 9 gap,

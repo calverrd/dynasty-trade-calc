@@ -12,6 +12,11 @@ was used (main's frame carries some for 2024; see Checks). Every number below is
 model (below 0 is better); brackets are ranges from
 20,000 redraws of whole classes, 90% divided over the position's looks in both labs (WR 12, RB 14, TE 13, QB 10).
 
+**Dec 28, after the confirmation: the owner set 2011 as the floor (CLAUDE.md rule 5).** The 2005-2010 lines below, and test 6, no longer count for or
+against anything. The stand-in for test 7 (`pool`, `no_nf`, `rounds`) used 2005-2010 too and goes with them. No verdict changes: every look
+fails a test on 2011-2023. WR expected points reads as failing test 1 only (its range runs through 0 on
+2011-2023), not "two in substance". This paragraph is new and waits for the checker.
+
 ## The answer
 **None of the eight looks passes. The Prospects 2.0 model stays as it is.**
 

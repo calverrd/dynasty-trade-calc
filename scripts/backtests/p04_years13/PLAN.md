@@ -36,7 +36,8 @@ change is the owner's call on that principle, and the run reports rather than de
   changing that rule in the builders too (a documented change, the owner's call at ship time). Otherwise it waits for March.
 - **Window** (CLAUDE.md rule 5): every class the data supports. The files start at 2011 (build.py `PD_FIRST`). A 2009
   start (65 more WRs) is F3's test at the Feb 20 rebuild, with the input fixes it needs, so this run uses 2011–2024 for
-  every position. The printout states the window and its counts (classes, players, hits) per position.
+  every position. **(Dec 28: F3 is struck. The owner set 2011 as the floor, CLAUDE.md rule 5, so a 2009 start is out and
+  2011 is the start by rule. This run's window doesn't change.)** The printout states the window and its counts (classes, players, hits) per position.
 - Today's 66 WR / RB / TE rows from 2024 marked `st: 'oof'` with `b2s` null (35 / 19 / 12) get labels once 2024 settles.
   The run counts them in, and says so.
 
@@ -125,7 +126,7 @@ Each number that ships gets a NUMBERS.md row and a comment at its line in the sa
 - **`lcs` stated (step 2).** The draft assumed the 2024 class settles after Week 18. The builders' rule says otherwise
   until March.
 - **Window reason stated (step 2):** the 2009 start is F3's test in February. That's a named reason (rule 5), not a
-  copied window.
+  copied window. (Dec 28: the reason is now the 2011 floor itself; F3 is struck.)
 - **TE challenger bar:** the 97.5th percentile for two forms, not a 90% range for each.
 - **Class-block resamples named** as the range method.
 - **Stop rule added (step 6).**
