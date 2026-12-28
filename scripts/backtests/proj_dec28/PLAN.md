@@ -167,6 +167,13 @@ two fits of one form, level on the games, and neither is wrong. **G is replaced,
 main's file equals the blend plus that file's own correction; and the gap between main's file and today's refit is printed beside it. **Added for the second run, a description
 on a used window:** old against new on 2026 Weeks 1-15 through the page's own code (rule 9), old being main's file with no ranks, what the page showed.
 
+**Second run (commit c197ac3): every check holds; out/export_cons.txt.** One thing in it sends me back: the rates. Counted with `wk_lib.ss()`, today's number against
+Sleeper came out 57.39% against 56.30% on 2022-2026, where the page says 57.5% and 56.4%. The page's figures were counted by another function (`dec24_day/wk_page.py`'s
+`pairs()`: the tier set on the average of the two numbers, all pairs inside it). So the as-built rates from `ss()` (57.29% against 55.93%) are not the ones to print on the
+page. **`page_rates.py`, filed here before it runs:** the same walk-forward fits, counted by the page's own function, lifted from that script. Today's number against Sleeper
+must come out at 57.5% and 56.4% to one decimal, or the difference is said; the as-built figures from it are what the page, METHODS and the README print. It fits nothing new and
+decides nothing.
+
 **On the branch, not here:** `build_proj.py` (the switch, the model choice, team context no longer switched off by the consensus), `mix.py`, tests (the fixture's parity,
 the model choice with ranks / without / without team context, a failed feed), the page's wording and credit line, NUMBERS (a new row; N177 and N220 updated), METHODS,
 NOTES with its Audit status (the Projections page needs a Gemini confirmation pass: rule 7).
