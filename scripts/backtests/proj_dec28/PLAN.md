@@ -120,6 +120,53 @@ about nothing. The two together have never been scored. The owner's decision nee
 used veto. (2) The ranks are Friday scrapes; the page builds earlier in the week too, when the experts' ranks are older. stack_lab's midweek check covered Sleeper's and
 our numbers, not the ranks. (3) A player with no rank falls back to the blend; the script stops if one doesn't.
 
+## Amendment 2 (filed Dec 28, after S4 was scored and reviewed, before `export_cons.py` fits or writes anything): the build
+
+**The owner, Dec 28, after the results:** "turn the consensus on with team context kept on". So S4 is built now, on a branch off `main` (`consensus-team`), and waits there for his
+`push`. This is a change to a live number during the playoff pause, made on his instruction. **Still open and his to settle:** NUMBERS N177 on main records that the
+publisher's terms want written permission before its ranks go into a published number; the checker would wait for a fresh test (S4-fresh in README.md).
+
+**What was seen first:** everything in README.md (S4's scores, the checker's review). For this amendment only the rows' column names, and that the live team model's 85
+inputs plus the consensus three are S4's inputs in the same order. `export_cons.py` has not run.
+
+**What is built: S4 exactly as scored.** No setting is new and nothing is tuned.
+- The model: S4 fit on 2018-2025 (the fit 2026 Weeks 1-15 were checked with), written to `scripts/proj/mix_model_team_cons.json` by `export_cons.py`, with a parity
+  fixture for the page's tests. Refit each January with the other two.
+- **Which model the page uses, by run** (the only choice this amendment makes; decided here, before any score of it):
+  1. Team context made and this week's ranks in (the list is this week's and at least one player on a team still to play has a rank): **the new model.** A player with
+     no rank in such a week gets the same model with his rank blank, as S4 was scored.
+  2. Team context made, no rank at all (the list is still last week's, the feed is down, every ranked team has kicked off): **`mix_model_team.json`, today's number,
+     unchanged.** Why: with no rank there is no new information, so the page shows what it shows today. S4 was scored with the new model in those weeks too; on games
+     with no rank it was level with today's number (+0.011 [-0.045, +0.057], the checker's split), so nothing is given up.
+  3. Team context not made (an error, no Sleeper feed): `mix_model.json`, as today; it takes the ranks when there are any (its form was fit with them: stack_lab, N177).
+  A model fit without the ranks is never handed them.
+- **Not built: any rule for the day of the week.** The ranks S4 was scored on are Friday scrapes. The page builds Monday, Thursday, Friday, Saturday and Sunday; on
+  Thursday it will use ranks a day or more older than any that were tested. That is untested (S4-early needs lists saved from now on) and the write-up says so.
+
+**Checks, all in `export_cons.py export`. Any FAIL stops the build; nothing is committed to the branch.** Bar: 0.000001 points (`TOL`).
+- A. Rank to points: the page's curve against the lab's on every ranked row of 2026 Weeks 1-15; no rank gives no points.
+- B. The correction: the page's module against scikit-learn's fitted objects on every 2026 row.
+- C. Base plus correction against the S4 that `cons.py` scores for 2026 (its fit made again by `cons.season`).
+- D. End to end: `mix.shown()` fed a week at a time what the builder feeds it (Sleeper's lines, our number, the inputs, the ranks) against the same S4.
+- E. Ranks blanked: the module still matches, **and** blanking moves a ranked player's correction by more than 0.05 (the ranks are really read; a check that moves nothing fails).
+- F. Roster inputs blanked (the builder's no-roster-file path): the module still matches, and blanking moves a correction by more than 0.01.
+- G. The fallback: `mix.shown()` with no ranks and the team model already on main equals today's number as the lab makes it.
+- **As built (1 look on 2022-2025, which S4 has already used; report only, with one stop):** the number rule 1 and rule 2 give together, against today's number and
+  against S4 as scored, with the season-weeks that have no rank listed. S4 against today's number is printed beside it and must repeat `out/cons.txt`. **Stop** if as
+  built is worse than today's number on 2022-2025 (point difference above 0) or 2026 Weeks 1-15 veto it (squared error higher and pairs lower).
+- **The rates the page states** (start / sit pairs over 2022-2026, 2026 through Week 15): today's number against Sleeper must come out near the 57.5% and 56.4% the
+  page prints now (dec24_day/out/wk_page.txt; the small drift in README's point 3 allows a last-digit difference, which would be said); then as built against Sleeper,
+  the figures the page's note and About would print.
+
+**On the branch, not here:** `build_proj.py` (the switch, the model choice, team context no longer switched off by the consensus), `mix.py`, tests (the fixture's parity,
+the model choice with ranks / without / without team context, a failed feed), the page's wording and credit line, NUMBERS (a new row; N177 and N220 updated), METHODS,
+NOTES with its Audit status (the Projections page needs a Gemini confirmation pass: rule 7).
+
+**Where I'd look hardest:** (1) rule 2 is a form S4 was not scored as; the as-built line is there to show it costs nothing, on seasons S4 has already used. (2) The page's
+ranges (P20 / P80) sit around the shown number and their widths were fit around today's number; they are not re-checked here. (3) Parity is against rows the lab builds,
+not against a live run with ranks in: this week's list isn't out on a Monday, so the first live build with ranks can only be watched. (4) The curve is fit again here
+from this lab's join of the archive; the one in the two models on main came from stack_lab's join on Dec 22. The gap between them is printed. (5) Thursday's older ranks, above.
+
 ## Hand-set for the lab (a NUMBERS row only if something is built)
 
 Weeks 1-4 for the early flag; weight 2 for pool rows; the pool sizes (FantasyPros'); half the QB rows as the penalty (Dec 25's form A); 2016 as the first scored K / D/ST

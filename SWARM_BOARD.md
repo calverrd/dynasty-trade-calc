@@ -10,6 +10,13 @@
 - [ ] **Shadow-score P-04 hit window:** Switch to Years 1–3 in shadow mode and compare drift on prospects/buckets before promoting.
 
 ## Handoff Log
+### Dec 28, the consensus with team context: the build's plan and code, filed before any fit — Claude (Fable 5.2)
+- **Owner, after the results:** "turn the consensus on with team context kept on".
+- **Files.** `scripts/backtests/proj_dec28/PLAN.md` (Amendment 2: what is built, which model the page uses in which run, seven parity checks with a 0.000001-point bar, the as-built line and its stop), `scripts/backtests/proj_dec28/export_cons.py` (new; has not run), `scripts/backtests/REGISTER.md` (1 look, 5 in all for this lab).
+- **Where it goes.** A branch off `main`, `consensus-team`. Not pushed. A live-number change during the playoff pause, on the owner's instruction.
+- **Open, the owner's to settle.** NUMBERS N177 on main: the publisher's terms want written permission. The checker would wait for a fresh test. Both are in README.md.
+- No metric yet: nothing has been fit.
+
 ### Dec 28, weekly projections against the top analysts' methods: results — Claude (Fable 5.2)
 - **Files.** `scripts/backtests/proj_dec28/` (`README.md`, `cons.py`, `out/` six printouts; `PLAN.md` gained Amendment 1 in 3f2f9d7, before its run), `scripts/backtests/REGISTER.md` (results), `NUMBERS.md` (R77: the kicker fit from 2011), `JANUARY_PROCESS.md` (section 13, one sentence). Nothing live changed.
 - **Players (squared error against today's number, point differences, ranges by bootstrap).** S1 week of season +0.0037 [97.5% -0.0029, +0.0104]: no. S2 pool rows doubled +0.0174 [-0.0024, +0.0364]: no. S3 QB penalty on 448 QB games of 2026 Weeks 1-15: -0.052 [95% -0.137, +0.028]: dropped. **S4, the experts' consensus with team context kept on: -0.137 [95% -0.217, -0.057], 4 of 4 on 2022-2025 (23,144 player-games), pairs 57.07% vs 56.67%; 2026 Weeks 1-15 -0.177 [-0.341, -0.019]: passes, the owner's call.** Today's `CONSENSUS_ON` switch turns team context off and gains nothing (+0.042; RB +0.323 [+0.148, +0.503]).
