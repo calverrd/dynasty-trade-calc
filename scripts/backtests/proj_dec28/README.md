@@ -216,3 +216,32 @@ players were ranked.
    build does. stack_lab's own printout (-0.276 against the fixed blend) had no such gate, so the two aren't the same number.
 5. **`cons.py` first stopped at the counts** (a name clash with `sk.py`'s mode); nothing was scored by that run. The placebo mode was added after the verdict.
 6. **K1 and D1 are "no worse", not "the same":** 5 to 14 training seasons, ranges that take in 0.
+
+## The ranges around the build's number (Amendment 3, Dec 28; out/ranges_cons.txt; report only)
+
+**Question.** The floor, median and ceiling sit around the shown number. Do they still hold when that number is the consensus build's?
+**Rows.** 26,637 player-games of 2022-2025 and 2026 Weeks 1-15 with a number of ours (of the 28,132 scored), 92% with a stat line; both windows used before. The
+two centres differ on 23,577 rows, by 0.31 points on average. Range models are the live build's, fit on 2021 to the season before. Target: 20% of games under the
+floor and 20% over the ceiling; the range lab's bar is 17-23% for each. Shares are plain counts on the full sample; no bootstrap was run.
+
+**Players with a stat line (the range lab's rows), share under the floor / over the ceiling:**
+
+| | 2022-2025, today | 2022-2025, as built | 2026 Weeks 1-15, today | 2026 Weeks 1-15, as built |
+|---|---|---|---|---|
+| QB | 16.8 / 23.1 | 17.6 / 21.8 | 17.9 / 22.8 | 17.9 / 22.5 |
+| RB | 16.5 / 21.5 | 17.0 / 20.7 | 17.8 / 21.1 | 17.2 / 21.1 |
+| WR | 22.4 / 23.2 | 22.7 / 22.2 | 25.0 / 24.7 | 25.3 / 24.1 |
+| TE | 20.2 / 24.9 | 20.3 / 24.9 | 27.7 / 23.3 | 27.5 / 23.7 |
+| All | 19.8 / 23.1 | 20.2 / 22.4 | 23.1 / 23.3 | 23.1 / 23.1 |
+
+- **The ranges hold around the build's number about as well as around today's, and a little better.** On these rows no end left the bar. Four came into it on
+  2022-2025 (QB floor 16.8 to 17.6, QB ceiling 23.1 to 21.8, RB floor 16.5 to 17.0, WR ceiling 23.2 to 22.2). Pinball loss is lower in 7 of 8 position-windows
+  (all rows: -0.0060 on 2022-2025, -0.0073 on 2026); TE in 2026 is +0.0012. Widths are the same to 0.1.
+- **One sub-row left the bar:** ranked RBs with a stat line in 2026 Weeks 1-15, floor 17.5% to 16.8% (944 games). A move of 0.7 points on that many games is
+  inside what chance does. Named here as the plan requires; it goes to January's ranges item.
+- **The old faults are still there and are not this build's:** in 2026, WR 25 / 24 and TE 27.5 under the floor; counting everyone with a number of ours (players
+  without a stat line too), TE 34% under the floor on 2022-2025 and 41% in 2026, WR 29% and 30%. Those are January's ranges item (J60 and the TE lower tail).
+
+**Where I'd look hardest:** the rows are the lab's stack rows joined to the scored rows (as ranges_check.py did on Dec 22), not the builder's own frame; and "inside
+chance" for the RB sub-row is a judgment from its size, not a computed range.
+

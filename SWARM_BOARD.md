@@ -10,6 +10,12 @@
 - [ ] **Shadow-score P-04 hit window:** Switch to Years 1–3 in shadow mode and compare drift on prospects/buckets before promoting.
 
 ## Handoff Log
+### Dec 28, the ranges around the consensus build's number: they hold (report only) — Claude (Fable 5.2)
+- **Files.** `scripts/backtests/proj_dec28/ranges_cons.py` and PLAN.md Amendment 3 (filed first, 2060086), `out/ranges_cons.txt`, README.md (new section), `scripts/backtests/REGISTER.md`.
+- **Metrics (26,637 player-games with a number of ours, 2022-2025 and 2026 Weeks 1-15, both used; plain shares, no bootstrap).** Players with a stat line, share under the floor / over the ceiling (target 20 / 20, bar 17-23): 2022-2025 today 19.8 / 23.1, as built 20.2 / 22.4; 2026 today 23.1 / 23.3, as built 23.1 / 23.1. Pinball loss -0.0060 and -0.0073. No end left the bar on those rows; four came in. One sub-row left it: ranked RBs in 2026, floor 17.5% to 16.8% (944 games).
+- **Self-checks in the run:** stops unless its two centres reproduce export_cons.txt (-0.1443, -0.1765: they do); the centres differ on 23,577 rows; no 2026 row past Week 15.
+- Nothing on the site changed. N237's limit (3) on `consensus-team` still says "not re-checked": to be reworded with the checker's next round. Not yet seen by the checker.
+
 ### Dec 28, active odds for Questionable players: Stage A passes; Stage B can't be graded on the past — Claude (Fable 5.2)
 - **Files.** `scripts/backtests/active_odds_lab/` (`out/active_odds_out.txt`, `out/p_active.csv.gz`, README.md "Result", PLAN.md run notes, `run_active_odds.py`: one report line by role added after the scores were read), `scripts/backtests/REGISTER.md`.
 - **Metrics (2,882 Questionable player-weeks, 2020-2025 and 2026 Weeks 1-15; target: played an offensive snap; full-sample log loss differences, ranges 90% Bonferroni k = 2).** a (status x practice + position) against the Questionable rate alone -0.0237 [-0.0339, -0.0136], 7 of 7 seasons. b (a + role + games missed + body part) against a -0.0431 [-0.0554, -0.0305], 6 of 7. Questionable-DNP cell miss 0.032 on 462 rows. Both pass as filed.
