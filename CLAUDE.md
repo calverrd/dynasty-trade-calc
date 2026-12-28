@@ -1,3 +1,5 @@
+@AGENTS.md
+
 # CLAUDE.md — working discipline for this repo
 
 Read NOTES.md first for how the site works. This file is about how to work on it.
