@@ -2,7 +2,7 @@
 
 Builder: Claude (Fable 5.2). Checker: Claude Opus 5.6. **Its review: every number and "none passes" hold; the write-up needed eight corrections, made
 below ("The checker's review"). Its second pass confirmed most and found four more things to fix, made below; its third pass confirmed those four and found two more
-wording slips, fixed; a last look at those two is pending** (AGENTS.md: a task isn't done until the checker has confirmed the fixes).
+wording slips, fixed. The checker has confirmed every fix (fourth pass, on commit ea6d683)** (AGENTS.md: a task isn't done until the checker has confirmed the fixes).
 Plan, pass rule, inputs and code were filed first (024b480); this is the one scored run (out/lab.txt). Nothing on the site changed. Nothing was locked.
 
 **Stamp.** Population: drafted WR 414, RB 283, TE 183, QB 150, classes 2011-2023 (13 classes, every class the tab trains on), each class held out; forward
@@ -118,6 +118,8 @@ model (below 0 is better); brackets are ranges from
 - **Its third pass (a fresh Opus 5.6, on commit cebf822):** all four fixes confirmed, `after_review.py` rerun byte-identical. Two wording slips
   left, both checked and fixed: REGISTER's first-lab result line still said "read", and a pointer in `../p2_refine/README.md` named the wrong
   section. Older board entries, `out/lab.txt` and PLAN.md still say "read"; they are filed records and stay as they were.
+- **Its fourth pass (a fresh Opus 5.6, on commit ea6d683): "CONFIRMED: every fix is made and right."** Both slips fixed, no new wrong sentence, the
+  plan, code and result files unchanged since the results commit. It reran nothing and relied on the earlier passes for the numbers.
 - **What the checker didn't cover:** the luck check in separate code (it reran mine); the 2005-2010 inputs player by player; the tab's own input
   table (taken from main's `frame()`); the frozen form's original season file, which isn't in the repo.
 
