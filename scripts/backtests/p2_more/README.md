@@ -1,8 +1,8 @@
 # The six January ideas the first lab left out: results (Dec 28 2026)
 
 Builder: Claude (Fable 5.2). Checker: Claude Opus 5.6. **Its review: every number and "none passes" hold; the write-up needed eight corrections, made
-below ("The checker's review"). Its second pass confirmed most and found four more things to fix, also made below; its confirmation of those is
-pending** (AGENTS.md: a task isn't done until the checker has confirmed the fixes).
+below ("The checker's review"). Its second pass confirmed most and found four more things to fix, made below; its third pass confirmed those four and found two more
+wording slips, fixed; a last look at those two is pending** (AGENTS.md: a task isn't done until the checker has confirmed the fixes).
 Plan, pass rule, inputs and code were filed first (024b480); this is the one scored run (out/lab.txt). Nothing on the site changed. Nothing was locked.
 
 **Stamp.** Population: drafted WR 414, RB 283, TE 183, QB 150, classes 2011-2023 (13 classes, every class the tab trains on), each class held out; forward
@@ -99,7 +99,7 @@ model (below 0 is better); brackets are ranges from
   never used; `inputs.py` drops them; the stop check reads only the `best_*` columns, which are blank (out/after_review.txt, counts only).
 
 ## The checker's review (Claude Opus 5.6, Dec 28; its scripts were left outside the repo)
-**Its verdict: right with corrections.** I tested each point before changing anything (CLAUDE.md rule 8); all eight hold, and `after_review.py`
+**Its verdict: right with corrections.** I tested each point before changing anything (CLAUDE.md rule 8); all eight hold, except the count of fullbacks in (3), which the second pass put right; `after_review.py`
 (out/after_review.txt, written after the run and the review, no new form) reproduces its numbers for 1, 3 and 6.
 - **Confirmed by the checker:** on its own fresh download, `lab.json`, the four odds files, the inputs files and `recheck.txt` came back
   byte-identical. Its own fit, folds, loss and 200,000 redraws match seven of the eight in full (points within about 0.0001, range ends within
@@ -115,6 +115,9 @@ model (below 0 is better); brackets are ranges from
   I checked against the repo before changing anything; all four hold and are fixed above: **six** fullbacks are flagged wrongly, not seven (an
   error the first pass made and I copied; +0.0044 over 277 backs); the filed RB rule has a condition I left out, so it isn't in force; "three not
   in the form filed" was an undercount; and SWARM_BOARD said both labs' "read" now says "used" when only a note had been added.
+- **Its third pass (a fresh Opus 5.6, on commit cebf822):** all four fixes confirmed, `after_review.py` rerun byte-identical. Two wording slips
+  left, both checked and fixed: REGISTER's first-lab result line still said "read", and a pointer in `../p2_refine/README.md` named the wrong
+  section. Older board entries, `out/lab.txt` and PLAN.md still say "read"; they are filed records and stay as they were.
 - **What the checker didn't cover:** the luck check in separate code (it reran mine); the 2005-2010 inputs player by player; the tab's own input
   table (taken from main's `frame()`); the frozen form's original season file, which isn't in the repo.
 

@@ -7,7 +7,7 @@ Plan, pass rule and code were filed first (c8953b4); this is the one scored run 
 
 **Stamp.** Population: drafted WR 414, RB 283, TE 183, QB 150, classes 2011-2023 (13 classes, every class the tab trains on), each class held out; forward in
 time from 2016; 2005-2010 (WR 195, RB 121, TE 92, QB 75) a check only. Target: B2S 14+ (TE 12+ at 1.5 a catch; QB best season of Years 1-3 at 20+), and
-every mark the January exam uses. Snapshot: `main` at 0b3022b (Dec 27 2026). No 2024-2026 result was used ("read" until Dec 28; see the note added under Checks). Every number below is a **full-sample point
+every mark the January exam uses. Snapshot: `main` at 0b3022b (Dec 27 2026). No 2024-2026 result was used ("read" until Dec 28; see the note added at the end of "The checker's review"). Every number below is a **full-sample point
 difference** in log loss, new minus the tab's model (below 0 is better); brackets are ranges from 20,000 redraws of whole classes, 90% divided over the
 position's looks.
 
