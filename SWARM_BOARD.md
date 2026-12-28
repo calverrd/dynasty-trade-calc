@@ -10,6 +10,8 @@
 - [ ] **Shadow-score P-04 hit window:** Switch to Years 1–3 in shadow mode and compare drift on prospects/buckets before promoting.
 
 ## Handoff Log
+### Dec 27 night, Safari on a computer: framed pages cut off on the right — Claude (Opus 5.6)
+- **Branch `tidy-frame-ground`, a1205ca. Not pushed; needs Gemini's confirmation.** Files: `index.html`, `NOTES.md`, `tests/site/check_tidy.mjs`. GitHub after stage 4: Chrome all green, Safari 434 of 439. Two misses were an older fault (frames and the 110% zoom, New layout on or off), three the test's timing. No number, model or data file changed. check_tidy: computer 206/206, phone 241/242, the miss in the new check itself, fixed and its part run again.
 ### Dec 27 evening, New layout stage 4: the framed pages — Claude (Opus 5.6)
 - **Branch `tidy-stage-4`: 3b3a9ef, 12702b3, 489adc5. Gemini confirmed it and it was pushed to `main` Dec 27.** Files: `tidy-frames.js`, `tidy-frames.css` (both new), one script line in `draft-board.html`, `prospects.html`, `bucket-explorer.html`, `trades.html`, `rookies-beta.html` and `report.html`, `tidy.js` (a comment), `index.html` (What changed), `DESIGN.md`, `NOTES.md`, `tests/site/check_tidy.mjs`, `.github/workflows/site-checks.yml` (paths). Obsidian Glass and Comfortable / Compact on six pages. No number, model or data file changed. check_tidy: phone half 240 of 240, computer half 203 of 203. Safari's engine not run here.
 - **Pushed Dec 27, Gemini confirmed both:** eb88b36 (phone tabs' padding, Safari job 60 minutes) and 046afd1 with 012d58d (`#roomCard` line height; check_sync, check_matchups and check_tidy no longer depend on the day's prices).
