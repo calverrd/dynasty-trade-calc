@@ -53,6 +53,7 @@ I = I.merge(R[["season", "week", "gsis_id", "prev"]], on=["season", "week", "gsi
 D = pd.read_pickle(DPKL)[["player_id", "season", "week", "snap_ew"]].dropna().sort_values(["season", "week"])
 D["t"] = D.season * 100 + D.week; I["t"] = I.season * 100 + I.week
 I = I.sort_values("t"); D = D.sort_values("t")
+I["gsis_id"] = I.gsis_id.astype(object); D["player_id"] = D.player_id.astype(object)   # (Dec 28) the csv reads ids as strings and the frame holds objects: merge_asof wants one type
 I = pd.merge_asof(I, D[["player_id", "t", "snap_ew"]].rename(columns={"player_id": "gsis_id"}), on="t", by="gsis_id", allow_exact_matches=False)
 I["role_missing"] = I.snap_ew.isna().astype(float)
 say(f"role found for {1 - I.role_missing.mean():.0%} of rows; label rows {len(I)}, active rate {I.y.mean():.1%}; Questionable {(I.st == 'Questionable').sum()} rows, active {I[I.st == 'Questionable'].y.mean():.1%}")

@@ -161,3 +161,7 @@ it is past 15. (2) nflverse keeps only the week's last practice status, so "limi
 id to a player id; a player without one reads as inactive. The Out check (under 1% active) guards the other direction only, so the share of Questionable rows with no
 id link is printed.
 
+**First run under Amendment 3, Dec 28: stopped before any score, a code fault.** The join of the role input failed on the id column's type (the csv reads ids as
+strings, the frame holds objects). Seen before it stopped: the row counts (13,321 report rows, 2019 to 2026 Week 15), 0.3% of 3,253 Questionable rows with no id
+link, the Out check (0.08%), 594 roster-active rows with no snap. No odds, no score. Fixed by giving both columns one type; nothing else changed.
+
