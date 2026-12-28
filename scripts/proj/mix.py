@@ -1,5 +1,5 @@
-"""The shown projection (Dec 22 2026): Sleeper and our number mixed, then a small learned correction. It can also take the expert consensus ranks;
-that part is built and tested but switched off (build_proj.CONSENSUS_ON), the owner's call.
+"""The shown projection (Dec 22 2026): Sleeper and our number mixed, then a small learned correction. Since Dec 28 2026 the expert consensus ranks are a
+third source in a week whose ranks are out (build_proj.CONSENSUS_ON; NUMBERS N237), with team context kept on: pick_model() below says which fitted model a run uses.
 
 Why (scripts/backtests/stack_lab/PLAN.md): the page mixed ours and Sleeper with one fixed weight per position. On seasons this never saw,
 2022-2025, squared error fell 0.14 against that blend (95% range -0.19 to -0.08, better in 4 of 4 seasons) and 0.16 in 2026 Weeks
@@ -7,13 +7,15 @@ Why (scripts/backtests/stack_lab/PLAN.md): the page mixed ours and Sleeper with 
 (-0.51 to -0.12), pairs 56.8% against 56.2% (the pair counts differ because each comparison sets its own tiers).
 
   today    = Sleeper + BLEND x (ours - Sleeper)                                       (build_proj.py; Sleeper alone where we have no number)
-  mixed    = today + WE x (consensus points - today)                                  (NUMBERS N177; = today with the consensus off or no rank;
+  mixed    = today + WE x (consensus points - today)                                  (NUMBERS N177; = today for a player with no rank, and for
+                                                                                        everyone in a run with no ranks;
                                                                                         consensus points = a curve on his position rank)
   shown    = mixed + (ridge + boosting) / 2, both fit to what "mixed" missed           (NUMBERS N176; only where we have a number of ours)
 
 All in full PPR, QBs at -2 an interception. The page gets `delta` = shown - Sleeper and adds it to Sleeper's live number, so late news in
-Sleeper's feed moves the shown number in full. The fitted numbers live in mix_model.json, written by
-scripts/backtests/stack_lab/export_model.py (trained on 2018-2025, the exact model 2026 was checked with); refit each January.
+Sleeper's feed moves the shown number in full. The fitted numbers live in three files, each trained on 2018-2025 (the exact model 2026 was checked with)
+and refit each January: mix_model.json (scripts/backtests/stack_lab/export_model.py), mix_model_team.json (dec24_day/export_team.py) and
+mix_model_team_cons.json (proj_dec28/export_cons.py).
 Every function fails soft: no model, no feed or no ranks means fewer corrections, never a broken build.
 """
 from __future__ import annotations
@@ -29,6 +31,8 @@ import pandas as pd
 HERE = os.path.dirname(os.path.abspath(__file__))
 MODEL = os.path.join(HERE, "mix_model.json")
 MODEL_TEAM = os.path.join(HERE, "mix_model_team.json")   # (Dec 24 2026) the same form with team_context.py's inputs; build_proj.TEAM_ON picks it
+MODEL_TEAM_CONS = os.path.join(HERE, "mix_model_team_cons.json")   # (Dec 28 2026) team context and the consensus ranks together (NUMBERS N237)
+CONS_IN = ["ep", "epgap", "ecr_sd"]   # the three inputs made from a consensus rank; a model without them was fit without the ranks
 POS = ["QB", "RB", "WR", "TE"]
 LINE = {"s_rec_tgt": "rec_tgt", "s_rec": "rec", "s_rec_yd": "rec_yd", "s_rec_td": "rec_td", "s_rush_att": "rush_att", "s_rush_yd": "rush_yd",
         "s_rush_td": "rush_td", "s_pass_att": "pass_att", "s_pass_yd": "pass_yd", "s_pass_td": "pass_td", "s_int_": "pass_int"}
@@ -43,6 +47,20 @@ def load_model(path=MODEL):
     except (OSError, ValueError, KeyError, AssertionError) as e:
         print(f"  mix: no usable model ({type(e).__name__}: {str(e)[:120]}); the page keeps the fixed-weight blend")
         return None
+
+
+def pick_model(team, ranked):
+    """(the fitted model this run uses, whether it may be handed the ranks). NUMBERS N237; scripts/backtests/proj_dec28/PLAN.md, Amendment 2.
+      team context made and ranks in    -> mix_model_team_cons.json, with the ranks (a player with no rank keeps a blank, as it was scored)
+      team context made, no rank at all -> mix_model_team.json, no ranks: the number as it was before Dec 28 (the list is last week's, or the feed is down)
+      no team context                   -> mix_model.json; it takes the ranks when there are any (it was fit with them: N177)
+    A file that can't be read falls to the next line down. A model fit without the ranks is never handed them: the 0.35 step would move a player
+    and nothing fitted would answer for it."""
+    for want, path in ((team and ranked, MODEL_TEAM_CONS), (team, MODEL_TEAM), (True, MODEL)):
+        m = load_model(path) if want else None
+        if m is not None:
+            return m, bool(ranked) and all(c in m["features"] for c in CONS_IN)
+    return None, False
 
 
 def consensus_points(model, pos, ecr):

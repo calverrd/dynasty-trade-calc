@@ -5,7 +5,7 @@
 //      4-point one, held between 0.8 and 1.6;
 //   3. late news: Sleeper's number moves after the build and Proj moves by the same amount (the old mix moved by its Sleeper share only);
 //   4. Out / Doubtful still 0; a player with no m, and a file with no m at all, use the old fixed mix;
-//   5. the note over the table is true in every state: mix with team context (Dec 24) and a file from before it, with the consensus, with it but no ranks yet, and no mix;
+//   5. the note over the table is true in every state: mix with team context (Dec 24) and a file from before it, with the consensus, with it but no ranks yet, the consensus with team context (Dec 28) both ways, and no mix;
 //   6. Saturday's file, after a Thursday game: the played team's players keep the number they had, also when that run made no mix of its own, and the
 //      note and the two-player comparison say which number it is (an outside review, Dec 22: the builder used to drop their m);
 //   7. it draws at 1280 and 390 with no page error and no sideways scroll, and How it works says what the page does;
@@ -111,6 +111,7 @@ const proj = (page, sid, sc = 'STATS_STD_SC') => ev(page, `(r => r && { v: r.v, 
   const note = async d => { await set(page, d); await ev(page, `(() => { switchTab('stats'); STV.sub = 'proj'; PROJ.err = ''; renderStats(); return 1; })()`); await page.waitForTimeout(500);
     return page.evaluate(() => { const e = [...document.querySelectorAll('div')].filter(x => /Week \d+ projections/.test(x.textContent) && x.children.length < 12).pop(); return e ? e.textContent.replace(/\s+/g, ' ') : ''; }); };
   const a = await note(doc()), b = await note(doc({ mix: { consensus: true, ranked: 300 } })), c = await note(doc({ mix: { consensus: true, ranked: 0 } })), e = await note(noM), tm = await note(doc({ mix: { consensus: false, ranked: 0, team: true } }));
+  const tc = await note(doc({ mix: { consensus: true, ranked: 300, team: true } })), tc0 = await note(doc({ mix: { consensus: true, ranked: 0, team: true } }));   // (Dec 28) the consensus with team context: ranks in, and not out yet
   // Saturday: KC has played (carried p and m), DEN hasn't; then the same with no new mix in the run
   const two = { ...SLP, 9002: { ...P('WR', { ...WR, pts_ppr: 17 }), team: 'KC' }, 9004: { ...P('WR', { ...WR, pts_ppr: 17 }), team: 'DEN' } };
   await set(page, doc({ m: { 9002: -1.2, 9004: 0.6 } }), two); const before = [(await proj(page, 9002)).v, (await proj(page, 9004)).v];
@@ -131,13 +132,15 @@ const proj = (page, sid, sc = 'STATS_STD_SC') => ev(page, `(r => r && { v: r.v, 
   ok('note: a file from before it says nothing about the team', !/checks his team/.test(a) && /57\.0%/.test(a), a.slice(0, 500));
   ok('note: consensus on, ranks in', /plus the expert consensus rankings, weighed/.test(b) && /57\.5%/.test(b), b.slice(0, 400));
   ok('note: consensus on, no ranks yet this week', /once this week's are out/.test(c), c.slice(0, 400));
+  ok('note: the consensus with team context, ranks in: both named, with that version\'s numbers', /plus the expert consensus rankings, weighed by a model that also checks his team/.test(tc) && /57\.3%/.test(tc) && /55\.9%/.test(tc) && !/57\.5%|56\.4%|57\.0%/.test(tc), tc.slice(0, 500));
+  ok('note: the consensus with team context, no ranks yet: the number from before, and its numbers', /once this week's are out/.test(tc0) && /also checks his team/.test(tc0) && /57\.5%/.test(tc0) && /56\.4%/.test(tc0) && !/55\.9%/.test(tc0), tc0.slice(0, 500));
   ok('note: no mix in the file', /moved toward ours/.test(e) && !/weighed by a model/.test(e), e.slice(0, 400));
   ok('no page error at 1280', !errs.length, errs.join(' | '));
   // How it works
   await ev(page, `(() => { switchTab('about'); return 1; })()`); await page.waitForTimeout(500);
   const about = await ev(page, `JSON.stringify([(ABOUT_R.find(r => r.includes('Projections') && r.some(x => /^Proj = /.test(x))) || []).join(' '), AB_GRADES.find(g => g.live === 'proj')])`);
   const srcOn = /^CONSENSUS_ON = True/m.test(fs.readFileSync(path.join(ROOT, 'scripts/proj/build_proj.py'), 'utf8'));
-  ok('How it works: the rule and the report card describe the mix, with the numbers of the version the build makes', /points a model adds or takes off/.test(about) && about.includes('57.5%') && about.includes('56.4%') && !about.includes('57.3%') && /teammates are out or back/.test(about) && fs.existsSync(path.join(ROOT, 'scripts/proj/mix_model_team.json')) && /Edges Sleeper/.test(about), about.slice(0, 300));
+  ok('How it works: the rule and the report card describe the mix, with the numbers of the version the build makes', /points a model adds or takes off/.test(about) && about.includes('"metric":"57.3%"') && about.includes('Sleeper 55.9%') && !about.includes('"metric":"57.5%"') && /teammates are out or back/.test(about) && fs.existsSync(path.join(ROOT, 'scripts/proj/mix_model_team.json')) && fs.existsSync(path.join(ROOT, 'scripts/proj/mix_model_team_cons.json')) && /FantasyPros/.test(about) && /Edges Sleeper/.test(about), about.slice(0, 300));
   ok('How it works mentions the consensus only when the build uses it', /consensus/i.test(about) === srcOn, `build ${srcOn}`);
   await page.close();
 }

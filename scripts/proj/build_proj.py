@@ -15,8 +15,8 @@ Targets: PPR points; for QBs also 6-point passing TD scoring.
 Late news (patch 106): a player Questionable on the final injury report whom Sleeper lists Out / Doubtful / IR / Sus at
 run time counts as out (no projection; his teammates get his share). The Sunday runs after inactives post use this.
 
-The shown number (Dec 22 2026, mix.py): Sleeper and ours mixed, then a small learned correction (and, only if CONSENSUS_ON, the expert consensus
-in the mix). Written as "m", the points to add to Sleeper's own number; the fixed-weight blend stays in the file ("p", "blend") as the
+The shown number (Dec 22 2026, mix.py): Sleeper and ours mixed, then a small learned correction (and, since Dec 28 2026, the expert consensus
+in the mix in a week whose ranks are out: CONSENSUS_ON). Written as "m", the points to add to Sleeper's own number; the fixed-weight blend stays in the file ("p", "blend") as the
 fallback and the yardstick.
 
 Usage: python scripts/proj/build_proj.py RAW_DIR data/proj.json   (downloads nflverse files into RAW_DIR)
@@ -68,12 +68,14 @@ BLEND = {"QB": 0.6, "RB": 0.25, "WR": 0.3, "TE": 0.45}   # our share of the blen
 # (Dec 22 2026) the learned mix, mix.py / mix_model.json (NUMBERS N176-N178; scripts/backtests/stack_lab). MIX_ON = False (or PROJ_MIX_OFF=1): no
 # "m" in the file and the page shows the fixed-weight blend, as before.
 MIX_ON = not os.environ.get("PROJ_MIX_OFF")
-# The expert consensus ranks inside the mix: OFF. On Dec 18 2026 the owner set that feed (fetch_fp_ecr.py) as comparison only, so it stays out of
-# the shown number until he says yes. Tested both ways (stack_lab): on, the gain over the old blend about doubles (-0.28 against -0.14
-# squared error, 2022-2025). To turn it on: True here, and the consensus wording in index.html (AB_GRADES, ABOUT_R). PROJ_CONSENSUS=1: tests.
-CONSENSUS_ON = False or os.environ.get("PROJ_CONSENSUS") == "1"
+# The expert consensus ranks inside the mix (fetch_fp_ecr.py): ON since Dec 28 2026, with team context kept on (NUMBERS N237; scripts/backtests/proj_dec28, S4).
+# Owner, Dec 28: "turn the consensus on with team context kept on"; from Dec 18 he had that feed as comparison only. Against the number shown before, on
+# 2022-2025 games the model had not seen: squared error -0.137 [95% -0.217, -0.057], 4 of 4 seasons. In a run with no ranks (the list is still last week's,
+# the feed is down) the page shows what it showed before: mix.pick_model(). PROJ_CONSENSUS_OFF=1 (or False here): the mix as it was from Dec 24.
+# NUMBERS N177: the publisher's terms, read Dec 22, want written permission before its content is republished; that is the owner's to settle.
+CONSENSUS_ON = True and not os.environ.get("PROJ_CONSENSUS_OFF")
 # (Dec 24 2026) Team context in the mix (team_context.py, mix_model_team.json; NUMBERS N220; scripts/backtests/dec24_day). TEAM_ON = False (or PROJ_TEAM_OFF=1): the mix as it
-# was from Dec 22. With the consensus on it is off by itself: the team model was fit without the ranks.
+# was from Dec 22. Until Dec 28 the consensus switched it off; now the two run together (mix_model_team_cons.json).
 TEAM_ON = not os.environ.get("PROJ_TEAM_OFF")
 os.makedirs(RAW, exist_ok=True)
 
@@ -665,7 +667,7 @@ def qb_weeks(cur, wk):
 
 def add_context(test, stat, on_field, ruled_out, sl_feed, games, cur, wk):
     """(Dec 24 2026) this week's players with team_context.py's inputs, or None when they can't be made: the mix then runs on the model from before them (mix_model.json)."""
-    if not (MIX_ON and TEAM_ON) or CONSENSUS_ON:
+    if not (MIX_ON and TEAM_ON):
         return None
     try:
         import team_context as TC
@@ -698,12 +700,16 @@ def add_context(test, stat, on_field, ruled_out, sl_feed, games, cur, wk):
 
 def build_mix(test, sl_feed, games, ids, cur, wk, teams, team=False):
     """The shown number (mix.py), one row a player, and the facts the page prints about it; (None, None) when it can't be built, and the page
-    falls back to the fixed-weight blend. team: test has team_context.py's inputs, so the model that reads them is used."""
+    falls back to the fixed-weight blend. team: test has team_context.py's inputs, so a model that reads them is used; which one depends on whether
+    this week's consensus ranks are in (mix.pick_model; NUMBERS N237)."""
     if not MIX_ON:
         return None, None
     try:
         import mix as MX
-        model = (MX.load_model(MX.MODEL_TEAM) if team else None) or MX.load_model()
+        ranks, scraped = consensus_ranks(ids, cur, wk, teams) if CONSENSUS_ON else ({}, None)
+        model, takes = MX.pick_model(team, bool(ranks))
+        if not takes:   # a model fit without the ranks: none are handed to it
+            ranks, scraped = {}, None
         lines = MX.sleeper_lines(sl_feed)
         lines = {k: v for k, v in lines.items() if TEAM_FIX.get(v["team"], v["team"]) in teams}   # teams still to play
         if model is None or not lines:
@@ -713,7 +719,6 @@ def build_mix(test, sl_feed, games, ids, cur, wk, teams, team=False):
             print(f"  mix: {len(gone)} of its {n_in} builder inputs aren't in this build ({', '.join(gone[:8])}); not used")
             return None, None
         print(f"  mix: all {n_in} builder inputs present" + (f"; blank for everyone this run: {', '.join(blank)}" if blank else ""))
-        ranks, scraped = consensus_ranks(ids, cur, wk, teams) if CONSENSUS_ON else ({}, None)
         D = MX.shown(test, lines, ranks, model, BLEND)
         if len(D) < 5 * len(teams):   # NUMBERS N178: a healthy run has 13-14 Sleeper-projected players a team
             print(f"  mix: only {len(D)} players for {len(teams)} teams; not used")
@@ -721,7 +726,7 @@ def build_mix(test, sl_feed, games, ids, cur, wk, teams, team=False):
         mv = (D.shown - D.today).abs()
         info = {"form": model["form"], "trained": model["trained"], "players": int(len(D)), "consensus": bool(CONSENSUS_ON), "team": "mt_d_t" in model["features"],
                 "ranked": int(D.consensus.notna().sum()), "scraped": scraped}
-        print(f"  mix: {len(D)} players, {str(info['ranked']) + ' with a consensus rank' if CONSENSUS_ON else 'consensus off'}; moves the blend by {mv.mean():.2f} on average, {int((mv >= 1).sum())} by 1+ point")
+        print(f"  mix: {info['form']}; {len(D)} players, {(str(info['ranked']) + ' with a consensus rank' if ranks else 'no consensus ranks this run') if CONSENSUS_ON else 'consensus off'}; moves the blend by {mv.mean():.2f} on average, {int((mv >= 1).sum())} by 1+ point")
         return D, info
     except Exception as e:  # noqa: BLE001
         print(f"  mix: skipped ({type(e).__name__}: {str(e)[:200]}); the page keeps the fixed-weight blend")

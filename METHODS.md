@@ -42,12 +42,15 @@ are under `scripts/backtests/`. Results quoted here are the ones recorded in the
   - **Inputs:** recent and season usage and scoring, career form, recency weighting, betting lines, matchup, teammates out, injury status (N2–N4).
   - **Target:** next-week PPR points. **Fit:** a ridge regression and boosted trees, averaged 50/50 (N5). **Seasons:** 2013 on (N1).
   - A game under a retractable roof counts as indoors until it's played (N180; before Dec 22 it read as outdoors).
-- **The shown number ("Proj"), since Dec 22 2026, with team context since Dec 24** (scripts/proj/mix.py, team_context.py; stack_lab, dec24_day):
+- **The shown number ("Proj"), since Dec 22 2026, with team context since Dec 24 and the expert consensus since Dec 28** (scripts/proj/mix.py, team_context.py; stack_lab, dec24_day, proj_dec28):
   1. Sleeper + w × (ours − Sleeper), w = QB 0.6, RB 0.25, WR 0.3, TE 0.45 (N6: the number shown before);
   2. plus a small correction learned from Sleeper's stat line and our inputs: half ridge, half boosted trees, fit on 2018–2025 to what step 1 missed (N176).
      **Since Dec 24 it also reads his team (N220).** Sleeper projects players one at a time, so the correction checks whether a team's numbers add up: its touchdowns against the betting line, its passing against
      its receivers, his share and how far that is from his real one; which teammates are out or coming back; who his QB is; rest days. All of it is known before kickoff and none of it depends on who ended up playing.
-  3. Built, tested and **off**: the expert consensus ranks as a third source between the two steps (N177). The owner set that feed as comparison only, and its publisher's terms call for permission first.
+  3. **Since Dec 28, once the week's expert consensus ranks are out** (FantasyPros' weekly ranks, read from DynastyProcess's public copy; usually Wednesday or Thursday): between the two steps the number
+     moves 35% of the way to the points his consensus rank has been worth (N177), and the correction reads the rank as well, with team context kept on (N237). Before the ranks are out, or if the
+     feed is down, the number is steps 1 and 2 as before. The owner turned it on ("turn the consensus on with team context kept on"); from Dec 18 that feed had been comparison only.
+     The publisher's terms (N177) call for permission, which is not on record.
   - The builder writes it as points to add to Sleeper's number, so late news in Sleeper's feed moves Proj in full. Other scoring keeps the same points;
     QBs in 6-point leagues scale them (N179). With no mix in the file the page shows step 1.
 - **The weather in it, since Dec 23 2026** (scripts/proj/wx.py; weather_proj; N203, N205, N206). From 36 hours before kickoff, in a game outdoors, that number × (1 + a percent for the position).
@@ -67,11 +70,19 @@ are under `scripts/backtests/`. Results quoted here are the ones recorded in the
   - Close start / sit pairs in the right order, 2022–2026: 57.3% against Sleeper's 56.5% (+0.8 points [+0.3, +1.3]); at RB the two are level. Against step 1, the number
     shown before: 57.3% to 57.0% (+0.33 [+0.01, +0.64], 5 of 5 seasons; 2022–2025 alone +0.30 [−0.04, +0.67]). The step up from the old page is small.
   - On early-week numbers (Sleeper's and ours moved back by real Tuesday-to-kickoff moves), 2022–2025: −0.132 [−0.190, −0.072] against step 1, 4 of 4 seasons.
-  - With the consensus on: −0.276 [−0.382, −0.174] and −0.322 [−0.510, −0.115] against step 1.
+  - The Dec 22 version with the consensus in (no team context): −0.276 [−0.382, −0.174] and −0.322 [−0.510, −0.115] against step 1.
   - The lines above are for the Dec 22 version. **With team context, as the site builds it** (dec24_day/out/wk_page.txt, the same games): against the Dec 22 version −0.150 [−0.200, −0.099] on 2022–2025, 4 of 4
     seasons, and −0.040 [−0.142, +0.051] in 2026 Weeks 1–15, too small to tell from chance; against Sleeper −0.612 [−0.735, −0.486] over 2022–2026, 5 of 5. Close start / sit pairs 57.5% against
     Sleeper's 56.4% (+1.06 points [+0.50, +1.59], 5 of 5), and 57.4% against 57.1% for the Dec 22 version (+0.29 [+0.01, +0.57], better in 2 of 5): it settles about 3 more pairs in 1,000.
-  - It held with the week's injury report not in yet (−0.149, 4 of 4) and with Sleeper's numbers moved back to early in the week (a simulation that makes team sums disagree by itself: it holds, but don't read a size from it). On team-weeks without a late scratch, the nearest thing to a weekday page: −0.130.
+  - **With the consensus and team context, as the site builds it since Dec 28** (proj_dec28/out/export_cons.txt and page_rates.txt on the notes branch; the same games, on today's copy of the rows, where the Dec 24
+    version reads 57.4% against Sleeper's 56.3%): against the Dec 24 version −0.144 [−0.222, −0.065] on 2022–2025, 4 of 4 seasons, and −0.177 [−0.341, −0.020] in 2026 Weeks 1–15; against Sleeper
+    −0.773 [−0.916, −0.632] over 2022–2026, 5 of 5. Close start / sit pairs 57.3% against Sleeper's 55.9% (+1.37 points [+0.71, +1.99], 5 of 5), and 57.35% against 56.93% for the Dec 24 version
+    (+0.42 [+0.10, +0.76], 5 of 5): about 4 more pairs in 1,000. By position against the Dec 24 version, 2022–2025: WR −0.270 [−0.405, −0.146], TE −0.099 [−0.194, −0.007],
+    QB −0.228 [−0.588, +0.155], RB +0.055 [−0.078, +0.191]: the gain is the receivers', and no gain shows at RB.
+    **Its limits:** 2022–2025 had already been used to pick both of its parts, and 2026 Weeks 1–15 to veto each, so this is the result to expect and not a fresh test; that is 2026 Weeks 16–18
+    and 2027. The ranks it was scored on are Friday's; Thursday's build uses older ones, which is untested. The archive has no ranks for Weeks 1 and 18 of 2022–2025 or Weeks 2–3 of 2024, and
+    almost none for Thursday games. The ranges were not re-checked around it, and the weather step below was fit to what the Dec 22 number missed: Friday's ranks may already carry the forecast (January, J45).
+  - Team context held with the week's injury report not in yet (−0.149, 4 of 4) and with Sleeper's numbers moved back to early in the week (a simulation that makes team sums disagree by itself: it holds, but don't read a size from it). On team-weeks without a late scratch, the nearest thing to a weekday page: −0.130.
 - **Injury tags:** a player Sleeper has as Out, Doubtful, IR, PUP or suspended projects 0. Since Dec 22, not while the tag is left over from last week: Sleeper's return date is on or before the
   game and it still projects him (an Out or Doubtful tag counts again once the final injury report is due; N197). He then shows the usual number and "was Out". Not tested; of 31 players with an old
   tag on two Tuesdays 22 played, so the number probably runs high. The Cheat Sheet gives the same player half (N196).

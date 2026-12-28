@@ -3,7 +3,7 @@
   - Same answer as the scikit-learn model that was scored: 64 player-games (fixtures/mix_team_parity.json), with the roster inputs in and with them blank.
   - A teammate ruled out counts now; one back from missing games counts as a minus; a player's own share never counts; nothing from the week itself or later is read.
   - Sleeper's feed added up by team: against the betting line, his share, his place at his position, this week's QB against the team's QBs so far.
-  - Fails soft: no feed, the consensus on, or any trouble means the model from before (mix_model.json); no rosters means those inputs are blank.
+  - Fails soft: no feed or any trouble means the model from before (mix_model.json); no rosters means those inputs are blank. The consensus no longer switches it off (Dec 28).
   - Each past week's QBs are read from Sleeper once and kept.
   - data/next-game.json, the usage forecast's next game: who is in it, and that an empty feed leaves it alone.
 Usage: python3 tests/proj/test_team_context.py
@@ -124,7 +124,8 @@ class Build(unittest.TestCase):
     def test_soft(self):
         self.assertIsNone(self.go(feed=[])[0]); self.ns["read"] = lambda *a: None; t, said = self.go(); self.assertTrue(t[TC.MATES].isna().all().all()); self.assertFalse(np.isnan(t.tm_sl[0])); self.assertIn("no weekly rosters", said)
         self.games = None; t, said = self.go(); self.assertIsNone(t); self.assertIn("skipped", said)
-        for k, v in (("CONSENSUS_ON", True), ("TEAM_ON", False), ("MIX_ON", False)): self.setUp(); self.ns[k] = v; self.assertIsNone(self.go()[0], k)
+        for k, v in (("TEAM_ON", False), ("MIX_ON", False)): self.setUp(); self.ns[k] = v; self.assertIsNone(self.go()[0], k)
+        self.setUp(); self.ns["CONSENSUS_ON"] = True; self.assertTrue(set(TC.NEW) <= set(self.go()[0].columns))   # (Dec 28) the consensus on: team context is still made
 
     def test_qb_weeks_read_once(self):
         q, _ = quiet(self.ns["qb_weeks"], 2026, 5); self.assertEqual(self.asked, [1, 2, 3, 4]); self.assertEqual(sorted(set(q.week)), [1, 3, 4])                     # Week 2 didn't answer

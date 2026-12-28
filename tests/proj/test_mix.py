@@ -2,9 +2,9 @@
 
   - Same answer as the scikit-learn model that was scored: 70 player-games (fixtures/mix_parity.json, written by the lab from its own
     fitted objects), with the consensus ranks in and with them missing.
-  - The consensus is OFF in the build (the owner's Dec 18 call: that feed is for comparison only).
+  - The consensus is ON in the build since Dec 28 2026 (the owner's call; test_mix_cons.py has the model it uses and the fallbacks).
   - Fails soft: no model file, a broken one, no Sleeper feed. A player we have no number for keeps Sleeper's number.
-  - Consensus rules, for when it is switched on: last week's list and games already kicked off give nothing.
+  - Consensus rules: last week's list and games already kicked off give nothing.
   - Retractable roofs (build_proj.fill_roofs): a blank roof counts as closed at a retractable stadium only, and only before the game.
   - The live scorecard grades the shown number from the week it is logged, and leaves older weeks alone.
   - Later in the week a team that has played keeps its mix, not only its own numbers and ranges (build_proj.carry_over; found by an outside review, Dec 22).
@@ -116,10 +116,11 @@ class Consensus(unittest.TestCase):
         self.assertEqual(MX.consensus(self.rows(-1), (2026, 16), 2026, 16, ids, teams), {})   # his game has kicked off
         self.assertEqual(MX.consensus(self.rows(30), (2026, 16), 2026, 16, ids, {"BBB"}), {})
 
-    def test_off_by_default(self):
-        """Owner, Dec 18 2026: that feed is for comparison only. Turning it on is his call, and this test changes with it."""
+    def test_on_and_can_be_switched_off(self):
+        """Owner, Dec 18 2026: that feed is for comparison only. Dec 28: "turn the consensus on with team context kept on" (NUMBERS N237). PROJ_CONSENSUS_OFF=1
+        gives the number from before; this test changes with the owner's call."""
         line = next(x for x in SRC.splitlines() if x.startswith("CONSENSUS_ON ="))
-        self.assertTrue(line.startswith("CONSENSUS_ON = False"), line)
+        self.assertTrue(line.startswith("CONSENSUS_ON = True"), line); self.assertIn("PROJ_CONSENSUS_OFF", line)
 
 
 class CarryOver(unittest.TestCase):

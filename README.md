@@ -30,6 +30,7 @@ tested once in a local lab and rejected (NOTES.md, lab 48); it stayed out of the
 | nflverse (`nflverse-data` releases) | Weekly player stats, snap counts, play-by-play, participation (route counts), injury reports, schedules with closing betting lines, draft picks, combine, player IDs |
 | ffverse `ffopportunity` | Expected fantasy points (xFP) per player-game |
 | DynastyProcess (`dynastyprocess/data`) | The player ID crosswalk (nflverse to Sleeper and others) |
+| FantasyPros weekly expert consensus ranks (DynastyProcess's public copy) | A third source in the weekly projection once the week's ranks are out (since Dec 28 2026); the yardstick for kickers and D/ST |
 | sportsdataverse | College box scores and play-by-play for the pre-draft models |
 | bigboard.cc | Consensus pre-draft big board ranks (expected draft slot before a class is drafted) |
 | KeepTradeCut, FantasyCalc | Dynasty market values (refreshed daily) |
