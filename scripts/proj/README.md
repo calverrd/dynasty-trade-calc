@@ -22,9 +22,9 @@ The page (Stats tab → Projections, League tab → Matchups) shows, since Dec 2
 - **The Weather tab's schedule** (`build_venues.py` → `data/venues.json`): every game's kickoff and stadium, from the same games.csv. New stadium: add its coordinates to stadiums.json.
 - **Later in the week** (`carry_over`): teams that have played keep their p, m, r and weather from the earlier run, so their number doesn't change after kickoff. "mix" describes this run only.
 - **The expert consensus** (Dec 28 2026; `CONSENSUS_ON`, `mix.pick_model`, `mix_model_team_cons.json`; NUMBERS N237, N177; scripts/backtests/proj_dec28): a third source between the two steps, with team context kept on.
-  `consensus_ranks` reads FantasyPros' weekly ranks from DynastyProcess's public copy (`fetch_fp_ecr.py`). This week's ranks in: the model fit with them. No rank at all (the list is still last week's, the feed
+  `consensus_ranks` reads FantasyPros' weekly ranks from DynastyProcess's public copy (`fetch_fp_ecr.py`). This week's ranks in: the model fit with them. No rank for any player Sleeper projects (the list is still last week's, the feed
   is down, every ranked team has kicked off): `mix_model_team.json` and no ranks, the number from before. No team context: `mix_model.json`, with the ranks if any. "mix" in the file says which: `consensus`,
-  `ranked`, `scraped`, `form`. `PROJ_CONSENSUS_OFF=1` turns it off. The owner turned it on Dec 28; the publisher's terms want permission, which is not on record (N177).
+  `ranked`, `scraped`, `form`. The run log (data/projlog) keeps the number the run would have shown with the ranks off (field 11) and which fitted mix made it. `PROJ_CONSENSUS_OFF=1` turns it off. The owner turned it on Dec 28; the publisher's terms want permission, which is not on record (N177).
 - **Tested** (scripts/backtests/stack_lab; games with an offensive snap that Sleeper projected above 0): squared error against step 1 −0.136 [−0.194, −0.076] on 2022–2025 (4 of 4
   seasons) and −0.162 [−0.321, −0.004] in 2026 Weeks 1–15; close start/sit pairs 57.3% right, against 57.0% for step 1 and 56.5% for Sleeper, 2022–2026.
 - **Tested with team context** (dec24_day, the same games): −0.150 [−0.200, −0.099] against the Dec 22 version on 2022–2025 (4 of 4), −0.040 [−0.142, +0.051] in 2026 Weeks 1–15; pairs 57.5% right against Sleeper's 56.4%, 2022–2026.

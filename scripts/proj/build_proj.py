@@ -706,12 +706,15 @@ def build_mix(test, sl_feed, games, ids, cur, wk, teams, team=False):
         return None, None
     try:
         import mix as MX
+        lines = MX.sleeper_lines(sl_feed)
+        lines = {k: v for k, v in lines.items() if TEAM_FIX.get(v["team"], v["team"]) in teams}   # teams still to play
         ranks, scraped = consensus_ranks(ids, cur, wk, teams) if CONSENSUS_ON else ({}, None)
+        # (Dec 28 2026, Opus's check) only a rank for a player Sleeper projects this run can move a number, so only those count as "ranks in":
+        # before, one rank for a player with no Sleeper number picked the consensus model and ran it with nobody ranked
+        ranks = {k: v for k, v in ranks.items() if k in lines}
         model, takes = MX.pick_model(team, bool(ranks))
         if not takes:   # a model fit without the ranks: none are handed to it
             ranks, scraped = {}, None
-        lines = MX.sleeper_lines(sl_feed)
-        lines = {k: v for k, v in lines.items() if TEAM_FIX.get(v["team"], v["team"]) in teams}   # teams still to play
         if model is None or not lines:
             return None, None
         gone, blank, n_in = MX.check_inputs(model, test)
@@ -720,6 +723,17 @@ def build_mix(test, sl_feed, games, ids, cur, wk, teams, team=False):
             return None, None
         print(f"  mix: all {n_in} builder inputs present" + (f"; blank for everyone this run: {', '.join(blank)}" if blank else ""))
         D = MX.shown(test, lines, ranks, model, BLEND)
+        D["no_ranks"] = D.shown   # a run with no ranks in: the two are one number
+        if ranks:
+            # (Dec 28 2026, Opus's check) the number this same run would have shown with the ranks off, saved beside the shown one in the run log
+            # (snapshot field 11), so the consensus can be graded on fresh weeks against the number it replaced. It never reaches the page
+            try:
+                m0, _ = MX.pick_model(team, False)
+                D0 = MX.shown(test, lines, {}, m0, BLEND)
+                D["no_ranks"] = D.sid.map(dict(zip(D0.sid, D0.shown))).astype(float)
+            except Exception as e:  # noqa: BLE001
+                D["no_ranks"] = np.nan
+                print(f"  mix: the number with the ranks off couldn't be made for the log ({type(e).__name__}: {str(e)[:120]}); the shown number is unchanged")
         if len(D) < 5 * len(teams):   # NUMBERS N178: a healthy run has 13-14 Sleeper-projected players a team
             print(f"  mix: only {len(D)} players for {len(teams)} teams; not used")
             return None, None
@@ -819,7 +833,10 @@ def snapshot(doc, todo, sl=None, mx=None):
     rows = {}
     import wx
     WXD = doc.get("wx")   # (Dec 23) the shown number in the log has the weather in it, as the page's has; the percents go in the snapshot too, so either can be graded
-    SH = {} if mx is None else {r.sid: [round(float(r.shown) * wx.of(WXD, (S.get(r.sid) or [None] * 6)[3], r.position), 2), None if pd.isna(r.consensus) else round(float(r.consensus), 2)] for r in mx.itertuples()}
+    wxf = lambda r: wx.of(WXD, (S.get(r.sid) or [None] * 6)[3], r.position)
+    n0 = lambda r: getattr(r, "no_ranks", r.shown)   # (Dec 28) field 11: the shown number with the consensus ranks off, same weather (build_mix)
+    SH = {} if mx is None else {r.sid: [round(float(r.shown) * wxf(r), 2), None if pd.isna(r.consensus) else round(float(r.consensus), 2),
+                                        None if pd.isna(n0(r)) else round(float(n0(r)) * wxf(r), 2)] for r in mx.itertuples()}
     # (patch 106, Gemini) late_out players too: Sleeper's feed has dropped them and they have no projection of ours, so
     # without a row here Streamers' "If he sits" would fall back to the depth chart's morning status (Questionable)
     for sid in set(doc["p"]) | set(S) | set(doc.get("late_out") or []):
@@ -830,17 +847,18 @@ def snapshot(doc, todo, sl=None, mx=None):
         # Williams after the inactives). Else the projections feed's copy, as before.
         st = SL_STATUS_SID.get(sid, s_[2]) if SL_STATUS_SID else s_[2]   # (Gemini) absent from the file (e.g. a FB): keep the feed's
         rows[sid] = [o[0], o[1] if len(o) > 1 else None, s_[0], s_[1], st, s_[3], s_[4], s_[5]]
-        if mx is not None:   # (Dec 22) fields 9-10: the shown number (mix.py, full PPR) and the consensus' points, for the scorecard
-            rows[sid] += SH.get(sid, [None, None])
+        if mx is not None:   # (Dec 22) fields 9-10: the shown number (mix.py, full PPR) and the consensus' points, for the scorecard; (Dec 28) field 11
+            rows[sid] += SH.get(sid, [None, None, None])
     d = os.path.join(os.path.dirname(OUT), "projlog")
     os.makedirs(d, exist_ok=True)
     f = os.path.join(d, f"{doc['season']}-w{doc['week']:02d}.json")
     log = json.load(open(f)) if os.path.exists(f) else {"season": doc["season"], "week": doc["week"], "blend": doc["blend"],
                                                           "fields": ["ours_ppr", "ours_qb6", "sleeper_ppr", "sleeper_qb6", "status", "team", "pos"], "snaps": []}
     # (Dec 20) older snapshots in the same file keep 7 fields; the scorecard reads the 8th only when it's there
-    log["fields"] = ["ours_ppr", "ours_qb6", "sleeper_ppr", "sleeper_qb6", "status", "team", "pos", "sleeper_pass_int", "shown_ppr", "consensus_ppr"]
-    # (Dec 20, Fable review 5) which model made this run: its training window (N1) and commit
-    model = {"first_train": FIRST_TRAIN, "sha": (os.environ.get("GITHUB_SHA") or "")[:7] or None}
+    log["fields"] = ["ours_ppr", "ours_qb6", "sleeper_ppr", "sleeper_qb6", "status", "team", "pos", "sleeper_pass_int", "shown_ppr", "consensus_ppr", "shown_no_ranks_ppr"]
+    # (Dec 20, Fable review 5) which model made this run: its training window (N1) and commit; (Dec 28) and which fitted mix, so January can
+    # grade the Dec 22, Dec 24 and Dec 28 versions apart (the live scorecard counts them as one "New mix")
+    model = {"first_train": FIRST_TRAIN, "sha": (os.environ.get("GITHUB_SHA") or "")[:7] or None, "mix": (doc.get("mix") or {}).get("form")}
     log["snaps"].append({"run": doc["built"], "teams": doc["teams"], "model": model, "p": rows, "back": back, **({"wx": WXD["adj"]} if WXD else {})})
     write_json_atomic(f, log)
     print(f"  snapshot {doc['built']}: {len(rows)} players ({len(S)} with Sleeper) -> {f}")

@@ -5,7 +5,7 @@
 //      4-point one, held between 0.8 and 1.6;
 //   3. late news: Sleeper's number moves after the build and Proj moves by the same amount (the old mix moved by its Sleeper share only);
 //   4. Out / Doubtful still 0; a player with no m, and a file with no m at all, use the old fixed mix;
-//   5. the note over the table is true in every state: mix with team context (Dec 24) and a file from before it, with the consensus, with it but no ranks yet, the consensus with team context (Dec 28) both ways, and no mix;
+//   5. the note over the table is true in every state: mix with team context (Dec 24) and a file from before it, with the consensus, with it but no ranks yet, the consensus with team context (Dec 28) both ways, and no mix; and the tooltip of a player with no number of ours says he was moved toward the consensus only when he was;
 //   6. Saturday's file, after a Thursday game: the played team's players keep the number they had, also when that run made no mix of its own, and the
 //      note and the two-player comparison say which number it is (an outside review, Dec 22: the builder used to drop their m);
 //   7. it draws at 1280 and 390 with no page error and no sideways scroll, and How it works says what the page does;
@@ -132,6 +132,18 @@ const proj = (page, sid, sc = 'STATS_STD_SC') => ev(page, `(r => r && { v: r.v, 
   ok('note: a file from before it says nothing about the team', !/checks his team/.test(a) && /57\.0%/.test(a), a.slice(0, 500));
   ok('note: consensus on, ranks in', /plus the expert consensus rankings, weighed/.test(b) && /57\.5%/.test(b), b.slice(0, 400));
   ok('note: consensus on, no ranks yet this week', /once this week's are out/.test(c), c.slice(0, 400));
+  // (Dec 28, Opus's check) team context failed and no ranks are in: the run used the Dec 22 model with no ranks, whose tested rate is 57.3%, not the 57.5% of the ranks-in version
+  ok('note: consensus on, no ranks, no team context: the rate of the number it shows', /57\.3%/.test(c) && /56\.5%/.test(c) && /57\.0%/.test(c) && !/57\.5%/.test(c), c.slice(0, 500));
+  ok('note: the lead over Sleeper is said where the ranks are in, and only there', /55\.9%, a lead of 1\.4 points where it was 1\.1 without the rankings/.test(tc) && ![a, b, c, e, tm, tc0].some(x => /a lead of/.test(x)), tc.slice(0, 500));
+  // (Dec 28, Opus's check) a player with no number of ours: "moved toward the expert consensus" only when his own number was moved (he has a rank)
+  const lone = (last) => ({ ...P('WR', { ...WR, pts_ppr: 17 }), player: { position: 'WR', injury_status: '', first_name: 'Lone', last_name: last } });
+  const tips = async d => { await set(page, d, { ...SLP, 9101: lone('Ranked'), 9102: lone('Unranked') }); await ev(page, `(() => { switchTab('stats'); STV.sub = 'proj'; PROJ.err = ''; renderStats(); return 1; })()`); await page.waitForTimeout(500);
+    return page.evaluate(() => Object.fromEntries([...document.querySelectorAll('[title^="No number of ours"]')].map(x => [((x.closest('tr') || x).textContent.match(/Lone \w+/) || ['?'])[0], x.getAttribute('title')]))); };
+  const mv = { 9001: 1.5, 9002: -1.2, 9101: 0.7, 9102: 0 };
+  const t1 = await tips(doc({ m: mv, mix: { consensus: true, ranked: 300, team: true } })), t0 = await tips(doc({ m: mv, mix: { consensus: true, ranked: 0, team: true } })), tOff = await tips(doc({ m: mv }));
+  ok('tooltip: a ranked player with no number of ours was moved toward the consensus', /Sleeper's number, moved toward the expert consensus$/.test(t1['Lone Ranked'] || ''), JSON.stringify(t1));
+  ok('tooltip: an unranked one is Sleeper\'s number alone, in the same build', /Sleeper's number alone$/.test(t1['Lone Unranked'] || ''), JSON.stringify(t1));
+  ok('tooltip: no ranks in the build, or the consensus off: alone for both', [t0, tOff].every(t => /alone$/.test(t['Lone Ranked'] || '') && /alone$/.test(t['Lone Unranked'] || '')), JSON.stringify([t0, tOff]));
   ok('note: the consensus with team context, ranks in: both named, with that version\'s numbers', /plus the expert consensus rankings, weighed by a model that also checks his team/.test(tc) && /57\.3%/.test(tc) && /55\.9%/.test(tc) && !/57\.5%|56\.4%|57\.0%/.test(tc), tc.slice(0, 500));
   ok('note: the consensus with team context, no ranks yet: the number from before, and its numbers', /once this week's are out/.test(tc0) && /also checks his team/.test(tc0) && /57\.5%/.test(tc0) && /56\.4%/.test(tc0) && !/55\.9%/.test(tc0), tc0.slice(0, 500));
   ok('note: no mix in the file', /moved toward ours/.test(e) && !/weighed by a model/.test(e), e.slice(0, 400));

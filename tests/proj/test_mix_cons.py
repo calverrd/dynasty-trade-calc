@@ -5,6 +5,8 @@
   - Which model a run uses (mix.pick_model): ranks in and team context made -> the new one; no rank at all -> the team model from before, and the
     number is exactly what the page showed before Dec 28; no team context -> the Dec 22 model. A model fit without the ranks is never handed them.
   - A broken or missing ranks feed, or a new model file that can't be read, changes nothing: the run falls back to the number from before.
+  - (Opus's check, Dec 28) Ranks that match nobody Sleeper projects are no ranks; a model file that parses but has lost a part is turned down at
+    load; each run's log keeps the number it would have shown with the ranks off (field 11), blank if that can't be made.
   - The switch is on in the build, and team context is no longer switched off by it.
 Usage: python3 tests/proj/test_mix_cons.py
 """
@@ -79,6 +81,28 @@ class Pick(unittest.TestCase):
         finally:
             MX.MODEL_TEAM_CONS, MX.MODEL_TEAM = keep
 
+    def test_a_damaged_file_falls_to_the_model_before(self):
+        """(Opus's check, Dec 28) a file that still parses but has lost a part: turned down when it is loaded, so the run uses the team model, not the fixed blend."""
+        good = MX.load_model(MX.MODEL_TEAM_CONS); keep = MX.MODEL_TEAM_CONS; before = MX.load_model(MX.MODEL_TEAM)["form"]
+        def cut(f): m = json.loads(json.dumps(good)); f(m); return m
+        def put(m):
+            with open(MX.MODEL_TEAM_CONS, "w") as fh: json.dump(m, fh)
+        bad = {"no trees_base": lambda m: m.pop("trees_base"), "no we": lambda m: m.pop("we"), "no form": lambda m: m.pop("form"), "no trained": lambda m: m.pop("trained"),
+               "trees_base not a number": lambda m: m.update(trees_base=None), "a ridge part gone": lambda m: m["ridge"]["WR"].pop("b0"),
+               "a ridge list short": lambda m: m["ridge"]["TE"]["b"].pop(), "a ridge input not in the list": lambda m: m["features"].remove(m["ridge"]["QB"]["f"][0]),
+               "a curve short": lambda m: m["curve"]["RB"].pop(), "a tree short": lambda m: m["trees"][3].pop(), "a tree ragged": lambda m: m["trees"][7][2].pop()}
+        try:
+            with tempfile.TemporaryDirectory() as d:
+                MX.MODEL_TEAM_CONS = os.path.join(d, "m.json")
+                put(good); (m, takes), said = quiet(MX.pick_model, True, True); self.assertEqual((m["form"], takes, said), (good["form"], True, ""))   # the copy itself is fine
+                for name, f in bad.items():
+                    put(cut(f)); (m, takes), said = quiet(MX.pick_model, True, True)
+                    self.assertEqual((m["form"], takes), (before, False), name); self.assertIn("no usable model", said, name)
+        finally:
+            MX.MODEL_TEAM_CONS = keep
+        for f in (MX.MODEL, MX.MODEL_TEAM, MX.MODEL_TEAM_CONS):
+            m, said = quiet(MX.load_model, f); self.assertIsNotNone(m, f); self.assertEqual(said, "")   # and the three real files pass
+
     def test_never_ranks_to_a_model_fit_without_them(self):
         for team in (True, False):
             for ranked in (True, False):
@@ -134,6 +158,50 @@ class Build(unittest.TestCase):
             MX.MODEL_TEAM_CONS = keep
         self.assertEqual(a["form"], b["form"]); self.assertEqual((a["ranked"], a["scraped"]), (0, None)); pd.testing.assert_frame_equal(D, E); self.assertIn("no consensus ranks this run", said)
 
+    def test_ranks_for_nobody_sleeper_projects(self):
+        """(Opus's check, Dec 28) ranks only for players Sleeper has no number for this run are no ranks: the number from before, not the new model with nobody ranked."""
+        (E, b), _ = self.go(CONSENSUS_ON=False, consensus_ranks=None)
+        (D, a), said = self.go(CONSENSUS_ON=True, consensus_ranks=lambda *x: ({"98": (3.0, 1.0), "99": (9.0, 2.0)}, "2026-12-25"))
+        self.assertEqual(a["form"], b["form"]); self.assertNotIn("consensus", a["form"]); self.assertEqual((a["ranked"], a["scraped"]), (0, None)); pd.testing.assert_frame_equal(D, E); self.assertIn("no consensus ranks this run", said)
+        (F, c), _ = self.go(consensus_ranks=lambda *x: ({"98": (3.0, 1.0), "2": (9.0, 2.0)}, "2026-12-25"))   # one that matches is enough, and only he is ranked
+        self.assertIn("consensus + team context", c["form"]); self.assertEqual((c["ranked"], c["scraped"]), (1, "2026-12-25")); self.assertEqual(list(F.sid[F.consensus.notna()]), ["2"])
+
+    def test_the_number_with_the_ranks_off_is_kept(self):
+        """(Opus's check, Dec 28) the run log keeps what this run would have shown with the ranks off (field 11), so fresh weeks can be graded against the number it replaced."""
+        (E, _), _ = self.go(CONSENSUS_ON=False, consensus_ranks=None); (D, info), _ = self.go(CONSENSUS_ON=True, consensus_ranks=lambda *x: (dict(self.ranks), "2026-12-25"))
+        self.assertLess(np.abs(D.no_ranks - E.shown).max(), 1e-12); self.assertGreater(np.abs(D.no_ranks - D.shown).max(), .2)   # the number from before, and not the shown one
+        self.assertLess(np.abs(E.no_ranks - E.shown).max(), 1e-12)                                                              # no ranks in: one number
+        keep = [n for n in ast.parse(SRC).body if (isinstance(n, ast.FunctionDef) and n.name in ("snapshot", "write_json_atomic"))
+                or (isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") in ("RULED_OUT", "QB6", "TEAM_FIX"))]
+        wxd = {"adj": {"AAA": {"WR": -10.0}}}   # the weather in the log's shown number is in the other one too
+        with tempfile.TemporaryDirectory() as d:
+            ns = {"pd": pd, "np": np, "os": os, "json": json, "OUT": os.path.join(d, "proj.json"), "SL_STATUS_SID": {}, "FIRST_TRAIN": 2013}
+            exec(compile(ast.Module(keep, []), "snapshot", "exec"), ns)
+            doc = {"season": 2026, "week": 17, "built": "b1", "teams": ["AAA"], "blend": {}, "p": {str(i): [10.0] for i in range(6)}, "mix": info, "wx": wxd}
+            quiet(ns["snapshot"], doc, None, self.feed, D); quiet(ns["snapshot"], {**doc, "built": "b2", "wx": None}, None, self.feed, D.drop(columns=["no_ranks"]))
+            quiet(ns["snapshot"], {**doc, "built": "b3", "wx": None, "mix": None}, None, self.feed, None)
+            with open(os.path.join(d, "projlog", "2026-w17.json")) as fh: log = json.load(fh)
+        import wx
+        self.assertEqual(log["fields"][8:], ["shown_ppr", "consensus_ppr", "shown_no_ranks_ppr"]); s1, s2, s3 = log["snaps"]; k = wx.of(wxd, "AAA", "WR"); self.assertLess(k, 1)
+        for r in D.itertuples():
+            row = s1["p"][r.sid]; self.assertEqual(len(row), 11); self.assertEqual(row[8], round(r.shown * k, 2)); self.assertEqual(row[10], round(r.no_ranks * k, 2))
+            self.assertEqual(s2["p"][r.sid][10], s2["p"][r.sid][8])       # a frame with no such column (an older caller): the shown number
+            self.assertEqual(len(s3["p"][r.sid]), 8)                      # no mix this run: the row as it always was
+        self.assertTrue(any(s1["p"][s][10] != s1["p"][s][8] for s in s1["p"])); self.assertIsNone(s1["p"]["5"][9])
+        self.assertEqual((s1["model"]["mix"], s3["model"]["mix"]), (info["form"], None))
+
+    def test_the_log_number_fails_soft(self):
+        """The model for the ranks-off number can't be read: the shown number is as it was, and the log keeps a blank, not a wrong number."""
+        (G, _), _ = self.go(CONSENSUS_ON=True, consensus_ranks=lambda *x: (dict(self.ranks), "2026-12-25")); keep = MX.shown
+        def once(*a, **k):
+            if not a[2]: raise ValueError("boom")
+            return keep(*a, **k)
+        try:
+            MX.shown = once; (D, info), said = self.go()
+        finally:
+            MX.shown = keep
+        self.assertIn("couldn't be made for the log", said); self.assertTrue(D.no_ranks.isna().all()); pd.testing.assert_frame_equal(D.drop(columns=["no_ranks"]), G.drop(columns=["no_ranks"]))
+
     def test_no_team_context(self):
         (D, a), _ = self.go(team=False); self.assertNotIn("team context", a["form"]); self.assertEqual(a["ranked"], 5)             # the Dec 22 model was fit with the ranks: it takes them
         (E, b), _ = self.go(team=False, consensus_ranks=lambda *x: ({}, None)); self.assertEqual(b["ranked"], 0); self.assertGreater(np.abs(D.delta - E.delta).max(), .2)
@@ -152,6 +220,8 @@ class Switch(unittest.TestCase):
         node = next(n for n in ast.parse(SRC).body if isinstance(n, ast.FunctionDef) and n.name == "add_context")
         gate = ast.unparse(node.body[1].test); self.assertEqual(gate, "not (MIX_ON and TEAM_ON)"); self.assertNotIn("CONSENSUS_ON", ast.unparse(node))
         self.assertEqual(SRC.count("MX.pick_model(team, bool(ranks))"), 1)
+        body = ast.unparse(next(n for n in ast.parse(SRC).body if isinstance(n, ast.FunctionDef) and n.name == "build_mix"))
+        self.assertLess(body.index("k in lines"), body.index("MX.pick_model(team, bool(ranks))"))   # ranks are matched to Sleeper's players before the model is picked
 
 
 if __name__ == "__main__":

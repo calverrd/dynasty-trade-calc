@@ -43,18 +43,27 @@ def load_model(path=MODEL):
         with open(path) as f:
             m = json.load(f)
         assert m["features"] and m["trees"] and set(m["ridge"]) == set(POS) and set(m["curve"]) == set(POS)
+        # (Dec 28 2026, Opus's check) every field shown() and correction() read, so a file that parses but has lost a part is turned down here and
+        # pick_model() goes to the next model down; before, it passed here, failed in the build, and the page fell all the way to the fixed blend
+        float(m["trees_base"]), float(m["we"]), str(m["form"]), list(m["trained"])
+        assert all(len(t) == 6 and len({len(a) for a in t}) == 1 for t in m["trees"])
+        for p in POS:
+            r = m["ridge"][p]
+            assert len(m["curve"][p]) == 4 and all(c in m["features"] for c in r["f"]) and len(r["f"]) == len(r["med"]) == len(r["mu"]) == len(r["sd"]) == len(r["b"])
+            float(r["b0"])
         return m
-    except (OSError, ValueError, KeyError, AssertionError) as e:
+    except (OSError, ValueError, KeyError, TypeError, AssertionError) as e:
         print(f"  mix: no usable model ({type(e).__name__}: {str(e)[:120]}); the page keeps the fixed-weight blend")
         return None
 
 
 def pick_model(team, ranked):
     """(the fitted model this run uses, whether it may be handed the ranks). NUMBERS N237; scripts/backtests/proj_dec28/PLAN.md, Amendment 2.
-      team context made and ranks in    -> mix_model_team_cons.json, with the ranks (a player with no rank keeps a blank, as it was scored)
+      team context made and ranks in    -> mix_model_team_cons.json, with the ranks (a player with no rank keeps a blank, as it was scored).
+                                           "Ranks in" means a rank for a player Sleeper projects this run: the builder drops the others before it asks
       team context made, no rank at all -> mix_model_team.json, no ranks: the number as it was before Dec 28 (the list is last week's, or the feed is down)
       no team context                   -> mix_model.json; it takes the ranks when there are any (it was fit with them: N177)
-    A file that can't be read falls to the next line down. A model fit without the ranks is never handed them: the 0.35 step would move a player
+    A file that can't be read, or has lost a part load_model() checks for, falls to the next line down. A model fit without the ranks is never handed them: the 0.35 step would move a player
     and nothing fitted would answer for it."""
     for want, path in ((team and ranked, MODEL_TEAM_CONS), (team, MODEL_TEAM), (True, MODEL)):
         m = load_model(path) if want else None
