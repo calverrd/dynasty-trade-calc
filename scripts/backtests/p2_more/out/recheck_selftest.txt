@@ -1,0 +1,23 @@
+p2_more/recheck.py --selftest (scrambled results, as lab.py --selftest left them; no 2005-2010 lines): a second count from separate code. Classes 2011-2023 (13 classes), each held out; forward in time from 2016; 2005-2010 a check. Full-sample point differences in log loss, new minus the tab's model
+
+WR: the tab's error at 14+ 0.3163; all marks 0.4006 (lab.py 0.4006)
+  epa      here/lab.py: all +0.0036/+0.0036  lo +0.0008/+0.0009  hi +0.0070/+0.0070  head +0.0069/+0.0069  won +4.0000/+4.0000  wf +0.0052/+0.0052  no3 +0.0041/+0.0041
+  bo_gp    here/lab.py: all +0.0005/+0.0005  lo -0.0010/-0.0010  hi +0.0020/+0.0020  head -0.0015/-0.0015  won +4.0000/+4.0000  wf +0.0010/+0.0010  no3 +0.0013/+0.0013
+  pvr      here/lab.py: all +0.0013/+0.0013  lo -0.0001/-0.0001  hi +0.0028/+0.0028  head +0.0026/+0.0026  won +4.0000/+4.0000  wf +0.0026/+0.0026  no3 +0.0018/+0.0018
+  plant     here -0.2239 (its own noise; lab.py's plant -0.2266): size only
+
+RB: the tab's error at 14+ 0.3891; all marks 0.4591 (lab.py 0.4591)
+  no_nf    here/lab.py: all +0.0029/+0.0029  lo -0.0029/-0.0030  hi +0.0076/+0.0077  head +0.0005/+0.0005  won +4.0000/+4.0000  wf +0.0014/+0.0014  no3 +0.0049/+0.0049
+  rounds   here/lab.py: all +0.0027/+0.0028  lo -0.0036/-0.0037  hi +0.0081/+0.0082  head +0.0009/+0.0009  won +5.0000/+5.0000  wf +0.0014/+0.0014  no3 +0.0049/+0.0049
+  plant     here -0.2891 (its own noise; lab.py's plant -0.2984): size only
+
+TE: the tab's error at 12+ 0.2915; all marks 0.3617 (lab.py 0.3617)
+  pool     here/lab.py: all +0.0002/+0.0002  lo +0.0000/+0.0000  hi +0.0003/+0.0003  head +0.0006/+0.0006  won +1.0000/+2.0000  wf +0.0006/+0.0006  no3 +0.0002/+0.0002
+  plant     here -0.1612 (its own noise; lab.py's plant -0.1808): size only
+
+QB: the tab's error at 20+ 0.5163; all marks 0.5082 (lab.py 0.5082)
+  sack     here/lab.py: all +0.0142/+0.0142  lo -0.0011/-0.0012  hi +0.0403/+0.0397  head +0.0144/+0.0144  won +5.0000/+5.0000  wf +0.0032/+0.0032  no3 +0.0186/+0.0186
+  pool     here/lab.py: all +0.0004/+0.0004  lo -0.0000/-0.0000  hi +0.0010/+0.0011  head +0.0001/+0.0001  won +3.0000/+3.0000  wf +0.0005/+0.0005  no3 +0.0005/+0.0005
+  plant     here -0.3452 (its own noise; lab.py's plant -0.3433): size only
+
+all agree with lab.py: every point within 0.0005 (largest gap 0.00007), every range end within 0.0015, the same class counts but where a class's own difference is within 5e-05 of 0
