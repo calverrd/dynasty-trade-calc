@@ -1,0 +1,5 @@
+# last_snap with and without the ranks; 2026-12-28 21:51Z; 23144 player-games Sleeper projected and who were on the field, 2022-2025 (4 seasons, walk-forward), full PPR; 2026 not read; squared error, point differences, 95% bootstrap ranges
+last_snap's gain without the ranks: -0.0307 [-0.0517, -0.0096] | 2022 -0.016 2023 -0.067 2024 -0.028 2025 -0.012 | QB -0.100 RB -0.005 WR -0.024 TE -0.042
+last_snap's gain with the ranks (the page's form): -0.0123 [-0.0278, +0.0046] | 2022 +0.004 2023 -0.044 2024 -0.006 2025 -0.004 | QB -0.045 RB +0.007 WR -0.005 TE -0.032
+the second less the first: what the ranks take away: +0.0185 [+0.0079, +0.0283] | 2022 +0.020 2023 +0.023 2024 +0.022 2025 +0.008 | QB +0.055 RB +0.012 WR +0.019 TE +0.010
+the ranks' own gain, no last_snap: -0.1365 [-0.2154, -0.0520] | 2022 -0.023 2023 -0.276 2024 -0.149 2025 -0.103 | QB -0.226 RB +0.058 WR -0.263 TE -0.081

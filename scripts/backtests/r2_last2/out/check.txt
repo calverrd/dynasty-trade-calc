@@ -1,0 +1,7 @@
+window 3 gives the builder's own snap_l3, ppr_l3 and xfp_l3 on the builder's rows: 59211
+window 3 gives the builder's own snap_l3, ppr_l3 and xfp_l3 on every on-field row: 75966
+our number refit for 2018 against the stored one: largest gap 0.0e+00 on 3412
+the page's number for 2022 against export_cons.py's: largest gap 0.0e+00 on 5212 (weeks with ranks)
+last two against last three, snap: differs on 65% of 50303 rows, by 0.04 on average
+last two against last three, ppr: differs on 66% of 50303 rows, by 1.78 on average
+last two against last three, xfp: differs on 67% of 50303 rows, by 1.29 on average
