@@ -1,0 +1,124 @@
+# Weekly projections against the top analysts' methods: plan (filed Dec 28 2026, before any candidate is scored)
+
+**Owner, Dec 28:** "Next look at our projections model for each position. Try to make them more accurate. Take a look the attached photo. These are FantasyPros most accurate
+in-season analysts since 2021. See what you can find on their methods to help ours. Subvertadown is another analyst to check out. Don't forget to do kicker and dst. Have
+model:claudeAgent/claude-opus-5-6 check and refine your work."
+
+Shadow only. The playoff pause holds: nothing live changes, nothing is pushed. A pass here earns a place on the January list, no more.
+
+**The photo did not arrive** (no attachment reached the session). The leaders below are tallied from FantasyPros' own yearly accuracy pages, 2021-2025.
+
+## What the research found (RESEARCH.md has the sources)
+
+- **Leaders, 2021-2025 in-season:** Patrick Thorman, Sean Koerner, Jeff Ratcliffe, Joe Bond, Tyler Orginski (a tally of the yearly top 10; FantasyPros prints no multi-year table).
+- **Most have published almost nothing about how they rank.** What is on record: start from volume and team totals (Thorman, Ratcliffe / PFF, Draft Sharks), update late in the
+  week (Koerner, Boone), game simulations (Koerner, 2019), expected touchdowns over a player's own rate (Spratt).
+- **Subvertadown is the one full account:** plain linear models, 10 to 15 inputs kept only if they help with each season held out, betting lines near the top, models tuned to the
+  time of season, and a stated ceiling: kickers 0.15 to 0.30 correlation, D/ST 0.35 to 0.40.
+- **The strongest public finding is not a method.** An average of sources beat a single source in 63% of comparisons, 2015-2025 (Fantasy Football Analytics); FantasyPros' own
+  consensus finished second of all its experts in 2010.
+
+## What that means here: 20 ideas against the record
+
+RESEARCH.md lists the 20 ideas. Seventeen are already tested, live or on the January list (REGISTER.md, "Weekly projections 2013-2026" and "K / D/ST"):
+
+| Idea from the research | Where it stands here |
+|---|---|
+| Average with outside projections | Live since Dec 22 (the learned mix with Sleeper). **The experts' consensus in the mix is the largest gain on record and is off by the owner's Dec 18 ruling:** -0.276 [-0.382, -0.174] against -0.136 without it, squared error on 2022-2025. ESPN as a third source is January's J24 |
+| Shrink toward the position average | The correction can learn it; Dec 25's curved inputs (form B) failed |
+| Kicker: own implied total, not the game total | Live (K2) |
+| Kicker: volume by parts, long kicks, accuracy | Screened on 2002-2017 (kdst_v2), worse than the points pace. **Not tested since the pace began to matter (2013 on): K2f below** |
+| Kicker: the implied total bends at the top | Tested (`k_dimp_sq`), no |
+| D/ST: opponent implied points; the spread adds nothing | Live; the spread failed here too (Dec 22) |
+| D/ST: opponent traits, sacks and picks by parts | dst_lab, kdst_new (parts passed small, not built), R69 (closed) |
+| Opponent-adjusted "points allowed", tuned windows | aFPA failed development; the opponent split was rejected; the Schedule Edge inside the mix was stopped |
+| Last season fading out early | Lab F failed for K and D/ST; the player model carries last season already |
+| Top-down from team plays; pace | proj_topdown; plays a game failed its holdout (Dec 25) |
+| Expected touchdowns | In the model (expected points) |
+| Roles moved when a back is out | Team context, live Dec 24 (teammates out or back) |
+| QB: rushing, defense, own run game | In Sleeper's stat line and the mix; QB by parts was rejected |
+| Sunday re-run, late updates | The midweek check held (Dec 22) |
+| Pull players unlikely to play | The active-odds lab, 2027's first two slots |
+| Keep an input only if it helps with seasons held out | The rule every lab here follows |
+| Player props | Logged since Week 15 only; held until a season of logs exists |
+| **Models by time of season** | **Not tested: S1 below** |
+| **What the contest scores: the startable pool** | **Not tested: S2 below** |
+| Kickers on teams expected to lose (his own untested idea) | The squared spread and total were screened, nothing; not run |
+
+## Windows (CLAUDE.md rule 5: every season from 2011 the data supports)
+
+- **Players:** 2018-2025, 8 seasons, 42,514 player-games: every season Sleeper's archive has. Our own half is fit walk-forward from 2013 (snap counts). 2026 Weeks 1-15: 4,988
+  player-games (448 QB). 2026 Weeks 16-18 are cut from this lab's copies of the data and are never read.
+- **K and D/ST:** fit from 2011, scored 2016-2025, 10 seasons, each by a fit on the seasons before it (5 at the least). 2026 Weeks 3-15 as a veto. This is the first K and D/ST
+  test under the floor: the labs before it fit from 2000 and scored from 2004.
+
+## Part S: weekly player projections (3 looks, counted in 2026; this dataset is far past its cap of 8 on the owner's say, Dec 22 to 28)
+
+Rows, live form, measures: weekly_dec25's, imported. The live form is the fixed blend plus the learned correction (ridge 3000 and trees, averaged) on its 85 inputs, team
+context in, no expert ranks. 2018-2021: each season held out of the other three. 2022-2025: walk-forward from 2018.
+
+- **S1. Time of season.** Two inputs added to the correction: the week, and a flag for Weeks 1-4. Source: Subvertadown fits "different models tuned to the time of season".
+- **S2. The startable pool.** The correction is fit with rows inside FantasyPros' weekly pool (by Sleeper's number: QB 20, RB 40, WR 50, TE 15) counted twice. Source: the
+  contest scores only that pool. One weight, no grid.
+- **S3. QBs only: a lighter penalty.** Dec 25's form A (the ridge penalty half the position's rows) gained only at QB (-0.145 [-0.245, -0.046]) and failed on a pairs tie
+  across all positions. That was seen, so 2018-2025 can't test a QB-only version. Form A never read 2026: **S3 is scored once on the QB rows of 2026 Weeks 1-15,** fit on
+  2018-2025.
+
+**S1 and S2 pass if all four hold,** squared error against the live form (weekly_dec25's rule, two candidates):
+1. all eight seasons: lower, its 97.5% range below 0 (the wider of player and season-week clusters, 3,000 draws);
+2. 2018-2021: lower, in 3 of 4 seasons;
+3. 2022-2025: lower in 3 of 4 seasons, and no position worse with its 95% range wholly above 0;
+4. bias-matched miss not higher, start / sit pairs not lower.
+Then 2026 Weeks 1-15 once, a veto only (those weeks were used before): vetoed if squared error is higher and pairs are lower. 2026 is not read for a form that fails 1-4.
+
+**S3 is a lead** if its squared error on those QB games is lower with a 95% range below 0 and pairs are not lower. A lead is not a pass: it goes to January as one frozen run
+on 2026 Weeks 16-18 and 2027. Otherwise it is dropped.
+
+## Part K: kickers and D/ST (3 looks, counted in 2026, on the K / D/ST dataset)
+
+Rows, base, fit, measure: kdst_v2's table and kdst_v3's helpers, imported from main. Standard scoring, Weeks 3+, closing lines.
+
+- **K1. The live kicker form fit from 2011** (not 2000). The floor needs this answer: January either refits from 2011 or the owner states an exception (NUMBERS R77).
+- **K2f. Field goals only in the pace.** K1 with the team's pace counted on field-goal points alone (makes at 3 / 4 / 5; no extra points, no misses), the same 8-game pull.
+  Source: Subvertadown, "'sum of all FGs' is the component with the highest predictive value"; misses carry nothing forward. Extra points follow touchdowns, which the implied
+  total already carries.
+- **D1. The live D/ST inputs refit from 2011** (kdst_v3's control, against the same from 2000). Same reason as K1.
+
+**K1 and D1 are "no worse" tests:** *worse* if the pairs range is wholly below 0 or the squared-error range wholly above 0; *better* if the pairs range is above 0 and squared
+error is not higher; otherwise *no worse*. Kicker ranges at 97.5% (two candidates), D/ST at 95%.
+**K2f passes** against K1 if its pairs gain has a 97.5% range above 0, it is better in 7 of 10 seasons, squared error and mean-matched miss are not worse; and it must be no
+worse than the live form's fit from 2000 (pairs and squared error). 2026 Weeks 3-15: vetoed if pairs and squared error are both worse.
+
+## Hand-set for the lab (a NUMBERS row only if something is built)
+
+Weeks 1-4 for the early flag; weight 2 for pool rows; the pool sizes (FantasyPros'); half the QB rows as the penalty (Dec 25's form A); 2016 as the first scored K / D/ST
+season (5 training seasons from 2011); the 8-game pull (the live pace's, P13).
+
+## Before this was filed (no candidate was fit or scored)
+
+- **Step 0, players:** our own model, walk-forward: 4.7007 average miss on 25,131 rows through 2026 Week 14 (4.7005 on file). The live form on the 42,514 rows: RMSE 6.2993
+  on 2018-2021 and 5.8351 on 2022-2025 here, 6.3006 and 5.8354 on file (Dec 25); the fixed blend and Sleeper match to the last digit. The team-context inputs come from
+  today's downloads, which nflverse has since corrected. Every candidate is set against the live form as built here, on the same rows.
+- **Step 0, K and D/ST:** kdst_v2's three printouts rerun: kickers match exactly, D/ST to the last digit. `kd.py check`: the fit from 2000 equals `forms.walk` on 4,637
+  team-weeks (largest gap 0); the field-goal pace is made the way the table's pace is (checked against the table's own column); a row with a missing input is left out.
+- `sk.py check` printed the live form's rows and counts only: 41.5% of rows are in the pool, 23.4% in Weeks 1-4.
+
+## Where I'd look hardest for my own error
+
+1. **2022-2025 has confirmed about ten weekly looks already, and 2018-2021 chose the live form's inputs.** A pass here is weak evidence on its own; that is why it only earns
+   a January slot. Nothing in this lab can be called a fresh check except S3's QB rows, and those are few (448).
+2. **S3 was chosen after seeing form A's result by position.** The 2026 rows are the only fair test of it, and 2026 Weeks 1-15 were used as a veto for other forms.
+3. **S2's pool is ranked among players who took the field,** not Sleeper's whole feed. The weights touch training rows only, so nothing leaks, but the live build would rank
+   the feed.
+4. **K1 and D1 with 5 to 14 training seasons** will be noisier than fits on 16 to 25. "No worse" with a wide range is not "the same".
+5. **The live form's own numbers moved a little with today's downloads** (above). If a candidate's gain is of that size, it is nothing.
+6. **Cutting 2026 Weeks 16-18:** done on the raw files (weekly stats, snaps, injuries, rosters, expected points, play-by-play, team stats, and the scores in games.csv)
+   before any table was built. Both scripts stop if a 2026 week past 15 is in their rows.
+
+## How to rerun
+
+    export REPO=<an export of main> RAW_DIR=~/dec22_raw LAB_DIR=~/dec22_lab SL=~/sl GIT_DIR=<this repo>/.git
+    # stack_lab/README.md on main: fetch.py, dump_frame.py, run_base.py, xframe.py, join.py, build_stack.py, ecr.py; kdst_v2: fetch.py, rows.py, panel.py, ratings.py, base.py, forms.py dev
+    # weekly rosters into RAW_DIR as ros_<year>.csv (2013 on); then ../dec24_day/wk_module.py build  (writes tc_rows.pkl)
+    python3 kd.py check; python3 sk.py check        # parity only
+    python3 kd.py score; python3 sk.py score        # out/kd.txt, out/sk.txt

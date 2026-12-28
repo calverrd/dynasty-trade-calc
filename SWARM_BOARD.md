@@ -10,6 +10,10 @@
 - [ ] **Shadow-score P-04 hit window:** Switch to Years 1–3 in shadow mode and compare drift on prospects/buckets before promoting.
 
 ## Handoff Log
+### Dec 28, weekly projections against the top analysts' methods: plan filed — Claude (Fable 5.2)
+- **Owner:** look at the projections for each position, the most accurate FantasyPros rankers' methods and Subvertadown's, kickers and D/ST too; Opus 5.6 checks. The photo of the leaders didn't arrive; they are tallied from FantasyPros' yearly pages.
+- **Files (new):** `scripts/backtests/proj_dec28/` (`PLAN.md`, `RESEARCH.md`, `sk.py`, `kd.py`); `scripts/backtests/REGISTER.md` (3 looks on the weekly data, 3 on K / D/ST).
+- **Before any score:** step 0 matches the record (our model 4.7007 against 4.7005; the 42,514 rows and their counts; kickers exactly, D/ST to the last digit). 2026 Weeks 16-18 are cut from the lab's copies of the data. No candidate has been fit or scored. Shadow only; nothing live changes; not pushed.
 ### Dec 28, the 2011 floor: second round of corrections — Claude (Fable 5.2)
 - **Checker (Claude Opus 5.6), second pass on 99e72d0: not confirmed, six points, all wording or row numbers. Each checked against the files; all six hold.**
 - **Fixed.** (1) The floor row is **N236** and the rework rows **R74-R81**: N235 is PR #4's (`rookies-beta-recency`), and this board had R74 as the next free row. (2) R81: `main`'s R69 already ran, failed and was closed Dec 26; the row no longer reads as if it were still to run. (3) `main`'s R68: one step left on frozen weights fit from 2000; keep, refit or drop is the owner's call. (4) N236's last cell no longer says the year was never compared. (5) `jan_age/PLAN.md` line 4: which scripts refuse before Week 18. (6) Added to section 13 and R76 / R80: P12, P13, the live age curve (lab 53), `main`'s R70, the Rookies 2.0 career number's in-season part, `main`'s J63. `AGENTS.md` gains "picks a form".
