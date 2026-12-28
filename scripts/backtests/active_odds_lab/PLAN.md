@@ -165,3 +165,13 @@ id link is printed.
 strings, the frame holds objects). Seen before it stopped: the row counts (13,321 report rows, 2019 to 2026 Week 15), 0.3% of 3,253 Questionable rows with no id
 link, the Out check (0.08%), 594 roster-active rows with no snap. No odds, no score. Fixed by giving both columns one type; nothing else changed.
 
+**Second run, Dec 28: Stage A scored (out/active_odds_out.txt).** Both variants pass; the write-up is in README.md. After the scores were read, one report line was
+added and the script rerun (same scores): the same scored rows by his role (recent snap share 60%+, 30-60%, under 30%) and last practice status. It is a breakdown,
+not a fit; nothing was chosen from it.
+
+**Looked at for Stage B, Dec 28 (counts only, no error scored): Sleeper's archive can't grade it.** Of the Questionable player-weeks in the test who did not play,
+5% to 12% a season have a Sleeper projection in the archive; of those who played, 93% to 99%. Sleeper drops the number of a player who ends up sitting. So the
+archive holds no "what the page would have shown" for the weeks that matter most to Stage B, and a carried-forward stand-in is the weak assumption this plan already
+names. The site's own run logs do keep Sleeper's number before kickoff (data/projlog), but only for late 2026. **Stage B as "the shown number x the odds" therefore
+waits for a season of logs (2027).** What Stage A alone supports is a "plays N%" note beside a Questionable player, with his number left as it is: the owner's call.
+

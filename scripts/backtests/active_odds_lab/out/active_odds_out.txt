@@ -1,0 +1,57 @@
+2026 rows end at Week 15 (Amendment 3: nothing past Week 15 may be read)
+injury-report rows 13321 (2019-2026); game-day roster status: ACT 8970, INA 3531, RES 774, CUT 30, DEV 6, EXE 5, RSR 2, RET 1, E01 1, missing 1
+Questionable rows whose player never appears in the snap file (no id link, read as inactive): 0.3% of 3253; of those, roster ACT 11%
+label: played an offensive snap; roster ACT with no snap 594, INA / RES with a snap 0
+label check: Out rows that played a snap 0.08% (must be under 1%)
+role found for 96% of rows; label rows 13275, active rate 63.1%; Questionable 3253 rows, active 62.2%
+scored 2020: 425 rows (trained on 2019-2019, 371 rows)
+scored 2021: 433 rows (trained on 2019-2020, 796 rows)
+scored 2022: 458 rows (trained on 2019-2021, 1229 rows)
+scored 2023: 489 rows (trained on 2019-2022, 1687 rows)
+scored 2024: 412 rows (trained on 2019-2023, 2176 rows)
+scored 2025: 352 rows (trained on 2019-2024, 2588 rows)
+scored 2026: 313 rows (trained on 2019-2025, 2940 rows)
+self-tests: walk-forward, injected row (0.85), every variant moves Questionable rows — passed
+
+## Questionable (fit and scored on Questionable rows only): 2882 rows, 2020-2026 (7 seasons), active 62.4%
+  a) status x practice + position            vs status-only: log loss 0.6392 Δ-0.0237 [-0.0339, -0.0136] better 7/7; Brier 0.2238; Questionable-DNP cell miss 0.032 (n 462)
+     by practice status (shown / actual, n): DNP 39%/43% (462), FP 76%/71% (575), LP 64%/64% (1802), None 73%/72% (43)
+  b) a + role + games missed + body part     vs a) status x practice + position: log loss 0.5961 Δ-0.0431 [-0.0554, -0.0305] better 6/7; Brier 0.2044; Questionable-DNP cell miss 0.032 (n 462)
+     by practice status (shown / actual, n): DNP 39%/43% (462), FP 74%/71% (575), LP 64%/64% (1802), None 74%/72% (43)
+
+## pass rule (PLAN.md amendments): log loss range below 0 vs its reference, better in 5+ of 7 seasons, Questionable-DNP cell within ±0.05 with 200+ rows
+  a) status x practice + position            -> PASS
+  b) a + role + games missed + body part     -> PASS
+  Stage A winner: b) a + role + games missed + body part
+
+Questionable, by final practice status (shown with variant b / actual active rate): DNP n 462 39% / 43%; FP n 575 74% / 71%; LP n 1802 64% / 64%; None n 43 74% / 72%
+
+Questionable, by part of the season (report only; shown a / shown b / actual, n):
+  Weeks 1-6    DNP   40% / 43% / 41%  (n 129)
+  Weeks 1-6    FP    77% / 76% / 73%  (n 165)
+  Weeks 1-6    LP    65% / 67% / 63%  (n 569)
+  Weeks 1-6    None  72% / 81% / 100%  (n 7)
+  Weeks 7-12   DNP   40% / 38% / 45%  (n 139)
+  Weeks 7-12   FP    76% / 71% / 68%  (n 224)
+  Weeks 7-12   LP    65% / 63% / 65%  (n 605)
+  Weeks 7-12   None  72% / 74% / 87%  (n 15)
+  Weeks 13-18  DNP   39% / 38% / 42%  (n 194)
+  Weeks 13-18  FP    77% / 74% / 73%  (n 186)
+  Weeks 13-18  LP    64% / 62% / 65%  (n 628)
+  Weeks 13-18  None  73% / 71% / 52%  (n 21)
+  late weeks only, 16-18, 2020-2025: DNP n 99 shown a 38% actual 39%; FP n 83 shown a 77% actual 71%; LP n 301 shown a 64% actual 61%; None n 8 shown a 77% actual 12%
+
+Questionable, by role and last practice status (report only, added after the run; shown b / actual, n):
+  backup (under 30%)       DNP  23% / 34%  (n 98)
+  backup (under 30%)       FP   61% / 55%  (n 152)
+  backup (under 30%)       LP   45% / 47%  (n 290)
+  no recent game           DNP  19% / 12%  (n 16)
+  no recent game           FP   47% / 33%  (n 42)
+  no recent game           LP   38% / 42%  (n 69)
+  part-time (30-60%)       DNP  36% / 42%  (n 126)
+  part-time (30-60%)       FP   76% / 78%  (n 171)
+  part-time (30-60%)       LP   61% / 66%  (n 556)
+  starter (60%+ of snaps)  DNP  50% / 49%  (n 222)
+  starter (60%+ of snaps)  FP   86% / 85%  (n 210)
+  starter (60%+ of snaps)  LP   74% / 71%  (n 887)
+  starters by position (actual, n): QB DNP 28% (25); QB FP 79% (29); QB LP 42% (139); RB DNP 45% (31); RB FP 95% (20); RB LP 74% (112); TE DNP 48% (27); TE FP 87% (38); TE LP 75% (155); WR DNP 54% (139); WR FP 85% (123); WR LP 77% (481)

@@ -148,5 +148,14 @@ say("\nQuestionable, by part of the season (report only; shown a / shown b / act
 for (bd, pr), g in q.groupby(["band", "pr"], observed=True):
     say(f"  {bd:12} {pr:5} {g[names[0]].mean():.0%} / {g[names[1]].mean():.0%} / {g.y.mean():.0%}  (n {len(g)})")
 say("  late weeks only, 16-18, 2020-2025: " + "; ".join(f"{pr} n {len(g)} shown a {g[names[0]].mean():.0%} actual {g.y.mean():.0%}" for pr, g in q[q.week >= 16].groupby("pr")))
-T[["season", "week", "gsis_id", "full_name", "position", "st", "pr", "y", "base"] + list(VAR)].to_csv(os.path.join(OUTD, "p_active.csv.gz" if not SMOKE else "p_active_smoke.csv.gz"), index=False)
+# (Dec 28, added AFTER the first scored run was read: a breakdown of the same scored rows, report only, nothing fit or chosen) by his role.
+# The label is "played an offensive snap", so a deep backup who dressed and never got on the field counts as inactive; a manager asks about starters.
+# Bands of his recent snap share (snap_ew): 60%+ a starter, 30-60% a part-timer, under 30% a backup. Report bands only: no number on the site reads them.
+q = q.assign(roleband=np.where(q.role_missing > 0, "no recent game", np.where(q.snap_ew >= .6, "starter (60%+ of snaps)", np.where(q.snap_ew >= .3, "part-time (30-60%)", "backup (under 30%)"))))
+say("\nQuestionable, by role and last practice status (report only, added after the run; shown b / actual, n):")
+for (rb, pr), g in q[q.pr != "None"].groupby(["roleband", "pr"]):
+    say(f"  {rb:24} {pr:4} {g[names[1]].mean():.0%} / {g.y.mean():.0%}  (n {len(g)})")
+say("  starters by position (actual, n): " + "; ".join(f"{po} {pr} {g.y.mean():.0%} ({len(g)})" for (po, pr), g in q[(q.roleband.str.startswith("starter")) & (q.pr != "None")].groupby(["position", "pr"])))
+T = T.assign(snap_ew=I.loc[T.index, "snap_ew"])
+T[["season", "week", "gsis_id", "full_name", "position", "st", "pr", "snap_ew", "y", "base"] + list(VAR)].to_csv(os.path.join(OUTD, "p_active.csv.gz" if not SMOKE else "p_active_smoke.csv.gz"), index=False)
 open(os.path.join(OUTD, "active_odds_out.txt" if not SMOKE else "active_odds_smoke.txt"), "w").write("\n".join(lines) + "\n")

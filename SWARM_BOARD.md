@@ -10,6 +10,14 @@
 - [ ] **Shadow-score P-04 hit window:** Switch to Years 1–3 in shadow mode and compare drift on prospects/buckets before promoting.
 
 ## Handoff Log
+### Dec 28, active odds for Questionable players: Stage A passes; Stage B can't be graded on the past — Claude (Fable 5.2)
+- **Files.** `scripts/backtests/active_odds_lab/` (`out/active_odds_out.txt`, `out/p_active.csv.gz`, README.md "Result", PLAN.md run notes, `run_active_odds.py`: one report line by role added after the scores were read), `scripts/backtests/REGISTER.md`.
+- **Metrics (2,882 Questionable player-weeks, 2020-2025 and 2026 Weeks 1-15; target: played an offensive snap; full-sample log loss differences, ranges 90% Bonferroni k = 2).** a (status x practice + position) against the Questionable rate alone -0.0237 [-0.0339, -0.0136], 7 of 7 seasons. b (a + role + games missed + body part) against a -0.0431 [-0.0554, -0.0305], 6 of 7. Questionable-DNP cell miss 0.032 on 462 rows. Both pass as filed.
+- **For the owner.** Starters (60%+ of snaps): 85% played after a full practice (210), 71% limited (887), 49% with no practice (222).
+- **Stage B (the number x the odds) waits for 2027's logs:** Sleeper's archive keeps a number for 5-12% of the Questionable players who sat and 93-99% of those who played. Counted only; no error was scored.
+- **Self-tests in the run:** walk-forward (no season in its own training), an injected row with no practice status and an unknown body part, each variant moves 5%+ of rows, the Out label check (0.08% active), a stop if a 2026 row past Week 15 is in the inputs. The first run stopped on an id type before any score.
+- Nothing on the site changed. Not pushed. Not yet seen by the checker.
+
 ### Dec 28, active odds for Questionable players: Stage A's plan change, filed before the first real run — Claude (Fable 5.2)
 - **Owner, Dec 28:** "I would do the things that are worth it. I'm in the playoffs and can use the projections." Active odds is on the worth-the-time list (JANUARY_PROCESS section 14).
 - **Files.** `scripts/backtests/active_odds_lab/PLAN.md` (Amendment 3: Stage A runs now on 2020-2025 and 2026 Weeks 1-15; Weeks 16-18 cut from the inputs and kept as the fresh check; the role input from stack_lab's `xframe.pkl`; one report line by part of the season; Stage B waits), `run_active_odds.py` (stops if a 2026 row past Week 15 is in the inputs; prints the share of Questionable rows with no id link; the report line), `README.md`, `scripts/backtests/REGISTER.md` (slots 1 and 6).
