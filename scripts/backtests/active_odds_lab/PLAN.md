@@ -128,3 +128,36 @@ see the Questionable players who played, so Stage B adds those weeks back (below
     projection, so they're dropped and counted.
   - **Peek on record:** the smoke printed one real report line for 2024, Questionable players who played vs their
     projection by practice status (DNP −3.16, n 17). It is a report line, not a gate.
+
+## Amendment 3 (Dec 28 2026, filed before the first real run): Stage A runs now, on 2020-2025 and 2026 Weeks 1-15
+
+**Owner, Dec 28,** after the triage of the January weekly list (JANUARY_PROCESS.md section 14): "I would do the things that are worth it. I'm in the playoffs and can use
+the projections. Particularly if they are more accurate than what sleeper is saying." This lab is on that list. No real run exists yet: the Dec 20 runs shuffled the
+labels or the odds, and the one real line printed then is on record above.
+
+**What changes: when it runs, and the last three weeks of 2026.**
+- Stage A runs now, not after Week 18. Trained from 2019 (the data limit above), scored on 2020-2025 and on **2026 Weeks 1-15**: seven seasons, the seventh three
+  weeks short. The pass rule is unchanged (range below 0 against its reference, better in 5 of 7 seasons, the Questionable-DNP cell within 0.05 with 200+ rows; k = 2).
+- **2026 Weeks 16-18 are cut out of the three input files** (injury rows, roster rows, snap rows) after the download and before the script reads anything. They are
+  the fresh check: once Week 18 is final, the winner as fit on 2019-2025 and 2026 Weeks 1-15 is scored on them once. That check is report only (three weeks is about
+  150 Questionable rows, too few to gate).
+- **The role input comes from `xframe.pkl`** (stack_lab/xframe.py: the builder's own `snap_ew` on every game with a stat line or an offensive snap, 2013 to 2026
+  Week 15), not from `pl_base.py`'s D, which is not built on this machine. It is the same input, as the live build makes it, read the same way: his last row before
+  that week. Variant a does not use it.
+- **One report line is added before the run:** Questionable rows by part of the season (Weeks 1-6, 7-12, 13-18), shown against actual, for each variant. The use the
+  owner has in mind is Weeks 17-18, where teams rest players and shut them down; the test's 2026 stops at Week 15, so 2020-2025's late weeks are the only evidence
+  for that stretch. Report only; no gate, no choice made from it.
+
+**What does not change.** The variants (a, then b against a), the label (played an offensive snap), the fit on Questionable rows only, the self-tests.
+
+**Stage B does not run under this amendment.** It was written on Dec 20 against the fixed blend. The page has shown a learned mix since Dec 22, and since Dec 24 that
+mix reads which teammates are out or back. Stage B has to be pointed at the number the page shows now, in an amendment of its own, before it runs.
+
+**What a pass gives now.** A table for the owner: how often a Questionable player has played, by his last practice status. Nothing on the site changes. The plan's
+caveat stands: the odds describe the Friday report, so they apply after it is out.
+
+**Where I'd look hardest for my own error:** (1) the cut of Weeks 16-18 is by hand on three files; the script prints the last 2026 week it sees, and the run stops if
+it is past 15. (2) nflverse keeps only the week's last practice status, so "limited" may hide a Wednesday miss. (3) The label needs the id file's link from a snap-count
+id to a player id; a player without one reads as inactive. The Out check (under 1% active) guards the other direction only, so the share of Questionable rows with no
+id link is printed.
+

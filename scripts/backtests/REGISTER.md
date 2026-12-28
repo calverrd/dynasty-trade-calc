@@ -74,6 +74,7 @@ Pressure-to-sack rate isn't scored in January either: last, about 10%, sack rate
 4. drop `baseline_ppr` 45%. This is a removal test: its "pass" means the model is no worse without it;
 5. league-scoring gap scaled by the N153 ratio 40%;
 6. active odds Stage A with role and body part 35%;
+   - **Dec 28, before any real run (active_odds_lab/PLAN.md, Amendment 3):** on the owner's Dec 28 answer to section 14, slots 1 and 6 (Stage A, variants a and b, k = 2) run now on 2020-2025 and 2026 Weeks 1-15, not in 2027. 2026 Weeks 16-18 are cut from the inputs and are the fresh check, report only. Stage B (slot 2) does not run under it: it was written against the fixed blend and needs an amendment of its own.
 7. start/sit odds with spread from the ranges 35%;
 8. "teammate out" from the reserve list 30%. **Replaced Dec 21 by the snap-rows look** (train on every game with an offensive snap, then reset the RB / WR / TE
    weights; one look, about 60%, Fable review 12; scripts/backtests/snap_rows/PLAN.md). It ties for third by chance and runs first, after step 0. "Teammate out" waits for 2028.

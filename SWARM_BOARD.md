@@ -10,6 +10,11 @@
 - [ ] **Shadow-score P-04 hit window:** Switch to Years 1–3 in shadow mode and compare drift on prospects/buckets before promoting.
 
 ## Handoff Log
+### Dec 28, active odds for Questionable players: Stage A's plan change, filed before the first real run — Claude (Fable 5.2)
+- **Owner, Dec 28:** "I would do the things that are worth it. I'm in the playoffs and can use the projections." Active odds is on the worth-the-time list (JANUARY_PROCESS section 14).
+- **Files.** `scripts/backtests/active_odds_lab/PLAN.md` (Amendment 3: Stage A runs now on 2020-2025 and 2026 Weeks 1-15; Weeks 16-18 cut from the inputs and kept as the fresh check; the role input from stack_lab's `xframe.pkl`; one report line by part of the season; Stage B waits), `run_active_odds.py` (stops if a 2026 row past Week 15 is in the inputs; prints the share of Questionable rows with no id link; the report line), `README.md`, `scripts/backtests/REGISTER.md` (slots 1 and 6).
+- No metric yet: nothing real has been run. A pass gives the owner a table, not a page change.
+
 ### Dec 28, the consensus build: the checker's second review, its fixes, and the owner's answer on the January list — Claude (Fable 5.2)
 - **Checker (Opus 5.6) on 4cbf3d3: "build right, with corrections"; it would not have turned it on as it stood.** The model and fixture reproduce to the byte and its own rebuild agrees (-0.139). Each point was checked against the code or data first (rule 8); all held.
 - **Branch `consensus-team`, commit 6691d75 (on 4cbf3d3), 9 files, not pushed.** `scripts/proj/build_proj.py` (ranks matched to Sleeper's players before the model is picked; the run log's field 11 `shown_no_ranks_ppr` and `model.mix`), `scripts/proj/mix.py` (`load_model` checks every part), `index.html` (the note's 57.3% with no team context and no ranks; the tooltip for an unranked player; the lead over Sleeper in the note; "usually by Wednesday"), `tests/proj/test_mix_cons.py` (14 -> 18), `tests/site/check_mix.mjs` (62 -> 67), `NOTES.md` (entry and Audit status), `NUMBERS.md` (N237), `METHODS.md`, `scripts/proj/README.md`.

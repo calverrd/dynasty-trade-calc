@@ -18,6 +18,10 @@ rng = np.random.default_rng(20)
 # ---------------------------------------------------------------- rows and label
 I = pd.read_csv(os.path.join(WD, "inj_rows.csv.gz")); R = pd.read_csv(os.path.join(WD, "roster_rows.csv.gz"))
 I = I.drop_duplicates(["season", "week", "gsis_id"])
+# (Amendment 3, Dec 28 2026) run before Week 18: 2026 Weeks 16-18 are cut from the inputs by hand and stay unseen. Stop if any is here.
+CUT = int(os.environ.get("ACTIVE_LAST_WEEK_2026", "15"))
+last26 = max([int(x[x.season == 2026].week.max()) for x in (I, R) if (x.season == 2026).any()], default=0)
+say(f"2026 rows end at Week {last26} (Amendment 3: nothing past Week {CUT} may be read)"); assert last26 <= CUT, "2026 rows past the cut are in the inputs"
 I = I.merge(R[["season", "week", "gsis_id", "status"]], on=["season", "week", "gsis_id"], how="left")
 say(f"injury-report rows {len(I)} ({I.season.min()}-{I.season.max()}); game-day roster status: " + ", ".join(f"{k} {v}" for k, v in I.status.fillna("missing").value_counts().items()))
 miss_wk = sorted({(s, w) for (s, w), g in I.groupby(["season", "week"]) if g.status.isna().all()})
@@ -27,6 +31,9 @@ if miss_wk: say(f"weeks with no roster file rows, skipped (not scored as inactiv
 SNP = pd.read_csv(os.path.join(WD, "snap_rows.csv.gz"))
 I = I[I.status.isin(["ACT", "INA", "RES"])].merge(SNP, on=["season", "week", "gsis_id"], how="left")
 I["y"] = (I.offense_snaps.fillna(0) > 0).astype(int)
+assert not ((SNP.season == 2026) & (SNP.week > CUT)).any(), "2026 snap rows past the cut are in the inputs"
+_ids = set(SNP.gsis_id); _q = I[I.report_status == "Questionable"]
+say(f"Questionable rows whose player never appears in the snap file (no id link, read as inactive): {(~_q.gsis_id.isin(_ids)).mean():.1%} of {len(_q)}; of those, roster ACT {(_q[~_q.gsis_id.isin(_ids)].status == 'ACT').mean():.0%}")
 say(f"label: played an offensive snap; roster ACT with no snap {int(((I.status == 'ACT') & (I.y == 0)).sum())}, INA / RES with a snap {int(((I.status != 'ACT') & (I.y == 1)).sum())}")
 out_act = I[I.report_status == "Out"].y.mean(); say(f"label check: Out rows that played a snap {out_act:.2%} (must be under 1%)")
 assert out_act < 0.01, "label check failed: Out players show as active"
@@ -134,5 +141,11 @@ say(f"  Stage A winner: {winner or 'none (Stage B does not run)'}")
 q = T[T.st == "Questionable"]
 say("\nQuestionable, by final practice status (shown with variant b / actual active rate): " + "; ".join(
     f"{k} n {len(g)} {g['b) a + role + games missed + body part'].mean():.0%} / {g.y.mean():.0%}" for k, g in q.groupby("pr")))
+# (Amendment 3) report only: by part of the season. The owner's use is Weeks 17-18; 2026 here stops at Week 15
+q = q.assign(band=pd.cut(q.week, [0, 6, 12, 18], labels=["Weeks 1-6", "Weeks 7-12", "Weeks 13-18"]))
+say("\nQuestionable, by part of the season (report only; shown a / shown b / actual, n):")
+for (bd, pr), g in q.groupby(["band", "pr"], observed=True):
+    say(f"  {bd:12} {pr:5} {g[names[0]].mean():.0%} / {g[names[1]].mean():.0%} / {g.y.mean():.0%}  (n {len(g)})")
+say("  late weeks only, 16-18, 2020-2025: " + "; ".join(f"{pr} n {len(g)} shown a {g[names[0]].mean():.0%} actual {g.y.mean():.0%}" for pr, g in q[q.week >= 16].groupby("pr")))
 T[["season", "week", "gsis_id", "full_name", "position", "st", "pr", "y", "base"] + list(VAR)].to_csv(os.path.join(OUTD, "p_active.csv.gz" if not SMOKE else "p_active_smoke.csv.gz"), index=False)
 open(os.path.join(OUTD, "active_odds_out.txt" if not SMOKE else "active_odds_smoke.txt"), "w").write("\n".join(lines) + "\n")

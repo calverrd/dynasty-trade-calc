@@ -15,3 +15,10 @@ PLAN.md is the plan, filed before any real run. The Dec 20 smoke runs shuffled t
 
 `--smoke` on either script checks the code without producing results: Stage A shuffles the labels and scores LAST
 only, and Stage B shuffles the odds and scores 2024 only.
+
+## Dec 28: Stage A runs now (PLAN.md, Amendment 3)
+The owner asked for the worth-the-time items now. Stage A is scored on 2020-2025 and 2026 Weeks 1-15; Weeks 16-18 are cut from the inputs and kept as the fresh check.
+1. `python3 prep_inputs.py <work> 2019 2026`, then cut 2026 past Week 15 from `inj_rows.csv.gz`, `roster_rows.csv.gz` and `snap_rows.csv.gz` (the run stops if any is left).
+2. `python3 run_active_odds.py <work> <lab>/xframe.pkl 2026 out` (the role input is stack_lab's `xframe.pkl`).
+Stage B waits for an amendment of its own (it was written against the fixed blend).
+
