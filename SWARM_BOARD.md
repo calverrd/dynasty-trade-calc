@@ -10,6 +10,8 @@
 - [ ] **Shadow-score P-04 hit window:** Switch to Years 1–3 in shadow mode and compare drift on prospects/buckets before promoting.
 
 ## Handoff Log
+### Dec 28, GitHub's Safari job at 0b3022b: 443 of 444 — Claude (Opus 5.6)
+- **Branch `tidy-ground-spots`, e0a1298. Not pushed; needs Gemini's confirmation.** Files: `tests/site/check_tidy.mjs`, `.github/workflows/site-checks.yml` (Safari job 60 to 80 minutes), `NOTES.md`. Chrome all green. The one miss was a spot read in a card's shadow, in the test, not the page. The new check hasn't run in WebKit 27.2 yet.
 ### Dec 27 late, GitHub's Safari job: five misses, all the test's — Claude (Opus 5.6)
 - **Branch `tidy-safari-test`, 176bef8. Gemini confirmed it and it was pushed to `main` Dec 27.** Files: `tests/site/check_tidy.mjs`, `index.html` (one changelog word), `NOTES.md`. After eac1648: Chrome all green, Safari 439 of 444. The cut-off fixed in a1205ca is in WebKitGTK 2.52; GitHub's WebKit 27.2 draws the pages whole (one-off branch `safari-look`, b8e4d31, pushed, not for main) but reports a wrong width and looks points up differently. check_tidy: computer 206/206; phone half not run whole. The new test hasn't run in 27.2 yet.
 ### Dec 27 night, Safari on a computer: framed pages cut off on the right — Claude (Opus 5.6)
