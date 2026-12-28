@@ -444,6 +444,7 @@ different filter, and it silently looks like a worse model rather than a wrong t
   - J7. Betting-line step (top_down_blend_test, graded live since Week 13: 4.264 -> 4.247): move it into the live blend
     for next season if it misses less in at least 4 of Weeks 13-17 and start / sit isn't worse; else it stays a
     scorecard line.
+    **That rule was stopped Dec 20 (JANUARY_PROCESS §7):** J7 is judged in the 2022-2025 backtest, bias-matched, on closing and on Tuesday's lines (J34); the live weeks can only veto. Plan and code: j7_lines_step on `main`.
     **N1 cutover (Dec 18 2026): from Week 16 the projection trains from 2013, not 2020 (NUMBERS N1).** Weeks 13-15 of
     this check were graded on the 2020-trained projection, Weeks 16-17 on the 2013-trained one. Both sides of the
     comparison use our projection, so the switch moves both; read Weeks 13-15 and 16-17 apart before calling it.
@@ -610,7 +611,7 @@ different filter, and it silently looks like a worse model rather than a wrong t
     class; P6–P7 on the real head-to-head games the Bessel check used. P8–P9 act only before games are played. Plan and
     pass rule filed before any run, every season the data supports (rule 5). A Dec 12 descriptive check of P1 (no pass
     rule) is in scripts/backtests/priors_check/: QBs with no last season averaged 10.15 PPR a week in 2020–2025.
-  - J17. Role Forecast "≈ PPG" calibration, WR (lab 57 passed, Dec 13): a quadratic curve on the forecast (Q; the hinge
+  - J17. **Dropped Dec 22 (JANUARY_PROCESS §7): Role Forecast v3 replaced it on the current season.** As filed: Role Forecast "≈ PPG" calibration, WR (lab 57 passed, Dec 13): a quadratic curve on the forecast (Q; the hinge
     H passed too, weaker) removes WR's bowl-shaped bias. The bias reads low at both ends and high in the middle: top
     decile −0.39 → +0.11, full-curve MADB 0.32 → 0.14, jackknife t 3.96, MAE −0.009, ranks unchanged. RB and TE: no.
     Before shipping (Gemini's review, checked):

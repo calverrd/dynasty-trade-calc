@@ -37,7 +37,7 @@ nothing ships without the owner's call after the bar below.
   8.59). A search of the repo finds none of them. The kicker labs on record are:
   - Fable's Dec 9–10 refit check (NOTES: 4,311 kicker games, 2016–25);
   - the dome / wind lab (scripts/backtests/k_dome_wind/, Dec 18: `wind_lin` and `wind15` passed, `nodome` didn't);
-  - jan_prework Lab F (the early-season prior, never run).
+  - jan_prework Lab F (the early-season prior; run Dec 18, failed. This said "never run" until Dec 28).
   The incumbent is taken from those, and the lab prints its own numbers for it.
 
 **The Dec 20 call** dropped the weekly second looks. This is a new lab the owner asked for, with a new kind of input

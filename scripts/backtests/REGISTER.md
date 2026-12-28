@@ -85,13 +85,15 @@ Pressure-to-sack rate isn't scored in January either: last, about 10%, sack rate
   - the weekday fit with status inputs off (10%). It can't be graded on history yet: past weekday statuses weren't
     saved until the practice archive started Dec 20.
 
+- **What this list leaves out (Dec 28; JANUARY_PROCESS §14 has the count).** Filed since, with no slot above: J67 `last_snap`, the J60 ranges repair, the J45 (a) weather shares, ESPN (J24), J7. If the items §14 calls worth it are run in 2027 they
+  are J67, ESPN, J45 (a) and the ranges repair: four of eight (start / sit is now scored in 2026). J7 and R65-R70 have no slot: any that runs takes one of the four left and needs its line here first.
+
 **Under the cap, no order needed:**
-- K / D/ST: 5 (kicker lab 3, Lab F 2);
+- K / D/ST: 5 as counted on Dec 21 (kicker lab 3, Lab F 2). **None left to run:** Lab F had been run Dec 18 and failed; the kicker lab was scored Dec 21 and failed;
 - Hold values: about 6;
 - 2028 list: 6.
 
-- **Lab F, K / D/ST:** the kicker part and the D/ST part, 1 each. Registered Dec 21; run under the kicker lab's bar
-  first (jan_prework).
+- **Lab F, K / D/ST:** the kicker part and the D/ST part, 1 each. Run Dec 18, failed for both (jan_prework/out/lab_f.txt). The re-run registered Dec 21 is dropped.
 - The weekly count no longer includes the kicker lab's 3, which moved to K / D/ST.
 
 ## Prospect classes 2011–2023 (WR 414, RB 283, TE 183, QB 150)
@@ -324,7 +326,8 @@ The rookie drafts of 2025 and 2026 in the same public 12-team superflex leagues,
 
 ## Weekly projections 2013–2026
 - **Dec 20 (owner, after Fable's fifth review): weekly second looks dropped.** January re-scores only the weekly items
-  that passed, under bias-matched scoring (JANUARY_PROCESS §7), on 2026 as the unseen season:
+  that passed, under bias-matched scoring (JANUARY_PROCESS §7), on 2026 as the unseen season
+  (**not unseen for item 2:** its "5 of 5 seasons" were 2022-2026, nm_garbage_out.txt; only the weeks after that run are fresh):
   - nearmiss item 1: ESPN in the blend for WR (fitted 0.25–0.3) and TE (a third each; fitted 0.3), after the ESPN
     pregame check;
   - item 2: WR garbage-free target shares (0.10–0.90).
@@ -357,7 +360,7 @@ The rookie drafts of 2025 and 2026 in the same public 12-team superflex leagues,
 
 - **Dec 24 (owner: "Refine our usage score and projections"; scripts/backtests/dec24_day, PLAN.md part W, filed before scoring; scored in 2026; k = 1):** the learned mix with team context: Sleeper's feed added up by team against the line and itself, his share, teammates out
   or back, his QB, rest. Inputs chosen on 2018-2021 (9 kinds, 8 combinations, 9 strengths tried there).
-  - **Passes, 2022-2025 once:** against the live number -0.166 [95% -0.214, -0.118], 4 of 4; as the site builds it -0.150 [-0.198, -0.101]. Start / sit pairs 57.0% -> 57.4%. **2026 Weeks 1-15 (second use for this tool, a veto only):** -0.046 [-0.147, +0.041]. Built.
+  - **Passes, 2022-2025 once:** against the live number -0.166 [95% -0.214, -0.118], 4 of 4; as the site builds it -0.150 [-0.198, -0.101]. Start / sit pairs 57.0% -> 57.4%. **2026 Weeks 1-15 (second use for this tool, a veto only):** -0.046 [-0.147, +0.041] as scored; -0.040 [-0.142, +0.051] as built (the figure in NUMBERS N220). Built.
   - **Tried in development and stopped:** hurt exits from play-by-play, defenders and linemen ruled out, the Schedule Edge inside the mix, the other team's sums. **Thrown out as a leak:** our own numbers added up over the players who took the field.
 - **Dec 25 2026 (Gemini's handoff, sent by the owner; scripts/backtests/weekly_dec25, plan and code filed before the one run; scored in 2026; k = 4), on the live form's own inputs, 2018-2025:**
   - **Passes: `last_snap`,** his snap share in his last game with a stat line, in our model and the correction: -0.036 [98.75% -0.058, -0.015], 8 of 8 seasons; 2018-2021, which Gemini never used, -0.031, 4 of 4. In the correction alone -0.015 [-0.024, -0.006], 8 of 8. **For January's refit (J67); nothing shipped.**
@@ -383,7 +386,7 @@ The rookie drafts of 2025 and 2026 in the same public 12-team superflex leagues,
 - **Dec 28 2026, start / sit odds on the shown number (`startsit_shown/PLAN.md`; filed with its code before the run; 1 look, scored in 2026):** the owner: "fix these". Four divisors refit on the consensus build's number (2022-2025 decides, season left out; 2026 Weeks 1-15 a used veto) and the 70% / 83% caps lifted where 5-point buckets hold. It spends part of the first unseen check filed for QB's 11.2 (R59, runbook step 14).
 - **The projection ranges, Dec 24 2026 (scripts/backtests/dec24_day, PLAN.md parts X and Y, each filed before its run; scored in 2026; k = 2 after one check).** Check: the day's new projections didn't move them (18.1% under, 22.3% over on the builder's rows; 18.2% / 22.1% before).
   Two repairs scored on 2023-2025, every game he was on the field for: neither passes its own rule (all eight ends 17-23%). C (learn from games without a touch too, then a factor per position and end): 27.8% / 19.1% -> 20.4% / 20.1%, range error -0.0530 [97.5% -0.0626, -0.0445], 2026 agrees; RB low 16.8%, TE low 24.4%. J60 in January. Fable (D24-05): those low-end shares turn on floors a hair above 0; rechecked and true (part AA). J60 is rescored with rounded ends and ties counted.
-- **Dec 21 (owner): kicker "where drives stall" lab** (scripts/backtests/k_drive_stall/PLAN.md; January, shadow; a
+- **Dec 21 (owner): kicker "where drives stall" lab** (scripts/backtests/k_drive_stall/PLAN.md; **scored Dec 21, none passed**; filed as January, shadow; a
   new lab with a new kind of input, not a second look). k = 3, Bonferroni 3:
   - Block A, fourth-down go rate in field goal range, close games (win probability 20–80%) (1);
   - Block B, red-zone stall share, offense and opponent defense (1);

@@ -49,8 +49,8 @@ RED_TEAM_CHECKLIST.md lists the runnable checks each prospect lab prints.
 | WR EPA (frozen) | new information | best-two RPS + not worse on the page's label | veto only |
 | ~~TE variants~~ | **waits for 2028** (Dec 21 budget order; HaSS and weight are a stopped line, yard share is below the cap) | — | — |
 | ~~RB ridge vs L2 logistic~~ | **waits for 2028** (Dec 21 budget order; when it runs: keep the ridge unless the range clears 0) | — | — |
-| WR garbage-free target shares | new information | MAE + bias gate + squared error | decide, because it is frozen now |
-| ESPN in the WR / TE / QB blend | new information | MAE + bias gate + squared error | decide (the pregame-snapshot check passed Dec 22, narrowly and on one week; see §3's J24 note) |
+| WR garbage-free target shares | new information | MAE + bias gate + squared error | veto only: 2026's played weeks were in its first scoring (2022–2026). Said "decide" until Dec 28 |
+| ESPN in the WR / TE blend (QB dropped, REGISTER Dec 20) | new information | MAE + bias gate + squared error | decide (the pregame-snapshot check passed Dec 22, narrowly and on one week; see §3's J24 note) |
 | Game-day active odds | new information | log loss (A), then squared error and bias (B) | decide, as one of seven first-look seasons |
 
 ## 3. Order
@@ -156,7 +156,7 @@ zeroes Doubtful, and each snapshot stamps its model.
 Before January:
 - **Bias-matched scoring replaces the 0.05 PPR bias gate.** Shift each challenger to the incumbent's mean by position
   before scoring, then compare. A pure 0.05 shift buys about 0.0075 MAE, more than several items that "passed".
-  Re-score those items: P1 × 0.75, last-2, garbage-free shares, and the betting-line pair.
+  Re-score those items: P1 × 0.75, last-2, garbage-free shares, and the betting-line pair. (The owner's Dec 20 list of January's weekly work, further down, has neither P1 × 0.75 nor last-2; a Dec 21 note in jan_prework/PLAN.md re-scores them. On hold until the owner says: section 14.)
 - **Start/sit tiers ranked by the average of the sources compared,** not by one source (Sleeper from 2022, the base model
   before). Add points lost per wrong call on pairs within about 3 projected points. Print deeper tiers for the 24-team
   league.
@@ -187,8 +187,8 @@ the order without the commit times.
 
 **Reopened Dec 22 by the owner** (branch `models-dec22`; REGISTER): Projections, Role Forecast, Schedule Edge and the kicker formula have new versions there. Once they're on main, January refits them with 2026 in (stack_lab/README.md has the
 order), rebuilds the 2016–2025 stats files and finish-ranges.json, and drops J17, R33 and J6's re-weighting. NUMBERS R65–R67 are the open questions on them.
-**From Gemini's pass on them (Dec 22):** `carry_over` (build_proj.py) can't tell that a player changed teams mid-week, so one who signs with a team that has already played keeps his old number until the next run of a new week. Store each
-player's team in proj.json and carry a number only when it hasn't changed. Rare: 18 of 619 players had changed teams at all by Week 15. Test: test_mix.py `CarryOver`. The redraft site's copy of build_proj.py changes with it.
+**From Gemini's pass on them (Dec 22):** `carry_over` (build_proj.py) can't tell that a player changed teams mid-week. **Fixed Dec 28 on `dec28-fixes`** (off main; not pushed until the owner says): proj.json stores the team each number was made for. The first
+description here was half right: a man who left a team still to play for one that had played wasn't carried, he was projected again for the old team, because the builder goes by his last game. Both are fixed; the wider fault is J68 (section 14).
 
 **Last week's "Out" tags on Tuesday and Wednesday (found Dec 22, both sites, older than the weekly models).** `projOf` shows 0 for anyone Sleeper has as Out, Doubtful, IR, PUP or suspended, and most Out tags on a Tuesday are left over from the
 game just played: 28 players on Dec 22, nine of them projected for 10+ points by Sleeper. The redraft Cheat Sheet has counted such a tag only from the Thursday after the team's last game since Dec 21 (`tagsFreshFrom`), so its number and the
@@ -207,7 +207,7 @@ Stats page's disagree until then.
 **Owner's call (Dec 20): drop the weekly second looks.** January's weekly work is:
 - the Sleeper archive rewrite check (done Dec 22);
 - re-scoring the weekly items that passed (WR / TE ESPN blends, WR garbage-free shares) under bias-matched scoring,
-  with 2026 unseen;
+  with 2026 unseen (true for ESPN; the garbage-free shares had read 2026's played weeks);
 - the Questionable active-odds lab.
 - **J67 (Dec 25): `last_snap` in build_proj.py's inputs and the correction's,** in the refit with 2026 in. Passed on 2018-2025, 8 of 8 seasons (scripts/backtests/weekly_dec25). 2026 can veto it, once; Weeks 16-18 are the only fresh ones. Small: about -0.036 squared error.
 
@@ -456,8 +456,8 @@ take it off is untested. [First written as "at most about a third"; corrected af
 | Now, with his yes | Start / sit odds: the 70% cap and the divisors | A shown number known to be off; the order of players doesn't change, so it helps how sure to be, not whom to start |
 | Done Dec 28 | Ranges: re-check around the consensus number | **They hold** (proj_dec28/out/ranges_cons.txt, report only): players with a stat line, 19.8% / 23.1% under / over before and 20.2% / 22.4% now on 2022–2025. The repair of the older faults (J60, the TE and WR floors) is still January's |
 | Now, with his yes | J31 the Cheat Sheet's chance to play moves between builds | Its filed test (the average of several fits) uses old seasons, not Weeks 16–18, so it can run now. [First listed under January: corrected after the checker's second pass.] It changes a shown number |
-| Now | `carry_over` and a mid-week team change | A bug fix; allowed during the pause |
-| Now | The contradictions between the files | Wording |
+| Built Dec 28, not pushed | `carry_over` and a mid-week team change | A bug fix; allowed during the pause |
+| Done Dec 28, not pushed | The contradictions between the files | Wording |
 | January | The refits with 2026 in, and J30, J39, J42 with them | They need the finished season |
 | January | J67 `last_snap` | It changes our model, so all three mix models must be refit around it. Doing that now means doing it twice, for about a quarter of the consensus's gain on the number before, and less on top of the consensus. It rides the refit, as filed |
 | January | S4-fresh, J29, "expect next", J34 part A, J45 (a) and (c) | Each is graded on Weeks 16–18 or on the whole of 2026 |
@@ -524,8 +524,12 @@ Schedule Edge and the weather table from 2011 or an exception (section 13); R68.
 
 **The looks, counted by the year each is scored (REGISTER: "a look counts in the year it's scored").** Scored in 2026 and so outside 2027's eight: active odds Stage A and the ranges re-check (both Dec 28). For 2027 if the rest runs then: J67, ESPN, the weather shares refit (J45 a), the start / sit odds and the ranges repair (J60 with the TE and WR floors): five, three left of eight. Active odds Stage B needs all of 2027's run logs, so it would be scored after that season and is not a 2027 look. Any of the five scored before January 1 comes off 2027's count. [The first count said six and left out J45 (a); the second said seven and counted by the year filed; corrected after the checker's second pass.]
 
-**Contradictions between the files, to clean before January (found Dec 28; wording only):** (1) the runbook step 23 still refits J17 / R33, which section 7 drops; (2) this
-branch's runbook step 17 and NOTES still give J7 the "4 of 5 weeks" rule, which is stopped; (3) P1 / R4 / R2: the runbook scores them, `jan_prework` re-scores them, section 7
+**J68 (filed Dec 28 2026, from the `carry_over` fix; a bug, no look): a traded player is projected on his old team until he plays for the new one.** The builder takes his team, line and opponent from his last game. In the logs of Weeks 13–16 (36 runs) it hit two
+players, once each; one was 5.35 from us against Sleeper's 3.7. Also three players in the Dec 28 file have a number of ours while Sleeper has them on no team. The fix touches the inputs (his shares were earned on the old team), so it goes with the refit.
+**J69 (filed Dec 28 2026): the Cheat Sheet's rest-of-season model reads 2015 on.** Whether it should read back to 2011, the floor, is open: new weights would have to be fit with it. The J31 test keeps today's window so that it changes one thing.
+
+**Contradictions between the files (found and cleaned Dec 28; wording only; on this branch and `dec28-fixes`). Two are not settled by wording and are the owner's: whether P1 / R4 / R2 run at all (3), and which items take the free slots (6). As found:** (1) the runbook step 11 (first written here as 23) still refits J17 / R33, which section 7 drops; (2) this
+branch's runbook step 5 (first written here as 17) and NOTES still give J7 the "4 of 5 weeks" rule, which is stopped; (3) P1 / R4 / R2: the runbook scores them, `jan_prework` re-scores them, section 7
 stops "retesting P1–P3"; (4) ESPN at QB: section 3 says WR / TE / QB, REGISTER drops the QB shift; (5) garbage-free shares: REGISTER calls 2026 unseen, but "5 of 5 seasons"
 from a 2022 start means 2026's played weeks were scored; (6) REGISTER fills the eight slots while J7 claims one and J67, J60, J45 and R65–R70 have none; (7) `main`'s NUMBERS
 still plans R69, which is closed; (8) Lab F reads as still to run in two places and as failed Dec 18 in two; (9) the kicker drive-stall lab reads "January, shadow" and

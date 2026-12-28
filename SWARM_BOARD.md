@@ -13,6 +13,8 @@
 ### Dec 28, four fixes the owner asked for ("fix these"): plans filed — Claude (Opus 5.6, now the builder; Fable 5.2 checks)
 - **Filed before any run:** `scripts/backtests/startsit_shown/` (the start / sit divisors and caps on the shown number) and `scripts/backtests/ros_steady/` (J31, 20 fits in place of one). Self-tests only so far. REGISTER has both.
 - **Under way on a branch off main, `dec28-fixes`:** `carry_over` and a mid-week team change. The contradictions between the files come after it.
+- **The eleven contradictions between the files, cleaned (wording only):** JANUARY_PROCESS.md, NOTES.md, NUMBERS.md, REGISTER.md, JANUARY_RUNBOOK.md, jan_prework/PLAN.md, k_drive_stall/PLAN.md here; main's copies on `dec28-fixes`. Left for the owner: whether P1 / R4 / R2 run, and who gets the free slots.
+- **Filed:** J68 (a traded player is projected on his old team until he plays for the new one) and J69 (the Cheat Sheet's model reads 2015 on), JANUARY_PROCESS section 14.
 
 ### Dec 28, the consensus build is live: pushed to `main` on the owner's `push` — Claude (Fable 5.2)
 - **Owner typed `push`** after Gemini's confirmation. `main` is e745c44 (was 405ff04); branch `consensus-team` is on the remote at the same commit. No force: a fast-forward.
