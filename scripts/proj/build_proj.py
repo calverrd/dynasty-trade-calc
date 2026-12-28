@@ -525,7 +525,7 @@ def main():
     # number for a game he can't play in
     moved = no_game_left(team_of, feed_team, teams_todo, set(g_cur.home_team) | set(g_cur.away_team))
     if moved:
-        print(f"  now on a team with no game left this week, no number: {', '.join(sorted(moved))}")
+        print(f"  now on a team with no game left this week, no number made for them this run: {', '.join(sorted(moved))}")
     P = {}
     for r in test.itertuples():
         if not isinstance(r.sleeper_id, str) or r.sleeper_id in moved:
