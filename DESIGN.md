@@ -60,7 +60,7 @@ Three levels and no more: the page, a card on it, a tile set into the card. A ca
 - The tokens, sizes, numbers and row rhythm above, on Trade Calc, League (Rankings, Season, Draft & Picks, History), Trade Chart and the player card.
 - Keep the one-row header from Dec 25 as it is. No bottom bar.
 - **[changed]** The switch: "New layout" beside Glass in the header's settings row (`#btnTidy`).
-- Trade Calc: a grid. "How to use this tab" and the five buttons share the first row, then the two sides; from 1200px the call is on the left and the market check on the right. The side you're working in lifts. Main numbers 24 to 26px (20 to 24 in Compact).
+- Trade Calc: a grid. "How to use this tab" and the buttons share the first row, then the two sides; from 1200px the call is on the left and the market check on the right. The side you're working in lifts. Main numbers 24 to 26px (20 to 24 in Compact).
 - Player card: a floating panel with 18px corners, 560px wide; the four numbers on top and the ? button, as on a phone.
 - Trade Chart: a player on one line, a second only for a strategy tag or a note.
 - **[changed]** `check_tidy.mjs` has a test that a computer with the switch saved still gets the usual page. Replaced by part P (stage 2).
@@ -71,8 +71,11 @@ Three levels and no more: the page, a card on it, a tile set into the card. A ca
 - **[changed]** Top bar as live: the title and three buttons, then the league and the two source links, then the tabs. Not one line.
 - Tap targets 44 by 44px. **[changed]** Exempt: links inside a sentence, the Weather page's names in running text, and the two source links in the top bar (38px tall; taller would cover the round buttons). Rank cells and chips aren't taps; the row is.
 - League rows 72px at most, Trade Chart rows 66px at most (54 in Compact), rank cells `minmax(45px, auto)`.
-- Trade Calc (owner approved the picture, Dec 27): each side is its own card; a player's row is his mark, name, position and age, value and ×, with an injury always in view and the other marks back under See why; the verdict's order is the call, its numbers, See why and Even it out, then any warning. No picture letters: the page's own labels come back when the layout is off. How the idea finder works is behind its "?".
-- Trade Calc: both sides and the short verdict on one screen; "See why" and "Even it out" one tap away; every warning in view.
+- Trade Calc, both widths (owner's pictures, Dec 28). **Each side is its own card:** a quiet label ("You send", "You get from") over the team, no A or B beside it; the total, and under it only what the adjustment adds ("+2,445 adj"), nothing when there's none; a phone's + level with the total. A player's row is his mark, name, age, value and ×; his position is on the mark alone, an injury stays beside his name, and on a phone the other marks wait for See why. **The swap button sits on the seam** (beside each other from 1024px, one over the other below it) and stands in for the page's own.
+- **The call, short:** a pill in the colour of the card's light (rose Pass / Lean no, emerald Take it / Lean yes, blue Coin flip), one line, who it's for and how many of KTC and FantasyCalc agree, four numbers, the two sources in one bar, the pick to ask for when the page has one, then See why and Even it out. Above a phone's bottom bar for a one-for-one trade at 390 by 844. It is copied from the page's own card (`call()` in tidy.js): nothing is worked out again, a sentence it doesn't know is shown whole, and a card it can't read is left as the page draws it.
+- Plus is emerald and minus rose on every number, however small (owner). The page's own card greys the ones too small to count; See why still does.
+- Cautions about the numbers stay in view (a price from one source, last season's odds, a player on the wrong side, no teams picked). The page's sentences ("you lose", "likely rejected", "split market") are under See why on a phone; on a computer the call's open with "How this rules-based read works" and the sources' with "How this adds up". There the amber ones (they may turn it down, a split market) stay in view as well.
+- No picture letters on a phone: the page's own labels come back when the layout is off. How the idea finder works is behind its "?".
 - Player card: the numbers on top of Overview are copied from the page, never worked out again. Fine print goes behind ? only if it's on the `NOTES` list, so a new warning can't be hidden by accident.
 
 ## 5. Framed pages (stage 4)
