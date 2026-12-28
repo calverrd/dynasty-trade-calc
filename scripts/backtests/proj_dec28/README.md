@@ -109,7 +109,10 @@ a rank, 0.10 without), 200 of 4,988 by a point or more (4.0%), 12 by two or more
 -0.191 [-0.347, -0.034]. **A real build, Dec 28 15:17Z,** three ways on the same pinned downloads (copies of main's builder and the branch's, a generic client name;
 Week 16, one game left, DET and NYG): the branch with the switch off writes main's file field for field; as built, only `m` differs, for the same 25 players, 0.40 points
 on average, 1.69 at most, 2 by a point or more; 25 of 25 had a rank, scraped the same day; the run's log keeps each one's consensus points. Not in the plan; added to see
-the builder itself run. In all three the ranges step failed on that one-game slate with the same error, so it is not from this change (being looked at).
+the builder itself run. **In that first set the ranges step failed in all three with the same error. That was my scratch copy, not the site:** the copies had no `data/stats`
+folder, which the kicker and D/ST range constants read. With it in place (a second set, same pinned inputs) the ranges build in all three: the branch with the switch
+off again equals main in every field, ranges included; as built, `m` and `r` differ, for the same 30 players, every range in order (P20 <= P50 <= P80), a middle moving
+0.23 points on average and 1.70 at most. So the ranges follow the new number; whether their widths still fit it is the open point 3 below.
 
 **The rates the page prints** (`page_rates.py`: the page's own count, `dec24_day/wk_page.py`'s, 2022-2026 with 2026 through Week 15, 28,132 player-games). As built 57.3%
 against Sleeper's 55.9% (+1.37 points [+0.71, +1.99], 5 of 5 seasons); on the same pairs as the Dec 24 number 57.35% against 56.93% (+0.42 [+0.10, +0.76], 5 of 5).
