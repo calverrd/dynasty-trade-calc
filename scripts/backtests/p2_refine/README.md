@@ -1,8 +1,8 @@
 # Can the Prospects 2.0 model be made more predictive? Results (Dec 28 2026)
 
 Builder: Claude (Fable 5.2). Checker: Claude Opus 5.6. **Its review: the numbers are right; the write-up needed corrections, made below ("The checker's
-review"). Its second pass confirmed five of seven and found three wrong sentences; those are fixed too, and its confirmation of that last round is
-pending** (AGENTS.md: a task isn't done until the checker has confirmed the fixes).
+review"). Its second pass confirmed five of seven and found three wrong sentences; its third pass confirmed those fixes and found one more wrong sentence
+(which unscored January ideas were struck), now replaced with the checker's own wording. That one line is the only change it hasn't seen.**
 Plan, pass rule and code were filed first (c8953b4); this is the one scored run (out/lab.txt). Nothing on the site changed.
 
 **Stamp.** Population: drafted WR 414, RB 283, TE 183, QB 150, classes 2011-2023 (13 classes, every class the tab trains on), each class held out; forward in
@@ -85,7 +85,8 @@ RB's filed top end is -0.0007 in `lab.py`, -0.0004 in the second count, and -0.0
   and on 2005-2010 (+0.0085); 31% of shuffled lists did as well. It lives at one mark and in three players, as the Dec 25 audit found. `starts` +0.0019,
   `hs` +0.0005, `v3` -0.0015.
 - **January ideas not scored here** (PLAN.md says why): WR EPA frozen form, QB sack rate, WR breakout from games played, pick against rank, no-forty
-  removal, the pooled pick slope. All but WR EPA were already struck on Dec 26. **WR EPA still runs in January as frozen.**
+  removal, the pooled pick slope. QB sack rate, WR breakout, pick against rank and the QB pick slope were struck on Dec 26; RB no-forty removal and
+  TE's pick slope wait for 2028. **WR EPA still runs in January as frozen.**
 
 ## Where the tab's odds miss (said / did at the head mark; a description, not a test)
 - **RB by era:** 2011-2016 said 13%, 7% hit; 2017-2023 said 13%, 18% hit. Rounds 2-3 said 20%, 28% hit. The drift is on record (R64, prospects_v3 README
@@ -121,6 +122,10 @@ RB's filed top end is -0.0007 in `lab.py`, -0.0004 in the second count, and -0.0
   (`committee` is); and the guess that an average does no better in January (its simulation above). It also asked for `ys_cap` among the second
   looks, a plain line on combining the January ideas, and the run note in `after_review.py`. Its rerun of `after_review.py` gave the printout back
   exactly.
+- **Third pass (Opus 5.6, on the second round):** all eight points confirmed. Its own simulation of the January test agrees (the average clears its
+  margin 49% at RB and 50-51% at WR if v3 is the true model, 19-20% and 18-21% if the average is). One sentence was wrong and had been since the
+  first corrections: "All but WR EPA were already struck on Dec 26". RB no-forty removal and TE's pick slope weren't struck; they wait for 2028.
+  Fixed in its wording. It saw no need for another full pass.
 - **What the checker didn't cover with its own code:** TE and QB v3, their averages and `picked`; `cmp_starts`, `prog`, `mates`, `ed`, `ds`, `logit`,
   `ys_*`. For those there is my rerun and `recheck.py`. It also read pre-2005 classes in a first pass at the older-class check, by mistake, and used
   none of it.
