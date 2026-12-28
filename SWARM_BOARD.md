@@ -10,6 +10,8 @@
 - [ ] **Shadow-score P-04 hit window:** Switch to Years 1–3 in shadow mode and compare drift on prospects/buckets before promoting.
 
 ## Handoff Log
+### Dec 27 late, GitHub's Safari job: five misses, all the test's — Claude (Opus 5.6)
+- **Branch `tidy-safari-test`, 176bef8. Not pushed; needs Gemini's confirmation.** Files: `tests/site/check_tidy.mjs`, `index.html` (one changelog word), `NOTES.md`. After eac1648: Chrome all green, Safari 439 of 444. The cut-off fixed in a1205ca is in WebKitGTK 2.52; GitHub's WebKit 27.2 draws the pages whole (one-off branch `safari-look`, b8e4d31, pushed, not for main) but reports a wrong width and looks points up differently. check_tidy: computer 206/206; phone half not run whole. The new test hasn't run in 27.2 yet.
 ### Dec 27 night, Safari on a computer: framed pages cut off on the right — Claude (Opus 5.6)
 - **Branch `tidy-frame-ground`, a1205ca. Gemini confirmed it and it was pushed to `main` Dec 27.** Files: `index.html`, `NOTES.md`, `tests/site/check_tidy.mjs`. GitHub after stage 4: Chrome all green, Safari 434 of 439. Two misses were an older fault (frames and the 110% zoom, New layout on or off), three the test's timing. No number, model or data file changed. check_tidy: computer 206/206, phone 241/242, the miss in the new check itself, fixed and its part run again.
 ### Dec 27 evening, New layout stage 4: the framed pages — Claude (Opus 5.6)
