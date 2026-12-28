@@ -2,7 +2,7 @@
 
 Builder: Claude (Fable 5.2). Checker: Claude Opus 5.6. **Its review: the numbers are right; the write-up needed corrections, made below ("The checker's
 review"). Its second pass confirmed five of seven and found three wrong sentences; its third pass confirmed those fixes and found one more wrong sentence
-(which unscored January ideas were struck), now replaced with the checker's own wording. That one line is the only change it hasn't seen.**
+(which unscored January ideas were struck), now replaced with the checker's own wording, and a last check of that line confirmed it. The checker has confirmed every fix.**
 Plan, pass rule and code were filed first (c8953b4); this is the one scored run (out/lab.txt). Nothing on the site changed.
 
 **Stamp.** Population: drafted WR 414, RB 283, TE 183, QB 150, classes 2011-2023 (13 classes, every class the tab trains on), each class held out; forward in
