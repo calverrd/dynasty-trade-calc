@@ -483,7 +483,7 @@ on every season the data supports (rule 5). Model changes ship in January.
 |---|---|---|
 | P1–P9 | Hand-set priors | NOTES J16 |
 | R1 | Projection training window (N1) | Refit from the earliest season every input supports; walk-forward against the README's 2022–2025 table **Done Dec 18 2026: 2013 start, see N1.** |
-| R2 | Projection input windows (N2) | A few window lengths, walk-forward, same table **Run Dec 18 (shadow): last 3 → 2 passes; see N2.** **Closed Dec 28 2026** (scripts/backtests/r2_last2 on `swarm/dec-updates`, rules filed first, 2018–2025): last 2 beats last 3 by itself (squared error −0.021 [−0.041, −0.002], 4 of 4 on the unseen 2018–2021), but on top of `last_snap` (J67, January) it adds −0.007 [−0.023, +0.009], 3 of 8. Last 3 stays. |
+| R2 | Projection input windows (N2) | A few window lengths, walk-forward, same table **Run Dec 18 (shadow): last 3 → 2 passes; see N2.** **Closed Dec 28 2026** (scripts/backtests/r2_last2 on `swarm/dec-updates`, rules filed first, 2018–2025): on 42,514 player-games last 2 beats last 3 by itself (squared error −0.021 [95% −0.041, −0.002]; on the unseen 2018–2021 −0.031 [−0.068, +0.006], 4 of 4), but on top of `last_snap` (J67, January) it adds −0.007 [−0.023, +0.009], 3 of 8. Last 3 stays. |
 | R3 | Projection pool (N3) | How many real starters the 4-week rule leaves out, and what a longer window costs **Run Dec 18 (shadow): see N3.** |
 | R4 | Projection fit settings (N5) | Alpha and leaf size over a small grid; the ridge / boosting split by position **Run Dec 18 (shadow): alpha 10 passes; see N5.** **Closed Dec 28 2026: the owner dropped it; no January re-score.** |
 | R5 | Streamers band (N8) | Wider and narrower bands on 2022–2025: usable rate and list size |

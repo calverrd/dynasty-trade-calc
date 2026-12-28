@@ -610,7 +610,7 @@ different filter, and it silently looks like a worse model rather than a wrong t
       keep redraft rank, not rdv): add rdv and RDV_MED to next season's tag rows to test other cuts.
   - (Dec 18, owner's calls) Filed before 2026's last weeks are seen: J11's tiebreak (the formula if it beats the base
     rate and PPG alone on base season 2025, else PPG alone; jan_age/PLAN.md); P1 × 0.75 / R4 alpha 10 / R2 last 3 → 2
-    re-scored one by one and together on 2026 Weeks 15-18 (jan_prework/PLAN.md "January confirmation"); TE's lower
+    re-scored one by one and together on 2026 Weeks 15-18 (jan_prework/PLAN.md "January confirmation"; **closed Dec 28 by the owner, not re-scored**); TE's lower
     tail (2026 alone 17-23% or the TE lower quantile reopens). QB-vs-QB start / sit divisor 11.2 wired (N142).
   - (Dec 18) Staged, nothing scored: J1 `scripts/age/build_sell_table.py` (parity with the shipped table on 2015-2024,
     every cell; the age-curve table isn't reproducible from a recount and keeps its by-hand numbers until its recipe is
