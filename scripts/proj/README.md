@@ -21,6 +21,7 @@ The page (Stats tab → Projections, League tab → Matchups) shows, since Dec 2
   when it is for the week after the stats on file, and shows the number without it otherwise.
 - **The Weather tab's schedule** (`build_venues.py` → `data/venues.json`): every game's kickoff and stadium, from the same games.csv. New stadium: add its coordinates to stadiums.json.
 - **Later in the week** (`carry_over`): teams that have played keep their p, m, r and weather from the earlier run, so their number doesn't change after kickoff. "mix" describes this run only.
+  `tm` in the file is the team each number was made for (Dec 28 2026): a number is kept when that team's game is over, not when the team he is on today has played. A player whose new team has no game left this week (`no_game_left`) gets no number.
 - **The expert consensus** (Dec 28 2026; `CONSENSUS_ON`, `mix.pick_model`, `mix_model_team_cons.json`; NUMBERS N237, N177; scripts/backtests/proj_dec28): a third source between the two steps, with team context kept on.
   `consensus_ranks` reads FantasyPros' weekly ranks from DynastyProcess's public copy (`fetch_fp_ecr.py`). This week's ranks in: the model fit with them. No rank for any player Sleeper projects (the list is still last week's, the feed
   is down, every ranked team has kicked off): `mix_model_team.json` and no ranks, the number from before. No team context: `mix_model.json`, with the ranks if any. "mix" in the file says which: `consensus`,

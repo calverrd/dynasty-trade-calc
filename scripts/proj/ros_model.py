@@ -4,7 +4,8 @@ It is the redraft site's model (that repo's ROS lab, runs 1, 3 and 4) without th
 (Dec 18). Everything the daily build and the backtest share lives here, so the site can't drift from what was graded: build_ros.py makes data/ros.json with
 it, scripts/backtests/ros_tags/lab.py grades it. The steps:
   1. per position, a ridge model for each stat a game over the rest of the season (from season-to-date, last-4 and last-season rates, expected stats, team
-     volume and shares) and a boosted model for the share of his team's games he plays; trained on every season since 2016 at six cutoffs;
+     volume and shares) and boosted models for the share of his team's games he plays (20 on halves of the players, averaged: class Halves); trained on every season
+     since 2016 at six cutoffs;
   2. each stat capped, then combined with his season-to-date rate; the chance of playing combined with the share he has played so far (ros_coef.json);
   3. his injury tag sets the chance game by game (chance(), PLAN_2.md in scripts/backtests/ros_tags): ruled out, how often such players were back 1, 2, 3 … games
      later; on IR, nobody before four games out, then how often they were back after that. The page applies this step with that day's tags (csChance in
@@ -13,6 +14,7 @@ Hand-set numbers and where they come from: NUMBERS N195.
 """
 from __future__ import annotations
 
+import hashlib
 import re
 import warnings
 
@@ -31,6 +33,8 @@ PPR = dict(pass_yd=.04, pass_td=4, pass_int=-2, rush_yd=.1, rush_td=6, rec=1, re
 CAP = 2.0                                      # a stat may reach twice his best rate (season, last four, last season) plus his position's average
 MEAN_GAMES = 2                                 # that average is over players with 2+ games, as graded (the redraft site's build uses everyone; it moves a few stats by a hair)
 AV_LO, AV_HI, SCALE_LO, SCALE_HI = .01, 1.0, .25, 4.0   # guards against wild inputs, wide enough to matter for fringe players only
+
+FITS = 20                                      # (Dec 28 2026, J31) boosted fits a position for the chance of playing, each on about half the player-seasons. Hand-set; tested against one fit, no other count tried (N195)
 
 
 def score(st, s=PPR):
@@ -114,9 +118,30 @@ def feats(f):
     return X.fillna(0.0)
 
 
+def halves(pid, season):
+    """Which of the FITS fits a player-season is in: one bit each of MD5("player id|season"). It depends on nothing else, so the same data gives the same fits, and one
+    player more or less leaves everyone else's draw alone."""
+    h = int(hashlib.md5(f"{pid}|{int(season)}".encode()).hexdigest(), 16)
+    return [bool((h >> b) & 1) for b in range(FITS)]
+
+
+class Halves:
+    """The average of FITS boosted fits. One fit takes another path when its data changes at all: with no new games the chances moved 1.3 points on average and up to 6;
+    these move 0.3 and 1.5, and miss by no more (scripts/backtests/ros_steady on the notes branch; NOTES J31)."""
+
+    def __init__(self, t, X, y):
+        from sklearn.ensemble import HistGradientBoostingRegressor
+        inn = {k: halves(*k) for k in set(zip(t.pid, t.season))}
+        m = np.array([inn[k] for k in zip(t.pid, t.season)], bool)
+        # early_stopping off: on, it holds out a random tenth of a big training set, so the same data gave a different model every run
+        self.fits = [HistGradientBoostingRegressor(max_iter=150, learning_rate=0.05, min_samples_leaf=40, early_stopping=False).fit(X[m[:, b]], y[m[:, b]]) for b in range(FITS)]
+
+    def predict(self, X):
+        return np.mean([f.predict(X) for f in self.fits], axis=0)
+
+
 def fit_models(train):
-    """{position: {stat: ridge model, "_avail": boosted model}}, weighted by the games each player went on to play."""
-    from sklearn.ensemble import HistGradientBoostingRegressor
+    """{position: {stat: ridge model, "_avail": boosted models}}, weighted by the games each player went on to play."""
     from sklearn.linear_model import RidgeCV
     from sklearn.pipeline import make_pipeline
     from sklearn.preprocessing import StandardScaler
@@ -127,9 +152,7 @@ def fit_models(train):
         for s in STATS:
             m[s] = make_pipeline(StandardScaler(), RidgeCV(alphas=np.logspace(-2, 3, 12)))
             m[s].fit(X[played], t.loc[played, f"y_{s}"].values, ridgecv__sample_weight=t.loc[played, "ros_games"].values)
-        # early_stopping off: on, it holds out a random tenth of a big training set, so the same data gave a different model every run
-        m["_avail"] = HistGradientBoostingRegressor(max_iter=150, learning_rate=0.05, min_samples_leaf=40, early_stopping=False)
-        m["_avail"].fit(X, (t.ros_games / t.ros_team_games).clip(0, 1))
+        m["_avail"] = Halves(t, X, (t.ros_games / t.ros_team_games).clip(0, 1).values)
         models[pos] = m
     return models
 

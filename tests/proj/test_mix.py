@@ -164,8 +164,49 @@ class CarryOver(unittest.TestCase):
         self.assertEqual(self.go(now, old)["m"], now["m"])                                # a file from before the mix
         self.assertIs(self.go(now, {**prev, "week": 15}), now); self.assertIs(self.go(now, None), now); self.assertEqual(self.docs()[0], now)   # another week; no file; the run's own doc isn't touched
 
+    def moved(self, prev_tm, team, feed, now_m=None):
+        """One more player, 8, on team `prev_tm` in the last file; `team` is his last game's, `feed` is Sleeper's today. None: the file has no team for him."""
+        now, prev = self.docs(); now["tm"] = {"4": "BBB", "6": "BBB"}
+        prev["p"]["8"], prev["m"]["8"], prev["r"]["8"] = [10.0], 0.9, [3, 9, 15, 10.9]
+        prev["tm"] = {"1": "AAA", "2": "AAA", "3": "LA", "4": "BBB", "5": "BBB", **({"8": prev_tm} if prev_tm else {})}
+        if now_m is not None: now["m"]["8"] = now_m
+        with contextlib.redirect_stdout(io.StringIO()):
+            return builder("carry_over")(now, prev, {**self.TEAM, "8": team}, {**self.FEED, "8": feed}, {"BBB"})
+
+    def test_a_number_goes_by_the_team_it_was_made_for(self):
+        """(Dec 28, JANUARY_PROCESS section 7) AAA and LA have played, BBB hasn't."""
+        # made for BBB's game, then he signed with AAA: that number is for a game he left. By today's teams alone it was kept
+        for team in ("BBB", "AAA"):
+            d = self.moved("BBB", team, "AAA")
+            for k in ("p", "m", "r", "tm"): self.assertNotIn("8", d[k], (team, k))
+        d = self.moved(None, "AAA", "AAA"); self.assertEqual((d["p"]["8"], d["m"]["8"]), ([10.0], 0.9))   # no team on file for him: today's teams, as before
+        # played for AAA on Thursday, then moved to another team that has played, or was let go: his number before kickoff stays
+        for feed in ("LA", "", "AAA"):
+            d = self.moved("AAA", "AAA", feed); self.assertEqual((d["p"]["8"], d["m"]["8"], d["tm"]["8"]), ([10.0], 0.9, "AAA"), feed)
+        # played for AAA, now on BBB, who play on Sunday: the old number isn't for that game; this run's own is
+        d = self.moved("AAA", "AAA", "BBB"); self.assertNotIn("8", d["p"]); self.assertNotIn("8", d["m"])
+        d = self.moved("AAA", "AAA", "BBB", now_m=0.2); self.assertNotIn("8", d["p"]); self.assertEqual(d["m"]["8"], 0.2)
+
+    def test_a_kept_number_keeps_its_team_run_after_run(self):
+        now, prev = self.docs(); now["tm"] = {"4": "BBB", "6": "BBB"}; prev["tm"] = {"1": "AAA", "2": "AAA", "3": "LA", "4": "BBB", "5": "BBB"}
+        d = self.go(now, prev); self.assertEqual(d["tm"], {"1": "AAA", "2": "AAA", "3": "LA", "4": "BBB", "6": "BBB"})
+        again, _ = self.docs(); again["tm"] = dict(now["tm"]); e = self.go(again, d); self.assertEqual((e["p"], e["m"], e["tm"]), (d["p"], d["m"], d["tm"]))
+        for bad in (None, [], "x"):                                                       # a file from before "tm", or a spoiled one: as it was
+            now, prev = self.docs(); now["tm"] = {"4": "BBB", "6": "BBB"}; prev["tm"] = bad; d = self.go(now, prev)
+            self.assertEqual(set(d["m"]), {"1", "2", "3", "4", "6"}); self.assertEqual(d["tm"]["3"], "LA")
+
+    def test_no_game_left(self):
+        """His last game was for BBB, still to play, so the builder would project him there; he is on another team now."""
+        f, todo, all_ = builder("no_game_left"), {"BBB", "CCC"}, {"AAA", "BBB", "CCC", "LA", "BYE"}
+        who = lambda team, feed: f({"8": team}, {} if feed is None else {"8": feed}, todo, all_)
+        self.assertEqual(who("BBB", "AAA"), {"8"}); self.assertEqual(who("BBB", "BYE"), {"8"})   # played, or no game this week
+        for feed in ("BBB", "CCC", "", None, "???"): self.assertEqual(who("BBB", feed), set(), feed)   # same team, one still to play, none, not in the feed, an unknown code
+        self.assertEqual(who("AAA", "LA"), set())                                         # his own team has played: carry_over's business
+
     def test_main_uses_it(self):
         self.assertEqual(SRC.count("carry_over(doc, prev, team_of, feed_team, set(teams_todo))"), 1)
+        self.assertEqual(SRC.count("moved = no_game_left(team_of, feed_team, teams_todo,"), 1)
+        self.assertIn("or r.sleeper_id in moved:", SRC); self.assertIn("if sid not in moved}", SRC); self.assertEqual(SRC.count('doc["tm"] = '), 1)
 
 
 class Inputs(unittest.TestCase):
