@@ -89,6 +89,32 @@ error is not higher; otherwise *no worse*. Kicker ranges at 97.5% (two candidate
 **K2f passes** against K1 if its pairs gain has a 97.5% range above 0, it is better in 7 of 10 seasons, squared error and mean-matched miss are not worse; and it must be no
 worse than the live form's fit from 2000 (pairs and squared error). 2026 Weeks 3-15: vetoed if pairs and squared error are both worse.
 
+## Amendment 1 (filed Dec 28, after parts S and K were scored and before `cons.py` scores anything): the consensus and team context together
+
+**What was seen first:** parts S and K (out/sk.txt, out/kd.txt): nothing passes; K1 and D1 are no worse. No consensus form has been fit or scored in this lab. `cons.py check`
+printed counts only: 23,144 player-games on 2022-2025, 77% with a consensus rank (the same rows and share as stack_lab's confirmation).
+
+**Why.** The research's strongest finding is that an average of sources beats one source, and the largest gain on record here is the experts' consensus in the mix (-0.276
+against -0.136 without it). It is off by the owner's Dec 18 ruling. Since Dec 24 the page has team context, and **today's switch (`CONSENSUS_ON`) turns team context off as
+it turns the consensus on.** On file the two are about level: team context -0.166 on top of -0.136, the consensus form -0.276. So flipping the switch as coded would gain
+about nothing. The two together have never been scored. The owner's decision needs that number.
+
+- **S4 (1 look on the weekly data, counted in 2026; 4 in all for this lab).** The live form with the consensus added as stack_lab froze it on Dec 22: the base is 0.65 x the
+  blend + 0.35 x the consensus points (the blend where a player has no rank), and the correction's inputs are the live 85 plus the consensus points, their gap to Sleeper and
+  the experts' spread. Nothing is tuned: every setting is the live form's or stack_lab's.
+- **Window:** 2022-2025 walk-forward, 4 seasons, 23,144 player-games: the consensus archive starts in 2020, so 2018-2021 can't hold a season out. Fewer than part S's eight.
+- **S4 passes if all five hold,** against today's number (team context, no consensus): (1) squared error lower, its 95% range below 0 (the wider of player and season-week
+  clusters); (2) lower in 3 of 4 seasons; (3) no position worse with its 95% range wholly above 0; (4) bias-matched miss not higher, start / sit pairs not lower; (5) lower
+  than today's switch (the consensus without team context) too, or team context adds nothing to it. Then 2026 Weeks 1-15 once as a veto (squared error higher and pairs
+  lower); 2026 is not read if it fails.
+- **What passing means:** the size of the gain the owner would be choosing. Nothing ships; the consensus stays off unless the owner says otherwise; building it would be a
+  January item with its own parity tests.
+- **Beside it, report only:** today's number, Sleeper and S4 against the consensus by itself (the rank turned into points), on the ranked rows.
+
+**Where I'd look hardest:** (1) both parents passed on these same four seasons, so their sum passing there is the expected result and weak evidence; 2026 Weeks 1-15 are a
+used veto. (2) The ranks are Friday scrapes; the page builds earlier in the week too, when the experts' ranks are older. stack_lab's midweek check covered Sleeper's and
+our numbers, not the ranks. (3) A player with no rank falls back to the blend; the script stops if one doesn't.
+
 ## Hand-set for the lab (a NUMBERS row only if something is built)
 
 Weeks 1-4 for the early flag; weight 2 for pool rows; the pool sizes (FantasyPros'); half the QB rows as the penalty (Dec 25's form A); 2016 as the first scored K / D/ST
