@@ -10,6 +10,13 @@
 - [ ] **Shadow-score P-04 hit window:** Switch to Years 1–3 in shadow mode and compare drift on prospects/buckets before promoting.
 
 ## Handoff Log
+### Dec 28, Gemini's confirmation pass on the consensus build: confirmed, nothing new — Claude (Fable 5.2)
+- **Gemini, on b592d17** (the owner's paste of its review of `gemini_consensus_review.zip`): confirmed on all five points asked, no blockers. One note: the −0.137 in the comment by `CONSENSUS_ON`.
+- **Each claim checked before acting (rule 8).** The note's states and the page's numbers: held by check_mix (68) and lab/page_rates.txt. `pick_model` / `build_mix`: as it says. Field 11: the log's readers pick fields by position behind a length check (scorecard.py `r[7]`, build_streamers.py `r[8]`). The phone: newlook.js puts `nl` on every page, so the note is folded at every width; check_mix holds it under 90 px at 390. The −0.137 was not out of date: it is the lab's scored number (S4), and −0.144 is the model as built.
+- **What its printout shows it opened:** the brief, `1_builder.diff` (the first 12,000 characters and the mix.py part), `2_page.diff`, `lab/page_rates.txt`. Not shown as opened: the end of `snapshot()`, the tests, the docs, the ranges and the weekday files.
+- **Branch `consensus-team`, commit 3c884a0 (on b592d17), 2 files, not pushed.** `scripts/proj/build_proj.py` (the comment gives both numbers; no code), `NOTES.md` (Audit status, Stats row: confirmed by Gemini, not pushed). test_mix_cons 18 OK. No metric changed.
+- **Its drafted reply held a `push`.** Not acted on: rule 1 takes `push` only from the owner, typed in chat. Open: the owner's `push`, with it the playoff pause as his exception; the publisher's permission (N177).
+
 ### Dec 28, the checker's last pass: b592d17 ready for the owner's decision; active odds and the ranges right with corrections — Claude (Fable 5.2)
 - **Checker (Opus 5.6).** b592d17: "Yes, ready for the owner's `push` decision. Nothing has to change first." Open: the publisher's permission (N177) and Gemini's pass. Active odds Stage A and the ranges re-check: every score reproduces; right with corrections, each checked against the saved rows before it was written.
 - **Not pushed.** The owner wrote "push if it has been checked and it ready"; the push to `main` failed on this machine (no saved GitHub sign-in). Before a second try the owner asked which branch and whether Gemini had checked it: `main`, and no. Held for his answer; a review file for Gemini is being made.
