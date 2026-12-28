@@ -154,7 +154,8 @@
 
   /* Trade Calc's cards, both widths (owner's pictures, Dec 28). Each side: whose it is, the total and what the adjustment adds, and a swap button on the seam. The call: a pill, a line, who it's for, the four reads,
      KTC beside FantasyCalc, and the pick to ask for. Every number is read off the page's own card, which "See why" (a phone) or its two links (a computer) still show whole; the buttons press the page's own.
-     A sentence it doesn't know is shown as the page wrote it */
+     A sentence it doesn't know is shown as the page wrote it.
+     No class names in what is added here, only data-tc: Tailwind's script builds its styles again for every class name it hasn't seen, and two builds at once can finish in the wrong order and lose the first one's (Safari did, Dec 28: 21 styles of the verdict) */
   var tradeNow = null, NS = 'QB|RB|WR|TE|K|DEF|DST|PICK|pick';
   function tradeInit() {
     var A = $('#calcSideA'), B = $('#calcSideB'), take = $('#tradeTake'), cons = $('#consensusBox'), sw = $('#btnSwapSides'); if (tradeNow || !A || !B || !take || !cons || !sw) return;
@@ -166,11 +167,11 @@
       ['A', 'B'].forEach(function (x) {
         var p = $('#calcSide' + x + ' span'), raw = $('#raw' + x), adj = $('#tidyAdj' + x), m = txt(raw).match(/· ([+−][\d,]+) (value adj\.|source mix)$/);
         if (on) { p.setAttribute('data-tdsay', !me ? 'Side ' + x + ' sends' : me === x ? 'You send' : 'You get from'); p.setAttribute('data-tdside', x); } else { p.removeAttribute('data-tdsay'); p.removeAttribute('data-tdside'); }
-        if (on && m) { if (!adj) { adj = el('div', { id: 'tidyAdj' + x, 'class': 'td-adj' }); raw.parentNode.appendChild(adj); } var t = m[1] + (m[2] === 'source mix' ? ' mix' : ' adj'); if (adj.textContent !== t) adj.textContent = t; adj.title = txt(raw); } else if (adj) adj.parentNode.removeChild(adj);
+        if (on && m) { if (!adj) { adj = el('div', { id: 'tidyAdj' + x, 'data-tc': 'adj' }); raw.parentNode.appendChild(adj); } var t = m[1] + (m[2] === 'source mix' ? ' mix' : ' adj'); if (adj.textContent !== t) adj.textContent = t; adj.title = txt(raw); } else if (adj) adj.parentNode.removeChild(adj);
         /* his position is on his mark: "WR · 28.0y" keeps the words, the first two out of sight */
         all('.calc-asset .text-right > :last-child', $('#list' + x)).forEach(function (d) { var k = d.firstChild, q; if (!k) return;
-          if (on) { if (k.nodeType === 3 && (q = k.data.match(new RegExp('^(?:' + NS + ')(?: · |$)')))) { var s = el('span', { 'class': 'td-pos' }); s.textContent = q[0]; k.data = k.data.slice(q[0].length); d.insertBefore(s, k); } }
-          else if (k.nodeType === 1 && k.className === 'td-pos') { d.textContent = d.textContent; } });
+          if (on) { if (k.nodeType === 3 && (q = k.data.match(new RegExp('^(?:' + NS + ')(?: · |$)')))) { var s = el('span', { 'data-tc': 'pos' }); s.textContent = q[0]; k.data = k.data.slice(q[0].length); d.insertBefore(s, k); } }
+          else if (k.nodeType === 1 && k.getAttribute('data-tc') === 'pos') { d.textContent = d.textContent; } });
       });
     }
     /* what the call says, from the page's card */
@@ -189,17 +190,17 @@
       /* no side is yours, or the page can't tell because a side holds another team's player: never Take it or Pass, which would be the other team's */
       if (mine < 0) { kind = 'even'; says = /^(The side I'd take|Neither side is a clear yes)/.test(whole) ? 'Better side' : 'Both sides'; }
       var tiles = grid ? all(':scope > div', grid).map(function (d) { var b = d.children[1].firstChild ? d.children[1].firstChild.textContent.trim() : '', z = !/[1-9]/.test(b); return '<div title="' + esc(d.title) + '"><span>' + esc(txt(d.children[0]).replace(/^This season$/i, 'Season')) + '</span><b data-is="' + (z ? '' : /^\+/.test(b) ? 'yes' : /^−/.test(b) ? 'no' : '') + '">' + esc(b) + '</b></div>'; }).join('') : '';
-      var ask = $('.take-you [data-flipadd]', take), v = ask && txt(ask).match(/^(\+ Ask for .+?) \(([\d,]+)(?:, [^)]*)?\)$/), fix = v ? '<div class="tc-fix"><span>' + (/^The cheapest/.test(ask.title) ? 'Cheapest fix' : 'Closest fix') + '</span><button type="button" data-flipadd="' + esc(ask.getAttribute('data-flipadd')) + '" data-flipside="' + esc(ask.getAttribute('data-flipside')) + '" title="' + esc(ask.title) + '">' + esc(v[1]) + '</button><i>(' + v[2] + ')</i></div>' : '';
+      var ask = $('.take-you [data-flipadd]', take), v = ask && txt(ask).match(/^(\+ Ask for .+?) \(([\d,]+)(?:, [^)]*)?\)$/), fix = v ? '<div data-tc="fix"><span>' + (/^The cheapest/.test(ask.title) ? 'Cheapest fix' : 'Closest fix') + '</span><button type="button" data-flipadd="' + esc(ask.getAttribute('data-flipadd')) + '" data-flipside="' + esc(ask.getAttribute('data-flipside')) + '" title="' + esc(ask.title) + '">' + esc(v[1]) + '</button><i>(' + v[2] + ')</i></div>' : '';
       /* the page's cautions about its own numbers stay in view: last season's odds behind Hit, a league with no redraft values, no teams picked. "Mixed market" is the bar itself */
       var warn = grid && grid.nextElementSibling ? [txt(grid.nextElementSibling)] : [], pill = top.children[1]; if (pill && !/^Mixed market/.test(txt(pill))) warn.push(pill.title || txt(pill));
-      return '<div class="tc-pill">' + esc(says.replace(/:.*$/, '')) + '</div><div class="tc-head">' + esc(head) + '</div><div class="tc-sub">For ' + esc(nm[me]) + (sub ? ' · ' + esc(sub) : '') + '</div><div class="tc-nums">' + tiles + '</div>'
-        + (src.length ? '<div class="tc-src">' + src.map(function (x) { return '<div><span>' + x[0] + '</span><b data-is="' + (x[1] === 'fair' ? '' : x[1]) + '">' + esc(x[2]) + '</b></div>'; }).join('') + '</div>' : '') + fix + warn.map(function (w) { return '<div class="tc-warn">' + esc(w) + '</div>'; }).join('') + '\n' + kind;
+      return '<div data-tc="pill">' + esc(says.replace(/:.*$/, '')) + '</div><div data-tc="head">' + esc(head) + '</div><div data-tc="sub">For ' + esc(nm[me]) + (sub ? ' · ' + esc(sub) : '') + '</div><div data-tc="nums">' + tiles + '</div>'
+        + (src.length ? '<div data-tc="src">' + src.map(function (x) { return '<div><span>' + x[0] + '</span><b data-is="' + (x[1] === 'fair' ? '' : x[1]) + '">' + esc(x[2]) + '</b></div>'; }).join('') + '</div>' : '') + fix + warn.map(function (w) { return '<div data-tc="warn">' + esc(w) + '</div>'; }).join('') + '\n' + kind;
     }
     var last = '';
     tradeNow = function () {
       var on = lookOn(), old = $('#tidyCall'), h = ''; sides(on); try { h = on && !take.classList.contains('hidden') ? call() : ''; } catch (e) { h = ''; if (window.console) console.error('the short call', e); }   // the page's own card is there either way
-      if (!h) { if (old) old.parentNode.removeChild(old); H.classList.remove('tidy-call'); last = ''; }
-      else if (h !== last || !old) { var i = h.lastIndexOf('\n'), n = el('div', { id: 'tidyCall', 'data-call': h.slice(i + 1) }, h.slice(0, i)); if (old) old.parentNode.removeChild(old); take.appendChild(n); last = h; H.classList.add('tidy-call'); }
+      if (!h) { if (old) old.parentNode.removeChild(old); H.removeAttribute('data-tidycall'); last = ''; }
+      else if (h !== last || !old) { var i = h.lastIndexOf('\n'), n = el('div', { id: 'tidyCall', 'data-call': h.slice(i + 1) }, h.slice(0, i)); if (old) old.parentNode.removeChild(old); take.appendChild(n); last = h; H.setAttribute('data-tidycall', ''); }
       if (mo) mo.takeRecords();
     };
     mo = new MutationObserver(function () { tradeNow(); });
@@ -215,9 +216,9 @@
     var q = el('button', { type: 'button', id: 'tidyNotes', 'class': 'td-round', 'data-td': 'notes', 'aria-label': 'What these numbers are', 'aria-expanded': 'false' }, svg(I.help)); $('#pmnClose').parentNode.insertBefore(q, $('#pmnClose'));
     q.addEventListener('click', function () { q.setAttribute('aria-expanded', String(pmn.classList.toggle('tidy-notes'))); });
     cardNow = function () {
-      var o = $('#pmnOverview'), old = $('#tidyNums'); q.style.display = lookOn() ? '' : 'none'; if (!lookOn()) { if (old) old.parentNode.removeChild(old); all('.td-same, .td-note', pmn).forEach(function (x) { x.classList.remove('td-same', 'td-note'); }); pmn.classList.remove('tidy-notes'); q.setAttribute('aria-expanded', 'false'); return; }
+      var o = $('#pmnOverview'), old = $('#tidyNums'); q.style.display = lookOn() ? '' : 'none'; if (!lookOn()) { if (old) old.parentNode.removeChild(old); all('[data-tds]', pmn).forEach(function (x) { x.removeAttribute('data-tds'); }); pmn.classList.remove('tidy-notes'); q.setAttribute('aria-expanded', 'false'); return; }
       var tab = ['#pmnOverview', '#pmnValue', '#pmnOutlook', '#pmnStatsWrap'].map(function (i) { return $(i); }).find(function (x) { return x && !x.classList.contains('hidden'); }), any = false;
-      if (tab) all('div, p', tab).forEach(function (d) { if (d.children.length > 3 || d.closest('details, #tidyNums')) return; var t = d.textContent.trim(), n = /text-\[1[01](\.5)?px\]/.test(d.className) && NOTES.some(function (r) { return r.test(t); }); d.classList.toggle('td-note', n); any = any || n; });
+      if (tab) all('div, p', tab).forEach(function (d) { if (d.children.length > 3 || d.closest('details, #tidyNums')) return; var t = d.textContent.trim(), n = /text-\[1[01](\.5)?px\]/.test(d.className) && NOTES.some(function (r) { return r.test(t); }); if (n) d.setAttribute('data-tds', 'note'); else if (d.getAttribute('data-tds') === 'note') d.removeAttribute('data-tds'); any = any || n; });
       q.hidden = !any;
       if (tab !== o || old) return;   // drawn once for each time the page draws Overview
       var box = o.firstElementChild, big = box && box.querySelector('.text-2xl'); if (!big || !/^Calculator value/.test(box.textContent.trim())) return;
@@ -225,7 +226,7 @@
       var line = season && all('.font-bold, b', season).map(function (x) { return x.textContent; }), g = line && line.join(' | ').match(/· (−?[\d.]+) PPG/), w = line && line.map(function (x) { return x.match(/^Week (\d+) proj ([\d.]+)/); }).find(Boolean), last = season && /^Last/.test(season.textContent.trim());
       var c = [[big.textContent, 'value', chip && chip.cloneNode(true)]]; if (two) c.push([two.textContent, 'in 2 years']); if (g) c.push([g[1], last ? 'a game last season' : 'a game']); if (w) c.push([w[2], 'Week ' + w[1]]);
       var n = el('div', { id: 'tidyNums' }); c.forEach(function (x) { var d = el('div', {}); d.appendChild(el('b')).textContent = x[0]; d.appendChild(el('span')).textContent = x[1]; if (x[2]) d.appendChild(x[2]); n.appendChild(d); });
-      o.insertBefore(n, o.firstChild); box.classList.add('td-same');
+      o.insertBefore(n, o.firstChild); box.setAttribute('data-tds', 'same');   /* not a class: see tradeInit */
     };
     new MutationObserver(cardNow).observe($('#pmnHeader'), { childList: true });
   }
