@@ -68,6 +68,7 @@ If the ranks can't be had for 2026, J67 waits; it is not scored without them. We
 ## The checker's review (Fable 5.2, Dec 28, on dc4c727): "fix first", all taken before any run
 The rule stays as filed. Two faults in the guard: ranks missing for Weeks 16-17 got through (which leans toward a pass, since `last_snap` gains more without ranks), and so did a blank `last_snap`. Both checked here and true. The floors above are
 the fix. The checker's idea, a floor "anywhere" under the seen weeks' 74%, would have refused a whole 2026 near the top of that span: its Week 12 has ranks on 68%. **Second pass (on 1dfd882): one more hole.** The floors pooled the positions, and the ranks come one page a position, so a season with no TE ranks would have been scored. Recounted here and true; floors within each position added.
+**Third pass (on 9593633): confirmed,** nothing left; it blanked one position in one week 408 ways on 2023 and 2025 and all stopped.
 Also added: the wrong-pass rates, the middle option, the limits marked (checker) below.
 
 ## Where I'd look hardest for my own error
