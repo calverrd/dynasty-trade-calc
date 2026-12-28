@@ -472,9 +472,9 @@ jobs:
   # failing the run; take continue-on-error off once it has passed a few times
   safari:
     runs-on: ubuntu-latest
-    timeout-minutes: 60   # (Dec 27) 34 of 40 with every page measured in the new look
+    timeout-minutes: 80   # (Dec 28) 58 of 60 with the framed pages in, 13 of them installing the browser
     env:
-      JOB_MINUTES: 60   # the same as timeout-minutes: the last step stops in time for it
+      JOB_MINUTES: 80   # the same as timeout-minutes: the last step stops in time for it
     continue-on-error: true
     steps:
       - uses: actions/checkout@v6

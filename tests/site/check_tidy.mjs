@@ -494,8 +494,10 @@ async function frameTour(page, t, f, fn) {
 }
 // (Dec 27) see-through for real: a browser paints a frame solid, usually white, when the two pages disagree on color-scheme. A bare spot in the frame has to look the same with the frame there and with it hidden
 async function groundOf(page, f) {
-  const el = await f.frameElement(); await page.evaluate(() => scrollTo(0, 0)); const st = await f.addStyleTag({ content: '*, ::before, ::after { box-shadow: none !important; transition: none !important; }' }); await settle(page, 200);
+  const el = await f.frameElement(); await page.evaluate(() => scrollTo(0, 0)); const all = ':is(*, #a#a#a#a#a#a)', st = await f.addStyleTag({ content: `${all}, ${all}::before, ${all}::after { box-shadow: none !important; transition: none !important; }` });   // the ids only lift its rank over the page's own !important shadows: a spot in one is not bare
+  await settle(page, 200);
   try {
+    const kept = await f.evaluate(() => [...document.querySelectorAll('body *')].filter(e => ['', '::before', '::after'].some(p => getComputedStyle(e, p || null).boxShadow !== 'none')).length); if (kept) return ['shadows left on', kept];
     const near = await f.evaluate(() => { const R = [], w = innerWidth, m = document.createElement('div'); m.style.cssText = `position:fixed;left:${w - 40}px;top:20px;width:12px;height:4px;z-index:2147483647`; document.body.appendChild(m); const q = m.getBoundingClientRect(), up = [1, 1.1, 1 / 1.1].find(k => document.elementFromPoint((q.left + 6) * k, (q.top + 2) * k) === m); m.remove(); if (!up) return { R: 0, w };   // Safari's engine 27.2 looks a point up without the hub's 110%: a mark says which it wants
       const bare = (x, y) => { const e = document.elementFromPoint(x * up, y * up); if (!e || [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) return false; for (let a = e; a; a = a.parentElement) { const g = getComputedStyle(a); if (g.backgroundColor !== 'rgba(0, 0, 0, 0)' || g.backgroundImage !== 'none') return false; } return true; };
       for (let y = 4; y < Math.min(innerHeight, 1600); y += 3) for (let x = 6; x < innerWidth - 6; x += 9) if (bare(x - 4, y - 3) && bare(x + 4, y + 3) && bare(x + 4, y - 3) && bare(x - 4, y + 3)) R.push([x, y]); return { R, w: innerWidth }; });
