@@ -1,12 +1,14 @@
 # The six January ideas the first lab left out: results (Dec 28 2026)
 
-Builder: Claude (Fable 5.2). **Checker's review: pending** (Claude Opus 5.6; AGENTS.md: a task isn't done until the checker has confirmed it).
+Builder: Claude (Fable 5.2). Checker: Claude Opus 5.6. **Its review: every number and "none passes" hold; the write-up needed eight corrections, made
+below ("The checker's review"). Its confirmation of those corrections is pending** (AGENTS.md: a task isn't done until the checker has confirmed the
+fixes).
 Plan, pass rule, inputs and code were filed first (024b480); this is the one scored run (out/lab.txt). Nothing on the site changed. Nothing was locked.
 
 **Stamp.** Population: drafted WR 414, RB 283, TE 183, QB 150, classes 2011-2023 (13 classes, every class the tab trains on), each class held out; forward
 in time from 2016; 2005-2010 (WR 195, RB 121, TE 92, QB 75) a check only. Target: B2S at every mark the January exam uses (head marks: WR and RB 14+,
 TE 12+ at 1.5 a catch, QB best season of Years 1-3 at 20+). Snapshot: `main` at 0b3022b (Dec 27 2026); college files fetched Dec 28. No 2024-2026 result
-was read. Every number below is a **full-sample point difference** in log loss, new minus the tab's model (below 0 is better); brackets are ranges from
+was used (main's frame carries some for 2024; see Checks). Every number below is a **full-sample point difference** in log loss, new minus the tab's model (below 0 is better); brackets are ranges from
 20,000 redraws of whole classes, 90% divided over the position's looks in both labs (WR 12, RB 14, TE 13, QB 10).
 
 ## The answer
@@ -28,25 +30,51 @@ was read. Every number below is a **full-sample point difference** in log loss, 
 
 ## One at a time
 - **WR expected points is the only one that helps, and it doesn't pass.** It is lower on 2011-2023 by 1.2%, in 8 of 13 classes, forward in time, and it
-  beats the luck check (1.3%). Its range runs through 0, so it fails test 1. **It is also worse on 2005-2010: +0.0090 over all marks, worse in all 6
-  of those classes, +0.0119 without its best three.** Test 6 wasn't applied, by the plan's rule, because the input is on file for 47% of those
-  receivers (under half). Had it been applied it fails that too. So read it as failing two tests, not one.
-  - The earlier record said the same: -0.0013 on 2011-2023 and +0.0030 on 2005-2010 against the live model (Dec 26).
-  - Every fold picked the steepest decays on offer (0.7 in 7 folds, 0.6 in 6), the edge of the list.
+  beats the luck check (1.3%). Its range runs through 0, so it fails test 1. **It is also worse on 2005-2010: +0.0090 over all marks, +0.0119 without
+  its best three.** Test 6 wasn't applied, by the plan's rule, because the input is on file for 47% of those receivers (under half). Had it been
+  applied it fails that too. So read it as failing one test by the rule and two in substance, with this caution on the second:
+  - **The 2005-2010 line is weaker evidence than it looks.** Each of the six classes is worse, but the 2005 and 2006 classes have no receiver with the
+    input, so only four classes test it. And about half the damage falls on receivers with no input at all: +0.0086 for the 92 who have it, +0.0093
+    for the 103 who don't (out/after_review.txt).
+  - **The earlier record, said properly** (both are ranked probability scores against the live model, a different measure from this lab's log loss):
+    Dec 21-22, decay fixed at 0.7, -0.0022 on 2011-2023 and +0.0030 on 2005-2010; Dec 26, decay picked inside the folds, -0.0013 on 2011-2023.
+    PLAN.md and my first draft ran those two together.
+  - Each held-out fold picked one of the two steepest decays on offer (0.7 in 7 folds, 0.6 in 6; 0.6 is the end of the list). Forward in time the
+    first two folds picked 0.9 and 0.8.
   - Without its three biggest helpers (Stefon Diggs, T.Y. Hilton, Amon-Ra St. Brown) the gain is -0.0009.
   - Hits in the first 39 names: 16, against the tab's 15. AUC .825 against .822.
+  - **It isn't quite the frozen input.** This lab finds a percentile for 91% of the receivers; the freeze found 87% (JANUARY_SPEC.md).
+  - **For whoever runs January:** four receivers are missed by name here and on Dec 26, though the percentile file has them under another spelling:
+    Will Fuller (William Fuller V), Marquise Brown (Hollywood Brown), Josh Palmer (Joshua Palmer), D'Wayne Eskridge (Dee Eskridge).
   - **This isn't January's test.** A different base model, and the decay picked on a different measure. January still runs the frozen form as filed.
     Nothing here is January evidence, and nothing here changes that test.
 - **WR breakout from games played: worse.** It changes the flag for 16 of 414 receivers (all newly "early"), and the model is worse for it, in 10 of 13
   classes. 99% of shuffled lists did as well. The plan said test 6 wouldn't run for it (no 2005-2010 receiver's flag changes); the code ran it,
   because a model refit on changed flags moves the older classes' odds a little (+0.0001). It fails every other test, so nothing turns on this.
 - **WR pick against rank: worse,** as on Dec 26.
-- **QB sack rate: clearly worse.** The whole range is above 0, as on Dec 26.
-- **Pooled pick slope: small, and inside its own noise.** QB -0.0035 in 10 of 13 classes, but worse on 2005-2010 on both measures. TE -0.0013, and its
-  2005-2010 line needs three players (+0.0003 without them). Neither range is near clearing 0. The form's definition is mine (PLAN.md).
-- **RB no-forty flag: the model is better with it.** Taking it out costs +0.0064 (worse in 9 of 13 classes, worse forward in time, worse on
-  2005-2010). Round bands in its place cost +0.0041. Neither range clears 0 in the other direction, so this is "no reason to remove it", not proof the
-  flag works. The filed test of the flag (its own shuffle within round) wasn't run here.
+- **QB sack rate: no help. It costs about what a random input costs.** The whole range is above 0 (+0.0083), but the middle shuffled list cost +0.0058
+  and 79% of shuffles did at least as well as the real one: most of the loss is the price of two more columns on 150 quarterbacks. Dec 26 found the
+  same (random columns did as badly 41% of the time). Its record also has a Dec 14 look that PLAN.md left out: +0.0006 at 20+, fail
+  (qb_lab/qb_lab_out.txt).
+- **Pooled pick slope: the form I built doesn't test the filed idea, and what it does measure is small.** The filed idea is to pull each position's
+  pick slope toward the four-position average. My form centres the penalty on an average of slopes that are themselves already shrunk toward 0, so
+  moving the centre mostly **loosens** the penalty on the pick. At QB the slope it lands on is further from the average than the tab's own slope
+  at 9 of 9 marks (at 20+: no penalty -1.50, the tab's -1.23, the average -1.03, `pool` -1.39); at TE at 5 of 8, and only TE 14+, 16+ and 18+ (6, 2
+  and 1 hits) really move toward it. So QB -0.0035 and TE -0.0013 are right as numbers, and they mostly say "a slightly weaker penalty on the pick
+  does no measurable harm". Neither range is near clearing 0, QB is worse on 2005-2010, and TE's 2005-2010 line needs three players. **The pooled
+  pick slope as filed has still not had a clear test.** The checker found this; the solver itself is right.
+- **RB no-forty flag: nothing here says remove it, and nothing here proves it.**
+  - Taking it out costs +0.0064 (worse in 9 of 13 classes, forward in time and on 2005-2010). Round bands in its place cost +0.0041 over all marks,
+    though they are better at 14+ (-0.0059) and on 2005-2010 (-0.0026 all marks, -0.0270 at 14+).
+  - **The flag was chosen on these same classes.** PLAN.md was wrong to say it was never scored: `scripts/backtests/rb_no_forty.py` (Dec 9, NUMBERS.md
+    N54) compared the RB model with and without it, each class held out, and that test is why it shipped. So "better with it" here is partly the
+    same evidence seen twice.
+  - **All of the cost sits on the 52 flagged backs,** none of whom reached 14+: +0.0377 on them, -0.0007 on the other 231.
+  - **Seven of those 52 carry the flag by a known data fault:** fullbacks whose Combine rows were dropped; six of them ran a forty
+    (p04_years13/PLAN.md; fixed in the January rebuild). Left out of the average the cost is +0.0041 over 276 backs.
+  - **By the rule as filed** ("removal is kept if the incumbent isn't better") the flag's lead isn't proven: the range is [-0.0023, +0.0150], through
+    0. Read strictly, that rule would keep the removal. By this lab's rule (new must beat the tab's) the removal fails. Both readings are the owner's
+    and January's to weigh; the flag's own filed test (its shuffle within round) wasn't run here.
 
 ## Checks
 - **Inputs** (`inputs.py`, no result read): every count the Dec 26 run printed is matched: sack rate on file for 129 of 150 quarterbacks and none of
@@ -54,16 +82,38 @@ was read. Every number below is a **full-sample point difference** in log loss, 
   of 414 (out/inputs.txt).
 - **Step 0:** with nothing added the fit equals `live_on_b2s.py`'s odds for every player (largest gap 0) and prints the tab's own error at all four.
 - **The grader can say no and yes** (out/selftest.txt, before the scored run): 0 of 8 pass on scrambled results; a planted input passes at all four.
+  The planted input goes through the "add an input" route only; nothing planted goes through the stand-in route `pool`, `no_nf` and `rounds` use.
+  PLAN.md says both self-test printouts carry its hash; only out/selftest.txt prints one.
 - **A missing input is handled:** a player with his input blanked gets different odds and nothing breaks.
 - **The pooled-slope solver with no pull** gives the tab's own odds to 0.0003.
 - **A second count** (`recheck.py`, filed with the plan; its own solver, folds, decay choice and pooled fit): every point agrees with `lab.py` to
   0.00005, every range end to 0.0004, the same class counts (out/recheck.txt).
 
+- **2024-2026:** no result of those classes is used in any fit or score. But "the files hold none", as the first lab put it, isn't true: main's
+  frame has the live any-year hit columns (`up`, `safe`) filled for 2024 players (WR 35 rows, RB 19, TE 12). They come in with the frame and are
+  never used; `inputs.py` drops them; the stop check reads only the `best_*` columns, which are blank (out/after_review.txt, counts only).
+
+## The checker's review (Claude Opus 5.6, Dec 28; its scripts were left outside the repo)
+**Its verdict: right with corrections.** I tested each point before changing anything (CLAUDE.md rule 8); all eight hold, and `after_review.py`
+(out/after_review.txt, written after the run and the review, no new form) reproduces its numbers for 1, 3 and 6.
+- **Confirmed by the checker:** on its own fresh download, `lab.json`, the four odds files, the inputs files and `recheck.txt` came back
+  byte-identical. Its own fit, folds, loss and 200,000 redraws match seven of the eight in full (points within about 0.0001, range ends within
+  0.0002) and `rounds` on three points. It ran the Dec 26 scripts' own input lines and compared player by player for 2011-2023: sack rate 0 of 150
+  differ, breakout age 0 of 414, the EPA percentile 0 of 414 (the breakout flag differs for one receiver, by my stated fallback; the college year for
+  one, from starting in 2004). No leakage. No 2024-2026 result used. The plan, code and inputs are identical in the plan commit and the results commit.
+- **Corrected here on its findings:** (1) `pool` loosens the pick penalty more than it pools; (2) the RB flag was scored before, on these classes;
+  (3) seven fullbacks carry the flag by a data fault; (4) the filed RB rule's reading; (5) the EPA record ran two runs together; (6) "6 of 6 classes"
+  for EPA on 2005-2010 overstated it; (7) "clearly worse" oversold sack rate, and a Dec 14 look was left out; (8) "every January idea has been
+  scored" was too strong.
+- **What the checker didn't cover:** the luck check in separate code (it reran mine); the 2005-2010 inputs player by player; the tab's own input
+  table (taken from main's `frame()`); the frozen form's original season file, which isn't in the repo.
+
 ## Where I'd look hardest for my own error
 1. **The `epa` test-6 rule.** 47% on file is a hair under the plan's half, and that spared it a test it fails. I've reported it as failing. If the rule
    had been "40%", the table would say so itself.
 2. **The copy of the Dec 26 input rules.** Counts match; a count can match while a few players differ. The checker should look at players, not totals.
-3. **`pool` is one reading of one sentence.** Another definition could score differently. Its result is small either way.
+3. **`pool` was a poor reading of one sentence.** It mostly loosens a penalty. A form that pools the unshrunk slopes would be the filed idea; it
+   wasn't scored, and scoring it now would be one more look chosen after seeing this one.
 4. **`epa`'s 2005-2010 line is on thin data.** College files start in 2004, so the 2005 and 2006 classes have no values and the college year can be
    counted too low for the rest. A worse result there may be partly the data. It matches the earlier record's sign.
 5. **The luck check moves inputs within class and round band.** For `pvr` that moves a number made from the pick itself, which is a rough stand-in.
@@ -74,13 +124,14 @@ was read. Every number below is a **full-sample point difference** in log loss, 
 
 ## What this means with the first lab
 - 49 looks in the two labs. No input passes. Three averages passed the first lab, none strongly (`../p2_refine/README.md`).
-- **Every January prospect idea has now been scored against the tab's model at least once, and none passes.** WR expected points is the nearest, and it
-  already has its January test.
+- **Every January prospect idea has now been scored against the tab's model in some form, and none passes.** Three not in the form filed: early declare
+  and recruiting rating were filed pooled across positions and scored here with each position's own weight (recruiting not at WR), and the pooled
+  pick slope hasn't had a clear test. WR expected points is the nearest, and it already has its January test.
 - Nothing comes off the January list or changes it.
 
 ## Files
 - `PLAN.md`: the plan and pass rule, filed before the run. `inputs.py`: the college inputs (no result read). `lab.py`: the test. `recheck.py`: the
-  second count.
+  second count. `after_review.py`: the eight looks described further, after the review.
 - `out/inputs.txt`, `out/inputs_WR.csv`, `out/inputs_QB.csv`: the inputs and their counts. `out/lab.txt`, `out/lab.json`: every line and number.
   `out/lab_odds_<POS>.csv`: held-out odds at the head mark for every player of 2011-2023, the tab's and each idea's. `out/selftest.txt`,
   `out/recheck*.txt`: the checks.

@@ -130,6 +130,10 @@ RB's filed top end is -0.0007 in `lab.py`, -0.0004 in the second count, and -0.0
   `ys_*`. For those there is my rerun and `recheck.py`. It also read pre-2005 classes in a first pass at the older-class check, by mistake, and used
   none of it.
 
+- **Added Dec 28, from the second lab's review (`../p2_more`):** "No 2024-2026 result was read" should say **used**. Main's frame carries the live
+  any-year hit columns (`up`, `safe`) filled for 2024 players (WR 35 rows, RB 19, TE 12). They come in with the frame and no fit or score touches
+  them; this lab's stop check reads only the `best_*` columns, which are blank (`../p2_more/out/after_review.txt`, counts only).
+
 ## Where I'd look hardest for my own error
 1. **The search, before this lab and in it.** The pass rule divides over the position's looks (9 at WR, 12 at RB), not the lab's 41, and it can't
    count the 700 that came before, of which v3 is the product. Over all 41, only WR `half_v3`'s range stays below 0. The honest reading of a pass is
