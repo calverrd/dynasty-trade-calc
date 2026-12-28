@@ -353,7 +353,7 @@ would say 1.36 × the line, about 9,380. Taking 1.22 × Early would give 7,937, 
 **The rule (CLAUDE.md rule 5).** Owner: "start doing 2011 onward. That obviously leaves us with less players but a more modern era of football" / "make 2011 the floor".
 No lab, backtest, model fit or check trains on, grades on, picks a form on or is judged on a draft class or an NFL season before 2011. An earlier season is read only as an input
 to a 2011-or-later row. Pages that only show history (the Stats tab, back to 1999) keep their seasons. The reason on record, and what is on record against a clean
-break at 2011, are in NUMBERS N235. No model, number or page changes with this; live numbers wait for January as always.
+break at 2011, are in NUMBERS N236. No model, number or page changes with this; live numbers wait for January as always.
 
 **What changes before anything runs** (plans and their scripts amended together, Dec 28, before any run):
 
@@ -367,9 +367,11 @@ break at 2011, are in NUMBERS N235. No model, number or page changes with this; 
 | F3, a 2009 first class for the prospect models (February) | a test | struck | NOTES F3, `scripts/backtests/p04_years13/PLAN.md` |
 | Shared Year 2–3 update (a draft, not filed) | cites 1999–2010 for its next-season half | those figures don't count; step 6 needs a new reason or goes | `scripts/backtests/y2_shared/PLAN.md` |
 | 2-year starter odds check on the 2026 season | a model trained and judged on base seasons from before 2011 too | **on hold: the owner's call** (refit from 2011 as a new look, or drop it; a refit could first score about base season 2017, with five training seasons and a two-year outcome) | `scripts/backtests/outlook_lab/JAN_PLAN.md` |
-| The January refits of the Dec 22 tools (section 7; `main`'s stack_lab/README.md) | `sched_edge_v2/se_final.py` fits from 2002; `kdst_v2/forms.py fit` from 2000 | **must start at 2011, or the owner states an exception** (NUMBERS R76, R77) | section 7, `main` |
-| The weather refit (J45) | counted on 2000–2026 (kickers 2004–2026) | from 2011, or a stated exception (NUMBERS R78) | `main`'s weather labs |
-| `main`'s rework rows R66, R67, R68 and R69 | develop or gate on 2002–2013, 2000–2017, 2004–2017, 2007–2017 | start at 2011 (NUMBERS R76, R77, R80) | `main`'s NUMBERS |
+| The January refits of the Dec 22 tools (section 7; `main`'s stack_lab/README.md) | `sched_edge_v2/se_final.py` fits from 2002; `kdst_v2/forms.py fit` from 2000 | **must start at 2011, or the owner states an exception** (NUMBERS R77, R78) | section 7, `main` |
+| The weather refit (J45) | counted on 2000–2026 (kickers 2004–2026) | from 2011, or a stated exception (NUMBERS R79) | `main`'s weather labs |
+| `main`'s rework rows R66, R67 and R70 | develop on 2002–2013 and 2000–2017; R70 is fit walk-forward with no start year written | start at 2011 (NUMBERS R77, R78) | `main`'s NUMBERS |
+| `main`'s R68 (kickers under a retractable roof) | one step left: H1 as frozen on 2026 Weeks 16–18 and 2027; the frozen weights were fit from 2000 | **the owner's call:** keep the frozen form as an exception, refit from 2011 (a new form), or drop it (NUMBERS R77) | `main`'s NUMBERS |
+| `main`'s R69 (D/ST QB hits) | already ran on 2007–2017, failed, closed Dec 26 | stays closed; the floor doesn't reopen it (NUMBERS R81) | reviews/fable_inbox.md |
 | F11, a rebuild and refit of the prospect models from the 2009 class | a February item | struck, with F3 | NOTES F11, `scripts/predraft/build.py` |
 
 **What it costs the age tests** (corrected Dec 28 after the checker's review; `scripts/backtests/jan_age/PLAN.md` has the figures). 14 graded seasons where the plans
@@ -386,20 +388,21 @@ had 25, and 9 walk-forward seasons where they had 20 (J3: 24 and 19). Results al
   2011 are inputs to those classes.
 - The weekly projection model trains from 2013 (NUMBERS N1) and the finish ranges are built from 2016 (N20).
 - The live sell table (2015–2024), the WR formula (from 2011, N72) and the pick-odds table (classes 2015–2023, N69) hold nothing from before 2011. The pick-odds
-  table's first class becomes 2011 at the January rebuild (NUMBERS R74; NOTES F7).
+  table's first class becomes 2011 at the January rebuild (NUMBERS R75; NOTES F7).
 
 **Live numbers that do reach back before 2011** (not changed now; on the rework list). The live code is on `main`, which this branch is 513 commits behind; my first
 search read this branch only and missed four of these. The checker found them:
-- **The kicker formula `K2_W`:** fit on 2000–2025 (R76).
-- **Schedule Edge `SE2_W`:** developed on 2002–2013, fit on 2002–2025 (R77).
-- **The weather table that moves Proj** (`data/weather-effect.json`): 2000–2026; the kicker share 2004–2026 (R78).
-- **The K and D/ST range constants:** every season from 1999 (`ranges.py` `kdst_constants`; R73).
-- **Rookies 2.0's form** was picked on the 1999–2010 classes (R79).
-- "Keep" decisions that used seasons from 1999 or 2002: N17, N144, P11; the kicker and D/ST labs weren't read line by line (R75).
+- **The kicker formula `K2_W`:** fit on 2000–2025 (R77).
+- **Schedule Edge `SE2_W`:** developed on 2002–2013, fit on 2002–2025 (R78).
+- **The weather table that moves Proj** (`data/weather-effect.json`): 2000–2026; the kicker share 2004–2026 (R79).
+- **The K and D/ST range constants:** every season from 1999 (`ranges.py` `kdst_constants`; R74).
+- **Rookies 2.0's form** was picked on the 1999–2010 classes (R80).
+- "Keep" decisions that used seasons from 1999 or 2002: N17, N144, P11, P12, P13 and the live age curve (lab 53, base seasons 1999–2024); the kicker and D/ST labs weren't read line by line (R76).
+- The Rookies 2.0 career number's part for the season under way was worked out on 1999–2010 (R80). `main`'s J63, a 2027 idea, rests on rookies of 1999–2023 (R80).
 For the kicker, Schedule Edge and weather numbers the choice in January is the owner's: refit from 2011, or state an exception. The kicker's spread and dome weights
 were steady across eras; its own-pace weight was not (0.005 on 2000–2012, 0.327 on 2013–2025).
 
-**Row numbers.** `main`'s NUMBERS already has N233, N234 and R65–R72 for other things. This branch's floor rows are N235 and R73–R80. "NUMBERS R65–R67" in section 7
+**Row numbers.** `main`'s NUMBERS already has N233, N234 and R65–R72 for other things. This branch's floor rows are N236 and R74–R81 (first N235 and R73–R80: N235 is PR #4's on `rookies-beta-recency`, and the board had R74 as the next free row). "NUMBERS R65–R67" in section 7
 means `main`'s rows (Role Forecast v3, Schedule Edge v2, the kicker formula).
 
 **Finished labs that used earlier classes or seasons.** Their files stay as filed. What they found before 2011 no longer counts for or against anything:

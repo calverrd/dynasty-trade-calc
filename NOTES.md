@@ -577,7 +577,7 @@ different filter, and it silently looks like a worse model rather than a wrong t
     is built on 2015-2024 by an old choice: recount it on every season nflverse covers (weekly stats from 1999,
     so base seasons from 2000); the SELL rules don't change, the cell counts do. The WR formula (J2), the RB / TE
     recheck (J4) and the QB line (J11) refit and grade from 2000 too. Each plan states its window first.
-    **Dec 28: reversed by the 2011 floor (owner; CLAUDE.md rule 5, NUMBERS N235, JANUARY_PROCESS section 13). The sell table
+    **Dec 28: reversed by the 2011 floor (owner; CLAUDE.md rule 5, NUMBERS N236, JANUARY_PROCESS section 13). The sell table
     recount and J2 / J3 / J4 / J11 start at base season 2011, not 2000.**
   - J13. Weekly Report starter odds, RB (lab 52, Dec 12): add points over xFP (season PPG minus season xFP per game) as a
     third input. It passed every condition, but the bound cleared zero by 0.00001 and the gain is 0.7 skill points, so
@@ -909,8 +909,8 @@ different filter, and it silently looks like a worse model rather than a wrong t
     15+ the other way (14-15 against 10-13; rechecked here on the vet table). So "every season the data supports" would
     mix in a different game; Gemini proposes classes 2011-2023 (n 1,030 against 714 today), the prospect and Year 2-3
     models' start. That reason is not one CLAUDE.md rule 5 lists (data limit, unfinished season, holdout): owner's call.
-    **Dec 28: the owner set 2011 as the floor for every fit, backtest and check (rule 5, NUMBERS N235). The table's first class
-    becomes 2011 at the January rebuild (N69, R74).**
+    **Dec 28: the owner set 2011 as the floor for every fit, backtest and check (rule 5, NUMBERS N236). The table's first class
+    becomes 2011 at the January rebuild (N69, R75).**
     (2) Horizon: a settled Years 1-5 table stops at the 2021 class; Years 1-3 (this item's clock) runs through 2023.
     2011-2023 SF hit, Years 1-3: 75 / 42 / 38 / 24 / 21 / 13 / 4 / 3 (picks 1-4 .. 49+); 1QB 65 / 46 / 37 / 28 / 23 /
     10 / 7 / 3. Career (today's definition), 2011-2023 SF: 79 / 54 / 52 / 32 / 24 / 17 / 7 / 4. (3) Fable's Dec 9 gap,

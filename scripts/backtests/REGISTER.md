@@ -4,7 +4,7 @@ The search-replay shuffle replays this list. Add a line before a variant is scor
 the lab plans and outputs on Dec 20, so a variant scored but never written down can't be here: treat the counts as
 lower bounds.
 
-**Dec 28 2026: the 2011 floor (owner; CLAUDE.md rule 5, NUMBERS N235, JANUARY_PROCESS section 13).** Nothing before the 2011 class or the 2011 season is a sample
+**Dec 28 2026: the 2011 floor (owner; CLAUDE.md rule 5, NUMBERS N236, JANUARY_PROCESS section 13).** Nothing before the 2011 class or the 2011 season is a sample
 any more: it doesn't train, grade or check. Entries below that used 1999-2010 or 2005-2010 stay as records; what they found there no longer counts for or against.
 
 

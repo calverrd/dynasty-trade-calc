@@ -1,7 +1,8 @@
 # January next-year odds: J2 (WR), J4 (TE), J11 (QB) — plan and pass rules
 
 Filed Dec 18 2026, before any run (owner: "scripts, tests and docs only, no scoring early"). Nothing here runs until
-the 2026 regular season is final; both scripts refuse to before then. The bars below can't move after a look.
+the 2026 regular season is final. `jan_age_lab.py` and `j3_missed_season.py` always refuse before then; `next_year_qb.py` refuses only
+with `--check` (and `--allow-early` turns that off), and `build_sell_table.py` guards only `--write` (corrected Dec 28: this said both scripts refuse). The bars below can't move after a look.
 
 **Amended Dec 28 2026, before any run (owner: "make 2011 the floor"; CLAUDE.md rule 5, JANUARY_PROCESS section 13).** Base
 seasons start in 2011, not 2000: 2011-2024 graded (14 seasons; the plan as filed had 25), walk-forward from 2016 (was
@@ -56,7 +57,7 @@ the 2011+ band says (TE: 80%+, settled Dec 12). RB stays on the table (no RB tes
 
 | Number | Value | From |
 |---|---|---|
-| Windows | base 2011-2024 graded, 2025 confirmed; walk-forward from 2016 | rule 5's floor (owner, Dec 28; NUMBERS N235; were 2000 and 2005 under J12); 2016 = five training seasons (no source) |
+| Windows | base 2011-2024 graded, 2025 confirmed; walk-forward from 2016 | rule 5's floor (owner, Dec 28; NUMBERS N236; were 2000 and 2005 under J12); 2016 = five training seasons (no source) |
 | QB mark | 16+ PPG, 6-point passing TDs | lab 50 (NUMBERS N145) |
 | C values | 1 (shipped), 0.25 (A, B2) | next_year_wr.py; Gemini's Dec 12 workshop picks |
 | Shrink | w = 4 × (16 − g) / 16, g = 8-15 | NOTES J2 (workshop); range of g: the card's partial seasons |

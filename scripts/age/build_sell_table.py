@@ -97,7 +97,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("raw")
     ap.add_argument("--parity", action="store_true")
-    ap.add_argument("--first", type=int, default=2011); ap.add_argument("--last", type=int, default=None)      # 2011: the floor (rule 5, NUMBERS N235; was 2000)
+    ap.add_argument("--first", type=int, default=2011); ap.add_argument("--last", type=int, default=None)      # 2011: the floor (rule 5, NUMBERS N236; was 2000)
     ap.add_argument("--pooling", default="shipped", choices=["shipped", "monotone"])
     ap.add_argument("--write", action="store_true")
     a = ap.parse_args()

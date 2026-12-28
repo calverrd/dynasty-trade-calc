@@ -139,7 +139,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("raw"); ap.add_argument("out")
     ap.add_argument("--part", default="all", choices=["j2", "j4", "all"])
-    ap.add_argument("--first", type=int, default=2011); ap.add_argument("--walk", type=int, default=2016)      # the floor (rule 5, N235; were 2000 / 2005); 2016 = five training seasons
+    ap.add_argument("--first", type=int, default=2011); ap.add_argument("--walk", type=int, default=2016)      # the floor (rule 5, N236; were 2000 / 2005); 2016 = five training seasons
     a = ap.parse_args()
     games = pd.read_csv(os.path.join(a.raw, "games.csv"), low_memory=False)
     done = NL.last_complete(games)
