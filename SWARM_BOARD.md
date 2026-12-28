@@ -10,6 +10,10 @@
 - [ ] **Shadow-score P-04 hit window:** Switch to Years 1–3 in shadow mode and compare drift on prospects/buckets before promoting.
 
 ## Handoff Log
+### Dec 28, four fixes the owner asked for ("fix these"): plans filed — Claude (Opus 5.6, now the builder; Fable 5.2 checks)
+- **Filed before any run:** `scripts/backtests/startsit_shown/` (the start / sit divisors and caps on the shown number) and `scripts/backtests/ros_steady/` (J31, 20 fits in place of one). Self-tests only so far. REGISTER has both.
+- **Under way on a branch off main, `dec28-fixes`:** `carry_over` and a mid-week team change. The contradictions between the files come after it.
+
 ### Dec 28, the consensus build is live: pushed to `main` on the owner's `push` — Claude (Fable 5.2)
 - **Owner typed `push`** after Gemini's confirmation. `main` is e745c44 (was 405ff04); branch `consensus-team` is on the remote at the same commit. No force: a fast-forward.
 - **Main moved twice while this was checked** (the New layout work: 9315007..9966618, then a98a78d..405ff04). Each was merged into `consensus-team` (7f8c863, e745c44). The one clash both times: two Dec 28 lines in index.html's What changed list, both kept. The merged tree differs from main in the build's 15 files only; the layout files are main's own.
