@@ -1,7 +1,8 @@
 # Weekly projections against the top analysts' methods: results (Dec 28 2026)
 
 PLAN.md (with Amendment 1) and the code were filed before each run; `out/` holds the only runs. RESEARCH.md has what the analysts say and where it came from.
-Shadow only: nothing live changed, nothing is pushed. Data downloaded Dec 28 2026; 2026 is read through Week 15 only (Weeks 16-18 are cut from the lab's copies).
+Nothing is pushed. Parts S and K changed nothing live. **After these results the owner said "turn the consensus on with team context kept on": that build is the
+section "The build" below, on branch `consensus-team` (off `main`, commit 4cbf3d3), waiting for his `push`.** Data downloaded Dec 28 2026; 2026 is read through Week 15 only (Weeks 16-18 are cut from the lab's copies).
 
 ## The short answer
 
@@ -77,6 +78,55 @@ has an edge here too).
   (the D/ST parts test covered 2002-2025, 9 of its 24 seasons before 2011; Lab F started in 2002; the kicker's bend at high totals ran on 2004-2017 only, 7 of 14, "directional only",
   its holdout never opened).
 
+## The build (Amendment 2; `export_cons.py`, `page_rates.py`; out/export_cons.txt, out/page_rates.txt)
+
+**What was built.** S4 exactly as scored, fit on 2018-2025: `scripts/proj/mix_model_team_cons.json` on branch `consensus-team`. Nothing was tuned. The builder now picks
+a model by run (`mix.pick_model`): this week's ranks in, the new model; no rank at all, the Dec 24 model and the number as it was; no team context, the Dec 22 model.
+A model fit without the ranks is never handed them.
+
+**Parity, all seven checks (bar 0.000001 points; 4,988 player-games of 2026 Weeks 1-15, 90% ranked).** The page's own code against the scikit-learn fit: the curve
+0.000000000000007; the correction, base plus correction, and `mix.shown()` fed a week at a time as the builder feeds it, all 0.000000005. With the ranks blanked the
+module still matches and a ranked player's correction moves by up to 1.10 (so the ranks are read); with the roster inputs blanked, up to 0.95. The fallback path
+equals the blend plus the Dec 24 file's own correction exactly. **The first run stopped at the seventh check, as the plan says it must:** I had written it to compare
+the file on main with a refit on today's rows. Those are two fits of one form (0.06 points apart on average, 0.66 at most; squared error +0.014 [95% -0.023, +0.052]
+between them), so the check was wrong, not the build. It was restated before the second run (PLAN.md).
+
+**As built** (the new model in a week with ranks, the Dec 24 model in a week with none; one look on seasons S4 had used; point differences, ranges by bootstrap):
+
+| Against today's number | Squared error | Seasons lower | Pairs right |
+|---|---|---|---|
+| As built, 2022-2025 (23,144 player-games) | **-0.144 [95% -0.222, -0.065]** | 4 of 4 | 57.13% vs 56.74% |
+| S4 as scored, the same games (repeats out/cons.txt) | -0.137 [-0.212, -0.056] | 4 of 4 | 57.07% vs 56.67% |
+| As built against S4 as scored | -0.008 [-0.018, +0.001] | 3 of 4 | 57.12% vs 57.13% |
+| As built, 2026 Weeks 1-15 (4,988; a used veto) | -0.177 [-0.341, -0.020] | 1 of 1 | 58.39% vs 57.84% |
+
+Ten season-weeks of 2022-2025 have no rank at all (Weeks 1 and 18 of each season, Weeks 2-3 of 2024; 3,354 player-games); every week of 2026 has ranks. So falling back
+to the Dec 24 model there costs nothing. By position, as built, 2022-2025: WR -0.270 [-0.405, -0.146], TE -0.099 [-0.194, -0.007], QB -0.228 [-0.588, +0.155],
+RB +0.055 [-0.078, +0.191]. The ranges in the second row differ in the third decimal from out/cons.txt's: the bootstrap is not seeded the same across scripts.
+
+**Old against new** (rule 9). On 2026 Weeks 1-15 through the page's own code, old being the Dec 24 file with no ranks: a number moves 0.34 points on average (0.37 with
+a rank, 0.10 without), 200 of 4,988 by a point or more (4.0%), 12 by two or more, 3.3 at most; QB +0.22 and WR +0.20 on average, TE -0.12, RB -0.02; squared error
+-0.191 [-0.347, -0.034]. **A real build, Dec 28 15:17Z,** three ways on the same pinned downloads (copies of main's builder and the branch's, a generic client name;
+Week 16, one game left, DET and NYG): the branch with the switch off writes main's file field for field; as built, only `m` differs, for the same 25 players, 0.40 points
+on average, 1.69 at most, 2 by a point or more; 25 of 25 had a rank, scraped the same day; the run's log keeps each one's consensus points. Not in the plan; added to see
+the builder itself run. In all three the ranges step failed on that one-game slate with the same error, so it is not from this change (being looked at).
+
+**The rates the page prints** (`page_rates.py`: the page's own count, `dec24_day/wk_page.py`'s, 2022-2026 with 2026 through Week 15, 28,132 player-games). As built 57.3%
+against Sleeper's 55.9% (+1.37 points [+0.71, +1.99], 5 of 5 seasons); on the same pairs as the Dec 24 number 57.35% against 56.93% (+0.42 [+0.10, +0.76], 5 of 5).
+The Dec 24 number against Sleeper reads 57.4% against 56.3% on today's rows where the page says 57.5% and 56.4%: the drift of point 3 below, not the counting function
+(I first blamed the function; both counts give 57.39 and 56.30). So the headline rate goes from 57.5% to 57.3% while the lead on Sleeper goes from 1.1 to 1.4 points:
+the pairs counted depend on the two numbers compared. The page says so.
+
+**Tests on the branch.** `tests/proj/test_mix_cons.py` (14): the fixture's parity three ways, the model chosen in each kind of run, a broken feed and an unreadable
+model file leaving the number as it was, the switch. Each was broken on purpose once to see its test fail (ranks handed to any model; the new model used with no ranks;
+team context switched off again; the switch off; the 0.35 step dropped; ranks not cleared for a model fit without them, which first slipped through and got its own
+test). `test_mix.py` 20, `test_team_context.py` 16, `check_mix.mjs` 62, `check_site.mjs` and `check_syntax.mjs` pass.
+
+**What is not known.** (1) No fresh test: 2026 Weeks 16-18 and 2027 are the first. Each build now logs the consensus points it used (`consensus_ppr`, data/projlog), so
+both S4-fresh and S4-early can be graded from the logs; nothing more needs saving. (2) Thursday's ranks are older than the Friday ones tested. (3) The ranges and the
+weather step were fit around the number before; neither is re-checked. Friday's ranks may already carry the forecast, so some weather may count twice. (4) A full-slate
+build with ranks has not been seen; the one real build had two teams.
+
 ## For the owner to decide
 
 1. **The consensus in the shown number.** With team context kept on it is worth -0.137 squared error and 0.4 points of start / sit pairs on 2022-2025, and it was not
@@ -84,10 +134,14 @@ has an edge here too).
    advice: the publisher's site terms allow a personal copy and no republishing without written permission; its data API is for personal, non-commercial use, asks for
    credit and rules out competing products. Then a build that keeps team context on with it, and parity tests. **Do not flip today's switch as it is.**
    **The checker would wait** for a fresh test first (below), because 2022-2025 had already passed both of S4's parts.
+   **Since then (Dec 28): you said to turn it on, and it is built on `consensus-team`, not pushed.** Your yes is on record. The publisher's is not. `data/ecrlog/` on main
+   has kept these ranks in the public repo since Dec 18 as a shadow log, so they are not new to the repo; putting them into a published number is the step N177 is about.
+   A middle road, if you want the checker's fresh test without waiting to decide: the same build with the number held back and only logged.
    - *S4-fresh (proposed, not filed):* S4 exactly as it is, fit on 2018-2025, on the ranked games of 2026 Weeks 16-18 and all of 2027. Pass: squared error lower with its
      95% range below 0, pairs not lower, no position clearly worse. Weeks 16-18 alone are too few to decide it.
    - *S4-early (proposed, not filed):* the same with the ranks and Sleeper's numbers as they stood at each midweek build, on 2027. The archive can't test this, so the
-     lists would have to be saved from now on, outside the public repo.
+     lists would have to be saved from now on, outside the public repo. [Dec 28, later: with the build on, each run's log keeps the consensus points it used, so the
+     logs are enough.]
 2. **Kickers from 2011:** refit the weights in January; and decide whether a form whose inputs were picked on older seasons stands. **D/ST:** nothing to decide; D1 shows
    only that a D/ST refit could start at 2011. It gives no reason to replace the live formula (a refit already failed on 2018-2025, REGISTER Dec 25).
 
