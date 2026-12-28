@@ -84,7 +84,11 @@ def main():
     stop(g < TOL and mv > 0.05, f"E. ranks blanked: module against scikit-learn largest gap {g:.2e}; and blanking them moves a ranked player's correction by up to {mv:.2f} (so the ranks are read)")
     b = te.assign(**{c: np.nan for c in TC.MATES}); g = float(np.abs(fit(b).values - mix.correction(m, b)).max()); mv = float(np.abs(fit(b).values - ref).max())
     stop(g < TOL and mv > 0.01, f"F. roster inputs blanked (no roster file): largest gap {g:.2e}; moves a correction by up to {mv:.2f}")
-    pl = through_page(live, te.assign(ecr=np.nan, ecr_sd=np.nan)); g = float(np.abs(pl.values - Y.live.values).max()); stop(g < TOL, f"G. the fallback: mix.shown() with no ranks and the team model already on main against today's number as the lab makes it: largest gap {g:.2e}")
+    # G was first "against today's number as the lab makes it" and stopped the first run at 0.66: that compares the file fit on Dec 24's rows with a refit on today's (PLAN.md, Amendment 2, "First run")
+    pl = through_page(live, te.assign(ecr=np.nan, ecr_sd=np.nan)); own = (te.inc + np.where(h, mix.correction(live, te), 0)).clip(lower=0); g = float(np.abs(pl.values - own.values).max())
+    stop(g < TOL, f"G. the fallback: mix.shown() with no ranks and the team model already on main against the blend plus that file's own correction: largest gap {g:.2e}")
+    d = np.abs(pl.values - Y.live.values)[h]; dv = (pl - te.ppr) ** 2 - (Y.live - te.ppr) ** 2; lo, hi, _ = W25.rng_(dv.reset_index(drop=True), te.reset_index(drop=True))
+    say(f"     beside: the file on main (fit Dec 24) against the same form fit again on today's rows, {int(h.sum())} player-games with a number of ours: average gap {d.mean():.3f} points, largest {d.max():.2f}; squared error {dv.mean():+.4f} [95% {lo:+.4f}, {hi:+.4f}] (file minus refit; point difference, range by bootstrap)")
     gap = max(abs(mix.consensus_points(m, p, r) - mix.consensus_points(live, p, r)) for p, n in (("QB", 32), ("RB", 60), ("WR", 80), ("TE", 32)) for r in range(1, n + 1))
     say(f"     beside: this file's curve against the one in the models on main (fit Dec 22 from another join of the same archive), ranks 1 to 32 / 60 / 80 / 32: largest gap {gap:.3f} points")
 
@@ -103,6 +107,13 @@ def main():
     if (~has).any(): against(R, "built", "S4", "As built against S4 as scored (they differ only in the weeks with no rank)")
     v = against(Y, "built", "live", "As built against today's number, 2026 Weeks 1-15 (a used veto)")
     stop(a["d"] < 0, "as built is not worse than today's number on 2022-2025 (point difference below 0)"); stop(not (v["d"] > 0 and v["a"] < v["b"]), "2026 Weeks 1-15 do not veto it")
+
+    say("\n## Old against new on 2026 Weeks 1-15, through the page's own code (CLAUDE.md rule 9; a used veto window, so a description)")
+    Y["old"], Y["new"] = pl.values, pg.values; mv = (Y.new - Y.old).abs(); rk = Y.ecr.notna()
+    say(f"old = mix.shown() with the team model on main and no ranks (what the page showed); new = mix.shown() with the new model and the ranks. {len(Y)} player-games.")
+    say(f"   the shown number moves {mv.mean():.2f} points on average ({mv[rk].mean():.2f} with a rank, {mv[~rk].mean():.2f} without), {int((mv >= 1).sum())} by 1+ ({(mv >= 1).mean():.1%}), {int((mv >= 2).sum())} by 2+, largest {mv.max():.1f}; average change {float((Y.new - Y.old).mean()):+.3f}")
+    for p in POS: q = Y.position == p; say(f"   {p}: {int(q.sum())} player-games, moves {mv[q].mean():.2f} on average, {int((mv[q] >= 1).sum())} by 1+, average change {float((Y.new - Y.old)[q].mean()):+.3f}")
+    against(Y, "new", "old", "New against old, 2026 Weeks 1-15")
 
     say("\n## The tested rates the page states (2022-2026, each season by a model fit on earlier ones; 2026 through Week 15)")
     A = pd.concat([R, Y]).reset_index(drop=True)

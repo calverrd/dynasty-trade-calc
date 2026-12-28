@@ -158,6 +158,15 @@ inputs plus the consensus three are S4's inputs in the same order. `export_cons.
   page prints now (dec24_day/out/wk_page.txt; the small drift in README's point 3 allows a last-digit difference, which would be said); then as built against Sleeper,
   the figures the page's note and About would print.
 
+**First run (Dec 28, `export_cons.py export`, commit 4c20ca6): stopped at G, as the plan says it must.** A to F held (largest gap 0.000000005 points). G read 0.66 points.
+No as-built score, old-against-new line or rate had been printed; the model file was written, the fixture was not. **What G compared was my mistake:** the file on main was
+fit on Dec 24's rows, and the lab's "today's number" is the same form fit again on today's rows, which have drifted in our own model's column (README.md, point 3). Looked
+at after the stop (4,672 player-games of 2026 Weeks 1-15 with a number of ours): the two fits' ridge halves agree to 0.014 points; the tree halves differ by 0.12 on average
+(small input changes move a tree's cut points), the correction by 0.06 on average and 0.66 at most; squared error, file minus refit, +0.014 [95% -0.023, +0.052]. So they are
+two fits of one form, level on the games, and neither is wrong. **G is replaced, before the second run, with what it should have said:** `mix.shown()` with no ranks and
+main's file equals the blend plus that file's own correction; and the gap between main's file and today's refit is printed beside it. **Added for the second run, a description
+on a used window:** old against new on 2026 Weeks 1-15 through the page's own code (rule 9), old being main's file with no ranks, what the page showed.
+
 **On the branch, not here:** `build_proj.py` (the switch, the model choice, team context no longer switched off by the consensus), `mix.py`, tests (the fixture's parity,
 the model choice with ranks / without / without team context, a failed feed), the page's wording and credit line, NUMBERS (a new row; N177 and N220 updated), METHODS,
 NOTES with its Audit status (the Projections page needs a Gemini confirmation pass: rule 7).
