@@ -285,3 +285,6 @@ html.nl.tidy #nlSheet .nl-sheet-panel { display: flex; flex-direction: column; }
 html.nl.tidy #nlSheet [data-nlsheetgroup="weekly"] { order: 1; }
 html.nl.tidy #nlSheet [data-nlsheetgroup="team"] { order: 2; margin-bottom: 14px; }
 html.nl.tidy #nlSheet [data-nlsheetgroup="more"] { order: 3; }
+
+/* the short call and the side cards' own parts (tidy.js, Dec 28) are drawn by tidy-look.css. Without that sheet they stay out of the way and the page's own card is there */
+html.nl.tidy #tidyCall, html.nl.tidy #tidySwap, html.nl.tidy .td-adj { display: none; }

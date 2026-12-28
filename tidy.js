@@ -41,7 +41,7 @@
   function svg(d, w) { return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (w || 2) + '" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'; }
   var I = {
     search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', set: '<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/>', down: '<path d="M6 9l6 6 6-6"/>',
-    plus: '<path d="M12 5v14M5 12h14"/>', help: '<path d="M9 9.2a3 3 0 1 1 4.400 2.700c-.9.500-1.400 1.100-1.400 2.100M12 17.500h.01"/>', team: '<path d="M4 11l8-7 8 7v9H4z"/>', trade: '<path d="M4 9h15l-4-4M20 15H5l4 4"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>', swap: '<path d="M8 19V5M4 9l4-4 4 4M16 5v14M12 15l4 4 4-4"/>', help: '<path d="M9 9.2a3 3 0 1 1 4.400 2.700c-.9.500-1.400 1.100-1.400 2.100M12 17.500h.01"/>', team: '<path d="M4 11l8-7 8 7v9H4z"/>', trade: '<path d="M4 9h15l-4-4M20 15H5l4 4"/>',
     players: '<circle cx="9" cy="8" r="3.600"/><path d="M2.500 20c.5-4 3-6 6.500-6s6 2 6.500 6M16 4.800a3.600 3.600 0 0 1 0 6.400M18.500 14.500c1.800.9 2.800 2.800 3 5.500"/>', models: '<path d="M4 17l5-6 4 3 7-9M20 5v5M20 5h-5"/>', more: '<path d="M5 12h.01M12 12h.01M19 12h.01"/>'
   };
   var built = false, lost = false, lostPc = false, extra = [], watch = [], cur = '';
@@ -95,8 +95,7 @@
       });
       trade = function () {
         if (!H.classList.contains('tidy')) return;
-        var me = ['A', 'B'].find(function (x) { var s = $('#team' + x + 'Sel'), o = s.options[s.selectedIndex]; return !!o && / \(YOU\)$/.test(o.textContent); });
-        ['A', 'B'].forEach(function (x) { var p = $('#calcSide' + x + ' span'); p.setAttribute('data-tdsay', !me ? 'sends' : me === x ? 'You send' : 'You get from'); p.setAttribute('data-tdside', x); $('#tidyAdd' + x).setAttribute('aria-label', adding === x ? 'Done adding' : 'Add a player or pick to Side ' + x); });
+        ['A', 'B'].forEach(function (x) { $('#tidyAdd' + x).setAttribute('aria-label', adding === x ? 'Done adding' : 'Add a player or pick to Side ' + x); });
         var why = H.classList.contains('tidy-why'), even = !!$('#balanceChips button'), w = tb.firstChild, v = tb.lastChild; w.textContent = why ? 'Show less' : 'See why'; w.setAttribute('aria-expanded', String(why)); v.hidden = !even || why; v.setAttribute('aria-expanded', String(H.classList.contains('tidy-even')));
         tb.hidden = !!$('#tradeTake.hidden');
       };
@@ -151,6 +150,60 @@
     });
     $('#leagueSel').addEventListener('change', function () { setTimeout(sync, 0); });
     built = true; build.sync = sync; sync();
+  }
+
+  /* Trade Calc's cards, both widths (owner's pictures, Dec 28). Each side: whose it is, the total and what the adjustment adds, and a swap button on the seam. The call: a pill, a line, who it's for, the four reads,
+     KTC beside FantasyCalc, and the pick to ask for. Every number is read off the page's own card, which "See why" (a phone) or its two links (a computer) still show whole; the buttons press the page's own.
+     A sentence it doesn't know is shown as the page wrote it */
+  var tradeNow = null, NS = 'QB|RB|WR|TE|K|DEF|DST|PICK|pick';
+  function tradeInit() {
+    var A = $('#calcSideA'), B = $('#calcSideB'), take = $('#tradeTake'), cons = $('#consensusBox'), sw = $('#btnSwapSides'); if (tradeNow || !A || !B || !take || !cons || !sw) return;
+    var txt = function (n) { return n ? n.textContent.replace(/\s+/g, ' ').trim() : ''; }, esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }, swap = null, mo;
+    function sides(on) {
+      if (on && !swap) { swap = el('button', { type: 'button', id: 'tidySwap', 'aria-label': 'Swap the two sides', title: 'Swap the two sides' }, svg(I.swap, 2)); swap.addEventListener('click', function () { sw.click(); }); }
+      if (on && swap.parentNode !== A.parentNode) A.parentNode.insertBefore(swap, B); if (!on && swap && swap.parentNode) swap.parentNode.removeChild(swap);
+      var me = ['A', 'B'].find(function (x) { var s = $('#team' + x + 'Sel'), o = s.options[s.selectedIndex]; return !!o && / \(YOU\)$/.test(o.textContent); });
+      ['A', 'B'].forEach(function (x) {
+        var p = $('#calcSide' + x + ' span'), raw = $('#raw' + x), adj = $('#tidyAdj' + x), m = txt(raw).match(/· ([+−][\d,]+) (value adj\.|source mix)$/);
+        if (on) { p.setAttribute('data-tdsay', !me ? 'Side ' + x + ' sends' : me === x ? 'You send' : 'You get from'); p.setAttribute('data-tdside', x); } else { p.removeAttribute('data-tdsay'); p.removeAttribute('data-tdside'); }
+        if (on && m) { if (!adj) { adj = el('div', { id: 'tidyAdj' + x, 'class': 'td-adj' }); raw.parentNode.appendChild(adj); } var t = m[1] + (m[2] === 'source mix' ? ' mix' : ' adj'); if (adj.textContent !== t) adj.textContent = t; adj.title = txt(raw); } else if (adj) adj.parentNode.removeChild(adj);
+        /* his position is on his mark: "WR · 28.0y" keeps the words, the first two out of sight */
+        all('.calc-asset .text-right > :last-child', $('#list' + x)).forEach(function (d) { var k = d.firstChild, q; if (!k) return;
+          if (on) { if (k.nodeType === 3 && (q = k.data.match(new RegExp('^(?:' + NS + ')(?: · |$)')))) { var s = el('span', { 'class': 'td-pos' }); s.textContent = q[0]; k.data = k.data.slice(q[0].length); d.insertBefore(s, k); } }
+          else if (k.nodeType === 1 && k.className === 'td-pos') { d.textContent = d.textContent; } });
+      });
+    }
+    /* what the call says, from the page's card */
+    function call() {
+      var top = take.firstElementChild, line = top && top.querySelector(':scope > div > :nth-child(2)'), cards = all(':scope > .grid > div', take).filter(function (c) { return c.querySelector('.ml-auto'); }); if (!line || cards.length !== 2) return '';
+      var nm = cards.map(function (c) { return txt(c.querySelector('.font-bold')); }), mine = cards.findIndex(function (c) { return all('span', c.firstElementChild).some(function (e) { return e.textContent === 'you'; }); }), grid = top.querySelector('.grid.grid-cols-2'), of = grid && grid.previousElementSibling && txt(grid.previousElementSibling.querySelector('strong')), me = mine >= 0 ? mine : Math.max(0, nm.indexOf(of));
+      var says = txt(cards[me].querySelector('.ml-auto')), kind = /^(Take it|Lean yes)/.test(says) ? 'yes' : /^(Pass|Lean no)/.test(says) ? 'no' : 'even', whole = txt(line), who = txt(line.querySelector('strong')), head = whole;
+      if (/^The side I'd take: /.test(whole)) { var why = whole.slice(whole.indexOf(who, 19) + who.length).replace(/^\.\s*|\.$/g, ''); why = why.charAt(0).toLowerCase() + why.slice(1); head = who + (!why ? ' comes out ahead' : /^(gets|comes|makes|fixes|adds|moves|takes|holds|sells|buys)\b/.test(why) ? ' ' + why : ': ' + why); }
+      else if (/^Neither side is a clear yes\./.test(whole)) head = 'Neither side is a clear yes'; else if (/^(Works for both teams|Bad for both|Close call): /.test(whole)) head = whole.split(':')[0];
+      /* KTC and FantasyCalc, from this side: + is more for it. A fair one has no side on the page, so none here */
+      var src = all('span.border', cons).map(function (c) { var t = txt(c), n = t.split(':')[0], g = (t.match(/([\d.]+)%\)?$/) || [])[1]; if ((n !== 'KTC' && n !== 'FantasyCalc') || /no data$/.test(t) || g == null) return null; if (/: Fair \(/.test(t)) return [n, 'fair', 'Fair ' + g + '%'];
+        var up = mine >= 0 ? !/rose/.test(c.className) : t.indexOf(n + ': ' + nm[me] + ' wins by ') === 0; return [n, up ? 'yes' : 'no', (up ? '+' : '−') + g + '%']; }).filter(Boolean);
+      var c = { yes: 0, no: 0, fair: 0 }, sub = ''; src.forEach(function (x) { c[x[1]]++; }); var big = c.no ? 'no' : c.yes ? 'yes' : 'fair', n = c[big], one = n === 1, all1 = src.length === 1;
+      if ($('#timelineCue')) sub = 'value is fine, the timeline or fit isn’t';
+      else if (src.length) sub = (all1 ? src[0][0] : n + ' of ' + src.length + ' value sources') + ' ' + (mine < 0 ? (big === 'fair' ? (one ? 'calls' : 'call') + ' it fair' : (one ? 'has' : 'have') + ' it ' + (big === 'yes' ? 'ahead' : 'behind')) : big === 'no' ? (one ? 'says' : 'say') + ' pass' : big === 'yes' ? (one ? 'says' : 'say') + ' you win' : (one ? 'calls' : 'call') + ' it fair');
+      /* no side is yours, or the page can't tell because a side holds another team's player: never Take it or Pass, which would be the other team's */
+      if (mine < 0) { kind = 'even'; says = /^(The side I'd take|Neither side is a clear yes)/.test(whole) ? 'Better side' : 'Both sides'; }
+      var tiles = grid ? all(':scope > div', grid).map(function (d) { var b = d.children[1].firstChild ? d.children[1].firstChild.textContent.trim() : '', z = !/[1-9]/.test(b); return '<div title="' + esc(d.title) + '"><span>' + esc(txt(d.children[0]).replace(/^This season$/i, 'Season')) + '</span><b data-is="' + (z ? '' : /^\+/.test(b) ? 'yes' : /^−/.test(b) ? 'no' : '') + '">' + esc(b) + '</b></div>'; }).join('') : '';
+      var ask = $('.take-you [data-flipadd]', take), v = ask && txt(ask).match(/^(\+ Ask for .+?) \(([\d,]+)(?:, [^)]*)?\)$/), fix = v ? '<div class="tc-fix"><span>' + (/^The cheapest/.test(ask.title) ? 'Cheapest fix' : 'Closest fix') + '</span><button type="button" data-flipadd="' + esc(ask.getAttribute('data-flipadd')) + '" data-flipside="' + esc(ask.getAttribute('data-flipside')) + '" title="' + esc(ask.title) + '">' + esc(v[1]) + '</button><i>(' + v[2] + ')</i></div>' : '';
+      /* the page's cautions about its own numbers stay in view: last season's odds behind Hit, a league with no redraft values, no teams picked. "Mixed market" is the bar itself */
+      var warn = grid && grid.nextElementSibling ? [txt(grid.nextElementSibling)] : [], pill = top.children[1]; if (pill && !/^Mixed market/.test(txt(pill))) warn.push(pill.title || txt(pill));
+      return '<div class="tc-pill">' + esc(says.replace(/:.*$/, '')) + '</div><div class="tc-head">' + esc(head) + '</div><div class="tc-sub">For ' + esc(nm[me]) + (sub ? ' · ' + esc(sub) : '') + '</div><div class="tc-nums">' + tiles + '</div>'
+        + (src.length ? '<div class="tc-src">' + src.map(function (x) { return '<div><span>' + x[0] + '</span><b data-is="' + (x[1] === 'fair' ? '' : x[1]) + '">' + esc(x[2]) + '</b></div>'; }).join('') + '</div>' : '') + fix + warn.map(function (w) { return '<div class="tc-warn">' + esc(w) + '</div>'; }).join('') + '\n' + kind;
+    }
+    var last = '';
+    tradeNow = function () {
+      var on = lookOn(), old = $('#tidyCall'), h = ''; sides(on); try { h = on && !take.classList.contains('hidden') ? call() : ''; } catch (e) { h = ''; if (window.console) console.error('the short call', e); }   // the page's own card is there either way
+      if (!h) { if (old) old.parentNode.removeChild(old); H.classList.remove('tidy-call'); last = ''; }
+      else if (h !== last || !old) { var i = h.lastIndexOf('\n'), n = el('div', { id: 'tidyCall', 'data-call': h.slice(i + 1) }, h.slice(0, i)); if (old) old.parentNode.removeChild(old); take.appendChild(n); last = h; H.classList.add('tidy-call'); }
+      if (mo) mo.takeRecords();
+    };
+    mo = new MutationObserver(function () { tradeNow(); });
+    [$('[data-rosterlbl="A"]'), $('[data-rosterlbl="B"]'), $('#listA'), $('#listB'), $('#rawA'), $('#rawB'), cons].forEach(function (n) { if (n) mo.observe(n, { childList: true, characterData: true, subtree: true }); }); mo.observe(take, { childList: true, attributes: true, attributeFilter: ['class'] });
   }
 
   var cardNow = null, lookOn = function () { return H.classList.contains('tidy') || H.classList.contains('tidy-pc'); };
@@ -244,10 +297,10 @@
     if (!on && l) l.parentNode.removeChild(l);
     if (on) build();
     H.classList.toggle('tidy', on && built); if (built) [document.getElementById('tidyTop'), document.getElementById('tidyBar')].concat(extra).forEach(function (e) { e.hidden = !on; e.style.display = on ? '' : 'none'; });   // the style sheet is gone when it's off
-    if (!on) { if (build.shut) { build.shut(); all('[data-tdsay]').forEach(function (x) { x.removeAttribute('data-tdsay'); x.removeAttribute('data-tdside'); }); } if (H.classList.contains('tidy-set')) build.settings(false); H.classList.remove('tidy-help'); all('.tidy-shown').forEach(function (d) { d.classList.remove('tidy-shown'); }); }
+    if (!on) { if (build.shut) { build.shut(); } if (H.classList.contains('tidy-set')) build.settings(false); H.classList.remove('tidy-help'); all('.tidy-shown').forEach(function (d) { d.classList.remove('tidy-shown'); }); }
     else if (built) build.sync();
     all('[data-tidylbl]').forEach(function (x) { x.textContent = wanted() ? 'On' : 'Off'; }); all('[data-tidysw]').forEach(function (x) { x.setAttribute('aria-pressed', String(wanted())); });
-    var moved = pc(); lookCss(); if (lookOn()) cardInit(); if (cardNow) cardNow(); densityInit(); pillsInit(); words();
+    var moved = pc(); lookCss(); if (lookOn()) { cardInit(); tradeInit(); } if (cardNow) cardNow(); if (tradeNow) tradeNow(); densityInit(); pillsInit(); words();
     if (moved || on !== was) window.dispatchEvent(new Event('resize'));   // the page measures its header again
   }
   window.dtcTidy = { on: wanted, set: function (v) { try { localStorage.setItem(KEY, v ? '1' : '0'); sessionStorage.removeItem(SKEY); } catch (e) { /* */ } apply(); } };
