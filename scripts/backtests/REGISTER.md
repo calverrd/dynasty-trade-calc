@@ -205,6 +205,15 @@ WR EPA: a stand-in for the frozen form, −0.0009 [−0.0023, +0.0004]: stays on
 **Same day, the last three (a55cda6; reproduced and checked, shadow2_check/PLAN2.md):** QB sack rate +0.0062 [+0.0043, +0.0082], 0 of 13; WR breakout by games played +0.0018 [−0.0023, +0.0053] after a repair (as run +0.0028); QB career starts −0.0013 [−0.0068, +0.0046], 8 of 13, gone without its best three. **None passes.**
 WR EPA in its exact form: −0.0013 [−0.0025, −0.0000] with the decay picked in the folds, 9 of 13; −0.0006 without its best three. **Not a pass; January runs it as frozen.** Fable, Dec 26: the other seven come off (shadow2_check/fable/REVIEW.md; the budget section has the ruling).
 
+**Dec 28 2026, owner's request ("take a look at our prospect 2.0 model. look for ways to make it better and more predictive ... don't overfit"; and the January ideas: "see which ones work for the model and if combining them with anything else makes our prospect 2.0 model better"; scripts/backtests/p2_refine/PLAN.md, filed with its code before any idea was scored; scored in 2026, so outside 2027's eight):**
+41 looks, against the Prospects 2.0 tab's model (the live forms on B2S), classes 2011-2023 each held out, 2005-2010 a check, no 2024-2026 result read. **No new input or form: every one was filed before.** k is the position's count.
+- WR (k 9): `prod`, `seasons` (v3's inputs), `tm2` (Dec 25 shortlist), `ds` (v3's draft score), `v3`; `all_in`, `committee`, `half_v3`, `picked` (inputs picked inside the folds).
+- RB (k 12): `wyd`, `td` (Dec 25 shortlist), `mates` (shared backfield, January 6), `ed` (early declare, January 2, RB's own weight), `hs` (recruiting rank, January 5, RB's own weight), `ds`, `logit` (direct logistic against the ridge), `v3`; the four combinations.
+- TE (k 12): `ryd`, `prog` (Dec 25 shortlist), `ed`, `hs`, `ds`, `ys_un` (yard share uncapped), `ys_cap` (capped at 22%, every mark), `v3`; the four combinations.
+- QB (k 8): `starts` (January 4), `cmp_starts` (Dec 25 shortlist), `hs`, `v3`; the four combinations.
+- **Not scored (can't be built from the repo, or conditional):** WR EPA frozen form, QB sack rate, WR breakout from games played, WR pick against rank, RB no-forty removal, the pooled pick slope. Their records stand.
+- **Nothing comes off the January list or changes it; WR EPA runs in January as frozen.** A pass here buys one fair test on 2024-2026 with locked odds, on the owner's say, not a change to the tab.
+
 ## Next-year odds (age / Year 1–3 players)
 - contracts_lab: own cap share, new paid competition, both (WR, TE).
 - Near-miss items 8–9 and R2-E / R2-F: young WR / TE cap share, log pick, Years 1–4, QB quality, QB change.

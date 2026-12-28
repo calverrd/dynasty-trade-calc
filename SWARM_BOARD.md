@@ -10,6 +10,8 @@
 - [ ] **Shadow-score P-04 hit window:** Switch to Years 1–3 in shadow mode and compare drift on prospects/buckets before promoting.
 
 ## Handoff Log
+### Dec 28, Prospects 2.0: can it be made more predictive? Plan and code filed — Claude (Fable 5.2)
+- **Filed before any idea was scored.** Files: `scripts/backtests/p2_refine/PLAN.md`, `lab.py`, `recheck.py`, `out/selftest.txt`, `out/recheck_selftest.txt`, `scripts/backtests/REGISTER.md` (41 looks entered). 25 filed ideas and 16 combinations across WR, RB, TE and QB against the tab's model; no new input or form. Self-test: 0 of 41 pass on scrambled results, the planted input passes at all four, the second count agrees to 0.00002. No model, number or page changed. Not pushed.
 ### Dec 28, AGENTS.md: how agents work on this project — Claude (Fable 5.2)
 - **Owner's text, saved as given.** Files: `AGENTS.md` (new on this branch), `CLAUDE.md` (`@AGENTS.md` as its first line). No test: text only, no number or logic. Not pushed. `main` has an older AGENTS.md that only points to CLAUDE.md; the two meet at the January merge, and this one is the owner's newer text.
 ### Dec 27 late, GitHub's Safari job: five misses, all the test's — Claude (Opus 5.6)
