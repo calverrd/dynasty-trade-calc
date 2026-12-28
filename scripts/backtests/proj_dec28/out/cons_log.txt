@@ -1,0 +1,44 @@
+# The consensus and team context together; 2026-12-28 14:40Z; 2022-2025 walk-forward (the consensus archive starts in 2020), 23144 player-games, 77% with a consensus rank
+share with a rank by position: QB 78%, RB 77%, WR 77%, TE 78%
+
+                  RMSE     dMSE     MAE   bmMAE   bias   dMSE by position / by season
+inc             5.8604  +0.2954  4.2702  4.2392  +0.10   QB +0.693 RB +0.296 WR +0.244 TE +0.226 | 2022 +0.310 2023 +0.246 2024 +0.253 2025 +0.372
+sl              5.8912  +0.6572  4.2179  4.2365  -0.07   QB +1.622 RB +0.671 WR +0.494 TE +0.546 | 2022 +0.875 2023 +0.640 2024 +0.421 2025 +0.685
+live            5.8351  +0.0000  4.2164  4.2244  -0.04   QB +0.000 RB +0.000 WR +0.000 TE +0.000 | 2022 +0.000 2023 +0.000 2024 +0.000 2025 +0.000
+switch          5.8387  +0.0419  4.2457  4.2206  +0.10   QB +0.056 RB +0.323 WR -0.088 TE -0.029 | 2022 +0.109 2023 -0.090 2024 +0.012 2025 +0.133
+S4              5.8234  -0.1365  4.2232  4.2092  +0.07   QB -0.226 RB +0.058 WR -0.263 TE -0.081 | 2022 -0.023 2023 -0.276 2024 -0.149 2025 -0.103
+
+S4 (consensus + team context) against today's number (team context, no consensus): squared error -0.1365 [95% -0.2165, -0.0566] (point difference; range by bootstrap), lower in 4 of 4 seasons | 2022 -0.023 2023 -0.276 2024 -0.149 2025 -0.103
+   QB -0.226 [-0.592, +0.168]  RB +0.058 [-0.082, +0.194]  WR -0.263 [-0.401, -0.131]  TE -0.081 [-0.175, +0.013]
+   rows moved 22618 of 23144; bias-matched miss -0.0152; start/sit 57.07% vs 56.67% (52185 pairs)
+
+S4 against today's switch (consensus, no team context): squared error -0.1784 [95% -0.2246, -0.1337] (point difference; range by bootstrap), lower in 4 of 4 seasons | 2022 -0.132 2023 -0.186 2024 -0.160 2025 -0.236
+   QB -0.282 [-0.486, -0.073]  RB -0.266 [-0.386, -0.151]  WR -0.175 [-0.242, -0.111]  TE -0.052 [-0.112, +0.006]
+   rows moved 21957 of 23144; bias-matched miss -0.0114; start/sit 57.13% vs 56.78% (52188 pairs)
+
+Beside them, not a candidate: today's switch against today's number: squared error +0.0419 [95% -0.0460, +0.1294] (point difference; range by bootstrap), lower in 1 of 4 seasons | 2022 +0.109 2023 -0.090 2024 +0.012 2025 +0.133
+   QB +0.056 [-0.378, +0.471]  RB +0.323 [+0.148, +0.503]  WR -0.088 [-0.238, +0.073]  TE -0.029 [-0.142, +0.079]
+   rows moved 22629 of 23144; bias-matched miss -0.0038; start/sit 57.07% vs 57.10% (52184 pairs)
+
+S4 conditions 1-5 (range below 0; 3 of 4 seasons; no position clearly worse; bias-matched miss and pairs not worse; lower than the switch too): [True, True, True, True, True] PASS
+
+## 2026 Weeks 1-15, a veto only (used before): 4988 player-games, 90% with a rank
+
+S4 against today's number, 2026: squared error -0.1765 [95% -0.3406, -0.0194] (point difference; range by bootstrap), lower in 1 of 1 seasons | 2026 -0.177
+   QB -0.305 [-1.144, +0.482]  RB -0.138 [-0.469, +0.214]  WR -0.204 [-0.464, +0.073]  TE -0.127 [-0.287, +0.052]
+   rows moved 4919 of 4988; bias-matched miss -0.0086; start/sit 58.39% vs 57.84% (10880 pairs)
+=> not vetoed
+
+## How today's number stands against the consensus by itself (report only; the 17924 ranked player-games; consensus rank turned into points by position)
+
+today's number against the consensus alone: squared error -1.2203 [95% -1.5267, -0.9300] (point difference; range by bootstrap), lower in 4 of 4 seasons | 2022 -1.552 2023 -0.992 2024 -1.099 2025 -1.209
+   QB -1.776 [-3.140, -0.412]  RB -2.684 [-3.362, -2.012]  WR -0.665 [-1.115, -0.233]  TE -0.456 [-0.808, -0.098]
+   rows moved 17924 of 17924; bias-matched miss -0.0656; start/sit 58.71% vs 57.38% (44909 pairs)
+
+Sleeper alone against the consensus alone: squared error -0.4958 [95% -0.8358, -0.1941] (point difference; range by bootstrap), lower in 4 of 4 seasons | 2022 -0.659 2023 -0.333 2024 -0.513 2025 -0.475
+   QB +0.163 [-1.149, +1.473]  RB -1.937 [-2.738, -1.158]  WR -0.111 [-0.597, +0.352]  TE +0.060 [-0.380, +0.557]
+   rows moved 17924 of 17924; bias-matched miss -0.0500; start/sit 57.58% vs 57.65% (44915 pairs)
+
+S4 against the consensus alone: squared error -1.3997 [95% -1.6100, -1.1917] (point difference; range by bootstrap), lower in 4 of 4 seasons | 2022 -1.602 2023 -1.339 2024 -1.301 2025 -1.335
+   QB -2.065 [-3.024, -1.134]  RB -2.603 [-3.134, -2.078]  WR -1.007 [-1.315, -0.716]  TE -0.577 [-0.818, -0.334]
+   rows moved 17924 of 17924; bias-matched miss -0.0839; start/sit 58.91% vs 57.21% (44907 pairs)

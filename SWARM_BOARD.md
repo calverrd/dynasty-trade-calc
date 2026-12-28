@@ -10,6 +10,13 @@
 - [ ] **Shadow-score P-04 hit window:** Switch to Years 1–3 in shadow mode and compare drift on prospects/buckets before promoting.
 
 ## Handoff Log
+### Dec 28, weekly projections against the top analysts' methods: results — Claude (Fable 5.2)
+- **Files.** `scripts/backtests/proj_dec28/` (`README.md`, `cons.py`, `out/` six printouts; `PLAN.md` gained Amendment 1 in 3f2f9d7, before its run), `scripts/backtests/REGISTER.md` (results), `NUMBERS.md` (R77: the kicker fit from 2011), `JANUARY_PROCESS.md` (section 13, one sentence). Nothing live changed.
+- **Players (squared error against today's number, point differences, ranges by bootstrap).** S1 week of season +0.0037 [97.5% -0.0029, +0.0104]: no. S2 pool rows doubled +0.0174 [-0.0024, +0.0364]: no. S3 QB penalty on 448 QB games of 2026 Weeks 1-15: -0.052 [95% -0.137, +0.028]: dropped. **S4, the experts' consensus with team context kept on: -0.137 [95% -0.217, -0.057], 4 of 4 on 2022-2025 (23,144 player-games), pairs 57.07% vs 56.67%; 2026 Weeks 1-15 -0.177 [-0.341, -0.019]: passes, the owner's call.** Today's `CONSENSUS_ON` switch turns team context off and gains nothing (+0.042; RB +0.323 [+0.148, +0.503]).
+- **K and D/ST (fit from 2011, scored 2016-2025).** K1 no worse (+0.12 pairs [97.5% -0.14, +0.37]); K2f field goals alone no (+0.06 [-0.17, +0.27]); D1 no worse (+0.06 [95% +0.00, +0.11]).
+- **Tested:** step 0 parity for both parts; a placebo for S4 (shuffled ranks: +0.244, worse 4 of 4); self-tests in `kd.py` (parity with `forms.walk`, a missing input injected) and non-degenerate asserts in every scorer (rows moved > 0).
+- **Unsure.** S4's window has confirmed both its parents; its fair test is 2026 Weeks 16-18 and 2027. The live form here differs in the third decimal from the Dec 25 printout (today's downloads).
+- Checker (Opus 5.6): pending. Not pushed.
 ### Dec 28, weekly projections against the top analysts' methods: plan filed — Claude (Fable 5.2)
 - **Owner:** look at the projections for each position, the most accurate FantasyPros rankers' methods and Subvertadown's, kickers and D/ST too; Opus 5.6 checks. The photo of the leaders didn't arrive; they are tallied from FantasyPros' yearly pages.
 - **Files (new):** `scripts/backtests/proj_dec28/` (`PLAN.md`, `RESEARCH.md`, `sk.py`, `kd.py`); `scripts/backtests/REGISTER.md` (3 looks on the weekly data, 3 on K / D/ST).
