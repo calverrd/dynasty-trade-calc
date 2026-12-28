@@ -5,7 +5,8 @@ run and after the review. It scores no new form and gives no verdict: the same e
     python3 after_review.py [--work DIR]      # after inputs.py and lab.py, same --work; writes out/after_review.txt
 
   1. `pool`: where the slope it lands on sits against the tab's slope, the four-position average it is centred on, and the slope with no penalty at all.
-  3. RB `no_nf`: the cost by flagged and unflagged backs, and without the seven fullbacks whose flag is a known data fault (p04_years13/PLAN.md).
+  3. RB `no_nf`: the cost by flagged and unflagged backs, and without the fullbacks whose Combine rows were dropped (p04_years13/PLAN.md): seven lost their row; six of them ran a forty,
+     so six flags are wrong. Nick Bawden didn't run, so his flag is right (corrected after the checker's second pass; the first printout called all seven wrong).
   6. WR `epa` on 2005-2010: receivers with the input and without; which decay the forward-in-time folds picked.
   And: how many rows of 2024 on carry a filled result column in main's frame (a count; no value is read or printed).
 """
@@ -14,7 +15,7 @@ import numpy as np, pandas as pd
 import importlib.util
 warnings.filterwarnings("ignore"); HERE = os.path.dirname(os.path.abspath(__file__))
 _s = importlib.util.spec_from_file_location("p2_more_lab", os.path.join(HERE, "lab.py")); M = importlib.util.module_from_spec(_s); _s.loader.exec_module(M)      # this folder's lab.py; it imports the first lab's file of the same name itself
-B = M.B; FULLBACKS = ["Owen Marecic", "Anthony Sherman", "Shaun Chapas", "Stanley Havili", "Bradie Ewing", "Tommy Bohanon", "Nick Bawden"]      # p04_years13/PLAN.md, "The combine join drops off-position workouts"
+B = M.B; RAN = ["Owen Marecic", "Anthony Sherman", "Shaun Chapas", "Stanley Havili", "Bradie Ewing", "Tommy Bohanon"]; FULLBACKS = RAN + ["Nick Bawden"]      # p04_years13/PLAN.md, "The combine join drops off-position workouts"
 
 
 def main():
@@ -31,7 +32,9 @@ def main():
         say(f"  {pos}: pool's slope ends further from the four-position average than the tab's own slope at {away} of {len(s.ALL)} marks"); [say("    " + r) for r in rows]
     s = S["RB"]; G0, G = s.grade(("add", [])), s.grade(("no_nf",)); d = (G["all"] - G0["all"]); new = s.new; flag = s.X[:, 2] > 0; fb = np.isin(s.D.name.values, FULLBACKS); hit = s.best >= s.head - 1e-9
     say(f"\n3. RB no_nf: +{d[new].mean():.4f} over {int(new.sum())} backs. Backs with the flag: {int((flag & new).sum())}, of whom {int((flag & new & hit).sum())} reached {s.head}+; the cost on them {d[new & flag].mean():+.4f}, on the other {int((new & ~flag).sum())} {d[new & ~flag].mean():+.4f}")
-    say(f"   the seven fullbacks with a wrongly set flag found in the frame: {int((fb & new).sum())}, all flagged: {bool(flag[fb & new].all())}. Left out of the average (still in the fit): {d[new & ~fb].mean():+.4f} over {int((new & ~fb).sum())} backs")
+    ran = np.isin(s.D.name.values, RAN)
+    say(f"   the six fullbacks who ran a forty and carry the flag wrongly, found in the frame: {int((ran & new).sum())}, all flagged: {bool(flag[ran & new].all())}. Left out of the average (still in the fit): {d[new & ~ran].mean():+.4f} over {int((new & ~ran).sum())} backs")
+    say(f"   all seven fullbacks whose Combine row was dropped (the seventh didn't run, so his flag is right): {int((fb & new).sum())}, all flagged: {bool(flag[fb & new].all())}. Left out: {d[new & ~fb].mean():+.4f} over {int((new & ~fb).sum())} backs")
     s = S["WR"]; G0, G = s.grade(("add", [])), s.grade(("epa",)); d = G["old_all"] - G0["old_all"]; old = ~s.new; has = np.isfinite(s.E["epa_pct"])
     say(f"\n6. WR epa on 2005-2010: {d[old].mean():+.4f} over {int(old.sum())} receivers; with the input {d[old & has].mean():+.4f} ({int((old & has).sum())}), without {d[old & ~has].mean():+.4f} ({int((old & ~has).sum())}). By class (difference, receivers with the input): " + ", ".join(f"{c} {d[s.yr == c].mean():+.4f} ({int((has & (s.yr == c)).sum())}/{int((s.yr == c).sum())})" for c in range(B.OLD[0], B.OLD[1] + 1)))
     say("   decay picked, each class held out: " + ", ".join(f"{c} {s._decay[(s.new & (s.yr != c)).tobytes()]}" for c in range(B.FIRST, B.LAST + 1)) + "; forward in time: " + ", ".join(f"{c} {s._decay[(s.new & (s.yr < c)).tobytes()]}" for c in range(B.FORWARD, B.LAST + 1)))

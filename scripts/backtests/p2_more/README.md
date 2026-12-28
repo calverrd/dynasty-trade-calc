@@ -1,8 +1,8 @@
 # The six January ideas the first lab left out: results (Dec 28 2026)
 
 Builder: Claude (Fable 5.2). Checker: Claude Opus 5.6. **Its review: every number and "none passes" hold; the write-up needed eight corrections, made
-below ("The checker's review"). Its confirmation of those corrections is pending** (AGENTS.md: a task isn't done until the checker has confirmed the
-fixes).
+below ("The checker's review"). Its second pass confirmed most and found four more things to fix, also made below; its confirmation of those is
+pending** (AGENTS.md: a task isn't done until the checker has confirmed the fixes).
 Plan, pass rule, inputs and code were filed first (024b480); this is the one scored run (out/lab.txt). Nothing on the site changed. Nothing was locked.
 
 **Stamp.** Population: drafted WR 414, RB 283, TE 183, QB 150, classes 2011-2023 (13 classes, every class the tab trains on), each class held out; forward
@@ -71,11 +71,15 @@ model (below 0 is better); brackets are ranges from
     N54) compared the RB model with and without it, each class held out, and that test is why it shipped. So "better with it" here is partly the
     same evidence seen twice.
   - **All of the cost sits on the 52 flagged backs,** none of whom reached 14+: +0.0377 on them, -0.0007 on the other 231.
-  - **Seven of those 52 carry the flag by a known data fault:** fullbacks whose Combine rows were dropped; six of them ran a forty
-    (p04_years13/PLAN.md; fixed in the January rebuild). Left out of the average the cost is +0.0041 over 276 backs.
-  - **By the rule as filed** ("removal is kept if the incumbent isn't better") the flag's lead isn't proven: the range is [-0.0023, +0.0150], through
-    0. Read strictly, that rule would keep the removal. By this lab's rule (new must beat the tab's) the removal fails. Both readings are the owner's
-    and January's to weigh; the flag's own filed test (its shuffle within round) wasn't run here.
+  - **Six of those 52 carry the flag by a known data fault:** fullbacks whose Combine rows were dropped though they ran a forty
+    (p04_years13/PLAN.md). A seventh fullback lost his row too, but he didn't run, so his flag is right. The fix is coded on this branch; the data is
+    rebuilt in January, not before. With the six left out of the average the cost is +0.0044 over 277 backs (+0.0041 over 276 with all seven out).
+  - **The rule as filed isn't in force yet.** The January list files this idea as "runs only if the within-round shuffle check fails", and then
+    "removal is kept if the incumbent isn't better" (jan_ideas_lab/PLAN.md). That shuffle check hasn't been run, here or anywhere, so the rule
+    decides nothing yet. If it did apply, the flag's lead isn't proven (the range is [-0.0023, +0.0150], through 0), so it could favour the removal.
+    By this lab's rule (new must beat the tab's) the removal fails. Which reading counts is the owner's and January's call.
+  - **The flag has already seen part of January's exam.** The Dec 9 test's forward-in-time view ran over the 2015-2024 classes (NOTES.md, the Dec 9
+    entry). This lab read none of that; I note only the window.
 
 ## Checks
 - **Inputs** (`inputs.py`, no result read): every count the Dec 26 run printed is matched: sack rate on file for 129 of 150 quarterbacks and none of
@@ -103,9 +107,14 @@ model (below 0 is better); brackets are ranges from
   differ, breakout age 0 of 414, the EPA percentile 0 of 414 (the breakout flag differs for one receiver, by my stated fallback; the college year for
   one, from starting in 2004). No leakage. No 2024-2026 result used. The plan, code and inputs are identical in the plan commit and the results commit.
 - **Corrected here on its findings:** (1) `pool` loosens the pick penalty more than it pools; (2) the RB flag was scored before, on these classes;
-  (3) seven fullbacks carry the flag by a data fault; (4) the filed RB rule's reading; (5) the EPA record ran two runs together; (6) "6 of 6 classes"
+  (3) fullbacks carry the flag by a data fault (six, not the seven the first pass and I both said); (4) the filed RB rule's reading; (5) the EPA record ran two runs together; (6) "6 of 6 classes"
   for EPA on 2005-2010 overstated it; (7) "clearly worse" oversold sack rate, and a Dec 14 look was left out; (8) "every January idea has been
   scored" was too strong.
+- **Its second pass (a fresh Opus 5.6, on commits e2d0acc and da0b536):** it reran `after_review.py` in its own clone (byte-identical), checked
+  every row of the table against out/lab.txt, and confirmed points 1, 2, 5, 6 and 7 and the notes. It found four things still wrong, each of which
+  I checked against the repo before changing anything; all four hold and are fixed above: **six** fullbacks are flagged wrongly, not seven (an
+  error the first pass made and I copied; +0.0044 over 277 backs); the filed RB rule has a condition I left out, so it isn't in force; "three not
+  in the form filed" was an undercount; and SWARM_BOARD said both labs' "read" now says "used" when only a note had been added.
 - **What the checker didn't cover:** the luck check in separate code (it reran mine); the 2005-2010 inputs player by player; the tab's own input
   table (taken from main's `frame()`); the frozen form's original season file, which isn't in the repo.
 
@@ -125,9 +134,14 @@ model (below 0 is better); brackets are ranges from
 
 ## What this means with the first lab
 - 49 looks in the two labs. No input passes. Three averages passed the first lab, none strongly (`../p2_refine/README.md`).
-- **Every January prospect idea has now been scored against the tab's model in some form, and none passes.** Three not in the form filed: early declare
-  and recruiting rating were filed pooled across positions and were scored, in the first lab, with each position's own weight (recruiting not at WR), and the pooled
-  pick slope hasn't had a clear test. WR expected points is the nearest, and it already has its January test.
+- **Every January prospect idea has now been scored against the tab's model in some form, and none passes.** Few were scored exactly as filed:
+  - Early declare and recruiting rating were filed pooled across positions. The first lab scored them with each position's own weight (recruiting
+    not at WR).
+  - The pooled pick slope hasn't had a clear test (above).
+  - `epa` isn't quite the frozen input, and its decay was picked on a different measure.
+  - `pvr`, `no_nf` and `rounds` were scored without their filed triggers (PLAN.md).
+  - `bo_gp` keeps the tab's own flag where no age can be worked out, which the Dec 26 run didn't.
+  WR expected points is the nearest, and it already has its January test.
 - Nothing comes off the January list or changes it.
 
 ## Files

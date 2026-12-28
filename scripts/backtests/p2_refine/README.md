@@ -7,7 +7,7 @@ Plan, pass rule and code were filed first (c8953b4); this is the one scored run 
 
 **Stamp.** Population: drafted WR 414, RB 283, TE 183, QB 150, classes 2011-2023 (13 classes, every class the tab trains on), each class held out; forward in
 time from 2016; 2005-2010 (WR 195, RB 121, TE 92, QB 75) a check only. Target: B2S 14+ (TE 12+ at 1.5 a catch; QB best season of Years 1-3 at 20+), and
-every mark the January exam uses. Snapshot: `main` at 0b3022b (Dec 27 2026). No 2024-2026 result was read. Every number below is a **full-sample point
+every mark the January exam uses. Snapshot: `main` at 0b3022b (Dec 27 2026). No 2024-2026 result was used ("read" until Dec 28; see the note added under Checks). Every number below is a **full-sample point
 difference** in log loss, new minus the tab's model (below 0 is better); brackets are ranges from 20,000 redraws of whole classes, 90% divided over the
 position's looks.
 
@@ -108,7 +108,7 @@ RB's filed top end is -0.0007 in `lab.py`, -0.0004 in the second count, and -0.0
 **Its verdict: right with corrections.** I tested each point before changing anything (CLAUDE.md rule 8). All of them hold.
 - **Confirmed by the checker:** a rerun gives `lab.json` and the four odds files back identical. Its own count (its own solver, inputs, v3 and folds)
   matches the tab's error at all four positions, the three passes, nine single ideas, `v3` at WR and RB and `picked` at WR and RB, each within about
-  0.0001. It rebuilt the tab's inputs from the raw files: no cell differs. No leakage found. No 2024-2026 result is read. The code matches the pass
+  0.0001. It rebuilt the tab's inputs from the raw files: no cell differs. No leakage found. No 2024-2026 result is used. The code matches the pass
   rule. PLAN.md, lab.py and recheck.py are byte-identical in the plan commit and the results commit.
 - **Corrected here on its findings:** (1) the averages are new forms, not filed ones; (2) the January ideas were already struck; (3) RB `half_v3` was
   oversold, and WR `half_v3` is the sturdier of the two on 2011-2023; (4) the pass rule divides over the position's 9 or 12 looks, not the lab's 41;

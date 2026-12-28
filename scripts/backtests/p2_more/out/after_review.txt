@@ -22,7 +22,8 @@ p2_more/after_review.py (written after the scored run and the review; no new for
     18+ (1 hits): no penalty +0.93, the tab's +0.11, the average -0.56, pool -0.29
 
 3. RB no_nf: +0.0064 over 283 backs. Backs with the flag: 52, of whom 0 reached 14+; the cost on them +0.0377, on the other 231 -0.0007
-   the seven fullbacks with a wrongly set flag found in the frame: 7, all flagged: True. Left out of the average (still in the fit): +0.0041 over 276 backs
+   the six fullbacks who ran a forty and carry the flag wrongly, found in the frame: 6, all flagged: True. Left out of the average (still in the fit): +0.0044 over 277 backs
+   all seven fullbacks whose Combine row was dropped (the seventh didn't run, so his flag is right): 7, all flagged: True. Left out: +0.0041 over 276 backs
 
 6. WR epa on 2005-2010: +0.0090 over 195 receivers; with the input +0.0086 (92), without +0.0093 (103). By class (difference, receivers with the input): 2005 +0.0064 (0/31), 2006 +0.0077 (0/30), 2007 +0.0056 (15/34), 2008 +0.0024 (25/35), 2009 +0.0254 (28/34), 2010 +0.0059 (24/31)
    decay picked, each class held out: 2011 0.6, 2012 0.7, 2013 0.6, 2014 0.6, 2015 0.7, 2016 0.7, 2017 0.7, 2018 0.6, 2019 0.7, 2020 0.6, 2021 0.7, 2022 0.7, 2023 0.6; forward in time: 2016 0.9, 2017 0.8, 2018 0.7, 2019 0.7, 2020 0.6, 2021 0.7, 2022 0.6, 2023 0.6
