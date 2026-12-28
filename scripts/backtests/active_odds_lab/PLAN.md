@@ -175,3 +175,12 @@ archive holds no "what the page would have shown" for the weeks that matter most
 names. The site's own run logs do keep Sleeper's number before kickoff (data/projlog), but only for late 2026. **Stage B as "the shown number x the odds" therefore
 waits for a season of logs (2027).** What Stage A alone supports is a "plays N%" note beside a Questionable player, with his number left as it is: the owner's call.
 
+**From the checker's second pass on the consensus work (Opus 5.6, Dec 28; it read the lab before Amendment 3 was filed, and its report came back after Stage A had run).**
+- *No week cutoff in either scoring script.* True of the scripts as they stood. Amendment 3 cut Weeks 16-18 out of the input files and made `run_active_odds.py` stop
+  if a 2026 row past Week 15 is in them. `run_proj_effect.py` (Stage B) still has no cutoff and must get one before it is ever run.
+- *Stage B compares against our raw model's number, not the number the page shows.* Agreed; it is why Stage B did not run (Amendment 3).
+- *"5 of 7 seasons" with a part-season 2026.* Amendment 3 says the seventh season is three weeks short and keeps the rule.
+- *A review of the plan before the first run.* **Not done for Amendment 3.** The plan had Fable's two reviews on Dec 20; the amendment that moved the run to now
+  was filed and run the same hour with no checker reading it first. The result stands as scored, and it is marked as not yet seen by a checker.
+- *The year of the look.* Scored on Dec 28, so Stage A is a 2026 look and outside 2027's eight (REGISTER).
+

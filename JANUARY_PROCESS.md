@@ -434,24 +434,33 @@ How that is read here (the owner can correct it): the worth-the-time list is app
 branches, each held for his `push`. It is not read as opening 2026 Weeks 16–18 (they stay unseen until Week 18 is final), as dropping the plan-first rule, or as a `push`.
 The not-worth-the-time list is not run; it stays a recommendation to strike until he says strike.
 
+Two things the first version of this reading left out (the checker's second pass, Dec 28). **First, his goal is this year's playoffs, and the consensus build is the
+only item ready to help with them.** Second, CLAUDE.md lets no model or number change reach `main` before Week 18 ends. He lifted that for the consensus by name. A
+"plays N%" note from active odds, new start / sit odds, a change to the ranges or to the Cheat Sheet's chance to play would each break it too, so **each needs his
+plain yes of its own** before it is built for `main`; testing them on the notes branch does not.
+
 **Weather: yes, it has been in the shown number since Dec 23** (scripts/proj/wx.py; NUMBERS N203, N205, N206). Within 36 hours of kickoff, in a game outdoors, Proj is
 multiplied by a percent for the position (QB, RB, WR, TE and K; not D/ST). The live file for Week 16 carried it for four teams (HOU and PHI: QB −9.4%, WR −8.5%, TE −6.9%,
 RB −2.3%; GB and CHI: QB −3.7%, WR −2.9%). Earlier in the week it is not in yet, and the Weather tab says so game by game. With the consensus on, some of it may count
-twice (the experts' late ranks already lean on the forecast): at most about a third of what the experts took off, untested.
+twice (the experts' late ranks already lean on the forecast). How much can reach the number: lowering the experts' points by 1 on the 48 ranked fixture rows moves the
+shown number by 0.37 on average (0.40 at QB and WR, 0.31 at RB, 0.46 at most), so a bit over a third of what the experts took off, up to nearly half. Whether they did
+take it off is untested. [First written as "at most about a third"; corrected after the checker's second pass.]
 
 **What can run before Week 18 ends, and what can't (Dec 28).**
 
 | When | Item | Why then |
 |---|---|---|
 | Now, built | The consensus with team context (`consensus-team`) | Built, checked twice, fixed. On the same games it leads Sleeper by 1.4 points of close start / sit pairs, where the page leads by 1.1 today. Waits for `push`, the publisher's permission (the owner's) and Gemini's pass |
-| Now, next | Active odds for Questionable players, Stage A then B | Plan and code on file since Dec 20. It needs an amendment first: run on 2020–2025 and 2026 Weeks 1–15, Weeks 16–18 held back as the fresh check |
-| Now | Start / sit odds: the 70% cap and the divisors | A shown number known to be off; the order of players doesn't change, so it helps how sure to be, not whom to start |
-| Now | Ranges: re-check around the consensus number | The centre moved with the build; coverage can be recounted on the same games |
+| Done Dec 28 | Active odds for Questionable players, Stage A | **Passes** (active_odds_lab/README.md): 2,882 Questionable player-weeks, 2020–2025 and 2026 Weeks 1–15, Weeks 16–18 cut out unseen. Starters played 85% after a full practice, 71% limited, 49% with none. Nothing on the site changed. The amendment that let it run was not seen by a checker first |
+| 2027 | Active odds, Stage B (the number × the odds) | Can't be graded on the past: Sleeper's archive keeps a number for 5–12% of the Questionable players who sat. It needs a season of the site's run logs, a cutoff in `run_proj_effect.py`, and to be pointed at the number the page shows |
+| Now, with his yes | Start / sit odds: the 70% cap and the divisors | A shown number known to be off; the order of players doesn't change, so it helps how sure to be, not whom to start |
+| Done Dec 28 | Ranges: re-check around the consensus number | **They hold** (proj_dec28/out/ranges_cons.txt, report only): players with a stat line, 19.8% / 23.1% under / over before and 20.2% / 22.4% now on 2022–2025. The repair of the older faults (J60, the TE and WR floors) is still January's |
+| Now, with his yes | J31 the Cheat Sheet's chance to play moves between builds | Its filed test (the average of several fits) uses old seasons, not Weeks 16–18, so it can run now. [First listed under January: corrected after the checker's second pass.] It changes a shown number |
 | Now | `carry_over` and a mid-week team change | A bug fix; allowed during the pause |
 | Now | The contradictions between the files | Wording |
 | January | The refits with 2026 in, and J30, J39, J42 with them | They need the finished season |
 | January | J67 `last_snap` | It changes our model, so all three mix models must be refit around it. Doing that now means doing it twice, for about a quarter of the consensus's gain on the number before, and less on top of the consensus. It rides the refit, as filed |
-| January | S4-fresh, J29, "expect next", J31, J34 part A, J45 (a) and (c) | Each is graded on Weeks 16–18 or on the whole of 2026 |
+| January | S4-fresh, J29, "expect next", J34 part A, J45 (a) and (c) | Each is graded on Weeks 16–18 or on the whole of 2026 |
 | 2027 | ESPN (J24), props | A season of logs, or 2026 as the unseen season |
 
 **Three yardsticks from the record.**
@@ -513,7 +522,7 @@ unseen check, so it runs as filed. J45 (d) to (f): stop or repoint the WR rain l
 **The owner's calls the floor already left open, unchanged:** the K2 form (level with the formula before it on 2016–2025: I'd keep it and refit the weights from 2011);
 Schedule Edge and the weather table from 2011 or an exception (section 13); R68.
 
-**If all of "worth the time" runs, the 2027 looks on the weekly data are seven:** J67, active odds A and B, ESPN, the start / sit odds, the ranges, and the weather shares refit (J45 a), which the first count left out. One is left of eight.
+**The looks, counted by the year each is scored (REGISTER: "a look counts in the year it's scored").** Scored in 2026 and so outside 2027's eight: active odds Stage A and the ranges re-check (both Dec 28). For 2027 if the rest runs then: J67, ESPN, the weather shares refit (J45 a), active odds Stage B, the start / sit odds and the ranges repair (J60 with the TE and WR floors): six, two left of eight. Any of those scored before January 1 comes off 2027's count. [The first count said six and left out J45 (a); the second said seven and counted by the year filed; corrected after the checker's second pass.]
 
 **Contradictions between the files, to clean before January (found Dec 28; wording only):** (1) the runbook step 23 still refits J17 / R33, which section 7 drops; (2) this
 branch's runbook step 17 and NOTES still give J7 the "4 of 5 weeks" rule, which is stopped; (3) P1 / R4 / R2: the runbook scores them, `jan_prework` re-scores them, section 7
