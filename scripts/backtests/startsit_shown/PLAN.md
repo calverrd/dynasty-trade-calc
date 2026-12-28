@@ -25,14 +25,16 @@ One divisor a kind, the best log loss on the other three seasons, scored on the 
 three seasons.) Against today's divisor, both with no cap. A kind changes only if **all** hold:
 1. log loss lower over the four seasons, and the bootstrap range (over season-weeks, 3,000 draws, 98.75% for four kinds) is wholly below 0;
 2. lower in at least 3 of 4 seasons;
-3. 2026 Weeks 1-15 not worse (point difference 0 or below).
+3. 2026 Weeks 1-15 not worse (point difference 0 or below);
+4. log loss not higher over 2022-2025 on the pairs under today's 63% line (a gap of about 3.2 points), where every word is decided. Big gaps alone can't change the words.
 What ships: the divisor fit on all four seasons, to one decimal. Else today's stays.
 
 ## A, the cap (on the divisors B leaves)
 New cap for a kind = the formula's chance at the gap only 1% of its pairs pass, rounded down to a multiple of 5: past that there is too little to check it with. It replaces today's cap
-only if **both** hold:
-1. in every 5-point bucket from 70% up to the new cap with 500+ pairs, 2022-2025, the average chance shown and the share won are within 3 points;
-2. on 2026 Weeks 1-15, all pairs from 70% to the new cap together: within 5 points.
+only if **all** hold. A bucket from 70% up with fewer than 500 pairs can't be judged, so the new cap stops at its lower edge.
+1. in every 5-point bucket from 70% up to the new cap, 2022-2025, the average chance shown and the share won are within 3 points;
+2. on 2026 Weeks 1-15, all pairs from 70% to the new cap together: within 5 points;
+3. the pairs past the new cap, which would read "80%+" (or whatever it is), won at least the cap less 3 points, 2022-2025.
 A kind that fails keeps today's cap. If the rule gives a cap at or below today's, today's stays. The words (coin flip, slight lean, lean, clear call; 54 / 58 / 63) are not touched.
 
 ## Also printed, deciding nothing
@@ -46,4 +48,10 @@ on a missing season, and on a made-up test where the right answer is known (pair
 - Pairs overlap: one player is in many. The range resamples whole weeks, but seasons are only four.
 - The shown number for 2022-2025 was picked partly on these seasons, so gaps may look a little better than they'll be.
 - Both players were on the field. A healthy-looking call on a man who then sits isn't counted; the page's % is "if both play".
+- QB with QB is thin: on Fable's made-up data (true divisor 12) single seasons gave 11.1 to 15.3, and a right cap could miss by 3.3 points on noise. The likely wrong answer there is that today's numbers stay.
+- When B changes a divisor, A checks it on the seasons it was fit on. 2026 is the only outside check, with its buckets together.
 - The cap rule's 1%, 3 points, 5 points and 500 pairs are my choices, set before the run, with no outside source.
+
+## Changed before the first run (Dec 28 2026, Fable's read: "fix first")
+Nothing had been run on real data. Added: B's rule 4, A's rule 3, and the cap stopping at a bucket too small to judge (it was skipped). In the code: the output folder is made first, the made-up test now covers the pairs too, and `make` checks that every row was on the field.
+Trial runs before the first real one (rule 10): the whole script on made-up projections and results, once by Fable and once by the builder. Nothing real was seen.

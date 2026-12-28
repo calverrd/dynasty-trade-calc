@@ -24,18 +24,29 @@ few enough to run in a minute or two in the Tuesday build. No other count or sha
 - 2026 isn't graded: it has been printed before, and it isn't finished. Weeks 1-15 are read as inputs for the movement test only; the script stops on a later row.
 
 ## Rules (all three, or today's stays)
+Rules 1 and 2 are graded on the numbers the sheet shows for a player with no tag: the chance after step 2 and the no-tag line, the points after step 2 and their scale, all from
+ros_coef.json, the same on both sides. That file was fit on 2018-2025 with the single fit in it, so if it leans, it leans toward today's.
 1. **Miss no worse.** Average absolute gap to actual PPR points per team game left through Week 17: at most 0.005 higher over the seven seasons together (ros_tags rule 2's own margin).
 2. **Chance no worse.** Mean squared gap between the chance and the share of games he played: not higher over the seven together.
-3. **It holds still.** On the site's own numbers (`project()`, 2026 after Week 15), one past player-season left out, five fixed draws (impact_ros.py's three and two more): the average
-   move and the largest move, each averaged over the five draws, at most half of the single fit's.
+3. **It holds still.** On the site's own numbers (`project()`, 2026 after Week 15), the average move and the largest move at most half of the single fit's, in **both** of these:
+   (a) one past player-season left out, five fixed draws (impact_ros.py's three and two more), each move averaged over the five. Close to certain by construction: a man is in half the fits;
+   (b) every training row changed by a hair: targets a game times 1 + a billionth (impact_ros.py's own), so all 20 fits can move. This is the harder one.
 
-Also printed: each season, each position, bootstrap ranges by player, how far the numbers on the sheet move on the day it changes, seconds to fit. They decide nothing.
+Also printed: rules 1 and 2 on step 2's chance and raw points, before the sheet's last lines; each season, each position, bootstrap ranges by player, how far the numbers on the sheet move on the day it changes, seconds to fit. They decide nothing.
 
 ## Checks built in (rule 4)
 The candidate must differ from the single fit on every position; the 20 halves must be near half and unlike each other (no pair of fits agreeing on more than 60% or fewer than
-40% of player-seasons); leaving a man out must change only fits he was in; the five draws must move the single fit, or the test is empty.
+40% of player-seasons); leaving a man out must change only fits he was in; each of the five draws, and the hair, must move the single fit, or the test is empty. The movement test runs first, so an empty one stops the run before
+anything is graded.
 
 ## Where I'd look hardest for my own error
 - Averages of fits on half the data are flatter: chances pull toward the middle, and the step 2 weights were fit to a single fit's wider ones. Rules 1 and 2 would show it.
 - Five draws, one player each: a small sample of "nothing changed". The real trigger was GitHub's copy of an old season, which can move more than one row.
 - One player counts at up to six cutoffs, so rows aren't independent.
+- The early folds are hard on the candidate: a QB half has about 250 rows in the 2018 fold, against ten seasons on the site. That leans toward today's.
+
+## Changed before the first run (Dec 28 2026, Fable's read: "fix first")
+Nothing had been graded. Rules 1 and 2 moved from step 2's numbers to the sheet's own; rule 3 (b) added; each draw is checked by itself, not their average. In the code: the output folder is made first, and the fits are sent to two
+worker processes a season at a time, to spare memory.
+**The start year is the owner's to change** (Fable's point, rule 5): the expected-stats files go back to 2010, so 2011 could be read. J69 in JANUARY_PROCESS section 14.
+Trial run before the first real one (rule 10): the whole script with 2 fits in place of 20 and every player's results shuffled among the others. It ran to the end; its numbers mean nothing.
