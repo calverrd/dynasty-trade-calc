@@ -18,7 +18,8 @@
 - **Start / sit, run and built (`dec28-fixes`):** divisors stay (none beat today's on 1,014,058 pairs of 2022-2025); the % now stops at 90, 80 for two QBs (was 70, and 83 for a QB against another position). index.html, check_proj_ranges.mjs, NUMBERS N142 / R59.
 - **J31, run and built (`dec28-fixes`):** 20 fits on halves in place of one: miss 4.0563 -> 4.0527 (level), movement with no news 1.39 -> 0.27 points on average. ros_model.py, test_ros.py (29 checks), NUMBERS N195.
 - **`carry_over`, built (`dec28-fixes`):** real builds on pinned inputs: only `built` and the new `tm` differ from main's; one player moved to a team that has played gets no number. build_proj.py, test_mix.py (23 tests).
-- **Next:** Fable checks `dec28-fixes`, then Gemini, then the owner's `push`.
+- **Fable's check (Dec 28): all four right in the code;** its own count of the pairs and two J31 draws match. One must-fix, on this branch: the garbage-free shares row had gone from "decide" to "veto only", a rule and not a wording; it is the owner's call now. Small text points taken on `dec28-fixes`.
+- **Next:** Gemini reads `dec28-fixes`, then the owner's `push`.
 - **Filed:** J68 (a traded player is projected on his old team until he plays for the new one) and J69 (the Cheat Sheet's model reads 2015 on), JANUARY_PROCESS section 14.
 
 ### Dec 28, the consensus build is live: pushed to `main` on the owner's `push` — Claude (Fable 5.2)

@@ -49,7 +49,7 @@ RED_TEAM_CHECKLIST.md lists the runnable checks each prospect lab prints.
 | WR EPA (frozen) | new information | best-two RPS + not worse on the page's label | veto only |
 | ~~TE variants~~ | **waits for 2028** (Dec 21 budget order; HaSS and weight are a stopped line, yard share is below the cap) | — | — |
 | ~~RB ridge vs L2 logistic~~ | **waits for 2028** (Dec 21 budget order; when it runs: keep the ridge unless the range clears 0) | — | — |
-| WR garbage-free target shares | new information | MAE + bias gate + squared error | veto only: 2026's played weeks were in its first scoring (2022–2026). Said "decide" until Dec 28 |
+| WR garbage-free target shares | new information | MAE + bias gate + squared error | **the owner's call** (section 14): filed as "decide, because it is frozen now", but 2026's played weeks were in its first scoring (2022–2026), so only the weeks after that are unseen |
 | ESPN in the WR / TE blend (QB dropped, REGISTER Dec 20) | new information | MAE + bias gate + squared error | decide (the pregame-snapshot check passed Dec 22, narrowly and on one week; see §3's J24 note) |
 | Game-day active odds | new information | log loss (A), then squared error and bias (B) | decide, as one of seven first-look seasons |
 
@@ -528,7 +528,7 @@ Schedule Edge and the weather table from 2011 or an exception (section 13); R68.
 players, once each; one was 5.35 from us against Sleeper's 3.7. Also three players in the Dec 28 file have a number of ours while Sleeper has them on no team. The fix touches the inputs (his shares were earned on the old team), so it goes with the refit.
 **J69 (filed Dec 28 2026): the Cheat Sheet's rest-of-season model reads 2015 on.** Whether it should read back to 2011, the floor, is open: new weights would have to be fit with it. The J31 test keeps today's window so that it changes one thing.
 
-**Contradictions between the files (found and cleaned Dec 28; wording only; on this branch and `dec28-fixes`). Two are not settled by wording and are the owner's: whether P1 / R4 / R2 run at all (3), and which items take the free slots (6). As found:** (1) the runbook step 11 (first written here as 23) still refits J17 / R33, which section 7 drops; (2) this
+**Contradictions between the files (found and cleaned Dec 28; wording only; on this branch and `dec28-fixes`). Three are not settled by wording and are the owner's: whether P1 / R4 / R2 run at all (3); whether 2026 can decide the garbage-free shares on its unseen weeks, or only veto (5; section 14 recommends striking the item); and which items take the free slots (6). As found:** (1) the runbook step 11 (first written here as 23) still refits J17 / R33, which section 7 drops; (2) this
 branch's runbook step 5 (first written here as 17) and NOTES still give J7 the "4 of 5 weeks" rule, which is stopped; (3) P1 / R4 / R2: the runbook scores them, `jan_prework` re-scores them, section 7
 stops "retesting P1–P3"; (4) ESPN at QB: section 3 says WR / TE / QB, REGISTER drops the QB shift; (5) garbage-free shares: REGISTER calls 2026 unseen, but "5 of 5 seasons"
 from a 2022 start means 2026's played weeks were scored; (6) REGISTER fills the eight slots while J7 claims one and J67, J60, J45 and R65–R70 have none; (7) `main`'s NUMBERS
