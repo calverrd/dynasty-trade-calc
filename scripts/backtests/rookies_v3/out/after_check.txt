@@ -1,0 +1,19 @@
+# After the check: 777 rookies with 2+ games, classes 2011-2023, season end, log loss at the hit mark, against 2.0's own form; point differences
+
+## Each input by itself, at every position, unchosen
+  late  all -0.0012  WR -0.0007  RB +0.0055  TE +0.0001  QB -0.0227
+  xfp   all +0.0013  WR -0.0000  RB +0.0001  TE +0.0033  QB +0.0064
+  fd    all +0.0013  WR +0.0005  RB -0.0008  TE +0.0033  QB +0.0068
+  share all +0.0011  WR +0.0014  RB +0.0026  TE -0.0013  QB +0.0000
+  mix   all +0.0018  WR +0.0000  RB -0.0012  TE +0.0000  QB +0.0199
+  age   all +0.0015  WR -0.0002  RB +0.0025  TE +0.0018  QB +0.0046
+  miss  all +0.0010  WR +0.0009  RB +0.0028  TE +0.0026  QB -0.0062
+  comp  all +0.0029  WR +0.0007  RB +0.0032  TE +0.0023  QB +0.0113
+  late at QB, 90% range [-0.0668, +0.0187]
+
+## Made-up inputs: what they are really worth (average of 4), and how often the choosing step keeps them (30 each)
+  Years 2-3 average + noise 16: worth -0.0139; kept 92% of the time
+  Years 2-3 average + noise 24: worth -0.0071; kept 58% of the time
+  Years 2-3 average + noise 32: worth -0.0044; kept 26% of the time
+  hit (1 or 0) + noise 1: worth -0.0165; kept 28% of the time
+  QB only, Years 2-3 average + noise 12: worth -0.0066; kept 70% of the time

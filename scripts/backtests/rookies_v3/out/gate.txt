@@ -1,4 +1,9 @@
-QB, 73 rookies with 2+ games and the answer open, classes 2011-2023, 18 hits: late-season weighting against the tab -0.0105; lower in 7 of 13 classes; without the three rookies it helps most +0.0261
-  one class (median 6 rookies): a no-better form clears a margin of -0.123 1 time in 10; if the new odds are exactly right they clear it 14% of the time
-TE, 138 rookies with 2+ games and the answer open, classes 2011-2023, 13 hits: late-season weighting against the tab -0.0202; lower in 6 of 13 classes; without the three rookies it helps most +0.0014
-  one class (median 12 rookies): a no-better form clears a margin of -0.021 1 time in 10; if the new odds are exactly right they clear it 14% of the time
+QB against the tab: 73 rookies with 2+ games and the answer open, classes 2011-2023, 18 hits: late-season weighting -0.0105; lower in 7 of 13 classes and for 53 of 73 rookies; without the three it helps most +0.0261, without those and the three it hurts most -0.0187
+  one class (median 6 rookies): a no-better form clears a fair margin 3% of the time; if the new odds are exactly right, 11%
+TE against the tab: 138 rookies with 2+ games and the answer open, classes 2011-2023, 13 hits: late-season weighting -0.0202; lower in 6 of 13 classes and for 47 of 138 rookies; without the three it helps most +0.0014, without those and the three it hurts most -0.0035
+  one class (median 12 rookies): a no-better form clears a fair margin 6% of the time; if the new odds are exactly right, 13%
+TE against the live model (the rival PR #4 filed): 118 rookies with 2+ games and the answer open, classes 2011-2023, 13 hits: late-season weighting -0.0430; lower in 8 of 11 classes and for 78 of 118 rookies; without the three it helps most -0.0097, without those and the three it hurts most -0.0289
+  one class (median 12 rookies): a no-better form clears a fair margin 5% of the time; if the new odds are exactly right, 24%
+QB against the tab, if the new odds are exactly right, by classes finished: 1: 10% (luck 3%); 3: 50% (luck 10%); 5: 66% (luck 10%); 8: 81% (luck 10%)
+TE against the tab, if the new odds are exactly right, by classes finished: 1: 13% (luck 6%); 3: 29% (luck 10%); 5: 30% (luck 10%); 8: 44% (luck 10%)
+QB AND TE against the tab, if the new odds are exactly right, by classes finished: 1: 20% (luck 6%); 3: 59% (luck 10%); 5: 73% (luck 10%); 8: 88% (luck 10%)

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Rookies 2.0: is there anything left in a rookie year? (PLAN.md, filed with this file before any score.) Classes 2011-2023 only.
-usage: BASE=<main's checkout> RAW_DIR=<stats_YYYY.csv, ep_YYYY.csv, players.csv> SLOTS=<season, round, pick, team, position of the 2011-2024 drafts, nothing else> python3 lab.py {check|score|shuffle}
+usage: BASE=<main's checkout> RAW_DIR=<stats_YYYY.csv, ep_YYYY.csv, players.csv> SLOTS=<season, round, pick, team, position of the 2011-2024 drafts, nothing else> python3 lab.py {check|score|shuffle}   (set OMP_NUM_THREADS=1 and VECLIB_MAXIMUM_THREADS=1: without the second, `check` once hung at the four processes)
   check    parity with rookies_v2's filed scores, coverage of the new inputs, made-up signals through the choosing step. Scores no new input
   score    the test, once -> out/run.txt, out/odds.csv
   shuffle  the same choosing and scoring with the new inputs dealt to other rookies of the position, 20 times -> out/shuffle.txt"""
@@ -10,6 +10,7 @@ warnings.filterwarnings("ignore"); sys.dont_write_bytecode = True; HERE = os.pat
 sys.path.insert(0, os.path.join(BASE, "scripts/backtests/rookies_v2")); import forms as F, grade as G   # noqa: E402  the live tab's own code, from main
 POS = ["WR", "RB", "TE", "QB"]; KS = list(range(4, 16)) + [F.FINAL]; WK = [4, 8, 12, F.FINAL]; L = []; say = lambda s="": (print(s, flush=True), L.append(str(s)))
 SIG = ["late", "xfp", "fd", "share", "mix", "age", "miss"]      # PLAN.md, "The seven"; `comp` is the May version's only
+COMP0 = 5.6        # `comp` = COMP0 - ln(pick), never below 0: about the log of the draft's last pick (ln 262 = 5.57), so a late pick is worth 0. Hand-set (NUMBERS N241)
 T_KEEP = -1.645    # an input is kept if its gain inside the training classes is this many standard errors (one-sided 5%); a convention, not tuned
 LAM = .15          # `late`: PR #4's own recency weight (NUMBERS N235, held on its branch), as filed there
 BAGS = 40          # refits averaged; hand-set, for steadiness only (check prints how far 40 is from another 40)
@@ -29,7 +30,7 @@ def load():
         R, W = G.load(p); R, W = R[R.yr <= 2023].copy(), W[W.yr <= 2023].copy(); prior = G.draft_day(p, R); R["prior"] = [prior[c][i] for i, c in enumerate(R.yr)]; W = W.merge(R[["yr", "pick", "gsis"]], on=["yr", "pick"]).merge(s.rename(columns={"player_id": "gsis", "season": "yr"})[["gsis", "yr", "week", "total_fantasy_points_exp", "receptions_exp", "pass_touchdown_exp", "fd", "recp", "rushp", "tm", "team"]], on=["gsis", "yr", "week"], how="left")
         W["xfp"] = W.total_fantasy_points_exp + (.5 * W.receptions_exp if p == "TE" else 2 * W.pass_touchdown_exp if p == "QB" else 0); W["mix"] = W.rushp if p == "QB" else W.recp if p == "RB" else 0.0; W["share"] = 0.0 if p == "QB" else (W.pts / W.tm.clip(lower=1)).clip(0, 1)
         R["age"] = ((pd.to_datetime(R.yr.astype(str) + "-09-01") - pd.to_datetime(R.gsis.map(b))).dt.days / 365.25); R["age"] = R.age.fillna(R.age.median()); R["nx"] = (R.y2 + R.y3) / 2
-        last = W.dropna(subset=["team"]).sort_values("k").groupby(["yr", "pick"]).team.last().replace(TEAM); tm = pd.MultiIndex.from_frame(R[["yr", "pick"]]).map(last); q = d[d.position == p].groupby(["season", "team"]).pick.min(); R["comp"] = [max(5.6 - np.log(q[(y + 1, t)]), 0) if (y + 1, t) in q.index else 0.0 for y, t in zip(R.yr, tm)]
+        last = W.dropna(subset=["team"]).sort_values("k").groupby(["yr", "pick"]).team.last().replace(TEAM); tm = pd.MultiIndex.from_frame(R[["yr", "pick"]]).map(last); q = d[d.position == p].groupby(["season", "team"]).pick.min(); R["comp"] = [max(COMP0 - np.log(q[(y + 1, t)]), 0) if (y + 1, t) in q.index else 0.0 for y, t in zip(R.yr, tm)]
         out[p] = (R.reset_index(drop=True), W, prior)
     return out
 
