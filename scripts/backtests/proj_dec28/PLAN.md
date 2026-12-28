@@ -227,3 +227,22 @@ season (5 training seasons from 2011); the 8-game pull (the live pace's, P13).
     # weekly rosters into RAW_DIR as ros_<year>.csv (2013 on); then ../dec24_day/wk_module.py build  (writes tc_rows.pkl)
     python3 kd.py check; python3 sk.py check        # parity only
     python3 kd.py score; python3 sk.py score        # out/kd.txt, out/sk.txt
+
+## Amendment 3 (Dec 28 2026, filed before `ranges_cons.py` is run): the ranges around the build's number, report only
+
+**Why.** The floor / median / ceiling on the Projections page sit around the shown number. They were checked around the Dec 22 and Dec 24 numbers and never around
+the consensus build's; NUMBERS N237 lists that as a limit. The owner asked on Dec 28 for the worth-the-time items now, and the ranges re-check is one (JANUARY_PROCESS
+section 14). This is the part of it that bears on his `push` decision.
+
+**What is run.** `ranges_cons.py`: stack_lab/ranges_check.py's method with two centres on the same rows, the number shown today and the number as built. The range
+models are the live build's (ranges.py on `consensus-team`), fit on 2021 to S-1. Window: 2022-2025 and 2026 Weeks 1-15, both used; Weeks 16-18 are not read.
+Printed: the share of games below the floor and above the ceiling (target 20% each), pinball loss and width, by position, for players with a stat line (the range
+lab's rows), for everyone with a number of ours, and for ranked players with a stat line.
+
+**The bar** is the range lab's: each tail between 17% and 23%. **Nothing is chosen and nothing on the site changes either way.** What follows from the answer:
+an end that was inside the bar around today's number and is outside it around the build's is a named limit in the owner's report and goes to January's ranges item;
+if none moves out, limit (3) in N237 becomes "re-checked, held". The script stops if its two centres don't reproduce export_cons.txt's scores (-0.1443, -0.1765).
+
+**Where I'd look hardest:** the rows are the lab's stack rows joined to the scored rows, not the builder's own frame; ranges_check.py made the same join on Dec 22.
+A tail can leave the bar by a few tenths from noise alone: the printout gives both centres side by side so the move can be read, not just the side of the line.
+
