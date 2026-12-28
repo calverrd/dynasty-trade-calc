@@ -70,7 +70,8 @@ BLEND = {"QB": 0.6, "RB": 0.25, "WR": 0.3, "TE": 0.45}   # our share of the blen
 MIX_ON = not os.environ.get("PROJ_MIX_OFF")
 # The expert consensus ranks inside the mix (fetch_fp_ecr.py): ON since Dec 28 2026, with team context kept on (NUMBERS N237; scripts/backtests/proj_dec28, S4).
 # Owner, Dec 28: "turn the consensus on with team context kept on"; from Dec 18 he had that feed as comparison only. Against the number shown before, on
-# 2022-2025 games the model had not seen: squared error -0.137 [95% -0.217, -0.057], 4 of 4 seasons. In a run with no ranks (the list is still last week's,
+# 2022-2025 games the model had not seen: squared error -0.137 [95% -0.217, -0.057] as scored in the lab and -0.144 [-0.222, -0.065] for the model as built,
+# 4 of 4 seasons each (both given since Gemini's read, Dec 28). In a run with no ranks (the list is still last week's,
 # the feed is down) the page shows what it showed before: mix.pick_model(). PROJ_CONSENSUS_OFF=1 (or False here): the mix as it was from Dec 24.
 # NUMBERS N177: the publisher's terms, read Dec 22, want written permission before its content is republished; that is the owner's to settle.
 CONSENSUS_ON = True and not os.environ.get("PROJ_CONSENSUS_OFF")
