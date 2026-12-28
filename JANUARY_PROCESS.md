@@ -397,7 +397,7 @@ search read this branch only and missed four of these. The checker found them:
 - **The weather table that moves Proj** (`data/weather-effect.json`): 2000–2026; the kicker share 2004–2026 (R79).
 - **The K and D/ST range constants:** every season from 1999 (`ranges.py` `kdst_constants`; R74).
 - **Rookies 2.0's form** was picked on the 1999–2010 classes (R80).
-- "Keep" decisions that used seasons from 1999 or 2002: N17, N144, P11, P12 and the live age curve (lab 53, base seasons 1999–2024). P13's Dec 23 check on 2004–2017 showed nothing either way; it reruns in January with `main`'s R67, on 2018 on; the kicker and D/ST labs weren't read line by line (R76).
+- "Keep" decisions that used seasons from before 2011 (from 1999 or 2002; P12's Dec 23 check from 2004): N17, N144, P11, P12 and the live age curve (lab 53, base seasons 1999–2024). P13's Dec 23 check on 2004–2017 showed nothing either way; it reruns in January with `main`'s R67, on 2018 on; the kicker and D/ST labs weren't read line by line (R76).
 - The Rookies 2.0 career number's part for the season under way was worked out on 1999–2010 (R80). `main`'s J63, a 2027 idea, rests on rookies of 1999–2023 (R80).
 For the kicker, Schedule Edge and weather numbers the choice in January is the owner's: refit from 2011, or state an exception. The kicker's spread and dome weights
 were steady across eras; its own-pace weight was not (0.005 on 2000–2012, 0.327 on 2013–2025).
