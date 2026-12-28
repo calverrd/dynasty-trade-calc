@@ -36,3 +36,11 @@ rows; the run stops on a 2026 row. Trial run before the real one: `check`, which
 - 2018-2021 helped choose today's inputs and strengths, so today's form is hard to beat there.
 - The 2018-2021 fits also train on later seasons of those four, and that form has no ranks: not quite the page's number.
 - Rule 4's 0.02 is a hand-set line from an earlier judgement, not a tested one.
+
+## Addendum (Dec 28, after R2's result; filed with its code before it is run)
+The checker (Fable) found that J67's "-0.036 down to -0.021" compares two things that differ twice. On 2022-2025 `last_snap` gained -0.041 on Dec 25 (no ranks, an older copy of the data) and -0.012 on
+Dec 28 (ranks in, a newer copy). 2018-2021 has no ranks in either. `run.py why` scores `last_snap` on 2022-2025 with and without the ranks on the same rows and the same copy of the data.
+- It explains a number. It picks nothing, passes nothing and closes nothing; J67 stays as filed and the owner decides on it. Not a new candidate; REGISTER gets a line, not a look.
+- What it can say: if the gain without the ranks is near -0.041, the ranks took most of it; if it is near -0.012, the newer data did; between, some of both. The range on the difference is printed.
+- Check: "with the ranks" must give out/run.txt's own 2022-2025 figure, -0.0123.
+- Also fixed in words: "the run stops on a 2026 row" above is a filter that drops 2026, then an assert that none is left. `check` was run before the test and passed; its output was not kept, so it is run again and saved as out/check.txt.

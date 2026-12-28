@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """PLAN.md. usage (SL, REPO, RAW_DIR, LAB_DIR as in proj_dec28):  run.py ours r2|ls|both   our model with last-2 windows / last_snap / both, walk-forward -> ~/proj_lab/r2/<name>.pkl; scores nothing
                                                                  run.py check             parity checks and counts; scores nothing
-                                                                 run.py score             the test"""
+                                                                 run.py score             the test
+                                                                 run.py why               PLAN.md's addendum: last_snap with and without the ranks, same rows"""
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); GO = sys.argv[1:]; sys.path.insert(0, os.path.join(HERE, "..", "proj_dec28")); sys.argv = [sys.argv[0], "check"]
 from cons import *          # noqa: E402,F403  proj_dec28: rows with the ranks, Fit, curve, WE, CONS, LINE, TC, W25 (weekly_dec25/lab.py), ss, bmae
@@ -43,10 +44,11 @@ def forms():
 cons_rows = rows            # cons.py's
 
 
-def number(G, S, F, extra):
-    """The shown number for season S: with the ranks from 2022 (cons.season's S4), without them before"""
+def number(G, S, F, extra, ranks=True):
+    """The shown number for season S: with the ranks from 2022 (cons.season's S4), without them before. ranks=False: 2022 on without them too (the form weekly_dec25 scored)"""
     f = ["sl", "oursf", "gap", "has_ours"] + LINE + F + TC.NEW + extra; te = G[G.season == S].copy(); h = te.has_ours > 0
     if S in OLD: return (te.inc + np.where(h, Fit(G[G.season.isin(OLD) & (G.season != S)], f)(te), 0)).clip(lower=0).values
+    if not ranks: return (te.inc + np.where(h, Fit(G[G.season < S], f)(te), 0)).clip(lower=0).values
     tr = G[G.season < S].copy(); tc = tr[tr.season >= 2020]
     for x in (tr, te): x["ep"] = curve(tc, x); x["E"] = (x.inc + WE * (x.ep - x.inc)).fillna(x.inc); x["epgap"] = x.ep - x.sl
     return (te.E + np.where(h, Fit(tr, f + CONS, base="E")(te), 0)).clip(lower=0).values
@@ -81,8 +83,19 @@ def score():
     say(f"# R2, the last two games in place of three; {pd.Timestamp.now(tz='UTC'):%Y-%m-%d %H:%MZ}; {len(R)} player-games Sleeper projected and who were on the field, 2018-2025 (8 seasons), full PPR; 2026 not read")
     a = against(R, "r2_n", "live_n", "R2 against today's number"); against(R, "ls_n", "live_n", "Beside it, last_snap (J67) against today's number"); c = against(R, "both_n", "ls_n", "R2 on top of last_snap")
     ok = [a["old"] < 0 and a["up"] >= 3, a["all"] < 0 and a["hi"] < 0, c["old"] < 0 and c["all"] < 0, c["all"] <= -.02, not a["bad"] and a["bm"] <= 0 and a["ss"]]
+    # -.02: rule 4's bar, hand-set: JANUARY_PROCESS section 14, yardstick 3 (a judgement, not tested)
     for t, o in zip(("1 the unseen seasons", "2 all eight", "3 on top of last_snap", "4 big enough", "5 nothing hurt"), ok): say(f"rule {t}: {'holds' if o else 'FAILS'}")
     say("=> " + ("R2 PASSES: into January's refit with J67" if all(ok) else "R2 is closed")); open(os.path.join(HERE, "out", "run.txt"), "w").write("\n".join(L) + "\n")
 
 
-if __name__ == "__main__": ours(GO[1]) if GO[:1] == ["ours"] and GO[1] in ("r2", "ls", "both") else check() if GO == ["check"] else score() if GO == ["score"] else sys.exit(__doc__)
+def why():
+    A, F = forms(); G = A["live"]; out = []
+    for S in NEW4: out.append(G[G.season == S].assign(**{f"{n}_{k}": number(A[n], S, F, ["last_snap"] if n == "ls" else [], k == "on") for n in ("live", "ls") for k in ("on", "off")})); print(S, flush=True)
+    R = pd.concat(out).reset_index(drop=True); assert sorted(R.season.unique()) == NEW4; sq = lambda c: (R[c] - R.ppr) ** 2; assert (np.abs(R.live_on - R.live_off) > 1e-9).mean() > .5
+    say(f"# last_snap with and without the ranks; {pd.Timestamp.now(tz='UTC'):%Y-%m-%d %H:%MZ}; {len(R)} player-games Sleeper projected and who were on the field, 2022-2025 (4 seasons, walk-forward), full PPR; 2026 not read; squared error, point differences, 95% bootstrap ranges")
+    for t, dv in (("last_snap's gain without the ranks", sq("ls_off") - sq("live_off")), ("last_snap's gain with the ranks (the page's form)", sq("ls_on") - sq("live_on")), ("the second less the first: what the ranks take away", sq("ls_on") - sq("live_on") - sq("ls_off") + sq("live_off")), ("the ranks' own gain, no last_snap", sq("live_on") - sq("live_off"))):
+        l, u, _ = W25.rng_(dv, R); s = dv.groupby(R.season).mean(); say(f"{t}: {dv.mean():+.4f} [{l:+.4f}, {u:+.4f}] | " + " ".join(f"{y} {x:+.3f}" for y, x in s.items()) + " | " + " ".join(f"{p} {dv[R.position == p].mean():+.3f}" for p in POS))
+    open(os.path.join(HERE, "out", "why.txt"), "w").write("\n".join(L) + "\n")
+
+
+if __name__ == "__main__": ours(GO[1]) if GO[:1] == ["ours"] and GO[1] in ("r2", "ls", "both") else check() if GO == ["check"] else score() if GO == ["score"] else why() if GO == ["why"] else sys.exit(__doc__)
