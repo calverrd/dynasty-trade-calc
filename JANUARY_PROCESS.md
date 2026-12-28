@@ -156,7 +156,7 @@ zeroes Doubtful, and each snapshot stamps its model.
 Before January:
 - **Bias-matched scoring replaces the 0.05 PPR bias gate.** Shift each challenger to the incumbent's mean by position
   before scoring, then compare. A pure 0.05 shift buys about 0.0075 MAE, more than several items that "passed".
-  Re-score those items: P1 × 0.75, last-2, garbage-free shares, and the betting-line pair. (The owner's Dec 20 list of January's weekly work, further down, has neither P1 × 0.75 nor last-2; a Dec 21 note in jan_prework/PLAN.md re-scores them. On hold until the owner says: section 14.)
+  Re-score those items: P1 × 0.75, last-2, garbage-free shares, and the betting-line pair. (The owner's Dec 20 list of January's weekly work, further down, has neither P1 × 0.75 nor last-2; a Dec 21 note in jan_prework/PLAN.md re-scores them. The owner closed P1, R4 and R2 on Dec 28: section 14.)
 - **Start/sit tiers ranked by the average of the sources compared,** not by one source (Sleeper from 2022, the base model
   before). Add points lost per wrong call on pairs within about 3 projected points. Print deeper tiers for the 24-team
   league.
@@ -478,7 +478,7 @@ take it off is untested. [First written as "at most about a third"; corrected af
 |---|---|---|
 | The refits with 2026 in: the three mix models, Role weights, the next-game step, kicker weights from 2011 | Required. J30 (old team codes: 2,184 of 70,007 training games lost), J39 (neutral sites), J42 (two-way players) go in with them: bug fixes, no look | — |
 | S4-fresh: the consensus build on 2026 Weeks 16–18 and 2027 | The only fair test it will get. It needs the number the page would have shown without the ranks in each run's log: the build did not keep it until the checker's review (field 11 of data/projlog now does). S4-early, the ranks by the day of the week, is mostly answered by the checker's test (proj_dec28/weekday): file it; only Sleeper's midweek numbers are left for the logs | Not a look if it is graded as filed |
-| J67 `last_snap` | New information, 8 of 8 seasons, goes in with the refit. Score it against the number the site shows then (with the consensus if it is on): its gain was at WR and TE, where the consensus gained too | −0.036 [−0.058, −0.015] |
+| J67 `last_snap` | New information, 8 of 8 seasons, goes in with the refit. Score it against the number the site shows then (with the consensus if it is on): its gain was at WR and TE, where the consensus gained too | −0.036 [−0.058, −0.015] before the ranks; **−0.021 [−0.037, −0.006], 6 of 8 seasons, on the number shown since Dec 28** (−0.012 [−0.030, +0.004] on 2022–2025, with the ranks in; r2_last2) |
 | Active odds for Questionable players, Stage A then B | The one thing no source in the mix knows: who plays. It moves the numbers a manager acts on. B only if A passes; the double-discount check first | 85% and 65% (REGISTER) |
 | J24 ESPN as a third source | A new source, a plan on file, 2026 unseen. After J67, and on top of the consensus if it is on: scored against the number shown then and on what ESPN showed at build time; expect less than on the old blend, since the consensus gained at the same positions | WR −0.021, TE −0.024 MAE on the old blend. 45% is the first checker's own estimate (Opus 5.6, Dec 28), not a number from the files |
 | Start / sit odds: the 70% cap and the divisors | A shown number known to be off: 75–82% observed at gaps of 5+, and the divisors were fit on our number, not the page's | Section 7 |
@@ -497,7 +497,7 @@ take it off is untested. [First written as "at most about a third"; corrected af
 | Item | Why |
 |---|---|
 | WR garbage-free target shares | −0.0068 MAE on our number; about 0.3 of that reaches the page, about −0.002 MAE. That is MAE and yardstick 3 is squared error: by the consensus build's own ratio it is about −0.02 squared error, at the line and not under it. The reason to strike is that it is small and part of it is lost in the mix. [Corrected after the checker's review: the first version set an MAE against a squared-error bar] |
-| P1 × 0.75, R4 alpha 10, R2 last 3 to 2 | −0.004 and −0.001 MAE; P1 is a level shift, which bias matching exists to catch; three files disagree on whether they run |
+| P1 × 0.75, R4 alpha 10, R2 last 3 to 2 | −0.004 and −0.001 MAE; P1 is a level shift, which bias matching exists to catch; three files disagree on whether they run. **Closed Dec 28 (owner: "drop them").** R2 was tested first: on top of `last_snap` it adds −0.007 [−0.023, +0.009] (r2_last2) |
 | The snap-rows look (train on every offensive-snap game) | Worth −0.013 with the mix on top; its odds were cut from 60% to 25%; its grading set (step 0) is already what stack_lab grades on |
 | J7 the betting-line step | 30% by its author; the mix already reads the lines; needs three other items first. Keep J34 part A, which is the useful part |
 | J64 (our number and Sleeper's 3+ apart) | 10% by its author; the page ran 0.30 high where our half ran 3.15 |
@@ -528,7 +528,7 @@ Schedule Edge and the weather table from 2011 or an exception (section 13); R68.
 players, once each; one was 5.35 from us against Sleeper's 3.7. Also three players in the Dec 28 file have a number of ours while Sleeper has them on no team. The fix touches the inputs (his shares were earned on the old team), so it goes with the refit.
 **J69 (filed Dec 28 2026): the Cheat Sheet's rest-of-season model reads 2015 on.** Whether it should read back to 2011, the floor, is open: new weights would have to be fit with it. The J31 test keeps today's window so that it changes one thing.
 
-**Contradictions between the files (found and cleaned Dec 28; wording only; on this branch and `dec28-fixes`). Three are not settled by wording and are the owner's: whether P1 / R4 / R2 run at all (3); whether 2026 can decide the garbage-free shares on its unseen weeks, or only veto (5; section 14 recommends striking the item); and which items take the free slots (6). As found:** (1) the runbook step 11 (first written here as 23) still refits J17 / R33, which section 7 drops; (2) this
+**Contradictions between the files (found and cleaned Dec 28; wording only; on this branch and `dec28-fixes`). Two are not settled by wording and are the owner's ((3), P1 / R4 / R2, he settled the same day: closed): whether 2026 can decide the garbage-free shares on its unseen weeks, or only veto (5; section 14 recommends striking the item); and which items take the free slots (6). As found:** (1) the runbook step 11 (first written here as 23) still refits J17 / R33, which section 7 drops; (2) this
 branch's runbook step 5 (first written here as 17) and NOTES still give J7 the "4 of 5 weeks" rule, which is stopped; (3) P1 / R4 / R2: the runbook scores them, `jan_prework` re-scores them, section 7
 stops "retesting P1–P3"; (4) ESPN at QB: section 3 says WR / TE / QB, REGISTER drops the QB shift; (5) garbage-free shares: REGISTER calls 2026 unseen, but "5 of 5 seasons"
 from a 2022 start means 2026's played weeks were scored; (6) REGISTER fills the eight slots while J7 claims one and J67, J60, J45 and R65–R70 have none; (7) `main`'s NUMBERS

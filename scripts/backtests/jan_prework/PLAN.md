@@ -88,7 +88,7 @@ Bonferroni k when they are.
 
 **Changed Dec 21 (owner, after Fable review 9):** these are **re-scored under bias-matched scoring** (JANUARY_PROCESS
 §7), not confirmed on four weeks of plain MAE. P1 × 0.75 lowers the projection level, which is what bias matching
-exists to catch. **On hold (Dec 28), the owner's call:** the Dec 20 list of weekly work leaves them out and REGISTER has no slot for them (JANUARY_PROCESS §7, §14). Each ships only if it passes the January bias-matched bar; the rules below are kept for the record.
+exists to catch. **Closed Dec 28 2026: the owner dropped all three** (R2 after one more test, r2_last2). Nothing below runs. Each ships only if it passes the January bias-matched bar; the rules below are kept for the record.
 
 - Rows: 2026 Weeks 15-18, the weeks no variant search saw. Dumps from `lab_variants.py` after the season's data
   refresh: `base`, `P1_x0.75`, `R4_alpha10`, `R2_l3to2` and `COMBO_P1R4R2` (all three patches together).

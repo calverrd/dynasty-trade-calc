@@ -6,6 +6,7 @@ import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); GO = sys.argv[1:]; sys.path.insert(0, os.path.join(HERE, "..", "proj_dec28")); sys.argv = [sys.argv[0], "check"]
 from cons import *          # noqa: E402,F403  proj_dec28: rows with the ranks, Fit, curve, WE, CONS, LINE, TC, W25 (weekly_dec25/lab.py), ss, bmae
 from plib import predict_ppr  # noqa: E402
+HERE = os.path.dirname(os.path.abspath(__file__))   # cons.py brings its own: the one run on Dec 28 wrote proj_dec28/out/run.txt, moved here by hand, unchanged
 OUTD = os.path.expanduser("~/proj_lab/r2"); COLS = ["snap", "ppr", "xfp"]; L = []; say = lambda t="": (print(t, flush=True), L.append(str(t)))
 
 
