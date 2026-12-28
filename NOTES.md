@@ -577,7 +577,7 @@ different filter, and it silently looks like a worse model rather than a wrong t
     is built on 2015-2024 by an old choice: recount it on every season nflverse covers (weekly stats from 1999,
     so base seasons from 2000); the SELL rules don't change, the cell counts do. The WR formula (J2), the RB / TE
     recheck (J4) and the QB line (J11) refit and grade from 2000 too. Each plan states its window first.
-    **Dec 28: reversed by the 2011 floor (owner; CLAUDE.md rule 5, NUMBERS N233, JANUARY_PROCESS section 13). The sell table
+    **Dec 28: reversed by the 2011 floor (owner; CLAUDE.md rule 5, NUMBERS N235, JANUARY_PROCESS section 13). The sell table
     recount and J2 / J3 / J4 / J11 start at base season 2011, not 2000.**
   - J13. Weekly Report starter odds, RB (lab 52, Dec 12): add points over xFP (season PPG minus season xFP per game) as a
     third input. It passed every condition, but the bound cleared zero by 0.00001 and the gain is 0.7 skill points, so
@@ -909,8 +909,8 @@ different filter, and it silently looks like a worse model rather than a wrong t
     15+ the other way (14-15 against 10-13; rechecked here on the vet table). So "every season the data supports" would
     mix in a different game; Gemini proposes classes 2011-2023 (n 1,030 against 714 today), the prospect and Year 2-3
     models' start. That reason is not one CLAUDE.md rule 5 lists (data limit, unfinished season, holdout): owner's call.
-    **Dec 28: the owner set 2011 as the floor for every fit, backtest and check (rule 5, NUMBERS N233). The table's first class
-    becomes 2011 at the January rebuild (N69, R66).**
+    **Dec 28: the owner set 2011 as the floor for every fit, backtest and check (rule 5, NUMBERS N235). The table's first class
+    becomes 2011 at the January rebuild (N69, R74).**
     (2) Horizon: a settled Years 1-5 table stops at the 2021 class; Years 1-3 (this item's clock) runs through 2023.
     2011-2023 SF hit, Years 1-3: 75 / 42 / 38 / 24 / 21 / 13 / 4 / 3 (picks 1-4 .. 49+); 1QB 65 / 46 / 37 / 28 / 23 /
     10 / 7 / 3. Career (today's definition), 2011-2023 SF: 79 / 54 / 52 / 32 / 24 / 17 / 7 / 4. (3) Fable's Dec 9 gap,
@@ -935,7 +935,7 @@ different filter, and it silently looks like a worse model rather than a wrong t
     Jeremiyah Love (2026, pick 3) at 24.4 PPG; the spline 19.3. The 2024 class cannot test it (no first-round back, one
     top-15 tight end), so waiting for more data takes years. Owner's call: keep the straight line, or adopt C3 as
     tested, knowing it has not cleared the house rule. No new form chosen after seeing the results.
-  - F11. Prospect classes from 2009 (CLAUDE.md rule 5). build.py starts at PD_FIRST = 2011 by a setting; the college
+  - F11. **Struck Dec 28 (the 2011 floor, CLAUDE.md rule 5: a 2009 start is out).** Prospect classes from 2009 (CLAUDE.md rule 5). build.py starts at PD_FIRST = 2011 by a setting; the college
     files start in 2004, so 2009 is the first class with full college data (Fable's breakout addendum: a scratch
     rerun with PD_FIRST = 2009 left every 2011+ row identical and added 65 WRs and 14 hits). Rebuild with 2009, then
     refit and regrade every prospect model, the B2S projection and the Year 2-3 models' pre-draft input on it.
@@ -1421,7 +1421,7 @@ different filter, and it silently looks like a worse model rather than a wrong t
   at-or-above, from the same seasons); check_site.mjs reads every position's model view, its first tier popup and the
   card's tier panel for a ">N" mark or a decimal share. Also from Fable's addendum 2 (back40.py): the model starts at
   2011 by a setting (PD_FIRST); 2009 is the earliest class with five college seasons; a 2009 start adds 65 WRs and 14
-  hits at 14+ and changes no verdict (power 11% -> 13%). February: test a 2009 start against the current fit on the
+  hits at 14+ and changes no verdict (power 11% -> 13%). **(Dec 28: struck with F3 and F11, the 2011 floor.)** February: test a 2009 start against the current fit on the
   recent classes only, rule written first (the 2009-2010 classes are from the era when early breakouts beat draft slot
   by the most: 1.57x, against 0.96x for 2020-2024). build.py's header now says which classes it covers.
 - **Not shown better, Dec 11: four inputs from an outside newsletter's class notes (owner: "test them tonight"; lab 44,

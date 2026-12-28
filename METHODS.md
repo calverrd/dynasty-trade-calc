@@ -9,7 +9,7 @@ are under `scripts/backtests/`. Results quoted here are the ones recorded in the
 - Step 0 reproduces the shipped numbers exactly before anything new is tried.
 - Each season or draft class is held out in turn, with a walk-forward view once enough seasons exist.
 - Resampling is by season or class, never by row, since rows within a season overlap.
-- Every season the data supports is used, or the plan says why not.
+- Every season the data supports from 2011 on is used, or the plan says why not (the floor: CLAUDE.md rule 5, Dec 28 2026).
 - Anything chosen after looking at results is labelled as such.
 
 **Terms:**

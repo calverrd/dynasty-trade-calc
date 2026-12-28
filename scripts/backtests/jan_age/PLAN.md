@@ -56,7 +56,7 @@ the 2011+ band says (TE: 80%+, settled Dec 12). RB stays on the table (no RB tes
 
 | Number | Value | From |
 |---|---|---|
-| Windows | base 2011-2024 graded, 2025 confirmed; walk-forward from 2016 | rule 5's floor (owner, Dec 28; NUMBERS N233; were 2000 and 2005 under J12); 2016 = five training seasons (no source) |
+| Windows | base 2011-2024 graded, 2025 confirmed; walk-forward from 2016 | rule 5's floor (owner, Dec 28; NUMBERS N235; were 2000 and 2005 under J12); 2016 = five training seasons (no source) |
 | QB mark | 16+ PPG, 6-point passing TDs | lab 50 (NUMBERS N145) |
 | C values | 1 (shipped), 0.25 (A, B2) | next_year_wr.py; Gemini's Dec 12 workshop picks |
 | Shrink | w = 4 × (16 − g) / 16, g = 8-15 | NOTES J2 (workshop); range of g: the card's partial seasons |
@@ -70,10 +70,22 @@ the 2011+ band says (TE: 80%+, settled Dec 12). RB stays on the table (no RB tes
   season in progress (it can't see in-season injuries that end a season early).
 - The TE table's cell layout is today's; J1 recounts the sell table from 2011 in January, and J4 should be rerun on
   J1's table if J1 changes the layout.
-- **Fewer seasons (Dec 28).** 14 graded seasons and 9 walk-forward seasons, where the plan as filed had 25 and 20. Ranges
-  will be wider, so a real gain is less likely to clear 0. The base rows on the new window haven't been counted.
+- **Fewer seasons (Dec 28).** 14 graded seasons and 9 walk-forward seasons, where the plan as filed had 25 and 20 (J3: 24
+  and 19). Ranges will be wider. Lab 50 counted the base rows on 2011-2024: WR 471 seasons (288 repeated), TE 166 (92),
+  QB 331 (239) (lab50/README.md, l50_out.txt).
+- **What results already on file say about 2011-2024 (found by the checker, Dec 28; the bars are not loosened):**
+  - **J3 can't pass as filed.** Its rule rests on these seasons, the script reproduces lab 50's rows and model, and lab 50
+    failed there: Brier -0.0144, 90% -0.0540 to +0.0231 (lab50/l50_out.txt). Base season 2025 is only reported.
+  - **J4 will probably fail its band.** It needs the 80%+ band within 5 points. On 2011-24 that band said 88 and did 80
+    (n 35); it read 87 / 84 only with 2000-10 pooled in (NOTES, the Dec 12 workshop).
+  - **J2's candidate A will probably fail its band** the same way: 85%+ said 91.3 and did 83.1 on 2011-24.
+  - **The Dec 12 settlement no longer does what it did.** It kept the pass bar pooled on 2000-2025 and let the 2011+ band
+    set the display cap. Those are now nearly the same rows.
+  - J11 is the least affected: its rule rests on base season 2025 alone.
+  - **The owner's call:** drop J3, J4 and J2's A, or run them knowing the likely answer. The checker would drop J3.
 - **The QB formula's edge over PPG alone came mostly from 2000-10** (Gemini's Dec 12 workshop; NUMBERS N145). On
-  2011-2024 lab 50 has the formula beating the base rate (-0.0597, 12 of 14 seasons). I found no comparison with PPG
-  alone on 2011-2024 on record; step 1 prints it.
+  2011-2024 lab 50 has the formula beating the base rate (-0.0597, 12 of 14 seasons) and PPG alone by -0.0086 (90%
+  -0.0203 to +0.0027, 9 of 14 seasons; walk-forward -0.0154); the workshop has -0.0104 on 2011-24 (NOTES). So on these
+  seasons the edge over PPG alone isn't clear of 0. (My first note said no such comparison was on record. Wrong.)
 - **2011-2024 has been seen.** Lab 50 (QB) and Fable's Dec 11 lab (WR; NUMBERS N72) were scored on these seasons, and
   the C 0.25 and shrink candidates came from a workshop on 2000-2024. Base season 2025 is still the only new evidence.

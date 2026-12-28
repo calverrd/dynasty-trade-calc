@@ -12,7 +12,7 @@ difference** in log loss, new minus the tab's model (below 0 is better); bracket
 position's looks.
 
 **Dec 28, after the confirmation: the owner set 2011 as the floor (CLAUDE.md rule 5).** The 2005-2010 lines below, and test 6, no longer count for or
-against anything. No verdict changes: the three passes still pass tests 1-5, which are all on 2011-2023 (test 7 was never run for the averages), and no other look failed on
+against anything; nor does the stand-in for test 7 that `ds`, `logit`, `ys_un` and `ys_cap` used, which was on 2005-2010 too. No verdict changes: the three passes still pass tests 1-5, which are all on 2011-2023 (test 7 was never run for the averages), and no other look failed on
 test 6 alone. A pass here is now five tests, not six. This paragraph is new and waits for
 the checker.
 

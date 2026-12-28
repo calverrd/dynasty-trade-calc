@@ -9,7 +9,7 @@ fit beats four jumpy ones, so a plain shuffle can't clear or fail a shared form.
 **The size to expect:** WR and RB about -0.003 each. TE (-0.020) and QB (-0.013) carry most of the total on 202 of 739 players; without TE it's -0.0042; one player is a seventh of it. TE was never in the development classes. On 1999-2010 the next-season half is backed (-0.0114); the this-season
 half isn't (-0.0015, range through 0).
 
-**Dec 28 (the 2011 floor; CLAUDE.md rule 5, JANUARY_PROCESS section 13):** the 1999-2010 figures above come from before the floor and no longer count for or against this form. Step 6's "as the half with older classes behind it" loses its reason; it needs another, or to go, before this is filed.
+**Dec 28 (the 2011 floor; CLAUDE.md rule 5, JANUARY_PROCESS section 13):** the 1999-2010 figures above come from before the floor and no longer count for or against this form. Step 6's "as the half with older classes behind it" loses its reason; it needs another, or to go, before this is filed. Gate 1 keeps part S's pair "unchanged", and that pair was picked inside 1999-2010 (dec24_day part S), so the form's choice needs a new reason too.
 
 ## The gate
 1. **Form:** part S's pair, unchanged (this season: today's fits and one shared fit at strength 1.0, averaged in log-odds; next season: one shared fit at 0.3). Both sides are refit on classes 2011-2023. The baseline is today's form refit that way, not the live file: the live file's this-season half has

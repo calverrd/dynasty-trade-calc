@@ -62,9 +62,9 @@ Every rule here exists because something went wrong without it.
 ### 5. Use Every Season the Data Supports, From 2011
 - Owner (Dec 12 2026): "Use every season the data supports. That'll give us our biggest sample size."
 - **Owner (Dec 28 2026): 2011 is the floor.** "start doing 2011 onward. That obviously leaves us with less players but a more modern era
-  of football" / "make 2011 the floor". No lab, backtest, model fit or check trains on, grades on or is judged on a draft class or an NFL
-  season before 2011. An earlier season may be read only as an input to a 2011-or-later row (a player's last season, a prospect's college
-  seasons). Pages that only show history (the Stats tab back to 1999) aren't fits and keep their seasons. The reason on record is NUMBERS N233;
+  of football" / "make 2011 the floor". No lab, backtest, model fit or check trains on, grades on, picks a form on or is judged on a draft
+  class or an NFL season before 2011. An earlier season may be read only as an input to a 2011-or-later row (a player's last season, a prospect's college
+  seasons). A helper fit on college seasons that feed those classes (the QB sack line, the WR EPA pool) is an input, not a class or an NFL season. Pages that only show history (the Stats tab back to 1999) aren't fits and keep their seasons. The reason on record is NUMBERS N235;
   what it changed is JANUARY_PROCESS section 13.
 - Every lab, backtest and model fit uses every season (or draft class) the data supports from 2011 on. A plan that uses fewer
   names the years and the reason before the run: a data limit (snap counts from 2013, market values from 2020, the
