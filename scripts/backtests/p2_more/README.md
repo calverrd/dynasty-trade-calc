@@ -8,7 +8,8 @@ Plan, pass rule, inputs and code were filed first (024b480); this is the one sco
 **Stamp.** Population: drafted WR 414, RB 283, TE 183, QB 150, classes 2011-2023 (13 classes, every class the tab trains on), each class held out; forward
 in time from 2016; 2005-2010 (WR 195, RB 121, TE 92, QB 75) a check only. Target: B2S at every mark the January exam uses (head marks: WR and RB 14+,
 TE 12+ at 1.5 a catch, QB best season of Years 1-3 at 20+). Snapshot: `main` at 0b3022b (Dec 27 2026); college files fetched Dec 28. No 2024-2026 result
-was used (main's frame carries some for 2024; see Checks). Every number below is a **full-sample point difference** in log loss, new minus the tab's model (below 0 is better); brackets are ranges from
+was used (main's frame carries some for 2024; see Checks). Every number below is a **full-sample point difference** in log loss, new minus the tab's
+model (below 0 is better); brackets are ranges from
 20,000 redraws of whole classes, 90% divided over the position's looks in both labs (WR 12, RB 14, TE 13, QB 10).
 
 ## The answer
@@ -16,7 +17,7 @@ was used (main's frame carries some for 2024; see Checks). Every number below is
 
 | Pos | Idea | All marks | Range | Head mark | Classes | Forward | Without best 3 | 2005-2010 (all / head) | Luck | Tests failed |
 |---|---|---|---|---|---|---|---|---|---|---|
-| WR | `epa`, expected points (frozen input) | -0.0037 (-1.2%) | [-0.0092, +0.0015] | -0.0037 | 8 of 13 | -0.0023 | -0.0009 | +0.0090 / -0.0001 | 1.3% | 1 (and see below) |
+| WR | `epa`, expected points (frozen form) | -0.0037 (-1.2%) | [-0.0092, +0.0015] | -0.0037 | 8 of 13 | -0.0023 | -0.0009 | +0.0090 / -0.0001 | 1.3% | 1 (and see below) |
 | WR | `bo_gp`, breakout from games played | +0.0029 | [-0.0028, +0.0089] | +0.0019 | 3 of 13 | +0.0055 | +0.0044 | +0.0001 / +0.0018 | 99% | all |
 | WR | `pvr`, pick against rank | +0.0026 | [-0.0003, +0.0063] | +0.0054 | 5 of 13 | +0.0037 | +0.0031 | -0.0024 / -0.0003 | 97% | 1-5, 7 |
 | QB | `sack`, sack rate | +0.0083 | [+0.0013, +0.0172] | +0.0055 | 4 of 13 | +0.0047 | +0.0112 | +0.0026 / -0.0076 | 79% | all |
@@ -125,7 +126,7 @@ was used (main's frame carries some for 2024; see Checks). Every number below is
 ## What this means with the first lab
 - 49 looks in the two labs. No input passes. Three averages passed the first lab, none strongly (`../p2_refine/README.md`).
 - **Every January prospect idea has now been scored against the tab's model in some form, and none passes.** Three not in the form filed: early declare
-  and recruiting rating were filed pooled across positions and scored here with each position's own weight (recruiting not at WR), and the pooled
+  and recruiting rating were filed pooled across positions and were scored, in the first lab, with each position's own weight (recruiting not at WR), and the pooled
   pick slope hasn't had a clear test. WR expected points is the nearest, and it already has its January test.
 - Nothing comes off the January list or changes it.
 
