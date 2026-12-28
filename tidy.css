@@ -255,7 +255,7 @@ html.nl.tidy #pmn #pmnTabs:not(.hidden) { display: flex; gap: 22px; margin-top: 
 html.nl.tidy #pmn #pmnTabs button { flex: none; padding: 0; border-radius: 0; background: none !important; font-size: 16px; font-weight: 500; color: var(--td-mut); box-shadow: none; }
 html.nl.tidy #pmn #pmnTabs button[aria-selected="true"] { color: var(--td-ink); font-weight: 600; box-shadow: inset 0 -3px 0 #3f8cff; }
 html.nl.tidy #pmn #pmnTabs:not(.hidden) { justify-content: space-between; gap: 8px; max-width: 370px; }   /* (Dec 25) five tabs with News: they ran off a 360 px screen */
-html.nl.tidy #pmn:not(.tidy-notes) .td-note, html.nl.tidy #pmn .td-same { display: none; }
+html.nl.tidy #pmn:not(.tidy-notes) [data-tds="note"], html.nl.tidy #pmn [data-tds="same"] { display: none; }
 html.nl.tidy #tidyNums { display: flex; padding: 10px 4px; border: 1px solid var(--td-cardline); border-radius: 16px; background: var(--td-card); }
 html.nl.tidy #tidyNums > div { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 0 4px; text-align: center; }
 html.nl.tidy #tidyNums > div + div { border-left: 1px solid var(--td-line); }
@@ -287,4 +287,4 @@ html.nl.tidy #nlSheet [data-nlsheetgroup="team"] { order: 2; margin-bottom: 14px
 html.nl.tidy #nlSheet [data-nlsheetgroup="more"] { order: 3; }
 
 /* the short call and the side cards' own parts (tidy.js, Dec 28) are drawn by tidy-look.css. Without that sheet they stay out of the way and the page's own card is there */
-html.nl.tidy #tidyCall, html.nl.tidy #tidySwap, html.nl.tidy .td-adj { display: none; }
+html.nl.tidy #tidyCall, html.nl.tidy #tidySwap, html.nl.tidy [data-tc="adj"] { display: none; }

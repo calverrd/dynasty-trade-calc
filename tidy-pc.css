@@ -157,4 +157,4 @@ html.nl.tidy-pc #view-chart:not(:has(> details:first-child[open])) :is(#chartOwn
 html.nl.tidy-pc #view-scout p:has(+ details:not([open])) [data-tpx], html.nl.tidy-pc #view-scout [data-tpsame] { display: none; }
 
 /* the short call and the side cards' own parts (tidy.js, Dec 28) are drawn by tidy-look.css. Without that sheet they stay out of the way and the page's own card is there */
-html.nl.tidy-pc #tidyCall, html.nl.tidy-pc #tidySwap, html.nl.tidy-pc .td-adj { display: none; }
+html.nl.tidy-pc #tidyCall, html.nl.tidy-pc #tidySwap, html.nl.tidy-pc [data-tc="adj"] { display: none; }
