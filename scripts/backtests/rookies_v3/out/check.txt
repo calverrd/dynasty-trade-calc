@@ -1,0 +1,14 @@
+WR: 2.0's own form 0.1653 (filed 0.1653)
+   expected points on 88.1% of games played; age on 99%; per game, 2+ games: xfp 5.86, fd 1.25, share 0.08, mix 0.00; late +0.38 (sd 1.13); miss 0.12; comp above 0 for 70%
+RB: 2.0's own form 0.2919 (filed 0.2919)
+   expected points on 91.4% of games played; age on 100%; per game, 2+ games: xfp 6.58, fd 1.89, share 0.09, mix 2.48; late +0.46 (sd 1.10); miss 0.11; comp above 0 for 54%
+TE: 2.0's own form 0.2275 (all 138; the filed .2592 is on 118)
+   expected points on 90.5% of games played; age on 100%; per game, 2+ games: xfp 4.91, fd 0.86, share 0.07, mix 0.00; late +0.39 (sd 0.96); miss 0.10; comp above 0 for 32%
+QB: 2.0's own form 0.3846 (filed 0.3846)
+   expected points on 100.0% of games played; age on 99%; per game, 2+ games: xfp 13.26, fd 8.53, share 0.00, mix 2.30; late +0.45 (sd 1.74); miss 0.08; comp above 0 for 23%
+today's tab: WR 0.1653, RB 0.2885, TE 0.2275, QB 0.3686 (filed: RB .2885, QB .3686 with a finished 20+ year marked done)
+the choosing step on a made-up input that knows half of Years 2-3: -9.2 standard errors, -8.6 standard errors
+the choosing step on pure noise: +0.5 standard errors, +1.0 standard errors
+four processes give the same odds as one
+an added input moves most odds
+40 refits against another 40, RB, all marks: 0.25 points apart on average, 4.2 at most
