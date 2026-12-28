@@ -1,4 +1,4 @@
-p2_refine/after_review.py (written after the scored run and the review; no new form, no verdict). Below: recheck_passes.py's count with three more lines a form. Full-sample point differences in log loss, new minus the tab's model.
+p2_refine/after_review.py (written after the scored run and the review; no new form, no verdict). Below: recheck_passes.py's count with a few more lines for each form. Full-sample point differences in log loss, new minus the tab's model.
 p2_refine/recheck_passes.py: the three passes counted again from separate code (written after the scored run; nothing new is scored). Classes 2011-2023, 13 classes, each held out; forward in time from 2016; 2005-2010 a check
 
 WR committee: v3's odds by its own code against its saved file, largest gap 0.000 points

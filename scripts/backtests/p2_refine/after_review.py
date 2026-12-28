@@ -2,7 +2,7 @@
 """The builder's check of the checker's findings 3, 4 and 6 (README.md, "The checker's review"). Written Dec 28 2026 AFTER the scored run and after the
 review. It scores no new form: the same three passes, described further, so nothing here can pass or fail anything.
 
-    python3 after_review.py [--work DIR]
+    python3 after_review.py [--work DIR]      # run lab.py first with the same --work: it is the one that fetches the draft list this reads
 
 It runs recheck_passes.py's own count (that file's text, with the lines below added inside its loop) and prints, for each of the three passes:
   - 2005-2010 without the three players who help most (the plan's test 5 looks at 2011-2023 only; this is the same rule on the older classes);
@@ -28,5 +28,5 @@ hook = '''
 '''
 key = '    say(f"  tests 1-7 here'; assert src.count(key) == 1; src = src.replace(key, hook + key)
 old = 'os.path.join(HERE, "out", "recheck_passes.txt")'; assert src.count(old) == 1; src = src.replace(old, 'os.path.join(HERE, "out", "after_review.txt")')
-old = 'say("p2_refine/recheck_passes.py: the three passes counted again'; assert src.count(old) == 1; src = src.replace(old, 'say("p2_refine/after_review.py (written after the scored run and the review; no new form, no verdict). Below: recheck_passes.py\'s count with three more lines a form. Full-sample point differences in log loss, new minus the tab\'s model.\\n" + "p2_refine/recheck_passes.py: the three passes counted again')
+old = 'say("p2_refine/recheck_passes.py: the three passes counted again'; assert src.count(old) == 1; src = src.replace(old, 'say("p2_refine/after_review.py (written after the scored run and the review; no new form, no verdict). Below: recheck_passes.py\'s count with a few more lines for each form. Full-sample point differences in log loss, new minus the tab\'s model.\\n" + "p2_refine/recheck_passes.py: the three passes counted again')
 exec(compile(src, "recheck_passes.py + after_review", "exec"))
