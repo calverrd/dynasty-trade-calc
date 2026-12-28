@@ -27,6 +27,9 @@ def main():
         say(f"\n## {lab}: {len(q)} player-games; RMSE as built {((q.built - q.ppr) ** 2).mean() ** .5:.3f}, today's number {((q.live - q.ppr) ** 2).mean() ** .5:.3f}, Sleeper {((q.sl - q.ppr) ** 2).mean() ** .5:.3f}")
         line(q, "live", "sl", "today's number against Sleeper (the page prints 57.5% vs 56.4% for 2022-2026)", rng); line(q, "built", "sl", "as built against Sleeper", rng); line(q, "built", "live", "as built against today's number", rng)
         say(f"  as built against Sleeper, squared error: {dv.mean():+.3f} [95% {lo:+.3f}, {hi:+.3f}] (point difference; range by bootstrap), lower in {int((se < 0).sum())} of {len(se)} seasons")
+        for c, n in (("inc", "step 1 (the fixed shares)"), ("live", "today's number")):   # added after the first run, for the About page's "below the w formula and Sleeper in all 5 seasons" and its report card
+            dv = (q.built - q.ppr) ** 2 - (q[c] - q.ppr) ** 2; lo, hi, _ = W25.rng_(dv, q); se = dv.groupby(q.season).mean(); say(f"  as built against {n}, squared error: {dv.mean():+.3f} [95% {lo:+.3f}, {hi:+.3f}] (point difference; range by bootstrap), lower in {int((se < 0).sum())} of {len(se)} seasons")
+        line(q, "built", "inc", "as built against step 1", rng)
     open(os.path.join(HERE, "out", "page_rates.txt"), "w").write("\n".join(L) + "\n")
 
 

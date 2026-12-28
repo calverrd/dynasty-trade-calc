@@ -174,6 +174,12 @@ page. **`page_rates.py`, filed here before it runs:** the same walk-forward fits
 must come out at 57.5% and 56.4% to one decimal, or the difference is said; the as-built figures from it are what the page, METHODS and the README print. It fits nothing new and
 decides nothing.
 
+**`page_rates.py`, first run (commit 940df9e; out/page_rates.txt as first written):** the page's own count gives today's number 57.39% against Sleeper's 56.30% on 2022-2026,
+the same as `ss()` did. So the two counts agree, and the 0.1 below the page's 57.5% and 56.4% is the drift in today's rows (README.md, point 3), not the function: I had the
+cause wrong. As built against Sleeper: 57.29% against 55.93%, +1.37 [95% +0.71, +1.99], 5 of 5 seasons; against today's number on the same pairs 57.35% against 56.93%,
++0.42 [+0.08, +0.75], 5 of 5. **Added before a second run, because the About page states them:** as built against the fixed shares (squared error by season, pairs) and against
+today's number (squared error, pooled). Same fits; nothing is chosen from it.
+
 **On the branch, not here:** `build_proj.py` (the switch, the model choice, team context no longer switched off by the consensus), `mix.py`, tests (the fixture's parity,
 the model choice with ranks / without / without team context, a failed feed), the page's wording and credit line, NUMBERS (a new row; N177 and N220 updated), METHODS,
 NOTES with its Audit status (the Projections page needs a Gemini confirmation pass: rule 7).
