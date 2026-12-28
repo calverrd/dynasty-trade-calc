@@ -11,8 +11,8 @@ RAW = a folder with nflverse `stats_<year>.csv` (weekly player stats, 1999-2026)
 | Order | Item | Command | Rule / decision |
 |---|---|---|---|
 | 1 | Data check | `python3 -I tests/proj/check_asof_leakage.py RAW` and the unit suites (`tests/proj`, `tests/age`) | must pass first |
-| 2 | Weekly graders (Jan 10) | `bash scripts/backtests/jan_grade/run_jan10.sh RAW` | PropLine Phase 3 and WR rain (jan_grade) |
-| 3 | P1 / R4 / R2 + combined | `lab_variants.py` (base, P1_x0.75, R4_alpha10, R2_l3to2, COMBO_P1R4R2), then score 2026 Weeks 15-18 | jan_prework/PLAN.md "January confirmation" |
+| 2 | Weekly graders (Jan 10) | `bash scripts/backtests/jan_grade/run_jan10.sh RAW` | PropLine Phase 3 only. The script also prints the WR rain grade: skip it, N133 is out of use since Dec 23 (N205 is the live weather) |
+| ~~3~~ | ~~P1 / R4 / R2 + combined~~ | — | **Closed** Dec 28: the owner dropped them ("drop them"). R2 was tested once more first (r2_last2 on `swarm/dec-updates`): it adds almost nothing on top of `last_snap` |
 | 4 | TE range tail | `jan_prework/gate2_range_blend.py` with 2026 (Sleeper from the projlog) | same PLAN: 17-23% below P20 in 2026 |
 | 5 | J7 betting-line step | step 20 below. (`jan_prework/j7_betting_line.py` still prints a verdict by the stopped "4 of 5 weeks" rule: don't use it) | j7_lines_step/PLAN.md |
 | ~~6~~ | ~~J13 RB starter odds~~ | — | **Stopped** (Fable, Dec 20: one more season can't decide it; JANUARY_PROCESS.md "Stopped") |
@@ -20,10 +20,10 @@ RAW = a folder with nflverse `stats_<year>.csv` (weekly player stats, 1999-2026)
 | 8 | J2 / J4 | `python3 -I scripts/backtests/jan_age/jan_age_lab.py RAW OUT` | jan_age/PLAN.md (after J1 if J1 changes the TE layout) |
 | 9 | J11 QB next-year | `python3 -I scripts/age/next_year_qb.py RAW --check` | jan_age/PLAN.md tiebreak; then `--write` (the page's QB branch is staged: the line appears once nextYear.QB exists; ppg.json gets q6 / pv6 at the first refresh after the merge) |
 | 10 | J3 missed-season | `python3 -I scripts/backtests/jan_age/j3_missed_season.py RAW OUT` | NOTES J3 (bins under 20: "can't tell") |
-| 11 | J17 / R33 Role Forecast | `python3 -I scripts/backtests/j17_role_refit/refit.py . OUT --confirm` | refit matches or beats; WR Q capped at p95; then copy the out-of-fold q0 / q1 / q2 and the cap into index.html `RF_WR_Q` and set `JAN.j17` true |
+| ~~11~~ | ~~J17 / R33 Role Forecast~~ | — | **Dropped** (JANUARY_PROCESS.md §7, Dec 22): Role Forecast v3 (N181) replaced both on the current season and is refit with 2026 in. `JAN.j17` stays false |
 | 12 | J5 injury rules | `python3 -I scripts/backtests/jan_prework/j5_injury_cuts.py . OUT --stats RAW/stats_2026.csv --ids RAW/db_playerids.csv` | report only |
 | 13 | J14 signal-log audit (Jan 11) | `python3 -I scripts/backtests/j14_signals/audit.py . OUT --stats RAW/stats_2026.csv --ids RAW/db_playerids.csv` | NOTES J14; 50% fallback beside the 35% grade |
-| 14 | QB start / sit words | `jan_prework/startsit_words.py` on 2026 pairs with `QB=11.2` | R59: 2026 is 11.2's first unseen check |
+| 14 | QB start / sit words | `jan_prework/startsit_words.py` on 2026 pairs with `QB=11.2` | R59: 11.2's unseen check, **Weeks 16-18 only**: Weeks 1-15 were read Dec 28 (startsit_shown), and 11.2 stayed |
 | 15 | J10 Strong role split, fresh check | `python3 -I scripts/backtests/j10_strong_role/j10.py . OUT --season 2026` | j10_strong_role/PLAN.md: the split holds if 2026's halves keep their order; then set `JAN.j10` true (staged) |
 | 16 | B2S migration (WR / RB / TE) | `python3 -I scripts/backtests/b2s_migration/b2s_dataset.py . RAW --picks RAW/draft_picks.csv --out OUT.csv --lcs 2026`, then the per-mark run (script written from PLAN_permark.md before the run) | b2s_migration/PLAN_permark.md (the single-curve forms in PLAN.md failed the Dec 18 preview); TE's tier rung: 12+ if 2011-2024 hold 15+ TEs there, else today's TE tiers (owner, Dec 18) |
 
@@ -60,6 +60,7 @@ goes through Gemini's audit and confirmation pass (rule 7) before it's called do
   nextYear.QB). `?jan=1` previews J10 and J17 in one tab. tests/site/check_jan_staged.mjs: zero change while off (usage
   numbers for 465 players and the Stats / Scout text equal the page before; 4 of 4 screenshots pixel-identical, Dec 18),
   the J17 curve, J11's odds and its no-line cases, J10's newcomer / jump split. Each switch goes on with Gemini's pass.
+  **J17's doesn't go on** (dropped, step 11): take its switch and `RF_WR_Q` out at the merge.
 - Parked for after the January merge (owner, Dec 18): R12's 8 games / +0.8 or a home edge read from the season's own
   lines (new plan; then the D/ST / K downstream check); the "Why so high / why so low?" bullets in the Projections and
   Schedule Edge drawers (display only, from the inputs each projection already has).

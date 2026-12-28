@@ -517,15 +517,23 @@ def main():
     sl = ids[["gsis_id", "sleeper_id"]].dropna().drop_duplicates("gsis_id")
     sl["sleeper_id"] = pd.to_numeric(sl.sleeper_id, errors="coerce").dropna().astype(int).astype(str)
     test = test.merge(sl, left_on="player_id", right_on="gsis_id", how="left")
+    sl_feed = fetch_sleeper(cur, wk)
+    rt = recent[["player_id", "team"]].merge(sl, left_on="player_id", right_on="gsis_id", how="inner")
+    team_of = {str(a): b for a, b in zip(rt.sleeper_id, rt.team) if isinstance(a, str)}   # the team of his last game
+    feed_team = {str(x["player_id"]): TEAM_FIX.get(x.get("team") or "", x.get("team") or "") for x in sl_feed if x.get("player_id")}   # the team Sleeper has him on now
+    # (Dec 28 2026) `fut` above goes by the team of his last game, so a man who left a team still to play for one that has played (or is on its bye) kept getting a
+    # number for a game he can't play in
+    moved = no_game_left(team_of, feed_team, teams_todo, set(g_cur.home_team) | set(g_cur.away_team))
+    if moved:
+        print(f"  now on a team with no game left this week, no number made for them this run: {', '.join(sorted(moved))}")
     P = {}
     for r in test.itertuples():
-        if not isinstance(r.sleeper_id, str):
+        if not isinstance(r.sleeper_id, str) or r.sleeper_id in moved:
             continue
         v = [round(float(r.proj), 2)]
         if r.position == "QB" and pd.notna(r.proj6):
             v.append(round(float(r.proj6), 2))
         P[r.sleeper_id] = v
-    sl_feed = fetch_sleeper(cur, wk)
     ctx = add_context(test, df[(df.fut == 0) & (df.season == cur)], on_field, ruled_out, sl_feed, games, cur, wk)
     MX, MIX_INFO = build_mix(test if ctx is None else ctx, sl_feed, games, ids, cur, wk, teams_todo, team=ctx is not None)
     # (Dec 23, owner) weather in the shown number: a percent by team and position from this run's forecast (wx.py). The page applies it to Proj; the ranges and the log take it here
@@ -536,6 +544,7 @@ def main():
         prev = None
     WX = None if os.environ.get("PROJ_WX_OFF") else wx.for_build(todo, prev, cur, wk)
     R, R_INFO = build_ranges(test, train, predict_ppr, sl_feed, games, cur, MX, WX)
+    R = {sid: v for sid, v in R.items() if sid not in moved} if R else R
     doc = {"season": cur, "week": wk, "built": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
            "blend": BLEND, "teams": sorted(teams_todo),   # teams still to play this week (others' players are locked)
            "note": "ours: [PPR, QB 6-pt-TD points]; the page blends with Sleeper's projection",
@@ -556,9 +565,7 @@ def main():
     if len(P) < 9 * len(teams_todo):
         print(f"Only {len(P)} players projected for {len(teams_todo)} teams; not writing.")
         sys.exit(1)
-    rt = recent[["player_id", "team"]].merge(sl, left_on="player_id", right_on="gsis_id", how="inner")
-    team_of = {str(a): b for a, b in zip(rt.sleeper_id, rt.team) if isinstance(a, str)}
-    feed_team = {str(x["player_id"]): TEAM_FIX.get(x.get("team") or "", x.get("team") or "") for x in sl_feed if x.get("player_id")}
+    doc["tm"] = {sid: t for sid in {**P, **(doc.get("m") or {})} if (t := feed_team.get(sid) or team_of.get(sid))}   # (Dec 28 2026) whose game each number is for: carry_over
     write_json_atomic(OUT, carry_over(doc, prev, team_of, feed_team, set(teams_todo)))
     next_game(sl_feed, g_cur, cur, wk)
     # line snapshot for this run (closing lines vs run-day lines, checked next offseason)
@@ -586,6 +593,12 @@ def next_game(feed, g_cur, cur, wk):
     return doc
 
 
+def no_game_left(team_of, feed_team, teams_todo, teams_all):
+    """(Dec 28 2026) Sleeper ids of players whose last game was for a team still to play this week, and whom Sleeper now has on a team with no game left this week.
+    teams_all: the season's team codes; a code that isn't one of them (or no team) proves nothing, and he is left as he was."""
+    return {sid for sid, t in team_of.items() if t in teams_todo and feed_team.get(sid) in teams_all and feed_team[sid] not in teams_todo}
+
+
 def carry_over(doc, prev, team_of, feed_team, teams_todo):
     """(patch 106, Gemini) Later in the week only the teams still to play are projected. Keep the earlier run's numbers for the teams that have
     already played (or are playing) this week, so the page's Ours column doesn't empty out for them. Only players on a team outside teams_todo are
@@ -594,12 +607,19 @@ def carry_over(doc, prev, team_of, feed_team, teams_todo):
 
     (Dec 22, outside review) "m" too, the points the shown number adds to Sleeper's: without it a played team went back to the fixed blend at the
     next run, off the number it showed before kickoff and off the centre of its own ranges. It is kept even when this run made no mix of its own (then
-    the file has "m" for those players and no "mix", and the page says so), and for players with no number of ours, who are found by Sleeper's team."""
+    the file has "m" for those players and no "mix", and the page says so), and for players with no number of ours, who are found by Sleeper's team.
+
+    (Dec 28 2026, JANUARY_PROCESS section 7) "tm": the team each number was made for. A number is kept when that team's game is over, not when the team he is on
+    today has played: a man who signed with a team that had already played kept the number for a game he left. One who played on Thursday and moved on
+    Friday keeps it, unless his new team is still to play. A file from before "tm" goes by today's teams, as it did."""
     if not (prev and prev.get("season") == doc["season"] and prev.get("week") == doc["week"] and isinstance(prev.get("p"), dict)):
         return doc
     played = lambda t: bool(t) and t not in teams_todo
     out = dict(doc)
-    keep = {sid: v for sid, v in prev["p"].items() if sid not in doc["p"] and played(team_of.get(sid))}
+    was = prev.get("tm") if isinstance(prev.get("tm"), dict) else {}
+    # ours goes by the team of his last game when the file has no "tm" for him, the mix by that or Sleeper's
+    over = lambda sid, old: played(was.get(sid) or old) and not (sid in was and feed_team.get(sid) != was[sid] and feed_team.get(sid) in teams_todo)
+    keep = {sid: v for sid, v in prev["p"].items() if sid not in doc["p"] and over(sid, team_of.get(sid))}
     if keep:
         out["p"], out["carried"] = {**keep, **doc["p"]}, len(keep)
         if isinstance(prev.get("r"), dict) and "r" in doc:
@@ -611,9 +631,11 @@ def carry_over(doc, prev, team_of, feed_team, teams_todo):
     wx_games = {k: {"at": wx_was.get("built"), **v} for k, v in (wx_was.get("games") or {}).items() if k not in (wx_now.get("games") or {}) and all(played(t) for t in k.split("@"))}
     if wx_adj or wx_games:
         out["wx"] = {**{"built": wx_was.get("built")}, **wx_now, "adj": {**wx_adj, **(wx_now.get("adj") or {})}, "games": {**wx_games, **(wx_now.get("games") or {})}}
-    mix = {sid: v for sid, v in (prev.get("m") or {}).items() if sid not in now and (sid in keep or (sid not in doc["p"] and played(team_of.get(sid) or feed_team.get(sid))))}
+    mix = {sid: v for sid, v in (prev.get("m") or {}).items() if sid not in now and (sid in keep or (sid not in doc["p"] and over(sid, team_of.get(sid) or feed_team.get(sid))))}
     if mix:
         out["m"] = {**mix, **now}
+    if "tm" in doc and (keep or mix):   # a kept number keeps its team, for the next run
+        out["tm"] = {**{sid: t for sid in {**keep, **mix} if (t := was.get(sid) or team_of.get(sid) or feed_team.get(sid))}, **doc["tm"]}
     if keep or mix:
         print(f"  kept {len(keep)} players from teams already under way this week, {len(mix)} with their mix")
     return out

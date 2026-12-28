@@ -167,6 +167,20 @@ with tempfile.TemporaryDirectory() as d:
     ok("season finished: writes nothing, exits 0", rc == 0 and not os.path.exists(f"{d}/data/ros.json") and "no regular-season games left" in log, log)
 B.FLOORS, M.FIRST = floors, first
 
+# ---- J31 (Dec 28 2026): the chance to play is the average of 20 fits, each on about half the player-seasons
+r = np.random.default_rng(3)
+tr = pd.DataFrame({"pid": [f"p{i % 300}" for i in range(900)], "season": [2016 + i // 300 for i in range(900)], "x": r.normal(size=900), "z": r.normal(size=900)})
+y, X, Xn = (r.random(900) < 1 / (1 + np.exp(-tr.x))).astype(float).values, tr[["x", "z"]], pd.DataFrame(r.normal(size=(200, 2)), columns=["x", "z"])
+inn = np.array([M.halves(p, s) for p, s in zip(tr.pid, tr.season)])
+ok("20 fits a position, each on about half the player-seasons, no two alike", inn.shape == (900, 20) and all(.4 < v < .6 for v in inn.mean(0)) and all(.4 < (inn[:, a] == inn[:, b]).mean() < .6 for a in range(20) for b in range(a)), inn.mean(0))
+ok("the draw goes by the player and the season alone (written down here by hand)", M.halves("00-0036322", 2025) == M.halves("00-0036322", 2025.0) != M.halves("00-0036322", 2024) and "".join(str(int(b)) for b in M.halves("p0", 2016)) == "1110010101" "1001101101", "".join(str(int(b)) for b in M.halves("p0", 2016)))
+h = M.Halves(tr, X, y)
+ok("their average is the chance", np.allclose(h.predict(Xn), np.mean([f.predict(Xn) for f in h.fits], axis=0)) and len(h.fits) == M.FITS and len({round(f.predict(Xn)[0], 9) for f in h.fits}) > 10)
+gone = ((tr.pid == "p7") & (tr.season == 2017)).values
+g2 = M.Halves(tr[~gone], X[~gone], y[~gone])
+ok("one player-season less changes the fits he was in and no other", [bool(np.abs(a.predict(Xn) - b.predict(Xn)).max() > 0) for a, b in zip(h.fits, g2.fits)] == M.halves("p7", 2017))
+ok("the same data gives the same numbers", np.array_equal(h.predict(Xn), M.Halves(tr, X, y).predict(Xn)))
+
 # ---- the file on the site
 p = os.path.join(ROOT, "data/ros.json")
 if os.path.exists(p):

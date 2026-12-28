@@ -28,7 +28,9 @@ The variants below are already defined in it (P3_k0, P3_k2, P3_k8, P3_k16); none
 - **Result use:** a pass changes the 4 in L300 and NUMBERS P3 in the same commit; no pass writes the result into P3
   (status "Tested", the 4 kept).
 
-## Lab F: the K / D/ST early-season prior (Stage 2.5 item F, never run)
+## Lab F: the K / D/ST early-season prior (Stage 2.5 item F)
+
+**Run Dec 18 2026: failed for K and D/ST** (out/lab_f.txt; NUMBERS P11, P13).
 
 - **What it is.** `kdst_log.ours()` (L115, L127) and the page's mirror of it (index.html L8990 D/ST, L11368 K) shrink
   each team toward this season's league average: D/ST own pace = (points + 16 x league average) / (games + 16); K =
