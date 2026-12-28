@@ -1,0 +1,4 @@
+QB, 73 rookies with 2+ games and the answer open, classes 2011-2023, 18 hits: late-season weighting against the tab -0.0105; lower in 7 of 13 classes; without the three rookies it helps most +0.0261
+  one class (median 6 rookies): a no-better form clears a margin of -0.123 1 time in 10; if the new odds are exactly right they clear it 14% of the time
+TE, 138 rookies with 2+ games and the answer open, classes 2011-2023, 13 hits: late-season weighting against the tab -0.0202; lower in 6 of 13 classes; without the three rookies it helps most +0.0014
+  one class (median 12 rookies): a no-better form clears a margin of -0.021 1 time in 10; if the new odds are exactly right they clear it 14% of the time

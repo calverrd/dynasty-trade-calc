@@ -1,0 +1,22 @@
+# The choosing and scoring steps on dealt-out inputs, 20 deals, season end, against 2.0's own form; 2026-12-28 23:13Z
+  deal 1: +0.0000, inputs kept 0 of 91
+  deal 2: +0.0000, inputs kept 0 of 91
+  deal 3: +0.0000, inputs kept 0 of 91
+  deal 4: +0.0000, inputs kept 0 of 91
+  deal 5: +0.0000, inputs kept 0 of 91
+  deal 6: +0.0000, inputs kept 0 of 91
+  deal 7: +0.0000, inputs kept 0 of 91
+  deal 8: +0.0000, inputs kept 0 of 91
+  deal 9: +0.0000, inputs kept 0 of 91
+  deal 10: +0.0000, inputs kept 0 of 91
+  deal 11: +0.0000, inputs kept 0 of 91
+  deal 12: +0.0000, inputs kept 0 of 91
+  deal 13: +0.0000, inputs kept 0 of 91
+  deal 14: +0.0000, inputs kept 0 of 91
+  deal 15: +0.0000, inputs kept 0 of 91
+  deal 16: +0.0000, inputs kept 0 of 91
+  deal 17: +0.0000, inputs kept 0 of 91
+  deal 18: +0.0000, inputs kept 0 of 91
+  deal 19: +0.0000, inputs kept 0 of 91
+  deal 20: -0.0000, inputs kept 1 of 91
+best of 20 -0.0000, average -0.0000

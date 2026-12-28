@@ -538,3 +538,11 @@ still plans R69, which is closed; (8) Lab F reads as still to run in two places 
 **Where I'd look hardest for my own error:** the list was compiled by a second agent reading the files; I checked the lines I lean on (J67, the snap-rows note, J24, J7, J64,
 R67, R70, J31, the garbage-free share, the slots), not every line. "About −0.002 on the page" for the garbage-free shares is 0.3 × 0.0068, my arithmetic, not a run. The
 weather double count is a reason to test, not a finding. Verdicts on items with no plan on file (slots 4 and 5) rest on that absence alone.
+
+## 15. Rookies 2.0: the January list, looked at early (Dec 28)
+
+Owner, Dec 28: "Take a look at the rookie 2.0 model. See if you can make it more predictive. Look at it from all angles. Check things on our January list for it." Nothing found (scripts/backtests/rookies_v3/README.md); the tab stays as it is.
+- **PR #4 (late games weighted more at QB and TE, N235):** the 2024 class can't settle it. If it is exactly right it clears a fair margin 14% of the time, against 10% for luck. Builder's advice: close it or hold it for several classes. **The owner's call.**
+- **R80, healthy or played games:** rechecked on 2011-2023; no difference shows at any position. Keep what ships.
+- **J63:** not for this tab. For Year 2-3, the evidence from 2011 is 26 of 35 hit at 75% and up, given 87%.
+- **Still to do in January:** rebuild and regrade the tab after the prospect refit, M and the shared Year 2-3 update, since it is built on them; move `NOW` in rookies_v2/build.py for the next class.
