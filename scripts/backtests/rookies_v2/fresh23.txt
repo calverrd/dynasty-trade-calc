@@ -1,0 +1,7 @@
+The class of 2023 on its Years 2 and 3 (best two of them averaged; QB the better one), odds by fits that never saw it: the averaged forms against the odds the page shows now. Error: log loss over the six marks, Game 1 to the season's end
+  WR: 33 rookies, 2 at 14+; error 0.1925 to 0.1848 (-0.0077), lower for 28; order 85.5% to 85.7%; at the end it said 5.7 at 14+, averaged 5.5
+  RB: 18 rookies, 4 at 14+; error 0.2925 to 0.2916 (-0.0009), lower for 7; order 91.3% to 92.0%; at the end it said 2.6 at 14+, averaged 2.6
+  TE: 15 rookies, 2 at 12+; error 0.2191 to 0.2287 (+0.0096), lower for 8; order 83.1% to 83.6%; at the end it said 3.1 at 12+, averaged 3.0
+  QB: 14 rookies, 0 at 20+; error 0.2173 to 0.2182 (+0.0010), lower for 6; order 85.6% to 88.4%; at the end it said 2.5 at 20+, averaged 2.6
+All four: 80 rookies, error -0.0014 [90% -0.0095, +0.0067, redrawing rookies]; order +0.64 pairs in 100
+THE RULE (Amendment 12): holds, the averaged forms go to the owner
