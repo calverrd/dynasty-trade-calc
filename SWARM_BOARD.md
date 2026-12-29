@@ -11,7 +11,7 @@
 
 ## Handoff Log
 ### Dec 29, afternoon: the draft-night list (J71), and the weather page's second check — Claude (Opus 5.6 builds; Fable 5.2 checks; Gemini Neon confirms)
-- **`weather-small` (4533a2f, off a6f02c3), ready, waits for the owner's `push`:** wording and small fixes on the weather page; a player card with no games this year loads its projection with no league saved; the tests that turned GitHub's Site checks red on 3f0bfcc. Files: index.html, weather code and tests (check_weather 223, check_card,
+- **`weather-small`, live Dec 29, 4:50 pm, as 3f1311d,** on the owner's `push` (merged with main 4b04962, the same files as tested): wording and small fixes on the weather page; a player card with no games this year loads its projection with no league saved; the tests that turned GitHub's Site checks red on 3f0bfcc. Files: index.html, weather code and tests (check_weather 223, check_card,
   check_new_year, check_tidy), NOTES. Fable confirmed 4cf016c and Gemini the pages; Audit rows say Done.
 - **`draft-night` (4ab712c, off d638dd6), not live, being checked:** the Draft Board's list for the evening the NFL draft ends, and "NN% there at 1.05" on the Draft list. Files: draft-board.html, index.html (What changed), scripts/drafts/draft_night.py, draft_night_fit.json, scripts/backtests/draft_night/, rookie-adp.yml, site-checks.yml,
   tests/site/check_draft_night.mjs (25), check_draft_night_file.py (15), check_draft_list_maths.mjs (40), NUMBERS N266-N269, NOTES. check_draft_list 21, check_draft_board 46 pass.
