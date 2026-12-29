@@ -32,7 +32,13 @@ Population: drafted QB, RB, WR, TE of classes 2011-2022, 950 men, 12 classes, ou
 | QB | 14 | 96.9% | 98.3% | 98.3% |
 | **All** | **80** | **89.6%** | **89.4%** | **91.0%** |
 
-Averaged on ours +1.34 pairs in 100, better at all four positions. **The lead lives; it isn't proof.** With nothing in it the gap would still be above 0 about half the time, and swing by 1.6 either way. The class of 2024 is locked (`order24.csv`) and is read once in January (`fresh.py --grade24`). If that holds too it goes to the owner as an order for August of Year 2, never as odds. **Not yet checked by Fable.**
+Averaged on ours +1.34 pairs in 100, better at all four positions. **The lead lives; it isn't proof.** With nothing in it the gap would still be above 0 about half the time, and swing by 1.6 either way. The class of 2024 is locked (`order24.csv`) and is read once in January (`fresh.py --grade24`). If that holds too it goes to the owner as an order for August of Year 2, never as odds.
+
+**Fable's check of this lead (Dec 29): confirmed, no leak found; "a lead that held on one new class, to be settled in January" is the fair wording.** Its four points, from its own code:
+- **Luck.** The test above is the kinder one. If results follow neither order, luck reaches +1.34 in 19% of deals; if they follow our odds and the price adds nothing, in about 4% (its own rough model). So somewhere between 1 in 5 and 1 in 25.
+- **More than half of it is only whether he's drafted at all in August.** Listed or not, in place of the price: +0.76 of the +1.34, and +0.71 [+0.01, +1.54] on 2011-2022. What the price adds to that is +0.39 [-0.02, +0.77] on 2011-2022: not shown apart from zero.
+- **Two rookies carry most of it.** Without Andrei Iosivas and Chase Brown it is +0.17. Leaving out any one leaves +0.76 to +1.73. Tight ends and quarterbacks have 5 listed each.
+- **The date check stopped a year short.** It now takes in the 2024 season's list (this class's price) and the 2025 season's (the next one's): clean.txt.
 
 ## Clean of hindsight?
 **The site's list isn't; the price used here is.** The list takes in midseason and playoff drafts (2017: Case Keenum at pick 45). The site also gives drafts begun after the season's start, and those were subtracted. Men hurt in Week 1 are at full price before that cut and marked down after it (clean.txt). The scout's link, used as it stands, leaks in 2017 and 2023.
