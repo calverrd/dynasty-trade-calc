@@ -1,12 +1,14 @@
 """J72, January, one QB, once: half and half against today's list on the class of 2024. PLAN.md, "After Fable's check", 3, has the rule; the lists were locked Dec 29 2026 (locked_2024_v2.csv).
   python jan_oneqb.py RAW          -> out/jan_oneqb.txt. Refuses until the 2026 regular season is final in RAW/games.csv
-  python jan_oneqb.py --dry RAW    the same scoring on the class of 2023, whose result is on record (out/run.json); reads nothing of 2024-2026"""
+  python jan_oneqb.py --dry RAW    the same scoring on the class of 2023, whose result is on record (out/run.json); it reads the 2023-2025 seasons, as the filed run did, and no result of the classes of 2024-2026.
+  Both first check that the thirteen classes' usual haul (USUAL) hasn't moved: the 2026 season must not change it"""
 import hashlib, json, os, sys
 
 import relist as Q
 import numpy as np
 import pandas as pd
 J, HERE, DRAWS = Q.J, Q.HERE, 2000
+USUAL = dict(C=167.70, D=157.03)   # the price's usual haul, 2011-2023, from the dry run of Dec 29 2026: a check, not a setting
 sys.path.insert(0, os.path.join(HERE, "..")); from season_final import require_final  # noqa: E402
 
 
@@ -32,6 +34,7 @@ def main(raw, dry):
     assert verdict(.1, old) != verdict(-.1, old) and verdict(0., old) == "today's list stays"
     if not dry: require_final(os.path.join(raw, "games.csv"))
     L = J.Lab(raw, 2025 if dry else 2026); L.orders = lambda f: Q.orders(L, f); base = usual(L); lists, y = {}, {}
+    assert all(abs(base[k] / USUAL[k] - 1) < .002 for k in "CD"), f"the thirteen classes' usual haul moved: {base} against {USUAL}. Find out why before reading 2024"
     if dry:
         for k in "CD": W = Q.League(L, k, L.P); o = W.O[2023]; y[k] = L.worth(W.l, 3, [2023]).values[o]; lists.update({(k, f): W.parts(2023, "now", w)[0][o] for f, w in (("today", .75), ("half", .5))})
         m, d = lead(L, y, lists, base); print(f"class of 2023: half and half {m:+.1f} over today's list ({', '.join(f'{k} {x:+.1f}' for k, x in d.items())}); on record {old[-1]:+.1f} (fewer draws)"); assert abs(m - old[-1]) < 3; print(verdict(m, old[:-1]), "(a dry run: means nothing)"); return
