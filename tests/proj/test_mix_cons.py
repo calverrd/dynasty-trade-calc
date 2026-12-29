@@ -254,6 +254,22 @@ class MissedPractice(unittest.TestCase):
             d = dict(zip(D.sid, D[c] - E[c])); self.assertAlmostEqual(d.pop("2"), 1.0, places=9); self.assertEqual(set(d.values()), {0.0})
         keep = ["sid", "position", "sleeper", "today", "consensus", "mixed"]; pd.testing.assert_frame_equal(D[keep], E[keep]); self.assertEqual({k: v for k, v in a.items() if k != "missed"}, {k: v for k, v in b.items() if k != "missed"})
 
+    def test_a_man_who_has_played(self):
+        """His team isn't in this run (it has played), so he has no number here to cut: he isn't cut, and he isn't named as cut (the log would grade him)."""
+        self.feed[3]["team"] = "BBB"; (D, a), said = self.cut({"g2", "g3"}); self.assertNotIn("3", set(D.sid)); self.assertEqual(a["missed"], ["2"]); self.assertIn("1 point off: 1 (2)", said)
+
+    def test_the_log_names_them(self):
+        """January grades the point from the log's `missed`: the men are there in a run that cut somebody, and the key isn't there in one that cut nobody or had no mix."""
+        (D, a), _ = self.cut({"g2", "g1"}); keep = [n for n in ast.parse(SRC).body if (isinstance(n, ast.FunctionDef) and n.name in ("snapshot", "write_json_atomic"))
+                or (isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") in ("RULED_OUT", "QB6", "TEAM_FIX"))]
+        with tempfile.TemporaryDirectory() as d:
+            ns = {"pd": pd, "np": np, "os": os, "json": json, "OUT": os.path.join(d, "proj.json"), "SL_STATUS_SID": {}, "FIRST_TRAIN": 2013}; exec(compile(ast.Module(keep, []), "snapshot", "exec"), ns)
+            doc = {"season": 2026, "week": 17, "teams": ["AAA"], "blend": {}, "p": {str(i): [10.0] for i in range(6)}}
+            for b, m in (("b1", a), ("b2", {**a, "missed": []}), ("b3", None)): quiet(ns["snapshot"], {**doc, "built": b, "mix": m}, None, self.feed, D)
+            with open(os.path.join(d, "projlog", "2026-w17.json")) as fh: s1, s2, s3 = json.load(fh)["snaps"]
+        self.assertEqual(s1["missed"], ["1", "2"]); self.assertNotIn("missed", s2); self.assertNotIn("missed", s3)
+        r = D.set_index("sid"); [self.assertEqual((s1["p"][k][8], s1["p"][k][10]), (round(r.shown[k], 2), round(r.no_ranks[k], 2))) for k in ("1", "2")]   # the numbers in the log have the point off
+
     def test_never_below_zero(self):
         D = pd.DataFrame({"sid": ["a", "b"], "sleeper": [1.5, 9.0], "shown": [0.4, 9.5], "delta": [-1.1, 0.5], "no_ranks": [np.nan, 9.0]}); E = MX.cut_missed(D, ["a"])
         self.assertEqual(list(E.shown), [0.0, 9.5]); self.assertEqual(list(E.delta), [-1.5, 0.5]); self.assertTrue(np.isnan(E.no_ranks[0])); self.assertEqual(D.shown[0], 0.4)
