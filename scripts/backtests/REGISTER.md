@@ -591,6 +591,8 @@ those looks are counted there.
     **Scored Dec 29 (out/lab4.txt): fails.** It beats the plain list (+0.59 against -0.00) but not look 7's own (+0.75), so the quarterback list stays without a guard and the page calls it a forecast.
   - **Fourth set, Dec 29, filed with its code before scoring (usage_moves/PLAN5.md; look 9, k = 9):** whether it matters why the work opened up (a missing teammate on injured reserve or off the team, against one still on the active roster; usage since the same teammates were
     missing). Eight variants explored on 2016-2021 only (counted here); at most one tested once on 2022-2025.
+    **Scored Dec 29 (out/dev5.txt, confirm5.txt; not yet checked by Fable): fails.** Injured reserve against out, and usage since the change, don't improve the lists on 2016-2021. Garbage-free shares alone qualified there and do nothing on 2022-2025 (+0.006 [-0.146, +0.179], 2 of 4 seasons; real points -0.07), so that lead is closed.
+    A count, no pass or fail (after5.py): risers kept 59% of the extra work when the missing teammate was on reserve or gone and 47% when he was still active (gap +0.12 [+0.03, +0.21]; whether they beat their average, 68% and 63%, is inside luck).
   - **Fable's check (Dec 29): all eight looks stand,** no leak; E holds with the live list's own candidates and position counts (+0.46 [+0.27, +0.65], 9 of 10 seasons). Its corrections are in usage_moves/README.md: trade values are 2021-2025, fallers who left early don't bounce back,
     the 67% and 74% go beside 46% and 54% for all players, and the quarterback list is a forecast more than a list of changes.
 

@@ -1,0 +1,1 @@
+Look 9, clean, 2022-2025: list gain +1.626 -> +1.631 (+0.006, k=9 range -0.146 to +0.179), better in 2 of 4 seasons; real points -0.074; squared miss +0.011, better in 1 of 4; 88% same names: fail

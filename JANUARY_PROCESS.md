@@ -624,6 +624,6 @@ A second view on Movers: who is gaining and losing work, by a forecast of usage 
    seeing one 2026 list, so a pass here is a little weaker than one on 2027.
 2. **Then the owner's call:** does it replace the Movers list? What reads that list has to move with it: the written column, Scout's riser and faller cards, the player card's calls, the N44 tags. Their records were graded on the old list.
 3. **Refit `usage_model.json` with 2026 in it** before next season (`fit_usage.py`), and re-count the page's rates (tests/report/test_usage.py fails until they match).
-4. **Worth a test, in this order:** garbage-free shares alone (no points; qualified on 2016–2021, never tested by itself); a "since" window that starts at an event (a teammate hurt, a trade, a bye) in place of the last three games; the second half of games.
+4. **Tried and closed (22 versions):** garbage-free shares, usage since a teammate went out, injured reserve against out, halves, red-zone and passing-down shares, tree models. Don't reopen without new data (routes or charting in season).
 5. **Shown by the paid reports, not here:** route share in season (no free source until the season ends), 2-minute and long-down snaps, the coming schedule and finish odds on each card.
 6. **Label to check on the live report:** its trade-value record says 2020–2025. The source has no usable 2020 weeks, so it probably means 2021–2025. A wording fix once recounted.
