@@ -1,0 +1,10 @@
+DRY RUN, SHUFFLED VALUES
+list E, 2021-2025, recap Weeks 5-13; trade values over 6 weeks against similar players
+Look 11, risers: points there 56% of 108 (77 players) beat similar players, points behind 48% of 110 (82); gap +7 points (k=12 range -10 to +24; plain 90% -3 to +18), same way in 4 of 5 seasons: fail
+   median change against similar players: there +7.8%, behind -0.2%; left out: no value 70, under 3 similar players 310
+   under 4,100 on KTC's scale: there 55% of 73, behind 44% of 86
+   above: there 57% of 35, behind 62% of 24
+Look 12, fallers: points there 49% of 118 (69 players) beat similar players, points behind 57% of 141 (89); gap -8 points (k=12 range -24 to +9; plain 90% -18 to +3), same way in 3 of 5 seasons: fail
+   median change against similar players: there +0.0%, behind +7.3%; left out: no value 22, under 3 similar players 312
+   under 4,100 on KTC's scale: there 45% of 65, behind 57% of 89
+   above: there 55% of 53, behind 56% of 52

@@ -596,6 +596,7 @@ those looks are counted there.
   - **Fifth set, Dec 29, filed with its code before scoring (usage_moves/PLAN6.md; look 10, k = 10):** would routes run (route share and targets per route, on file for finished seasons since 2016) make list E better? Trained from 2016, scored 2019-2025. One version.
     **Scored Dec 29 (out/lab6.txt; Fable read the code, no bug, routes on file for 99%+ of player-games; it didn't rerun the fits): fails.** +1.457 to +1.459 (+0.002 [-0.065, +0.078]), better in 3 of 7 seasons; real points +0.086. Nine in ten names are the same. Of a one-game jump up in route share (15+ points) 55% was still there over
     the next 3 games; the same games' snaps kept 57%. Snaps already say it. The routes on file count a man who stayed in to block; a source that doesn't is untested.
+  - **Sixth set, Dec 29, filed with its code before scoring (usage_moves/PLAN7.md; looks 11 and 12, k = 12):** list E's trade values, 2021-2025: risers, and fallers, whose real points over the last 3 games are at or above their expected points, against below. Two-sided; one cut (zero).
   - **Fable's check (Dec 29): all eight looks stand,** no leak; E holds with the live list's own candidates and position counts (+0.46 [+0.27, +0.65], 9 of 10 seasons). Its corrections are in usage_moves/README.md: trade values are 2021-2025, fallers who left early don't bounce back,
     the 67% and 74% go beside 46% and 54% for all players, and the quarterback list is a forecast more than a list of changes.
 
