@@ -1,0 +1,551 @@
+pos,yr,name,pick,status,odds_from,p10,p12,p14,p16,p18,p20,tier,points
+WR,2011,A.J. Green,4.0,finished,fits without his class,71.109,56.504,36.542,18.828,5.577,1.557,Blue Chip,9.4911
+WR,2011,Julio Jones,6.0,finished,fits without his class,79.145,62.076,42.455,24.766,8.088,2.349,Blue Chip,10.7092
+WR,2011,Jonathan Baldwin,26.0,finished,fits without his class,52.976,38.89,24.369,12.299,4.022,1.252,Cornerstone,6.9143
+WR,2011,Titus Young,44.0,finished,fits without his class,41.479,29.339,18.339,9.31,3.149,1.017,Contributor,5.3709
+WR,2011,Torrey Smith,58.0,finished,fits without his class,35.209,24.56,15.529,7.946,2.788,0.932,Contributor,4.556
+WR,2011,Greg Little,59.0,finished,fits without his class,32.377,22.483,14.382,7.374,2.673,0.918,Contributor,4.1943
+WR,2011,Randall Cobb,64.0,finished,fits without his class,50.213,32.787,21.518,12.275,4.616,1.586,Cornerstone,6.477
+WR,2011,Austin Pettis,78.0,finished,fits without his class,17.825,10.067,4.684,2.608,0.933,0.417,Longshot,2.1567
+WR,2011,Leonard Hankerson,79.0,finished,fits without his class,18.062,11.858,7.431,3.921,1.503,0.557,Upside,2.3116
+WR,2011,Vincent Brown,82.0,finished,fits without his class,27.109,13.445,6.358,3.905,1.434,0.642,Upside,3.2266
+WR,2011,Jerrel Jernigan,83.0,finished,fits without his class,25.417,12.541,5.989,3.697,1.386,0.63,Upside,3.0265
+WR,2011,Kris Durham,107.0,finished,fits without his class,9.866,5.623,2.815,1.661,0.652,0.313,Longshot,1.2079
+WR,2011,Clyde Gates,111.0,finished,fits without his class,13.799,8.112,4.209,2.407,0.98,0.477,Longshot,1.7036
+WR,2011,Greg Salas,112.0,finished,fits without his class,12.145,8.468,6.107,3.36,1.451,0.576,Upside,1.6138
+WR,2011,Cecil Shorts,114.0,finished,fits without his class,11.773,6.944,3.682,2.133,0.897,0.448,Longshot,1.4594
+WR,2011,Tandon Doss,123.0,finished,fits without his class,26.342,16.567,12.57,7.542,3.394,1.328,Contributor,3.4622
+WR,2011,Kealoha Pilares,132.0,finished,fits without his class,7.032,4.082,2.167,1.318,0.565,0.291,Longshot,0.8716
+WR,2011,Denarius Moore,148.0,finished,fits without his class,6.871,4.003,2.144,1.308,0.572,0.299,Longshot,0.8536
+WR,2011,Jeremy Kerley,153.0,finished,fits without his class,6.107,3.578,1.945,1.2,0.532,0.281,Longshot,0.7614
+WR,2011,Niles Paul,155.0,finished,fits without his class,6.708,4.6,3.343,1.924,0.898,0.389,Longshot,0.8939
+WR,2011,Ryan Whalen,167.0,finished,fits without his class,12.851,7.317,5.189,3.252,1.503,0.635,Upside,1.643
+WR,2011,Dwayne Harris,176.0,finished,fits without his class,4.96,2.945,1.654,1.043,0.481,0.263,Longshot,0.6237
+WR,2011,Aldrick Robinson,178.0,finished,fits without his class,11.706,6.687,4.822,3.047,1.443,0.622,Longshot,1.503
+WR,2011,Ronald Johnson,182.0,finished,fits without his class,4.84,2.884,1.637,1.032,0.488,0.272,Longshot,0.6102
+WR,2011,Scotty McKnight,227.0,finished,fits without his class,3.986,2.406,1.4,0.905,0.437,0.247,Longshot,0.5065
+WR,2011,Stephen Burton,236.0,finished,fits without his class,4.685,3.392,2.734,1.643,0.838,0.385,Longshot,0.6484
+WR,2011,David Ausberry,241.0,finished,fits without his class,4.051,3.025,2.57,1.572,0.814,0.372,Longshot,0.5722
+WR,2011,DeMarco Sampson,249.0,finished,fits without his class,3.264,2.468,2.147,1.343,0.7,0.322,Longshot,0.466
+WR,2012,Justin Blackmon,5.0,finished,fits without his class,75.426,62.524,42.25,22.21,8.163,1.735,Blue Chip,10.2803
+WR,2012,Michael Floyd,13.0,finished,fits without his class,72.419,48.373,22.86,13.508,4.365,1.356,Cornerstone,9.0512
+WR,2012,Kendall Wright,20.0,finished,fits without his class,66.333,41.704,19.086,11.364,3.82,1.274,Contributor,8.1783
+WR,2012,A.J. Jenkins,30.0,finished,fits without his class,41.621,28.733,16.593,8.25,3.202,0.837,Contributor,5.3145
+WR,2012,Brian Quick,33.0,finished,fits without his class,42.887,26.825,12.06,6.785,2.526,0.857,Contributor,5.2697
+WR,2012,Stephen Hill,43.0,finished,fits without his class,52.299,34.461,22.229,12.353,5.087,1.553,Cornerstone,6.7435
+WR,2012,Alshon Jeffery,45.0,finished,fits without his class,50.703,33.084,21.386,11.905,5.034,1.598,Cornerstone,6.5305
+WR,2012,Ryan Broyles,54.0,finished,fits without his class,23.318,13.078,5.608,3.329,1.311,0.503,Upside,2.8084
+WR,2012,Rueben Randle,63.0,finished,fits without his class,40.666,25.286,16.426,9.246,4.037,1.36,Contributor,5.1937
+WR,2012,DeVier Posey,68.0,finished,fits without his class,37.035,22.676,14.812,8.385,3.717,1.285,Contributor,4.721
+WR,2012,T.J. Graham,69.0,finished,fits without his class,14.103,7.798,3.491,2.177,0.902,0.375,Longshot,1.7052
+WR,2012,Mohamed Sanu,83.0,finished,fits without his class,18.52,12.723,8.367,4.461,2.102,0.707,Upside,2.4192
+WR,2012,T.Y. Hilton,92.0,finished,fits without his class,22.771,10.784,4.911,3.307,1.381,0.652,Longshot,2.6978
+WR,2012,Chris Givens,96.0,finished,fits without his class,14.778,8.584,4.16,2.614,1.165,0.513,Longshot,1.8185
+WR,2012,Travis Benjamin,100.0,finished,fits without his class,10.801,5.977,2.767,1.785,0.796,0.364,Longshot,1.3139
+WR,2012,Joe Adams,104.0,finished,fits without his class,10.372,5.74,2.673,1.733,0.785,0.366,Longshot,1.2631
+WR,2012,Devon Wylie,107.0,finished,fits without his class,8.774,5.818,3.85,2.175,1.078,0.405,Longshot,1.1439
+WR,2012,Jarius Wright,118.0,finished,fits without his class,8.439,4.693,2.238,1.482,0.689,0.333,Longshot,1.0326
+WR,2012,Keshawn Martin,121.0,finished,fits without his class,7.482,4.176,2.018,1.352,0.634,0.31,Longshot,0.918
+WR,2012,Nick Toon,122.0,finished,fits without his class,7.069,3.951,1.923,1.296,0.614,0.305,Longshot,0.8687
+WR,2012,Greg Childs,134.0,finished,fits without his class,12.318,5.695,2.775,2.001,0.923,0.501,Longshot,1.4697
+WR,2012,Danny Coale,152.0,finished,fits without his class,5.931,3.341,1.662,1.144,0.557,0.287,Longshot,0.7329
+WR,2012,Marvin Jones,166.0,finished,fits without his class,10.742,5.935,4.103,2.587,1.331,0.594,Longshot,1.3652
+WR,2012,Juron Criner,168.0,finished,fits without his class,7.349,5.168,3.794,2.211,1.213,0.502,Longshot,0.9926
+WR,2012,B.J. Cunningham,183.0,finished,fits without his class,4.77,2.715,1.387,0.98,0.494,0.265,Longshot,0.5938
+WR,2012,Marvin McNutt,194.0,finished,fits without his class,4.783,3.262,2.336,1.413,0.782,0.339,Longshot,0.6409
+WR,2012,Tommy Streeter,198.0,finished,fits without his class,6.432,4.801,3.86,2.292,1.301,0.548,Longshot,0.8992
+WR,2012,LaVon Brazill,206.0,finished,fits without his class,3.91,2.697,1.978,1.22,0.685,0.303,Longshot,0.5287
+WR,2012,Rishard Matthews,227.0,finished,fits without his class,5.761,4.328,3.531,2.126,1.233,0.533,Longshot,0.8111
+WR,2012,Toney Clemons,231.0,finished,fits without his class,3.125,2.185,1.647,1.039,0.593,0.268,Longshot,0.4271
+WR,2012,Jeremy Ebert,235.0,finished,fits without his class,3.111,1.811,0.976,0.723,0.384,0.222,Longshot,0.3934
+WR,2012,Junior Hemingway,238.0,finished,fits without his class,3.513,2.144,1.231,0.903,0.487,0.277,Longshot,0.4521
+WR,2012,Jordan White,244.0,finished,fits without his class,2.857,2.007,1.533,0.977,0.571,0.267,Longshot,0.3928
+WR,2013,Tavon Austin,8.0,finished,fits without his class,65.493,47.156,21.077,10.553,3.442,0.909,Cornerstone,8.2121
+WR,2013,DeAndre Hopkins,27.0,finished,fits without his class,76.46,58.538,39.027,21.112,8.662,2.185,Blue Chip,10.2365
+WR,2013,Cordarrelle Patterson,29.0,finished,fits without his class,55.581,43.856,29.25,15.06,6.292,1.533,Cornerstone,7.4779
+WR,2013,Justin Hunter,34.0,finished,fits without his class,51.518,39.977,26.58,13.593,5.846,1.506,Cornerstone,6.9018
+WR,2013,Robert Woods,41.0,finished,fits without his class,60.454,40.845,26.025,13.603,5.924,1.741,Cornerstone,7.8081
+WR,2013,Aaron Dobson,59.0,finished,fits without his class,46.545,27.772,16.272,8.421,3.622,1.114,Contributor,5.7985
+WR,2013,Terrance Williams,74.0,finished,fits without his class,22.603,13.314,5.704,3.12,1.241,0.464,Upside,2.7372
+WR,2013,Keenan Allen,76.0,finished,fits without his class,45.766,28.291,17.974,9.433,4.346,1.424,Contributor,5.8059
+WR,2013,Marquise Goodwin,78.0,finished,fits without his class,18.445,10.749,4.706,2.618,1.083,0.43,Longshot,2.2362
+WR,2013,Markus Wheaton,79.0,finished,fits without his class,32.009,15.791,6.943,3.884,1.633,0.715,Upside,3.7803
+WR,2013,Stedman Bailey,92.0,finished,fits without his class,19.814,13.687,8.919,4.667,2.234,0.734,Upside,2.5862
+WR,2013,Ace Sanders,101.0,finished,fits without his class,17.676,12.206,8.055,4.255,2.067,0.696,Upside,2.3132
+WR,2013,Josh Boyce,102.0,finished,fits without his class,27.485,15.75,10.462,5.67,2.781,1.022,Contributor,3.4622
+WR,2013,Chris Harper,123.0,finished,fits without his class,12.64,7.763,3.865,2.246,1.025,0.454,Longshot,1.5711
+WR,2013,Quinton Patton,128.0,finished,fits without his class,15.124,11.059,8.073,4.361,2.243,0.792,Upside,2.0429
+WR,2013,Denard Robinson,135.0,finished,fits without his class,10.453,6.03,2.821,1.657,0.767,0.36,Longshot,1.278
+WR,2013,Kenny Stills,144.0,finished,fits without his class,11.878,8.215,5.693,3.108,1.616,0.602,Upside,1.5725
+WR,2013,Tavarres King,161.0,finished,fits without his class,5.717,3.191,1.476,0.921,0.43,0.212,Longshot,0.6963
+WR,2013,Corey Fuller,171.0,finished,fits without his class,9.67,7.189,5.551,3.122,1.678,0.634,Upside,1.3305
+WR,2013,Ryan Swope,174.0,finished,fits without his class,8.468,4.879,2.345,1.406,0.685,0.346,Longshot,1.0401
+WR,2013,Justin Brown,186.0,finished,fits without his class,7.357,5.201,3.832,2.193,1.187,0.47,Longshot,0.9933
+WR,2013,Alan Bonner,195.0,finished,fits without his class,6.469,3.92,2.043,1.267,0.632,0.324,Longshot,0.8106
+WR,2013,Cobi Hamilton,197.0,finished,fits without his class,5.431,3.206,1.631,1.026,0.512,0.268,Longshot,0.6759
+WR,2013,Brice Butler,209.0,finished,fits without his class,4.327,2.596,1.36,0.877,0.441,0.233,Longshot,0.5428
+WR,2013,Charles Johnson,216.0,finished,fits without his class,5.247,3.202,1.713,1.085,0.556,0.296,Longshot,0.6617
+WR,2013,Kevin Dorsey,224.0,finished,fits without his class,3.989,2.742,2.017,1.218,0.679,0.291,Longshot,0.5379
+WR,2013,Marquess Wilson,236.0,finished,fits without his class,12.535,6.915,5.07,2.947,1.684,0.777,Upside,1.6014
+WR,2013,Aaron Mellette,238.0,finished,fits without his class,4.315,2.653,1.454,0.94,0.493,0.273,Longshot,0.5478
+WR,2014,Sammy Watkins,4.0,finished,fits without his class,83.669,67.485,46.692,26.981,9.779,1.337,Blue Chip,11.4124
+WR,2014,Mike Evans,7.0,finished,fits without his class,79.27,62.743,44.888,26.672,10.336,1.577,Blue Chip,10.8513
+WR,2014,Odell Beckham Jr.,12.0,finished,fits without his class,69.532,49.707,31.846,18.027,6.733,1.106,Cornerstone,9.1016
+WR,2014,Brandin Cooks,20.0,finished,fits without his class,62.3,42.378,26.66,15.185,5.783,1.02,Cornerstone,8.0505
+WR,2014,Kelvin Benjamin,28.0,finished,fits without his class,38.543,28.209,19.122,10.618,4.445,0.852,Contributor,5.1192
+WR,2014,Marqise Lee,39.0,finished,fits without his class,51.621,33.018,20.559,11.914,4.728,0.937,Cornerstone,6.5852
+WR,2014,Jordan Matthews,42.0,finished,fits without his class,41.083,23.914,13.736,7.993,3.125,0.65,Contributor,5.0967
+WR,2014,Paul Richardson,45.0,finished,fits without his class,27.681,19.055,12.145,6.746,2.923,0.652,Contributor,3.5985
+WR,2014,Davante Adams,53.0,finished,fits without his class,41.942,26.789,18.236,11.134,4.775,1.067,Contributor,5.4342
+WR,2014,Cody Latimer,56.0,finished,fits without his class,33.293,19.713,12.533,7.696,3.246,0.753,Contributor,4.2081
+WR,2014,Allen Robinson,61.0,finished,fits without his class,32.245,19.033,12.139,7.465,3.195,0.766,Contributor,4.0764
+WR,2014,Jarvis Landry,63.0,finished,fits without his class,30.614,17.983,11.528,7.128,3.088,0.763,Contributor,3.8712
+WR,2014,Josh Huff,86.0,finished,fits without his class,12.684,7.372,3.356,2.075,0.894,0.316,Longshot,1.5487
+WR,2014,Donte Moncrief,90.0,finished,fits without his class,26.165,15.226,9.902,6.258,2.793,0.733,Upside,3.3147
+WR,2014,John Brown,91.0,finished,fits without his class,12.697,7.651,3.708,2.313,1.033,0.381,Longshot,1.5714
+WR,2014,Dri Archer,97.0,finished,fits without his class,9.767,5.729,2.689,1.724,0.772,0.295,Longshot,1.2009
+WR,2014,Jalen Saunders,104.0,finished,fits without his class,16.84,8.11,3.657,2.474,1.043,0.391,Longshot,1.9975
+WR,2014,Bruce Ellington,106.0,finished,fits without his class,9.446,6.68,4.787,3.069,1.531,0.456,Longshot,1.275
+WR,2014,Shaquelle Evans,115.0,finished,fits without his class,8.141,5.808,4.239,2.78,1.404,0.428,Longshot,1.1073
+WR,2014,Martavis Bryant,118.0,finished,fits without his class,7.853,5.615,4.118,2.71,1.381,0.429,Longshot,1.0703
+WR,2014,Kevin Norwood,123.0,finished,fits without his class,6.977,5.026,3.742,2.507,1.291,0.409,Longshot,0.9572
+WR,2014,Ryan Grant,142.0,finished,fits without his class,4.429,2.934,1.924,1.325,0.668,0.221,Longshot,0.5843
+WR,2014,Devin Street,146.0,finished,fits without his class,5.366,3.255,1.643,1.151,0.558,0.246,Longshot,0.6737
+WR,2014,Jared Abbrederis,176.0,finished,fits without his class,5.141,3.13,1.587,1.119,0.549,0.248,Longshot,0.6468
+WR,2014,Robert Herron,185.0,finished,fits without his class,4.577,2.809,1.445,1.038,0.515,0.236,Longshot,0.5785
+WR,2014,T.J. Jones,189.0,finished,fits without his class,4.401,2.708,1.401,1.011,0.505,0.236,Longshot,0.5573
+WR,2014,Matt Hazel,190.0,finished,fits without his class,4.769,3.015,1.628,1.172,0.595,0.279,Longshot,0.6107
+WR,2014,Walt Powell,196.0,finished,fits without his class,4.489,2.85,1.55,1.125,0.576,0.275,Longshot,0.5764
+WR,2014,Quincy Enunwa,209.0,finished,fits without his class,3.55,2.537,1.878,1.359,0.742,0.273,Longshot,0.4907
+WR,2014,Michael Campanaro,218.0,finished,fits without his class,3.33,2.091,1.121,0.843,0.436,0.216,Longshot,0.4272
+WR,2014,Jeff Janis,236.0,finished,fits without his class,3.565,2.299,1.284,0.966,0.508,0.254,Longshot,0.4627
+WR,2014,James Wright,239.0,finished,fits without his class,3.319,2.529,2.072,1.545,0.88,0.334,Longshot,0.4791
+WR,2014,Tevin Reese,240.0,finished,fits without his class,3.153,1.988,1.073,0.812,0.428,0.221,Longshot,0.4057
+WR,2014,Jeremy Gallon,244.0,finished,fits without his class,2.716,1.982,1.521,1.143,0.647,0.255,Longshot,0.3825
+WR,2015,Amari Cooper,4.0,finished,fits without his class,88.031,75.177,57.409,35.718,13.37,3.156,Blue Chip,12.4997
+WR,2015,Kevin White,7.0,finished,fits without his class,69.954,57.495,40.882,21.808,8.272,1.859,Blue Chip,9.6017
+WR,2015,DeVante Parker,14.0,finished,fits without his class,47.859,31.717,13.806,7.04,2.362,0.72,Contributor,5.8988
+WR,2015,Nelson Agholor,20.0,finished,fits without his class,50.829,37.64,24.012,12.298,4.755,1.218,Cornerstone,6.6814
+WR,2015,Breshad Perriman,26.0,finished,fits without his class,57.154,38.108,25.198,14.369,5.333,1.537,Cornerstone,7.4063
+WR,2015,Phillip Dorsett,29.0,finished,fits without his class,45.369,25.471,11.432,6.676,2.288,0.871,Contributor,5.4717
+WR,2015,Devin Smith,37.0,finished,fits without his class,26.262,16.175,6.965,3.799,1.438,0.531,Upside,3.2044
+WR,2015,Dorial Green-Beckham,40.0,finished,fits without his class,37.702,27.987,19.062,10.017,4.345,1.291,Contributor,5.0243
+WR,2015,Devin Funchess,41.0,finished,fits without his class,43.296,26.887,17.784,10.321,4.154,1.382,Contributor,5.5401
+WR,2015,Tyler Lockett,69.0,finished,fits without his class,30.629,16.041,7.245,4.476,1.691,0.745,Upside,3.6669
+WR,2015,Jaelen Strong,70.0,finished,fits without his class,43.519,28.276,20.053,11.842,5.128,1.807,Cornerstone,5.694
+WR,2015,Chris Conley,76.0,finished,fits without his class,13.69,8.353,3.758,2.216,0.929,0.398,Longshot,1.6821
+WR,2015,Sammie Coates,87.0,finished,fits without his class,18.185,12.69,8.429,4.671,2.16,0.745,Upside,2.3924
+WR,2015,Ty Montgomery,94.0,finished,fits without his class,12.39,7.6,3.457,2.071,0.905,0.409,Longshot,1.5278
+WR,2015,Jamison Crowder,105.0,finished,fits without his class,18.275,9.217,4.314,2.843,1.157,0.572,Longshot,2.1895
+WR,2015,Justin Hardy,107.0,finished,fits without his class,8.914,5.503,2.578,1.6,0.712,0.333,Longshot,1.1059
+WR,2015,Vince Mayle,123.0,finished,fits without his class,12.026,8.875,6.583,3.808,1.858,0.677,Upside,1.6386
+WR,2015,DeAndre Smelter,132.0,finished,fits without his class,13.808,10.197,7.485,4.295,2.157,0.809,Upside,1.8797
+WR,2015,Rashad Greene,139.0,finished,fits without his class,11.486,5.76,2.813,1.959,0.833,0.441,Longshot,1.3847
+WR,2015,Stefon Diggs,146.0,finished,fits without his class,18.462,10.706,7.572,4.827,2.271,0.965,Upside,2.373
+WR,2015,Tony Lippett,156.0,finished,fits without his class,7.673,5.502,3.981,2.415,1.224,0.486,Longshot,1.0395
+WR,2015,JJ Nelson,159.0,finished,fits without his class,5.503,3.802,2.645,1.658,0.836,0.342,Longshot,0.736
+WR,2015,Kenny Bell,162.0,finished,fits without his class,9.871,4.979,2.476,1.762,0.787,0.445,Longshot,1.1961
+WR,2015,Keith Mumphery,175.0,finished,fits without his class,4.618,3.222,2.286,1.461,0.751,0.316,Longshot,0.6225
+WR,2015,Kaelin Clay,184.0,finished,fits without his class,6.67,5.073,4.018,2.48,1.318,0.542,Longshot,0.9356
+WR,2015,Geremy Davis,186.0,finished,fits without his class,4.088,2.873,2.068,1.341,0.702,0.303,Longshot,0.5546
+WR,2015,Evan Spencer,187.0,finished,fits without his class,3.745,2.643,1.921,1.257,0.661,0.288,Longshot,0.5099
+WR,2015,Bud Sasser,201.0,finished,fits without his class,3.787,2.678,1.947,1.275,0.681,0.302,Longshot,0.5164
+WR,2015,Darren Waller,204.0,finished,fits without his class,5.07,3.729,2.834,1.805,0.99,0.437,Longshot,0.7029
+WR,2015,Neal Sterling,220.0,finished,fits without his class,3.667,2.444,1.312,0.91,0.474,0.271,Longshot,0.4749
+WR,2015,Andre Debose,221.0,finished,fits without his class,3.126,2.237,1.663,1.114,0.609,0.279,Longshot,0.4306
+WR,2015,Da'Ron Brown,233.0,finished,fits without his class,2.539,1.678,0.902,0.65,0.34,0.199,Longshot,0.3293
+WR,2015,Dezmin Lewis,234.0,finished,fits without his class,3.119,2.097,1.146,0.809,0.431,0.254,Longshot,0.4067
+WR,2015,Mario Alford,238.0,finished,fits without his class,4.355,3.407,2.84,1.842,1.056,0.481,Longshot,0.6281
+WR,2015,Tre McBride,245.0,finished,fits without his class,2.803,1.896,1.048,0.75,0.405,0.243,Longshot,0.3672
+WR,2016,Corey Coleman,15.0,finished,fits without his class,69.575,54.843,36.518,18.289,5.363,1.564,Blue Chip,9.2891
+WR,2016,Will Fuller,21.0,finished,fits without his class,58.108,38.329,19.699,9.825,2.803,1.034,Contributor,7.2446
+WR,2016,Josh Doctson,22.0,finished,fits without his class,45.35,30.889,18.161,8.556,2.555,0.883,Contributor,5.7559
+WR,2016,Laquon Treadwell,23.0,finished,fits without his class,49.437,35.551,22.563,10.779,3.427,1.25,Cornerstone,6.4151
+WR,2016,Sterling Shepard,40.0,finished,fits without his class,32.344,17.952,8.378,4.24,1.301,0.589,Upside,3.8836
+WR,2016,Michael Thomas,47.0,finished,fits without his class,32.305,21.897,13.691,6.606,2.176,0.874,Contributor,4.1353
+WR,2016,Tyler Boyd,55.0,finished,fits without his class,52.376,34.901,23.099,12.362,4.385,1.691,Cornerstone,6.7664
+WR,2016,Braxton Miller,85.0,finished,fits without his class,22.118,11.939,5.718,2.992,0.995,0.516,Upside,2.655
+WR,2016,Leonte Carroo,86.0,finished,fits without his class,22.562,15.092,9.663,4.759,1.673,0.756,Upside,2.8951
+WR,2016,Chris Moore,107.0,finished,fits without his class,13.475,8.546,5.272,2.684,0.944,0.446,Upside,1.7053
+WR,2016,Malcolm Mitchell,112.0,finished,fits without his class,14.983,7.982,3.928,2.128,0.748,0.426,Longshot,1.8025
+WR,2016,Ricardo Louis,114.0,finished,fits without his class,13.952,8.932,5.589,2.817,1.028,0.515,Upside,1.7728
+WR,2016,Pharoh Cooper,117.0,finished,fits without his class,29.211,17.651,11.787,6.454,2.473,1.137,Contributor,3.7111
+WR,2016,Demarcus Robinson,126.0,finished,fits without his class,26.518,15.896,10.672,5.883,2.279,1.071,Contributor,3.3678
+WR,2016,Tajae Sharpe,140.0,finished,fits without his class,19.267,10.865,6.991,3.912,1.508,0.734,Upside,2.4068
+WR,2016,Jordan Payton,154.0,finished,fits without his class,8.62,4.606,2.376,1.355,0.511,0.327,Longshot,1.0455
+WR,2016,Trevor Davis,163.0,finished,fits without his class,6.999,3.745,1.956,1.14,0.434,0.283,Longshot,0.8511
+WR,2016,Tyreek Hill,165.0,finished,fits without his class,10.27,7.219,5.238,2.766,1.111,0.612,Upside,1.3659
+WR,2016,Rashard Higgins,172.0,finished,fits without his class,18.345,10.841,7.508,4.255,1.741,0.903,Upside,2.3395
+WR,2016,Moritz Boehringer,180.0,finished,fits without his class,6.947,3.838,2.099,1.226,0.486,0.331,Longshot,0.8543
+WR,2016,Jakeem Grant,186.0,finished,fits without his class,5.086,2.752,1.484,0.891,0.354,0.247,Longshot,0.6231
+WR,2016,Kolby Listenbee,192.0,finished,fits without his class,5.036,3.318,2.272,1.253,0.513,0.311,Longshot,0.6569
+WR,2016,Cody Core,199.0,finished,fits without his class,5.366,3.545,2.432,1.33,0.551,0.341,Longshot,0.7006
+WR,2016,Mike Thomas,206.0,finished,fits without his class,6.468,4.629,3.511,1.927,0.818,0.496,Longshot,0.8745
+WR,2016,Aaron Burbridge,213.0,finished,fits without his class,4.711,2.579,1.42,0.855,0.353,0.251,Longshot,0.5803
+WR,2016,Devin Lucien,225.0,finished,fits without his class,3.539,1.948,1.09,0.677,0.282,0.2,Longshot,0.4378
+WR,2016,Demarcus Ayers,229.0,finished,fits without his class,5.003,3.478,2.563,1.423,0.615,0.395,Longshot,0.6698
+WR,2016,Daniel Braverman,230.0,finished,fits without his class,4.805,3.348,2.479,1.38,0.601,0.391,Longshot,0.6445
+WR,2016,Devin Fuller,238.0,finished,fits without his class,3.918,2.636,1.876,1.055,0.459,0.308,Longshot,0.5185
+WR,2016,Charone Peake,241.0,finished,fits without his class,2.902,1.965,1.422,0.825,0.36,0.243,Longshot,0.3865
+WR,2016,Kenny Lawler,243.0,finished,fits without his class,4.087,2.87,2.162,1.221,0.543,0.365,Longshot,0.5519
+WR,2017,Corey Davis,5.0,finished,fits without his class,81.718,60.631,29.683,15.243,5.351,1.498,Cornerstone,10.4199
+WR,2017,Mike Williams,7.0,finished,fits without his class,77.708,61.576,41.667,23.942,9.249,2.304,Blue Chip,10.5455
+WR,2017,John Ross,9.0,finished,fits without his class,54.987,42.94,26.45,13.614,5.58,1.354,Cornerstone,7.2975
+WR,2017,Zay Jones,37.0,finished,fits without his class,37.58,26.721,14.893,7.588,3.107,0.801,Contributor,4.8202
+WR,2017,Curtis Samuel,40.0,finished,fits without his class,41.114,30.647,18.526,9.649,4.223,1.148,Contributor,5.3953
+WR,2017,JuJu Smith-Schuster,62.0,finished,fits without his class,53.449,35.772,22.395,12.682,5.362,1.652,Cornerstone,6.9021
+WR,2017,Cooper Kupp,69.0,finished,fits without his class,28.865,17.34,7.321,3.826,1.811,0.67,Upside,3.5059
+WR,2017,Taywan Taylor,72.0,finished,fits without his class,20.44,11.582,4.697,2.51,1.189,0.454,Longshot,2.4526
+WR,2017,ArDarius Stewart,79.0,finished,fits without his class,21.065,15.177,9.498,5.219,2.481,0.776,Upside,2.7695
+WR,2017,Carlos Henderson,82.0,finished,fits without his class,18.482,13.304,8.434,4.688,2.265,0.727,Upside,2.4365
+WR,2017,Chris Godwin,84.0,finished,fits without his class,33.322,20.231,12.878,7.538,3.436,1.219,Contributor,4.2383
+WR,2017,Kenny Golladay,96.0,finished,fits without his class,17.057,12.942,8.982,5.152,2.636,0.888,Upside,2.3177
+WR,2017,Chad Williams,98.0,finished,fits without his class,14.809,8.547,3.79,2.129,1.123,0.488,Longshot,1.8024
+WR,2017,Amara Darboh,106.0,finished,fits without his class,12.114,8.744,5.806,3.365,1.729,0.608,Upside,1.6165
+WR,2017,Dede Westbrook,110.0,finished,fits without his class,13.957,10.582,7.518,4.393,2.345,0.841,Upside,1.9093
+WR,2017,Josh Reynolds,117.0,finished,fits without his class,22.831,13.356,8.812,5.357,2.61,1.027,Upside,2.9063
+WR,2017,Mack Hollins,118.0,finished,fits without his class,9.498,6.888,4.713,2.8,1.493,0.555,Longshot,1.2788
+WR,2017,Josh Malone,128.0,finished,fits without his class,10.084,7.26,4.935,2.915,1.58,0.599,Longshot,1.3542
+WR,2017,Ryan Switzer,133.0,finished,fits without his class,14.515,6.489,2.909,1.819,0.934,0.487,Longshot,1.7042
+WR,2017,Jehu Chesson,139.0,finished,fits without his class,6.483,3.646,1.681,1.025,0.583,0.288,Longshot,0.7927
+WR,2017,Chad Hansen,141.0,finished,fits without his class,9.004,6.894,5.168,3.155,1.801,0.712,Upside,1.255
+WR,2017,Shelton Gibson,166.0,finished,fits without his class,7.029,5.125,3.637,2.238,1.269,0.513,Longshot,0.9586
+WR,2017,Rodney Adams,170.0,finished,fits without his class,6.672,4.871,3.481,2.153,1.233,0.505,Longshot,0.9121
+WR,2017,Isaiah McKenzie,172.0,finished,fits without his class,5.97,4.384,3.178,1.989,1.148,0.475,Longshot,0.8205
+WR,2017,DeAngelo Yancey,175.0,finished,fits without his class,10.592,4.688,2.182,1.42,0.777,0.442,Longshot,1.2494
+WR,2017,Trent Taylor,177.0,finished,fits without his class,4.636,2.626,1.264,0.802,0.485,0.261,Longshot,0.5724
+WR,2017,Robert Davis,209.0,finished,fits without his class,8.438,3.747,1.79,1.2,0.671,0.393,Longshot,0.9998
+WR,2017,Stacy Coley,219.0,finished,fits without his class,4.235,2.401,1.166,0.751,0.466,0.259,Longshot,0.5244
+WR,2017,David Moore,226.0,finished,fits without his class,3.9,2.291,1.171,0.768,0.485,0.271,Longshot,0.4898
+WR,2017,Isaiah Ford,237.0,finished,fits without his class,9.379,5.396,3.955,2.661,1.489,0.715,Longshot,1.2222
+WR,2017,Noah Brown,239.0,finished,fits without his class,4.366,3.449,2.829,1.876,1.177,0.53,Longshot,0.6338
+WR,2017,Malachi Dupre,247.0,finished,fits without his class,8.453,4.872,3.619,2.464,1.398,0.685,Longshot,1.1061
+WR,2018,D.J. Moore,24.0,finished,fits without his class,81.843,67.185,47.227,28.888,10.9,2.573,Blue Chip,11.3197
+WR,2018,Calvin Ridley,26.0,finished,fits without his class,57.012,42.981,27.52,14.244,5.803,1.353,Cornerstone,7.5393
+WR,2018,Courtland Sutton,40.0,finished,fits without his class,66.626,48.874,32.282,18.755,7.127,1.907,Cornerstone,8.8415
+WR,2018,Dante Pettis,44.0,finished,fits without his class,35.965,20.968,8.913,4.685,1.789,0.595,Upside,4.3354
+WR,2018,Christian Kirk,47.0,finished,fits without his class,58.498,40.869,26.838,15.377,6.052,1.776,Cornerstone,7.668
+WR,2018,Anthony Miller,51.0,finished,fits without his class,30.677,21.272,13.983,7.202,3.189,0.903,Contributor,3.9987
+WR,2018,James Washington,60.0,finished,fits without his class,40.829,21.754,9.523,5.593,1.991,0.795,Upside,4.876
+WR,2018,DJ Chark,61.0,finished,fits without his class,31.352,21.857,14.483,7.414,3.442,1.045,Contributor,4.1
+WR,2018,Michael Gallup,81.0,finished,fits without his class,27.335,19.923,14.523,7.642,3.694,1.143,Contributor,3.672
+WR,2018,Tre'Quan Smith,91.0,finished,fits without his class,33.131,20.657,13.982,8.101,3.372,1.153,Contributor,4.2584
+WR,2018,Keke Coutee,103.0,finished,fits without his class,17.956,12.337,8.669,4.592,2.221,0.731,Upside,2.3666
+WR,2018,Antonio Callaway,105.0,finished,fits without his class,35.656,23.618,17.345,10.175,4.51,1.602,Contributor,4.7106
+WR,2018,DaeSean Hamilton,113.0,finished,fits without his class,22.311,10.949,5.074,3.144,1.225,0.575,Upside,2.6504
+WR,2018,Jaleel Scott,132.0,finished,fits without his class,11.621,8.507,6.903,3.827,1.954,0.676,Upside,1.5994
+WR,2018,J'Mon Moore,133.0,finished,fits without his class,11.25,7.791,5.837,3.192,1.617,0.578,Upside,1.5053
+WR,2018,Justin Watson,144.0,finished,fits without his class,10.618,6.096,3.15,1.833,0.871,0.406,Longshot,1.3089
+WR,2018,Daurice Fountain,159.0,finished,fits without his class,9.513,5.473,2.865,1.684,0.81,0.384,Longshot,1.1756
+WR,2018,Jordan Lasley,162.0,finished,fits without his class,11.907,8.765,7.158,3.945,2.12,0.788,Upside,1.6462
+WR,2018,Marquez Valdes-Scantling,174.0,finished,fits without his class,6.7,3.764,1.963,1.184,0.574,0.284,Longshot,0.8254
+WR,2018,Damion Ratley,175.0,finished,fits without his class,6.713,4.746,3.831,2.182,1.161,0.451,Longshot,0.9187
+WR,2018,Deon Cain,185.0,finished,fits without his class,8.307,5.845,4.601,2.571,1.389,0.548,Longshot,1.1298
+WR,2018,Ray-Ray McCloud,187.0,finished,fits without his class,6.934,4.908,3.96,2.245,1.219,0.487,Longshot,0.9498
+WR,2018,Dylan Cantrell,191.0,finished,fits without his class,5.596,3.993,3.318,1.915,1.045,0.422,Longshot,0.7734
+WR,2018,Russell Gage,194.0,finished,fits without his class,6.897,5.186,4.589,2.63,1.478,0.595,Longshot,0.9793
+WR,2018,Tremon Smith,196.0,finished,fits without his class,5.564,3.25,1.832,1.123,0.577,0.306,Longshot,0.6982
+WR,2018,Equanimeous St. Brown,207.0,finished,fits without his class,12.699,7.71,5.986,3.689,1.786,0.795,Upside,1.6692
+WR,2018,Cedrick Wilson Jr.,208.0,finished,fits without his class,6.936,5.229,4.645,2.654,1.528,0.637,Longshot,0.9874
+WR,2018,Braxton Berrios,210.0,finished,fits without his class,4.182,2.401,1.349,0.844,0.438,0.243,Longshot,0.5237
+WR,2018,Javon Wims,224.0,finished,fits without his class,5.586,4.255,3.898,2.268,1.322,0.563,Longshot,0.8048
+WR,2018,Marcell Ateman,228.0,finished,fits without his class,3.396,1.97,1.139,0.727,0.383,0.216,Longshot,0.4283
+WR,2018,Richie James,240.0,finished,fits without his class,9.403,5.749,4.666,2.946,1.471,0.69,Longshot,1.2507
+WR,2018,Auden Tate,253.0,finished,fits without his class,5.354,4.101,3.779,2.214,1.32,0.58,Longshot,0.7753
+WR,2018,Austin Proehl,255.0,finished,fits without his class,2.875,1.684,0.998,0.647,0.348,0.203,Longshot,0.3651
+WR,2018,Trey Quinn,256.0,finished,fits without his class,3.825,2.8,2.451,1.474,0.869,0.395,Longshot,0.5422
+WR,2019,Marquise Brown,25.0,finished,fits without his class,68.856,49.619,27.207,15.14,5.863,1.57,Cornerstone,8.8736
+WR,2019,N'Keal Harry,32.0,finished,fits without his class,76.135,57.69,38.654,22.421,8.623,2.164,Blue Chip,10.2046
+WR,2019,Deebo Samuel,36.0,finished,fits without his class,46.24,32.178,19.118,10.557,4.744,1.182,Contributor,5.9796
+WR,2019,A.J. Brown,51.0,finished,fits without his class,41.236,28.359,16.854,9.329,4.321,1.131,Contributor,5.3235
+WR,2019,Mecole Hardman,56.0,finished,fits without his class,34.851,23.549,14.075,7.868,3.731,1.023,Contributor,4.4901
+WR,2019,JJ Arcega-Whiteside,57.0,finished,fits without his class,30.538,20.45,12.326,6.94,3.361,0.958,Contributor,3.9345
+WR,2019,Parris Campbell,59.0,finished,fits without his class,23.913,15.794,9.702,5.588,2.762,0.822,Upside,3.0846
+WR,2019,Andy Isabella,62.0,finished,fits without his class,36.604,20.924,12.446,7.07,2.894,0.948,Contributor,4.546
+WR,2019,D.K. Metcalf,64.0,finished,fits without his class,20.576,13.623,8.5,4.927,2.52,0.792,Upside,2.6649
+WR,2019,Diontae Johnson,66.0,finished,fits without his class,17.318,11.447,7.272,4.285,2.228,0.722,Upside,2.2508
+WR,2019,Jalen Hurd,67.0,finished,fits without his class,17.231,10.869,6.362,3.656,1.881,0.62,Upside,2.1908
+WR,2019,Terry McLaurin,76.0,finished,fits without his class,12.358,8.204,5.413,3.301,1.773,0.608,Upside,1.6218
+WR,2019,Miles Boykin,93.0,finished,fits without his class,12.342,8.247,5.439,3.306,1.802,0.627,Upside,1.6226
+WR,2019,Hakeem Butler,103.0,finished,fits without his class,11.997,8.056,5.33,3.24,1.788,0.632,Upside,1.5806
+WR,2019,Gary Jennings Jr,120.0,finished,fits without his class,8.821,5.654,3.564,2.206,1.214,0.444,Longshot,1.1438
+WR,2019,Riley Ridley,126.0,finished,fits without his class,8.789,5.968,4.096,2.577,1.464,0.543,Longshot,1.1718
+WR,2019,Hunter Renfrow,149.0,finished,fits without his class,6.637,3.554,1.85,1.216,0.623,0.302,Longshot,0.8146
+WR,2019,Darius Slayton,171.0,finished,fits without his class,7.901,5.437,3.773,2.396,1.398,0.534,Longshot,1.0608
+WR,2019,KeeSean Johnson,174.0,finished,fits without his class,12.14,5.505,2.932,1.901,0.816,0.432,Longshot,1.4457
+WR,2019,Travis Fulgham,184.0,finished,fits without his class,4.336,2.879,1.981,1.33,0.783,0.318,Longshot,0.5795
+WR,2019,Juwann Winfree,187.0,finished,fits without his class,5.94,4.148,2.986,1.952,1.174,0.471,Longshot,0.8086
+WR,2019,Marcus Green,203.0,finished,fits without his class,10.249,4.677,2.542,1.676,0.741,0.409,Longshot,1.2258
+WR,2019,Kelvin Harmon,206.0,finished,fits without his class,5.707,4.016,2.905,1.9,1.163,0.476,Longshot,0.7799
+WR,2019,Scotty Miller,208.0,finished,fits without his class,10.058,4.61,2.514,1.653,0.741,0.417,Longshot,1.2045
+WR,2019,John Ursua,236.0,finished,fits without his class,3.34,2.404,1.863,1.303,0.821,0.355,Longshot,0.469
+WR,2019,Terry Godwin,237.0,finished,fits without his class,3.738,2.088,1.168,0.812,0.455,0.25,Longshot,0.4693
+WR,2019,Dillon Mitchell,239.0,finished,fits without his class,4.372,3.134,2.346,1.576,0.998,0.43,Longshot,0.6069
+WR,2019,Olabisi Johnson,247.0,finished,fits without his class,3.044,1.717,0.987,0.703,0.401,0.226,Longshot,0.3851
+WR,2020,Henry Ruggs III,12.0,finished,fits without his class,70.45,55.736,36.728,19.267,6.991,1.046,Blue Chip,9.4404
+WR,2020,Jerry Jeudy,15.0,finished,fits without his class,78.982,62.128,41.953,21.98,8.066,1.297,Blue Chip,10.6067
+WR,2020,CeeDee Lamb,17.0,finished,fits without his class,72.762,54.504,35.768,18.325,6.851,1.184,Blue Chip,9.6088
+WR,2020,Jalen Reagor,21.0,finished,fits without his class,66.418,47.605,30.672,15.529,5.923,1.09,Cornerstone,8.6582
+WR,2020,Justin Jefferson,22.0,finished,fits without his class,61.581,42.797,27.36,13.752,5.347,1.036,Cornerstone,7.964
+WR,2020,Brandon Aiyuk,25.0,finished,fits without his class,40.569,29.619,20.491,10.663,4.524,0.95,Cornerstone,5.3819
+WR,2020,Tee Higgins,33.0,finished,fits without his class,50.866,33.354,21.214,10.67,4.31,0.914,Cornerstone,6.4958
+WR,2020,Michael Pittman Jr.,34.0,finished,fits without his class,22.246,14.439,9.014,4.79,2.045,0.468,Upside,2.8396
+WR,2020,Laviska Shenault Jr.,42.0,finished,fits without his class,44.571,28.35,18.121,9.113,3.804,0.865,Contributor,5.6621
+WR,2020,KJ Hamler,46.0,finished,fits without his class,45.697,30.428,20.958,10.706,4.643,1.093,Cornerstone,5.9262
+WR,2020,Chase Claypool,49.0,finished,fits without his class,16.744,10.847,7.008,3.799,1.711,0.431,Upside,2.1504
+WR,2020,Van Jefferson,57.0,finished,fits without his class,13.752,7.853,3.715,2.196,0.942,0.324,Longshot,1.6758
+WR,2020,Denzel Mims,59.0,finished,fits without his class,31.866,19.382,12.744,6.552,2.9,0.74,Contributor,4.033
+WR,2020,Lynn Bowden Jr.,80.0,finished,fits without his class,16.056,10.92,7.689,4.192,2.0,0.543,Upside,2.1125
+WR,2020,Bryan Edwards,81.0,finished,fits without his class,22.224,12.613,7.955,4.2,1.887,0.509,Upside,2.7657
+WR,2020,Devin Duvernay,92.0,finished,fits without his class,9.513,5.482,2.715,1.669,0.761,0.289,Longshot,1.1696
+WR,2020,Gabe Davis,128.0,finished,fits without his class,20.103,11.994,8.288,4.492,2.117,0.6,Upside,2.5601
+WR,2020,Antonio Gandy-Golden,142.0,finished,fits without his class,11.182,8.155,6.523,3.757,1.935,0.579,Upside,1.5371
+WR,2020,Joe Reed,151.0,finished,fits without his class,6.065,4.121,3.042,1.86,0.955,0.296,Longshot,0.812
+WR,2020,Tyler Johnson,161.0,finished,fits without his class,14.408,7.12,3.373,1.99,0.893,0.355,Longshot,1.7154
+WR,2020,Collin Johnson,165.0,finished,fits without his class,11.474,5.713,2.79,1.706,0.78,0.318,Longshot,1.3735
+WR,2020,Quintez Cephus,166.0,finished,fits without his class,8.185,5.721,4.402,2.57,1.355,0.434,Longshot,1.1081
+WR,2020,John Hightower,168.0,finished,fits without his class,7.072,5.308,4.538,2.748,1.496,0.491,Longshot,0.9988
+WR,2020,Isaiah Coulter,171.0,finished,fits without his class,5.617,3.425,1.909,1.248,0.629,0.278,Longshot,0.7115
+WR,2020,Darnell Mooney,173.0,finished,fits without his class,9.852,4.912,2.452,1.514,0.715,0.308,Longshot,1.1832
+WR,2020,K.J. Osborn,176.0,finished,fits without his class,3.7,2.256,1.272,0.878,0.452,0.208,Longshot,0.4713
+WR,2020,Donovan Peoples-Jones,187.0,finished,fits without his class,11.736,7.024,5.224,2.964,1.532,0.509,Upside,1.5187
+WR,2020,Quez Watkins,200.0,finished,fits without his class,4.704,3.421,2.853,1.783,1.0,0.353,Longshot,0.6586
+WR,2020,James Proche,201.0,finished,fits without his class,7.23,3.655,1.904,1.224,0.6,0.275,Longshot,0.8762
+WR,2020,Isaiah Hodgins,207.0,finished,fits without his class,9.768,5.888,4.495,2.603,1.379,0.477,Longshot,1.2736
+WR,2020,Dezmon Patmon,212.0,finished,fits without his class,3.748,2.774,2.394,1.537,0.885,0.325,Longshot,0.5331
+WR,2020,Freddie Swain,214.0,finished,fits without his class,2.855,1.767,1.034,0.731,0.394,0.195,Longshot,0.3679
+WR,2020,Jauan Jennings,217.0,finished,fits without his class,3.248,1.983,1.138,0.785,0.423,0.21,Longshot,0.4156
+WR,2020,K.J. Hill,220.0,finished,fits without his class,2.756,1.707,1.004,0.71,0.387,0.196,Longshot,0.3557
+WR,2020,Tyrie Cleveland,252.0,finished,fits without his class,5.173,2.66,1.452,0.97,0.499,0.247,Longshot,0.6338
+WR,2021,Ja'Marr Chase,5.0,finished,fits without his class,88.087,76.8,58.652,37.293,11.654,3.809,Blue Chip,12.5728
+WR,2021,Jaylen Waddle,6.0,finished,fits without his class,64.5,49.878,30.687,17.245,5.655,1.61,Cornerstone,8.5515
+WR,2021,DeVonta Smith,10.0,finished,fits without his class,47.824,29.912,11.727,7.077,2.186,0.803,Contributor,5.8165
+WR,2021,Kadarius Toney,20.0,finished,fits without his class,38.168,22.793,8.939,5.478,1.758,0.684,Upside,4.6099
+WR,2021,Rashod Bateman,27.0,finished,fits without his class,61.354,42.653,27.611,14.867,4.513,1.85,Cornerstone,7.9653
+WR,2021,Elijah Moore,34.0,finished,fits without his class,55.463,37.226,24.065,12.844,3.966,1.689,Cornerstone,7.1421
+WR,2021,Rondale Moore,49.0,finished,fits without his class,59.141,41.948,28.928,15.713,5.174,2.211,Cornerstone,7.7936
+WR,2021,D'Wayne Eskridge,56.0,finished,fits without his class,18.65,10.492,4.4,2.826,1.019,0.466,Longshot,2.2491
+WR,2021,Tutu Atwell,57.0,finished,fits without his class,44.349,28.112,18.349,9.67,3.152,1.462,Contributor,5.6498
+WR,2021,Terrace Marshall Jr.,59.0,finished,fits without his class,24.354,16.529,10.529,5.771,2.28,0.878,Contributor,3.1551
+WR,2021,Josh Palmer,77.0,finished,fits without his class,28.335,14.179,6.233,3.744,1.182,0.711,Upside,3.3544
+WR,2021,Dyami Brown,82.0,finished,fits without his class,32.023,19.324,13.077,6.93,2.361,1.183,Contributor,4.0598
+WR,2021,Amari Rodgers,85.0,finished,fits without his class,12.806,7.18,3.16,2.053,0.813,0.413,Longshot,1.553
+WR,2021,Nico Collins,89.0,finished,fits without his class,32.003,20.209,14.761,7.868,2.821,1.43,Contributor,4.1421
+WR,2021,Anthony Schwartz,91.0,finished,fits without his class,27.536,16.384,11.32,5.981,2.117,1.115,Contributor,3.4919
+WR,2021,Dez Fitzpatrick,109.0,finished,fits without his class,9.831,5.536,2.529,1.67,0.692,0.372,Longshot,1.199
+WR,2021,Amon-Ra St. Brown,112.0,finished,fits without his class,22.982,13.528,9.582,5.107,1.854,1.013,Upside,2.9199
+WR,2021,Jaelon Darden,129.0,finished,fits without his class,7.529,4.273,2.034,1.373,0.586,0.327,Longshot,0.9247
+WR,2021,Tylan Wallace,131.0,finished,fits without his class,17.351,9.624,6.561,3.523,1.284,0.742,Upside,2.1698
+WR,2021,Jacob Harris,141.0,finished,fits without his class,6.455,4.499,3.511,2.091,0.957,0.455,Longshot,0.8758
+WR,2021,Ihmir Smith-Marsette,157.0,finished,fits without his class,6.34,3.623,1.765,1.203,0.533,0.309,Longshot,0.7827
+WR,2021,Simi Fehoko,179.0,finished,fits without his class,6.403,4.467,3.464,2.059,0.966,0.467,Longshot,0.8688
+WR,2021,Cornell Powell,181.0,finished,fits without his class,5.015,3.353,2.494,1.501,0.7,0.353,Longshot,0.6695
+WR,2021,Frank Darby,187.0,finished,fits without his class,4.738,3.177,2.385,1.44,0.678,0.345,Longshot,0.6342
+WR,2021,Marquez Stevenson,203.0,finished,fits without his class,5.039,3.369,2.493,1.494,0.71,0.363,Longshot,0.6724
+WR,2021,Shi Smith,204.0,finished,fits without his class,4.716,2.732,1.389,0.966,0.451,0.277,Longshot,0.5879
+WR,2021,Racey McMath,205.0,finished,fits without his class,5.631,4.175,3.587,2.149,1.073,0.535,Longshot,0.7935
+WR,2021,Jalen Camp,209.0,finished,fits without his class,4.909,3.472,2.807,1.686,0.834,0.429,Longshot,0.6755
+WR,2021,Seth Williams,219.0,finished,fits without his class,11.507,6.732,5.269,2.908,1.19,0.751,Upside,1.4878
+WR,2021,Dazz Newsome,221.0,finished,fits without his class,3.827,2.24,1.178,0.829,0.4,0.256,Longshot,0.4808
+WR,2021,Mike Strachan,229.0,finished,fits without his class,3.766,2.269,1.249,0.882,0.433,0.277,Longshot,0.4788
+WR,2021,Tre Nixon,242.0,finished,fits without his class,3.827,2.744,2.309,1.411,0.722,0.387,Longshot,0.5342
+WR,2021,Ben Skowronek,249.0,finished,fits without his class,3.2,2.193,1.748,1.078,0.547,0.303,Longshot,0.4374
+WR,2021,Kawaan Baker,255.0,finished,fits without his class,3.229,2.212,1.758,1.081,0.553,0.307,Longshot,0.4411
+WR,2021,Dax Milne,258.0,finished,fits without his class,3.527,2.541,2.164,1.326,0.693,0.379,Longshot,0.4947
+WR,2022,Drake London,8.0,finished,fits without his class,84.295,69.63,53.015,32.884,12.033,2.82,Blue Chip,11.8371
+WR,2022,Garrett Wilson,10.0,finished,fits without his class,63.244,49.636,32.5,17.936,6.663,1.548,Cornerstone,8.4901
+WR,2022,Chris Olave,11.0,finished,fits without his class,66.054,42.46,21.964,12.114,3.914,1.287,Cornerstone,8.2402
+WR,2022,Jameson Williams,12.0,finished,fits without his class,55.567,43.499,29.871,16.5,6.631,1.712,Cornerstone,7.521
+WR,2022,Jahan Dotson,16.0,finished,fits without his class,33.44,20.56,9.14,5.005,1.804,0.619,Upside,4.0866
+WR,2022,Treylon Burks,18.0,finished,fits without his class,58.442,39.608,27.893,15.542,5.997,1.798,Cornerstone,7.6609
+WR,2022,Christian Watson,34.0,finished,fits without his class,31.744,20.109,9.534,5.256,2.044,0.752,Upside,3.9283
+WR,2022,Wan'Dale Robinson,43.0,finished,fits without his class,49.206,31.709,22.311,12.375,4.954,1.592,Cornerstone,6.3794
+WR,2022,John Metchie,44.0,finished,fits without his class,26.113,18.36,11.92,6.491,2.782,0.864,Contributor,3.4196
+WR,2022,Tyquan Thornton,50.0,finished,fits without his class,33.432,19.244,12.892,7.129,2.833,0.968,Contributor,4.2045
+WR,2022,George Pickens,52.0,finished,fits without his class,39.97,24.653,17.544,9.706,4.041,1.399,Contributor,5.1438
+WR,2022,Alec Pierce,53.0,finished,fits without his class,28.119,15.867,10.799,6.014,2.45,0.876,Contributor,3.5321
+WR,2022,Skyy Moore,54.0,finished,fits without his class,32.47,19.419,14.042,7.827,3.305,1.192,Contributor,4.1627
+WR,2022,Velus Jones Jr.,71.0,finished,fits without his class,7.339,4.192,1.95,1.203,0.508,0.232,Longshot,0.8956
+WR,2022,Jalen Tolbert,88.0,finished,fits without his class,10.519,7.099,4.659,2.676,1.233,0.446,Longshot,1.3741
+WR,2022,David Bell,99.0,finished,fits without his class,26.205,15.414,11.372,6.422,2.841,1.091,Contributor,3.3633
+WR,2022,Danny Gray,105.0,finished,fits without his class,12.072,8.919,6.702,3.886,1.878,0.688,Upside,1.6486
+WR,2022,Erik Ezukanma,125.0,finished,fits without his class,7.94,5.422,3.671,2.16,1.038,0.397,Longshot,1.0477
+WR,2022,Romeo Doubs,132.0,finished,fits without his class,10.397,5.035,2.816,1.786,0.748,0.39,Longshot,1.2553
+WR,2022,Calvin Austin III,138.0,finished,fits without his class,7.939,5.69,4.159,2.468,1.223,0.477,Longshot,1.0742
+WR,2022,Khalil Shakir,148.0,finished,fits without his class,12.453,6.054,3.331,2.058,0.893,0.477,Longshot,1.5016
+WR,2022,Montrell Washington,162.0,finished,fits without his class,6.536,4.084,2.184,1.369,0.661,0.337,Longshot,0.8263
+WR,2022,Kyle Philips,163.0,finished,fits without his class,7.642,5.502,4.049,2.397,1.233,0.5,Longshot,1.0378
+WR,2022,Jalen Nailor,191.0,finished,fits without his class,6.437,4.673,3.503,2.113,1.099,0.454,Longshot,0.8805
+WR,2022,Michael Woods II,202.0,finished,fits without his class,4.422,2.736,1.462,0.947,0.469,0.252,Longshot,0.5595
+WR,2022,Bo Melton,229.0,finished,fits without his class,2.932,1.761,0.912,0.612,0.303,0.169,Longshot,0.3683
+WR,2022,Dareke Young,233.0,finished,fits without his class,4.19,2.67,1.494,0.978,0.496,0.272,Longshot,0.5371
+WR,2022,Samori Toure,258.0,finished,fits without his class,4.981,3.851,3.205,2.006,1.092,0.47,Longshot,0.7106
+WR,2023,Jaxon Smith-Njigba,20.0,finished,fits without his class,84.949,72.706,57.741,35.546,11.748,2.877,Blue Chip,12.1073
+WR,2023,Quentin Johnston,21.0,finished,fits without his class,75.082,58.089,41.868,23.533,7.347,1.876,Blue Chip,10.1625
+WR,2023,Zay Flowers,22.0,finished,fits without his class,60.21,34.539,17.122,8.931,2.842,0.966,Contributor,7.309
+WR,2023,Jordan Addison,23.0,finished,fits without his class,63.87,45.719,32.002,17.276,5.574,1.514,Cornerstone,8.4287
+WR,2023,Jonathan Mingo,39.0,finished,fits without his class,28.918,15.547,6.939,3.365,1.295,0.388,Upside,3.4425
+WR,2023,Jayden Reed,50.0,finished,fits without his class,43.405,22.016,10.798,5.731,2.004,0.747,Contributor,5.1664
+WR,2023,Rashee Rice,55.0,finished,fits without his class,20.818,10.914,4.991,2.476,1.008,0.317,Longshot,2.4759
+WR,2023,Marvin Mims,63.0,finished,fits without his class,31.945,22.866,14.709,7.06,2.782,0.685,Contributor,4.1566
+WR,2023,Tank Dell,69.0,finished,fits without his class,19.682,13.6,8.997,4.346,1.706,0.426,Upside,2.5497
+WR,2023,Jalin Hyatt,73.0,finished,fits without his class,21.478,15.017,9.901,4.785,1.931,0.491,Upside,2.7903
+WR,2023,Cedric Tillman,74.0,finished,fits without his class,14.973,9.833,6.266,3.093,1.256,0.331,Upside,1.9128
+WR,2023,Josh Downs,79.0,finished,fits without his class,18.618,13.042,8.727,4.246,1.772,0.464,Upside,2.4268
+WR,2023,Michael Wilson,94.0,finished,fits without his class,21.978,12.475,8.613,4.667,1.713,0.563,Upside,2.7585
+WR,2023,Tre Tucker,100.0,finished,fits without his class,8.843,4.609,2.305,1.217,0.566,0.201,Longshot,1.0623
+WR,2023,Derius Davis,125.0,finished,fits without his class,6.515,3.232,1.562,0.856,0.406,0.15,Longshot,0.7756
+WR,2023,Charlie Jones,131.0,finished,fits without his class,7.023,4.685,3.24,1.681,0.735,0.208,Longshot,0.9133
+WR,2023,Tyler Scott,133.0,finished,fits without his class,9.985,7.071,5.045,2.546,1.138,0.318,Upside,1.3208
+WR,2023,Justin Shorter,150.0,finished,fits without his class,4.639,2.327,1.171,0.659,0.325,0.124,Longshot,0.556
+WR,2023,Dontayvion Wicks,159.0,finished,fits without his class,9.991,7.526,5.743,2.882,1.326,0.37,Upside,1.356
+WR,2023,Puka Nacua,177.0,finished,fits without his class,7.384,5.307,3.92,2.024,0.94,0.272,Longshot,0.9877
+WR,2023,Parker Washington,185.0,finished,fits without his class,13.835,8.334,6.485,3.614,1.478,0.522,Upside,1.7921
+WR,2023,Kayshon Boutte,187.0,finished,fits without his class,15.318,9.305,7.176,3.986,1.656,0.59,Upside,1.986
+WR,2023,Trey Palmer,191.0,finished,fits without his class,4.965,3.42,2.476,1.326,0.633,0.192,Longshot,0.6575
+WR,2023,A.T. Perry,195.0,finished,fits without his class,5.41,3.938,3.02,1.59,0.767,0.229,Longshot,0.7319
+WR,2023,Elijah Higgins,197.0,finished,fits without his class,5.319,3.882,2.986,1.575,0.766,0.231,Longshot,0.7207
+WR,2023,Xavier Hutchinson,205.0,finished,fits without his class,5.186,3.8,2.934,1.552,0.763,0.232,Longshot,0.7043
+WR,2023,Andrei Iosivas,206.0,finished,fits without his class,4.264,2.401,1.364,0.764,0.416,0.166,Longshot,0.5286
+WR,2023,DeMario Douglas,210.0,finished,fits without his class,4.38,3.227,2.542,1.359,0.677,0.208,Longshot,0.5983
+WR,2023,Antoine Green,219.0,finished,fits without his class,2.386,1.592,1.176,0.67,0.335,0.109,Longshot,0.3162
+WR,2023,Colton Dowell,228.0,finished,fits without his class,3.523,2.001,1.162,0.661,0.369,0.15,Longshot,0.4392
+WR,2023,Jalen Brooks,244.0,finished,fits without his class,3.231,2.413,1.971,1.077,0.55,0.173,Longshot,0.4467
+WR,2023,Ronnie Bell,253.0,finished,fits without his class,5.91,2.696,1.619,1.005,0.492,0.249,Longshot,0.7122
+WR,2023,Grant Dubose,256.0,finished,fits without his class,4.129,3.264,2.775,1.48,0.77,0.24,Longshot,0.5835
+WR,2024,Marvin Harrison Jr.,4.0,drafted,fits on 2011-2023,78.403,67.136,48.904,27.637,10.626,2.298,Blue Chip,10.9723
+WR,2024,Malik Nabers,6.0,drafted,fits on 2011-2023,79.749,63.243,44.304,25.545,9.276,2.332,Blue Chip,10.8689
+WR,2024,Rome Odunze,9.0,drafted,fits on 2011-2023,49.368,34.728,20.133,10.101,3.682,0.908,Cornerstone,6.3278
+WR,2024,Brian Thomas,23.0,drafted,fits on 2011-2023,47.561,34.594,21.628,11.1,4.326,1.125,Cornerstone,6.2116
+WR,2024,Xavier Worthy,28.0,drafted,fits on 2011-2023,63.682,44.795,29.631,16.384,6.275,1.843,Cornerstone,8.3467
+WR,2024,Ricky Pearsall,31.0,drafted,fits on 2011-2023,22.891,12.255,4.884,2.666,0.976,0.355,Longshot,2.7118
+WR,2024,Xavier Legette,32.0,drafted,fits on 2011-2023,29.257,20.25,12.872,6.71,2.771,0.808,Contributor,3.7939
+WR,2024,Keon Coleman,33.0,drafted,fits on 2011-2023,47.649,30.533,20.002,10.993,4.36,1.408,Cornerstone,6.1108
+WR,2024,Ladd McConkey,34.0,drafted,fits on 2011-2023,26.146,18.014,11.597,6.059,2.602,0.805,Contributor,3.3962
+WR,2024,Ja'Lynn Polk,37.0,drafted,fits on 2011-2023,23.448,16.104,10.473,5.507,2.403,0.763,Contributor,3.0498
+WR,2024,Adonai Mitchell,52.0,drafted,fits on 2011-2023,25.704,18.604,12.996,6.898,3.145,1.018,Contributor,3.4236
+WR,2024,Malachi Corley,65.0,drafted,fits on 2011-2023,16.96,11.645,7.807,4.225,1.911,0.641,Upside,2.2205
+WR,2024,Jermaine Burton,80.0,drafted,fits on 2011-2023,12.476,6.977,3.23,1.884,0.809,0.356,Longshot,1.5128
+WR,2024,Roman Wilson,84.0,drafted,fits on 2011-2023,11.511,7.551,4.872,2.7,1.239,0.44,Longshot,1.4872
+WR,2024,Jalen McMillan,92.0,drafted,fits on 2011-2023,10.838,7.126,4.634,2.582,1.202,0.435,Longshot,1.4034
+WR,2024,Luke McCaffrey,100.0,drafted,fits on 2011-2023,8.725,4.915,2.371,1.433,0.642,0.3,Longshot,1.0656
+WR,2024,Troy Franklin,102.0,drafted,fits on 2011-2023,22.47,13.18,9.184,5.303,2.374,0.938,Upside,2.8666
+WR,2024,Javon Baker,110.0,drafted,fits on 2011-2023,12.164,8.889,6.728,3.782,1.888,0.702,Upside,1.6562
+WR,2024,Devontez Walker,113.0,drafted,fits on 2011-2023,9.763,6.81,4.883,2.767,1.373,0.525,Longshot,1.3035
+WR,2024,Jacob Cowing,135.0,drafted,fits on 2011-2023,10.549,4.691,2.188,1.417,0.601,0.325,Longshot,1.2393
+WR,2024,Anthony Gould,142.0,drafted,fits on 2011-2023,5.79,3.909,2.746,1.625,0.813,0.326,Longshot,0.7674
+WR,2024,Ainias Smith,152.0,drafted,fits on 2011-2023,12.182,5.734,2.867,1.842,0.812,0.445,Longshot,1.4522
+WR,2024,Jamari Thrash,156.0,drafted,fits on 2011-2023,5.215,3.004,1.546,0.984,0.479,0.25,Longshot,0.6468
+WR,2024,Bub Means,170.0,drafted,fits on 2011-2023,5.488,3.936,3.027,1.818,0.951,0.392,Longshot,0.7513
+WR,2024,Jha'Quan Jackson,182.0,drafted,fits on 2011-2023,3.559,1.974,0.979,0.644,0.316,0.172,Longshot,0.4375
+WR,2024,Malik Washington,184.0,drafted,fits on 2011-2023,3.615,2.368,1.627,1.001,0.519,0.226,Longshot,0.4764
+WR,2024,Johnny Wilson,185.0,drafted,fits on 2011-2023,5.26,3.786,2.935,1.766,0.949,0.405,Longshot,0.7228
+WR,2024,Casey Washington,187.0,drafted,fits on 2011-2023,2.656,1.495,0.77,0.521,0.261,0.147,Longshot,0.3295
+WR,2024,Tejhaun Palmer,191.0,drafted,fits on 2011-2023,3.725,2.728,2.207,1.375,0.748,0.326,Longshot,0.5201
+WR,2024,Jordan Whittington,213.0,drafted,fits on 2011-2023,3.563,2.477,1.858,1.152,0.627,0.281,Longshot,0.4843
+WR,2024,Ryan Flournoy,216.0,drafted,fits on 2011-2023,3.666,2.218,1.249,0.827,0.435,0.248,Longshot,0.4661
+WR,2024,Brenden Rice,225.0,drafted,fits on 2011-2023,3.307,2.31,1.751,1.094,0.604,0.276,Longshot,0.4514
+WR,2024,Devaughn Vele,235.0,drafted,fits on 2011-2023,2.134,1.527,1.22,0.799,0.443,0.205,Longshot,0.2972
+WR,2024,Tahj Washington,241.0,drafted,fits on 2011-2023,4.533,2.447,1.764,1.169,0.589,0.297,Longshot,0.5787
+WR,2024,Cornelius Johnson,253.0,drafted,fits on 2011-2023,2.164,1.464,1.077,0.698,0.389,0.186,Longshot,0.2927
+WR,2025,Travis Hunter,2.0,drafted,fits on 2011-2023,77.209,65.662,47.478,26.624,10.109,2.171,Blue Chip,10.7618
+WR,2025,Tetairoa McMillan,8.0,drafted,fits on 2011-2023,63.823,49.552,31.825,16.543,6.111,1.413,Cornerstone,8.4912
+WR,2025,Emeka Egbuka,19.0,drafted,fits on 2011-2023,67.315,47.031,29.145,15.851,5.555,1.486,Cornerstone,8.7129
+WR,2025,Matthew Golden,23.0,drafted,fits on 2011-2023,45.972,33.251,20.757,10.663,4.142,1.076,Cornerstone,5.995
+WR,2025,Jayden Higgins,34.0,drafted,fits on 2011-2023,44.519,33.369,22.447,11.778,4.84,1.31,Cornerstone,5.9268
+WR,2025,Luther Burden,39.0,drafted,fits on 2011-2023,56.551,38.076,24.932,13.744,5.331,1.627,Cornerstone,7.3293
+WR,2025,Tre Harris,55.0,drafted,fits on 2011-2023,24.171,15.849,9.416,4.935,2.014,0.599,Upside,3.0733
+WR,2025,Jack Bech,58.0,drafted,fits on 2011-2023,22.927,15.013,8.981,4.715,1.967,0.604,Upside,2.9183
+WR,2025,Kyle Williams,69.0,drafted,fits on 2011-2023,29.443,13.768,5.742,3.347,1.219,0.526,Upside,3.4364
+WR,2025,Isaac TeSlaa,70.0,drafted,fits on 2011-2023,20.579,14.862,10.53,5.721,2.56,0.813,Contributor,2.7476
+WR,2025,Pat Bryant,74.0,drafted,fits on 2011-2023,15.496,10.114,6.298,3.409,1.499,0.499,Upside,1.986
+WR,2025,Jaylin Noel,79.0,drafted,fits on 2011-2023,13.876,7.758,3.549,2.05,0.869,0.374,Longshot,1.6796
+WR,2025,Savion Williams,87.0,drafted,fits on 2011-2023,11.558,7.582,4.879,2.711,1.227,0.428,Longshot,1.4924
+WR,2025,Tai Felton,102.0,drafted,fits on 2011-2023,11.236,7.386,4.774,2.66,1.227,0.438,Longshot,1.4533
+WR,2025,Chimere Dike,103.0,drafted,fits on 2011-2023,8.247,4.403,1.963,1.185,0.518,0.242,Longshot,0.991
+WR,2025,Dont'e Thornton,108.0,drafted,fits on 2011-2023,10.507,7.306,5.171,2.924,1.403,0.512,Upside,1.397
+WR,2025,Arian Smith,110.0,drafted,fits on 2011-2023,6.535,4.14,2.63,1.526,0.718,0.274,Longshot,0.8393
+WR,2025,Jaylin Lane,128.0,drafted,fits on 2011-2023,5.665,3.066,1.43,0.898,0.408,0.201,Longshot,0.6866
+WR,2025,Jalen Royals,133.0,drafted,fits on 2011-2023,11.28,8.277,6.321,3.583,1.817,0.689,Upside,1.5417
+WR,2025,Elic Ayomanor,136.0,drafted,fits on 2011-2023,11.897,8.72,6.631,3.735,1.917,0.737,Upside,1.6246
+WR,2025,Jordan Watkins,138.0,drafted,fits on 2011-2023,5.412,3.465,2.261,1.334,0.658,0.267,Longshot,0.7009
+WR,2025,KeAndre Lambert-Smith,158.0,drafted,fits on 2011-2023,4.253,2.335,1.131,0.731,0.348,0.182,Longshot,0.5198
+WR,2025,Tory Horton,166.0,drafted,fits on 2011-2023,8.966,4.001,1.906,1.256,0.552,0.311,Longshot,1.0571
+WR,2025,LaJohntay Wester,203.0,drafted,fits on 2011-2023,7.258,3.259,1.589,1.075,0.479,0.276,Longshot,0.8594
+WR,2025,Jimmy Horn,208.0,drafted,fits on 2011-2023,5.845,3.365,1.712,1.079,0.541,0.292,Longshot,0.7243
+WR,2025,Tez Johnson,235.0,drafted,fits on 2011-2023,6.152,2.78,1.383,0.954,0.435,0.257,Longshot,0.7314
+WR,2025,Ricky White,238.0,drafted,fits on 2011-2023,4.655,3.381,2.654,1.627,0.884,0.381,Longshot,0.644
+WR,2025,Kaden Prather,240.0,drafted,fits on 2011-2023,3.936,2.727,2.015,1.243,0.672,0.297,Longshot,0.5327
+WR,2025,Konata Mumpfield,242.0,drafted,fits on 2011-2023,7.012,3.342,1.786,1.221,0.577,0.347,Longshot,0.8467
+WR,2025,Dominic Lovett,244.0,drafted,fits on 2011-2023,6.981,3.328,1.781,1.217,0.58,0.352,Longshot,0.8432
+WR,2025,Junior Bergen,252.0,drafted,fits on 2011-2023,3.321,2.021,1.148,0.771,0.408,0.234,Longshot,0.4238
+WR,2026,Carnell Tate,4.0,drafted,fits on 2011-2023,72.824,59.185,39.352,20.976,7.543,1.614,Blue Chip,9.8558
+WR,2026,Jordyn Tyson,8.0,drafted,fits on 2011-2023,79.856,63.406,44.448,25.664,9.351,2.356,Blue Chip,10.8901
+WR,2026,Makai Lemon,20.0,drafted,fits on 2011-2023,53.705,39.955,25.088,12.921,4.906,1.212,Cornerstone,7.0521
+WR,2026,KC Concepcion,24.0,drafted,fits on 2011-2023,67.868,49.108,32.754,18.242,6.855,1.929,Cornerstone,8.9645
+WR,2026,Omar Cooper,30.0,drafted,fits on 2011-2023,34.863,23.366,13.561,6.915,2.682,0.736,Contributor,4.4315
+WR,2026,De'Zhaun Stribling,33.0,drafted,fits on 2011-2023,29.829,19.735,11.558,5.944,2.358,0.673,Contributor,3.7883
+WR,2026,Denzel Boston,39.0,drafted,fits on 2011-2023,31.283,21.764,13.786,7.164,2.98,0.873,Contributor,4.0596
+WR,2026,Germie Bernard,47.0,drafted,fits on 2011-2023,22.628,14.793,8.862,4.647,1.928,0.59,Upside,2.8792
+WR,2026,Antonio Williams,71.0,drafted,fits on 2011-2023,20.263,13.246,8.017,4.253,1.814,0.575,Upside,2.5843
+WR,2026,Malachi Fields,74.0,drafted,fits on 2011-2023,17.465,11.399,7.004,3.758,1.629,0.53,Upside,2.2329
+WR,2026,Caleb Douglas,75.0,drafted,fits on 2011-2023,19.497,13.404,8.851,4.752,2.132,0.702,Upside,2.5465
+WR,2026,Zachariah Branch,79.0,drafted,fits on 2011-2023,17.132,11.78,7.885,4.274,1.944,0.655,Upside,2.244
+WR,2026,Ja'Kobi Lane,80.0,drafted,fits on 2011-2023,16.345,11.243,7.576,4.115,1.898,0.652,Upside,2.1442
+WR,2026,Chris Brazzell II,83.0,drafted,fits on 2011-2023,21.894,12.166,7.819,4.481,1.891,0.716,Upside,2.7309
+WR,2026,Ted Hurst,84.0,drafted,fits on 2011-2023,16.301,11.811,8.641,4.74,2.281,0.804,Upside,2.1956
+WR,2026,Zavion Thomas,89.0,drafted,fits on 2011-2023,19.131,10.574,6.909,4.0,1.729,0.678,Upside,2.3909
+WR,2026,Chris Bell,94.0,drafted,fits on 2011-2023,8.807,4.958,2.395,1.441,0.652,0.309,Longshot,1.0758
+WR,2026,Brenen Thompson,105.0,drafted,fits on 2011-2023,8.232,5.464,3.678,2.099,1.012,0.386,Longshot,1.076
+WR,2026,Elijah Sarratt,115.0,drafted,fits on 2011-2023,9.881,6.891,4.934,2.793,1.387,0.53,Longshot,1.3188
+WR,2026,Kaden Wetjen,121.0,drafted,fits on 2011-2023,6.272,4.452,3.357,1.989,0.992,0.385,Longshot,0.8507
+WR,2026,Skyler Bell,125.0,drafted,fits on 2011-2023,5.595,3.574,2.324,1.364,0.671,0.272,Longshot,0.7236
+WR,2026,Bryce Lance,136.0,drafted,fits on 2011-2023,8.689,6.438,5.082,2.941,1.528,0.603,Upside,1.2008
+WR,2026,Colbie Young,140.0,drafted,fits on 2011-2023,5.6,3.787,2.678,1.585,0.807,0.331,Longshot,0.7438
+WR,2026,Reggie Virgil,143.0,drafted,fits on 2011-2023,5.38,3.646,2.593,1.54,0.791,0.329,Longshot,0.7159
+WR,2026,Kendrick Law,168.0,drafted,fits on 2011-2023,5.751,4.116,3.152,1.88,0.992,0.414,Longshot,0.7862
+WR,2026,Cyrus Allen,176.0,drafted,fits on 2011-2023,4.043,2.358,1.253,0.819,0.409,0.222,Longshot,0.5055
+WR,2026,Kevin Coleman,177.0,drafted,fits on 2011-2023,5.962,4.264,3.259,1.934,1.04,0.443,Longshot,0.815
+WR,2026,Barion Brown,190.0,drafted,fits on 2011-2023,9.516,5.288,3.774,2.336,1.144,0.533,Longshot,1.2131
+WR,2026,Josh Cameron,191.0,drafted,fits on 2011-2023,3.543,2.082,1.127,0.746,0.382,0.214,Longshot,0.4454
+WR,2026,Malik Benson,195.0,drafted,fits on 2011-2023,3.993,2.916,2.342,1.446,0.794,0.35,Longshot,0.5562
+WR,2026,CJ Daniels,197.0,drafted,fits on 2011-2023,2.875,1.908,1.354,0.849,0.457,0.209,Longshot,0.3831
+WR,2026,Emmanuel Henderson Jr.,199.0,drafted,fits on 2011-2023,3.897,2.851,2.301,1.422,0.791,0.355,Longshot,0.5442
+WR,2026,CJ Williams,203.0,drafted,fits on 2011-2023,2.995,2.1,1.613,1.015,0.561,0.258,Longshot,0.4104
+WR,2026,Lewis Bond,204.0,drafted,fits on 2011-2023,2.563,1.712,1.236,0.783,0.43,0.202,Longshot,0.3435
+WR,2026,Anthony Smith,218.0,drafted,fits on 2011-2023,2.861,2.13,1.788,1.141,0.647,0.299,Longshot,0.4061
+WR,2026,Deion Burks,254.0,drafted,fits on 2011-2023,2.676,1.894,1.477,0.942,0.535,0.255,Longshot,0.3697
+WR,2027,Jeremiah Smith,1.0,projected,fits on 2011-2023,87.935,75.334,56.497,34.511,12.785,3.017,Blue Chip,12.4364
+WR,2027,Charlie Becker,5.0,projected,fits on 2011-2023,65.756,51.512,33.333,17.352,6.429,1.486,Cornerstone,8.7779
+WR,2027,Nick Marsh,25.0,projected,fits on 2011-2023,70.583,52.085,34.926,19.631,7.193,1.926,Cornerstone,9.3736
+WR,2027,Reed Harris,27.0,projected,fits on 2011-2023,39.199,26.614,15.361,7.803,2.944,0.772,Contributor,4.9898
+WR,2027,Jackson Harris,30.0,projected,fits on 2011-2023,38.111,26.925,16.839,8.695,3.451,0.938,Contributor,4.9481
+WR,2027,KJ Duff,35.0,projected,fits on 2011-2023,55.764,37.357,24.441,13.463,5.2,1.583,Cornerstone,7.2173
+WR,2027,Cam Coleman,38.0,projected,fits on 2011-2023,51.582,33.762,22.076,12.148,4.768,1.5,Cornerstone,6.6433
+WR,2027,Ryan Coleman-Williams,53.0,projected,fits on 2011-2023,48.162,31.006,20.298,11.198,4.492,1.463,Cornerstone,6.1853
+WR,2027,Wyatt Young,63.0,projected,fits on 2011-2023,39.753,24.613,16.205,9.031,3.651,1.222,Contributor,5.0697
+WR,2027,Deuce Alexander,65.0,projected,fits on 2011-2023,16.74,10.914,6.733,3.622,1.562,0.507,Upside,2.1408
+WR,2027,Ryan Wingo,70.0,projected,fits on 2011-2023,34.943,21.232,14.135,7.918,3.297,1.16,Contributor,4.4491
+WR,2027,Amare Thomas,72.0,projected,fits on 2011-2023,25.232,12.187,5.618,3.347,1.298,0.594,Upside,2.9841
+WR,2027,Junior Sherrill,78.0,projected,fits on 2011-2023,12.649,7.072,3.27,1.903,0.818,0.359,Longshot,1.5333
+WR,2027,Bryant Wesco Jr,92.0,projected,fits on 2011-2023,15.273,10.525,7.149,3.906,1.832,0.643,Upside,2.0084
+WR,2027,Mario Craver,103.0,projected,fits on 2011-2023,25.75,15.225,10.441,5.978,2.628,1.006,Contributor,3.2805
+WR,2027,Omarion Miller,105.0,projected,fits on 2011-2023,12.602,8.722,6.059,3.364,1.618,0.59,Upside,1.6673
+WR,2027,Jordan Faison,117.0,projected,fits on 2011-2023,9.478,5.339,2.557,1.532,0.699,0.333,Longshot,1.157
+WR,2027,Duce Robinson,131.0,projected,fits on 2011-2023,8.009,4.535,2.213,1.351,0.624,0.303,Longshot,0.9815
+WR,2027,Braden Pegan,132.0,projected,fits on 2011-2023,8.745,6.131,4.446,2.554,1.272,0.488,Longshot,1.1723
+WR,2027,Cooper Barkate,141.0,projected,fits on 2011-2023,14.441,8.859,7.01,4.277,2.002,0.822,Upside,1.9035
+WR,2027,Carlos Hernandez,143.0,projected,fits on 2011-2023,6.372,3.638,1.827,1.14,0.543,0.276,Longshot,0.7857
+WR,2027,Collin Dixon,149.0,projected,fits on 2011-2023,7.956,5.607,4.125,2.385,1.227,0.492,Longshot,1.0723
+WR,2027,Isaiah Sategna III,150.0,projected,fits on 2011-2023,4.303,2.36,1.144,0.736,0.353,0.187,Longshot,0.5259
+WR,2027,Justin Bowick,161.0,projected,fits on 2011-2023,6.242,4.343,3.177,1.872,0.974,0.403,Longshot,0.8396
+WR,2027,Nyck Harbor,167.0,projected,fits on 2011-2023,4.803,2.779,1.447,0.928,0.46,0.246,Longshot,0.5975
+WR,2027,Chris Marshall,177.0,projected,fits on 2011-2023,6.73,5.058,4.126,2.447,1.324,0.551,Longshot,0.9432
+WR,2027,Mike Matthews,188.0,projected,fits on 2011-2023,11.11,6.502,4.934,3.041,1.5,0.683,Longshot,1.4442
+WR,2027,TJ Moore,195.0,projected,fits on 2011-2023,10.564,6.19,4.729,2.928,1.456,0.67,Longshot,1.3758
+WR,2027,Umari Hatcher,202.0,projected,fits on 2011-2023,4.382,3.102,2.368,1.444,0.785,0.345,Longshot,0.599
+WR,2027,Chase Sowell,214.0,projected,fits on 2011-2023,5.952,2.928,1.666,1.161,0.551,0.331,Longshot,0.7279
+WR,2027,Kenny Johnson,215.0,projected,fits on 2011-2023,3.229,1.91,1.046,0.699,0.365,0.209,Longshot,0.4075
+WR,2027,Tre Richardson,219.0,projected,fits on 2011-2023,7.941,4.957,4.256,2.737,1.417,0.671,Longshot,1.0749
+WR,2027,Cayden Lee,227.0,projected,fits on 2011-2023,3.477,2.492,1.957,1.221,0.683,0.313,Longshot,0.4811
+WR,2027,Anthony Evans III,247.0,projected,fits on 2011-2023,3.172,2.286,1.813,1.143,0.646,0.3,Longshot,0.4409

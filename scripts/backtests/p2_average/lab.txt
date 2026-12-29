@@ -1,0 +1,73 @@
+p2_average/lab.py: the page's odds averaged with v3's, against the page. Target B2S (best two of Years 1-3 averaged). Classes 2011-2023, 13 classes, each held out. Differences are full-sample points; brackets are 95% ranges from redrawing classes
+
+==== WR: 414 drafted, classes 2011-2023, 39 at 14+; hits at 10/12/14/16/18/20: 90/61/39/22/9/3 ====
+the page's odds and points here against its own file: largest gap 0.0005 points of odds, 0.00005 of order points
+v3's odds against its own file: largest gap 0.000 points of odds
+error, six marks: page 0.2119, average 0.2085, change -0.0034 [95% -0.0059, -0.0011], lower in 9 of 13 classes
+  at each mark: 10+ -0.0071  12+ -0.0058  14+ -0.0036  16+ -0.0010  18+ -0.0016  20+ -0.0011
+  AUC at 14+: 0.822 to 0.834
+order, pairs right in 100: average against the page's   85.13% against 85.01%: +0.12 [95% -0.41, +0.66], better in 6 of 13 classes
+  average against draft order  85.13% against 84.12%: +1.01 [95% +0.08, +1.88], better in 11 of 13 classes
+  the page against draft order 85.01% against 84.12%: +0.89 [95% +0.04, +1.63], better in 10 of 13 classes
+  v3 alone against the page's  84.99% against 85.01%: -0.02 [95% -1.10, +0.97], better in 7 of 13 classes
+said and did, 14 bands of 20+: average, more than 8 points off: 14+ 30-50%: said 38, did 48 (21)
+  the page as it is (15 bands): none
+  every band of the average: 10+ 0-10%: said 6, did 3 (184); 10+ 10-30%: said 17, did 21 (117); 10+ 30-50%: said 38, did 39 (57); 10+ 50-70%: said 59, did 59 (37); 12+ 0-10%: said 5, did 2 (242); 12+ 10-30%: said 18, did 26 (109); 12+ 30-50%: said 40, did 37 (43); 14+ 0-10%: said 4, did 4 (298); 14+ 10-30%: said 18, did 16 (91); 14+ 30-50%: said 38, did 48 (21); 16+ 0-10%: said 3, did 2 (349); 16+ 10-30%: said 16, did 20 (61); 18+ 0-10%: said 2, did 2 (408); 20+ 0-10%: said 1, did 1 (414)
+  beside the rule: the average's worst band is 2.08 standard errors off; odds exactly right stay under 2.89 95% of the time and fail (c) as written 81% of the time -> inside luck. The page's worst 1.85 against 2.93. Players-weighted miss over all bands: average 1.41 points, page 1.47
+hits in the first 39 names by points, all classes in one list: page 15, average 15, v3 14, first 39 drafted 13
+forward in time, 2016-2023 (256 players): error -0.0046 [95% -0.0085, -0.0012], lower in 7 of 8; order 83.83% against 83.18%: +0.65 [95% -0.25, +1.57], better in 4 of 8 classes
+THE RULE, WR: (a error) yes, (b order) yes, (c said and did) NO, (d classes) yes, (e head mark) yes   -> FAILS ON (c) ALONE, inside luck: not a pass, back to the owner
+past players, moved most in order points (14+ odds, points, what he did):
+  2022 Jameson Williams (pick 12): 22% to 30%, 5.8 to 7.5, did 10.6
+  2021 Rondale Moore (pick 49): 22% to 29%, 6.2 to 7.8, did 9.5
+  2015 Dorial Green-Beckham (pick 40): 13% to 19%, 3.5 to 5.0, did 7.1
+  2020 KJ Hamler (pick 46): 15% to 21%, 4.6 to 5.9, did 3.8
+  2015 Jaelen Strong (pick 70): 14% to 20%, 4.4 to 5.7, did 2.4
+  2020 Brandon Aiyuk (pick 25): 16% to 20%, 4.2 to 5.4, did 14.5
+  2019 Andy Isabella (pick 62): 19% to 12%, 5.9 to 4.5, did 4.0
+  2013 Aaron Dobson (pick 59): 23% to 16%, 7.1 to 5.8, did 5.1
+  2016 Josh Doctson (pick 22): 27% to 18%, 7.0 to 5.8, did 7.6
+  2012 A.J. Jenkins (pick 30): 24% to 17%, 6.3 to 5.3, did 2.8
+  2017 Zay Jones (pick 37): 22% to 15%, 5.8 to 4.8, did 7.7
+  2016 Chris Moore (pick 107): 10% to 5%, 2.6 to 1.7, did 3.8
+2027 prospects with no college numbers on file (they get the average for their slot): Justin Bowick, Umari Hatcher, Chase Sowell, Cayden Lee, Anthony Evans III
+  2025 (31): Emeka Egbuka 37% to 29% (order 2 to 2); Travis Hunter 42% to 47% (order 1 to 1); Tre Harris 14% to 9% (order 8 to 8); Jayden Higgins 18% to 22% (order 6 to 6); Jack Bech 12% to 9% (order 9 to 9); Arian Smith 6% to 3% (order 18 to 23)
+  2026 (36): Omar Cooper 18% to 14% (order 5 to 5); De'Zhaun Stribling 16% to 12% (order 6 to 7); Germie Bernard 12% to 9% (order 9 to 8); Chris Brazzell II 11% to 8% (order 8 to 9); Antonio Williams 11% to 8% (order 11 to 10); Malachi Fields 10% to 7% (order 12 to 14)
+  2027 (34): Reed Harris 22% to 15% (order 6 to 8); Deuce Alexander 10% to 7% (order 13 to 13); Jeremiah Smith 54% to 56% (order 1 to 1); Nick Marsh 37% to 35% (order 2 to 2); Jackson Harris 18% to 17% (order 9 to 9); Ryan Coleman-Williams 19% to 20% (order 7 to 6)
+wrote odds_WR.csv: 550 rows
+
+==== RB: 283 drafted, classes 2011-2023, 36 at 14+; hits at 10/12/14/16/18/20: 76/53/36/25/16/7 ====
+the page's odds and points here against its own file: largest gap 0.0005 points of odds, 0.00005 of order points
+v3's odds against its own file: largest gap 0.000 points of odds
+error, six marks: page 0.2437, average 0.2372, change -0.0064 [95% -0.0114, -0.0012], lower in 11 of 13 classes
+  at each mark: 10+ -0.0014  12+ -0.0047  14+ -0.0134  16+ -0.0110  18+ -0.0061  20+ -0.0021
+  AUC at 14+: 0.863 to 0.872
+order, pairs right in 100: average against the page's   84.93% against 84.66%: +0.27 [95% -0.28, +0.78], better in 9 of 13 classes
+  average against draft order  84.93% against 83.02%: +1.91 [95% -0.74, +4.21], better in 9 of 13 classes
+  the page against draft order 84.66% against 83.02%: +1.64 [95% -0.68, +3.76], better in 10 of 13 classes
+  v3 alone against the page's  84.54% against 84.66%: -0.12 [95% -1.08, +0.72], better in 7 of 13 classes
+said and did, 15 bands of 20+: average, more than 8 points off: 10+ 50-70%: said 59, did 73 (33)
+  the page as it is (14 bands): 10+ 50-70%: said 59, did 76 (29); 12+ 30-50%: said 38, did 49 (35)
+  every band of the average: 10+ 0-10%: said 4, did 5 (88); 10+ 10-30%: said 19, did 15 (106); 10+ 30-50%: said 39, did 41 (32); 10+ 50-70%: said 59, did 73 (33); 12+ 0-10%: said 4, did 6 (136); 12+ 10-30%: said 16, did 12 (83); 12+ 30-50%: said 39, did 43 (37); 14+ 0-10%: said 4, did 3 (193); 14+ 10-30%: said 19, did 19 (57); 14+ 30-50%: said 36, did 40 (20); 16+ 0-10%: said 3, did 3 (216); 16+ 10-30%: said 17, did 17 (53); 18+ 0-10%: said 2, did 3 (246); 18+ 10-30%: said 15, did 11 (28); 20+ 0-10%: said 1, did 0 (271)
+  beside the rule: the average's worst band is 1.59 standard errors off; odds exactly right stay under 2.90 95% of the time and fail (c) as written 84% of the time -> inside luck. The page's worst 1.86 against 2.89. Players-weighted miss over all bands: average 1.50 points, page 1.83
+hits in the first 36 names by points, all classes in one list: page 20, average 19, v3 20, first 36 drafted 20
+forward in time, 2016-2023 (171 players): error -0.0093 [95% -0.0130, -0.0060], lower in 8 of 8; order 87.88% against 87.03%: +0.85 [95% +0.34, +1.34], better in 7 of 8 classes
+THE RULE, RB: (a error) yes, (b order) yes, (c said and did) NO, (d classes) yes, (e head mark) yes   -> FAILS ON (c) ALONE, inside luck: not a pass, back to the owner
+past players, moved most in order points (14+ odds, points, what he did):
+  2022 Rachaad White (pick 91): 18% to 34%, 6.4 to 8.5, did 14.6
+  2016 Devontae Booker (pick 136): 12% to 23%, 3.8 to 5.8, did 8.0
+  2013 Giovani Bernard (pick 37): 42% to 59%, 11.2 to 13.0, did 14.2
+  2014 Bishop Sankey (pick 54): 24% to 32%, 7.3 to 8.6, did 5.5
+  2022 Breece Hall (pick 36): 34% to 44%, 9.9 to 11.1, did 16.4
+  2017 Dalvin Cook (pick 41): 30% to 39%, 9.1 to 10.2, did 17.4
+  2023 Evan Hull (pick 176): 9% to 6%, 3.2 to 1.7, did 0.0
+  2018 Ronald Jones II (pick 38): 31% to 24%, 8.7 to 7.7, did 11.9
+  2012 Doug Martin (pick 31): 49% to 39%, 11.2 to 10.3, did 13.4
+  2019 Josh Jacobs (pick 24): 45% to 36%, 11.2 to 10.2, did 15.1
+  2012 David Wilson (pick 32): 48% to 39%, 11.1 to 10.2, did 2.4
+  2018 Nick Chubb (pick 35): 30% to 24%, 8.7 to 7.7, did 16.6
+2027 prospects with no college numbers on file (they get the average for their slot): Cole Tabb, Daylan Smothers, Eli Gillman
+  2025 (25): Cam Skattebo 15% to 27% (order 7 to 6); Woody Marks 11% to 5% (order 9 to 14); Ashton Jeanty 88% to 82% (order 1 to 1); Jaydon Blue 7% to 3% (order 12 to 18); RJ Harvey 21% to 24% (order 5 to 5); Omarion Hampton 62% to 64% (order 2 to 2)
+  2026 (12): Jadarian Price 32% to 20% (order 2 to 2); Emmett Johnson 8% to 13% (order 5 to 3); Jeremiyah Love 96% to 91% (order 1 to 1); Kaelon Black 9% to 6% (order 4 to 5); Jam Miller 3% to 1% (order 10 to 11); Adam Randall 6% to 4% (order 6 to 7)
+  2027 (21): Jadan Baugh 54% to 49% (order 1 to 1); Wayshawn Parker 17% to 20% (order 3 to 3); Cole Tabb 6% to 4% (order 9 to 11); Nate Frazier 8% to 6% (order 8 to 8); Mark Fletcher Jr 5% to 4% (order 10 to 10); DeSean Bishop 5% to 4% (order 11 to 9)
+wrote odds_RB.csv: 360 rows
