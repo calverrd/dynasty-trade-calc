@@ -4887,7 +4887,7 @@
       const S = pmnSeasonAgg(p);
       if (!S) return `<div class="pmn-panel p-3.5">${pmnLbl('This season')}<div class="text-xs ${PMN_MUT} mt-1">${STATS.index ? statsWait(STATS.index.current) : STATS.err || 'Loading stats…'}</div></div>`;
       const SL = pmnSeasonLbl(S.y), snote = SL.note ? `<div class="text-[10.5px] ${PMN_MUT}">${SL.note}</div>` : '';
-      if (S.none) return `<div class="pmn-panel p-3.5">${pmnLbl(SL.t)}<div class="text-xs ${PMN_MUT} mt-1">No ${S.y} regular-season games.</div>${snote}${pmnProjLine(p, S, SL)}</div>`;
+      if (S.none) return `<div class="pmn-panel p-3.5">${pmnLbl(SL.t)}<div class="text-xs ${PMN_MUT} mt-1">No ${S.y} regular-season games.</div>${snote}${(pmnPj(p) || {}).v > 0 ? pmnProjLine(p, S, SL) : ''}</div>`;   // no projection: no line, so no Schedule Edge chip by itself either
       const A = S.A, f = statsFmt;
       const dx = A.dxp != null && (A.dxBase === 'usage' || A.xfp > 0) ? ` (${f('dxp', A.dxp)} ${A.dxBase === 'usage' ? '± usage' : '± xFP before bonuses'})` : '';
       const U = { RB: [['snpp', 'Snaps'], ['rshp', 'Rush share'], ['tsh', 'Target share']], WR: [['tsh', 'Target share'], ['aysh', 'Air-yards share'], ['snpp', 'Snaps']], TE: [['tsh', 'Target share'], ['aysh', 'Air-yards share'], ['snpp', 'Snaps']], QB: [['epag', 'EPA/G'], ['ry', 'Rush yd'], ['snpp', 'Snaps']] }[S.pos] || [];
@@ -9134,7 +9134,7 @@
       if (week === 99) return { week: null, games: [] };
       const games = all.filter(g => g.w === week).sort((a, b) => (a.ko || 9e15) - (b.ko || 9e15) || (a.hn < b.hn ? -1 : 1));
       // (Dec 29) the schedule lists every Week 18 game at one time, Sunday noon Central, until the league sets the real ones. A week that is all one kickoff is waiting for its times: `tbd`
-      const tbd = games.length > 1 && games.every(g => g.ko != null && g.ko === games[0].ko); if (tbd) games.forEach(g => { g.tbd = true; });
+      const timed = games.filter(g => g.ko != null), tbd = timed.length > 1 && timed.every(g => g.ko === timed[0].ko); if (tbd) timed.forEach(g => { g.tbd = true; });   // a game with no time at all doesn't switch it off
       return { week, games, tbd };
     }
     const wxWhen = g => (g.ko == null ? 'Time not set' : g.tbd ? 'Day and time not set yet' : `${wxDay(g.ko)}, ${wxTime(g.ko)}`);
@@ -12156,7 +12156,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
-      ['Dec 29', 'Weather: two small display fixes. An hour\'s top gust is never shown lower than that hour\'s wind, and a week whose kickoff times the league hasn\'t set yet (Week 18) says so instead of showing noon on Sunday for every game. No forecast, percent or projection changes.'],
+      ['Dec 29', 'Weather: two small display fixes. An hour\'s top gust is never shown lower than that hour\'s wind, and a week whose kickoff times the league hasn\'t set yet (Week 18) says so instead of showing the same Sunday time for every game. No forecast, percent or projection changes.'],
       ['Dec 29', 'Player card: a player with no game yet this season shows his projection for the week too. His card used to stop at "No 2026 regular-season games".'],
       ['Dec 29', 'Weekly Report: Movers has a second view, Usage 2.0 Beta. It lists who is gaining and losing work by a forecast of usage, with no points scored in it. It adds quarterbacks, says which teammate was out or back, keeps players who got hurt apart, and shows every team\'s backs and receivers. Over 2016–2025 its running back, receiver and tight end lists moved the right way by more than the current ones in all ten seasons. It hasn\'t been checked on this season yet. The current list still opens first.'],
       ['Dec 29', 'Projections: a player listed Questionable on his team\'s final injury report who missed the last practice, hurt or ill, loses 1 point. Players like that who went on to play have scored about a point less than their projection (259 games, 2016–2026). It usually touches fewer than five players a week. The evidence is thin: it failed the test we set for it, so read it as a small nudge.'],
