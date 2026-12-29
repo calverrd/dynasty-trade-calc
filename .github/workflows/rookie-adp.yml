@@ -3,7 +3,7 @@ name: Rookie draft averages
 # Average picks in real rookie drafts of public Sleeper leagues -> data/rookie-adp.json (the Draft Board's order and odds,
 # scripts/drafts/rookie_adp.py). Every two hours from the last days of April through May 9, because the owner's leagues draft on the
 # Sunday after the NFL draft and the drafts still under way that day carry most of the news (scripts/backtests/draft_avail, test 5);
-# once a day after that through August. Before the NFL draft is over the script stops at once.
+# once a day after that through August. Before the NFL draft is over the script stops at once; only the experts' order for draft night is read then.
 # About 3,000 leagues at 5 calls a second: 10-12 minutes, inside the script's own 25.
 on:
   schedule:
@@ -42,6 +42,10 @@ jobs:
           path: .adp-state
           key: adp-state-${{ github.run_id }}
           restore-keys: adp-state-
+      # the experts' last order from before the draft ends -> data/draft-night.json, what the board goes by that evening until three real drafts are in (J71). It never fails the job:
+      # a file it can't use leaves the one already written. Run it by hand in mid-April for the rehearsal.
+      - name: The experts' order for draft night
+        run: python scripts/drafts/draft_night.py . "$(date -u +%Y)"
       - name: Read the drafts
         env:
           TRADE_STATE: .trade-state/leagues.json
@@ -58,6 +62,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/rookie-adp.json
+          if [ -f data/draft-night.json ]; then git add data/draft-night.json; fi
           if git diff --cached --quiet; then echo "Nothing new."; else
             git commit -m "Rookie draft averages ($(date -u +%FT%H:%MZ))"
             for i in 1 2 3; do

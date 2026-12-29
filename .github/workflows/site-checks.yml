@@ -11,7 +11,7 @@ name: Site checks
 on:
   push:
     branches: [main]
-    paths: ["*.html", "newlook.js", "newlook.css", "glass.css", "tidy.js", "tidy.css", "tidy-pc.css", "tidy-look.css", "tidy-frames.js", "tidy-frames.css", "beta-classes.js", "ktc.json", "data/**", "tests/site/**", "scripts/update-ktc.mjs", "scripts/log/card_log.mjs", "scripts/log/card_replay.mjs", "scripts/trades/crawl_trades.py", "scripts/predraft/sync_boards.py", "scripts/predraft/fetch_board.py", "tests/predraft/test_fetch_board.py", "scripts/snapshot_class.py", "scripts/requirements.txt", "scripts/refresh/check_games.py", "scripts/backtests/rookies_v2/**", "scripts/backtests/weather_report/out/**", "scripts/backtests/weather_proj/out/**", ".github/workflows/stats-refresh.yml", ".github/workflows/site-checks.yml", "scripts/drafts/rookie_adp.py", "scripts/news/**", "tests/news/**", ".github/workflows/news.yml"]
+    paths: ["*.html", "newlook.js", "newlook.css", "glass.css", "tidy.js", "tidy.css", "tidy-pc.css", "tidy-look.css", "tidy-frames.js", "tidy-frames.css", "beta-classes.js", "ktc.json", "data/**", "tests/site/**", "scripts/update-ktc.mjs", "scripts/log/card_log.mjs", "scripts/log/card_replay.mjs", "scripts/trades/crawl_trades.py", "scripts/predraft/sync_boards.py", "scripts/predraft/fetch_board.py", "tests/predraft/test_fetch_board.py", "scripts/snapshot_class.py", "scripts/requirements.txt", "scripts/refresh/check_games.py", "scripts/backtests/rookies_v2/**", "scripts/backtests/weather_report/out/**", "scripts/backtests/weather_proj/out/**", ".github/workflows/stats-refresh.yml", ".github/workflows/site-checks.yml", "scripts/drafts/**", "scripts/news/**", "tests/news/**", ".github/workflows/news.yml"]
   schedule:
     - cron: "47 12 * * *"     # daily, 12:47 UTC (6:47am Central), after the 11:17 value update
   workflow_dispatch:
@@ -202,6 +202,14 @@ jobs:
       - name: Rookie draft averages
         if: ${{ !cancelled() }}
         run: python3 tests/site/check_rookie_adp.py .
+
+      # draft night (J71, Dec 29): the evening the NFL draft ends, before any real rookie draft. The experts' order as a file (made-up ones, no network, a few seconds), then the list on the real page, clock on May 1 2027
+      - name: Draft night, the experts' file
+        if: ${{ !cancelled() }}
+        run: python3 tests/site/check_draft_night_file.py .
+      - name: Draft night, the page
+        if: ${{ !cancelled() }}
+        run: node tests/site/prices.mjs run check_draft_night.mjs   # Tailwind from its CDN, as the Draft Board step
 
       # the calculator's draft-pick values on made-up leagues of 8-32 teams (Dec 14, Gemini's trade calculator confirmation):
       # no later pick worth more, one FantasyCalc / KTC ratio past the priced rounds, and the Consolidation line's wording

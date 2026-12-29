@@ -667,16 +667,37 @@
     const dlKind = v => (v.sf || v.teams === 24 ? 'superflex' : 'oneqb');
     const dlPair = v => ((DL && DL.record && DL.record.pairs) || {})[dlKind(v)] || {};
     const dlOff = () => { const R = dlRow(); return !!(R && dlPair(R.v).off); };
-    const dlMix = () => (DL.w === 0.5 ? "Half is the market's price, half is our value" : DL.w === 0.75 ? "Three quarters is the market's price, a quarter is our value" : `${Math.round(100 * DL.w)}% is the market's price, ${Math.round(100 * (1 - DL.w))}% is our value`);   // follows the file's weight (N229)
+    const dlMix = (w = DL.w) => (w === 0.5 ? "Half is the market's price, half is our value" : w === 0.75 ? "Three quarters is the market's price, a quarter is our value" : `${Math.round(100 * w)}% is the market's price, ${Math.round(100 * (1 - w))}% is our value`);   // follows the file's weight (N229)
     const DLP = ['QB', 'RB', 'WR', 'TE'];
+    // ---------- draft night (J71; plan, code and record: scripts/backtests/draft_night) ----------
+    // The evening the NFL draft ends there's no settled rookie market yet. Until three real drafts of this format are in (RADP), and for three days at most, a rookie's place is an estimate:
+    // log(place) = a line in log(his NFL pick), log(his place in the experts' last order from before the draft ended) and his position, a QB with his own slope on the pick (NUMBERS.md N266).
+    // On 2021-2026's real drafts it missed by 4.2 places over the first 36, the board's old estimate by about 7. The list that evening is half that price and half our value (N267); with one QB a man's
+    // price also slides as the room passes him: still there after c picks, he can't have been worth a place before c + 1 (N268). data/draft-night.json: scripts/drafts/draft_night.py.
+    let DN = null, DNK = null;   // the file; its two orders keyed as this page keys names
+    fetch('./data/draft-night.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).then(d => { if (d && d.fit && d.forms) { DN = d; keyed(() => { DNK = Object.fromEntries(['sf', 'oneqb'].map(f => [f, d[f].map(([pos, n]) => `${pos}|${keyName(n)}`)])); }); try { render(); } catch (e) { /* not ready */ } } }).catch(() => {});
+    const dnFmt = () => (CTX.sf ? 'sf' : 'oneqb');
+    const night = M => !!(DN && DNK && Number(DN.season) === M.season && Date.now() >= Date.parse(`${DN.last}T00:00-05:00`) && Date.now() <= Date.parse(DN.until) && !(RADP && RADP[M.season] && RADP[M.season][dnFmt()]));
+    const inFile = M => !!(DRAFT_LATEST && Number(DRAFT_LATEST.season) === M.season);
+    // The rookies of the class in the order the rooms should take them. His NFL pick: the one you typed, else the draft file's, else (no file yet) the big board's. A man the file
+    // doesn't have went undrafted: behind everyone who was drafted, in the experts' order.
+    function nightOrder(M, rooks) {
+      const file = inFile(M) ? Object.fromEntries(Object.entries(DRAFT_LATEST.picks || {}).map(([k, v]) => { const i = k.lastIndexOf('|'); return [`${k.slice(i + 1)}|${keyName(k.slice(0, i))}`, v.pick]; })) : null;
+      const f = DN.fit[dnFmt()], pk = new Map(rooks.map(e => [e, (e.ovPick ? e.board : file ? file[e.k] : e.board || e.estPick) || null])), ks = new Set(rooks.filter(e => pk.get(e)).map(e => e.k)), ex = new Map(DNK[dnFmt()].filter(k => ks.has(k)).map((k, i) => [k, i + 1])), far = DNK[dnFmt()], lp = new Map();
+      rooks.forEach(e => { const p = pk.get(e); if (!p) { const i = far.indexOf(e.k); lp.set(e, 1e3 + (i < 0 ? 1e3 : i)); return; } const x = Math.log(p); lp.set(e, f.one + f.pick * x + f.ex * Math.log(ex.get(e.k) || ex.size + 1) + (f[e.pos] || 0) + (e.pos === 'QB' ? f.qbpick * x : 0)); });
+      return rooks.slice().sort((a, b) => lp.get(a) - lp.get(b) || (pk.get(a) || 999) - (pk.get(b) || 999) || byMarket(a, b));
+    }
+    // log(place) of a man still there after c picks, when our price is off by sp: the mean of a normal around it, cut off below log(c + 1)
+    function slid(lp, c, sp) { if (!c || !sp) return lp; const lo = Math.log(c + 1), z = (lo - lp) / sp, q = 0.5 * erfc(z * Math.SQRT1_2); return q > 1e-6 ? lp + sp * Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI) / q : lo + sp / z; }
     const dlCurve = (row, place) => Math.max(1, Math.exp(row[16] + row[17] * Math.log(place) + row[18] * place));
     function dlWorth(row, pos, o) { const w = row.slice(4 * DLP.indexOf(pos)), [t, h, s] = o, p = [t, Math.max(h - t, 0), Math.max(s - h, 0), 100 - Math.max(s, h)]; return Math.max(1, p.reduce((a, q, i) => a + q * w[i], 0) / 100); }
-    const dlValue = (row, pos, place, o) => { const m = dlCurve(row, place); return o ? m ** DL.w * dlWorth(row, pos, o) ** (1 - DL.w) : m; };   // no odds yet: his market place decides (N231)
+    const dlValue = (row, pos, place, o, w = DL.w) => { const m = dlCurve(row, place); return o ? m ** w * dlWorth(row, pos, o) ** (1 - w) : m; };   // no odds yet: his market place decides (N231)
     // sets e.dl (his place on the list), e.dm (the market place it was worked out from, shown beside it) and e.dv for every rookie of the class, drafted ones too, so a place doesn't move as picks are made
-    function dlRank(M, order) {
+    function dlRank(M, order, avail) {
       const R = dlRow(), all = order.filter(e => !e.vet && POS[e.pos]); order.forEach(e => { e.dl = null; e.dv = null; e.dm = null; e.dn = false; });
       if (!R || dlPair(R.v).off || !all.some(e => DLO[`${M.season}|${e.k}`])) return null;
-      all.forEach((e, i) => { const o = DLO[`${M.season}|${e.k}`]; e.dn = !o; e.dm = i + 1; e.dv = dlValue(R.row, e.pos, i + 1, o); });
+      const NT = night(M) ? DN.forms[dlKind(R.v)] : null, left = NT && NT.slide ? new Set(avail) : null, c = left ? all.filter(e => !left.has(e)).length : 0; R.night = NT;   // that evening's weight, and with one QB the slide (J71)
+      all.forEach((e, i) => { const o = DLO[`${M.season}|${e.k}`]; e.dn = !o; e.dm = i + 1; e.dv = dlValue(R.row, e.pos, left && left.has(e) ? Math.exp(slid(Math.log(i + 1), c, NT.slide)) : i + 1, o, NT ? NT.w : DL.w); });
       // A rookie with no odds keeps his market place exactly; the ones with odds are sorted by value into the places left (N231). Sorted in with the rest at the curve alone he
       // moved up 0.3 to 2.3 places on average in the market's first 36 (by league and round), as far as 7, because our value runs under the curve there (scripts/backtests/draft_list/out/second.txt, N)
       const rest = all.filter(e => !e.dn).sort((a, b) => b.dv - a.dv || a.pl - b.pl); let j = 0;
@@ -858,7 +879,8 @@
       Object.entries(d.classes).forEach(([y, f]) => { RADP[y] = {}; Object.entries(f).forEach(([k, v]) => { const m = {}; v.p.forEach(([n, pos, x, , c]) => { m[`${pos}|${keyName(n)}`] = [x, c ?? v.n]; }); RADP[y][k] = { n: v.n, live: v.live || 0, len: v.len, m }; }); }); });
       try { render(); } catch (e) { /* not ready */ } } }).catch(() => {});
     function placeAll(M, PL) {
-      const F = RADP && RADP[M.season] && RADP[M.season][CTX.sf ? 'sf' : 'oneqb'], all = [...PL.all.values()].sort(byMarket), st = stage(M);
+      const F = RADP && RADP[M.season] && RADP[M.season][CTX.sf ? 'sf' : 'oneqb'], all = [...PL.all.values()].sort(byMarket), st = stage(M), NI = night(M);
+      if (NI) { const nx = nightOrder(M, all.filter(e => !e.vet && POS[e.pos])); let j = 0; all.forEach((e, i) => { if (!e.vet && POS[e.pos]) all[i] = nx[j++]; }); }   // draft night: the rookies' places in the market go by the estimate; a veteran keeps his
       const old = !!F && M.season < nextSeason();
       // the file leaves out whoever almost nobody takes, so a player missing from it was passed over by every finished draft, as in the lab. Unless a name at his
       // position matches nobody here and goes no later than a round after his spot: that may be him under another spelling, so he keeps his spot. One such name
@@ -873,18 +895,18 @@
         e.lx = Math.log(x + w * RACE.adp.a); e.sx = Math.sqrt(w * RACE.adp.s ** 2 + (1 - w) * st.s ** 2); e.at = Math.exp(w * g + (1 - w) * Math.log(mk)); });
       if (F) all.sort((a, b) => a.at - b.at);
       all.forEach((e, i) => { e.pl = i + 1; });
-      return { order: all, adp: F ? F.n : 0, live: F ? F.live : 0, old };
+      return { order: all, adp: F ? F.n : 0, live: F ? F.live : 0, old, night: NI };
     }
     function boardOdds(M, PL) {
-      const done = !!(M.d && M.clock == null && M.madeShown >= M.total), { order, adp, live, old } = placeAll(M, PL);
+      const done = !!(M.d && M.clock == null && M.madeShown >= M.total), { order, adp, live, old, night: NI } = placeAll(M, PL);
       const made = new Set(); M.rows.forEach(r => r.cells.forEach(c => { if (c && c.made) made.add(pkKey(c.made)); }));
       const items = z => order.map(e => ({ k: e.k, l: e.lx, s: e.sx, gone: !z && made.has(e.k) })), par = stage(M);
       const open = []; M.rows.forEach(r => r.cells.forEach(c => { if (c && (done || !c.made)) open.push(c.no); })); open.sort((a, b) => a - b);
       const c0 = done ? 0 : M.madeShown, R = race(items(done), c0, par), R0 = c0 ? race(items(true), 0, par) : R;
-      return { done, order, adp, live, old, open, at: no => R(open.filter(x => x < no).length), start: no => R0(no - 1), now: open[0] ?? null };
+      return { done, order, adp, live, old, night: NI, open, at: no => R(open.filter(x => x < no).length), start: no => R0(no - 1), now: open[0] ?? null };
     }
     const drafted = M => !!(DRAFT_LATEST && Number(DRAFT_LATEST.season) >= M.season);   // that class's NFL draft is in
-    const stage = M => (drafted(M) ? RACE.post : Date.now() < Date.UTC(M.season, 2, 15) ? RACE.early : RACE.late);
+    const stage = M => (drafted(M) || night(M) ? RACE.post : Date.now() < Date.UTC(M.season, 2, 15) ? RACE.early : RACE.late);
     const pct = p => p == null ? '' : p >= 0.995 ? '>99%' : p < 0.005 ? '<1%' : `${Math.round(100 * p)}%`;
     // heat for a chance: 0 red, 50% yellow, 100% green
     const HMX = { l: [[230, 124, 115], [255, 214, 102], [87, 187, 138]], d: [[143, 42, 42], [140, 102, 20], [20, 112, 70]] };
@@ -993,12 +1015,12 @@
 
       const offBy = no => { const e = M.madeEnt && M.madeEnt[no]; if (!e || !e.pl) return ''; const d = no - e.pl;   // + = he lasted past his spot, − = taken before it; 3+ picks only
         return Math.abs(d) < 3 ? '' : ` <span class="num font-bold ${d > 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}" title="${d > 0 ? `Went ${d} picks after his spot (${e.pl})` : `Went ${-d} picks before his spot (${e.pl})`}">${d > 0 ? '+' + d : '−' + -d}</span>`; };
-      const PL = pool(M), OD = boardOdds(M, PL); PL.dl = dlRank(M, OD.order);
-      if (OD.old) PL.byOrder = OD.order.filter(e => PL.avail.includes(e));   // a past class: ghosts and "likely there" in the order real drafts took them, not by today's values
+      const PL = pool(M), OD = boardOdds(M, PL); PL.dl = dlRank(M, OD.order, PL.avail);
+      if (OD.old || OD.night) PL.byOrder = OD.order.filter(e => PL.avail.includes(e));   // a past class: ghosts and "likely there" in the order real drafts took them, not by today's values. Draft night: by that evening's estimate
       const GH = OPT.ghost ? ghosts(M, PL.byOrder || PL.avail) : { g: {}, at: {} };
       const madeAt = {}; M.madeEnt = {};
       M.rows.forEach(row => row.cells.forEach(c => { if (c && c.made) { madeAt[pkKey(c.made)] = c; M.madeEnt[c.no] = PL.all.get(pkKey(c.made)); } }));
-      renderRail(M, PL, GH, me, madeAt, name);
+      renderRail(M, PL, GH, me, madeAt, name, lasts(M, OD, hl != null ? hl : me));
       renderNext(M, PL, OD, hl != null ? hl : me, me, name);
 
       // grid: columns = draft slots (like Sleeper), rows = rounds
@@ -1108,7 +1130,7 @@
         body.push(`<div class="pb-rd">${r <= M.R ? `Round ${r}` : 'After the last pick'} <small>${left === row.length ? `spots ${i + 1}–${i + row.length}` : left ? `${left} of ${row.length} left` : 'all gone'}</small></div>${row.map(tile).join('')}`);
       }
       out.push(`<div class="pb-bar">${posChips()}</div>`);
-      out.push(`<p class="pb-note">${OD.old ? `In the order ${OD.adp.toLocaleString()} real ${CTX.sf ? 'superflex' : '1QB'} drafts took them that year` : OD.adp ? `In this board's order mixed with ${OD.adp.toLocaleString()} real drafts of this class${OD.live ? ` (${OD.live} still under way)` : ''}` : `In market order${PL.hasEst && !PL.hasVal ? ' (estimates until this class has values)' : ''}`}. Grey = drafted, with where he went and how many picks before (−) or after (+) his spot.${clock && M.madeShown ? ` Yellow = he's slid: he had a 25% chance or less to last this long${slid ? '' : ' (nobody right now)'}.` : ''} Tap a player for his odds.</p>`);
+      out.push(`<p class="pb-note">${OD.old ? `In the order ${OD.adp.toLocaleString()} real ${CTX.sf ? 'superflex' : '1QB'} drafts took them that year` : OD.adp ? `In this board's order mixed with ${OD.adp.toLocaleString()} real drafts of this class${OD.live ? ` (${OD.live} still under way)` : ''}` : OD.night ? 'In the order real drafts should take them (an estimate from NFL picks and the experts)' : `In market order${PL.hasEst && !PL.hasVal ? ' (estimates until this class has values)' : ''}`}. Grey = drafted, with where he went and how many picks before (−) or after (+) his spot.${clock && M.madeShown ? ` Yellow = he's slid: he had a 25% chance or less to last this long${slid ? '' : ' (nobody right now)'}.` : ''} Tap a player for his odds.</p>`);
       out.push(`<div class="pb">${body.join('')}${list.length < OD.order.length ? `<button type="button" class="pb-chip" style="grid-column:1/-1" data-vmore="players">Show all ${OD.order.length}</button>` : ''}</div>`);
       return out.join('');
     }
@@ -1182,10 +1204,19 @@
       const R0 = !PL.dl && DL ? dlRow() : null, done = DL && Object.values(DL.record.pairs).some(q => (q.tests || []).length);
       if (!PL.dl) return !DL ? 'The draft list hasn\'t loaded, so this is the market order' : R0 && dlPair(R0.v).off ? `The draft list isn't offered in ${dlKind(R0.v) === 'superflex' ? 'superflex and 24-team' : 'one-QB'} leagues: it fell under its floor on its first clean test. This is the market order` : `No draft list for ${M.season}${M.season === 2024 ? (done ? ': that class was held out as the list\'s first test' : ': that class is held for January\'s test') : ': no prospect odds for this class yet'}. This is the market order`;
       const v = PL.dl.v, n = x => Math.abs(Math.round(x)), sfp = dlKind(v) === 'superflex', r = DL.record.pairs[dlKind(v)], t1 = (r.tests || [])[0], old = r.older ? ` On six older classes the odds never saw (2005–2010) it was ${n(r.older.list)}% ${r.older.list < 0 ? 'behind' : 'ahead'}, ${r.older.list > r.older.slot ? 'better than' : 'no better than'} with his NFL pick in place of our odds.` : '', none = [...PL.all.values()].filter(e => !e.vet && e.dl && e.dn).length;
-      return `<b>Take the top name left.</b> ${dlMix()} for this league: ${v.teams} teams, ${v.sf ? 'superflex' : 'one QB'}, ${v.rb} RB, ${v.wr} WR, ${v.fx} FLEX, ${v.rec === 1 ? 'full' : 'half'} PPR, ${v.tep ? `TE +${v.tep}` : 'no TE premium'}${(PL.dl.snap || []).length ? ` (the nearest setting on file; yours has ${PL.dl.snap.join(', ')})` : ''}. <b>In testing.</b>${t1 ? ` On the ${t1.cls} class, its first clean test, it was ${Math.abs(t1.pct).toFixed(1)}% ${t1.pct > 0 ? 'ahead of' : 'behind'} the market. ${t1.cls + 1} is next.` : ''}${none ? ` ${none} without odds ${none === 1 ? 'sits at his' : 'sit at their'} market place.` : ''} <details class="my-0.5"><summary class="cursor-pointer font-semibold py-1">How it's worked out, and its record</summary>Our value is his Prospects 2.0 odds (not the live odds in the rows below) times what a star, a hit, a starter and a bust have been worth in a league like this one. His market place is this board's own order: trade values or a big-board estimate at first, then real rookie drafts as they come in. ${sfp ? `In superflex and 24-team leagues, classes ${DL.classes[0]}–${DL.classes[1]}, the list gave ${n(r.avg)}% more points than drafting by the market and was ahead in ${r.up} of ${DL.record.n} classes. Expect less from a new class: the odds were built on those same classes, and with only his NFL pick in their place the gain is gone.${old}` : `In one-QB leagues the evidence is thin: what the list gained over classes ${DL.classes[0]}–${DL.classes[1]} came mostly from a few quarterbacks and running backs, and most of those past prices are estimates. Over the last three, priced by real drafts, it was ${n(r.last3)}% ${r.last3 < 0 ? 'behind' : 'ahead of'} the market.${old}`} One class can swing ${n(r.sd)} points either way. It's built for points; on trade value it came out about even.${t1 ? '' : ' The 2024 class is its first clean test, in January.'}</details>`;
+      const NT = PL.dl.night, day = d => new Date(`${d}T12:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }), q = NT && DN.record[dlKind(v)];
+      const lead = NT ? `<b>Draft-night list.</b> Fewer than three real ${CTX.sf ? 'superflex' : 'one-QB'} rookie drafts are in, so each price is an estimate, from his NFL pick and the experts' order of ${day(DN.asof)}. Half is that price, half is our value` : dlMix();
+      return `<b>Take the top name left.</b> ${lead} for this league: ${v.teams} teams, ${v.sf ? 'superflex' : 'one QB'}, ${v.rb} RB, ${v.wr} WR, ${v.fx} FLEX, ${v.rec === 1 ? 'full' : 'half'} PPR, ${v.tep ? `TE +${v.tep}` : 'no TE premium'}${(PL.dl.snap || []).length ? ` (the nearest setting on file; yours has ${PL.dl.snap.join(', ')})` : ''}. <b>In testing.</b>${t1 ? ` On the ${t1.cls} class, its first clean test, it was ${Math.abs(t1.pct).toFixed(1)}% ${t1.pct > 0 ? 'ahead of' : 'behind'} the market. ${t1.cls + 1} is next.` : ''}${none ? ` ${none} without odds ${none === 1 ? 'sits at his' : 'sit at their'} market place.` : ''} <details class="my-0.5"><summary class="cursor-pointer font-semibold py-1">How it's worked out, and its record</summary>${NT ? dlNight(q, sfp, n) : ''}Our value is his Prospects 2.0 odds (not the live odds in the rows below) times what a star, a hit, a starter and a bust have been worth in a league like this one. ${NT ? 'The usual list, from three real drafts on, has its own record: ' : `His market place is this board's own order: trade values or a big-board estimate at first, then real rookie drafts as they come in. `}${sfp ? `In superflex and 24-team leagues, classes ${DL.classes[0]}–${DL.classes[1]}, the list gave ${n(r.avg)}% more points than drafting by the market and was ahead in ${r.up} of ${DL.record.n} classes. Expect less from a new class: the odds were built on those same classes, and with only his NFL pick in their place the gain is gone.${old}` : `In one-QB leagues the evidence is thin: what the list gained over classes ${DL.classes[0]}–${DL.classes[1]} came mostly from a few quarterbacks and running backs, and most of those past prices are estimates. Over the last three, priced by real drafts, it was ${n(r.last3)}% ${r.last3 < 0 ? 'behind' : 'ahead of'} the market.${old}`} One class can swing ${n(r.sd)} points either way. It's built for points; on trade value it came out about even.${t1 ? '' : ' The 2024 class is its first clean test, in January.'}</details>`;
     }
-    function dlNext(PL) { const e = PL.avail.filter(e => e.dl).sort(byList)[0]; return e ? `<div data-dlnext class="mt-2 rounded-lg bg-sky-600 text-white px-3 py-2 text-sm">Take next: <b>${esc(e.name)}</b>, ${e.pos} <span class="text-xs">(${e.dl} on the list)</span></div>` : ''; }
-    function renderRail(M, PL, GH, me, madeAt, name) {
+    const dlNight = (q, sfp, n) => `The estimate missed by ${Math.round(DN.miss[dnFmt()])} places on average over the first 36 in real drafts, 2021–2026. With a price that far off, this list gave ${n(q.avg)}% more points than the rest of the room over the classes of ${DN.record.classes[0]}–${DN.record.classes[1]} and was ahead in ${q.up} of ${DN.record.n}. The odds were built on those same classes: with only his NFL pick in their place it was ${n(q.slot)}% ${q.slot < 0 ? 'behind' : 'ahead'}. ${sfp ? '' : 'A player the room keeps passing on slides down the list. '}Once three real drafts are in, the usual list takes over: three quarters price, a quarter our value. `;
+    function dlNext(PL, there) { const e = PL.avail.filter(e => e.dl).sort(byList)[0]; return e ? `<div data-dlnext class="mt-2 rounded-lg bg-sky-600 text-white px-3 py-2 text-sm">Take next: <b>${esc(e.name)}</b>, ${e.pos} <span class="text-xs">(${e.dl} on the list${there && there.of(e) ? `, ${there.of(e)}` : ''})</span></div>` : ''; }
+    // (Dec 29) on the draft list each man says how likely he is to be there at your next pick, or, when you're up now, at the one after: the Odds view's own number
+    function lasts(M, OD, rid) {
+      const mine = []; M.rows.forEach(r => r.cells.forEach(c => { if (c && !c.made && c.owner === rid) mine.push(c); })); mine.sort((a, b) => a.no - b.no);
+      const c = rid == null || OD.done ? null : mine[OD.now === (mine[0] || {}).no ? 1 : 0]; if (!c) return null;
+      const od = OD.at(c.no); return { label: c.label, of: e => (od.has(e.k) ? `${pct(od.get(e.k))} there at ${c.label}` : '') };
+    }
+    function renderRail(M, PL, GH, me, madeAt, name, there) {
       const rail = $('#rail');
       const who = CTX.vetPool ? OPT.who : 'ALL';
       const DLON = OPT.sort === 'list' && !!PL.dl;   // the draft list, when this class has odds; otherwise the market order, and the note says so
@@ -1206,10 +1237,10 @@
         // the page clips it (seen on the GitHub runner's fonts: 381 px of content in a 366 px frame)
         return `<div data-find="${esc(e.k)}" class="min-w-0 flex items-center gap-1.5 py-1.5 border-b border-slate-100 dark:border-slate-800 last:border-0 cursor-pointer rounded hover:bg-slate-50 dark:hover:bg-slate-800/60 ${FIND === e.k ? 'bg-amber-50 dark:bg-amber-500/10' : ''} ${gone ? 'opacity-55' : ''}" title="${esc(tip)} · click to find him on the board">
           <button data-star="${esc(e.k)}" aria-pressed="${on}" aria-label="${on ? 'Unstar' : 'Star'} ${esc(e.name)}" class="shrink-0 w-5 text-[15px] leading-none ${on ? 'text-amber-500' : 'text-slate-300 dark:text-slate-600 hover:text-amber-400'}">${on ? '★' : '☆'}</button>
-          <span class="${DLON ? 'w-9' : 'w-6'} shrink-0 text-right num text-[11px] text-slate-500 dark:text-slate-400">${gone ? '' : DLON && e.dl ? `<b class="text-slate-800 dark:text-slate-100">${e.dl}</b><span class="block text-[9px]" title="His place in the market order, the whole class counted">mkt ${e.dm}</span>` : e.mk}</span>
+          <span class="${DLON ? 'w-9' : 'w-6'} shrink-0 text-right num text-[11px] text-slate-500 dark:text-slate-400">${gone ? '' : DLON && e.dl ? `<b class="text-slate-800 dark:text-slate-100">${e.dl}</b><span class="block text-[9px]" title="${PL.dl.night ? 'His estimated place in real drafts' : 'His place in the market order'}, the whole class counted">${PL.dl.night ? 'est' : 'mkt'} ${e.dm}</span>` : e.mk}</span>
           <span class="shrink-0 w-7 text-center text-[10px] font-bold rounded px-0.5 ${POS[e.pos].cell.split(' ').filter(x => x.startsWith('bg-')).join(' ')} ${POS[e.pos].txt}">${e.pos}</span>
           <div class="min-w-0 flex-1"><div class="flex items-center gap-1 min-w-0"><span class="text-[12.5px] font-semibold truncate">${esc(e.name)}</span>${at ? `<span class="shrink-0 px-1 rounded text-[9px] font-bold num ${mine ? 'bg-violet-600 text-white' : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'}" title="Ghost pick: projected to go at ${at.label}${mine ? ' (your pick)' : ''}">${at.label}</span>` : ''}</div>
-            <div class="text-[10px] text-slate-500 dark:text-slate-400 truncate">${DLON && !gone && e.dl && e.dn ? 'no 2.0 odds · ' : ''}${e.vet ? `<span class="font-bold text-slate-600 dark:text-slate-300">VET${e.age ? ' · ' + Math.floor(e.age) : ''}</span> · ` : ''}${gone ? `<b>Drafted at ${gone.label}</b> · ${esc(name(gone.owner))}` : NLON() && TIER_CLS[e.tier] ? `${tierChip(e.tier)} ${esc(String(e.lbl || '').replace(e.tier + ' · ', ''))}` : esc(e.lbl || 'no model odds')}${!gone && e.b2 != null ? ` · proj <span class="num">${e.b2.toFixed(1)}</span>` : ''}</div></div>
+            <div class="text-[10px] text-slate-500 dark:text-slate-400 truncate">${DLON && !gone && there && there.of(e) ? `<span data-there class="num font-semibold" title="The chance he's still there when ${esc(there.label)} comes up, from the Odds view">${there.of(e)}</span> · ` : ''}${DLON && !gone && e.dl && e.dn ? 'no 2.0 odds · ' : ''}${e.vet ? `<span class="font-bold text-slate-600 dark:text-slate-300">VET${e.age ? ' · ' + Math.floor(e.age) : ''}</span> · ` : ''}${gone ? `<b>Drafted at ${gone.label}</b> · ${esc(name(gone.owner))}` : NLON() && TIER_CLS[e.tier] ? `${tierChip(e.tier)} ${esc(String(e.lbl || '').replace(e.tier + ' · ', ''))}` : esc(e.lbl || 'no model odds')}${!gone && e.b2 != null ? ` · proj <span class="num">${e.b2.toFixed(1)}</span>` : ''}</div></div>
           <div class="shrink-0 text-right"><div class="num text-[11px] font-semibold" title="${e.val ? 'Market value' : e.est ? `Estimate (${CTX.sf ? 'superflex' : '1QB'}) from his projected pick #${e.estPick}${e.board ? (e.ovPick ? ' (your pick, set on Prospects)' : ' (consensus big board)') : ` (no board slot: the ${EST.season} ${e.pos} no. ${e.late} after pick 100 went #${e.estPick})`}` : !e.board && e.late && EST && EST.late ? `No estimate: he is ${e.pos} no. ${e.late} with no slot on the consensus board, and ${EST.season} had ${(EST.late[e.pos] || []).length} ${e.pos}s drafted after pick 100` : ''}">${e.val ? fmtV(e.val) : e.est ? `<span class="text-slate-500 dark:text-slate-400 font-normal">~</span>${fmtV(e.est)}` : e.board ? 'BB #' + e.board : '—'}</div>${!e.val && e.board ? `<div class="text-[9px] text-slate-500 dark:text-slate-400 num">BB #${e.board}</div>` : ''}
             <div class="num text-[10px] font-bold ${hitCls}">${e.hit != null ? `${e.hit}% hit <span class="font-semibold opacity-75">${HIT_MARK[e.pos] || ''}+</span>` : e.src === 'Pending' ? 'Pending' : '—'}</div></div></div>`;
       };
@@ -1219,7 +1250,7 @@
         ${CTX.vetPool ? '<p class="mt-1.5 text-[10.5px] text-slate-500 dark:text-slate-400">This league drafts unrostered veterans too: everyone valued and not on a roster here is in the pool (rosters as of the hub\'s last sync; players dropped mid-draft appear after the next sync).</p>' : ''}
         ${OPT.sort === 'b2s' && OPT.pos === 'ALL' ? '<p class="mt-1.5 text-[10.5px] leading-snug rounded bg-amber-50 dark:bg-amber-500/10 text-amber-800 dark:text-amber-200 px-2 py-1">A point a game means different things by position (QBs score more; TEs get +0.5 a catch). Pick a position to compare like with like.</p>' : ''}
         ${OPT.sort === 'odds' && OPT.pos === 'ALL' ? '<p class="mt-1.5 text-[10.5px] leading-snug rounded bg-amber-50 dark:bg-amber-500/10 text-amber-800 dark:text-amber-200 px-2 py-1">Each position uses its own hit line (QB 20+, RB 15+, WR 14+, TE 12+ at 1.5 TEP). Pick a position to compare like with like.</p>' : ''}
-        ${DLON ? dlNext(PL) : ''}
+        ${DLON ? dlNext(PL, there) : ''}
         <div class="mt-2">
           ${starred.length ? `<div class="text-[10.5px] font-bold uppercase tracking-wide text-amber-600 dark:text-amber-400 mt-1">★ Your targets (${starred.length})</div><div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-x-5">${starred.map(row).join('')}</div><div class="text-[10.5px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 mt-2">Everyone else</div>` : '<p class="text-[10.5px] text-slate-500 dark:text-slate-400 mb-1">☆ Star 4–6 targets to pin them here (saved for this league).</p>'}
           ${shown.length ? `<div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-x-5">${shown.map(row).join('')}</div>` : `<div class="text-xs text-slate-500 py-3">${PL.size ? 'Everyone in the pool has been drafted.' : `No ${M.season} player list yet. Prospects come from the Prospects tab; drafted players appear as picks are made.`}</div>`}
