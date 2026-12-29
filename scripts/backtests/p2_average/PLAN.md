@@ -23,3 +23,11 @@
 On the 100 shuffles luck passed (a) 15% of the time at WR and 4% at RB, (b) 4% and 14%, and both together 2% and 1%, so (a) and (b) are only worth something together.
 
 **Hand-set numbers:** at their lines in lab.py. Equal weights in the average are p2_refine's; no other weight was or will be tried here.
+
+## The January read (filed Dec 29 2026 with its code and the odds it grades, after Fable's check)
+The class of 2024 has all three of its years once Week 18 of 2026 is final. No fit, no choice and no look has used its results.
+- **Locked now** (`locked24.csv`, `locked24.sha256`): the 35 receivers and 19 backs drafted in 2024, the page's odds and the average at the six marks, both from fits on 2011-2023 with every forty flag right on both sides.
+- **The rule, each position alone** (Fable's): the average may stay in the running only if its error over the six marks and its error at 14+ are both no higher than the page's on the class of 2024. Otherwise it is dropped there. Order is printed, no rule on it.
+- **What a pass means:** not contradicted, nothing more. It goes to the owner with that word, RB first, and is read again when the class of 2025 is finished.
+- **How weak one class is** (`--power`): run on each past class alone, classes v3 was picked on, the average would stay at WR in 7 of 13 and at RB in 10 of 13. A coin would keep it at a little under half. At WR this test says very little either way.
+- **Read once,** before any refit takes the class in. Then the same answer decides the like change to Rookies 2.0's draft-day number (branch `rk-v3-prior`): dropped here, dropped there.
