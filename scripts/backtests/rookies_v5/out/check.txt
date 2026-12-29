@@ -1,0 +1,10 @@
+WR: 327 rookies; Years 1-3 match the tab's file (largest gap 0.0001); Year 4 counts for 54% of the classes to 2022; the tab's order today: 87.3% of pairs right by points apart, 76.9% counted evenly; a coin 47%, the answer itself 100%, rookie points a game 84.9%
+RB: 228 rookies; Years 1-3 match the tab's file (largest gap 0.0001); Year 4 counts for 52% of the classes to 2022; the tab's order today: 84.4% of pairs right by points apart, 75.3% counted evenly; a coin 59%, the answer itself 100%, rookie points a game 82.0%
+TE: 138 rookies; Years 1-3 match the tab's file (largest gap 0.0001); Year 4 counts for 67% of the classes to 2022; the tab's order today: 76.1% of pairs right by points apart, 67.2% counted evenly; a coin 50%, the answer itself 100%, rookie points a game 72.1%
+QB: 84 rookies; Years 1-3 match the tab's file (largest gap 0.0001); Year 4 counts for 44% of the classes to 2022; the tab's order today: 90.3% of pairs right by points apart, 81.5% counted evenly; a coin 57%, the answer itself 100%, rookie points a game 83.8%
+
+Made-up inputs moving today's order, 20 tries each: more pairs right, how often the rules hold
+  WR: noise only -0.3%, 0 of 20; noise 6 +2.1%, 13 of 20; noise 10 +0.9%, 5 of 20; noise 16 +0.3%, 0 of 20
+  RB: noise only -0.0%, 0 of 20; noise 6 +4.8%, 20 of 20; noise 10 +2.1%, 11 of 20; noise 16 +0.7%, 0 of 20
+  TE: noise only +0.9%, 0 of 20; noise 6 +5.8%, 19 of 20; noise 10 +3.7%, 13 of 20; noise 16 +2.5%, 7 of 20
+  QB: noise only -0.1%, 0 of 20; noise 6 +2.9%, 13 of 20; noise 10 +1.6%, 0 of 20; noise 16 +0.9%, 0 of 20
