@@ -1,0 +1,25 @@
+Drafted players, classes 2011-2023, each held out; pairs in the right order, in 100, by points apart: WR 414, RB 283, TE 183, QB 150
+
+WR: Proj best 2 84.6%, today's odds 81.8%, the other option 85.0%, draft pick 84.1%
+  against today's sort: +2.88 [95% +1.36, +4.62], better in 11 of 13, same in 0
+  against the other option: -0.37 [95% -0.94, +0.15], better in 7 of 13, same in 0
+  a lower tier above a higher one: 261 of 4311 pairs from different tiers (6.1%)
+
+RB: Proj best 2 83.5%, today's odds 84.7%, the other option 84.7%, draft pick 83.0%
+  against today's sort: -1.19 [95% -2.24, -0.10], better in 3 of 13, same in 0
+  against the other option: -1.19 [95% -2.24, -0.10], better in 3 of 13, same in 0
+  a lower tier above a higher one: 43 of 2190 pairs from different tiers (2.0%)
+
+TE: Proj best 2 85.0%, today's odds 84.8%, the other option 85.1%, draft pick 84.7%
+  against today's sort: +0.16 [95% -2.98, +3.64], better in 7 of 13, same in 0
+  against the other option: -0.11 [95% -3.03, +3.04], better in 6 of 13, same in 0
+  a lower tier above a higher one: 8 of 714 pairs from different tiers (1.1%)
+
+QB: Proj best 2 89.5%, today's odds 88.7%, the other option 88.8%, draft pick 87.8%
+  against today's sort: +0.75 [95% -0.83, +3.09], better in 5 of 13, same in 2
+  against the other option: +0.66 [95% -0.78, +2.68], better in 5 of 13, same in 3
+  a lower tier above a higher one: 4 of 525 pairs from different tiers (0.8%)
+
+All four together against today's sort: +1.27 [95% +0.29, +2.40], better in 8 of 13, same in 0
+
+The rule: STOP, back to the owner: RB

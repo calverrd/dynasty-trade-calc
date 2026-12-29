@@ -36,6 +36,6 @@ elif MODE == "run":
         say(f"\n{p}: Proj best 2 {PR.share(a):.1%}, today's odds {PR.share(b):.1%}, the other option {PR.share(o):.1%}, draft pick {PR.share(P(g.cap, g)):.1%}\n  against today's sort: {f3(d)}\n  against the other option: {f3(PR.gap(a, o, .025))}\n  a lower tier above a higher one: {x} of {n} pairs from different tiers ({x / n:.1%})")
         if d[2] < 0: stop.append(p)
     al = [{(p, c): v for p, g in G.items() for c, v in P(g[k], g).items()} for k in ("projected", "p_head")]; A4, B4 = ({c: tuple(np.sum([q[(p, c)] for p in POS], 0)) for c in range(2011, 2024)} for q in al); d = PR.gap(A4, B4, .025)
-    say(f"\nAll four together against today's sort: {f3(d)}"); stop += ["all four together"] * (d[0] < 0); say("\nThe rule: " + (f"STOP, back to the owner: {', '.join(stop)}" if stop else "no reason to stop"))
+    say(f"\nAll four together against today's sort: {f3(d)}"); stop += ["all four together"] * int(d[0] < 0); say("\nThe rule: " + (f"STOP, back to the owner: {', '.join(stop)}" if stop else "no reason to stop"))
     open(out, "w").write("\n".join(L) + "\n")
 else: sys.exit(__doc__)
