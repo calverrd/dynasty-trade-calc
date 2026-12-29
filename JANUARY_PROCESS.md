@@ -553,3 +553,24 @@ Owner, Dec 28: "Take a look at the rookie 2.0 model. See if you can make it more
   - **Rule to file before opening either:** one number pooled over the positions, with a floor below which the change comes off, and the chance that one class could show it. One class can only fail to contradict it.
   - Then: refit on classes to 2023 (`LEARN`); let current.py run before a class's fourth game (it stops now on `own.min() >= 4`); recheck the 70%+ bands.
   - Against the Late-Round scores: his 2022 and 2023 scores came from an older model with a Years 2-3 target. The 2025 class is the first fair comparison, finished January 2029.
+
+## 16. The 2.0 pages replace the originals (owner, Dec 28)
+
+Owner, Dec 28: "Yes. Update the 2.0. In January, we will double check our work and 2.0 will replace the original model." Until then the original prospect and rookie models stay as they are and the work goes into the 2.0 pages.
+A draft of what the swap needs. Fable reads it at the first checkpoint (section 3), before any run.
+
+**It changes earlier decisions, so settle these first:**
+- **The label.** Section 1 (Dec 20) defines a hit as one season at the mark in Years 1-3. Prospects 2.0 means the best two of Years 1-3 averaged; Rookies 2.0 means the best two of Years 2-4 averaged (QB: best one, both pages). The 2.0 labels win, so sections 1 to 3 need rewriting before step 2, and the challengers need judging on the new label.
+- **The refit of the originals** (P-04's Years 1-3 switch, challenger M, the shared Year 2-3 update) is only worth running where something still reads the original after the swap, or as the yardstick 2.0 is checked against. Go through the list one at a time; nothing is struck yet.
+
+**The double check, shown to the owner before the swap:**
+- **Prospects 2.0 against the original.** On record: 2.0 puts best-two hits in order slightly worse than the live odds do (AUC, classes 2011-2023, each held out: WR .822 v .833, RB .863 v .870, TE .869 v .884) and about as well as plain draft order (.820, .857, .877). QB is the same model on both. So today the case for it is the better question and one meaning across pages, not better picks.
+- **Rookies 2.0 against the original:** the same rookies, the same weeks, each graded on the label it claims and both graded on Years 2-4; the 70%+ bands; the 2023 class (section 15).
+- An independent second build of both, Fable's check, Gemini's pass, then the owner's `push`.
+
+**Everything the swap touches (section 4 has the full list for the prospect odds):**
+- `data/predraft-*.json`: Prospects, Profile Buckets, Draft Board, player card, strategy tags, the BUY gate (N85), the draft list.
+- `data/rookie-y2.json`: the Rookies tab and site-wide badges (index.html), Profile Buckets, the weekly report, the weekly state check, the prediction logs, the workflows that write it.
+- The trade calculator's Hold read sums Year 2-3 odds. Years 2-4 is a different sum: refit it in the same commit, never swap the numbers under it.
+- Prospects 2.0 is a one-time file with no refresh job. It needs one, and a rebuild on real picks after the draft.
+- Tier cuts, track records, "How it works", the pinned scorecard, NUMBERS. Keep the original files readable for one offseason so the swap can be undone.
