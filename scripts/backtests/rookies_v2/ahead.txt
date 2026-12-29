@@ -36,7 +36,7 @@ PLAN.md Amendments 6 to 11, form 'mean'. python3 ahead.py. The first run, before
   order at season end, pairs right: the tab's odds 90.1%, this 88.1% [90% -6.3%, +1.0%], better in 2 of 13
   the projection at season end (the middle of the odds; reported, no rule): off by 4.67 on average, 1.70 in the middle; 29% reached it; its order 89.3% of pairs
 
-Starts moving after game (17: never): WR 1, RB 1, TE 17 (the owner's hold; the rule says 1), QB 12 (the owner's hold; the rule says 3)
+Starts moving after game (17: never): WR 1, RB 1, TE 16 (the owner's hold; the rule says 1), QB 12 (the owner's hold; the rule says 3)
   WR: chosen without the class it lands on 1 to 1; against draft-day odds alone, games 1-15 -0.0482, the end -0.0734
   RB: chosen without the class it lands on 1 to 4; against draft-day odds alone, games 1-15 -0.0120, the end -0.0175
   TE: chosen without the class it lands on 1 to 7; against draft-day odds alone, games 1-15 -0.0076, the end -0.0138
@@ -55,24 +55,24 @@ The order: pairs of one class in the right order, counted by the points between 
   RB, season end: projection v odds 86.2% / 86.6% (-0.33% [-0.96%, +0.22%], better in 5 of 12); points v odds 86.4% / 86.6% (-0.21% [-0.58%, +0.24%], better in 3 of 12); projection v draft 86.2% / 80.9% (+5.34% [+2.16%, +8.21%], better in 10 of 12); odds v draft 86.6% / 80.9% (+5.67% [+2.95%, +8.19%], better in 11 of 12)
   TE, game 4: projection v odds 83.4% / 83.4% (+0.00% [+0.00%, +0.00%], better in 0 of 12); points v odds 83.4% / 83.4% (+0.00% [+0.00%, +0.00%], better in 0 of 12); projection v draft 83.4% / 82.9% (+0.47% [-1.79%, +2.35%], better in 7 of 12); odds v draft 83.4% / 82.9% (+0.47% [-1.79%, +2.35%], better in 7 of 12)
   TE, games 4-15: projection v odds 83.4% / 83.4% (+0.00% [+0.00%, +0.00%], better in 0 of 12); points v odds 83.4% / 83.4% (+0.00% [+0.00%, +0.00%], better in 0 of 12); projection v draft 83.4% / 82.9% (+0.47% [-1.79%, +2.35%], better in 7 of 12); odds v draft 83.4% / 82.9% (+0.47% [-1.79%, +2.35%], better in 7 of 12)
-  TE, season end: projection v odds 83.4% / 83.4% (+0.00% [+0.00%, +0.00%], better in 0 of 12); points v odds 83.4% / 83.4% (+0.00% [+0.00%, +0.00%], better in 0 of 12); projection v draft 83.4% / 82.9% (+0.47% [-1.79%, +2.35%], better in 7 of 12); odds v draft 83.4% / 82.9% (+0.47% [-1.79%, +2.35%], better in 7 of 12)
+  TE, season end: projection v odds 85.8% / 85.0% (+0.78% [-0.68%, +2.28%], better in 6 of 12); points v odds 86.2% / 85.0% (+1.19% [+0.19%, +2.33%], better in 6 of 12); projection v draft 85.8% / 82.9% (+2.83% [-0.62%, +6.23%], better in 8 of 12); odds v draft 85.0% / 82.9% (+2.05% [-1.28%, +5.51%], better in 8 of 12)
   QB, game 4: projection v odds 88.5% / 88.5% (+0.00% [+0.00%, +0.00%], better in 0 of 12); points v odds 88.5% / 88.5% (+0.00% [+0.00%, +0.00%], better in 0 of 12); projection v draft 88.5% / 85.5% (+3.01% [-2.73%, +8.52%], better in 7 of 12); odds v draft 88.5% / 85.5% (+3.01% [-2.73%, +8.52%], better in 7 of 12)
   QB, games 4-15: projection v odds 89.4% / 89.5% (-0.06% [-0.46%, +0.33%], better in 3 of 12); points v odds 89.5% / 89.5% (+0.02% [-0.29%, +0.38%], better in 2 of 12); projection v draft 89.4% / 85.5% (+3.92% [-1.42%, +9.24%], better in 8 of 12); odds v draft 89.5% / 85.5% (+3.98% [-1.41%, +9.50%], better in 8 of 12)
   QB, season end: projection v odds 92.1% / 91.9% (+0.20% [-0.02%, +0.67%], better in 1 of 12); points v odds 91.8% / 91.9% (-0.03% [-1.29%, +1.16%], better in 2 of 12); projection v draft 92.1% / 85.5% (+6.59% [+0.98%, +13.04%], better in 8 of 12); odds v draft 91.9% / 85.5% (+6.39% [+0.80%, +12.87%], better in 8 of 12)
   all four, games 4-15: projection v odds -0.02% [-0.20%, +0.15%]
-  all four, season end: projection v odds +0.04% [-0.25%, +0.37%]
+  all four, season end: projection v odds +0.10% [-0.25%, +0.49%]
   THE RULE (Amendment 9): the tab keeps opening on the odds: all four, games 4-15
 
-The hit mark at 80% or more, after any game from the first on: {'min': 80, 'who': 27, 'said': 0.8807465392829318, 'did': 0.8224455611390283, 'made': 22, 'pos': {'QB': 6, 'RB': 4, 'WR': 17}}
+The hit mark at 80% or more, after any game from the first on: {'min': 80, 'who': 28, 'said': 0.8808396351230935, 'did': 0.8183333333333332, 'made': 22, 'pos': {'QB': 6, 'RB': 4, 'TE': 1, 'WR': 17}}
 
 All positions, all six marks, after every game from the first to the season's end
   said          average said   did   rookies
     0% to 10%        2.7%       2.5% [2%, 3%]  911
-   10% to 30%       17.8%      19.3% [16%, 23%]  610
-   30% to 50%       38.9%      40.4% [35%, 46%]  341
-   50% to 70%       59.2%      56.1% [49%, 63%]  230
-   70% to 90%       79.3%      78.8% [70%, 87%]  141
-   90% to 100%      94.0%      89.4% [78%, 98%]  49
+   10% to 30%       17.8%      19.3% [16%, 23%]  621
+   30% to 50%       38.9%      40.4% [35%, 46%]  355
+   50% to 70%       59.2%      56.2% [49%, 64%]  237
+   70% to 90%       79.3%      78.7% [70%, 87%]  146
+   90% to 100%      94.0%      89.3% [78%, 98%]  50
 
 After games 1-3 only
   said          average said   did   rookies
@@ -85,20 +85,20 @@ After games 1-3 only
 
 The hit mark alone, the number the page leads with, after every game from the first to the season's end (reported, no rule)
   said          average said   did   rookies
-    0% to 10%        3.1%       3.2% [2%, 5%]  708
-   10% to 30%       17.7%      16.8% [13%, 21%]  297
-   30% to 50%       38.9%      41.7% [33%, 51%]  155
-   50% to 70%       58.7%      65.0% [55%, 73%]  88
-   70% to 90%       78.2%      70.9% [57%, 86%]  48
+    0% to 10%        3.1%       3.2% [2%, 5%]  724
+   10% to 30%       17.8%      16.9% [13%, 21%]  312
+   30% to 50%       38.9%      41.8% [33%, 51%]  159
+   50% to 70%       58.7%      64.8% [55%, 73%]  90
+   70% to 90%       78.2%      71.0% [57%, 86%]  49
    90% to 100%      93.6%      77.1% [44%, 100%]  10
 
 The hit mark alone, at the season's end (reported, no rule)
   said          average said   did   rookies
-    0% to 10%        2.5%       3.2% [2%, 5%]  651
-   10% to 30%       17.8%      14.3% [11%, 18%]  160
-   30% to 50%       39.7%      41.2% [32%, 50%]  68
-   50% to 70%       59.1%      73.0% [66%, 79%]  37
-   70% to 90%       78.0%      75.8% [59%, 92%]  25
+    0% to 10%        2.3%       3.0% [2%, 4%]  657
+   10% to 30%       18.2%      15.5% [11%, 20%]  155
+   30% to 50%       40.0%      42.4% [34%, 51%]  66
+   50% to 70%       58.8%      70.3% [60%, 79%]  37
+   70% to 90%       78.3%      76.7% [59%, 92%]  26
    90% to 100%      93.9%      78.1% [46%, 100%]  9
   WR: slope 1.00 [90% 0.93, 1.06] (1 is right; under 1, too sure of itself); said 10.1% over all marks, did 10.1%
   RB: slope 1.03 [90% 0.88, 1.30] (1 is right; under 1, too sure of itself); said 12.5% over all marks, did 12.6%
@@ -134,4 +134,4 @@ THE RULE
   4 as first filed (Amendment 6), RB: no more than 0.002 behind the plain rival over games 4-15 (-0.0028): holds
   4 as first filed (Amendment 6), TE: no more than 0.002 behind the plain rival over games 4-15 (-0.0023): holds
   4 as first filed (Amendment 6), QB: no more than 0.002 behind the plain rival over games 4-15 (+0.0014): holds
-  5 by position (Amendment 8; it replaces 6): WR after game 1, RB after game 1, TE after game 17, QB after game 12
+  5 by position (Amendment 8; it replaces 6): WR after game 1, RB after game 1, TE after game 16, QB after game 12

@@ -17,8 +17,8 @@ from sklearn.linear_model import LogisticRegression
 MARK = "--mark" in ARG; SHIP = "mean"; HOW = ARG[ARG.index("--form") + 1] if "--form" in ARG else SHIP; warnings.filterwarnings("ignore"); HERE = G.HERE; PUT = ARG[ARG.index("--mark") + 1] if MARK else ARG[ARG.index("--form") + 2] if "--form" in ARG else HERE; KS = list(range(0, 16)) + [F.FINAL]
 FORMS = ("raw", "two", "three", "points"); WAYS = [(f, c) for f in FORMS for c in (False, True)]      # two: draft-day odds and points; three: and the share of the season he has played; points: the B2S itself, with the misses of past players around it. raw (Amendment 7): as three, but his plain points a game, and the fit alone decides how much a few games count. True: stretched
 GRID = [float(x) for x in range(2, 31, 2)]      # NUMBERS.md N249: marks asked for the projection, as N191
-NEVER = 17      # a position whose odds never start to move: his draft-day odds stand all season and at its end (the owner, Dec 29: "hold")
-HOLD = {"TE": NEVER, "QB": 12}      # the owner's holds (Dec 29), whatever the rule below says; {} lets the rule decide. NUMBERS.md N256
+NEVER, AFTER = 17, 16      # AFTER: they move once, when the rookie year is over. NEVER: a position whose odds never start to move: his draft-day odds stand all season and at its end
+HOLD = {"TE": AFTER, "QB": 12}      # the owner's holds, whatever the rule below says; {} lets the rule decide. Dec 29: "hold" for both, then for tight ends "Go with Geminis opinion": move once, after the season. NUMBERS.md N256, PLAN.md Amendment 14
 # SHIP (above): the form behind the page. "mean": the four averaged (Amendments 11 and 13: it missed its filed rule by a hair; the owner's call); "pick": the form chosen class by class, as until Dec 28. NUMBERS.md N256
 STRENGTH = 1.0      # NUMBERS.md N249: how hard the logistic fits are held back, every rookie counting once
 wll = lambda y, p, w: float((F.ll(y, p) * w[:, None]).sum() / w.sum() / y.shape[1])
