@@ -223,6 +223,14 @@ jobs:
         continue-on-error: true
         run: python scripts/report/write_column.py .
 
+      # (Dec 29) Movers -> Usage 2.0 Beta: data/reports/usage/<edition>.json, from the same stats and play-by-play, plus FTN's charting
+      # (downloaded here; without it the page shows no first looks). Nothing else reads the file, and a failure leaves the rest of the report alone.
+      - name: Usage 2.0 Beta (data/reports/usage)
+        id: usage
+        if: steps.report.outcome == 'success'
+        continue-on-error: true
+        run: python scripts/report/build_usage.py nflverse_raw .
+
       # Weekly Report -> Streamers (Dec 10): copies of proj-refresh.yml's two steps, here after the report because the list
       # reads this week's role risers. Neither step can hold the commit back.
       # (Dec 17, swarm Pass 2 Batch A) only on a run that built projections: both read proj_raw, which only the projection
@@ -312,6 +320,12 @@ jobs:
         if: ${{ !cancelled() && steps.column.outcome == 'failure' }}
         run: |
           echo "::error::The Weekly Report column was not written this run; the tab shows the numbers alone (see the step log)."
+          exit 1
+
+      - name: Report a failed Usage 2.0 list
+        if: ${{ !cancelled() && steps.usage.outcome == 'failure' }}
+        run: |
+          echo "::error::The Usage 2.0 Beta list was not written this run; the rest of the report is up (see the step log)."
           exit 1
 
       - name: Report a failed season

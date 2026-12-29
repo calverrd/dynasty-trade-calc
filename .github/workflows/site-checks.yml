@@ -311,6 +311,14 @@ jobs:
         if: ${{ !cancelled() }}
         run: node tests/site/prices.mjs run tests/report/test_odds_line.py
 
+      # (Dec 29) Movers -> Usage 2.0 Beta: the frozen forecast, the lists' rules and their record; then the page against its file
+      - name: Usage 2.0 Beta, the numbers
+        if: ${{ !cancelled() }}
+        run: node tests/site/prices.mjs run tests/report/test_usage.py
+      - name: Usage 2.0 Beta, the page
+        if: ${{ !cancelled() }}
+        run: node tests/site/prices.mjs run check_usage.mjs
+
       # (Dec 24) after a daily run: each check that failed here, once more on the saved prices, while there is time. Says which it was in the Summary
       - name: A price move, or something else?
         if: failure()

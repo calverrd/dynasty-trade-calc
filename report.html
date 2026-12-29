@@ -212,6 +212,18 @@
     .sm-rec li + li { margin-top:4px; } .sm-rec ul { margin:6px 0 0; padding-left:18px; font-size:12px; }
     html.nl .sm-rec ul { font-size:11.5px; color:var(--nl-mut); }
     html.nl .sm-ctl .n-tog button { min-width:44px; }
+    /* ---- Movers -> Usage 2.0 Beta (Dec 29 2026) ---- */
+    html.nl .u-tog { margin:6px 0; } html.nl .u-tog button { white-space:nowrap; }
+    html.nl .u-g { margin-top:10px; } html.nl .u-m { display:grid; grid-template-columns:84px repeat(3,minmax(0,1fr)); gap:6px; align-items:center; margin-top:4px; }
+    html.nl .u-h { font-size:10px; font-weight:600; color:var(--nl-mut); } html.nl .u-l { font-size:11.5px; font-weight:600; color:var(--nl-mut); }
+    html.nl .u-c { position:relative; display:block; height:22px; border-radius:6px; background:var(--nl-line); overflow:hidden; }
+    html.nl .u-c i { position:absolute; inset:0 auto 0 0; background:rgba(138,148,160,.45); } html.nl .u-c i.g { background:rgba(16,185,129,.38); } html.nl .u-c i.r { background:rgba(244,63,94,.34); }
+    html.nl .u-c b { position:relative; display:block; padding:0 6px; font:600 11px/22px 'JetBrains Mono',ui-monospace,monospace; } html.nl .u-c.last b { font-weight:800; }
+    html.nl .u-x { text-align:right; flex-shrink:0; font-size:13px; white-space:nowrap; } html.nl .u-x small { display:block; font-size:10px; color:var(--nl-mut); }
+    html.nl .u-foot { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap; } html.nl .u-foot details[open] { width:100%; }
+    html.nl .u-ctl { display:flex; flex-wrap:wrap; align-items:center; gap:8px; } html.nl #uTeam { min-height:44px; min-width:84px; border-radius:12px; background:var(--nl-panel); border-color:var(--nl-line); }
+    html.nl .u-tbl td small { display:block; font-size:9.5px; font-weight:700; line-height:1.1; } html.nl .u-tbl td.n-who { min-width:88px; line-height:1.25; }
+    @media (max-width:479.98px) { html.nl .n-log .u-tbl td, html.nl .n-log .u-tbl th { padding:5px 3px; } html.nl .n-log .u-tbl th { font-size:9px; letter-spacing:0; } }
   </style>
 </head>
 <body>
@@ -295,9 +307,9 @@
     }
     // (Dec 9 audit W-14) his position comes from the edition; when the hub sent owners by position, a rostered namesake at
     // another position doesn't count (falls back to the name alone when the edition has no position or no list came)
-    function ownerOf(n) { const k = key(n), pos = ED ? nPosOf(n) : ''; if (pos && NAMEPOS[k]) return NAMEPOS[k].has(pos) ? OWNPOS[`${pos}|${k}`] : undefined; return OWNKEY[k]; }
-    function own(n) { if (!LEAGUE) return null; const o = ownerOf(n); return o ? (LEAGUE.teams[o] && LEAGUE.teams[o].me ? 'me' : 'other') : 'fa'; }
-    function ownOk(n) { if (!LEAGUE || st.own === 'all') return true; return own(n) === st.own; }
+    function ownerOf(n, p) { const k = key(n), pos = p || (ED ? nPosOf(n) : ''); if (pos && NAMEPOS[k]) return NAMEPOS[k].has(pos) ? OWNPOS[`${pos}|${k}`] : undefined; return OWNKEY[k]; }
+    function own(n, p) { if (!LEAGUE) return null; const o = ownerOf(n, p); return o ? (LEAGUE.teams[o] && LEAGUE.teams[o].me ? 'me' : 'other') : 'fa'; }
+    function ownOk(n, p) { if (!LEAGUE || st.own === 'all') return true; return own(n, p) === st.own; }
     function ownPill(n, long) {
       const o = own(n); if (!o) return '';
       if (o === 'me') return ' <span class="pill me">YOU</span>';
@@ -414,12 +426,12 @@
     const nName = (n, pos, label) => !EMB ? `<span class="n-name">${esc(label || n)}</span>`
       : label ? `<span role="button" tabindex="0" class="n-name n-tap" data-pl="${esc(n)}" data-plpos="${esc(pos || '')}">${esc(label)}</span>`   // a headline: a span so it wraps with the number
       : `<button type="button" class="n-name" data-pl="${esc(n)}" data-plpos="${esc(pos || '')}">${esc(n)}</button>`;
-    function nOwn(n, long) {
-      const o = own(n); if (!o) return '';
+    function nOwn(n, long, p) {
+      const o = own(n, p); if (!o) return '';
       if (o === 'me') return ' <span class="n-own me">YOU</span>';
       if (o === 'fa') return ' <span class="n-own fa">FA</span>';
       if (!long) return '';
-      const t = LEAGUE.teams[ownerOf(n)]; return t ? ` <span class="n-own">${esc(t.n)}</span>` : '';
+      const t = LEAGUE.teams[ownerOf(n, p)]; return t ? ` <span class="n-own">${esc(t.n)}</span>` : '';
     }
     const nNone = '<div class="n-empty">Nobody on this list matches the filter.</div>';
     const nMover = n => { const k = key(n); return (ED.up || []).find(m => key(m.n) === k) ? ['up', (ED.up || []).find(m => key(m.n) === k)] : (ED.down || []).find(m => key(m.n) === k) ? ['down', (ED.down || []).find(m => key(m.n) === k)] : [null, null]; };
@@ -483,7 +495,83 @@
       const more = rest.length ? `<section class="n-card"><h2 class="n-kick" style="font-size:11px">More notes</h2><div class="n-list" style="margin-top:4px">${rest.map(([n, x]) => `<div class="n-row"><div style="font-size:12px;line-height:1.45">${nName(n, nPosOf(n))}${nOwn(n, true)} <span class="n-mut">&middot; ${esc(x.t)}</span></div>${nTag(x.tag)}</div>`).join('')}</div></section>` : '';
       return strip + nRecords() + col + more;
     }
+    // ---- Movers -> Usage 2.0 Beta (Dec 29 2026): who is gaining and losing work, picked by a forecast of usage, with every team's backs and receivers.
+    // Data: data/reports/usage/<edition>.json (scripts/report/build_usage.py); rules and record: NUMBERS.md N261-N264. The current Movers list,
+    // the column and Scout don't read it. U_REC: the lists' record on 2016-2025 (fit_usage.py --grade; J70)
+    const U_REC = { up: [67, 1125], down: [74, 1054], hurt: 42, qb_up: 58, qb_down: 61, all: [46, 54], qb_all: [43, 57], pts: [58, 67], none: [6, 12], snap: '47–52', tgt: '13–22', cheap: [74, 203], priced: [56, 61], line: 4100 };
+    const USG = {}, UP = { pos: 'ALL', view: 'moves', team: '', win: 1, open: {} };
+    st.mvv = (() => { try { return localStorage.getItem('dtc_mvview') === 'usage' ? 'usage' : 'now'; } catch (e) { return 'now'; } })();
+    const uFile = () => (CUR_E ? CUR_E.file : '');
+    async function uLoad() {
+      const f = uFile(); if (!f || USG[f] !== undefined) return; USG[f] = null;
+      try { const d = await getJSON('./data/reports/usage/' + f); if (!d || !Array.isArray(d.up) || !d.teams) throw new Error('not in the expected shape'); USG[f] = d; }
+      catch (err) { USG[f] = /: 404$/.test(err.message) ? 'none' : 'bad'; }
+      if (f === uFile() && ED) render();
+    }
+    const uP = v => (v == null ? '–' : `${Math.round(v)}%`), uList = a => a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}` : a[0];
+    const uTog = (attr, cur, items, lab) => `<div class="n-tog u-tog" role="group" aria-label="${lab}">${items.map(([v, l]) => `<button type="button" ${attr}="${v}" aria-pressed="${String(cur) === String(v)}">${l}</button>`).join('')}</div>`;
+    const uBar = () => uTog('data-mvv', st.mvv, [['now', 'Movers'], ['usage', 'Usage 2.0 Beta']], 'Movers view');
+    // one measure in three windows, each a bar on the same scale
+    function uRow(lab, v, up, f, max) {
+      const F = f || uP, M = max || 100, c = i => `<span class="u-c${i === 2 ? ' last' : ''}"><i style="width:${v[i] == null ? 0 : Math.max(2, Math.min(100, 100 * v[i] / M))}%" class="${i ? (up ? 'g' : 'r') : ''}"></i><b>${F(v[i])}</b></span>`;
+      return `<div class="u-m"><span class="u-l">${lab}</span>${c(0)}${c(1)}${c(2)}</div>`;
+    }
+    function uWhy(m, up) {
+      const w = m.why || {}, o = [], last = m.log.length ? m.log[m.log.length - 1] : null, wk = `Week ${m.w}`;
+      if (w.out && w.out.length) o.push(up ? `${uList(w.out)} didn't play in ${wk}.` : `${uList(w.out)} didn't play in ${wk} either.`);
+      if (w.other && w.other.length) { const h = w.hurt && w.hurt.length; o.push(up ? (h ? `${w.other[0]} was hurt or left early.` : `${w.other[0]}'s work went down.`) : `${w.other[0]}'s work went up.`); }
+      if (w.back && w.back.length && !(w.other || []).includes(w.back[0])) o.push(`${w.back[0]} came back in ${wk}.`);
+      if (!o.length) o.push(up ? 'No teammate with a real role was out that week.' : 'No teammate explains it. Check the news.');
+      return o.join(' ');
+    }
+    function uCard(m, kind) {
+      const up = kind === 'up' || kind === 'qb_up', qb = m.pos === 'QB', W = m.win, mx = qb ? Math.max(12, ...W.pxf, ...W.rxf) : 100, out = kind === 'hurt';
+      const rows = qb ? uRow('Passing XFP', W.pxf, up, f1, mx) + uRow('Rushing XFP', W.rxf, up, f1, mx) + uRow('Carries', W.carn, up, f1, 12)
+        : uRow('Snaps', W.snap, up) + (m.pos === 'RB' ? uRow('Team carries', W.car, up) : '') + uRow('Targets', W.tgt, up) + (W.fr && m.pos !== 'RB' ? uRow('First looks', W.fr, up) : '');
+      const log = `<details class="n-fold"><summary>Last ${m.log.length} games</summary><div class="n-log"><table class="n-tbl"><thead><tr><th>Wk</th><th>Opp</th><th>Snap</th><th>${qb ? 'Att' : 'Car'}</th><th>${qb ? 'Car' : 'Tgt'}</th><th>Pts</th><th>XFP</th></tr></thead><tbody>${m.log.map(r => `<tr><td>${r[0]}</td><td>${esc(TM(r[1]))}</td><td>${r[2]}%</td><td>${r[5]}</td><td>${r[6]}</td><td><b>${f1(r[4])}</b></td><td>${f1(r[3])}</td></tr>`).join('')}</tbody></table></div></details>`;
+      const ch = [m.inj ? `<span class="n-vi" style="font-weight:700">${esc(m.inj)}</span>` : '', kind === 'up' && m.ktc ? (m.ktc < U_REC.line ? `<span title="Risers valued under ${U_REC.line.toLocaleString()} on KTC gained on similar players ${U_REC.cheap[0]}% of the time over six weeks (2021–2025, ${U_REC.cheap[1]} players)"><b class="n-up">Cheap</b> · KTC ${m.ktc.toLocaleString()}</span>` : `<span title="Risers valued ${U_REC.line.toLocaleString()} or more gained on similar players ${U_REC.priced[0]}% of the time (2021–2025, ${U_REC.priced[1]} players)">Mostly priced · KTC ${m.ktc.toLocaleString()}</span>`) : ''].filter(Boolean).join('');
+      return `<article class="n-panel u-card"><div class="n-row"><div style="min-width:0"><div class="n-line">${nPos(m.pos)}${nName(m.n, m.pos)}${nOwn(m.n, true, m.pos)}</div><div class="n-mono n-mut" style="font-size:10.5px;margin-top:2px">${esc(TM(m.tm))}${m.w < USG[uFile()].recap ? ` &middot; last played Week ${m.w}` : ''}</div></div>
+        ${out ? '' : `<div class="u-x" title="XFP = what an average player scores on the same work (PPR). Left: his season average. Right: the forecast for his next 3 games."><span class="n-mono">${f1(m.avg)} &rarr; <b class="${up ? 'n-up' : 'n-dn'}">${f1(m.exp)}</b></span><small>XFP: season &rarr; next 3</small></div>`}</div>
+        <div class="u-g"><div class="u-m u-h"><span></span><span>Earlier</span><span>Last 3</span><span>Wk ${m.w}</span></div>${rows}</div>
+        ${qb ? '' : `<p class="n-note">${esc(uWhy(m, up))}</p>`}${ch ? `<div class="n-chips">${ch}</div>` : ''}${qb ? log : `<div class="u-foot">${log}<button type="button" class="n-link" data-uteam="${esc(m.tm)}">${esc(TM(m.tm))} usage &rarr;</button></div>`}</article>`;
+    }
+    function uMoves(d) {
+      const ok = m => ownOk(m.n, m.pos) && (UP.pos === 'ALL' || m.pos === UP.pos), S = (k, h, note, cls, n) => {
+        const all = d[k].filter(ok), show = UP.open[k] ? all : all.slice(0, n); if (!all.length && (k === 'hurt' || UP.pos !== 'ALL')) return '';
+        return `<section class="n-card" data-ulist="${k}"><div class="n-hrow"><h2 class="n-h2 ${cls}">${h}</h2><span class="n-mono n-mut" style="font-size:10.5px">${all.length}</span></div><p class="n-hint">${note}</p>${all.length ? `<div class="n-grid2">${show.map(m => uCard(m, k)).join('')}</div>` : nNone}${all.length > n ? `<button type="button" class="n-more" data-uopen="${k}">${UP.open[k] ? 'Show fewer' : `Show all ${all.length}`}</button>` : ''}</section>`; };
+      const sk = UP.pos !== 'QB', q = UP.pos === 'ALL' || UP.pos === 'QB', body = (sk ? S('up', '&#9650; Gaining work', `Most likely to keep a bigger workload first. ${U_REC.up[0]}% of the players this list would have shown in 2016–2025 had more work over their next three games than their season average (${U_REC.all[0]}% of all players did).`, 'n-up', 6)
+        + S('down', '&#9660; Losing work', `Most likely to keep a smaller workload first. ${U_REC.down[0]}% stayed under their season average (${U_REC.all[1]}% of all players did).`, 'n-dn', 6)
+        + S('hurt', 'Hurt or left early', `Under half his usual snaps in his newest game, or listed out by Sleeper after his work fell. Read the injury news before you call it a lost job: ${U_REC.hurt}% of players who left early like this missed the next game.`, 'n-vi', 4) : '')
+        + (q ? S('qb_up', '&#9650; Quarterbacks: forecast up', `Passing and rushing workload together. A forecast more than a change: a QB can be listed after a small move. ${U_REC.qb_up}% finished above their season average (${U_REC.qb_all[0]}% of all QBs did).`, 'n-up', 5) + S('qb_down', '&#9660; Quarterbacks: forecast down', `The weakest list here: ${U_REC.qb_down}% finished under their season average, and ${U_REC.qb_all[1]}% of all QBs did.`, 'n-dn', 5) : '');
+      return uTog('data-upos', UP.pos, [['ALL', 'All'], ['QB', 'QB'], ['RB', 'RB'], ['WR', 'WR'], ['TE', 'TE']], 'Position') + (body || `<section class="n-card">${nNone}</section>`);
+    }
+    function uTeams(d) {
+      const T = d.teams, all = Object.keys(T).sort((a, b) => TM(a).localeCompare(TM(b))), tm = T[UP.team] ? UP.team : (d.up[0] ? d.up[0].tm : all[0]), t = T[tm], i = UP.win;
+      const cell = (v, pct) => { const x = v ? v[i] : null, b = v ? v[0] : null, dd = i && x != null && b != null ? Math.round(x) - Math.round(b) : 0; return `<td>${x == null ? '–' : pct ? uP(x) : Math.round(x)}${pct && Math.abs(dd) >= 5 ? `<small class="${dd > 0 ? 'n-up' : 'n-dn'}">${dd > 0 ? '+' : ''}${dd}</small>` : ''}</td>`; };
+      const tbl = (h, rows, cols) => `<section class="n-card"><h2 class="n-h2">${h}</h2>${rows.length ? `<div class="n-log" style="margin-top:8px"><table class="n-tbl u-tbl"><thead><tr><th class="l">Player</th>${cols.map(c => `<th title="${c[3]}">${c[1]}</th>`).join('')}</tr></thead><tbody>${rows.map(p => `<tr><td class="n-who">${nName(p.n, p.pos)}${nOwn(p.n, false, p.pos)}${p.pos === 'RB' ? '' : `<div class="n-mono n-mut" style="font-size:9.5px">${p.pos}</div>`}</td>${cols.map(c => cell(p[c[0]], c[2])).join('')}</tr>`).join('')}</tbody></table></div>` : nNone}</section>`;
+      return `<div class="u-ctl"><select id="uTeam" aria-label="Team">${all.map(k => `<option value="${k}"${k === tm ? ' selected' : ''}>${TM(k)}</option>`).join('')}</select>${uTog('data-uwin', UP.win, [[0, 'Season'], [1, 'Last 3'], [2, `Week ${t.w}`]], 'Games')}</div>
+        ${tbl(`${TM(tm)} backs`, t.rb, [['snap', 'Snaps', 1, 'Share of the offense’s snaps'], ['car', 'Carries', 1, 'Share of the team’s carries'], ['tgt', 'Tgts', 1, 'Share of the team’s targets'], ['bx', 'RB XFP', 1, 'Share of all the running backs’ expected points: carries and targets together'], ...(t.rb.some(p => p.i10) ? [['i10', 'In 10', 0, 'Carries inside the 10-yard line (a count)']] : [])])}
+        ${tbl(`${TM(tm)} receivers`, t.rec, [['snap', 'Snaps', 1, 'Share of the offense’s snaps'], ['tgt', 'Tgts', 1, 'Share of the team’s targets'], ...(d.reads ? [['fr', '1st look', 1, 'Share of the team’s first-read and designed targets (FTN charting)']] : []), ['air', 'Air', 1, 'Share of the team’s air yards'], ...(t.rec.some(p => p.ez) ? [['ez', 'EZ', 0, 'Targets thrown into the end zone (a count)']] : [])])}
+        <p class="n-hint" style="padding:0 4px">Shares are per team game: a game he missed counts as zero, so a hurt starter's share falls here; – means he played none of them. Small numbers are the change from his season, shown at 5 points or more. Tgts, 1st look and Air are shares of the team's targets, first-read targets and air yards; RB XFP is his share of all the running backs' expected points; In 10 and EZ count carries inside the 10 and end-zone targets.</p>`;
+    }
+    function uHow(d) {
+      return `<section class="n-card" style="padding:4px 14px"><details class="n-fold"><summary>How Usage 2.0 works and how it was tested</summary><div class="n-hint" style="margin:0 0 8px">
+        <p><b>What it measures.</b> Work, not points: snaps, share of team carries, targets and air yards, and expected points (XFP: what an average player scores on the same carries and targets). The current Movers list also counts points scored, which made up 40–47% of a typical change in the Week 14–16 editions.</p>
+        <p><b>How a player gets listed.</b> His work moved 8+ points on the role score's scale (without its points part), in his last three games or in his newest one, and a forecast says the change should last. The forecast reads three windows: earlier games, last three, newest. It was fit on 2013–${d.model} and doesn't change during the season.</p>
+        <p><b>Record, 2016–2025.</b> Each season was forecast only from earlier ones. Players' workloads moved the listed way by 1.6 expected points a game more than their averages predicted, against 1.0 for the current Movers list, and it was better in 10 of 10 seasons. It hasn't been checked on 2026 yet: that's a January job.</p>
+        <p><b>What tends to last.</b> About half of a one-game jump up in snaps (${U_REC.snap}%) was still there over the next three games, but only ${U_REC.tgt}% of a one-game jump up in target share.</p>
+        <p><b>How to read the percentages.</b> "More work" means expected points, not points scored: on points scored it was ${U_REC.pts[0]}% of the gaining list and ${U_REC.pts[1]}% of the losing list. Players who didn't play two of the next four weeks aren't counted (${U_REC.none[0]}% and ${U_REC.none[1]}%). No list can say how sure it is about one player: we tested that, and it told us nothing his average didn't.</p>
+        <p><b>Trades.</b> Risers beat similar players' trade value 70% of the time over six weeks (2021–2025, 264 players): ${U_REC.cheap[0]}% of those under ${U_REC.line.toLocaleString()} on KTC, ${U_REC.priced[0]}% of the rest. That price line was found on the same seasons, so treat it as a lean.</p>
+        <p><b>What isn't here.</b> Routes run: they are only published after the season. "First looks" are the quarterback's first read or a play designed for the receiver, charted by FTN (FTN Data via nflverse, CC BY-SA 4.0). They are shown for context; the forecast doesn't use them.</p></div></details></section>`;
+    }
+    function nUsage() {
+      const f = uFile(), d = USG[f]; if (d === undefined) setTimeout(uLoad, 0);
+      if (!d) return uBar() + `<section class="n-card n-center"><p class="n-hint">Loading&hellip;</p></section>`;
+      if (typeof d === 'string') return uBar() + `<section class="n-card n-center"><div class="n-h2">${d === 'none' ? 'No Usage 2.0 list for this edition' : 'Couldn’t load the Usage 2.0 list'}</div><p class="n-hint">${d === 'none' ? 'It starts with the Week 16 edition. Pick a newer one above.' : 'Reload the page to try again.'}</p></section>`;
+      return `<div class="u-ctl">${uBar()}${uTog('data-uview', UP.view, [['moves', 'Who’s moving'], ['teams', 'Team by team']], 'Usage view')}</div>${UP.view === 'teams' ? uTeams(d) : uMoves(d)}${uHow(d)}`;
+    }
     function nMovers() {
+      if (st.mvv === 'usage') return nUsage();
       const g = ED.graded || {}, v = GV(g), L = g.late && v ? g.late : null, nt = (ART && ART.notes) || {};
       const list = dir => (ED[dir] || []).filter(m => ownOk(m.n) && mvPosOk(m)).map((m, i) => [m, i]).sort((a, b) => (nt[b[0].n] ? 1 : 0) - (nt[a[0].n] ? 1 : 0) || a[1] - b[1]).map(x => x[0]);
       const U = list('up'), D = list('down');
@@ -495,7 +583,7 @@
         return `<section class="n-card${st.mv === dir ? '' : ' n-mobhide'}"><div class="n-hrow"><h2 class="n-h2 ${up ? 'n-up' : 'n-dn'}">${up ? '&#9650; Role risers' : '&#9660; Role fallers'}</h2><span class="n-mono n-mut" style="font-size:10.5px">${up ? 'last 3 games vs earlier, up 8+' : 'down 8+'}</span></div>
           <p class="n-hint">${short}</p><details class="n-fold"><summary style="font-size:11px">About this list</summary><p class="n-hint" style="margin:0 0 6px">${full}</p></details>
           ${all.length ? `<div class="n-grid2">${show.map(m => nMoverCard(m, dir)).join('')}</div>` : nNone}${all.length > 6 ? `<button type="button" class="n-more" data-open="${k}">${st.open[k] ? 'Show fewer' : `Show all ${all.length} ${up ? 'risers' : 'fallers'}`}</button>` : ''}</section>`; };
-      return mvPosBar(true) + nSeg('data-mv', st.mv, [['up', `&#9650; Risers (${U.length})`, 'on-up'], ['down', `&#9660; Fallers (${D.length})`, 'on-dn']]) + sec('up', U) + sec('down', D);
+      return uBar() + mvPosBar(true) + nSeg('data-mv', st.mv, [['up', `&#9650; Risers (${U.length})`, 'on-up'], ['down', `&#9660; Fallers (${D.length})`, 'on-dn']]) + sec('up', U) + sec('down', D);
     }
     function nWho(n, pos, tm) { return `<div class="n-line">${nPos(pos)}${nName(n, pos)}${nOwn(n)}</div>${tm ? `<div class="n-mono n-mut" style="font-size:10px;margin-top:1px">${esc(TM(tm))}</div>` : ''}`; }
     function nWorkload() {
@@ -752,6 +840,9 @@
         const tk = e.target.closest('[data-tk]'); if (tk) { const el = document.getElementById('tk-' + tk.dataset.tk); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return; }
         const sw = e.target.closest('[data-mv],[data-hc],[data-sc]'); if (sw) { if (sw.dataset.mv) st.mv = sw.dataset.mv; else if (sw.dataset.hc) st.hc = sw.dataset.hc; else st.sc = sw.dataset.sc; render(); return; }
         const pl = e.target.closest('[data-pl]'); if (pl) { try { window.parent.postMessage({ type: 'dtc-open-player', name: pl.dataset.pl, pos: pl.dataset.plpos || '' }, location.origin); } catch (err) {} return; }
+        const uv = e.target.closest('[data-mvv],[data-uview],[data-upos],[data-uwin],[data-uopen],[data-uteam]'); if (uv) { const q = uv.dataset;   // Usage 2.0 Beta
+          if (q.mvv) { st.mvv = q.mvv; try { localStorage.setItem('dtc_mvview', st.mvv); } catch (err) {} } else if (q.uview) UP.view = q.uview; else if (q.upos) UP.pos = q.upos; else if (q.uwin) UP.win = +q.uwin; else if (q.uopen) UP.open[q.uopen] = !UP.open[q.uopen]; else { UP.view = 'teams'; UP.team = q.uteam; }
+          render(); if (q.uteam) { const c = $('#uTeam'); if (c) c.scrollIntoView({ block: 'center' }); } return; }
         if (e.target.closest('[data-retry]')) { if (ERR && ERR[0] === 'load' && CUR_E) loadEdition(CUR_E); else init(); return; }
       }
       const mp = e.target.closest('[data-pos]'); if (mp) { st.mpos = mp.dataset.pos; render(); return; }   // Movers position (both looks)
@@ -761,6 +852,8 @@
       const x = e.target.closest('[data-x]'); if (x) { st.xmode = x.dataset.x; st.open.xfp = false; render(); return; }
       const m = e.target.closest('[data-open]'); if (m) { st.open[m.dataset.open] = !st.open[m.dataset.open]; render(); }
     });
+
+    document.addEventListener('change', e => { if (e.target.id === 'uTeam') { UP.team = e.target.value; render(); } });   // Usage 2.0's team picker
 
     // ---- data ----
     async function getJSON(u) { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error(`${u}: ${r.status}`); return r.json(); }
