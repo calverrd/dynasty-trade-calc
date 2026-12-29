@@ -54,8 +54,8 @@ def experts(lab, fp, raw):
 
 def frame(lab, E, y, fmt):
     c = lab.D[lab.D.yr == y]; e, _ = E[(y, fmt)]; f = pd.DataFrame(dict(pos=c.pos, pick=c.pick.astype(float), ex=[e.get(i, len(e) + 1) for i in c.index]), index=c.index)
-    f["lp"], f["le"] = np.log(f.pick), np.log(f.ex); f["p0"] = f.pick - 18 * (f.pos == "RB") + (0 if fmt == "sf" else 40) * (f.pos == "QB"); return f
-X = lambda f, ex: np.column_stack([np.ones(len(f)), f.lp] + ([f.le] if ex else []) + [(f.pos == p).astype(float) for p in ("QB", "RB", "TE")])
+    f["lp"], f["lx"] = np.log(f.pick), np.log(f.ex); f["p0"] = f.pick - 18 * (f.pos == "RB") + (0 if fmt == "sf" else 40) * (f.pos == "QB"); return f
+X = lambda f, ex: np.column_stack([np.ones(len(f)), f.lp] + ([f.lx] if ex else []) + [(f.pos == p).astype(float) for p in ("QB", "RB", "TE")])
 def ols(rows, ex):
     A = np.vstack([X(f, ex) for f, _ in rows]); b = np.concatenate([np.log(t) for _, t in rows]); return np.linalg.lstsq(A, b, rcond=None)[0]
 place = lambda s: s.rank(method="first").astype(int)

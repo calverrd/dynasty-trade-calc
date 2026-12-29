@@ -42,3 +42,6 @@ The J65 record rebuilt first (A +8.2, B +8.3, C +11.1, D +16.3) or the run stops
 2. **The experts' file is from Friday,** after Round 1 and before Rounds 4-7. If the 2027 file is late, P1 is what's left; it is scored too.
 3. **The odds were designed on 2011-2023** (J65's own first caution). Parts 2 and 3 inherit that.
 4. **Name joins:** experts to players by FantasyPros id, then by name and position. The run prints how many of each class's real top 36 have no expert place.
+
+## Runs
+- Dec 29, 3:24 pm: stopped on a column name (`f.le` is pandas' own "less or equal") before any number was printed. Fixed; nothing else changed.
