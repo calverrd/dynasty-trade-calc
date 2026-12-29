@@ -71,3 +71,13 @@ The J65 record rebuilt first (A +8.2, B +8.3, C +11.1, D +16.3) or the run stops
 **How.** Superflex drafts of 2021-2026 begun within 3 days: the average of k of them, drawn at random 60 times a class, against the order of the ones left out; its miss over the first 36, turned into a spread as in look 2; then J65's list (3/4) and the night's form on a price that wrong, thirteen classes.
 **Rule.** The tested list takes over at the smallest k of 3, 5, 8, 12 at which it keeps at least half of its real-price gain over the room in both kinds of league. (The board never uses fewer than 3 drafts of a format, N215.)
 **Where I'd look hardest here:** drafts of one league network agree with each other more than strangers' drafts would, so k may be a little small. The half is a judgement.
+
+**Look 4's result (Dec 29, 3:46 pm, out/look4.txt).** An average of 3 real drafts misses by 1.9 places (the night's price 4.2), of 5 by 1.5, of 8 by 1.2. At 3 drafts the tested list keeps +4.4% of +8.1% in superflex and +12.1% of +13.5% in one QB: **the tested list takes over at 3 real drafts of the format**, the count the board already waits for (N215).
+
+# What the four looks say, for the page (nothing here is live)
+1. **Before 3 real drafts of the format are in:** the price is P4 (his NFL pick, the experts' last order from before the draft's end, his position; a QB's own slope), not the stand-in and not last year's values. TEs are priced a little earlier in +1 leagues and a little later in leagues with no premium.
+2. **The list that evening** is half that price and half our value; in one-QB leagues it also moves a man down as the room passes him.
+3. **From 3 real drafts on:** J65's list as it is, three quarters and a quarter.
+4. **League settings stay where they are,** in our half. Pushing the premium or superflex through the market's half as well lost ground in superflex and didn't pass in one QB (thirteen classes).
+5. **"Will he last to my next pick?"** The board's odds hold up on the night's order as they are.
+6. **What to expect:** superflex about +4% over a room that knows the real order, 8 classes of 13, all of it from our odds; one QB about +19%, 9 of 13. Neither was seen on a class our odds hadn't been designed on.

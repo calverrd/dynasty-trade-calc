@@ -1,0 +1,16 @@
+stamp: plan draft_night/PLAN.md sha256 6c9a20a6807e, commit a8a3e0b at 2026-12-29T15:46:22-06:00; script sha256 0817a9b207a0; run started 2026-12-29T15:46:28-06:00
+superflex drafts begun within 3 days: 2021 21, 2022 35, 2023 67, 2024 96, 2025 97, 2026 100
+The miss of k drafts' average, places over the real first 36: 1: 3.08 (spread 0.21, 6 classes); 2: 2.26 (spread 0.16, 6 classes); 3: 1.90 (spread 0.13, 6 classes); 5: 1.54 (spread 0.11, 6 classes); 8: 1.20 (spread 0.09, 5 classes); 12: 1.03 (spread 0.08, 5 classes)
+
+The list on a price that wrong, % over the room, classes 2011-2023, 20 draws a class
+  superflex, the real price: 3/4 +8.1%, the night's form (1/2) +8.5%
+    3 drafts: 3/4 +4.4%, the night's form +6.0%
+    5 drafts: 3/4 +5.4%, the night's form +7.0%
+    8 drafts: 3/4 +5.7%, the night's form +7.0%
+    12 drafts: 3/4 +6.5%, the night's form +6.9%
+  oneqb, the real price: 3/4 +13.5%, the night's form (1/2+room) +23.2%
+    3 drafts: 3/4 +12.1%, the night's form +20.5%
+    5 drafts: 3/4 +13.9%, the night's form +21.2%
+    8 drafts: 3/4 +14.2%, the night's form +21.2%
+    12 drafts: 3/4 +14.0%, the night's form +21.1%
+RULE: the tested list takes over at 3 real drafts of the format
