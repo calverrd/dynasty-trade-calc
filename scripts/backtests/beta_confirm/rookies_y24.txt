@@ -1,0 +1,40 @@
+
+==== WR: 381 drafted, classes 2011-2022 (12), 44 reached 14+ over Years 2-4. Mine against the committed wr_ahead.csv, the model's own odds before any hold ====
+    draft day (plain): gap at 14+ avg 0.000 max 0.00 points (any mark max 0.00); rank agreement in class 1.0000; error mine 0.2213 theirs 0.2213, full-sample difference +0.00000 [90% by redrawing classes -0.00000, +0.00000]
+  before a game (own): gap at 14+ avg 0.000 max 0.00 points (any mark max 0.00); rank agreement in class 1.0000; error mine 0.2200 theirs 0.2200, full-sample difference +0.00000 [90% by redrawing classes -0.00000, +0.00000]
+               game 1: gap at 14+ avg 0.000 max 0.00 points (any mark max 0.00); rank agreement in class 1.0000; error mine 0.2129 theirs 0.2129, full-sample difference -0.00000 [90% by redrawing classes -0.00000, +0.00000]
+               game 4: gap at 14+ avg 0.000 max 0.00 points (any mark max 0.00); rank agreement in class 1.0000; error mine 0.1870 theirs 0.1870, full-sample difference +0.00000 [90% by redrawing classes -0.00000, +0.00000]
+               game 8: gap at 14+ avg 0.000 max 0.00 points (any mark max 0.00); rank agreement in class 1.0000; error mine 0.1672 theirs 0.1672, full-sample difference +0.00000 [90% by redrawing classes +0.00000, +0.00000]
+              game 12: gap at 14+ avg 0.000 max 0.00 points (any mark max 0.00); rank agreement in class 1.0000; error mine 0.1578 theirs 0.1578, full-sample difference +0.00000 [90% by redrawing classes +0.00000, +0.00000]
+           season end: gap at 14+ avg 0.000 max 0.00 points (any mark max 0.00); rank agreement in class 1.0000; error mine 0.1478 theirs 0.1478, full-sample difference +0.00000 [90% by redrawing classes -0.00000, +0.00000]
+
+==== TE: 168 drafted, classes 2011-2022 (12), 20 reached 12+ over Years 2-4. Mine against the committed te_ahead.csv, the model's own odds before any hold ====
+    draft day (plain): gap at 12+ avg 0.000 max 0.00 points (any mark max 0.00); rank agreement in class 1.0000; error mine 0.2465 theirs 0.2465, full-sample difference +0.00000 [90% by redrawing classes -0.00000, +0.00000]
+  before a game (own): gap at 12+ avg 0.000 max 0.00 points (any mark max 0.00); rank agreement in class 1.0000; error mine 0.2491 theirs 0.2491, full-sample difference +0.00000 [90% by redrawing classes +0.00000, +0.00000]
+               game 1: gap at 12+ avg 0.000 max 0.00 points (any mark max 0.00); rank agreement in class 1.0000; error mine 0.2418 theirs 0.2418, full-sample difference +0.00000 [90% by redrawing classes -0.00000, +0.00000]
+               game 4: gap at 12+ avg 0.000 max 0.00 points (any mark max 0.00); rank agreement in class 1.0000; error mine 0.2362 theirs 0.2362, full-sample difference +0.00000 [90% by redrawing classes -0.00000, +0.00000]
+               game 8: gap at 12+ avg 0.000 max 0.00 points (any mark max 0.00); rank agreement in class 1.0000; error mine 0.2370 theirs 0.2370, full-sample difference +0.00000 [90% by redrawing classes -0.00000, +0.00000]
+              game 12: gap at 12+ avg 0.000 max 0.00 points (any mark max 0.00); rank agreement in class 1.0000; error mine 0.2355 theirs 0.2355, full-sample difference -0.00000 [90% by redrawing classes -0.00000, -0.00000]
+           season end: gap at 12+ avg 0.000 max 0.00 points (any mark max 0.00); rank agreement in class 1.0000; error mine 0.2327 theirs 0.2327, full-sample difference +0.00000 [90% by redrawing classes -0.00000, +0.00000]
+
+largest gap at any mark, in points: WR 0.0000, TE 0.0000
+
+==== RB: 265 drafted, classes 2011-2022 (12), 32 reached 14+ over Years 2-4. Mine against the committed rb_ahead.csv, the model's own odds before any hold ====
+    draft day (plain): gap at 14+ avg 0.000 max 0.00 points (any mark max 0.00); rank agreement in class 1.0000; error mine 0.2760 theirs 0.2760, full-sample difference -0.00000 [90% by redrawing classes -0.00000, +0.00000]
+  before a game (own): gap at 14+ avg 0.000 max 0.00 points (any mark max 0.00); rank agreement in class 1.0000; error mine 0.2771 theirs 0.2771, full-sample difference +0.00000 [90% by redrawing classes -0.00000, +0.00000]
+               game 1: gap at 14+ avg 0.000 max 0.00 points (any mark max 0.00); rank agreement in class 1.0000; error mine 0.2692 theirs 0.2692, full-sample difference -0.00000 [90% by redrawing classes -0.00000, +0.00000]
+               game 4: gap at 14+ avg 0.000 max 0.00 points (any mark max 0.00); rank agreement in class 1.0000; error mine 0.2667 theirs 0.2667, full-sample difference -0.00000 [90% by redrawing classes -0.00000, +0.00000]
+               game 8: gap at 14+ avg 0.000 max 0.00 points (any mark max 0.00); rank agreement in class 1.0000; error mine 0.2617 theirs 0.2617, full-sample difference -0.00000 [90% by redrawing classes -0.00000, -0.00000]
+              game 12: gap at 14+ avg 0.000 max 0.00 points (any mark max 0.00); rank agreement in class 1.0000; error mine 0.2598 theirs 0.2598, full-sample difference -0.00000 [90% by redrawing classes -0.00000, +0.00000]
+           season end: gap at 14+ avg 0.000 max 0.00 points (any mark max 0.00); rank agreement in class 1.0000; error mine 0.2584 theirs 0.2584, full-sample difference +0.00000 [90% by redrawing classes -0.00000, +0.00000]
+
+==== QB: 136 drafted, classes 2011-2022 (12), 29 reached 20+ over Years 2-4. Mine against the committed qb_ahead.csv, the model's own odds before any hold ====
+    draft day (plain): gap at 20+ avg 0.000 max 0.00 points (any mark max 0.00); rank agreement in class 1.0000; error mine 0.3311 theirs 0.3311, full-sample difference -0.00000 [90% by redrawing classes -0.00000, -0.00000]
+  before a game (own): gap at 20+ avg 0.000 max 0.00 points (any mark max 0.00); rank agreement in class 1.0000; error mine 0.3358 theirs 0.3358, full-sample difference -0.00000 [90% by redrawing classes -0.00000, +0.00000]
+               game 1: gap at 20+ avg 0.000 max 0.00 points (any mark max 0.00); rank agreement in class 1.0000; error mine 0.3438 theirs 0.3438, full-sample difference +0.00000 [90% by redrawing classes -0.00000, +0.00000]
+               game 4: gap at 20+ avg 0.000 max 0.00 points (any mark max 0.00); rank agreement in class 1.0000; error mine 0.3265 theirs 0.3265, full-sample difference +0.00000 [90% by redrawing classes -0.00000, +0.00000]
+               game 8: gap at 20+ avg 0.000 max 0.00 points (any mark max 0.00); rank agreement in class 1.0000; error mine 0.3267 theirs 0.3267, full-sample difference -0.00000 [90% by redrawing classes -0.00000, +0.00000]
+              game 12: gap at 20+ avg 0.000 max 0.00 points (any mark max 0.00); rank agreement in class 1.0000; error mine 0.3211 theirs 0.3211, full-sample difference +0.00000 [90% by redrawing classes -0.00000, +0.00000]
+           season end: gap at 20+ avg 0.000 max 0.00 points (any mark max 0.00); rank agreement in class 1.0000; error mine 0.2974 theirs 0.2974, full-sample difference -0.00000 [90% by redrawing classes -0.00000, +0.00000]
+
+largest gap at any mark, in points: RB 0.0000, QB 0.0000

@@ -14,7 +14,7 @@ SPEC = {      # rungs: the marks shown. head / second: hit and starter. kind: "t
     "RB": dict(rungs=[10, 12, 14, 16, 18, 20], head=14, second=12, kind="two", gate=7, how="healthy", live=["prior", "ppg", "A"], C=.3, first=2011),
     "TE": dict(rungs=[8, 10, 12, 14, 16, 18], head=12, second=10, kind="two", gate=7, how="healthy", live=["lp", "U", "A"], C=.3, first=2013),
     "QB": dict(rungs=[16, 18, 20, 22, 24, 26], head=20, second=16, kind="one", gate=8, how="played", live=["prior", "ppg", "A"], C=.03, first=2011)}
-ll = lambda y, p: -(y * np.log(np.clip(p, 1e-3, 1 - 1e-3)) + (1 - y) * np.log(1 - np.clip(p, 1e-3, 1 - 1e-3))); lgt = lambda p: np.log(np.clip(p, 1e-3, 1 - 1e-3) / (1 - np.clip(p, 1e-3, 1 - 1e-3))); sig = lambda z: 1 / (1 + np.exp(-z))
+ll = lambda y, p: -(y * np.log(np.clip(p, 1e-3, 1 - 1e-3)) + (1 - y) * np.log(1 - np.clip(p, 1e-3, 1 - 1e-3))); lgt = lambda p: np.log(np.clip(p, 1e-3, 1 - 1e-3) / (1 - np.clip(p, 1e-3, 1 - 1e-3))); sig = lambda z: 1 / (1 + np.exp(-z))      # 1e-3: NUMBERS.md N249
 def auc(y, p): a, b = p[y == 1], p[y == 0]; return float((a[:, None] > b[None]).mean() + .5 * (a[:, None] == b[None]).mean()) if len(a) and len(b) else np.nan
 def rps(v, P, rungs): return ((P - (v[:, None] >= np.array(rungs) - 1e-9)) ** 2).sum(1)
 def z_(X): mu, sd = X.mean(0), X.std(0) + 1e-9; return lambda A: (A - mu) / sd

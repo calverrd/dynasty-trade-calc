@@ -5,6 +5,7 @@ words on the pages, and import nothing from the code that made them.
 
     python3 rookies.py RAW_DIR        # Rookies 2.0 Beta: 73 checks (rookies.txt)
     python3 prospects.py RAW_DIR      # Prospects 2.0 Beta and the player card's "Before the draft" label: 49 checks (prospects.txt)
+    python3 rookies_y24_asbuilt.py    # Dec 29: the Years 2-4 odds, rebuilt by Fable 5.2 in separate code from a full description; takes only the draft-day log-odds from the lab. Every mark, classes 2011-2022: 0.0000 points off (rookies_y24.txt)
 
 RAW_DIR is the folder `rookies_v2/refresh.py` fills. Run `rookies.py` after an update by hand, and when something about the tab changes: it fits the current odds again. The Tuesday run has checks of its own and doesn't need it. It follows this season's class to the
 end of the rookie year too: it agreed with the Tuesday run on made-up Weeks 16, 17 and 18 (61 of 61 each). It plays the rest of a season out at random for the career number, where the lab has a formula.
