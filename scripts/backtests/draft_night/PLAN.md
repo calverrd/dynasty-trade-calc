@@ -76,7 +76,7 @@ The J65 record rebuilt first (A +8.2, B +8.3, C +11.1, D +16.3) or the run stops
 
 # What the four looks say, for the page (nothing here is live)
 **Corrected Dec 29, after Fable's check ("numbers reproduce, the reading is too strong") and J72 (../draft_list_v2/PLAN.md).** Where a line below differs from J72, J72 stands:
-- **Item 6 is withdrawn.** The wrong prices here were random; the real estimate's error goes with our odds (correlation −0.36, Fable), and superflex's +4% moved with the random seed. With the estimate's own errors: superflex +1.5% (4 of 13), one QB −2.8% (6 of 13), about even with a room that already knows the real prices.
+- **Item 6 is withdrawn.** The wrong prices here were random; the real estimate's error goes with our odds (correlation −0.36, Fable), and superflex's +4% moved with the random seed. With the estimate's own errors: superflex +1.5% (ahead in 4 of 13), one QB −2.8% (6 of 13), and over 2021–2023, the classes with this estimate, −4.5% and −23.0%: behind a room that already knows the real prices more often than ahead, and too wide to call.
 - **Item 2** stands on J72's test (superflex half and half; one QB half and half with the slide), not on this one.
 - **Items 1 and 3:** three FINISHED drafts, and drafts under way are mixed into the estimate before that (J72 step 4).
 - **Item 4:** what was tried is one flat number for each position by league, not every way the settings could go through the market's half.

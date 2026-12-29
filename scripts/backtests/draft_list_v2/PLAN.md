@@ -57,7 +57,7 @@ The loss is the price, not the list, so what helps is a real price sooner. That 
 **Test.** Superflex classes 2021-2026: k drafts (1, 3, 6) begun within a day, cut off after 6, 12 or 24 picks, drawn 60 times a class; the board's own mix (N215's average, N214's 1.08) on top of (a) the estimate, (b) the stand-in, which is what the page does now; against the order of the drafts left out, over the first 36.
 **Rule.** (a) is used if it misses by less than the estimate alone and than (b), on average and in 4 of 6 classes, at 3 drafts and 12 picks. The evening's list (half and half) then stays until three drafts are FINISHED, J71 look 4's own condition.
 **Also in after.py, reported:** today's live file learned what a pick returns from the stand-in orders; the same list with that old curve on real prices. And the 2024 lists are locked: today's formula relearned on real prices (all four leagues) and the one-QB challenger, half and half (C, D). Their prices and odds only; no result.
-**January, one QB:** the challenger replaces today's list if over fourteen classes it is ahead of it on average and in 9 or more, and 2024 isn't 5 points or more under it.
+**January, one QB (tightened Dec 29, before any 2024 result was read; see "After Fable's check"):** the challenger replaces today's list if over fourteen classes it is ahead of it on average and in 9 or more, and 2024 isn't 5 points or more under it.
 **Where I'd look hardest here:** drafts that begin that afternoon may differ from the owner's room, and their first picks come before Rounds 4 to 7.
 
 - Dec 29, 4:29 pm: after.py, once (out/after.txt). **Step 4 passes:** at 3 drafts and 12 picks in, 3.94 places missed against the estimate's 4.26 (6 of 6) and the stand-in's 6.06 (6 of 6). **Today's live curve is as good as the relearned one on real prices:** superflex +7.9% (11 of 13) against +7.3%, one QB +6.3% (8) against +6.4%: the live list isn't touched. `locked_2024_v2.csv` sha256 `83c2a567def626fdf21629f2da9e8690e6082aa429322b48d4940070838f860a`.
@@ -76,7 +76,7 @@ On the evening the same with the look ahead reading the estimate in place of the
 
 - Dec 29, 4:33 pm: ours.py, once (out/ours.txt), after a dry run on shuffled results.
 
-**Step 5's result. Our model alone is level with the market; the two together beat either.**
+**Step 5's result. Our model alone can't be told apart from the market; the list beats the market; the list against our model alone isn't settled** (worded down after Fable's check, below).
 
 | Over drafting by the real price | Superflex | One QB |
 |---|---|---|
@@ -85,7 +85,7 @@ On the evening the same with the look ahead reading the estimate in place of the
 | Today's list, three quarters price | +7.3% [+4, +11], 10 of 13 | +6.4% [+1, +12], 9 of 13 |
 
 Nothing passes against today's list or the evening's. In Round 1 our model alone was 5.8% behind the price in superflex; today's list was 5.1% ahead. Our model gives more than the NFL pick alone (-2.3%, -13.9%).
-**On the evening itself** the price is only an estimate, and our model alone does about as well as the evening's list (superflex +0.2 against +1.5, one QB +0.3 against -2.2). So that night no draft is needed; real drafts are what turn "level" into "ahead" once they come.
+**On the evening itself** the price is only an estimate, and our model alone does about as well as the evening's list (superflex +0.2 against +1.5, one QB +0.3 against -2.2). Nothing here shows that waiting for drafts is needed that night, or that it isn't: the ranges are 30 points wide. On real prices the list does beat the market.
 Looking ahead is worth more the less the price is in the list (+4 and +10 on our model alone, nothing on today's list), because today's list already takes the market into account.
 
 # Where this leaves the page
@@ -93,3 +93,13 @@ Looking ahead is worth more the less the price is in the list (+4 and +10 on our
 2. The evening: half and half, the slide in one QB, as J71 built. The estimate with real drafts mixed in as they come; the usual weights at three finished.
 3. January: the 2024 class, today's list by J65's rule, and one QB's challenger by step 4's.
 Fourteen looks here (four in step 2, two in step 3, one in step 4, three forms against two lists in step 5, one regrade), on J65's thirteen classes.
+
+# After Fable's check (Dec 29 2026: "confirmed with changes": every number reproduces, no rule moved after a run, four readings too strong)
+1. **The evening (step 3) was graded mostly on a rougher estimate than the page's.** Ten of the thirteen classes have no experts' file; their error is 0.50 (superflex) and 0.53 (one QB) in log places against 0.38 and 0.31 for 2021-2023, and it goes against our own view of a man more (-0.54, -0.59 against -0.35, -0.30). The averages rest on 2014: the median class is -8 and -12. On the three classes with the page's estimate: superflex -4.5, one QB -23.0 (-25, +10, -54). So: behind more often than ahead of a room that already knows the real prices, and too wide to call. The page says that, with the last three beside the average. (No room knows them that evening, so this is a hard opponent. Both forms still beat drafting by the estimate alone.)
+2. **The one-QB slide** passed with the spread that fits these thirteen classes' errors (about 0.51). The page's is 0.306, its own estimate's. At 0.306 on the same errors (rerun here, same as Fable's): +6.2, low end +1.9, ahead in 8 of 13, one short of the bar; on 2021-2023 it adds -0.2 and -0.5. It stays on the page as borderline: when the class of 2027 has results it is graded again, and it goes if it is under plain half and half over fourteen classes.
+3. **January, one QB, tightened.** Half and half is already ahead in 9 of 13 at +10.5, so the rule as filed left 2024 almost nothing to decide. Now: the challenger replaces today's list only if **2024 itself is ahead** and the average over fourteen is above 0 and it is ahead in 10 or more. Against: today's formula relearned on real prices, the rows with form `today` of leagues C and D in locked_2024_v2.csv (form `half`, the same leagues, is the challenger). The thirteen are the ones in out/run.json (`by_class`, `oneqb|0|H` less `oneqb|0|now`), not run again. Without 2020 (+66) the gain is +5.9; one class swings 23 points; the last three were -6, +8, -23.
+4. **Step 5.** Our model alone: +0.2 and +0.3, but the median class is -7 and -6. Today's list over our model alone: +7.2 in superflex (10 of 13) and +6.0 in one QB (7 of 13), one-sided 5% low ends -8.9 and -14.5: not proven.
+5. **Step 4's mix isn't quite the site's.** Here a man taken in one of three drafts counts; rookie_adp.py needs two. By that rule 3.99 places missed instead of 3.94, still closer in 6 of 6; other draws 3.92 to 4.00. The gain over the estimate alone is a quarter to a third of a place.
+6. **Prices.** MyFantasyLeague's after-the-start files of rookie-only drafts list no men for 2013 (2 drafts of 23) and 2015 (3 of 63), so those five drafts could not be taken out; the other years have none. Its files list only men taken in 5% of the drafts or more. "1.25 x its length" is here 1.25 x the deepest average pick among men taken in half of the drafts.
+7. The one-QB evening is -2.2 in out/ours.txt (400 draws) and -2.8 in out/run.txt (2,000 draws). "Rounds 2 on" was promised in step 5 and isn't printed. Real one-QB drafts within 3 days, only 12: today's list -6.1% against the managers' own picks; 5 to 21 days after, 12: +29.7%. The fourteen looks were each judged in two kinds of league, with no correction for that.
+Other seeds (Fable, three): today's list +7.3 to +7.5 in superflex, ahead in 10 or 11, and +6.4 to +6.9 in one QB, ahead in 9; no verdict moves.
