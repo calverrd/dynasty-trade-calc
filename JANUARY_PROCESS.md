@@ -546,3 +546,4 @@ Owner, Dec 28: "Take a look at the rookie 2.0 model. See if you can make it more
 - **R80, healthy or played games:** rechecked on 2011-2023; no difference shows at any position. Keep what ships.
 - **J63:** not for this tab. For Year 2-3, the evidence from 2011 is 26 of 35 hit at 75% and up, given 87%.
 - **Still to do in January:** rebuild and regrade the tab after the prospect refit, M and the shared Year 2-3 update, since it is built on them; move `NOW` in rookies_v2/build.py for the next class.
+- **By position (owner, Dec 28; scripts/backtests/rookies_v4/README.md):** no position passes. **Lead for January, not shipped:** a back picked after 100 who scores as a rookie is given too much (11 with 10+ a game, 0 hits, 31% on average). First check it on undrafted backs of 2011-2023, by a plan filed first; new classes alone would take too long (32% after eight). Fitting on Years 2-4 can be tried once the 2023 class's fourth year is final.
