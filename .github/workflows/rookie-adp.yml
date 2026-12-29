@@ -54,6 +54,7 @@ jobs:
         env:
           TRADE_STATE: .trade-state/leagues.json
           ADP_STATE: .adp-state/rookie-drafts.json
+          SCHEDULE: ${{ github.event.schedule }}      # the half-hourly lines read on the draft's last evening only
         run: python scripts/drafts/rookie_adp.py . "$(date -u +%Y)"
       - name: Save the drafts read
         if: success()

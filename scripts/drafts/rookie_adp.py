@@ -15,7 +15,7 @@ usage: rookie_adp.py <repo root> <season>            read the trade log's league
        rookie_adp.py <repo root> --from <drafts.jsonl> <players.json> <season>...     whole past classes, from the lab's crawl
 Drafts already read are kept in $ADP_STATE (default .trade-state/rookie-drafts.json: a one-way code, end time, format, picks), not in the published folder.
 The file is only written when a class has at least 3 drafts in a format; a class already there is replaced only by one with at least as many drafts or a newer date.
-env: SLEEPER_BASE (tests), ADP_RATE (5 calls a second), ADP_MINUTES (25)
+env: SLEEPER_BASE (tests), ADP_RATE (5 calls a second), ADP_MINUTES (25), SCHEDULE (the workflow's cron line that started it: the half-hourly ones read only on the draft's last evening)
 """
 import collections, hashlib, json, math, os, statistics, sys, time, urllib.error, urllib.request
 from datetime import datetime, timezone
@@ -107,8 +107,15 @@ def past(path, players, seasons):
     return {y: {k: average(v[s]) for k, s in (("sf", True), ("oneqb", False)) if len(v[s]) >= LEAST} for y, v in out.items()}
 
 
+def evening(season, t):
+    """the draft's last day from 3 pm Central to 3 am, when the half-hourly lines may read (N215; a job can start an hour or more after its time)"""
+    s = datetime.fromisoformat(DRAFT_END[season] + "T20:00:00+00:00").timestamp(); return s <= t < s + 12 * 3600
+
+
 def main():
     global ROOT
+    if os.environ.get("SCHEDULE", "").startswith("20,50 ") and sys.argv[2] != "--from" and int(sys.argv[2]) in DRAFT_END and not evening(int(sys.argv[2]), time.time()):
+        print("not the draft's last evening: the two-hourly reads are enough"); return
     ROOT = sys.argv[1]; dst = os.path.join(ROOT, "data", "rookie-adp.json"); old = json.load(open(dst)) if os.path.exists(dst) else {"classes": {}}
     if sys.argv[2] != "--from" and (int(sys.argv[2]) not in DRAFT_END or not after(int(sys.argv[2]), time.time() * 1000)):
         print(f"the {sys.argv[2]} NFL draft isn't over yet, or has no date in DRAFT_END: nothing to read"); return
