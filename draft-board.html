@@ -677,7 +677,7 @@
     // On 2021-2026's real drafts it missed by 4.2 places over the first 36, the board's old estimate by about 7. The list that evening is half that price and half our value (N267); with one QB a man's
     // price also slides as the room passes him: still there after c picks, he can't have been worth a place before c + 1 (N268). data/draft-night.json: scripts/drafts/draft_night.py.
     let DN = null, DNK = null, DN_TRIED = false;   // the file; its two orders keyed as this page keys names
-    fetch('./data/draft-night.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).then(d => { if (d && d.fit && d.forms) { DN = d; keyed(() => { DNK = Object.fromEntries(['sf', 'oneqb'].map(f => [f, d[f].map(([pos, n]) => `${pos}|${keyName(n)}`)])); }); } DN_TRIED = true; try { render(); } catch (e) { /* not ready */ } }).catch(() => { DN_TRIED = true; });
+    fetch('./data/draft-night.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).then(d => { if (d && d.fit && d.forms) { DN = d; keyed(() => { DNK = Object.fromEntries(['sf', 'oneqb'].map(f => [f, d[f].map(([pos, n]) => `${pos}|${keyName(n)}`)])); }); } DN_TRIED = true; try { render(); } catch (e) { /* not ready */ } }).catch(() => { DN_TRIED = true; try { render(); } catch (e) { /* not ready */ } });
     const dnFmt = () => (CTX.sf ? 'sf' : 'oneqb');
     const near = M => !!(DN && DNK && Number(DN.season) === M.season && Date.now() >= Date.parse(`${DN.last}T00:00-05:00`) && Date.now() <= Date.parse(DN.until));
     const night = M => { const F = RADP && RADP[M.season] && RADP[M.season][dnFmt()]; return near(M) && !(F && F.n - F.live >= 3); };
@@ -898,7 +898,7 @@
       // position matches nobody here and goes no later than a round after his spot: that may be him under another spelling, so he keeps his spot. One such name
       // can only be one player: the missing one whose spot is nearest to where the name goes.
       const over = F ? F.n - F.live : 0, here = new Set(all.map(e => e.k)), loose = F ? Object.entries(F.m).filter(([k]) => !here.has(k)).map(([k, v]) => [k.slice(0, k.indexOf('|')), v[0]]) : [];
-      const maybe = new Set(), off = !old && over && loose.length ? all.map((e, i) => ({ e, mk: i + 1 })).filter(p => !F.m[p.e.k]) : [];
+      const maybe = new Set(), off = !old && over && loose.length ? all.map((e, i) => ({ e, mk: i + 1 })).filter(p => !F.m[p.e.k] && !p.e.vet) : [];
       if (off.length) loose.sort((a, b) => a[1] - b[1]).forEach(([pos, x]) => { const c = off.filter(p => p.e.pos === pos && !maybe.has(p.e.k) && x <= p.mk + M.N).sort((a, b) => Math.abs(a.mk - x) - Math.abs(b.mk - x))[0]; if (c) maybe.add(c.e.k); });
       // Not on fewer than three finished drafts: one or two can't say the class passed him over, so he keeps his place (draft_list_v2, step 4's mix; N215's three).
       // A veteran is never in the file (rookie drafts only), so he can't be passed over either.
