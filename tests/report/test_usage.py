@@ -25,9 +25,16 @@ for y in range(2016, 2026):
                     if nx: left.append(nx[0] not in {q["w"] for q in g})
                 if r["nx"] is not None: rec[k].append((r["nx"] - r["avg"]) * sg > 0); pts[k].append((np.mean([q["fp"] for q in Y.after(r, W)]) - np.mean([q["fp"] for q in g if q["w"] <= W])) * sg > 0)
 base = lambda f: 100 * np.mean([r["nx"] > r["avg"] for r in R if r["y"] >= 2016 and r["nx"] is not None and f(r)]); al, qa = base(lambda r: r["pos"] != "QB" and r["floor"]), base(lambda r: r["pos"] == "QB")
-P = lambda v: round(100 * float(np.mean(v))); got = dict(up=[P(rec["up"]), len(rec["up"])], down=[P(rec["down"]), len(rec["down"])], hurt=P(left), qb_up=P(rec["qb_up"]), qb_down=P(rec["qb_down"]), all=[round(al), round(100 - al)], qb_all=[round(qa), round(100 - qa)], pts=[P(pts["up"]), P(pts["down"])], none=[P(none["up"]), P(none["down"])])
+P = lambda v: round(100 * float(np.mean(v))); got = dict(up=[P(rec["up"]), len(rec["up"])], down=[P(rec["down"]), len(rec["down"])], hurt=P(left), qb_up=P(rec["qb_up"]), qb_down=P(rec["qb_down"]), all=[round(al), round(100 - al)], qb_all=[round(qa), round(100 - qa)], pts=[P(pts["up"]), P(pts["down"])], none=[P(none["up"]), P(none["down"])], qb_none=[P(none["qb_up"]), P(none["qb_down"])])
 u = re.search(r"const U_REC = (\{ up: .*?), snap:", page).group(1) + "}"; q = json.loads(re.sub(r"(\w+):", r'"\1":', u))
 ok("the rates on the page are the lists' own record, and every player's beside them", q == got, f"page {q}, worked out {got}")
+
+# the numbers that come from the lab's own files, not from here: the page has to say what NUMBERS.md says
+N = open(os.path.join(ROOT, "NUMBERS.md"), encoding="utf-8").read(); row = lambda k: next(l for l in N.splitlines() if l.startswith(f"| {k} |")); V = {k: re.search(rf"\b{k}: (\[[^\]]*\]|'[^']*'|\d+)", page[page.index("const U_REC"):]).group(1) for k in ("snap", "tgt", "cheap", "priced", "line", "kept")}
+ch, pr, kp = (json.loads(V[k]) for k in ("cheap", "priced", "kept")); how = page[page.index("function uHow"):page.index("function nUsage")]
+want = [("N264", f"KTC line {int(V['line']):,}: {ch[0]}% of {ch[1]} below, {pr[0]}% of {pr[1]} above"), ("N264", f"{kp[0]}% and {kp[1]}% of a riser's extra work kept"), ("N264", f"{kp[2]}% when nobody was missing"), ("N264", f"{V['snap'][1:-1]}% of a one-game snap jump"), ("N264", f"{V['tgt'][1:-1]}% of a one-game target jump"), ("N264", "70% of 264")]
+ok("the lab's numbers on the page are the ones on record in NUMBERS.md", all(t in row(k) for k, t in want), [t for k, t in want if t not in row(k)])
+ok("and so are the ones in its text", "by 1.6 expected points a game" in how and "against 1.0 for the current" in how and "10 of 10 seasons" in how and "70% of the time over six weeks (2021–2025, 264 players)" in how and "+1.63 XFP" in row("N261") and "Movers list +1.04" in row("N261") and "10 of 10 seasons" in row("N261"))
 
 # 3. nothing from after the week: a season cut at Week 9 gives the same lists as the whole season
 S = bu.Season(ROOT, 2025); C = copy.deepcopy(S)
@@ -48,6 +55,36 @@ for W in range(5, 18):
     seen["hurt"] += len(L["hurt"]); bad += [(W, "both", r["n"]) for r in L["down"] if r["low"]] + [(W, "size") for k in ("up", "down") if len(L[k]) > 15] + [(W, "qb") for k in ("qb_up", "qb_down") if len(L[k]) > 5 or any(r["pos"] != "QB" for r in L[k])]
 ok("every listed player moved 8+ the way the forecast says; the short-snap ones are apart", not bad, bad[:5]); ok("each list has players in it", min(seen.values()) > 20, seen)
 
+# 4b. the line under a card, against the stats read again without the builder's code: who missed his newest game, since when, who changed teams, who came back, whose work moved the other way
+def facts(S, W, r, D):
+    up = r["list"] == "up"; grp = ("RB",) if r["pos"] == "RB" else ("WR", "TE"); w = bu.why(S, D, r); e = []; every = {p["n"]: [(q["w"], q["tm"], float(q["xfp"] or 0)) for q in p["rows"] if q["w"] <= W] for p in S.P.values() if p["pos"] in grp}
+    role = {n: [x for x in g if x[1] == r["tm"] and x[0] < r["lw"]] for n, g in every.items() if n != r["n"]}; role = {n: g for n, g in role.items() if len(g) >= 2 and np.mean([x[2] for x in g]) >= 5}
+    miss = {n: g[-1][0] for n, g in role.items() if not any(x[0] == r["lw"] and x[1] == r["tm"] for x in every[n])}; moved = {n: [x[1] for x in every[n] if x[0] > l and x[1] != r["tm"]] for n, l in miss.items()}; near = {n for n, l in miss.items() if up or l >= r["lw"] - 4}
+    for n, l, _ in w["out"]:
+        if n not in near or miss[n] != l or moved[n]: e.append((n, "out", l))
+    for n, t in w["gone"]:
+        if n not in near or not moved[n] or moved[n][-1] != t: e.append((n, "gone", t))
+    if len(w["out"]) != min(2, sum(not moved[n] for n in near)) or len(w["gone"]) != min(1, sum(bool(moved[n]) for n in near)): e.append(("left out", w, sorted(near)))
+    for n in w["back"]:
+        if n not in role or n in miss or role[n][-1][0] >= r["lw"] - 2: e.append((n, "back"))
+    for n, low, _ in w["other"]:
+        q = next(q for q in D if q["n"] == n and q["tm"] == r["tm"] and q["pos"] in grp); mv = [-q[k] for k in ("u3", "u1")] if up else [q[k] for k in ("u3", "u1")]
+        if max(mv) < 8 or n in miss or low != bool(q["low"]): e.append((n, "other"))
+    return e
+wrong, cnt = [], dict(out=0, gone=0, back=0, other=0, long=0)
+for y in (2024, 2025):
+    X = bu.Season(ROOT, y)
+    for W in range(5, 18):
+        D = [bu.forecast(M, r) for r in X.players(W)]; [r.__setitem__("inj", "") for r in D]
+        for k, l in bu.lists(D).items():
+            for r in l:
+                if k in ("up", "down"): wrong += [(y, W, r["n"], *e) for e in facts(X, W, r, D)]; w = bu.why(X, D, r); cnt["long"] += any(o[1] < r["lw"] - 4 for o in w["out"]); [cnt.__setitem__(q, cnt[q] + bool(w[q])) for q in ("out", "gone", "back", "other")]
+ok("every line under a card is true of the stats, 2024 and 2025", not wrong, wrong[:3]); ok("(and each kind of line comes up)", min(cnt.values()) >= 5, cnt)
+D = [bu.forecast(M, r) for r in S.players(10)]; [r.__setitem__("inj", "") for r in D]; L = bu.lists(D); sh = next(r for r in D if r["tm"] == "NO" and r["pos"] in ("WR", "TE") and r["lw"] == 10); sh["list"] = "up"
+ok("a man traded away plays for his new team; he isn't out (Shaheed, New Orleans to Seattle, 2025)", (g := bu.why(S, D, sh))["gone"] == [["Rashid Shaheed", "SEA"]] and not any(o[0] == "Rashid Shaheed" for o in g["out"]), bu.why(S, D, sh))
+si = next(i for i, p in S.P.items() if p["n"] == "Rashid Shaheed"); fake = {(si, w): dict(ez=1, fr=5) for w in range(1, 11)} | {("SEA", w): dict(fr=10) for w in range(1, 11)} | {"charted": {("SEA", w) for w in range(1, 11)}}; nw = len({q["w"] for q in S.SK[si]["rows"] if q["tm"] == "SEA" and q["w"] <= 10}); sg = len({q["w"] for rs in S.team["SEA"].values() for q in rs if q["w"] <= 10})
+p = next((p for p in bu.teams(S, D, 10, fake, True)["SEA"]["rec"] if p["n"] == "Rashid Shaheed"), {}); ok("a traded man's end-zone targets and first looks are only the ones for his new team", nw and p.get("ez", [0])[0] == nw and p["fr"][0] == round(50 * nw / sg), [p, nw, sg])
+
 # 5. the weekly run on a copy of the site: a normal one, then with something wrong each time
 def run(change=None, args=(), files=None, again=False):
     d = tempfile.mkdtemp(); raw = os.path.join(d, "raw"); os.makedirs(os.path.join(d, "data/stats")); os.makedirs(os.path.join(d, "scripts/report")); os.makedirs(raw)
@@ -67,8 +104,8 @@ fall = A["down"][0]; sf = next(p.get("sl") for p in st["players"].values() if p[
 r, B, _ = run(lambda s, m, i: i.update(inj={str(sl): ["Out", "Knee", ""], str(sf): ["IR", "Knee", ""]}))
 ok("a riser Sleeper lists out isn't called a riser, and the next man moves up", B and first["n"] not in names(B, "up") and names(B, "up")[0] == names(A, "up")[1], names(B, "up")[:3] if B else r.stderr[-300:])
 ok("a faller on IR is listed as hurt, not as losing his job", B and fall["n"] not in names(B, "down") and fall["n"] in names(B, "hurt") and next(x for x in B["hurt"] if x["n"] == fall["n"])["inj"] == "IR")
-mt = next((x, o) for x in A["up"] + A["down"] for o in x["why"]["out"]); ms = next(p.get("sl") for p in st["players"].values() if p["n"] == mt[1] and p["pos"] in (("RB",) if mt[0]["pos"] == "RB" else ("WR", "TE")) and p.get("sl"))
-r, B, _ = run(lambda s, m, i: i.update(inj={str(ms): ["IR", "Knee", ""]})); got = [x["why"]["out"] for k in ("up", "down") for x in B[k] if x["n"] == mt[0]["n"]] if B else r.stderr[-300:]; ok("a missing teammate carries his status of the day", bool(B) and got and f"{mt[1]} (IR)" in got[0] and not any("(" in o for x in A["up"] + A["down"] for o in x["why"]["out"]), got)
+mt = next((x, o) for x in A["up"] + A["down"] for o in x["why"]["out"]); ms = next(p.get("sl") for p in st["players"].values() if p["n"] == mt[1][0] and p["pos"] in (("RB",) if mt[0]["pos"] == "RB" else ("WR", "TE")) and p.get("sl"))
+r, B, _ = run(lambda s, m, i: i.update(inj={str(ms): ["IR", "Knee", ""]})); got = [x["why"]["out"] for k in ("up", "down") for x in B[k] if x["n"] == mt[0]["n"]] if B else r.stderr[-300:]; ok("a missing teammate carries his status of the day", bool(B) and got and [mt[1][0], mt[1][1], "IR"] in got[0] and not any(o[2] for x in A["up"] + A["down"] for o in x["why"]["out"]), got)
 r, B, _ = run(lambda s, m, i: i.update(inj={str(sl): ["Questionable", "", ""]})); ok("a questionable riser stays, with his tag", B and names(B, "up")[0] == first["n"] and B["up"][0]["inj"] == "Questionable")
 r, B, _ = run(lambda s, m, i: i.update(inj={str(sl): ["Out", "", ""]}), args=("--no-injuries",)); ok("an old edition built late leaves today's injuries out", B and names(B, "up")[0] == first["n"] and not any(x["inj"] for k in ("up", "down", "hurt") for x in B[k]))
 ok("OUTISH matches the statuses that keep a man out, and not Questionable", all(bu.OUTISH.match(s) for s in ("IR", "PUP", "Out", "Doubtful", "Sus")) and not bu.OUTISH.match("Questionable") and not bu.OUTISH.match(""))
@@ -84,4 +121,14 @@ H = "season_type,two_point_attempt,posteam,week,play_type,rusher_player_id,qb_kn
 pb = gzip.compress((H + "".join(f"REG,0,{tm},{w},pass,,0,0,20,{pid},25,G{w},{n}\n" for w in (wk - 1, wk) for n in range(1, 11))).encode()); ft = lambda ws: ("nflverse_game_id,nflverse_play_id,read_thrown\n" + "".join(f"G{w},{n},1\n" for w in ws for n in range(1, 11))).encode()
 r, B, _ = run(files={"play_by_play_{}.csv.gz": pb, "ftn_charting_{}.csv": ft((wk - 1, wk))}); ok("with every target charted, first looks are shown", B and B["reads"] is True, r.stdout + r.stderr[-300:]); w = next((p for p in B["teams"][tm]["rec"] if p["n"] == st["players"][pid]["n"]), None) if B else None; ok("(and counted: all of the team's went to him)", w is None or w["fr"][2] == 100 and w["ez"][2] == 10, w)
 r, B, _ = run(files={"play_by_play_{}.csv.gz": pb, "ftn_charting_{}.csv": ft((wk - 1,))}); ok("the newest week not charted yet: first looks are left out, the rest is written", B and B["reads"] is False and not any("fr" in p for t in B["teams"].values() for p in t["rec"]), r.stderr[-300:])
+def two(late, teams=3):   # teams with 60 charted targets a week over the season, the newest week short for some: 95%+ of the season is charted either way
+    ts = [t for t in sorted({x[1] for p in st["players"].values() for x in p["rows"] if x[0] == wk}) if t != tm][:teams - 1] + [tm]; ps = {t: next(k for k, p in st["players"].items() if p["pos"] == "WR" and any(x[0] == wk and x[1] == t for x in p["rows"])) for t in ts}; P, C = [H], ["nflverse_game_id,nflverse_play_id,read_thrown\n"]
+    for t in ts:
+        for w_ in range(1, wk + 1):
+            n = 3 if w_ == wk else 60; P += [f"REG,0,{t},{w_},pass,,0,0,20,{ps[t]},25,G{t}{w_},{i}\n" for i in range(n)]; C += [f"G{t}{w_},{i},1\n" for i in range(n) if not (w_ == wk and t in ts[-late:] and late)]
+    return ts, ps, {"play_by_play_{}.csv.gz": gzip.compress("".join(P).encode()), "ftn_charting_{}.csv": "".join(C).encode()}
+ts, ps, fl = two(3); r, B, _ = run(files=fl); ok("95% of the season charted but not the newest week: first looks still wait", B and B["reads"] is False, r.stdout[-300:])
+ts, ps, fl = two(1); r, B, _ = run(files=fl); f = {t: next((p["fr"] for p in B["teams"][t]["rec"] if p["n"] == st["players"][ps[t]]["n"]), None) for t in ts} if B and B["reads"] else None
+on = {x[0] for p in st["players"].values() for x in p["rows"] if x[1] == tm and x[0] < wk}; part = round(100 * len({x[0] for x in st["players"][ps[tm]]["rows"] if x[1] == tm and x[0] < wk}) / len(on))
+ok("one team's game not charted yet: only its newest numbers are blank, and its season leaves that game out", f and f[tm] is not None and f[tm][0] == part and f[tm][1] is None and f[tm][2] is None and any(v and v[2] == 100 for t, v in f.items() if t != tm), [f, part, r.stdout[-200:], r.stderr[-200:]])
 print(f"\n## usage 2.0: {'all passed' if not fails else f'{len(fails)} failed'}"); sys.exit(1 if fails else 0)

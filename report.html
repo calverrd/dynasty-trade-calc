@@ -498,7 +498,7 @@
     // ---- Movers -> Usage 2.0 Beta (Dec 29 2026): who is gaining and losing work, picked by a forecast of usage, with every team's backs and receivers.
     // Data: data/reports/usage/<edition>.json (scripts/report/build_usage.py); rules and record: NUMBERS.md N261-N264. The current Movers list,
     // the column and Scout don't read it. U_REC: the lists' record on 2016-2025 (fit_usage.py --grade; J70)
-    const U_REC = { up: [67, 1125], down: [74, 1054], hurt: 42, qb_up: 58, qb_down: 61, all: [46, 54], qb_all: [43, 57], pts: [58, 67], none: [6, 12], snap: '47–52', tgt: '13–22', cheap: [74, 203], priced: [56, 61], line: 4100 };
+    const U_REC = { up: [67, 1125], down: [74, 1054], hurt: 42, qb_up: 58, qb_down: 61, all: [46, 54], qb_all: [43, 57], pts: [58, 67], none: [6, 12], qb_none: [10, 14], snap: '47–52', tgt: '13–22', cheap: [74, 203], priced: [56, 61], line: 4100, kept: [59, 47, 55] };
     const USG = {}, UP = { pos: 'ALL', view: 'moves', team: '', win: 1, open: {} };
     st.mvv = (() => { try { return localStorage.getItem('dtc_mvview') === 'usage' ? 'usage' : 'now'; } catch (e) { return 'now'; } })();
     const uFile = () => (CUR_E ? CUR_E.file : '');
@@ -516,12 +516,16 @@
       const F = f || uP, M = max || 100, c = i => `<span class="u-c${i === 2 ? ' last' : ''}"><i style="width:${v[i] == null ? 0 : Math.max(2, Math.min(100, 100 * v[i] / M))}%" class="${i ? (up ? 'g' : 'r') : ''}"></i><b>${F(v[i])}</b></span>`;
       return `<div class="u-m"><span class="u-l">${lab}</span>${c(0)}${c(1)}${c(2)}</div>`;
     }
-    function uWhy(m, up) {
-      const w = m.why || {}, o = [], last = m.log.length ? m.log[m.log.length - 1] : null, wk = `Week ${m.w}`;
-      if (w.out && w.out.length) o.push(up ? `${uList(w.out)} didn't play in ${wk}.` : `${uList(w.out)} didn't play in ${wk} either.`);
-      if (w.other && w.other.length) { const h = w.hurt && w.hurt.length; o.push(up ? (h ? `${w.other[0]} was hurt or left early.` : `${w.other[0]}'s work went down.`) : `${w.other[0]}'s work went up.`); }
-      if (w.back && w.back.length && !(w.other || []).includes(w.back[0])) o.push(`${w.back[0]} came back in ${wk}.`);
-      if (!o.length) o.push(up ? 'No teammate with a real role was out that week.' : 'No teammate explains it. Check the news.');
+    // the teammates at his position (a back's backs; receivers and tight ends together) who had a role, as facts from the file: who missed his newest game and since when, who plays elsewhere now, whose work moved the other way, who came back
+    function uWhy(m, up, hurt) {      // hurt: he left early or is out himself, so only who took the work
+      if (hurt) return ((m.why || {}).other || []).map(x => `${x[0]}'s work went up.`).join('');
+      const w = m.why || {}, o = [], wk = `Week ${m.w}`, tag = t => (t ? ` (${t})` : ''), team = m.pos === 'RB' ? 'back' : 'receiver or tight end', last = m.prev || m.w - 1;
+      const now = (w.out || []).filter(x => x[1] >= last), long = (w.out || []).filter(x => x[1] < last);      // missed only this one, or more
+      if (now.length) o.push(`${uList(now.map(x => x[0] + tag(x[2])))} didn't play in ${wk}${up ? '' : ', and his work still fell'}.`);
+      long.forEach(x => o.push(`${x[0]}${tag(x[2])} hasn't played since Week ${x[1]}.`)); (w.gone || []).forEach(x => o.push(`${x[0]} plays for ${TM(x[1])} now.`));
+      (w.other || []).forEach(x => o.push(up ? (x[1] ? `${x[0]}${tag(x[2])} played under half his usual snaps.` : x[2] ? `${x[0]} is listed out${tag(x[2])}.` : `${x[0]}'s work went down.`) : `${x[0]}'s work went up.`));
+      (w.back || []).filter(n => !(w.other || []).some(x => x[0] === n)).forEach(n => o.push(`${n} came back in ${wk}.`));
+      if (!o.length) o.push(up ? `No other ${team} with a real role was missing.` : 'Nothing in his teammates\' work explains it. Check the news.');
       return o.join(' ');
     }
     function uCard(m, kind) {
@@ -533,15 +537,15 @@
       return `<article class="n-panel u-card"><div class="n-row"><div style="min-width:0"><div class="n-line">${nPos(m.pos)}${nName(m.n, m.pos)}${nOwn(m.n, true, m.pos)}</div><div class="n-mono n-mut" style="font-size:10.5px;margin-top:2px">${esc(TM(m.tm))}${m.w < USG[uFile()].recap ? ` &middot; last played Week ${m.w}` : ''}</div></div>
         ${out ? '' : `<div class="u-x" title="XFP = what an average player scores on the same work (PPR). Left: his season average. Right: the forecast for his next 3 games."><span class="n-mono">${f1(m.avg)} &rarr; <b class="${up ? 'n-up' : 'n-dn'}">${f1(m.exp)}</b></span><small>XFP: season &rarr; next 3</small></div>`}</div>
         <div class="u-g"><div class="u-m u-h"><span></span><span>Earlier</span><span>Last 3</span><span>Wk ${m.w}</span></div>${rows}</div>
-        ${qb ? '' : `<p class="n-note">${esc(uWhy(m, up))}</p>`}${ch ? `<div class="n-chips">${ch}</div>` : ''}${qb ? log : `<div class="u-foot">${log}<button type="button" class="n-link" data-uteam="${esc(m.tm)}">${esc(TM(m.tm))} usage &rarr;</button></div>`}</article>`;
+        ${qb || !uWhy(m, up, out) ? '' : `<p class="n-note">${esc(uWhy(m, up, out))}</p>`}${ch ? `<div class="n-chips">${ch}</div>` : ''}${qb ? log : `<div class="u-foot">${log}<button type="button" class="n-link" data-uteam="${esc(m.tm)}">${esc(TM(m.tm))} usage &rarr;</button></div>`}</article>`;
     }
     function uMoves(d) {
       const ok = m => ownOk(m.n, m.pos) && (UP.pos === 'ALL' || m.pos === UP.pos), S = (k, h, note, cls, n) => {
         const all = d[k].filter(ok), show = UP.open[k] ? all : all.slice(0, n); if (!all.length && (k === 'hurt' || UP.pos !== 'ALL')) return '';
         return `<section class="n-card" data-ulist="${k}"><div class="n-hrow"><h2 class="n-h2 ${cls}">${h}</h2><span class="n-mono n-mut" style="font-size:10.5px">${all.length}</span></div><p class="n-hint">${note}</p>${all.length ? `<div class="n-grid2">${show.map(m => uCard(m, k)).join('')}</div>` : nNone}${all.length > n ? `<button type="button" class="n-more" data-uopen="${k}">${UP.open[k] ? 'Show fewer' : `Show all ${all.length}`}</button>` : ''}</section>`; };
-      const sk = UP.pos !== 'QB', q = UP.pos === 'ALL' || UP.pos === 'QB', body = (sk ? S('up', '&#9650; Gaining work', `Most likely to keep a bigger workload first. ${U_REC.up[0]}% of the players this list would have shown in 2016–2025 had more work over their next three games than their season average (${U_REC.all[0]}% of all players did).`, 'n-up', 6)
-        + S('down', '&#9660; Losing work', `Most likely to keep a smaller workload first. ${U_REC.down[0]}% stayed under their season average (${U_REC.all[1]}% of all players did).`, 'n-dn', 6)
-        + S('hurt', 'Hurt or left early', `Under half his usual snaps in his newest game, or listed out by Sleeper after his work fell. Read the injury news before you call it a lost job: ${U_REC.hurt}% of players who left early like this missed the next game.`, 'n-vi', 4) : '')
+      const sk = UP.pos !== 'QB', q = UP.pos === 'ALL' || UP.pos === 'QB', body = (sk ? S('up', '&#9650; Gaining work', `Most likely to keep a bigger workload first. ${U_REC.up[0]}% of the players this list would have shown in 2016–2025 had more work over their next three games than their season average (${U_REC.all[0]}% of all players with a real role did).`, 'n-up', 6)
+        + S('down', '&#9660; Losing work', `Most likely to keep a smaller workload first. ${U_REC.down[0]}% stayed under their season average (${U_REC.all[1]}% of all players with a real role did).`, 'n-dn', 6)
+        + S('hurt', 'Hurt, out or left early', `Under half his usual snaps in his newest game, or listed out by Sleeper (hurt or suspended) after his work fell. Read the news before you call it a lost job: ${U_REC.hurt}% of players who left early like this missed the next game.`, 'n-vi', 4) : '')
         + (q ? S('qb_up', '&#9650; Quarterbacks: forecast up', `Passing and rushing workload together. A forecast more than a change: a QB can be listed after a small move. ${U_REC.qb_up}% finished above their season average (${U_REC.qb_all[0]}% of all QBs did).`, 'n-up', 5) + S('qb_down', '&#9660; Quarterbacks: forecast down', `The weakest list here: ${U_REC.qb_down}% finished under their season average, and ${U_REC.qb_all[1]}% of all QBs did.`, 'n-dn', 5) : '');
       return uTog('data-upos', UP.pos, [['ALL', 'All'], ['QB', 'QB'], ['RB', 'RB'], ['WR', 'WR'], ['TE', 'TE']], 'Position') + (body || `<section class="n-card">${nNone}</section>`);
     }
@@ -559,15 +563,15 @@
         <p><b>What it measures.</b> Work, not points: snaps, share of team carries, targets and air yards, and expected points (XFP: what an average player scores on the same carries and targets). The current Movers list also counts points scored, which made up 40–47% of a typical change in the Week 14–16 editions.</p>
         <p><b>How a player gets listed.</b> His work moved 8+ points on the role score's scale (without its points part), in his last three games or in his newest one, and a forecast says the change should last. The forecast reads three windows: earlier games, last three, newest. It was fit on 2013–${d.model} and doesn't change during the season.</p>
         <p><b>Record, 2016–2025.</b> Each season was forecast only from earlier ones. Players' workloads moved the listed way by 1.6 expected points a game more than their averages predicted, against 1.0 for the current Movers list, and it was better in 10 of 10 seasons. It hasn't been checked on 2026 yet: that's a January job.</p>
-        <p><b>What tends to last.</b> About half of a one-game jump up in snaps (${U_REC.snap}%) was still there over the next three games, but only ${U_REC.tgt}% of a one-game jump up in target share. A riser's extra work lasted a little longer when the teammate he replaced was on injured reserve or gone (59% of it) than when he was only out (47%). That's a lean, not a rule.</p>
-        <p><b>How to read the percentages.</b> "More work" means expected points, not points scored: on points scored it was ${U_REC.pts[0]}% of the gaining list and ${U_REC.pts[1]}% of the losing list. Players who didn't play two of the next four weeks aren't counted (${U_REC.none[0]}% and ${U_REC.none[1]}%). No list can say how sure it is about one player: we tested that, and it told us nothing his average didn't.</p>
+        <p><b>What tends to last.</b> Of a big one-game jump up in snaps (15+ points of snap share), about half (${U_REC.snap}%) was still there over the next three games, but only ${U_REC.tgt}% of one in target share (8+ points). When a teammate was missing but still on the active roster, risers kept less of their extra work (${U_REC.kept[1]}%) than when he was on injured reserve or gone (${U_REC.kept[0]}%) or when nobody was missing (${U_REC.kept[2]}%). That comes mostly from running backs, and it's a lean, not a rule.</p>
+        <p><b>How to read the percentages.</b> "More work" means expected points, not points scored: on points scored it was ${U_REC.pts[0]}% of the gaining list and ${U_REC.pts[1]}% of the losing list. Players who didn't play two of the next four weeks aren't counted (${U_REC.none[0]}% and ${U_REC.none[1]}%; quarterbacks ${U_REC.qb_none[0]}% and ${U_REC.qb_none[1]}%). No list can say how sure it is about one player: we tested that, and it told us nothing his average didn't.</p>
         <p><b>Trades.</b> Risers beat similar players' trade value 70% of the time over six weeks (2021–2025, 264 players): ${U_REC.cheap[0]}% of those under ${U_REC.line.toLocaleString()} on KTC, ${U_REC.priced[0]}% of the rest. That price line was found on the same seasons, so treat it as a lean.</p>
-        <p><b>What isn't here.</b> Routes run: they are only published after the season. "First looks" are the quarterback's first read or a play designed for the receiver, charted by FTN (FTN Data via nflverse, CC BY-SA 4.0). They are shown for context; the forecast doesn't use them.</p></div></details></section>`;
+        <p><b>What isn't here.</b> Routes run: no free source lets a site like this use them during the season. On past seasons they didn't make these lists any better, because snaps already say the same thing. "First looks" are the quarterback's first read or a play designed for the receiver, charted by FTN (FTN Data via nflverse, CC BY-SA 4.0). They are shown for context; the forecast doesn't use them.</p></div></details></section>`;
     }
     function nUsage() {
       const f = uFile(), d = USG[f]; if (d === undefined) setTimeout(uLoad, 0);
       if (!d) return uBar() + `<section class="n-card n-center"><p class="n-hint">Loading&hellip;</p></section>`;
-      if (typeof d === 'string') return uBar() + `<section class="n-card n-center"><div class="n-h2">${d === 'none' ? 'No Usage 2.0 list for this edition' : 'Couldn’t load the Usage 2.0 list'}</div><p class="n-hint">${d === 'none' ? 'It starts with the Week 16 edition. Pick a newer one above.' : 'Reload the page to try again.'}</p></section>`;
+      if (typeof d === 'string') return uBar() + `<section class="n-card n-center"><div class="n-h2">${d === 'none' ? 'No Usage 2.0 list for this edition' : 'Couldn’t load the Usage 2.0 list'}</div><p class="n-hint">${d === 'none' ? 'No list was saved for this week. The first one is Week 16 of 2026.' : 'Reload the page to try again.'}</p></section>`;
       return `<div class="u-ctl">${uBar()}${uTog('data-uview', UP.view, [['moves', 'Who’s moving'], ['teams', 'Team by team']], 'Usage view')}</div>${UP.view === 'teams' ? uTeams(d) : uMoves(d)}${uHow(d)}`;
     }
     function nMovers() {

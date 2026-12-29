@@ -19,6 +19,7 @@ TOP, QTOP = 15, 5                 # players a side: N261 (QBs N262)
 LIMITED, USUAL = 0.5, 40          # newest game under half of usual snaps, usual 40%+: N41's own flag
 OUTISH = re.compile(r"^(IR|PUP|NFI|Sus|Out|Doubtful)", re.I)
 MATE_XF = 5                       # a teammate counts as having had a role at 5+ XFP a game over 2+ games: N38's figure, text only
+CHARTED = .95                     # share of targets charted before first looks count, for a game and for the season: N263
 FTN = "https://github.com/nflverse/nflverse-data/releases/download/ftn_charting/ftn_charting_{}.csv"
 avg = lambda v: sum(v) / len(v)
 names = lambda M: [f"{w}_{k}" for w in ("before", "last3", "newest") for k in M]
@@ -51,7 +52,7 @@ class Season:
     def after(self, r, W): return [q for q in (self.QB if r["pos"] == "QB" else self.SK)[r["id"]]["rows"] if W < q["w"] <= W + 4][:3]
 
     def players(self, W):
-        out = []
+        out, self.upto = [], W
         for i, p in self.SK.items():
             c = self.cut(p["rows"], W)
             if not c: continue
@@ -90,20 +91,23 @@ def lists(R):
 
 
 def why(S, R, r):
-    """facts about teammates in his newest game: who was out, who came back, who moved the other way"""
-    grp = ("RB",) if r["pos"] == "RB" else ("WR", "TE"); out, back, by = [], [], {q["id"]: q for q in R}
+    """facts about the teammates at his position (a back's backs; for WR and TE, both) who had a role (MATE_XF): who missed his newest game and since when, who plays for another team now, who came back, whose work moved the other way.
+    out: [name, last week he played for this team, his status on the day of the run] (more than 4 weeks before counts for a riser only); gone: [name, new team]; other: [name, played under half his usual snaps, status]"""
+    grp = ("RB",) if r["pos"] == "RB" else ("WR", "TE"); out, gone, back, st = [], [], [], lambda i: getattr(S, "inj", {}).get(str(S.SK[i].get("sl") or ""), [""])[0]
     for j, rs in S.team.get(r["tm"], {}).items():
         if j == r["id"] or S.SK[j]["pos"] not in grp: continue
         bf = [q for q in rs if q["w"] < r["lw"]]
         if len(bf) < 2 or avg([q["xf"] for q in bf]) < MATE_XF: continue
-        here = any(q["w"] == r["lw"] for q in rs); x = avg([q["xf"] for q in bf])
-        if not here and any(q["w"] >= r["lw"] - 4 for q in bf): out.append((x, S.SK[j]["n"]))
-        elif here and not any(q["w"] >= r["lw"] - 2 for q in bf): back.append((x, S.SK[j]["n"]))
-    sg = 1 if r["list"] == "up" else -1
-    opp = sorted([(max(-q["u3"] * sg, -q["u1"] * sg), q["n"], bool(sg > 0 and (q["low"] or OUTISH.match(q["inj"])))) for q in R if q["tm"] == r["tm"] and q["pos"] in grp and q["id"] != r["id"] and q["floor"] and max(-q["u3"] * sg, -q["u1"] * sg) >= MOVE and not (sg > 0 and q["lw"] < r["lw"])], reverse=True)
-    nm = lambda l, k: [n for _, n in sorted(l, reverse=True)[:k]]; opp = [o for o in opp if o[1] not in [n for _, n in out]][:1]
-    tag = lambda n: next((f"{n} ({t})" for j, p in S.SK.items() if p["n"] == n and j in S.team.get(r["tm"], {}) and (t := getattr(S, "inj", {}).get(str(p.get("sl") or ""), [""])[0])), n)   # his status on the day of the run
-    return dict(out=[tag(n) for n in nm(out, 2)], back=nm(back, 1), other=[o[1] for o in opp], hurt=[o[1] for o in opp if o[2]])
+        here = any(q["w"] == r["lw"] for q in rs); x = avg([q["xf"] for q in bf]); n, last = S.SK[j]["n"], max(q["w"] for q in bf); late = last < r["lw"] - 4
+        new = [q for q in S.SK[j]["rows"] if last < q["w"] <= S.upto and q["tm"] != r["tm"]]
+        if not here and new: gone.append((not late, x, [n, new[-1]["tm"]]))
+        elif not here: out.append((not late, x, [n, last, st(j)]))
+        elif not any(q["w"] >= r["lw"] - 2 for q in bf): back.append((True, x, n))
+    sg = 1 if r["list"] == "up" else -1; miss = {o[2][0] for o in out + gone}
+    opp = sorted([(max(-q["u3"] * sg, -q["u1"] * sg), q["n"], [q["n"], bool(q["low"]), q["inj"] if OUTISH.match(q["inj"]) else ""]) for q in R if q["tm"] == r["tm"] and q["pos"] in grp and q["id"] != r["id"] and q["floor"] and q["n"] not in miss
+                  and max(-q["u3"] * sg, -q["u1"] * sg) >= MOVE and not (sg > 0 and q["lw"] < r["lw"])], reverse=True)
+    top = lambda l, k: [n for _, _, n in sorted(l, key=lambda t: (t[0], t[1]), reverse=True)[:k]]; keep = lambda l: [o for o in l if o[0]] if sg < 0 else l      # a man long gone doesn't bear on a fall
+    return dict(out=top(keep(out), 2), gone=top(keep(gone), 1), back=top(back, 1), other=[o[2] for o in opp[:1]])
 
 
 def pbp_counts(raw, season, W):
@@ -118,7 +122,7 @@ def pbp_counts(raw, season, W):
     if os.path.exists(f):
         with open(f, newline="", encoding="utf-8") as q:
             for r in csv.DictReader(q): read[(r["nflverse_game_id"], str(int(float(r["nflverse_play_id"]))))] = r["read_thrown"]
-    C, weeks, plays, hit = {}, set(), 0, 0
+    C, plays, hit, G = {}, 0, 0, {}      # G: (team, week) -> [targets, charted]: FTN charts game by game, so a late game can still be missing
     def add(i, t, w, k):
         for key in ((i, w), (t, w)): C.setdefault(key, dict(i10=0, ez=0, fr=0))[k] += 1
     with gzip.open(p, "rt", newline="", encoding="utf-8") as q:
@@ -128,14 +132,23 @@ def pbp_counts(raw, season, W):
             if r["play_type"] == "run" and r["rusher_player_id"] and r["qb_kneel"] != "1" and r["qb_scramble"] != "1" and r["yardline_100"] and float(r["yardline_100"]) <= 10: add(r["rusher_player_id"], t, w, "i10")
             if r["play_type"] == "pass" and r["receiver_player_id"]:
                 if r["air_yards"] and r["yardline_100"] and float(r["air_yards"]) >= float(r["yardline_100"]): add(r["receiver_player_id"], t, w, "ez")
-                v = read.get((r["game_id"], str(int(float(r["play_id"]))))); plays += 1
-                if v is not None: hit += 1; weeks.add(w)
+                v = read.get((r["game_id"], str(int(float(r["play_id"]))))); plays += 1; g = G.setdefault((t, w), [0, 0]); g[0] += 1
+                if v is not None: hit += 1; g[1] += 1
                 if v in ("1", "DES"): add(r["receiver_player_id"], t, w, "fr")
-    ok = plays and hit / plays >= .95 and W in weeks; print(f"first looks: {hit} of {plays} targets charted" + ("" if ok else "; left out (under 95%, or the newest week isn't charted yet)")); return C, bool(ok)
+    late = sorted(t for (t, w), g in G.items() if w == W and g[1] < CHARTED * g[0]); now = sum(w == W for _, w in G); ok = plays and hit >= CHARTED * plays and len(late) < now / 2
+    print(f"first looks: {hit} of {plays} targets charted" + (f"; Week {W} not yet for {', '.join(late)}" if late else "") + ("" if ok else "; left out (under 95%, or half of the newest week's teams missing)"))
+    C["charted"] = {k for k, g in G.items() if g[1] >= CHARTED * g[0]}; return C, bool(ok)
+
+
+def looks(C, i, ws, whole, mine=None):
+    """his share of the team's first looks over (team, week) games: None when one of them isn't charted (whole: the season so far, which leaves those games out instead). mine: the weeks he played for this team, so a traded man's old team doesn't count"""
+    on = [k for k in ws if k in C["charted"]]
+    if not on or (len(on) < len(ws) and not whole): return None
+    t = sum(C.get(k, {}).get("fr", 0) for k in on); return 100 * sum(C.get((i, w), {}).get("fr", 0) for _, w in on if mine is None or w in mine) / t if t else None
 
 
 def teams(S, R, W, C, reads):
-    """every team's backs and receivers: season, last 3 team games, newest game. Shares are of the team's own totals in the games he was on the team for."""
+    """every team's backs and receivers: season, last 3 team games, newest game. Shares are per team game: one he missed, or played for another team, counts as zero."""
     out = {}
     for tm, pl in sorted(S.team.items()):
         wk = sorted({r["w"] for rs in pl.values() for r in rs if r["w"] <= W})
@@ -146,7 +159,7 @@ def teams(S, R, W, C, reads):
             p = S.SK[i]; by = {r["w"]: r for r in rs if r["w"] <= W}
             if not by or not any(w in by for w in wk[-4:]): continue      # on the field in one of the team's last 4 games
             mean = lambda ws, k, s=1: round(s * avg([float(by[w][k] or 0) if w in by else 0.0 for w in ws]), 1) if any(w in by for w in ws) else None
-            cnt = lambda ws, k: sum(C.get((i, w), {}).get(k, 0) for w in ws); sh = lambda ws, k: (lambda t: round(100 * cnt(ws, k) / t) if t else None)(sum(C.get((tm, w), {}).get(k, 0) for w in ws))
+            cnt = lambda ws, k: sum(C.get((i, w), {}).get(k, 0) for w in ws if w in by); fl = lambda j, ws: (lambda v: None if v is None else round(v))(looks(C, i, [(tm, w) for w in ws], j == 0, by)) if any(w in by for w in ws) else None
             q = dict(n=p["n"], pos=p["pos"], sl=p.get("sl"), g=len(by), snap=[mean(ws, "snpp") for ws in W3], tgt=[mean(ws, "tsh", 100) for ws in W3], xf=[mean(ws, "xf") for ws in W3])
             if p["pos"] == "RB":
                 q |= dict(car=[mean(ws, "carsh", 100) for ws in W3], bx=[round(100 * sum(by[w]["xf"] for w in ws if w in by) / t) if (t := sum(rbx[w] for w in ws)) and any(w in by for w in ws) else None for ws in W3])
@@ -154,7 +167,7 @@ def teams(S, R, W, C, reads):
             else:
                 q |= dict(air=[mean(ws, "aysh", 100) for ws in W3])
                 if C is not None: q["ez"] = [cnt(ws, "ez") for ws in W3]
-                if reads: q["fr"] = [sh(ws, "fr") for ws in W3]
+                if reads: q["fr"] = [fl(j, ws) for j, ws in enumerate(W3)]
             T["rb" if p["pos"] == "RB" else "rec"].append(q)
         for k, n, key in (("rb", 4, "car"), ("rec", 7, "tgt")): T[k] = sorted([q for q in T[k] if max(v or 0 for v in q["snap"]) >= 10], key=lambda q: -max(q["xf"][0], q["xf"][1] or 0, q["xf"][2] or 0))[:n]
         out[tm] = T
@@ -182,8 +195,8 @@ def main():
         o = dict(n=r["n"], pos=r["pos"], tm=r["tm"], w=r["lw"], avg=round(r["avg"], 1), exp=round(r["exp"], 1), win=w, u=[round(r["u3"], 1), round(r["u1"], 1)], inj=r["inj"])
         o["log"] = [[q["w"], q["opp"], round(q["snpp"]), round(q["xf"], 1), round(q["fp"], 1)] + ([int(q["att"]), int(q["car"])] if r["pos"] == "QB" else [int(q["car"]), int(q["tgt"])]) for q in (S.QB if r["pos"] == "QB" else S.SK)[r["id"]]["rows"] if q["w"] <= W][-6:]
         if r["pos"] != "QB":
-            o["why"] = why(S, R, r)
-            if reads and r["pos"] != "RB": o["win"]["fr"] = [round(100 * sum(C.get((r["id"], w), {}).get("fr", 0) for _, w in ws) / t, 1) if (t := sum(C.get(k, {}).get("fr", 0) for k in ws)) else None for ws in r["wk"]]
+            o["why"] = why(S, R, r); tw = [w for w in sorted({q["w"] for rs in S.team[r["tm"]].values() for q in rs}) if w < r["lw"]]; o["prev"] = tw[-1] if tw else None      # his team's game before
+            if reads and r["pos"] != "RB": o["win"]["fr"] = [None if (v := looks(C, r["id"], ws, n == 0)) is None else round(v, 1) for n, ws in enumerate(r["wk"])]
         if KV.get(str(r["sl"] or "")): o["ktc"] = int(KV[str(r["sl"])])
         return o
     out = dict(season=season, week=W + 1, recap=W, built=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), model=model["through"], reads=bool(reads), **{k: [card(r) for r in l] for k, l in L.items()}, teams=T)
