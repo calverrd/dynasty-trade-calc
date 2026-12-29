@@ -31,8 +31,14 @@ ok(not re.search(r"Secret|user-|\bD\d|\bL\d+\"", open(F).read()) and "Secret" no
 n1 = len(hits); hits.clear(); D["L3"] = dr(3, swap(base[:14]), "drafting"); r = go(); P = {p[0]: p for p in json.load(open(F))["classes"][str(Y)]["sf"]["p"]}
 ok("/draft/D1/picks" not in hits and "/league/L1/drafts" not in hits and "/draft/D3/picks" in hits and P["Fr1 Lr1"][2] == g(1, 2, 2), f"second run: finished drafts aren't read again ({n1} calls, then {len(hits)}), the live one is, and its new picks count", str(hits))
 b4 = open(F).read(); r = go(2031); ok(r.returncode == 0 and open(F).read() == b4 and "isn't over yet" in r.stdout, "a class whose NFL draft isn't over: nothing read, file unchanged", r.stdout + r.stderr)
+# the evening itself: 3 drafts finished, 77 still in their first round. A man all three finished ones took at 18 is in the list; one taken in 2 of 60 finished drafts isn't (under 5%), one in 3 of 60 is
+sys.path.insert(0, f"{ROOT}/scripts/drafts"); import rookie_adp as A
+men = lambda ids: {p: (i + 1, p, "WR") for i, p in enumerate(ids)}; full = [f"m{i}" for i in range(1, 49)]; eve = [{"T": 48, "c": 48, "picks": men(full)}] * 3 + [{"T": 48, "c": 8, "picks": men(full[:8])}] * 77; q = {r[0]: r for r in A.average(eve)["p"]}
+ok(q.get("m18", [0] * 5)[2:] == [18.0, 0.037, 3] and len(q) == 48 and q["m1"][4] == 80, "77 drafts in their first round don't hide a man the 3 finished ones took at 18", str(q.get("m18")))
+rare = lambda k: {r[0] for r in A.average([{"T": 49, "c": 49, "picks": men(full + ["late"])}] * k + [{"T": 49, "c": 49, "picks": men(full + ["other"])}] * (60 - k))["p"]}
+ok("late" not in rare(2) and "late" in rare(3), "among finished drafts the cut is still 5%: 2 of 60 isn't listed, 3 of 60 is")
 # the half-hourly lines (rookie-adp.yml): every half hour from 3:20 to 11:50 pm Central on the draft's last day, whichever day that is; on any other day they read nothing
-sys.path.insert(0, f"{ROOT}/scripts/drafts"); import rookie_adp as A; from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone
 yml = open(f"{ROOT}/.github/workflows/rookie-adp.yml").read(); half = [c for c in re.findall(r'cron: "([^"]+)"', yml) if c.startswith("20,50 ")]
 fits = lambda f, v: any((int(a.split("-")[0]) <= v <= int(a.split("-")[-1])) for a in f.split(","))
 fires = lambda t: any(fits(h, t.hour) and fits(d, t.day) and fits(m, t.month) and str(t.minute) in mi.split(",") for mi, h, d, m, _w in (c.split() for c in half))

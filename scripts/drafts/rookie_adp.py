@@ -59,8 +59,9 @@ def average(ds):
         for i, (no, name, pos) in d["picks"].items(): took[i].append(math.log(no)); who[i] = (name, pos)
     rows = []
     for i, v in took.items():
-        if who[i][1] not in ("QB", "RB", "WR", "TE") or len(v) < max(2, SHARE * len(ds)): continue
+        if who[i][1] not in ("QB", "RB", "WR", "TE") or len(v) < 2: continue
         usual = math.exp(sum(v) / len(v)); out = [math.log(UNPICKED * d["c"]) for d in ds if i not in d["picks"] and (d["c"] >= d["T"] or d["c"] > UNPICKED * usual)]; n = len(v) + len(out)
+        if len(v) < SHARE * n: continue   # of the drafts that say something about him: on the evening 70 drafts still in their first round would have hidden a man all three finished ones took at 18, and the board reads a man who isn't here as passed over
         rows.append([*who[i], round(math.exp((sum(v) + sum(out)) / n), 2), round(len(v) / len(ds), 3), n])
     return {"n": len(ds), "live": sum(d["c"] < d["T"] for d in ds), "len": round(statistics.median(d["T"] for d in ds)), "p": sorted(rows, key=lambda r: r[2])}
 
