@@ -21,13 +21,16 @@
 - **Open:** Fable's word on the fixes; Gemini's confirmation; then the owner's `push`. main's Tuesday job rebuilds data/rookies-beta.json: merge main first and rebuild.
 
 ### Dec 28, New layout: the glass finish on every strip, Trade Calc's four buttons and the idea finder (owner's picture) — Claude (Opus 5.6 builds; Fable 5.2 checks)
-- **Not pushed.** Branch `tidy-glass-finish` at f1af5eb (local only), on main be259bd: 0cb2e4b the build, 4fd1c1d the fixes from Fable's check, a75fee9 main merged in, f756e9b and f1af5eb the test only. Shows only with the New layout on.
+- **Live Dec 29 as 4593a30 on the owner's `push`** (a fast-forward from f466d5d). Branch `tidy-glass-finish`: 0cb2e4b the build, 4fd1c1d the fixes from Fable's check, f756e9b, f1af5eb and 7a3c9e1 the test only, fe56ef6 NOTES, a75fee9 and 4593a30 main merged in. Shows only with the New layout on.
 - **Files:** tidy-look.css, tidy-frames.css, tests/site/check_tidy.mjs, tests/site/README.md, DESIGN.md, NOTES.md. No page, script, model or number.
 - **check_tidy, main to branch:** Chrome phones 283 / 1 failed to 354 / 1 (the same line, "Season+1040%" at 360 in a wide font); computers 238 / 0 to 310 / 0. Part F alone on f1af5eb: 138 of 138 at five widths. 53 other suites on a75fee9: all passed (check_site skipped its sideways check at 1280, no Tailwind).
 - **Planted faults:** 49 kinds, 48 caught. Through: a rule in `newlook.css` that names none of the finder's parts (in NOTES).
 - **Fable, two passes:** the first found eight small points, no blockers; the second (a75fee9) closed them and raised three on the test, two fixed, one written down. It has not seen f756e9b and f1af5eb.
-- **WebKit has not run on this version:** it takes no mouse input while the Mac's screen is locked. On 0cb2e4b: 335 / 5 and 294 / 0, main 278 / 5 and 236 / 0.
-- **Next:** WebKit, then Gemini (`gemini_glass_finish_review_v2_NOT_NAME_CHECKED.zip`; there is no names list to scan against), then the owner's `push`. main has moved by data files only; merge it in first.
+- **WebKit on this Mac, f1af5eb:** 345 / 5 and 304 / 0, the five misses main's own (278 / 5 and 236 / 0). It takes no mouse input while the screen is locked.
+- **Gemini confirmed f1af5eb, no blockers;** it opened the two sheets, not the test or the pictures. Fable read f756e9b and f1af5eb: fine; its one point is 7a3c9e1, which no checker has read.
+- **GitHub after the push: every job green but Safari's, which failed on check_tidy** (be259bd passed it). The run still reads "success": that job is `continue-on-error`. Cause not known: the log needs a login. 7a3c9e1's line passes in WebKit here at five widths. **Open.**
+- **Main's daily run failed Dec 28, before this was live** (17fec29, live prices: check_tidy's computer half, and Safari). Not reproduced here on the same commit and prices, with or without the site's font: 238 of 238. **Open.**
+- **NOTES' Audit status row still says it waits for the push:** put right with the Safari fix.
 
 ### Dec 28, four fixes the owner asked for ("fix these"): plans filed — Claude (Opus 5.6, now the builder; Fable 5.2 checks)
 - **Filed before any run:** `scripts/backtests/startsit_shown/` (the start / sit divisors and caps on the shown number) and `scripts/backtests/ros_steady/` (J31, 20 fits in place of one). Self-tests only so far. REGISTER has both.
