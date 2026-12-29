@@ -1,0 +1,35 @@
+# His Year 2 draft price beside our Rookies 2.0 odds (one run, Dec 29 2026)
+**Answer: it does not pass. The error is lower, but its range takes in zero (rule 1). The other three rules hold.** Plan, rule and code were filed first (cc083d1); numbers from run.txt. **Not yet checked by Fable.**
+Population: drafted QB, RB, WR, TE of classes 2011-2022, 950 men, 12 classes, ours held out by class. Target: best two of Years 2-4 averaged (QB the best one). Full-sample differences; ranges are 95%. Price: average pick in PPR redraft leagues before Year 2's kickoff. Ours is Amendment 11's averaged form, not what the page shows today.
+
+| Rule | Result | |
+|---|---|---|
+| 1. Error lower, range wholly below 0 | 0.2184 -> 0.2118, -0.0066 [-0.0150, **+0.0012**] | fails |
+| 2. Lower in 8 of 12 classes | 8 | holds, just |
+| 3. The two orders averaged beat ours and the price alone | 89.8% against 88.8% and 87.3% | holds |
+| 4. Dealt-out prices do as well under 5% of the time | 0 of 200 | holds |
+
+| | Men | Error with the price | Pairs right: ours | Price alone | Averaged | Price on ours | Averaged on ours |
+|---|---|---|---|---|---|---|---|
+| WR | 381 | -0.0028 [-0.0076, +0.0027] | 89.8% | 87.5% | 90.5% | -2.32 [-4.35, -0.51] | +0.64 [+0.02, +1.35] |
+| RB | 265 | -0.0100 [-0.0338, +0.0129] | 86.4% | 87.0% | 87.9% | +0.58 [-2.28, +2.89] | +1.56 [+0.24, +2.80] |
+| TE | 168 | -0.0038 [-0.0169, +0.0118] | 86.2% | 80.4% | 86.8% | -5.75 [-10.34, -1.70] | +0.65 [-0.92, +1.95] |
+| QB | 136 | -0.0144 [-0.0355, +0.0046] | 91.8% | 92.6% | 94.4% | +0.81 [-3.35, +6.05] | +2.54 [+0.44, +6.08] |
+| All | 950 | -0.0066 [-0.0150, +0.0012] | 88.8% | 87.3% | 89.8% | -1.46 [-3.14, +0.10] | +1.10 [+0.42, +1.88] |
+
+- **The market or the page in August?** At receiver and tight end, the page: its January order beats the August price. At back and quarterback they are level. With the four together ours leads, but not shown.
+- **The nearest thing to a find is the order.** Averaging the two beats ours in 10 of 12 classes. That was one part of a four-part rule, so it is a lead.
+- **It is weaker lately.** Classes 2017-2021: error -0.0003 [-0.0079, +0.0079], averaged order +0.41 [-0.32, +0.98]. Noticed after the result.
+- Drafts begun before Aug 15 do no better there (+0.0008 [-0.0054, +0.0078]).
+- Keeper leagues (no rule): -0.0044 [-0.0090, -0.0001], lower in 10 of 12; the price alone orders worse than ours (-3.15 [-4.66, -1.81]). It was filed as reported only, so it isn't a pass.
+
+## Clean of hindsight?
+**The site's list isn't; the price used here is.** The list takes in midseason and playoff drafts (2017: Case Keenum at pick 45). The site also gives drafts begun after the season's start, and those were subtracted. Men hurt in Week 1 are at full price before that cut and marked down after it (clean.txt). The scout's link, used as it stands, leaks in 2017 and 2023.
+
+## Where I'd look hardest for my own error
+1. The start-of-season cut is the site's, and its exact hour isn't given. The evidence is known injuries, not a printed date.
+2. Not on the list (51%) mixes the hurt, the buried and holes. Kerryon Johnson (2018) is a hole and counts against the price.
+3. Counting a draft that left him out as the deepest price is my choice, made before any score. Other fillings weren't tried.
+4. Rule 1's range redraws 48 class-and-position groups of 7 to 35 men. Two classes (2015, 2017) add up to about 70% of the net gain.
+5. Our odds for a class learned from later classes too; the August drafters had only the past. That favours us.
+6. `ours again` is a little worse than our odds as they stand (0.2184 against 0.2152). Against those the price gains 0.0034, about half.
