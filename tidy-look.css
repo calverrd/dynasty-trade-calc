@@ -24,6 +24,7 @@ html.nl[class]:is(.tidy, .tidy-pc) {
   /* a box to type in (level with the card, a little shade at its top: nothing to press), and a button that is switched on */
   --ob-field-shadow: inset 0 1px 3px rgba(15, 23, 42, .08);
   --ob-on: rgba(59, 130, 246, .12); --ob-on-line: rgba(59, 130, 246, .75); --ob-on-ink: #1d4ed8; --mark: 0;
+  --ob-quiet: #5b6472;   /* quiet words on a glass button or the player card's tiles, whose ground is lighter than a card's in dark */
   --ease-spring: cubic-bezier(.22, 1, .36, 1);
   /* Comfortable (space.200) */
   --pad-card: 20px; --gap-grid: 16px; --pad-row-y: 12px; --pad-row-x: 14px; --gap-row: 8px;
@@ -39,7 +40,7 @@ html.nl[class]:is(.tidy, .tidy-pc).dark {
   --ob-pill: linear-gradient(180deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, .12)); --ob-pill-shadow: inset 0 1px 0 rgba(255, 255, 255, .30), inset 0 0 0 1px rgba(255, 255, 255, .06), 0 2px 7px -2px rgba(0, 0, 0, .70);
   --ob-ctl: linear-gradient(180deg, rgba(255, 255, 255, .11), rgba(255, 255, 255, .05)); --ob-ctl-on: linear-gradient(180deg, rgba(255, 255, 255, .17), rgba(255, 255, 255, .09)); --ob-ctl-shadow: inset 0 1px 0 rgba(255, 255, 255, .16);
   --ob-catch: rgba(255, 255, 255, .42);
-  --ob-field-shadow: inset 0 2px 5px rgba(0, 0, 0, .30); --ob-on-ink: #93c5fd; --mark: .55;
+  --ob-field-shadow: inset 0 2px 5px rgba(0, 0, 0, .30); --ob-on-ink: #93c5fd; --mark: .55; --ob-quiet: #a3adba;
 }
 html.nl[class]:is(.tidy, .tidy-pc).glass.dark { --ob-card: linear-gradient(180deg, rgba(24, 27, 34, .92), rgba(14, 16, 21, .96)); }
 html.nl[class].tidy-pc.dark { --ob-wash: radial-gradient(1100px 520px at 50% -120px, rgba(59, 130, 246, .06), transparent 70%); }
@@ -85,7 +86,7 @@ html.nl[class]:is(.tidy, .tidy-pc):not(.dark) :is(#pmn, [id^="view-"]) :is([clas
 html.nl[class]:is(.tidy, .tidy-pc) :is(#pmn, [id^="view-"]) :is([class~="opacity-70"], [class~="opacity-80"]) { opacity: 1; }
 html.nl[class]:is(.tidy, .tidy-pc) #pmn [class~="bg-emerald-600"] { background-color: #047857; }
 html.nl[class]:is(.tidy, .tidy-pc):not(.dark) #pmn [data-pmnadd="B"] { color: #9a3412; }
-html.nl[class]:is(.tidy, .tidy-pc).dark #pmn .pmn-tile { --ob-muted: #a3adba; }
+html.nl[class]:is(.tidy, .tidy-pc).dark #pmn .pmn-tile { --ob-muted: var(--ob-quiet); }
 html.nl[class]:is(.tidy, .tidy-pc).dark #view-calc [class~="bg-slate-400/15"] { color: #a3adba; }   /* "Veterans only": was 4.48 */
 
 /* ---- Trade Calc ---- */
@@ -478,7 +479,7 @@ html.nl[class].tidy-pc body > header:not(.hdr-set) #densityPc, html.nl[class].ti
    that does the thing (--ob-act), a box to type in, a badge. The rules go by the class names the page gives such a thing, so a new one built the same way has the look without being named
    here. Nothing changes size: a line is recoloured, or drawn inside the edge. A strip's own buttons are left out by what holds them (the ":not(:is(...) > *)" below) ==== */
 /* a button, and a menu. A phone's two team menus stay bare words with their arrow */
-html.nl[class]:is(.tidy, .tidy-pc) :is(main, #pmn, #leagueModal, #syncModal, #ideaFilterSheet, #chartFilterSheet, #askAiSheet) :is(select:not(:is(.tidy *):is(#teamASel, #teamBSel), .filters-inline *), :is(button, a)[class~="border"]:is([class~="border-[#d6dbe3]"], [class~="border-[#e3e6eb]"], [class~="border-blue-500/40"]):not([class~="text-left"]), :is(button, a)[class~="pmn-tile"]:not([class~="text-left"]), #pmnClose, #tidyNotes, #tidyTrade > button:not(:first-child)):not(:is([class~="overflow-hidden"], [class~="p-1"], [class~="pb-0.5"], [class~="gap-1"]:has(> [data-pmseason]), #stColBar, #leagueFilterBar, #chartPosGroup) > *, #calcActions *), html.nl[class]:is(.tidy, .tidy-pc) body > header :is(#leagueSel, #btnOpenLeagueModal, #btnTheme, #btnGlass, #btnTidy, #valToggle, #hdrSet, .nl-help, button[class~="h-9"][class~="border"]), html.nl[class].tidy #tidyTop .td-round { border: 1px solid var(--ob-border-on) !important; background-color: var(--ob-lay, transparent) !important; background-image: var(--ob-now, var(--ob-ctl)) !important; box-shadow: var(--ob-ctl-shadow); transition: background-color 240ms var(--ease-spring), border-color 240ms var(--ease-spring), transform 240ms var(--ease-spring); }
+html.nl[class]:is(.tidy, .tidy-pc) :is(main, #pmn, #leagueModal, #syncModal, #ideaFilterSheet, #chartFilterSheet, #askAiSheet) :is(select:not(:is(.tidy *):is(#teamASel, #teamBSel), .filters-inline *), :is(button, a)[class~="border"]:is([class~="border-[#d6dbe3]"], [class~="border-[#e3e6eb]"], [class~="border-blue-500/40"]):not([class~="text-left"]), :is(button, a)[class~="pmn-tile"]:not([class~="text-left"]), #pmnClose, #tidyNotes, #tidyTrade > button:not(:first-child)):not(:is([class~="overflow-hidden"], [class~="p-1"], [class~="pb-0.5"], [class~="gap-1"]:has(> [data-pmseason]), #stColBar, #leagueFilterBar, #chartPosGroup) > *, #calcActions *), html.nl[class]:is(.tidy, .tidy-pc) body > header :is(#leagueSel, #btnOpenLeagueModal, #btnTheme, #btnGlass, #btnTidy, #valToggle, #hdrSet, .nl-help, button[class~="h-9"][class~="border"]), html.nl[class].tidy #tidyTop .td-round { --ob-muted: var(--ob-quiet); border: 1px solid var(--ob-border-on) !important; background-color: var(--ob-lay, transparent) !important; background-image: var(--ob-now, var(--ob-ctl)) !important; box-shadow: var(--ob-ctl-shadow); transition: background-color 240ms var(--ease-spring), border-color 240ms var(--ease-spring), transform 240ms var(--ease-spring); }
 /* the blue button that does the thing. A green or a purple one keeps its colour and takes the light */
 html.nl[class]:is(.tidy, .tidy-pc) :is(main, #pmn, #leagueModal, #syncModal, #ideaFilterSheet, #chartFilterSheet, #askAiSheet) :is(button, a):is([class~="bg-blue-600"], [class~="bg-[#2563eb]"]):not([aria-pressed], [data-ideacoin], #btnWaiverTrend, #btnWaiverUsage):not(:is([class~="overflow-hidden"], [class~="p-1"], [class~="pb-0.5"], [class~="gap-1"]:has(> [data-pmseason]), #stColBar, #leagueFilterBar, #chartPosGroup) > *, #calcActions *), html.nl[class]:is(.tidy, .tidy-pc) body > header #btnOpenSync { border-color: transparent; background: var(--ob-do, var(--ob-act)) border-box #2563eb !important; box-shadow: var(--ob-act-shadow); color: #ffffff; }
 html.nl[class]:is(.tidy, .tidy-pc) :is(main, #pmn, #leagueModal, #syncModal) button[class~="bg-emerald-600"][class~="text-white"] { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .30); }
