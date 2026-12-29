@@ -24,3 +24,11 @@ Ours = `rookies_v2/mean_run` at the end of the rookie year, held out by class (A
 
 ## The trial, on made-up outcomes only (`lab.py check`)
 Forty sets of outcomes dealt from our own odds, with the real prices: the price gained nothing (+0.0002 and +0.0004), and rule 1 was never met. A price that knows something is found. A first version of the made-up outcomes didn't follow our odds, and there a worthless price did meet rule 1 (-0.005), though not the whole rule: if our odds are badly off in level, rule 1 can be fooled. No real outcome has been put beside a price.
+
+## Two fresh classes for the one lead (Dec 29 2026, filed with fresh.py before the class of 2023 is read)
+The run failed its rule. One part looked good: his place by our season-end odds averaged with his place by his Year 2 August price put more pairs in the right order than ours alone (+1.10 in 100 [95% +0.42, +1.88], 10 of 12 classes of 2011-2022). It was seen after the result, so it needs classes it never saw.
+- **The class of 2023, now, once:** 80 rookies, the averaged odds of the committed run (`rookies_v2/mean_run/`, fits without the class), the price of August 2024, graded on Years 2 and 3 (no Year 4 yet). Its Years 2-3 have been read before for the averaged forms and the experts' ranks, never beside a price.
+- **The class of 2024, in January, once:** 77 rookies, our odds as locked in `rookies_v2/locked24.csv` (branch `two-oh-compare`), the price of August 2025 (fetched today, 1,903 drafts). The three orders are locked now (`order24.csv`, `order24.sha256`).
+- **The same recipe as lab.py's `half`,** no new number: each man's place within his class and position by each order, the two averaged.
+- **The rule:** more pairs right than ours alone, the four positions together, or the lead is closed. 2023 decides whether 2024 is worth reading for it. If both hold it goes to the owner as an order for August, never as odds.
+- **How weak this is:** on made-up results that follow neither, the gap swings by 1.6 pairs either way (one standard deviation) and is above 0 about half the time. A true gain of 1.1 would come out above 0 about three times in four. One class can close a lead; it can't prove one.
