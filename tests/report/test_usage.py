@@ -60,8 +60,8 @@ def facts(S, W, r, D):
     up = r["list"] == "up"; grp = ("RB",) if r["pos"] == "RB" else ("WR", "TE"); w = bu.why(S, D, r); e = []; every = {p["n"]: [(q["w"], q["tm"], float(q["xfp"] or 0)) for q in p["rows"] if q["w"] <= W] for p in S.P.values() if p["pos"] in grp}
     role = {n: [x for x in g if x[1] == r["tm"] and x[0] < r["lw"]] for n, g in every.items() if n != r["n"]}; role = {n: g for n, g in role.items() if len(g) >= 2 and np.mean([x[2] for x in g]) >= 5}
     miss = {n: g[-1][0] for n, g in role.items() if not any(x[0] == r["lw"] and x[1] == r["tm"] for x in every[n])}; moved = {n: [x[1] for x in every[n] if x[0] > l and x[1] != r["tm"]] for n, l in miss.items()}; near = {n for n, l in miss.items() if up or l >= r["lw"] - 4}
-    for n, l, _ in w["out"]:
-        if n not in near or miss[n] != l or moved[n]: e.append((n, "out", l))
+    for n, l, _, since in w["out"]:
+        if n not in near or miss[n] != l or moved[n] or since != any(x[0] > r["lw"] and x[1] == r["tm"] for x in every[n]): e.append((n, "out", l))
     for n, t in w["gone"]:
         if n not in near or not moved[n] or moved[n][-1] != t: e.append((n, "gone", t))
     if len(w["out"]) != min(2, sum(not moved[n] for n in near)) or len(w["gone"]) != min(1, sum(bool(moved[n]) for n in near)): e.append(("left out", w, sorted(near)))
@@ -71,14 +71,14 @@ def facts(S, W, r, D):
         q = next(q for q in D if q["n"] == n and q["tm"] == r["tm"] and q["pos"] in grp); mv = [-q[k] for k in ("u3", "u1")] if up else [q[k] for k in ("u3", "u1")]
         if max(mv) < 8 or n in miss or low != bool(q["low"]): e.append((n, "other"))
     return e
-wrong, cnt = [], dict(out=0, gone=0, back=0, other=0, long=0)
+wrong, cnt = [], dict(out=0, gone=0, back=0, other=0, long=0, since=0)
 for y in (2024, 2025):
     X = bu.Season(ROOT, y)
     for W in range(5, 18):
         D = [bu.forecast(M, r) for r in X.players(W)]; [r.__setitem__("inj", "") for r in D]
         for k, l in bu.lists(D).items():
             for r in l:
-                if k in ("up", "down"): wrong += [(y, W, r["n"], *e) for e in facts(X, W, r, D)]; w = bu.why(X, D, r); cnt["long"] += any(o[1] < r["lw"] - 4 for o in w["out"]); [cnt.__setitem__(q, cnt[q] + bool(w[q])) for q in ("out", "gone", "back", "other")]
+                if k in ("up", "down"): wrong += [(y, W, r["n"], *e) for e in facts(X, W, r, D)]; w = bu.why(X, D, r); cnt["long"] += any(o[1] < r["lw"] - 4 for o in w["out"]); cnt["since"] += any(o[3] for o in w["out"]); [cnt.__setitem__(q, cnt[q] + bool(w[q])) for q in ("out", "gone", "back", "other")]
 ok("every line under a card is true of the stats, 2024 and 2025", not wrong, wrong[:3]); ok("(and each kind of line comes up)", min(cnt.values()) >= 5, cnt)
 D = [bu.forecast(M, r) for r in S.players(10)]; [r.__setitem__("inj", "") for r in D]; L = bu.lists(D); sh = next(r for r in D if r["tm"] == "NO" and r["pos"] in ("WR", "TE") and r["lw"] == 10); sh["list"] = "up"
 ok("a man traded away plays for his new team; he isn't out (Shaheed, New Orleans to Seattle, 2025)", (g := bu.why(S, D, sh))["gone"] == [["Rashid Shaheed", "SEA"]] and not any(o[0] == "Rashid Shaheed" for o in g["out"]), bu.why(S, D, sh))
@@ -105,7 +105,7 @@ r, B, _ = run(lambda s, m, i: i.update(inj={str(sl): ["Out", "Knee", ""], str(sf
 ok("a riser Sleeper lists out isn't called a riser, and the next man moves up", B and first["n"] not in names(B, "up") and names(B, "up")[0] == names(A, "up")[1], names(B, "up")[:3] if B else r.stderr[-300:])
 ok("a faller on IR is listed as hurt, not as losing his job", B and fall["n"] not in names(B, "down") and fall["n"] in names(B, "hurt") and next(x for x in B["hurt"] if x["n"] == fall["n"])["inj"] == "IR")
 mt = next((x, o) for x in A["up"] + A["down"] for o in x["why"]["out"]); ms = next(p.get("sl") for p in st["players"].values() if p["n"] == mt[1][0] and p["pos"] in (("RB",) if mt[0]["pos"] == "RB" else ("WR", "TE")) and p.get("sl"))
-r, B, _ = run(lambda s, m, i: i.update(inj={str(ms): ["IR", "Knee", ""]})); got = [x["why"]["out"] for k in ("up", "down") for x in B[k] if x["n"] == mt[0]["n"]] if B else r.stderr[-300:]; ok("a missing teammate carries his status of the day", bool(B) and got and [mt[1][0], mt[1][1], "IR"] in got[0] and not any(o[2] for x in A["up"] + A["down"] for o in x["why"]["out"]), got)
+r, B, _ = run(lambda s, m, i: i.update(inj={str(ms): ["IR", "Knee", ""]})); got = [x["why"]["out"] for k in ("up", "down") for x in B[k] if x["n"] == mt[0]["n"]] if B else r.stderr[-300:]; ok("a missing teammate carries his status of the day", bool(B) and got and [mt[1][0], mt[1][1], "IR", mt[1][3]] in got[0] and not any(o[2] for x in A["up"] + A["down"] for o in x["why"]["out"]), got)
 r, B, _ = run(lambda s, m, i: i.update(inj={str(sl): ["Questionable", "", ""]})); ok("a questionable riser stays, with his tag", B and names(B, "up")[0] == first["n"] and B["up"][0]["inj"] == "Questionable")
 r, B, _ = run(lambda s, m, i: i.update(inj={str(sl): ["Out", "", ""]}), args=("--no-injuries",)); ok("an old edition built late leaves today's injuries out", B and names(B, "up")[0] == first["n"] and not any(x["inj"] for k in ("up", "down", "hurt") for x in B[k]))
 ok("OUTISH matches the statuses that keep a man out, and not Questionable", all(bu.OUTISH.match(s) for s in ("IR", "PUP", "Out", "Doubtful", "Sus")) and not bu.OUTISH.match("Questionable") and not bu.OUTISH.match(""))

@@ -92,7 +92,7 @@ def lists(R):
 
 def why(S, R, r):
     """facts about the teammates at his position (a back's backs; for WR and TE, both) who had a role (MATE_XF): who missed his newest game and since when, who plays for another team now, who came back, whose work moved the other way.
-    out: [name, last week he played for this team, his status on the day of the run] (more than 4 weeks before counts for a riser only); gone: [name, new team]; other: [name, played under half his usual snaps, status]"""
+    out: [name, last week he played for this team, his status on the day of the run, True when he has played since the listed man's newest game] (more than 4 weeks before counts for a riser only); gone: [name, new team]; other: [name, played under half his usual snaps, status]"""
     grp = ("RB",) if r["pos"] == "RB" else ("WR", "TE"); out, gone, back, st = [], [], [], lambda i: getattr(S, "inj", {}).get(str(S.SK[i].get("sl") or ""), [""])[0]
     for j, rs in S.team.get(r["tm"], {}).items():
         if j == r["id"] or S.SK[j]["pos"] not in grp: continue
@@ -101,7 +101,7 @@ def why(S, R, r):
         here = any(q["w"] == r["lw"] for q in rs); x = avg([q["xf"] for q in bf]); n, last = S.SK[j]["n"], max(q["w"] for q in bf); late = last < r["lw"] - 4
         new = [q for q in S.SK[j]["rows"] if last < q["w"] <= S.upto and q["tm"] != r["tm"]]
         if not here and new: gone.append((not late, x, [n, new[-1]["tm"]]))
-        elif not here: out.append((not late, x, [n, last, st(j)]))
+        elif not here: out.append((not late, x, [n, last, st(j), any(r["lw"] < q["w"] <= S.upto for q in rs)]))
         elif not any(q["w"] >= r["lw"] - 2 for q in bf): back.append((True, x, n))
     sg = 1 if r["list"] == "up" else -1; miss = {o[2][0] for o in out + gone}
     opp = sorted([(max(-q["u3"] * sg, -q["u1"] * sg), q["n"], [q["n"], bool(q["low"]), q["inj"] if OUTISH.match(q["inj"]) else ""]) for q in R if q["tm"] == r["tm"] and q["pos"] in grp and q["id"] != r["id"] and q["floor"] and q["n"] not in miss
