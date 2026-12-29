@@ -4,9 +4,10 @@
 //   2. with one QB a man the room keeps passing slides; in superflex no place moves as picks are made
 //   3. each man's chance to be there at your next pick is the Odds view's; when you're up now it's the pick after; nobody's once the draft is over
 //   4. ghost picks and the heat map follow the estimate that evening; a pick you typed on Prospects moves him
-//   5. three real drafts of the format in: the usual list, three quarters and a quarter; the day before and four days after too; no file: the usual list
-//   6. phones (390): nothing runs past the edge. No page errors, no NaN / undefined
-// Usage: PW_MODULE=<playwright> [CHROME_PATH=<chrome>] OFFLINE=1 [TW_CSS=<css>] [SHOT=<png>] node tests/site/check_draft_night.mjs [repo root]
+//   5. a picks file saved partway (Rounds 1-4) doesn't make the rest undrafted
+//   6. three real drafts of the format in: the usual list, three quarters and a quarter; the day before and four days after too; no file: the usual list
+//   7. phones (390): nothing runs past the edge. No page errors, no NaN / undefined
+// Usage: PW_MODULE=<playwright> [CHROME_PATH=<chrome>] OFFLINE=1 [TW_CSS=<css>] [SHOT=<png>] [PART=sf|oneqb|rest] node tests/site/check_draft_night.mjs [repo root]
 import http from 'http'; import fs from 'fs'; import path from 'path';
 import { buildLeague } from './fixture.mjs';
 const ROOT = path.resolve(process.argv[2] || '.'), PORT = +(process.env.PORT || 8841), { chromium } = await import(process.env.PW_MODULE || 'playwright');
@@ -20,7 +21,7 @@ const NIGHT = { season: CLASS, asof: '2027-04-30', last: '2027-05-01', until: '2
 const MODE = { night: true, adp: false, sf: true, now: '2027-05-02T00:00:00Z', draft: false, me: 5 };
 const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]), f = path.join(ROOT, u === '/' ? '/index.html' : u), js = o => { r.writeHead(200, { 'content-type': 'application/json' }); r.end(JSON.stringify(o)); };
   if (u === '/data/draft-night.json') { if (MODE.night) return js(NIGHT); r.writeHead(404); return r.end(); }
-  if (u === '/draft_latest.json') return js(PICKFILE);
+  if (u === '/draft_latest.json') return js(MODE.half ? { ...PICKFILE, picks: Object.fromEntries(Object.entries(PICKFILE.picks).filter(([, v]) => v.rd <= 4)) } : PICKFILE);
   if (u === '/data/rookie-adp.json') { const d = JSON.parse(fs.readFileSync(f, 'utf8')); if (MODE.adp) d.classes[CLASS] = { [MODE.sf ? 'sf' : 'oneqb']: { n: 3, live: 0, len: 48, p: drafted.map((m, i) => [m.n, m.pos, i + 1, 1, 3]) } }; return js(d); }
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
   let b = fs.readFileSync(f); const hook = { '/index.html': '    function all() {', '/draft-board.html': '    function render() {' }[u]; if (hook) b = b.toString('utf8').replace(hook, `    window.__ev = s => eval(s);\n${hook}`);
@@ -53,7 +54,9 @@ const again = (K, st, fmt, made = new Set()) => { const f = FIT.fit[fmt], ex = K
   const V = Object.fromEntries(price.map((k, i) => [k, val(k, i)])); return { price, list: price.slice().sort((a, b) => V[b] - V[a] || price.indexOf(a) - price.indexOf(b)) }; };
 const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b), BAD = /\$\{|\bNaN\b|\bundefined\b|\[object Object\]/;
 
-for (const sf of [true, false]) { const T = sf ? 'superflex' : 'one QB', fmt = sf ? 'sf' : 'oneqb'; Object.assign(MODE, { sf, draft: true }); PICKS = [];
+const PART = process.env.PART || '', part = p => !PART || PART === p;   // PART=sf | oneqb | rest: a third of it, for running them side by side; nothing = all
+if (PART && !['sf', 'oneqb', 'rest'].includes(PART)) { console.log(`FAIL no such part: ${PART}`); process.exit(1); }
+for (const sf of [true, false].filter(x => part(x ? 'sf' : 'oneqb'))) { const T = sf ? 'superflex' : 'one QB', fmt = sf ? 'sf' : 'oneqb'; Object.assign(MODE, { sf, draft: true }); PICKS = [];
   const A = await open(1280), K = await A.FJ(KEYS), st = await A.FJ(STATE), W = again(K, st, fmt), known = k => !!K.men[k];
   ok(`${T}: draft night is on, and the note says what the prices stand on`, A.ready && st.on && /Draft-night list\. Fewer than three real/.test(st.note) && /experts' order of Apr 30/.test(st.note) && /Half is that price, half is our value/.test(st.note) && !/trade values or a big-board/.test(st.note), st.note);
   ok(`${T}: the estimate's order and the list, worked out again from the files (${W.list.slice(0, 4).map(k => K.men[k].n).join(', ')})`, eq(st.order.map(e => e.k).filter(known), W.price) && eq(st.rows.filter(known), W.list) && !eq(W.list, W.price) && st.rows.length > 70, { got: st.rows.slice(0, 8), want: W.list.slice(0, 8) });
@@ -71,8 +74,15 @@ for (const sf of [true, false]) { const T = sf ? 'superflex' : 'one QB', fmt = s
   ok(`${T}: a pick typed by hand moves him (${K.men[low].n}, 31st, typed at pick 3: ${typed.order.findIndex(e => e.k === low) + 1})`, typed.order.findIndex(e => e.k === low) < 20, typed.order.slice(0, 5));
   ok(`${T}: no page errors, no NaN / undefined`, !A.errs.length && !BAD.test(s11.text + st.text), A.errs.join(' | ')); await A.ctx.close(); }
 Object.assign(MODE, { sf: true, draft: false }); PICKS = [];
+if (part('rest')) {
 for (const [what, m] of [['three real superflex drafts in', { adp: true }], ['the day before the draft ends', { now: '2027-04-30T22:00:00Z' }], ['four days after', { now: '2027-05-05T15:00:00Z' }], ['no draft-night file', { night: false }]]) { const keep = { ...MODE }; Object.assign(MODE, m); const A = await open(1280), st = await A.FJ(STATE); Object.assign(MODE, keep);
   ok(`${what}: the usual list, three quarters price and a quarter ours`, A.ready && !st.on && /Three quarters is the market's price, a quarter is our value/.test(st.note) && !/Draft-night/.test(st.note) && st.est.every(t => /\dmkt \d+/.test(t)) && !A.errs.length, [st.on, st.note.slice(0, 200), A.errs]); await A.ctx.close(); }
+// the picks file saved partway through Saturday, Rounds 1-4 only: a man taken later isn't "undrafted" (behind everyone), he waits at his big-board pick, after the last pick in it
+{ Object.assign(MODE, { half: true }); const A = await open(1280), st = await A.FJ(STATE), K = await A.FJ(KEYS), bb = await A.FJ(`Object.fromEntries(model() && pool(model()).avail.map(e => [e.k, e.board || e.estPick || null]))`); MODE.half = false;
+  const in4 = Object.keys(K.men).filter(k => K.men[k].k && K.men[k].k <= 128), last = Math.max(...in4.map(k => K.men[k].k)), f = FIT.fit.sf, use = Object.fromEntries(Object.keys(K.men).map(k => [k, in4.includes(k) ? K.men[k].k : bb[k] ? Math.max(bb[k], last + 1) : null])), ex = K.sf.filter(k => use[k]), lp = k => { const q = k.split('|')[0], x = Math.log(use[k]); return f.one + f.pick * x + f.ex * Math.log(ex.indexOf(k) + 1) + (f[q] || 0) + (q === 'QB' ? f.qbpick * x : 0); };
+  const want = Object.keys(use).filter(k => use[k]).sort((a, b) => lp(a) - lp(b)), got = st.order.map(e => e.k).filter(k => use[k]), late = want.filter(k => !in4.includes(k)), firstLate = want.findIndex(k => !in4.includes(k));
+  ok(`a picks file with only Rounds 1-4: the ${late.length} men it lacks go by the big board, after pick ${last} (the first of them ${firstLate + 1}th, ahead of ${in4.length - firstLate} drafted men)`, st.on && eq(got, want) && late.length > 20 && firstLate < in4.length && !A.errs.length, { got: got.slice(firstLate - 2, firstLate + 4), want: want.slice(firstLate - 2, firstLate + 4), errs: A.errs }); await A.ctx.close(); }
 { MODE.draft = true; const A = await open(390); await A.FJ(STATE); await A.fr.evaluate(() => { document.querySelector('[data-dbsub="avail"]').click(); }); await A.fev(`(OPT.more = false, render(), true)`); await sleep(400); const w = await A.fr.evaluate(() => { const r = document.querySelector('#rail'), W = document.documentElement.clientWidth; return { tall: r.getBoundingClientRect().height, sw: document.documentElement.scrollWidth, W, over: [...r.querySelectorAll('*')].filter(e => !e.parentElement.closest('.truncate') && e.getBoundingClientRect().right > W + 0.5).length, cut: [...r.querySelectorAll('[data-there]')].filter(e => e.getBoundingClientRect().right > e.parentElement.getBoundingClientRect().right + .5).length, n: r.querySelectorAll('[data-there]').length }; });
   ok(`phone: nothing runs past the edge (${w.W} px), and every chance reads whole (${w.n})`, A.ready && w.tall > 600 && w.sw <= w.W && !w.over && !w.cut && w.n >= 24, w); if (process.env.SHOT) await (await A.fr.$('#rail')).screenshot({ path: process.env.SHOT.replace('.png', '_phone.png') }); ok('phone: no page errors', !A.errs.length, A.errs.join(' | ')); await A.ctx.close(); }
+}
 console.log(`\n${pass} passed, ${fail} failed`); await browser.close(); srv.close(); process.exit(fail ? 1 : 0);
