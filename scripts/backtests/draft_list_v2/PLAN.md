@@ -41,3 +41,21 @@ A draft that skipped a man counts as 1.25 x its length (N215's). Rookie-only dra
 
 ## Runs
 - Before filing: prices.py (places only). smoke.py, the whole lab on results shuffled inside each class, three times (two stopped, one through); its numbers are noise by construction.
+- Dec 29, 4:25 pm: the run, once (out/run.txt, 07d2913). No result of 2024-2026 was read.
+
+# Results
+**Step 1. Today's list on real prices: it holds in superflex and halves in one QB.** Over drafting by the real price, Years 1-3, thirteen classes: superflex +7.3% [+3.7, +10.9], ahead in 10 (J65 had +8.2 on the stand-in); one QB +6.4% [+1.1, +11.5], ahead in 9 (J65 had +13.7). With his NFL pick in place of our odds: +1.7% each.
+**Step 2. Nothing passes.** Superflex: half and half -0.1, own curves by position -4.0, the fit on top -3.5, looking a pick ahead +0.0; no challenger, today's list stays. One QB: half and half +10.5 over today's list, ahead in 9 of 13, but its low end is -1.8 and 2021-2023 are 7.0 under: fails, and by the rule it is **January's challenger in one QB**. Own curves -1.8, the fit -7.1, looking ahead -0.2.
+So straight down the list is as good as planning around the next pick, and league settings are best left in our half: the own-curve list took more tight ends in a premium league (3.5 of the first 24 against 1.9) and gave less.
+Real drafts of 2021-2023, today's list against the managers' own picks: superflex begun 5 to 21 days after the NFL draft +9.2% (163 drafts, +8/+3/+17), within 3 days +16.1% (123).
+**Step 3. The evening.** Superflex half and half (+1.3 over three quarters, 8 of 13); one QB half and half with the slide (+7.5, then +5.4 for the slide with its low end at +2.5, ahead in 9). That is what J71 built, and the slide in one QB has now passed on real errors, which Fable's check asked for.
+**What to expect that evening:** about even with a seat that already knew the real order: superflex +1.5% [-14, +23], ahead in 4 of 13 classes, and one class (2014) carries the average; one QB -2.8% [-18, +12], 6 of 13. Drafting by the estimate alone: -1.3% and -21.7%. J71's "+4%" and "+19%" are withdrawn. For 2011-2020 the estimate had no experts' order and was 4.5 to 9.8 places off; on 2021-2023, with it, 3.0 to 5.0.
+The loss is the price, not the list, so what helps is a real price sooner. That is step 4.
+
+# Step 4 (filed Dec 29 2026 with after.py, before its run; where men were taken only)
+**Why.** In the 600 leagues on file 2 to 6 superflex drafts a year had begun by 5 pm Central on the draft's last day, and the board's reader looks at about five times as many leagues. By 7 pm there should be real drafts under way. Today the page drops the estimate the moment three drafts are on file, finished or not, and a man those drafts haven't reached falls back on the old stand-in.
+**Test.** Superflex classes 2021-2026: k drafts (1, 3, 6) begun within a day, cut off after 6, 12 or 24 picks, drawn 60 times a class; the board's own mix (N215's average, N214's 1.08) on top of (a) the estimate, (b) the stand-in, which is what the page does now; against the order of the drafts left out, over the first 36.
+**Rule.** (a) is used if it misses by less than the estimate alone and than (b), on average and in 4 of 6 classes, at 3 drafts and 12 picks. The evening's list (half and half) then stays until three drafts are FINISHED, J71 look 4's own condition.
+**Also in after.py, reported:** today's live file learned what a pick returns from the stand-in orders; the same list with that old curve on real prices. And the 2024 lists are locked: today's formula relearned on real prices (all four leagues) and the one-QB challenger, half and half (C, D). Their prices and odds only; no result.
+**January, one QB:** the challenger replaces today's list if over fourteen classes it is ahead of it on average and in 9 or more, and 2024 isn't 5 points or more under it.
+**Where I'd look hardest here:** drafts that begin that afternoon may differ from the owner's room, and their first picks come before Rounds 4 to 7.

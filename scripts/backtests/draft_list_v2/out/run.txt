@@ -1,0 +1,63 @@
+stamp: plan draft_list_v2/PLAN.md sha256 799cb1c02e74, commit 07d2913 at 2026-12-29T16:25:10-06:00; script sha256 fbeb383c7247; run started 2026-12-29T16:25:29-06:00
+J65 rebuilt on its old orders first: {'A': 8.2, 'B': 8.3, 'C': 11.1, 'D': 16.3}
+  P's ridge, by class and league: 30 x9, 100 x12, 1000 x31
+  S's ridge, by class and league: 10 x5, 30 x24, 100 x9, 1000 x14
+
+superflex: % over drafting by the real price, Years 1-3, classes 2011-2023 (13)
+  Step 1, today's formula by the market's weight: 1/4 +1.0 [-9.1, +10.9], ahead in 6, 2021-23 +13.8, with his NFL pick for our odds -2.5; 1/2 +7.2 [+0.8, +13.2], ahead in 9, 2021-23 +14.3, with his NFL pick for our odds -1.3; 3/4 (today) +7.3 [+3.7, +10.9], ahead in 10, 2021-23 +9.2, with his NFL pick for our odds +1.7
+  Step 2, over today's list
+    H: -0.1 (so +7.2 over the price), low end -4.8, ahead in 5, 2021-23 +5.1; Years 1-5 -0.9, ahead in 5 of 11; with his NFL pick for our odds -3.0; fails
+       11:+2 12:-18 13:+8 14:-2 15:-4 16:-2 17:-5 18:-3 19:-1 20:+8 21:+3 22:-1 23:+13
+    P: -4.0 (so +3.4 over the price), low end -10.7, ahead in 5, 2021-23 +2.2; Years 1-5 -5.1, ahead in 3 of 11; with his NFL pick for our odds -1.3; fails
+       11:+2 12:-4 13:+1 14:-1 15:-7 16:-7 17:-33 18:-3 19:+2 20:-8 21:-4 22:+8 23:+3
+    S: -3.5 (so +3.8 over the price), low end -11.0, ahead in 6, 2021-23 -1.0; Years 1-5 -3.7, ahead in 5 of 11; with his NFL pick for our odds -2.7; fails
+       11:+5 12:-17 13:+5 14:+10 15:-7 16:+1 17:-32 18:-5 19:-4 20:+1 21:-11 22:+9 23:-1
+    A: +0.0 (so +7.3 over the price), low end -0.2, ahead in 6, 2021-23 +0.1; Years 1-5 -0.1, ahead in 5 of 11; with his NFL pick for our odds +0.0; fails
+       11:-0 12:+1 13:-0 14:-0 15:-0 16:-1 17:+0 18:+0 19:+0 20:+0 21:+0 22:+0 23:-0
+    PA (with a look ahead, reported): -3.8, ahead in 5
+    SA (with a look ahead, reported): -3.8, ahead in 5
+  RULE, superflex: nothing passes; January's challenger: none
+
+oneqb: % over drafting by the real price, Years 1-3, classes 2011-2023 (13)
+  Step 1, today's formula by the market's weight: 1/4 +14.4 [-1.9, +31.6], ahead in 8, 2021-23 -17.5, with his NFL pick for our odds -4.8; 1/2 +16.9 [+4.7, +29.9], ahead in 8, 2021-23 -1.4, with his NFL pick for our odds +0.2; 3/4 (today) +6.4 [+1.1, +11.5], ahead in 9, 2021-23 +5.5, with his NFL pick for our odds +1.7
+  Step 2, over today's list
+    H: +10.5 (so +16.9 over the price), low end -1.8, ahead in 9, 2021-23 -7.0; Years 1-5 +10.9, ahead in 8 of 11; with his NFL pick for our odds -1.5; fails
+       11:+34 12:+14 13:-15 14:+13 15:+3 16:-4 17:+11 18:+14 19:+22 20:+66 21:-6 22:+8 23:-23
+    P: -1.8 (so +4.6 over the price), low end -7.2, ahead in 4, 2021-23 -6.6; Years 1-5 -2.1, ahead in 5 of 11; with his NFL pick for our odds -3.1; fails
+       11:-1 12:+8 13:-5 14:-21 15:-1 16:-2 17:+4 18:+2 19:+14 20:-1 21:-5 22:-2 23:-13
+    S: -7.1 (so -0.7 over the price), low end -20.2, ahead in 6, 2021-23 -22.1; Years 1-5 -6.8, ahead in 5 of 11; with his NFL pick for our odds -1.3; fails
+       11:+19 12:-10 13:-7 14:-14 15:+4 16:+7 17:-53 18:+1 19:+22 20:+6 21:-18 22:-16 23:-32
+    A: -0.2 (so +6.2 over the price), low end -0.8, ahead in 4, 2021-23 -0.2; Years 1-5 -0.4, ahead in 3 of 11; with his NFL pick for our odds +0.1; fails
+       11:+0 12:+1 13:-0 14:+0 15:-0 16:+0 17:-3 18:+0 19:-0 20:-1 21:-0 22:-0 23:-0
+    PA (with a look ahead, reported): -1.6, ahead in 4
+    SA (with a look ahead, reported): -6.6, ahead in 6
+  RULE, oneqb: nothing passes; January's challenger: H
+
+Real drafts of 2021-2023, our seat straight down each list (League A's worths for superflex, C's for one QB), Years 1-3, against the managers' own picks and today's list
+  superflex, begun within 3 days (21, 35, 67 drafts): now +16.1% (+18/+7/+23); H +15.7% (+21/-5/+31); P +14.2% (+16/+6/+21); S +11.1% (+9/+7/+18)
+  superflex, 5 to 21 days after (23, 54, 86 drafts): now +9.2% (+8/+3/+17); H +6.8% (+1/-3/+22); P +6.1% (+2/+2/+14); S +1.6% (-7/+5/+7)
+  one QB, begun within 3 days (2, 5, 5 drafts): now -6.1% (+11/-13/-17); H -0.5% (+19/-6/-14); P -6.9% (+10/-13/-18); S -11.2% (-1/-21/-12)
+  one QB, 5 to 21 days after (3, 5, 4 drafts): now +29.7% (+13/+40/+36); H +39.6% (+37/+55/+26); P +29.6% (+13/+41/+35); S +24.5% (+30/+23/+20)
+
+TEs in the first 24 of League A's list by tight end premium (classes 2011-2023, average)
+  +0: now 1.5, H 1.2, P 1.3, S 1.2
+  +0.5: now 1.6, H 1.8, P 2.5, S 2.3
+  +1: now 1.9, H 2.3, P 3.5, S 3.2
+
+Step 3. The evening: the room by the real order, our seat by the estimate (2021-2023: NFL pick, experts, position; 2011-2020: NFL pick and position, each from the other classes)
+  sf: places missed over the first 36: 2011 6.7, 2012 7.4, 2013 7.9, 2014 8.5, 2015 5.3, 2016 7.5, 2017 5.1, 2018 5.8, 2019 9.8, 2020 4.5, 2021 4.4, 2022 5.0, 2023 3.0
+  1qb: places missed over the first 36: 2011 8.7, 2012 8.4, 2013 8.0, 2014 8.5, 2015 5.8, 2016 8.8, 2017 5.9, 2018 6.8, 2019 7.7, 2020 4.5, 2021 4.4, 2022 4.3, 2023 3.5
+  superflex, % over a seat that knows the real order
+    3/4                +0.3 [-19.7, +26.0], ahead in 5 of 13, 2021-23 -22.2   11:+9 12:-45 13:-18 14:+161 15:-14 16:+4 17:-6 18:+10 19:-6 20:-26 21:+15 22:-59 23:-22
+    1/2                +1.5 [-14.3, +22.5], ahead in 4 of 13, 2021-23 -4.5   11:+9 12:-47 13:-12 14:+134 15:-8 16:+5 17:-11 18:-11 19:-3 20:-22 21:+14 22:-26 23:-2
+    1/2+slide          +1.8 [-13.1, +19.7], ahead in 5 of 13, 2021-23 +8.2   11:+4 12:-58 13:-9 14:+112 15:-9 16:+5 17:-9 18:-15 19:-3 20:-21 21:+7 22:-4 23:+22
+    the estimate alone -1.3 [-23.4, +25.4], ahead in 6 of 13, 2021-23 -26.0   11:+8 12:-44 13:-44 14:+161 15:-24 16:+9 17:-39 18:+10 19:-6 20:+29 21:+15 22:-61 23:-32
+    1/2 over 3/4 +1.3, low end (5%) -5.4, ahead in 8; the slide on top +0.2, low end -5.0, ahead in 7
+  RULE, superflex: 1/2 that evening
+  oneqb, % over a seat that knows the real order
+    3/4                -15.6 [-28.9, -1.4], ahead in 4 of 13, 2021-23 -26.3   11:+12 12:-57 13:-35 14:+58 15:-32 16:+11 17:-44 18:-21 19:-15 20:+0 21:-24 22:-1 23:-54
+    1/2                -8.2 [-22.6, +6.5], ahead in 6 of 13, 2021-23 -22.8   11:+19 12:-39 13:-30 14:+57 15:-17 16:+10 17:-51 18:-25 19:+16 20:+22 21:-29 22:+13 23:-53
+    1/2+slide          -2.8 [-17.9, +12.2], ahead in 6 of 13, 2021-23 -23.0   11:+28 12:-38 13:-27 14:+57 15:-12 16:+19 17:-35 18:-26 19:+34 20:+33 21:-25 22:+10 23:-54
+    the estimate alone -21.7 [-35.2, -6.9], ahead in 3 of 13, 2021-23 -30.3   11:+11 12:-58 13:-34 14:+55 15:-48 16:+11 17:-50 18:-21 19:-19 20:-38 21:-28 22:-7 23:-56
+    1/2 over 3/4 +7.5, low end (5%) +2.4, ahead in 8; the slide on top +5.4, low end +2.5, ahead in 9
+  RULE, oneqb: 1/2+slide that evening
