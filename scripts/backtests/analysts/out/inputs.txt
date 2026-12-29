@@ -1,0 +1,55 @@
+# college inputs, seasons 2004-2022; 105460 player-seasons; no NFL result read
+
+WR: 414 drafted, classes 2011-2023; matched to college seasons 93%
+  best single season against the file's own `production` (PPR points, same constants): correlation 0.883
+  best1   on file  93%  average   +0.27  sd   0.52  with log pick -0.45  by half (2011-16 / 2017-23) +0.23 / +0.30
+  best2   on file  93%  average   +0.11  sd   0.52  with log pick -0.45  by half (2011-16 / 2017-23) +0.08 / +0.14
+  fd      on file  93%  average   -2.48  sd   0.28  with log pick -0.32  by half (2011-16 / 2017-23) -2.46 / -2.50
+  early   on file  93%  average   +0.60  sd   0.41  with log pick -0.43  by half (2011-16 / 2017-23) +0.57 / +0.63
+  rating  on file  93%  average   +0.47  sd   0.52  with log pick -0.39  by half (2011-16 / 2017-23) +0.46 / +0.47
+  ok      on file  93%  average   +0.25  sd   0.55  with log pick -0.20  by half (2011-16 / 2017-23) +0.26 / +0.23
+  epa     on file  93%  average   +0.54  sd   0.62  with log pick -0.21  by half (2011-16 / 2017-23) +0.54 / +0.54
+  catch   on file  93%  average   +0.21  sd   0.56  with log pick -0.29  by half (2011-16 / 2017-23) +0.19 / +0.23
+  xp      on file  93%  average   +0.04  sd   0.73  with log pick -0.47  by half (2011-16 / 2017-23) -0.01 / +0.07
+  xpos    on file  93%  average   +0.55  sd   0.50  with log pick -0.44  by half (2011-16 / 2017-23) +0.54 / +0.57
+  rshare  on file  93%  average   -1.88  sd   0.50  with log pick -0.38  by half (2011-16 / 2017-23) -1.91 / -1.87
+  scrim   on file  93%  average  +61.12  sd  21.07  with log pick -0.38  by half (2011-16 / 2017-23) +61.45 / +60.84
+  tshare  on file  93%  average   +0.23  sd   0.07  with log pick -0.29  by half (2011-16 / 2017-23) +0.23 / +0.23
+  ss      on file  80%  average +100.83  sd   9.31  with log pick -0.27  by half (2011-16 / 2017-23) +101.01 / +100.65
+  ath     on file  82%  average   +0.26  sd   0.77  with log pick -0.24  by half (2011-16 / 2017-23) +0.19 / +0.32
+
+RB: 283 drafted, classes 2011-2023; matched to college seasons 95%
+  best single season rebuilt against the file's own `ryd_adj`: correlation 0.989, average gap 0.083
+  best1   on file  95%  average   -0.58  sd   0.53  with log pick -0.33  by half (2011-16 / 2017-23) -0.61 / -0.55
+  best2   on file  95%  average   -0.76  sd   0.52  with log pick -0.36  by half (2011-16 / 2017-23) -0.79 / -0.74
+  fd      on file  95%  average   -2.06  sd   0.42  with log pick -0.34  by half (2011-16 / 2017-23) -2.05 / -2.06
+  early   on file  95%  average   -0.67  sd   0.50  with log pick -0.31  by half (2011-16 / 2017-23) -0.68 / -0.66
+  rating  on file  95%  average   -0.18  sd   0.51  with log pick -0.20  by half (2011-16 / 2017-23) -0.13 / -0.23
+  ok      on file  95%  average   -0.76  sd   0.51  with log pick -0.12  by half (2011-16 / 2017-23) -0.80 / -0.73
+  epa     on file  48%  average   -0.42  sd   0.90  with log pick -0.12  by half (2011-16 / 2017-23) -0.40 / -0.43
+  catch   on file  48%  average   +0.75  sd   0.68  with log pick -0.10  by half (2011-16 / 2017-23) +0.73 / +0.76
+  xp      on file  95%  average   +0.03  sd   0.82  with log pick -0.41  by half (2011-16 / 2017-23) -0.02 / +0.06
+  xpos    on file  95%  average   +0.62  sd   0.49  with log pick -0.34  by half (2011-16 / 2017-23) +0.61 / +0.62
+  rshare  on file  95%  average   -2.34  sd   0.44  with log pick -0.29  by half (2011-16 / 2017-23) -2.37 / -2.31
+  scrim   on file  95%  average  +85.08  sd  31.52  with log pick -0.40  by half (2011-16 / 2017-23) +83.42 / +86.49
+  tshare  on file  95%  average   +0.08  sd   0.04  with log pick -0.25  by half (2011-16 / 2017-23) +0.07 / +0.08
+  ss      on file  79%  average +101.89  sd   8.47  with log pick -0.33  by half (2011-16 / 2017-23) +101.24 / +102.59
+  ath     on file  82%  average   +0.26  sd   0.74  with log pick -0.29  by half (2011-16 / 2017-23) +0.22 / +0.31
+
+TE: 183 drafted, classes 2011-2023; matched to college seasons 91%
+  best single season rebuilt against the file's own `ryd_adj`: correlation 1.000, average gap 0.000
+  best1   on file  91%  average   -0.01  sd   0.44  with log pick -0.42  by half (2011-16 / 2017-23) -0.06 / +0.03
+  best2   on file  91%  average   -0.19  sd   0.51  with log pick -0.37  by half (2011-16 / 2017-23) -0.24 / -0.16
+  fd      on file  91%  average   -2.89  sd   0.32  with log pick -0.36  by half (2011-16 / 2017-23) -2.88 / -2.89
+  early   on file  91%  average   -0.09  sd   0.49  with log pick -0.37  by half (2011-16 / 2017-23) -0.11 / -0.07
+  rating  on file  91%  average   +0.29  sd   0.52  with log pick -0.20  by half (2011-16 / 2017-23) +0.29 / +0.29
+  ok      on file  91%  average   +0.42  sd   0.53  with log pick -0.15  by half (2011-16 / 2017-23) +0.40 / +0.43
+  epa     on file  81%  average   +0.31  sd   0.60  with log pick -0.16  by half (2011-16 / 2017-23) +0.28 / +0.33
+  catch   on file  81%  average   +0.21  sd   0.56  with log pick -0.10  by half (2011-16 / 2017-23) +0.14 / +0.26
+  xp      on file  91%  average   +0.01  sd   0.79  with log pick -0.36  by half (2011-16 / 2017-23) -0.03 / +0.04
+  xpos    on file  91%  average   +0.50  sd   0.50  with log pick -0.27  by half (2011-16 / 2017-23) +0.49 / +0.51
+  rshare  on file  91%  average   -2.03  sd   0.40  with log pick -0.33  by half (2011-16 / 2017-23) -2.08 / -1.99
+  scrim   on file  91%  average  +29.85  sd  13.95  with log pick -0.35  by half (2011-16 / 2017-23) +29.77 / +29.91
+  tshare  on file  91%  average   +0.14  sd   0.05  with log pick -0.34  by half (2011-16 / 2017-23) +0.14 / +0.14
+  ss      on file  75%  average +102.75  sd  10.14  with log pick -0.35  by half (2011-16 / 2017-23) +101.29 / +104.03
+  ath     on file  78%  average   +0.01  sd   0.82  with log pick -0.30  by half (2011-16 / 2017-23) -0.11 / +0.10
