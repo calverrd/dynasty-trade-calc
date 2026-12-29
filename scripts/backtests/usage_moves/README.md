@@ -38,6 +38,6 @@ before scoring, none compared with other values. The ones the page uses are NUMB
 
 ## Open
 - January: E and the QB list on 2026 (a look each, 2027's budget: 2026's eight are used). Whether Usage 2.0 replaces the Movers list is the owner's call after that.
-- Nothing else is waiting: 22 versions of the forecast were tried on 2016–2021, and the two that earned a test on 2022–2025 both failed it. Looks 9 and 10 haven't been checked by Fable.
+- Nothing else is waiting: 22 versions of the forecast were tried on 2016–2021, and the two that earned a test on 2022–2025 both failed it. Fable read the code of looks 9 and 10 (Dec 29): no bug that would hide a gain; it didn't rerun their fits. Look 9 says this form doesn't help (the ridge takes the teammate inputs as plain terms), not that the reason never matters. Route share and snap share correlate 0.95 (WR), 0.93 (TE), 0.89 (RB).
 - A count for the page (after5.py): risers kept 59% of the extra work when the missing teammate was on injured reserve or gone, 47% when he was still on the active roster (gap 12 points [3, 21]).
 - The live report's own trade-value label ("2020–2025", 69% of 220) comes from the same source and probably means 2021–2025 too. Not recounted.
