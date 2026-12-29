@@ -519,7 +519,7 @@
     }
     // the teammates at his position (a back's backs; receivers and tight ends together) who had a role, as facts from the file: who missed his newest game and since when, who plays elsewhere now, whose work moved the other way, who came back
     function uWhy(m, up, hurt) {      // hurt: he left early or is out himself, so only who took the work
-      const went = x => `${x[0]}'s work went up${x[2] ? ` (now listed ${x[2]})` : ''}.`, is = s => /^(IR|PUP)/i.test(s) ? `on ${s}` : /^sus/i.test(s) ? 'suspended' : `listed ${s}`;      // his Sleeper status in words
+      const is = s => /^(IR|PUP|NFI)/i.test(s) ? `on ${s}` : /^sus/i.test(s) ? 'suspended' : `listed ${s}`, went = x => `${x[0]}'s work went up${x[2] ? ` (now ${is(x[2])})` : ''}.`;      // his Sleeper status in words
       if (hurt) return ((m.why || {}).other || []).map(went).join('');
       const w = m.why || {}, o = [], wk = `Week ${m.w}`, tag = t => (t ? ` (${t})` : ''), team = m.pos === 'RB' ? 'back' : 'receiver or tight end', last = m.prev || m.w - 1;
       const now = (w.out || []).filter(x => !x[3] && x[1] >= last), long = (w.out || []).filter(x => !x[3] && x[1] < last), since = (w.out || []).filter(x => x[3]);      // missed only this one; missed more; back on the field since (the listed man's own newest game is an older week)
