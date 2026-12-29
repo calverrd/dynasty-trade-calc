@@ -1,5 +1,15 @@
 # Rookies 2.0 (lab, Dec 22 2026)
 
+## Since Dec 28 2026 the tab's odds are over Years 2-4 (owner; PLAN.md, Amendments 5 to 7)
+**The question:** the chance his best two of Years 2-4, averaged, reach each mark (QB: his best one). His rookie year is what the odds learn from and isn't counted. The rest of this page is about the Years 1-3 odds the tab showed before; the lab still builds them.
+- **Does 80% mean 80%?** Classes 2011-2022, each held out, from Game 1 to the end of the rookie year (ahead.txt). All six marks: told 70-90%, 76% did it against 80% said [69, 83], 132 rookies. **The page's main mark alone: 74% against 79% [58, 90], 47 rookies; at the season's end 67% against 79%, 24 rookies.** At 90%+ it ran high (72% against 94%, 12 rookies). Every band under 70% came in at or a little over what was said, within 5 points.
+- **From the first game:** all positions together the odds beat draft-day odds alone after Game 1 (-0.005, its range takes in 0) and more every week (-0.037 after Game 15). WR gains most, TE hardly any. **At QB they are worse than draft day over games 1-3 and about level until Game 12,** so a quarterback shows his draft-day number until Game 4.
+- **The miss:** a plain rival (draft-day odds and raw points a game) is a little closer at WR (0.003), TE (0.008) and QB (0.011); RB is ahead of it by 0.007. That failed the first plan's rule 4. The cause is picking a form class by class, not the forms. The second plan asked less, after that result, so its pass is weaker evidence.
+- **Order:** pairs right at season end against the old Years 1-3 odds: WR 88.9 to 90.0%, RB 84.4 to 85.5%, TE 81.4 to 85.3%, **QB 90.1 to 89.0%**. For ranking alone, rookie points a game does about as well.
+- **Hurt rookies** are marked down for the games they missed (WR). Of 12 receivers picked in the top 40 who missed 6+ games as rookies, one made 14+; the odds said two. Few players.
+- **January:** `LEARN` to 2023 once Year 4 is over, the 2024 class graded once by a rule filed first. The next class needs current.py to run before its 4th game (the old Years 1-3 odds stop it now: `own.min() >= 4`).
+- Files: `ahead.py` (`ahead.txt`, `ahead.json`, `<pos>_ahead.csv`; the first run: `ahead_first.txt`), `nextup.py` (`year4.csv`, the target; `nextup.txt`: an order built and dropped the same night). No second build yet: `../beta_confirm/rookies.py` is of the old odds.
+
 What the Rookies 2.0 Beta tab shows (rookies-beta.html, data/rookies-beta.json). A side project: not on the January list, and nothing live reads it.
 
 **The hit is B2S** (WR, RB 14+; TE 12+ at 1.5 a catch) or, at QB, his best single season of Years 1–3 (20+). His rookie year is one of those three years.
@@ -72,4 +82,4 @@ What the Rookies 2.0 Beta tab shows (rookies-beta.html, data/rookies-beta.json).
 `PLAN.md` (hashes in `PLAN.sha256`), `build.py`, `forms.py` (the models), `career.py` (the career number) and `career_test.py` (its test, `career_test.txt`), `dev.py` (1999–2010, one question), `grade.py` (`scorecard.txt`, `summary.json`, `<pos>_odds.csv`), `recheck.py` (all four rebuilt with separate code: typical gap 0.1 points), `after_review.py` (Fable's review rerun: `after_review.txt`, `after_review.json`), `refresh.py` (the Tuesday run, the update by hand, and the checks), `season.py` (this season's class alone), `current.py` (2025 and 2026),
 `ladder.py` (the opened row: `ladder.txt`, `ladder.json`, `<pos>_ladder.csv` for past classes), `make_beta_json.py`. A second build of the whole tab: `../beta_confirm/`. `locked_2024_2026.csv` (sha256 in `locked.sha256`) is for the record only: whatever it shows, no model changes because of it. It is written once. It was written from the first build, without Monday night's game, so three 2026 rookies are a game short in it (Eli Raridon,
 Emmett Johnson, Cyrus Allen). With the game in, the new model moves Raridon from 10.8% to 16.2%, and the converted live one moves him from 11.6% to 15.1% and Johnson from 22.4% to 19.5%. The page has the game.
-The receivers' own test, plan and red team are in ../wr_rookie_b2s. Hand-set numbers: NUMBERS.md N169–N174.
+The receivers' own test, plan and red team are in ../wr_rookie_b2s. Hand-set numbers: NUMBERS.md N169–N174, N248, N249.

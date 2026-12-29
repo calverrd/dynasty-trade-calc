@@ -88,7 +88,7 @@ def odd(old, new):
         if set(x) != set(y): bad.append(f"{p}: the {now} class isn't the same picks"); continue
         for k, r in y.items():
             q = x[k]; ok = 0 <= r["k"] - q["k"] <= weeks and r["g"] >= q["g"] - 1 and r["g"] + r["os"] + r["hu"] + r["be"] == r["k"]; o = [r["t"], r["h"], r["s"]]
-            ok = ok and (o == [None] * 3 and b["shows"] == "live" and r["g"] < 2 if None in o else 0 <= o[0] <= o[1] <= o[2] <= 100 and (r["c"] is None or r["c"] >= o[1]))
+            ok = ok and None not in o and 0 <= o[0] <= o[1] <= o[2] < 100 and (r["c"] is None or r["c"] >= o[1]) and 0 <= r["p"] <= 40 and 1 <= r["rk"] <= r["of"] == len(y) and r["dd"] == q["dd"]      # his draft-day odds are fixed
             if not ok: bad.append(f"{p}: {r['n']} went from {q['g']} of {q['k']} games to {r['g']} of {r['k']}, odds {o}")
     return bad
 

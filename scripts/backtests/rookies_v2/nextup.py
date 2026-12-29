@@ -1,7 +1,7 @@
-"""What's next (PLAN.md, Amendment 5): the B2S a receiver, back or tight end is expected to put up over Years 2-4. A second way to sort the tab. No odds, tier or projection uses it.
+"""What's next (PLAN.md, Amendment 5): the B2S a receiver, back or tight end is expected to put up over Years 2-4. Built as a second way to sort the tab and left off it the same night: ahead.py's odds answer the same question at every mark (Amendment 6). It keeps Year 4, the target and the pairs measure for them.
 
     python3 nextup.py --years RAW      # year4.csv: Year 4 of the classes to 2022, by the tab's own season rule. RAW has stats_<year>.csv (nflverse, stats_player_week). Once; January adds the class of 2023
-    python3 nextup.py      # the past classes and the test: <pos>_next.csv, nextup.txt, nextup.json. This season's and last season's rookies: current.py, with this same function, so the Tuesday job covers them
+    python3 nextup.py      # the test on past classes: nextup.txt, nextup.json
 
 A straight line on two things: his draft-day odds, and his points a game pulled toward them (forms.shown, what the tab's odds already use). It is fit to his best two seasons of Years 2-4, averaged, where a year that doesn't count is a 0.
 That is what the Late-Round Year 2 Model has predicted since its 2026 guide (receivers and backs; it has no tight ends), so the two can be laid side by side.
@@ -59,15 +59,15 @@ def main():
     def say(s): print(s, flush=True); L.append(s)
     for pos in POS:
         S = F.SPEC[pos]; R, W = G.load(pos); P = R[R.yr <= G.LAST].reset_index(drop=True); w = W[W.yr <= G.LAST]; real, P["n4"] = future(pos, P); pr = G.draft_day(pos, P); P["prior"] = [pr[c][i] for i, c in enumerate(P.yr)]; yr = P.yr.values
-        D = P[["yr", "pick"]].merge(pd.read_csv(os.path.join(HERE, f"{pos.lower()}_odds.csv")), on=["yr", "pick"], how="left", validate="1:1"); m = SHOWS[pos]; tab = lambda k: D[f"{m}{S['head']}" if k == F.FINAL else f"{m}_g{k}"].values.astype(float); T = P[["name", "yr", "pick"]].copy(); new, old = {}, {}
+        D = P[["yr", "pick"]].merge(pd.read_csv(os.path.join(HERE, f"{pos.lower()}_odds.csv")), on=["yr", "pick"], how="left", validate="1:1"); m = SHOWS[pos]; tab = lambda k: D[f"{m}{S['head']}" if k == F.FINAL else f"{m}_g{k}"].values.astype(float); new, old = {}, {}
         for k in G.KS:
             A = F.after(P, w, k, S); v = F.held(A, lambda T_, Q_: {"v": points(T_, Q_, S)[:, None]}, pr)["v"][:, 0]; use = (A.gP >= GAMES).values & ~np.isnan(tab(k)); assert not np.isnan(v[use]).any(); assert (np.argsort(v[use]) != np.argsort(tab(k)[use])).any(), "the two orders are the same"
             new[k], old[k] = pairs(v, real, yr, use), pairs(tab(k), real, yr, use)
-            if k == F.FINAL: T["ny"] = np.round(v, 4); n = int(use.sum()); rng = np.random.default_rng(0); coin = np.mean([against([pairs(rng.normal(size=len(yr)), real, yr, use)], [old[k]])["now"] for _ in range(60)]); assert abs(coin - .5) < .02 and against([pairs(real, real, yr, use)], [old[k]])["now"] == 1, coin; miss = float(np.abs(v - real)[use].mean()); bias = float((v - real)[use].mean())
+            if k == F.FINAL: n = int(use.sum()); rng = np.random.default_rng(0); coin = np.mean([against([pairs(rng.normal(size=len(yr)), real, yr, use)], [old[k]])["now"] for _ in range(60)]); assert abs(coin - .5) < .02 and against([pairs(real, real, yr, use)], [old[k]])["now"] == 1, coin; miss = float(np.abs(v - real)[use].mean()); bias = float((v - real)[use].mean())
         end, mid, last = against([new[F.FINAL]], [old[F.FINAL]]), against([new[k] for k in G.KS[:-1]], [old[k] for k in G.KS[:-1]]), against([new[k] for k in range(12, 16)], [old[k] for k in range(12, 16)]); ok = mid["now"] > mid["was"] and last["now"] > last["was"] and mid["lo"] > -.01      # PLAN.md, Amendment 5; NUMBERS.md N248
         f = lambda z: f"{z['was']:.1%} -> {z['now']:.1%} ({z['now'] - z['was']:+.1%} [90% {z['lo']:+.1%}, {z['hi']:+.1%}]), better in {z['better']} of {z['classes']} classes"
         say(f"\n==== {pos}: {n} rookies with {GAMES}+ games, classes {yr.min()}-{yr.max()}, each held out ====\n  the end of the rookie year: {f(end)}; its number is off by {miss:.1f} points a game on average, {bias:+.2f} too high\n  after team games 4-15: {f(mid)}\n  after team games 12-15: {f(last)}\n  by game: " + "; ".join(f"{k} {against([new[k]], [old[k]])['now'] - against([new[k]], [old[k]])['was']:+.1%}" for k in G.KS[:-1]) + f"\n  => {'SHOWN during the season' if ok else 'NOT SHOWN until his rookie year is over'}")
-        OUT[pos] = dict(n=n, end=end, season=mid, late=last, miss=round(miss, 2), during=bool(ok)); T.to_csv(os.path.join(HERE, f"{pos.lower()}_next.csv"), index=False)
+        OUT[pos] = dict(n=n, end=end, season=mid, late=last, miss=round(miss, 2), during=bool(ok))
     json.dump(OUT, open(os.path.join(HERE, "nextup.json"), "w"), indent=1); open(os.path.join(HERE, "nextup.txt"), "w").write("PLAN.md Amendment 5. python3 nextup.py. Share of pairs of rookies in a class put in the right order, each pair counted by the points between them: the tab's odds -> What's next. Graded on the best two of Years 2-4, averaged (class of 2023: Years 2 and 3)\n" + "\n".join(L) + "\n")
 
 

@@ -14,6 +14,7 @@ from nextup import LEARN, against, future, pairs
 from sklearn.linear_model import LogisticRegression
 warnings.filterwarnings("ignore"); HERE = G.HERE; KS = list(range(0, 16)) + [F.FINAL]
 FORMS = ("raw", "two", "three", "points"); WAYS = [(f, c) for f in FORMS for c in (False, True)]      # two: draft-day odds and points; three: and the share of the season he has played; points: the B2S itself, with the misses of past players around it. raw (Amendment 7): as three, but his plain points a game, and the fit alone decides how much a few games count. True: stretched
+GRID = [float(x) for x in range(2, 31, 2)]      # NUMBERS.md N249: marks asked for the projection, as N191
 STRENGTH = 1.0      # NUMBERS.md N249: how hard the logistic fits are held back, every rookie counting once
 wll = lambda y, p, w: float((F.ll(y, p) * w[:, None]).sum() / w.sum() / y.shape[1])
 
@@ -53,14 +54,27 @@ def stretch(p, y, w):
     m = LogisticRegression(C=1e6, max_iter=2000).fit(F.lgt(p).ravel()[:, None], y.ravel(), sample_weight=np.repeat(w, y.shape[1])); a, b = m.intercept_[0], m.coef_[0, 0]; return lambda q: F.sig(a + b * F.lgt(q))
 
 
+def middle(P, grid):
+    """the B2S he is as likely to beat as to miss: where the odds fall through 50%, straight lines between marks"""
+    g, o = np.r_[0.0, grid], np.zeros(len(P))
+    for i, p in enumerate(np.column_stack([np.ones(len(P)), P])): k = int(np.argmax(p < .5)) if (p < .5).any() else len(p); o[i] = g[-1] if k == len(p) else g[k - 1] + (g[k] - g[k - 1]) * (p[k - 1] - .5) / (p[k - 1] - p[k])
+    return o
+
+
 def learn(D, prior, var, v, yr, S, no=()):
-    """the form picked, and fitted, on every class with an outcome except those in no. Returns (the odds for any rows, what was picked, each way's error on classes it hadn't seen). prior: draft-day log-odds, held out by class; var: each finished rookie year's spread"""
+    """odds(rows, draft-day log-odds) and, with fine=True, those and the projection. The form picked, and fitted, on every class with an outcome except those in no. Returns (the odds for any rows, what was picked, each way's error on classes it hadn't seen). prior: draft-day log-odds, held out by class; var: each finished rookie year's spread"""
     can = np.isin(yr, no) | np.isnan(v); E = D[D.k == F.FINAL]; yes = ~can; c = np.unique(yr[yes]); i = D.i.values; w = 1 / np.bincount(i)[i]; H = {f: np.full((len(D), len(S["rungs"])), np.nan) for f in FORMS}; Y = (v[i][:, None] >= np.array(S["rungs"]) - 1e-9) * 1
     for j in c:
         a = yes & (yr != j); X = inputs(D, prior, pull(E, var, prior, a)); r, q = a[i], yr[i] == j
         for f in H: H[f][q] = fit(f, X[r], v[i][r], w[r], S["rungs"])(X[q])
-    r = yes[i]; st = {f: stretch(H[f][r], Y[r], w[r]) for f in H}; err = {(f, s): wll(Y[r], st[f](H[f][r]) if s else H[f][r], w[r]) for f, s in WAYS}; f, s = min(WAYS, key=err.get); g = pull(E, var, prior, yes); X = inputs(D, prior, g); go = fit(f, X[r], v[i][r], w[r], S["rungs"])
-    return (lambda D_, prior_: (lambda p: st[f](p) if s else p)(go(inputs(D_, prior_, g)))), (f, s), err
+    r = yes[i]; st = {f: stretch(H[f][r], Y[r], w[r]) for f in H}; err = {(f, s): wll(Y[r], st[f](H[f][r]) if s else H[f][r], w[r]) for f, s in WAYS}; f, s = min(WAYS, key=err.get); g = pull(E, var, prior, yes); X = inputs(D, prior, g); go = fit(f, X[r], v[i][r], w[r], S["rungs"]); more = fit(f, X[r], v[i][r], w[r], GRID); at = [GRID.index(x) for x in S["rungs"]]
+    def odds(D_, prior_, fine=False):
+        Z = inputs(D_, prior_, g); p, q = ((lambda x: st[f](x) if s else x)(h(Z)) for h in (go, more))
+        if not fine: return p
+        q[:, at] = p      # the page's six marks stay as graded; the ones between and beyond give way to them
+        for j in range(len(GRID)): up = [a for a in at if a > j]; q[:, j] = q[:, j] if j in at else np.maximum(np.minimum(q[:, j], q[:, j - 1] if j else 1), q[:, up[0]] if up else 0)
+        return p, middle(q, GRID)
+    return odds, (f, s), err
 
 
 def spread(W, R, S): k = W[W.box.isin(["P"] if S["how"] == "played" else list("PSB"))].groupby(["yr", "pick"]).pts; return k.var().where(k.size() >= 4).reindex(pd.MultiIndex.from_frame(R[["yr", "pick"]])).values
@@ -70,7 +84,7 @@ def one(job):
     """a class by fits that never saw it: the model, his draft-day odds alone, and a plain rival (draft-day odds and raw points a game)"""
     pos, c = job; Z = SET[pos]; D, pr, yr, v, S = Z["D"], Z["prior"][c], Z["yr"], Z["learn"], Z["S"]; f, pick, _ = learn(D, pr, Z["var"], v, yr, S, (c,)); q = yr[D.i.values] == c; r = ~q & ~np.isnan(v[D.i.values]); w = 1 / np.bincount(D.i.values)[D.i.values]; i = D.i.values; x = D.pts.values / np.maximum(D.n.values, 1); t = D.t.values
     def lr(X): z = F.z_(X[r]); return np.minimum.accumulate(np.column_stack([LogisticRegression(C=STRENGTH, max_iter=2000).fit(z(X[r]), y, sample_weight=w[r]).predict_proba(z(X[q]))[:, 1] if (y := (v[i][r] >= m - 1e-9).astype(int)).sum() else np.full(q.sum(), .001) for m in S["rungs"]]), 1)
-    return pos, c, q, f(D[q], pr), lr(pr[i][:, None]), lr(np.column_stack([pr[i], x, pr[i] * t, x * t, t, D.on.values])), pick
+    m, mid = f(D[q], pr, True); return pos, c, q, m, lr(pr[i][:, None]), lr(np.column_stack([pr[i], x, pr[i] * t, x * t, t, D.on.values])), pick, mid
 
 
 SET = {}
@@ -86,8 +100,8 @@ def main():
     shuffle = "--shuffle" in ARG; setup(shuffle); L, OUT = [], {}; P = {}
     def say(s=""): print(s, flush=True); L.append(s)
     with ProcessPoolExecutor(6, initializer=take, initargs=(SET,)) as ex:
-        for pos, c, q, m, d, u, pick in ex.map(one, [(p, c) for p in SET for c in np.unique(SET[p]["yr"])]):
-            z = P.setdefault(pos, dict(m=np.full((len(q), 6), np.nan), d=np.full((len(q), 6), np.nan), u=np.full((len(q), 6), np.nan), pick={})); z["m"][q], z["d"][q], z["u"][q] = m, d, u; z["pick"][int(c)] = pick
+        for pos, c, q, m, d, u, pick, mid in ex.map(one, [(p, c) for p in SET for c in np.unique(SET[p]["yr"])]):
+            z = P.setdefault(pos, dict(m=np.full((len(q), 6), np.nan), d=np.full((len(q), 6), np.nan), u=np.full((len(q), 6), np.nan), mid=np.full(len(q), np.nan), pick={})); z["m"][q], z["d"][q], z["u"][q], z["mid"][q] = m, d, u, mid; z["pick"][int(c)] = pick
     B = []; name = lambda x: x[0] + (" stretched" if x[1] else "")
     for pos, z in P.items():
         Z = SET[pos]; D, yr, S = Z["D"], Z["yr"], Z["S"]; i = D.i.values; v = Z["learn"][i]; ok = ~np.isnan(v); Y = (v[:, None] >= np.array(S["rungs"]) - 1e-9) * 1; h = S["rungs"].index(S["head"]); w = 1 / np.bincount(i)[i]; k = D.k.values; assert not np.isnan(z["m"]).any()
@@ -96,10 +110,11 @@ def main():
         cnt = [pos_ for pos_ in z["pick"].values()]; say(f"\n==== {pos}: {e.shape[0]} drafted, classes 2011-{LEARN}, {S['head']}+ {'best season' if S['kind'] == 'one' else 'B2S'} over Years 2-4: {int(e.y.sum())} did ====\n  forms picked: " + ", ".join(f"{name(x)} {cnt.count(x)}" for x in WAYS if x in cnt))
         for lab, g in (("games 1-3", d.k.between(1, 3)), ("games 4-15", d.k.between(4, 15)), ("season end", d.k == F.FINAL)): a, b = gap("m", "d", g), gap("m", "u", g); say(f"  error over the six marks, {lab}: {d.Lm[g].mean():.4f}; against draft-day odds alone {a[0]:+.4f} [90% {a[1]:+.4f}, {a[2]:+.4f}]; against the plain rival {b[0]:+.4f} [{b[1]:+.4f}, {b[2]:+.4f}]")
         say("  said / did at the hit mark: " + "; ".join(f"{'draft day' if a == 0 else 'end' if a == F.FINAL else f'game {a}'} {d.m[d.k == a].sum():.1f} / {int(d.y[d.k == a].sum())}" for a in (0, 1, 3, 6, 9, 12, 15, F.FINAL)))
-        o = np.r_[S["rungs"][0], np.diff(S["rungs"])]; pt = lambda p: p @ o; nl = Z["real"]; use = np.ones(len(yr), bool); T = pd.read_csv(os.path.join(HERE, f"{pos.lower()}_odds.csv")); T = Z["R"][["yr", "pick"]].merge(T, on=["yr", "pick"], validate="1:1"); live = T[f"{'live' if pos in ('RB', 'QB') else 'new'}{S['head']}"].values; use = ~np.isnan(live) & (D[D.k == F.FINAL].n.values >= 2); x = against([pairs(pt(z["m"][k == F.FINAL]), nl, yr, use)], [pairs(live, nl, yr, use)]); say(f"  order at season end, pairs right: the tab's odds {x['was']:.1%}, this {x['now']:.1%} [90% {x['lo']:+.1%}, {x['hi']:+.1%}], better in {x['better']} of {x['classes']}"); OUT[pos] = dict(order=x, hits=int(e.y.sum()), n=len(e))
-        if not shuffle: K = [a for a in np.unique(k)]; C = Z["R"][["name", "yr", "pick"]].copy(); [C.__setitem__(f"{'e' if a == F.FINAL else a}_{r}", (100 * z["m"][k == a, j]).round(4)) for a in K for j, r in enumerate(S["rungs"])]; C.to_csv(os.path.join(HERE, f"{pos.lower()}_ahead.csv"), index=False)
+        o = np.r_[S["rungs"][0], np.diff(S["rungs"])]; pt = lambda p: p @ o; nl = Z["real"]; use = np.ones(len(yr), bool); T = pd.read_csv(os.path.join(HERE, f"{pos.lower()}_odds.csv")); T = Z["R"][["yr", "pick"]].merge(T, on=["yr", "pick"], validate="1:1"); live = T[f"{'live' if pos in ('RB', 'QB') else 'new'}{S['head']}"].values; use = ~np.isnan(live) & (D[D.k == F.FINAL].n.values >= 2); x = against([pairs(pt(z["m"][k == F.FINAL]), nl, yr, use)], [pairs(live, nl, yr, use)]); say(f"  order at season end, pairs right: the tab's odds {x['was']:.1%}, this {x['now']:.1%} [90% {x['lo']:+.1%}, {x['hi']:+.1%}], better in {x['better']} of {x['classes']}"); end = k == F.FINAL; g_ = ok & end; miss = np.abs(z["mid"] - v)[g_]; y2 = against([pairs(z["mid"][end], nl, yr, use)], [pairs(live, nl, yr, use)]); say(f"  the projection at season end (the middle of the odds; reported, no rule): off by {miss.mean():.2f} on average, {np.median(miss):.2f} in the middle; {np.mean(v[g_] >= z['mid'][g_]):.0%} reached it; its order {y2['now']:.1%} of pairs"); au = lambda s_: round(float(F.auc(Y[g_, h], s_[g_])), 3); ppg = D.pts.values / np.maximum(D.n.values, 1)
+        OUT[pos] = dict(order=x, hits=int(e.y.sum()), n=len(e), miss=round(float(miss.mean()), 2), picked=[name(q) for q in WAYS if q == learn(D, Z["prior"][0] if 0 in Z["prior"] else None, Z["var"], Z["learn"], yr, S)[1]][0], auc=dict(ahead=au(z["m"][:, h]), draft=round(float(F.auc(Y[ok & (k == 0), h], z["m"][ok & (k == 0), h])), 3), ppg=au(ppg)), error={lab: {b: round(float((d.Lm - d[f"L{b}"])[g].mean()), 4) for b in "du"} for lab, g in (("early", d.k.between(1, 3)), ("late", d.k.between(4, 15)), ("end", d.k == F.FINAL))})
+        if not shuffle: K = [a for a in np.unique(k)]; C = Z["R"][["name", "yr", "pick"]].copy(); [C.__setitem__(f"{'e' if a == F.FINAL else a}_{r}", (100 * z["m"][k == a, j]).round(4)) for a in K for j, r in enumerate(S["rungs"])]; C["proj"] = z["mid"][k == F.FINAL].round(4); C.to_csv(os.path.join(HERE, f"{pos.lower()}_ahead.csv"), index=False)
     # ---- does it say what happens? every position and mark together, then each position
-    six = lambda x: np.repeat(np.asarray(x), 6); a = pd.concat([pd.DataFrame(dict(pos=six(d.pos), who=six(d.pos + d.i.astype(str)), yr=six(d.yr), k=six(d.k), w=six(d.w), y=Y.ravel(), p=m.ravel())) for d, Y, m in B])
+    six = lambda x: np.repeat(np.asarray(x), 6); a = pd.concat([pd.DataFrame(dict(pos=six(d.pos), who=six(d.pos + d.i.astype(str)), yr=six(d.yr), k=six(d.k), w=six(d.w), hit=np.tile(np.arange(6), len(d)) == six([F.SPEC[x]["rungs"].index(F.SPEC[x]["head"]) for x in d.pos]), y=Y.ravel(), p=m.ravel())) for d, Y, m in B])
     def table(g, lab):
         say(f"\n{lab}\n  said          average said   did   rookies"); o = []
         for lo, hi in ((0, .1), (.1, .3), (.3, .5), (.5, .7), (.7, .9), (.9, 1.01)):
@@ -107,7 +122,7 @@ def main():
             if len(q): c = q.groupby("yr").apply(lambda x: pd.Series(dict(a=(x.w * x.y).sum(), b=x.w.sum()))); i = np.random.default_rng(5).integers(0, len(c), (4000, len(c))); s = c.a.values[i].sum(1) / c.b.values[i].sum(1); o.append(dict(lo=lo, hi=min(hi, 1), said=float(np.average(q.p, weights=q.w)), did=float(np.average(q.y, weights=q.w)), who=int(q.who.nunique()), r=[float(np.quantile(s, x)) for x in (.05, .95)])); x = o[-1]; say(f"  {lo:>4.0%} to {min(hi, 1):<5.0%}  {x['said']:>8.1%}   {x['did']:>8.1%} [{x['r'][0]:.0%}, {x['r'][1]:.0%}]  {x['who']}")
         return o
     def slope(g): z = LogisticRegression(C=1e6).fit(F.lgt(g.p.values)[:, None], g.y, sample_weight=g.w); return float(z.coef_[0, 0])
-    main_ = table(a[a.k.between(1, 99)], "All positions, all six marks, after every game from the first to the season's end"); early = table(a[a.k.between(1, 3)], "After games 1-3 only"); OUT["all"] = main_
+    main_ = table(a[a.k.between(1, 99)], "All positions, all six marks, after every game from the first to the season's end"); early = table(a[a.k.between(1, 3)], "After games 1-3 only"); OUT["all"] = main_; OUT["main"] = table(a[a.k.between(1, 99) & a.hit], "The hit mark alone, the number the page leads with, after every game from the first to the season's end (reported, no rule)"); table(a[(a.k == F.FINAL) & a.hit], "The hit mark alone, at the season's end (reported, no rule)")
     for pos in P: g = a[(a.pos == pos) & (a.k >= 1)]; c = sorted(g.yr.unique()); r = np.random.default_rng(6); s = []; [s.append(slope(pd.concat([g[g.yr == x] for x in r.choice(c, len(c))]))) for _ in range(60)]; tot = (float((g.w * g.p).sum() / g.w.sum()), float((g.w * g.y).sum() / g.w.sum())); OUT[pos].update(slope=slope(g), slope_r=[float(np.quantile(s, x)) for x in (.05, .95)], said=tot[0], did=tot[1]); say(f"  {pos}: slope {OUT[pos]['slope']:.2f} [90% {OUT[pos]['slope_r'][0]:.2f}, {OUT[pos]['slope_r'][1]:.2f}] (1 is right; under 1, too sure of itself); said {tot[0]:.1%} over all marks, did {tot[1]:.1%}")
     d = pd.concat([x[0] for x in B]); say("\nEach week against draft-day odds alone, every position together (error, lower is better): "); st = {}
     for k in range(1, 16): x = d[d.k == k]; e = (x.Lm - x.Ld).values; lo, hi = F.boot(e, x.yr.values); st[k] = float(e.mean()); say(f"  game {k:2d}: {e.mean():+.4f} [90% {lo:+.4f}, {hi:+.4f}]  " + "  ".join(f"{p} {(x.Lm - x.Ld)[x.pos == p].mean():+.4f}" for p in P))

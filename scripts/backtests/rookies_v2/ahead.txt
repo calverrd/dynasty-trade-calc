@@ -1,0 +1,105 @@
+PLAN.md Amendments 6 and 7. python3 ahead.py. The first run, before the plain form was one of the choices: ahead_first.txt. Classes 2011-2022 are graded (2023 has no Year 4 yet), each by fits that never saw it. Error: log loss averaged over the six marks
+
+==== WR: 381 drafted, classes 2011-2022, 14+ B2S over Years 2-4: 44 did ====
+  forms picked: three 4, three stretched 5, points stretched 4
+  error over the six marks, games 1-3: 0.2089; against draft-day odds alone -0.0162 [90% -0.0276, -0.0059]; against the plain rival +0.0026 [-0.0045, +0.0099]
+  error over the six marks, games 4-15: 0.1696; against draft-day odds alone -0.0555 [90% -0.0726, -0.0401]; against the plain rival +0.0027 [-0.0031, +0.0089]
+  error over the six marks, season end: 0.1556; against draft-day odds alone -0.0695 [90% -0.0942, -0.0472]; against the plain rival +0.0052 [-0.0003, +0.0113]
+  said / did at the hit mark: draft day 41.0 / 44; game 1 38.3 / 44; game 3 41.6 / 44; game 6 42.4 / 44; game 9 44.9 / 44; game 12 45.0 / 44; game 15 42.8 / 44; end 42.3 / 44
+  order at season end, pairs right: the tab's odds 88.9%, this 90.0% [90% +0.0%, +2.3%], better in 8 of 13
+  the projection at season end (the middle of the odds; reported, no rule): off by 2.81 on average, 1.99 in the middle; 41% reached it; its order 90.3% of pairs
+
+==== RB: 265 drafted, classes 2011-2022, 14+ B2S over Years 2-4: 32 did ====
+  forms picked: points stretched 13
+  error over the six marks, games 1-3: 0.2699; against draft-day odds alone -0.0125 [90% -0.0274, +0.0011]; against the plain rival -0.0095 [-0.0189, -0.0014]
+  error over the six marks, games 4-15: 0.2611; against draft-day odds alone -0.0214 [90% -0.0403, -0.0039]; against the plain rival -0.0071 [-0.0170, +0.0016]
+  error over the six marks, season end: 0.2596; against draft-day odds alone -0.0228 [90% -0.0393, -0.0068]; against the plain rival -0.0069 [-0.0193, +0.0040]
+  said / did at the hit mark: draft day 38.2 / 32; game 1 34.4 / 32; game 3 32.7 / 32; game 6 33.3 / 32; game 9 33.8 / 32; game 12 33.5 / 32; game 15 33.3 / 32; end 33.5 / 32
+  order at season end, pairs right: the tab's odds 84.4%, this 85.5% [90% -0.1%, +2.4%], better in 8 of 13
+  the projection at season end (the middle of the odds; reported, no rule): off by 3.66 on average, 2.21 in the middle; 38% reached it; its order 85.5% of pairs
+
+==== TE: 168 drafted, classes 2011-2022, 12+ B2S over Years 2-4: 20 did ====
+  forms picked: two stretched 10, three stretched 2, points stretched 1
+  error over the six marks, games 1-3: 0.2504; against draft-day odds alone -0.0030 [90% -0.0122, +0.0066]; against the plain rival +0.0070 [-0.0005, +0.0157]
+  error over the six marks, games 4-15: 0.2478; against draft-day odds alone -0.0056 [90% -0.0223, +0.0113]; against the plain rival +0.0076 [+0.0010, +0.0141]
+  error over the six marks, season end: 0.2500; against draft-day odds alone -0.0033 [90% -0.0210, +0.0127]; against the plain rival +0.0089 [-0.0005, +0.0177]
+  said / did at the hit mark: draft day 20.6 / 20; game 1 19.5 / 20; game 3 19.5 / 20; game 6 19.8 / 20; game 9 19.8 / 20; game 12 19.4 / 20; game 15 18.8 / 20; end 18.8 / 20
+  order at season end, pairs right: the tab's odds 81.4%, this 85.3% [90% +1.1%, +7.1%], better in 8 of 13
+  the projection at season end (the middle of the odds; reported, no rule): off by 2.77 on average, 1.59 in the middle; 49% reached it; its order 85.3% of pairs
+
+==== QB: 136 drafted, classes 2011-2022, 20+ best season over Years 2-4: 29 did ====
+  forms picked: three stretched 12, points stretched 1
+  error over the six marks, games 1-3: 0.3449; against draft-day odds alone +0.0120 [90% -0.0016, +0.0256]; against the plain rival +0.0130 [-0.0045, +0.0311]
+  error over the six marks, games 4-15: 0.3322; against draft-day odds alone -0.0006 [90% -0.0208, +0.0209]; against the plain rival +0.0114 [-0.0034, +0.0296]
+  error over the six marks, season end: 0.3129; against draft-day odds alone -0.0199 [90% -0.0470, +0.0131]; against the plain rival +0.0109 [-0.0047, +0.0285]
+  said / did at the hit mark: draft day 28.3 / 29; game 1 28.1 / 29; game 3 27.7 / 29; game 6 27.7 / 29; game 9 27.4 / 29; game 12 27.3 / 29; game 15 27.3 / 29; end 27.2 / 29
+  order at season end, pairs right: the tab's odds 90.1%, this 89.0% [90% -3.6%, +0.8%], better in 1 of 13
+  the projection at season end (the middle of the odds; reported, no rule): off by 4.91 on average, 1.38 in the middle; 29% reached it; its order 87.5% of pairs
+
+All positions, all six marks, after every game from the first to the season's end
+  said          average said   did   rookies
+    0% to 10%        2.7%       2.5% [2%, 3%]  896
+   10% to 30%       18.2%      18.6% [16%, 21%]  680
+   30% to 50%       38.9%      42.2% [35%, 49%]  340
+   50% to 70%       59.3%      60.5% [52%, 69%]  222
+   70% to 90%       80.0%      76.4% [69%, 83%]  132
+   90% to 100%      94.2%      87.0% [79%, 95%]  54
+
+After games 1-3 only
+  said          average said   did   rookies
+    0% to 10%        3.2%       2.7% [2%, 3%]  878
+   10% to 30%       17.9%      19.0% [16%, 22%]  654
+   30% to 50%       38.7%      46.2% [40%, 52%]  282
+   50% to 70%       59.1%      59.1% [51%, 67%]  146
+   70% to 90%       79.9%      79.6% [71%, 88%]  73
+   90% to 100%      94.5%      78.7% [61%, 97%]  21
+
+The hit mark alone, the number the page leads with, after every game from the first to the season's end (reported, no rule)
+  said          average said   did   rookies
+    0% to 10%        3.1%       2.9% [2%, 4%]  742
+   10% to 30%       18.4%      18.5% [15%, 22%]  371
+   30% to 50%       38.9%      43.3% [35%, 52%]  176
+   50% to 70%       59.3%      63.9% [50%, 78%]  86
+   70% to 90%       79.4%      73.5% [58%, 90%]  47
+   90% to 100%      94.0%      71.9% [48%, 98%]  12
+
+The hit mark alone, at the season's end (reported, no rule)
+  said          average said   did   rookies
+    0% to 10%        2.4%       3.2% [2%, 5%]  658
+   10% to 30%       19.3%      15.2% [10%, 20%]  151
+   30% to 50%       39.3%      46.6% [37%, 56%]  73
+   50% to 70%       59.8%      66.9% [49%, 84%]  36
+   70% to 90%       78.6%      66.5% [48%, 90%]  24
+   90% to 100%      95.0%      87.4% [70%, 100%]  8
+  WR: slope 0.97 [90% 0.91, 1.04] (1 is right; under 1, too sure of itself); said 10.2% over all marks, did 10.1%
+  RB: slope 1.04 [90% 0.86, 1.38] (1 is right; under 1, too sure of itself); said 12.4% over all marks, did 12.6%
+  TE: slope 1.00 [90% 0.82, 1.39] (1 is right; under 1, too sure of itself); said 10.7% over all marks, did 10.8%
+  QB: slope 0.99 [90% 0.74, 1.40] (1 is right; under 1, too sure of itself); said 17.8% over all marks, did 17.9%
+
+Each week against draft-day odds alone, every position together (error, lower is better): 
+  game  1: -0.0047 [90% -0.0122, +0.0028]  WR -0.0096  RB -0.0125  TE -0.0014  QB +0.0200
+  game  2: -0.0080 [90% -0.0153, -0.0010]  WR -0.0132  RB -0.0131  TE -0.0035  QB +0.0108
+  game  3: -0.0136 [90% -0.0215, -0.0062]  WR -0.0257  RB -0.0119  TE -0.0040  QB +0.0054
+  game  4: -0.0195 [90% -0.0282, -0.0111]  WR -0.0360  RB -0.0158  TE -0.0081  QB +0.0056
+  game  5: -0.0220 [90% -0.0318, -0.0126]  WR -0.0412  RB -0.0191  TE -0.0074  QB +0.0077
+  game  6: -0.0254 [90% -0.0356, -0.0150]  WR -0.0479  RB -0.0209  TE -0.0058  QB +0.0045
+  game  7: -0.0268 [90% -0.0369, -0.0168]  WR -0.0513  RB -0.0215  TE -0.0061  QB +0.0062
+  game  8: -0.0281 [90% -0.0386, -0.0176]  WR -0.0533  RB -0.0220  TE -0.0055  QB +0.0027
+  game  9: -0.0310 [90% -0.0422, -0.0198]  WR -0.0580  RB -0.0225  TE -0.0084  QB +0.0004
+  game 10: -0.0304 [90% -0.0414, -0.0197]  WR -0.0581  RB -0.0226  TE -0.0071  QB +0.0030
+  game 11: -0.0312 [90% -0.0425, -0.0206]  WR -0.0605  RB -0.0225  TE -0.0067  QB +0.0036
+  game 12: -0.0316 [90% -0.0425, -0.0212]  WR -0.0609  RB -0.0221  TE -0.0041  QB -0.0015
+  game 13: -0.0334 [90% -0.0444, -0.0232]  WR -0.0651  RB -0.0205  TE -0.0022  QB -0.0085
+  game 14: -0.0353 [90% -0.0466, -0.0248]  WR -0.0654  RB -0.0228  TE -0.0034  QB -0.0149
+  game 15: -0.0367 [90% -0.0486, -0.0257]  WR -0.0684  RB -0.0238  TE -0.0020  QB -0.0161
+
+THE RULE
+  1 said and did within 8 points in every band with 20+ rookies: holds
+  2 the 70-90% band: its range takes in what it said: holds
+  3 slope between 0.8 and 1.25 at every position: holds
+  4 WR: beats draft-day odds alone over games 4-15 (-0.0555): holds
+  4 RB: beats draft-day odds alone over games 4-15 (-0.0214): holds
+  4 TE: beats draft-day odds alone over games 4-15 (-0.0056): holds
+  4 QB: beats draft-day odds alone over games 4-15 (-0.0006): holds
+  5 it starts moving after game 1: the first game from which every later week beats draft-day odds alone
+  6 by position (a position more than 0.002 worse than draft-day odds over games 1-3 waits for game 4): WR 1 (-0.0162), RB 1 (-0.0125), TE 1 (-0.0030), QB 4 (+0.0120)

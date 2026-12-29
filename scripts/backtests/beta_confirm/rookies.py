@@ -7,6 +7,7 @@ lab uses a grid or a formula) and have to land within a couple of points. This s
 quarterback; the career rule waits for Week 18 everywhere). Draft-day odds are taken from the Prospects 2.0 Beta file, which prospects.py checks. Past classes' odds: rookies_v2/recheck.py.
 """
 import collections, math, os, sys
+if __name__ == "__main__" and "--years13" not in sys.argv: sys.exit("This second build is of the Years 1-3 odds the tab showed until Dec 28 2026. The tab shows Years 2-4 now (rookies_v2/PLAN.md, Amendments 6 and 7) and needs its own second build. Nothing was checked.")
 import numpy as np
 from common import *
 RAW, ROOT = sys.argv[1], os.path.abspath(sys.argv[2]) if len(sys.argv) > 2 else os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))

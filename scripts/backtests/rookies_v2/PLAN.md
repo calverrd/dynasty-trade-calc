@@ -128,7 +128,12 @@ If 1-4 hold, these become the tab's odds, tiers and results; the Years 1-3 odds 
 Rules 1, 2, 3 and 5 held. **Rule 4 failed** at WR (0.0027 behind the plain rival, the bar was 0.002), TE (0.0076) and QB (0.0114); RB held. So nothing was swapped.
 
 ## Amendment 7 (Dec 28, late): the plain form becomes one of the choices
-**Written after that result, so this is a second look at the same classes and is weaker evidence than a first one.** The rival beat my forms because they pull his points toward his draft-day odds and then let the fit do it again.
+**Written after that result, so this is a second look at the same classes and is weaker evidence than a first one.** The rival beat my forms because they pull his points toward his draft-day odds and then let the fit do it again. *(Wrong: see the result below.)*
 - **One change:** a fourth form, `raw`: draft-day odds, plain points a game, the share of the season he has played and how much is gone. A rookie with no game to judge him by gets his draft-day points instead of a zero (the rival gave him a zero). Still picked on the other classes only.
 - **The rule:** 1, 2, 3 and 5 as filed. 4 becomes: beats draft-day odds alone over games 4-15 at every position (being measured against the rival means little once it is a choice; the gap is still printed). New 6: a position that is more than 0.002 worse than draft-day odds alone over games 1-3 shows its draft-day number until game 4.
 - If they hold, the odds go on the branch for Fable and Gemini, and the owner decides. No third version will be tried on these classes. January's 2024 class is the first fresh look.
+
+### The second run (`ahead.txt`): the rules hold, and the reason above was wrong
+The plain form was never picked, at any position, so the odds are the first run's to the digit. Compared form by form, each held out: the plain form is no better than the others (WR 0.1769 against 0.1749 for `three`, RB 0.2707 / 0.2656 for `points`, TE 0.2430 / 0.2410 for `two`, QB 0.3267 / 0.3244 for `three`; the rival 0.1775, 0.2716, 0.2426, 0.3223).
+**The gap to the rival is the price of picking a form class by class,** which sometimes picks the worse one. It is small, it is real, and Amendment 6's rule 4 stays failed at WR, TE and QB: rule 4 passes here only because Amendment 7 asks less. One fixed form might avoid it; that would be a third look, and none is taken on these classes.
+What holds either way: the odds say what happens (rules 1-3), and they beat draft-day odds alone from the first game with the positions together. At QB they don't until game 12, and are worse over games 1-3, so a quarterback shows his draft-day number until game 4 (rule 6).

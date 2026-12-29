@@ -79,14 +79,14 @@ try:
             over = week >= (18 if pos == "QB" else 17)
             most = min(week, 18 if pos == "QB" else 17)    # one fewer after his bye
             ok = (D["through"], v["over"]) == (week, over) and all(most - 1 <= x["k"] <= most and x["g"] + x["os"] + x["hu"] + x["be"] == x["k"] for x in L)
-            ok = ok and all((x["h"] is None) == (v["shows"] == "live" and x["g"] < 2) for x in L)
-            # (Dec 22, Gemini) 100% is for what's done: with games left, odds that round to 100 have to stop short of it. Years 1-3: a finished rookie year that settles it alone. Career: Week 18 is in, or that
+            ok = ok and all(x["h"] is not None and len(x["v"]) == (16 if over else min(x["k"], 16 if pos == "QB" else 15)) for x in L)    # every drafted rookie, every game from the first
+            # (Dec 22, Gemini) 100% is for what's done: odds that round to 100 have to stop short of it. Years 2-4: never, from a rookie year (Dec 28). Career: Week 18 is in, or that
             for x in L:
                 y1 = (x["y"] or [0])[0] if over else 0
                 sure = lambda g: y1 >= (g if pos == "QB" else 2 * g) - 0.1
-                early = [("Years 1-3", g) for g, q in zip(v["marks"], x["m"] or []) if q >= 100 and not sure(g)]
+                early = [("Years 2-4", g) for g, q in zip(v["marks"], x["m"]) if q >= 100]
                 early += [("career", g) for g, q in zip(v["marks"], x["a"] or []) if q is not None and q >= 100 and week < 18 and not sure(g)]
-                early += [("line", "")] if any(q is not None and q >= 100 for q in (x["v"][:-1] if over else x["v"])) else []
+                early += [("line", "")] if any(q is not None and q >= 100 for q in x["v"]) else []
                 bad += [f"Week {week}, {x['n']}: 100% with games left ({k} {g})" for k, g in early]
             say.append(f"{pos} {min(x['k'] for x in L)}-{max(x['k'] for x in L)} games{', the end' if over else ''}")
             if not ok:
