@@ -1470,6 +1470,12 @@ different filter, and it silently looks like a worse model rather than a wrong t
   - **Not fixed (J68, January; `swarm/dec-updates`, JANUARY_PROCESS section 14).** A traded player is still projected on his old team, with its line and opponent, until he plays for the new one: two players in the same logs, once each. And three players in
     the Dec 28 file have a number of ours while Sleeper has them on no team.
   - The redraft site's copy of build_proj.py needs the same change.
+- **A point off a man who missed the last practice (Dec 29; NUMBERS N260; `mix.missed_last_practice`, `mix.cut_missed`; lab: scripts/backtests/no_practice on the notes branch).** Branch `no-practice`.
+  Listed Questionable on the final report, last practice line "did not participate", a body reason: 1.0 full-PPR point off the shown number, after the mix. Page, ranges and log all carry it; `doc.mix.missed` and the snapshot's `missed` name the men.
+  - **It failed the rule filed for it, and goes in on the owner's word.** 259 such men who played, 2016–2026 Week 15: 0.95 below their number [95% 0.20 to 1.65 below]. On the 63 games no look had seen: 0.72 below. Better in 2 of 4 seasons on squared error.
+  - A midweek day off can't set it off ("Questionable" is only on the final report). A report with a column missing cuts nobody and says so in the build's log. The code finds the lab's men exactly on 2016–2026 Week 15 (2,308 report lines), plus two the lab left out as edited after kickoff.
+  - The report gives his last practice, not his week: a man limited on Wednesday and out on Friday counts (one of last week's did that).
+  - The redraft site's copy of build_proj.py and mix.py needs the same change if it's to match.
 - **Proj reads the expert consensus, with team context kept on (Dec 28; `CONSENSUS_ON`, `mix.pick_model`, `mix_model_team_cons.json`; lab: scripts/backtests/proj_dec28 on the notes branch, PLAN.md Amendments 1 and 2).**
   Owner, Dec 28, after the lab's results: "turn the consensus on with team context kept on". Branch `consensus-team`.
   - **What's new.** Until now the switch for the consensus turned team context off, because the team model was fit without the ranks; flipped as it was, it scored no better than the page (+0.042, RB clearly worse).

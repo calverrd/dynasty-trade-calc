@@ -386,6 +386,7 @@ def main():
     inj = [d for y in seasons if (d := read("inj", y, cur)) is not None]
     df["vacated_target_share"] = 0.0; df["vacated_carry_share"] = 0.0; df["questionable"] = 0.0
     ruled_out: set = set()   # (Dec 24 2026) this week's Out / Doubtful, gsis ids, for team_context
+    missed_prac: set = set()   # (Dec 29 2026, NUMBERS N260) Questionable and missed the last practice, gsis ids, for build_mix
     if inj:
         inj = pd.concat(inj, ignore_index=True)
         inj = inj.dropna(subset=["season", "week", "gsis_id"])
@@ -403,6 +404,11 @@ def main():
         late_out[:] = late
         print(f"  Questionable on the report, ruled out on Sleeper now: {len(late)}" + (f" ({', '.join(late)})" if late else ""))
         ruled_out = set(out[(out.season == cur) & (out.week == wk)].player_id)
+        try:   # (Dec 29 2026, NUMBERS N260) Questionable and missed the last practice: a point off the shown number (build_mix)
+            import mix as MX0
+            missed_prac = MX0.missed_last_practice(inj, cur, wk)
+        except Exception as e:  # noqa: BLE001
+            print(f"  missed practice: skipped ({type(e).__name__}: {str(e)[:120]})")
         # his latest real game before that week; only teammates who played in the last 3 weeks count (a player out
         # longer has had his targets absorbed into teammates' recent shares already; tested: MAE -0.003, n.s.)
         hist = df[df.fut == 0][["season", "week", "player_id", "team", "target_share_std", "carry_share_std"]].assign(lastw=lambda x: x.week).sort_values("week")
@@ -535,7 +541,7 @@ def main():
             v.append(round(float(r.proj6), 2))
         P[r.sleeper_id] = v
     ctx = add_context(test, df[(df.fut == 0) & (df.season == cur)], on_field, ruled_out, sl_feed, games, cur, wk)
-    MX, MIX_INFO = build_mix(test if ctx is None else ctx, sl_feed, games, ids, cur, wk, teams_todo, team=ctx is not None)
+    MX, MIX_INFO = build_mix(test if ctx is None else ctx, sl_feed, games, ids, cur, wk, teams_todo, team=ctx is not None, missed=missed_prac)
     # (Dec 23, owner) weather in the shown number: a percent by team and position from this run's forecast (wx.py). The page applies it to Proj; the ranges and the log take it here
     import wx
     try:
@@ -721,10 +727,11 @@ def add_context(test, stat, on_field, ruled_out, sl_feed, games, cur, wk):
         return None
 
 
-def build_mix(test, sl_feed, games, ids, cur, wk, teams, team=False):
+def build_mix(test, sl_feed, games, ids, cur, wk, teams, team=False, missed=()):
     """The shown number (mix.py), one row a player, and the facts the page prints about it; (None, None) when it can't be built, and the page
     falls back to the fixed-weight blend. team: test has team_context.py's inputs, so a model that reads them is used; which one depends on whether
-    this week's consensus ranks are in (mix.pick_model; NUMBERS N237)."""
+    this week's consensus ranks are in (mix.pick_model; NUMBERS N237).
+    missed: gsis ids, Questionable and missed the last practice; a point comes off their number (mix.cut_missed; NUMBERS N260)."""
     if not MIX_ON:
         return None, None
     try:
@@ -757,12 +764,19 @@ def build_mix(test, sl_feed, games, ids, cur, wk, teams, team=False):
             except Exception as e:  # noqa: BLE001
                 D["no_ranks"] = np.nan
                 print(f"  mix: the number with the ranks off couldn't be made for the log ({type(e).__name__}: {str(e)[:120]}); the shown number is unchanged")
+        # (Dec 29 2026, owner; NUMBERS N260) after the model and its ranks-off copy, so both log fields, the ranges and the page carry the same cut
+        cut = []
+        if missed:
+            g, has = dict(zip(test.player_id.astype(str), test.sleeper_id)), set(D.sid)
+            cut = sorted(g[p] for p in missed if isinstance(g.get(p), str) and g[p] in has)
+            D = MX.cut_missed(D, cut)
+        print(f"  mix: Questionable and missed the last practice, {MX.MISSED_CUT:g} point off: {len(cut)}" + (f" ({', '.join(cut)})" if cut else ""))
         if len(D) < 5 * len(teams):   # NUMBERS N178: a healthy run has 13-14 Sleeper-projected players a team
             print(f"  mix: only {len(D)} players for {len(teams)} teams; not used")
             return None, None
         mv = (D.shown - D.today).abs()
         info = {"form": model["form"], "trained": model["trained"], "players": int(len(D)), "consensus": bool(CONSENSUS_ON), "team": "mt_d_t" in model["features"],
-                "ranked": int(D.consensus.notna().sum()), "scraped": scraped}
+                "ranked": int(D.consensus.notna().sum()), "scraped": scraped, "missed": cut}   # missed: Sleeper ids with the N260 point off
         print(f"  mix: {info['form']}; {len(D)} players, {(str(info['ranked']) + ' with a consensus rank' if ranks else 'no consensus ranks this run') if CONSENSUS_ON else 'consensus off'}; moves the blend by {mv.mean():.2f} on average, {int((mv >= 1).sum())} by 1+ point")
         return D, info
     except Exception as e:  # noqa: BLE001
@@ -882,7 +896,8 @@ def snapshot(doc, todo, sl=None, mx=None):
     # (Dec 20, Fable review 5) which model made this run: its training window (N1) and commit; (Dec 28) and which fitted mix, so January can
     # grade the Dec 22, Dec 24 and Dec 28 versions apart (the live scorecard counts them as one "New mix")
     model = {"first_train": FIRST_TRAIN, "sha": (os.environ.get("GITHUB_SHA") or "")[:7] or None, "mix": (doc.get("mix") or {}).get("form")}
-    log["snaps"].append({"run": doc["built"], "teams": doc["teams"], "model": model, "p": rows, "back": back, **({"wx": WXD["adj"]} if WXD else {})})
+    log["snaps"].append({"run": doc["built"], "teams": doc["teams"], "model": model, "p": rows, "back": back, **({"wx": WXD["adj"]} if WXD else {}),
+                         **({"missed": doc["mix"]["missed"]} if (doc.get("mix") or {}).get("missed") else {})})   # (Dec 29) N260's men, so January can grade the cut
     write_json_atomic(f, log)
     print(f"  snapshot {doc['built']}: {len(rows)} players ({len(S)} with Sleeper) -> {f}")
 

@@ -7,6 +7,7 @@
   - A broken or missing ranks feed, or a new model file that can't be read, changes nothing: the run falls back to the number from before.
   - (Opus's check, Dec 28) Ranks that match nobody Sleeper projects are no ranks; a model file that parses but has lost a part is turned down at
     load; each run's log keeps the number it would have shown with the ranks off (field 11), blank if that can't be made.
+  - (Dec 29, NUMBERS N260) A man Questionable who missed the last practice loses a point: who counts, exactly how much, and a report without a column cuts nobody.
   - The switch is on in the build, and team context is no longer switched off by it.
 Usage: python3 tests/proj/test_mix_cons.py
 """
@@ -215,6 +216,52 @@ class Build(unittest.TestCase):
 
     def test_an_input_missing_still_refuses(self):
         self.t = self.t.drop(columns=["mt_d_t"]); (D, info), said = self.go(); self.assertIsNone(D); self.assertIn("mt_d_t", said); self.assertIn("not used", said)
+
+
+class MissedPractice(unittest.TestCase):
+    """(Dec 29 2026, NUMBERS N260) Questionable on the final report and "did not participate" at the last practice, for his body: a point off."""
+    COLS = ["season", "week", "gsis_id", "report_status", "practice_status", "report_primary_injury", "practice_primary_injury"]
+    DNP = "Did Not Participate In Practice"
+    setUp = Build.setUp
+
+    def report(self, *rows): return pd.DataFrame([dict(zip(self.COLS, r)) for r in rows])
+
+    def test_who(self):
+        """One man is cut; each of the others differs from him in one thing."""
+        r = self.report((2026, 17, "in", "Questionable", self.DNP, "Ankle", "Ankle"), (2026, 17, "in2", "Questionable", self.DNP + " ", None, "Knee"),
+                        (2026, 17, "limited", "Questionable", "Limited Participation in Practice", "Ankle", "Ankle"), (2026, 17, "full", "Questionable", "Full Participation in Practice", "Ankle", "Ankle"),
+                        (2026, 17, "midweek", None, self.DNP, None, "Ankle"), (2026, 17, "out", "Out", self.DNP, "Ankle", "Ankle"), (2026, 17, "doubtful", "Doubtful", self.DNP, "Ankle", "Ankle"),
+                        (2026, 17, "rest", "Questionable", self.DNP, "Not injury related - resting player", None), (2026, 17, "personal", "Questionable", self.DNP, "Not Injury Related - Personal Matter", "Ankle"),
+                        (2026, 17, "coach", "Questionable", self.DNP, None, "Coach's decision"), (2026, 17, "noreason", "Questionable", self.DNP, None, None), (2026, 17, "noline", "Questionable", None, "Ankle", "Ankle"),
+                        (2026, 16, "lastweek", "Questionable", self.DNP, "Ankle", "Ankle"), (2025, 17, "lastyear", "Questionable", self.DNP, "Ankle", "Ankle"), (2026, 17, None, "Questionable", self.DNP, "Ankle", "Ankle"))
+        self.assertEqual(MX.missed_last_practice(r, 2026, 17), {"in", "in2"}); self.assertEqual(MX.missed_last_practice(r, 2026, 16), {"lastweek"})
+        self.assertEqual(MX.missed_last_practice(r.iloc[:0], 2026, 17), set())
+
+    def test_a_report_without_a_column(self):
+        r = self.report((2026, 17, "in", "Questionable", self.DNP, "Ankle", "Ankle"))
+        for c in self.COLS:
+            got, said = quiet(MX.missed_last_practice, r.drop(columns=[c]), 2026, 17); self.assertEqual(got, set()); self.assertIn(c, said)
+
+    def cut(self, missed, **kw):
+        self.t["player_id"] = [f"g{i}" for i in range(6)]; self.t.loc[4, "sleeper_id"] = None
+        return quiet(self.ns["build_mix"], self.t, self.feed, None, None, 2026, 17, {"AAA"}, team=True, missed=missed, **kw)
+
+    def test_the_cut(self):
+        """Exactly a point, in the shown number, what the page adds to Sleeper's and the log's ranks-off number; nobody else moves; it says who."""
+        (D, a), said0 = self.cut(set()); (E, b), said = self.cut({"g2", "g4", "nobody"})     # g4 has no Sleeper id here, "nobody" isn't in the build
+        self.assertEqual((a["missed"], b["missed"]), ([], ["2"])); self.assertIn("1 point off: 0", said0); self.assertIn("1 point off: 1 (2)", said); self.assertEqual(MX.MISSED_CUT, 1.0)
+        for c in ("shown", "delta", "no_ranks"):
+            d = dict(zip(D.sid, D[c] - E[c])); self.assertAlmostEqual(d.pop("2"), 1.0, places=9); self.assertEqual(set(d.values()), {0.0})
+        keep = ["sid", "position", "sleeper", "today", "consensus", "mixed"]; pd.testing.assert_frame_equal(D[keep], E[keep]); self.assertEqual({k: v for k, v in a.items() if k != "missed"}, {k: v for k, v in b.items() if k != "missed"})
+
+    def test_never_below_zero(self):
+        D = pd.DataFrame({"sid": ["a", "b"], "sleeper": [1.5, 9.0], "shown": [0.4, 9.5], "delta": [-1.1, 0.5], "no_ranks": [np.nan, 9.0]}); E = MX.cut_missed(D, ["a"])
+        self.assertEqual(list(E.shown), [0.0, 9.5]); self.assertEqual(list(E.delta), [-1.5, 0.5]); self.assertTrue(np.isnan(E.no_ranks[0])); self.assertEqual(D.shown[0], 0.4)
+
+    def test_the_build_hands_it_over(self):
+        """The set starts empty, is filled from the same report as the rest of the injuries, reaches build_mix, and a failure leaves it empty."""
+        self.assertEqual(SRC.count("missed_prac: set = set()"), 1); self.assertEqual(SRC.count("missed_prac = MX0.missed_last_practice(inj, cur, wk)"), 1); self.assertEqual(SRC.count("missed=missed_prac)"), 1)
+        i = SRC.index("missed_prac = MX0"); self.assertLess(SRC.rindex("try:", 0, i), i); self.assertIn("except Exception", SRC[i:i + 120])
 
 
 class Switch(unittest.TestCase):

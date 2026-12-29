@@ -189,3 +189,35 @@ def shown(test, lines, ranks, model, blend):
     out = D.assign(sid=D.index, sleeper=D.sl, consensus=D.ep, delta=D.shown - D.sl)
     out = out[np.isfinite(out.delta)]
     return out[["sid", "position", "sleeper", "today", "consensus", "mixed", "shown", "delta"]].reset_index(drop=True)
+
+
+# (Dec 29 2026, owner; NUMBERS N260) Questionable on the final report and "did not participate" at his team's last practice, for his body: 1.0 full-PPR
+# point off the shown number. 259 such men who then played, 2016-2026 Week 15, scored 0.95 below their number [95% 0.20 to 1.65 below]; 1.0 is those misses
+# from 2018 on (220 games) pulled toward zero. It did NOT pass the rule filed for it (scripts/backtests/no_practice on swarm/dec-updates): the owner's call.
+MISSED_CUT = 1.0
+NOT_BODY = ("not injury related", "rest", "coach", "personal")   # the reasons in the report that say nothing about his body (the lab's list, matched as parts of words)
+MISSED_COLS = ("season", "week", "gsis_id", "report_status", "practice_status", "report_primary_injury", "practice_primary_injury")
+
+
+def missed_last_practice(inj, season, week):
+    """gsis ids of this week's men listed Questionable whose last practice line is "did not participate" for a body reason. The word Questionable is only on
+    a final report, so a midweek day off can't set it off. A report without the columns gives nobody, and says so."""
+    gone = [c for c in MISSED_COLS if c not in inj.columns]
+    if gone:
+        print(f"  missed practice: the injury report has no {', '.join(gone)}; nobody's number is cut")
+        return set()
+    i = inj[(pd.to_numeric(inj.season, errors="coerce") == season) & (pd.to_numeric(inj.week, errors="coerce") == week) & (inj.report_status == "Questionable") & inj.gsis_id.notna()]
+    why = i.report_primary_injury.fillna(i.practice_primary_injury).fillna("").astype(str).str.strip().str.lower()
+    body = (why != "") & ~why.map(lambda w: any(n in w for n in NOT_BODY)).astype(bool)
+    did_not = i.practice_status.fillna("").astype(str).str.strip().str.lower().str.startswith("did not")
+    return set(i[body & did_not].gsis_id.astype(str))
+
+
+def cut_missed(D, sids, points=MISSED_CUT):
+    """D (shown's table, no_ranks added) with `points` off the shown number of the Sleeper ids in sids, never below 0; everyone else is untouched."""
+    D, hit = D.copy(), D.sid.isin(set(sids))
+    for c in ("shown", "no_ranks"):
+        if c in D:
+            D.loc[hit, c] = (D.loc[hit, c] - points).clip(lower=0)
+    D.loc[hit, "delta"] = D.loc[hit, "shown"] - D.loc[hit, "sleeper"]
+    return D
