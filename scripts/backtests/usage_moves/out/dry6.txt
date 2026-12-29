@@ -1,0 +1,8 @@
+DRY RUN
+Look 10, routes, scored 2019-2025, trained from 2016: list gain -0.134 -> -0.186 (-0.052, k=10 range -0.452 to +0.370), better in 3 of 7 seasons; real points +0.033; squared miss +0.023, better in 3 of 7; 78% same names: fail
+  WR: listed players moved +0.04 -> -0.09; squared miss over everyone 30.578 -> 30.610
+  TE: listed players moved +0.01 -> +0.37; squared miss over everyone 29.669 -> 29.612
+  WR/TE: listed players moved +0.03 -> +0.09; squared miss over everyone 30.297 -> 30.301
+  RB: listed players moved +0.21 -> -0.47; squared miss over everyone 29.888 -> 29.955
+  WR/TE one-game jumps up of 15+ points of route share, 2016-2025: 55% still there over the next 3 (1816); the same games' snaps 30%
+  WR/TE one-game jumps down of 15+ points of route share, 2016-2025: 39% still there over the next 3 (1612); the same games' snaps 12%
