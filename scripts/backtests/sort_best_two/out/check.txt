@@ -1,0 +1,5 @@
+WR: 414 drafted, 88% of rows sit elsewhere when sorted by Proj best 2; ties in it 47
+RB: 283 drafted, 54% of rows sit elsewhere when sorted by Proj best 2; ties in it 33
+TE: 183 drafted, 57% of rows sit elsewhere when sorted by Proj best 2; ties in it 14
+QB: 150 drafted, 43% of rows sit elsewhere when sorted by Proj best 2; ties in it 4
+the page's Proj best 2 is this column for every one of them
