@@ -37,6 +37,6 @@ before scoring, none compared with other values. The ones the page uses are NUMB
 
 ## Open
 - January: E and the QB list on 2026 (a look each, 2027's budget: 2026's eight are used). Whether Usage 2.0 replaces the Movers list is the owner's call after that.
-- Nothing else is waiting: 22 versions of the forecast have been tried and none beats list E on 2022–2025.
+- Nothing else is waiting: 22 versions of the forecast were tried on 2016–2021, and the two that earned a test on 2022–2025 both failed it.
 - A count for the page (after5.py): risers kept 59% of the extra work when the missing teammate was on injured reserve or gone, 47% when he was still on the active roster (gap 12 points [3, 21]).
 - The live report's own trade-value label ("2020–2025", 69% of 220) comes from the same source and probably means 2021–2025 too. Not recounted.
