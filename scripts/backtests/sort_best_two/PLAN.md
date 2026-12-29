@@ -14,3 +14,5 @@
 - the four positions together (every pair counted once) come out below today's sort.
 
 Otherwise build it, and tell the owner the running back number whatever it is. Four looks, report-only; no form, cut or weight comes out of this.
+
+**Note:** the first start (3d28a6a) crashed in the tier count of look 3 before any score was printed or saved. The cuts are now read from the page's own file. Nothing else changed.

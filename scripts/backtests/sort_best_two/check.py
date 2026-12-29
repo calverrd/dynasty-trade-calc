@@ -10,7 +10,7 @@ def three(g, p): S = LV.SPEC[p]; return (g.p_second * S["second"] + g.p_head * (
 
 
 def upside(g, k):   # pairs inside a class where the list, sorted by k, shows a lower tier above a higher one
-    c = [t["min"] for t in LV.SPEC[g.pos.iloc[0]]["tiers"]] if "tiers" in LV.SPEC[g.pos.iloc[0]] else CUTS[g.pos.iloc[0]]; n = b = 0
+    c = CUTS[g.pos.iloc[0]]; n = b = 0
     for _, q in g.groupby("yr"):
         t = np.array([sum(v >= x for x in c) for v in q.p_head]); s = q[k].values; i, j = np.triu_indices(len(q), 1); d = (s[i] - s[j]) * (t[i] - t[j]); n += int((t[i] != t[j]).sum()); b += int((d < 0).sum())
     return b, n
