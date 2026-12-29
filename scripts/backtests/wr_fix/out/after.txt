@@ -1,0 +1,23 @@
+Receivers, the same odds, sorted different ways, against draft order:
+  odds at 14+ (the tab today)                -2.36% [95% -3.99%, -1.04%], better in 2 of 13
+  odds at 10+ alone                          +0.78% [95% -0.16%, +1.65%], better in 9 of 13
+  12+, 14+ and 16+ added                     -0.71% [95% -2.01%, +0.24%], better in 4 of 13
+  all six marks added evenly                 +0.47% [95% -0.64%, +1.32%], better in 11 of 13
+  points the six marks add up to (the test)  +0.89% [95% +0.03%, +1.64%], better in 10 of 13
+  the tab's own Proj best 2 column           +0.52% [95% -0.34%, +1.35%], better in 7 of 13
+  the original's odds                        -0.61% [95% -1.95%, +0.42%], better in 6 of 13
+
+The test's sort against draft order, cut up:
+  picks 1-100: +0.99% [95% -2.27%, +4.30%], better in 8 of 13
+  after 100: +3.94% [95% +0.12%, +7.78%], better in 10 of 13
+  classes 2011-2016: +1.05% [95% -0.56%, +2.24%], better in 5 of 13
+  classes 2017-2023: +0.76% [95% -0.24%, +1.64%], better in 5 of 13
+  every pair counted the same: +0.81% [95% +0.17%, +1.42%], better in 9 of 13
+  where the two disagree, ours is right 58% of the time [95% 50%, 64%]
+  without its best class (2021): +0.74%
+  hits (14+) in the best 18 / 36 / 52, all classes together: odds at 14+ 8 / 14 / 17; points 8 / 14 / 17; draft pick 9 / 12 / 17
+
+The other positions, points their three marks add up to against today's sort, and against draft order:
+  RB: +0.00% [95% +0.00%, +0.00%], better in 0 of 13; against draft order +1.63% [95% -0.70%, +3.73%], better in 10 of 13; Proj best 2 against draft order +0.44% [95% -0.99%, +1.68%], better in 8 of 13
+  TE: +0.27% [95% -0.12%, +0.72%], better in 4 of 13; against draft order +0.41% [95% -2.48%, +2.90%], better in 6 of 13; Proj best 2 against draft order +0.30% [95% -0.66%, +1.40%], better in 6 of 13
+  QB: +0.09% [95% -0.18%, +0.53%], better in 2 of 13; against draft order +0.98% [95% -4.15%, +5.38%], better in 7 of 13; Proj best 2 against draft order +1.63% [95% -2.75%, +5.79%], better in 7 of 13

@@ -569,8 +569,9 @@ A draft of what the swap needs. Fable reads it at the first checkpoint (section 
 - An independent second build of both, Fable's check, Gemini's pass, then the owner's `push`.
 
 **Found the same night, before any swap:**
-- **Hits are counted the Late-Round way** (owner, Dec 28: "Align our prospect model to how jj counts his "hits". I would still like a matrix that shows a career-long hit rate as well ... just to add context to a player."). Prospects 2.0 already does both: best two of Years 1-3 averaged, 7+ games, Weeks 1-17, and beside it a matrix of any season of his career. One difference: tight ends get 1.5 a catch here, 1 there. The owner's call. Both have to come along in the swap.
-- **Receiver needs a fix first.** Prospects 2.0 orders receivers worse than plain draft order (-2.4 pairs [98.75% -4.5, -0.7], prospect_rank/README.md); the original is about level with it. As it stands the swap would make receivers worse.
+- **Hits are counted the Late-Round way** (owner, Dec 28: "Align our prospect model to how jj counts his "hits". I would still like a matrix that shows a career-long hit rate as well ... just to add context to a player."). Prospects 2.0 already does both: best two of Years 1-3 averaged, 7+ games, Weeks 1-17, and beside it a matrix of any season of his career. One difference: tight ends get 1.5 a catch here, 1 there (owner, Dec 28: "keep tight ends at 1.5"). Both have to come along in the swap.
+- **Receiver needs a different sort first.** Sorted by its 14+ odds, as now, Prospects 2.0 orders receivers worse than plain draft order (-2.4 pairs [98.75% -4.5, -0.7], prospect_rank/README.md). The same odds sorted by the points all six marks add up to are +0.9 [95% +0.03, +1.6] (wr_fix/README.md; with Fable). The swap waits for that.
+- **"Early declare" is mislabeled** on both prospect models: 3 or fewer college seasons with 6+ games, or under 21.5, is 64% of receivers. Fix the words, or the flag, at the refit.
 - **The 2024 class finishes Years 1-3 on Jan 10:** the first fresh class for the Late-Round 2024 version against ours (odds locked Dec 22). File the comparison before opening it.
 
 **Everything the swap touches (section 4 has the full list for the prospect odds):**

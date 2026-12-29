@@ -14,6 +14,7 @@ All four together: 2.0 -0.66 [95% -1.85, +0.41]; the original +0.28 [-0.67, +1.1
 **The odds themselves** (how close "20%" is to right, at the hit mark) lean better than odds from draft pick alone at all four, -0.005 to -0.019, and every range takes in 0.
 
 ## Why receiver is worse (out/after.txt, looked at after the run)
+**[Corrected the same night, wr_fix/README.md: the main reason is the sort. Ranked on all six marks instead of 14+ alone, the same odds are +0.9 on draft order. The first two points below are true but weren't the cause.]**
 - Two good seasons by Year 3 is rarer than one at any time: 39 hits against 74. On so few, the fit leans harder on early declare (+0.53 against the original's +0.27) and less on draft place.
 - In picks 1-100, the seven receivers 2.0 moved up five or more places had no hits.
 - Adding up its three marks instead of using one takes the gap to -0.7 [95% -2.0, +0.2]. That is a hint for a fix, not a tested one.
