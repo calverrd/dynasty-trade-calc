@@ -580,3 +580,25 @@ A draft of what the swap needs. Fable reads it at the first checkpoint (section 
 - The trade calculator's Hold read sums Year 2-3 odds. Years 2-4 is a different sum: refit it in the same commit, never swap the numbers under it.
 - Prospects 2.0 is a one-time file with no refresh job. It needs one, and a rebuild on real picks after the draft.
 - Tier cuts, track records, "How it works", the pinned scorecard, NUMBERS. Keep the original files readable for one offseason so the swap can be undone.
+
+## 17. Draft night: the prospect model has to be on real picks at once (owner, Dec 28)
+
+Owner, Dec 28: "our prospects model has to be updated quickly and not several weeks later", then: "technically our draft is that Saturday night at 7. So I'd need prospect information immediately, and the updates over the next couple weeks for my other drafts."
+
+**The clock.** The 2027 NFL draft is Thursday April 29 to Saturday May 1. The owner's first rookie draft is **Saturday May 1, 7:00 pm** (Central, assumed). Rounds 4-7 usually end only an hour or so before. The other drafts follow over the next two weeks.
+
+**What the site does today (read Dec 28), and why it isn't enough:**
+- Real picks come from one place, nflverse's `draft_picks.csv`, read once a day at 11:17 UTC (`update-ktc.mjs`, `writeDraft`), and the models rebuild at 12:41 UTC. The first morning run after the draft is **Sunday**, after the owner's draft.
+- That source may not be ready even then. After the 2026 draft (April 23-25) its updater's first successful run on GitHub's record is April 30; none is shown between April 1 and 28. Its timing has moved off GitHub since (Dec 10).
+- GitHub starts scheduled jobs late (65-80 minutes on Dec 8), so no schedule can be trusted inside that hour.
+- **Prospects 2.0 has no refresh job at all.** The original Prospects page does recalculate in the browser when a pick changes.
+
+**What to build (after the swap in section 16, live by April 10):**
+1. **Freeze the model before the draft.** College numbers are final in January. On draft night only the pick changes, so nothing is refit and no input may wait on anything after it. New inputs that aren't known on draft night are out.
+2. **The page reads the picks itself, live.** ESPN's draft feed is free and has every pick. Checked Dec 28 on the 2026 draft: its pick matches the site's for 80 of 80 players. Web pages may read `sports.core.api.espn.com` directly; the simpler `site.api.espn.com` draft address doesn't say they may. Prospects 2.0 needs the original page's recalculation in the browser.
+3. **It says what it is showing:** "real picks through Round N, 5:42 pm", a mark on every player still on a projected pick, and a plain warning if the feed stops.
+4. **Backups:** a pick can be typed by hand and the odds follow; the nflverse file stays as the slower second source and the two are compared.
+5. **The two weeks after:** the saved files catch up on their own (picks, KeepTradeCut and FantasyCalc values daily, rookie draft averages every two hours, already scheduled from April 25), and undrafted players drop off.
+
+**Rehearsal, by April 17:** replay the 2026 draft pick by pick through the real page on a phone, with the feed stopped halfway once; time it from pick to new odds. **Pass:** every drafted QB, RB, WR and TE on his real pick within 2 minutes of the feed, the odds equal to the model's own to 0.1 point, and a hand-typed pick works with the feed off. A second rehearsal the week of the draft. **Not provable before the night:** how fast the feed itself moves live.
+Then Fable, Gemini's pass and the owner's `push`, like any page.

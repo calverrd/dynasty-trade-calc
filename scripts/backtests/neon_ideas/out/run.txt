@@ -1,0 +1,15 @@
+# Neon's ideas on the Prospects 2.0 model; score; 2026-12-29 03:07Z; drafted players of 2011-2023 (13 classes), each class held out; best two of Years 1-3 averaged. Error: average log loss over the position's marks, new minus the tab's, below 0 is better
+
+WR: 414 drafted, 39 hits at 14+; marks [4, 6, 8, 10, 12, 14, 16, 18, 20]; 3 looks, so each range is 96.7%. The tab's error over the marks 0.2994. Pairs right: tab 85.0% (sorted by expected points), draft order 84.1%
+  recipe        error              range hit mark classes  forward no best 3  luck | pairs v tab            v draft [95%] | rules 1-7
+  august      -0.0024 [-0.0105, +0.0054]  +0.0034    7/13  -0.0069   -0.0003  0.01 |       +0.73   +1.58 [+0.32, +2.86] | nnnYYYY no
+  trade_up    +0.0009 [-0.0026, +0.0058]  +0.0015    7/13  -0.0010   +0.0022  0.25 |       -0.01   +0.83 [-0.10, +1.70] | nnnYnnn no
+  punt        -0.0010 [-0.0053, +0.0033]  -0.0007    8/13  -0.0013   +0.0003  0.04 |       +0.16   +1.00 [-0.34, +2.27] | nYYYnYY no
+  WR, August price, no verdict: without 2011 and 2012 -0.0028 (353); on the list -0.0218 (81); Rounds 1-2 and not on it +0.0069 (49); later and not on it +0.0015 (284)
+
+RB: 283 drafted, 36 hits at 14+; marks [4, 6, 8, 10, 12, 14, 16, 18, 20]; 1 looks, so each range is 90.0%. The tab's error over the marks 0.3342. Pairs right: tab 84.7% (sorted by expected points), draft order 83.0%
+  recipe        error              range hit mark classes  forward no best 3  luck | pairs v tab            v draft [95%] | rules 1-7
+  august      -0.0153 [-0.0301, -0.0008]  -0.0196    7/13  -0.0064   -0.0093  0.00 |       +0.71   +2.35 [-0.95, +5.00] | YYnYYYY no
+  RB, August price, no verdict: without 2011 and 2012 -0.0058 (233); on the list -0.0177 (110); Rounds 1-2 and not on it -0.2015 (7); later and not on it -0.0059 (166)
+
+passes: none
