@@ -583,6 +583,10 @@ those looks are counted there.
     **Scored Dec 29 (out/lab2.txt; not yet checked by Fable): passes** (+1.04 -> +1.63 expected points a game the right way, +0.60 [+0.36, +0.89], 10 of 10 seasons; real points +0.52; risers' trade values 70% of 264 against 67% of 243; every place filled).
   - **Third set, Dec 29, filed with its code before scoring (usage_moves/PLAN3.md; 3 looks, seven in all):** nine input groups and five model forms explored on 2016-2021 only (14 variants, counted here), then one challenger once on 2022-2025 (5);
     the chance a listed move lasts (6); a quarterback list (7).
+    **Scored Dec 29 (out/dev.txt, confirm.txt, last.txt, qb.txt; not yet checked by Fable):** (5) **fails**: garbage-free shares plus points qualified on 2016-2021; on 2022-2025 they move usage further (+0.25 [+0.15, +0.35], 4 of 4) but real points fall (-0.37), which the
+    rule doesn't allow, so set two's forecast stays. (6) **fails**: the forecast adds nothing to what his average says about lasting (-0.0002 [-0.0016, +0.0012]); 67% of 1,125 listed risers and 74% of 1,054 fallers kept a workload on the right side of their average, so the page
+    can quote those two rates and no personal chance. (7) **passes**: QB movers by forecast +0.75 expected points a game the right way against -0.00 for the plain 3-game change (+0.75 [+0.49, +1.02], 9 of 10 seasons; real points +0.48 against -0.36).
+    Lead for January: garbage-free shares alone qualified on 2016-2021 and weren't tested by themselves.
 
 ## Year 2–3 odds and the Hold panel (Fable's fourth review, Dec 20; k = looks)
 - Hold: the 2-year multiplier for Year 1–3 players scaled by their Years 1–3 hit odds (owner, Dec 20: the edge uses one
