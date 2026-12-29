@@ -1,0 +1,13 @@
+# INVENTED RESULTS. The correction as an average of fits; 2026-12-29 14:02Z; 2022-2025 walk-forward, 4 seasons, 23144 player-games
+
+A1, 20 fits on redrawn weeks, against S4: squared error +0.0032 [97.5% -0.0133, +0.0209] (point difference; range by redraws), lower in 2 of 4 seasons | 2022 -0.010 2023 +0.024 2024 -0.016 2025 +0.015
+   QB -0.003 [-0.084, +0.072]  RB -0.018 [-0.052, +0.014]  WR +0.013 [-0.009, +0.037]  TE +0.011 [-0.011, +0.031]
+   rows moved 21960 of 23144, by 0.067 on average; bias-matched miss +0.0008; start/sit 59.91% vs 59.93% (52416 pairs)
+   rules 1-5: [False, False, False, True, False] NO PASS
+
+A2, three starting points, against S4: squared error -0.0113 [97.5% -0.0500, +0.0265] (point difference; range by redraws), lower in 3 of 4 seasons | 2022 -0.001 2023 +0.016 2024 -0.006 2025 -0.053
+   QB -0.067 [-0.292, +0.149]  RB -0.021 [-0.077, +0.037]  WR +0.009 [-0.032, +0.048]  TE -0.014 [-0.046, +0.019]
+   rows moved 21965 of 23144, by 0.111 on average; bias-matched miss -0.0013; start/sit 59.79% vs 59.78% (52416 pairs)
+   rules 1-5: [False, False, True, True, True] NO PASS
+
+2026 is not read.
