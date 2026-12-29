@@ -26,7 +26,11 @@ def snapshot(date):
     sha = subprocess.run(["git", "-C", DP, "rev-list", "-n", "1", f"--before={date.isoformat()} 23:59", "HEAD", "--", DP_FILE], capture_output=True, text=True).stdout.strip()
     if not sha: return None, None
     if sha not in _snap:
-        txt = subprocess.run(["git", "-C", DP, "show", f"{sha}:{DP_FILE}"], capture_output=True, text=True).stdout
+        for _ in range(3):   # a fresh partial clone fetches old files one at a time, and a failed fetch used to drop that week without a word (J70, Fable, Dec 29)
+            g = subprocess.run(["git", "-C", DP, "show", f"{sha}:{DP_FILE}"], capture_output=True, text=True)
+            if g.returncode == 0: break
+        else: raise RuntimeError(f"couldn't read {DP_FILE} at {sha}: {g.stderr.strip()[-200:]}")
+        txt = g.stdout
         df = pd.read_csv(StringIO(txt)) if txt else pd.DataFrame()
         if df.empty or "value_2qb" not in df or "player" not in df:
             df = pd.DataFrame()

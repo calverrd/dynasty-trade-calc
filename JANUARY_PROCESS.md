@@ -616,3 +616,14 @@ Owner, Dec 28: "our prospects model has to be updated quickly and not several we
 
 **Rehearsal, by April 17:** replay the 2026 draft pick by pick through the real page on a phone, with the feed stopped halfway once; time it from pick to new odds. **Pass:** every drafted QB, RB, WR and TE on his real pick within 2 minutes of the feed, the odds equal to the model's own to 0.1 point, a hand-typed pick works with the feed off, and typing still works with only Rounds 1-4 in the saved file. A second rehearsal the week of the draft. **Not provable before the night:** how fast the feed itself moves live.
 Then Fable, Gemini's pass and the owner's `push`, like any page.
+
+## 18. Usage 2.0 on the Weekly Report (Dec 29)
+
+A second view on Movers: who is gaining and losing work, by a forecast of usage with no points in it (branch `report-usage`; test J70, `scripts/backtests/usage_moves/README.md`). It is a beta beside the current list until the owner decides.
+1. **Check it on 2026,** once Week 18 is final: list E and the QB list, by J70's own rules (PLAN2, PLAN3 look 7), against the Movers list. 2026's eight looks are used, so these come out of 2027's budget; file the plan first. The guards were shaped after
+   seeing one 2026 list, so a pass here is a little weaker than one on 2027.
+2. **Then the owner's call:** does it replace the Movers list? What reads that list has to move with it: the written column, Scout's riser and faller cards, the player card's calls, the N44 tags. Their records were graded on the old list.
+3. **Refit `usage_model.json` with 2026 in it** before next season (`fit_usage.py`), and re-count the page's rates (tests/report/test_usage.py fails until they match).
+4. **Worth a test, in this order:** garbage-free shares alone (no points; qualified on 2016–2021, never tested by itself); a "since" window that starts at an event (a teammate hurt, a trade, a bye) in place of the last three games; the second half of games.
+5. **Shown by the paid reports, not here:** route share in season (no free source until the season ends), 2-minute and long-down snaps, the coming schedule and finish odds on each card.
+6. **Label to check on the live report:** its trade-value record says 2020–2025. The source has no usable 2020 weeks, so it probably means 2021–2025. A wording fix once recounted.
