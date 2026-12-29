@@ -23,6 +23,17 @@ Population: drafted QB, RB, WR, TE of classes 2011-2022, 950 men, 12 classes, ou
 - Drafts begun before Aug 15 do no better there (+0.0008 [-0.0054, +0.0078]).
 - Keeper leagues (no rule): -0.0044 [-0.0090, -0.0001], lower in 10 of 12; the price alone orders worse than ours (-3.15 [-4.66, -1.81]). It was filed as reported only, so it isn't a pass.
 
+## The lead on a class it never saw (`fresh23.txt`, filed first, read once)
+| The class of 2023, Years 2 and 3 | Rookies | Ours | Price alone | Averaged |
+|---|---|---|---|---|
+| WR | 33 | 87.3% | 86.0% | 88.2% |
+| RB | 18 | 93.2% | 97.4% | 95.7% |
+| TE | 15 | 85.9% | 80.4% | 86.6% |
+| QB | 14 | 96.9% | 98.3% | 98.3% |
+| **All** | **80** | **89.6%** | **89.4%** | **91.0%** |
+
+Averaged on ours +1.34 pairs in 100, better at all four positions. **The lead lives; it isn't proof.** With nothing in it the gap would still be above 0 about half the time, and swing by 1.6 either way. The class of 2024 is locked (`order24.csv`) and is read once in January (`fresh.py --grade24`). If that holds too it goes to the owner as an order for August of Year 2, never as odds. **Not yet checked by Fable.**
+
 ## Clean of hindsight?
 **The site's list isn't; the price used here is.** The list takes in midseason and playoff drafts (2017: Case Keenum at pick 45). The site also gives drafts begun after the season's start, and those were subtracted. Men hurt in Week 1 are at full price before that cut and marked down after it (clean.txt). The scout's link, used as it stands, leaks in 2017 and 2023.
 
