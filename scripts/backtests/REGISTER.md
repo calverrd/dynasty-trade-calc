@@ -587,6 +587,7 @@ those looks are counted there.
     rule doesn't allow, so set two's forecast stays. (6) **fails**: the forecast adds nothing to what his average says about lasting (-0.0002 [-0.0016, +0.0012]); 67% of 1,125 listed risers and 74% of 1,054 fallers kept a workload on the right side of their average, so the page
     can quote those two rates and no personal chance. (7) **passes**: QB movers by forecast +0.75 expected points a game the right way against -0.00 for the plain 3-game change (+0.75 [+0.49, +1.02], 9 of 10 seasons; real points +0.48 against -0.36).
     Lead for January: garbage-free shares alone qualified on 2016-2021 and weren't tested by themselves.
+  - **Look 8, Dec 29, filed with its code before scoring (usage_moves/PLAN4.md):** the quarterback list kept to QBs whose expected points moved 3+.
 
 ## Year 2–3 odds and the Hold panel (Fable's fourth review, Dec 20; k = looks)
 - Hold: the 2-year multiplier for Year 1–3 players scaled by their Years 1–3 hit odds (owner, Dec 20: the edge uses one
