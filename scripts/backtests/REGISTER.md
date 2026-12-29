@@ -579,6 +579,7 @@ those looks are counted there.
   **Scored Dec 29 (out/lab.txt; not yet checked by Fable):** the usage forecast passes (+1.04 -> +1.82 expected points a game the right way, +0.78 [+0.59, +1.00], 10 of 10 seasons; real points +0.77; its risers' trade-value record
   is level, 69% of 262 against 67% of 236). Taking the points term out changes nothing (+0.00 [-0.17, +0.18]); the newest game alone does as well as three games (+0.02 [-0.13, +0.14]) with only a third of the same names. Neither passes.
   Reports, not looks: half of a one-game snap jump is still there over the next 3 games (47-52%), but 13-22% of a target-share jump.
+  - **Second set, Dec 29, filed with its code before scoring (usage_moves/PLAN2.md; 1 more look, four in all):** the usage forecast with two guards: usage must really have moved (8+), and fallers who left their newest game early are set apart.
 
 ## Year 2–3 odds and the Hold panel (Fable's fourth review, Dec 20; k = looks)
 - Hold: the 2-year multiplier for Year 1–3 players scaled by their Years 1–3 hit odds (owner, Dec 20: the edge uses one
