@@ -13,7 +13,8 @@
 ### Dec 29, Usage 2.0 Beta for the Weekly Report, and a fix for the rookie page's Tuesday update — Claude (Opus 5.6 builds; Fable 5.2 checks)
 - **Nothing pushed.** Two branches off main, both local: `beta-week16` (bug fix) and `report-usage` (new beta view).
 - **`beta-week16`, 571d9d8:** the first Tuesday update after a03a1a4 stopped with an error; Rookies 2.0 stayed on Week 15. Justin Joly was traded and missed his bye, so he has 16 team games after Week 16 and the odds stop at 15.
-  Files: scripts/backtests/rookies_v2/refresh.py, make_beta_json.py, tests/site/check_rookies_refresh.py (67, three new), tests/site/check_rookies_beta.mjs (417 on Week 15, on Week 16 and on a made-up season's end), NOTES. Fable is checking it.
+  Files: scripts/backtests/rookies_v2/refresh.py, make_beta_json.py, tests/site/check_rookies_refresh.py (68), tests/site/check_rookies_beta.mjs (417 on Week 15, on Week 16 and on a made-up season's end), NOTES, site-checks.yml. Fable: safe to push; its two points (a test that only read
+  the source, a note that claimed too much) are mended in the commit after.
 - **`report-usage`:** Movers gets a second view, Usage 2.0 Beta. Files: report.html, index.html (What changed), scripts/report/build_usage.py, fit_usage.py, usage_model.json, data/reports/usage/, stats-refresh.yml, tests/report/test_usage.py,
   tests/site/check_usage.mjs, NUMBERS N261-N265, NOTES. Fable's first check: numbers right, six faults in the words and team counts; mended with a test each. Next: its recheck, then Gemini's confirmation, then the owner.
 - **Tests behind it (J70, scripts/backtests/usage_moves; ten looks, k in REGISTER):** list E +1.63 XFP a game the listed way against +1.04 for the live list, 10 of 10 seasons, 2016-2025. Look 9 (why the work opened up, garbage-free shares) +0.006 and
