@@ -1,0 +1,9 @@
+list E, 2021-2025, recap Weeks 5-13; trade values over 6 weeks against similar players
+Look 11, risers: points there 73% of 134 (73 players) beat similar players, points behind 66% of 130 (82); gap +7 points (k=12 range -9 to +24; plain 90% -3 to +17), same way in 3 of 5 seasons: fail
+   median change against similar players: there +19.5%, behind +25.7%; left out: no value 53, under 3 similar players 283
+   under 4,100 on KTC's scale: there 79% of 92, behind 69% of 111
+   above: there 60% of 42, behind 47% of 19
+Look 12, fallers: points there 49% of 106 (72 players) beat similar players, points behind 37% of 167 (95); gap +12 points (k=12 range -5 to +30; plain 90% +1 to +23), same way in 4 of 5 seasons: a lean
+   median change against similar players: there -0.4%, behind -14.1%; left out: no value 31, under 3 similar players 290
+   under 4,100 on KTC's scale: there 44% of 70, behind 43% of 130
+   above: there 58% of 36, behind 16% of 37
