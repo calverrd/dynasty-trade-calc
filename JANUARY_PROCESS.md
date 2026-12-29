@@ -619,8 +619,8 @@ Then Fable, Gemini's pass and the owner's `push`, like any page.
 
 ## 18. Usage 2.0 on the Weekly Report (Dec 29)
 
-A second view on Movers: who is gaining and losing work, by a forecast of usage with no points in it (branch `report-usage`; test J70, `scripts/backtests/usage_moves/README.md`). It is a beta beside the current list until the owner decides.
-1. **Check it on 2026,** once Week 18 is final: list E and the QB list, by J70's own rules (PLAN2, PLAN3 look 7), against the Movers list. 2026's eight looks are used, so these come out of 2027's budget; file the plan first. The guards were shaped after
+A second view on Movers: who is gaining and losing work, by a forecast of usage with no points in it (live Dec 29 as 3f0bfcc; test J70, `scripts/backtests/usage_moves/README.md`). It is a beta beside the current list until the owner decides.
+1. **Check it on 2026,** once Week 18 is final: list E as mended in look 13 and the QB list, by J70's own rules (PLAN2, PLAN3 look 7, PLAN8), against the Movers list. 2026's eight looks are used, so these come out of 2027's budget; file the plan first. The guards were shaped after
    seeing one 2026 list, so a pass here is a little weaker than one on 2027.
 2. **Then the owner's call:** does it replace the Movers list? What reads that list has to move with it: the written column, Scout's riser and faller cards, the player card's calls, the N44 tags. Their records were graded on the old list.
 3. **Refit `usage_model.json` with 2026 in it** before next season (`fit_usage.py`), and re-count the page's rates (tests/report/test_usage.py fails until they match).
