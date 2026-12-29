@@ -1,0 +1,6 @@
+left early, 2016-2025: 617 by the old rule, 434 stay, 183 let out (50% of them were under half in the game before too)
+missed his team's next game: let out 28% of 139, stay 49% of 295; expected points over the next 3 games against his average: let out -2.52, stay -1.84
+Look 13: list gain +1.635 -> +1.715 (+0.081, not lower in 8 of 10 seasons); fallers' side +1.467 -> +1.628; right way 74% -> 74%; 93% same places: PASS
+expected points a game the listed way, 2016-2025: Movers +1.04 (risers +1.14, fallers +0.93), mended list E +1.72 (risers +1.80, fallers +1.63); gap +0.68 (seasons resampled, k=13 range +0.43 to +0.99), better in 10 of 10 seasons
+real points a game the listed way, 2016-2025: Movers +0.83 (risers +0.82, fallers +0.84), mended list E +1.43 (risers +1.47, fallers +1.40); gap +0.61 (seasons resampled, k=13 range +0.23 to +1.00), better in 9 of 10 seasons
+places: Movers 2400, mended list E 2395

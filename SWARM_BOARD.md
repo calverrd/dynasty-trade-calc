@@ -16,7 +16,7 @@
   Files: scripts/backtests/rookies_v2/refresh.py, make_beta_json.py, tests/site/check_rookies_refresh.py (68), tests/site/check_rookies_beta.mjs (417 on Week 15, on Week 16 and on a made-up season's end), NOTES, site-checks.yml. Fable: safe to push; its two points (a test that only read
   the source, a note that claimed too much) are mended in the commit after.
 - **`report-usage`:** Movers gets a second view, Usage 2.0 Beta. Files: report.html, index.html (What changed), scripts/report/build_usage.py, fit_usage.py, usage_model.json, data/reports/usage/, stats-refresh.yml, tests/report/test_usage.py,
-  tests/site/check_usage.mjs, NUMBERS N261-N265, NOTES. Fable's first check: numbers right, six faults in the words and team counts; mended with a test each (765768c), rechecked, two small ones after that. Next: Gemini's confirmation, then the owner.
+  tests/site/check_usage.mjs, NUMBERS N261-N265, NOTES. Fable's first check: numbers right, six faults in the words and team counts; mended with a test each (765768c), rechecked, two small ones after that. Gemini read 0c5810b: every number matched, six faults, all mended (the "left early" rule after a test, J70 look 13). Next: Fable on that rule, Gemini on the mends, then the owner.
 - **Tests behind it (J70, scripts/backtests/usage_moves; ten looks, k in REGISTER):** list E +1.63 XFP a game the listed way against +1.04 for the live list, 10 of 10 seasons, 2016-2025. Look 9 (why the work opened up, garbage-free shares) +0.006 and
   look 10 (routes run) +0.002: both fail. 2026 not scored.
 
