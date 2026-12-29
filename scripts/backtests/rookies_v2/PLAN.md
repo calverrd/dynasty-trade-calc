@@ -91,3 +91,13 @@ The owner asked for the colored row of marks in place of the list of facts under
   which in-between marks were asked. Now RB and QB use even marks only, the six on the page among them, with straight lines between. So the projection can be read off the row. WR and TE are untouched: their model gives one whole set of outcomes. The reason was the jump, not the score; both scores are in the README.
 - Moved onto Amendment 3 (Dec 22): it was filed as Amendment 3 the same hour as the one above, on its own branch. The career marks are now that amendment's number at each mark, not Amendment 1's. The check is asked twice: at the season's end as before, and after team games 4-15 on average, for rookies with 4+ games.
   Written before the new in-season totals were seen.
+
+## Amendment 5 (Dec 28, evening, Chicago): What's next, a second way to sort
+The owner asked for the order from the Rookies 2.0 order lab (`../rookies_v5`, branch `swarm/dec-updates`) on the tab now. Filed with its code (`nextup.py`) before this code has scored anything. No odds, tier or projection changes, and the tab still opens on the odds.
+- **The number:** the points a game he is expected to average over Years 2 and 3. A straight line on his draft-day odds and his points a game pulled toward them. A year that doesn't count is a 0. WR, RB and TE only: at QB it ordered worse.
+- **What I had seen before writing this:** the same line at the end of the rookie year, classes 2011-2023, graded on Years 2-4: WR +0.7, RB +1.4, TE +4.1 more pairs right in 100. By the lab's filed rule TE passed, barely, and WR and RB did not. **Its form was picked after those results.**
+- **What nobody has seen:** how it does during the season, which is what the tab shows now.
+- **The test here:** after each of team games 4-15, against the tab's own odds at the same game. Rookies with 2+ games so far, each class by a fit without it, graded on Years 2 and 3. 90% ranges by redrawing classes.
+- **The rule, at each position:** it is shown during the season if (1) it puts more pairs in the right order than the odds over games 4-15 together, (2) and over games 12-15 together, and (3) the low end of its 90% range over games 4-15 is above -1 pair in 100. Otherwise this season's class gets it only once the rookie year is over.
+- This shows it isn't worse than the odds at its own question. It does not prove it better. The 2024 class grades it once in January, by a rule filed first; if it fails there, it comes off.
+- No result of the 2024 class or later is read.
