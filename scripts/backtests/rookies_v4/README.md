@@ -21,7 +21,7 @@ Log loss, lower is better, point differences. No 2024+ result was read. Fable 5.
 | TE | -0.015 / 15 | -0.007 / 9 | -0.004 / 3 |
 | QB | -0.054 / 27 | -0.033 / 15 | -0.021 / 8 |
 
-At RB a real gain the size of the lead below (0.007) would fail about 9 times in 10. Noise never passed (out/check.txt).
+At RB a real gain the size of the lead below (0.007) would fail about 9 times in 10 (noise 24 in out/after3.txt: -0.006, 2 of 30 pass). These tries use the first set's 98.75% ranges. Noise never passed (out/check.txt).
 
 ## The lead: late backs, and how thin it is
 His points already carry most of what other models use at WR and RB (target share runs at +0.90 with a receiver's points, yards a team play at +0.94 with a back's). The late-pick input asks something else: what the same points are worth from a late pick.
@@ -34,7 +34,7 @@ His points already carry most of what other models use at WR and RB (target shar
 - **It needs the line near pick 100.** After 80 it is -0.0009, after 120 -0.0022, after 140 +0.0007. A smooth slope finds nothing: +0.0004.
 - **It isn't there at the lower marks.** 10: -0.0008; 12: +0.0002, where 4 of the 11 got there and the tab expected 5.6. It is a point about 14 and up.
 - **Two of the 11 just missed:** Alfred Morris (13.75) and Jordan Howard (13.91). Had both made it, the gain would be -0.0025.
-- It is the best of 21 inputs read alone, and the guide's author saw it on these same classes. Dealt to other backs it does as well 0.7% of the time at the hit mark and 2.7% over the six marks, the filed measure (out/after2.txt, counted as the lab counts).
+- It was picked out of 21 inputs read alone (QB late form, seen before, did better), and the guide's author saw it on these same classes. Dealt to other backs it does as well 0.7% of the time at the hit mark and 2.7% over the six marks, the filed measure (3 and 11 of 401; out/after2.txt prints 0.5% and 2.5%, without the lab's added one).
 - "12.6 a game as rookies to a best of 8.9 in Years 2-3" counts seasons under 7 games as 0 (Helu, Williams and Mitchell had one or two).
 
 New classes would settle it slowly: if it is exactly right, 13% of the time with one class and 32% with eight.

@@ -1,0 +1,17 @@
+# 1. Years 2-4 against Years 2-3
+  WR: the answer differs for 70% of 296 rookies, by 0.8 a game on average, tie 0.97; the two lines tie 0.9998, and place 9% of rookies differently within a class
+  RB: the answer differs for 64% of 214 rookies, by 0.9 a game on average, tie 0.96; the two lines tie 0.9995, and place 9% of rookies differently within a class
+  TE: the answer differs for 80% of 126 rookies, by 1.2 a game on average, tie 0.94; the two lines tie 0.9980, and place 23% of rookies differently within a class
+  QB: the answer differs for 48% of 75 rookies, by 0.9 a game on average, tie 0.95; the two lines tie 0.9981, and place 0% of rookies differently within a class
+
+# 2. The TE pass
+  by class, pairs right today -> new (points at stake): 2011 60% -> 81% (441); 2012 66% -> 86% (142); 2013 95% -> 94% (429); 2014 79% -> 75% (118); 2015 40% -> 45% (178); 2016 94% -> 96% (192); 2017 91% -> 90% (304); 2018 61% -> 62% (443); 2019 91% -> 95% (455); 2020 96% -> 96% (102); 2021 81% -> 76% (189); 2022 68% -> 71% (610); 2023 77% -> 81% (348)
+  gain +4.2%; it leans most on Julius Thomas 2011 (+1.5%), Jordan Cameron 2011 (+0.8%), Ladarius Green 2012 (+0.7%), Ryan Taylor 2011 (+0.7%); and is held back most by Charles Clay 2011 (-0.2%), Kylen Granson 2021 (-0.3%), Mark Andrews 2018 (-0.3%)
+  without the three it leans on most +1.1%
+  without those and the three that hold it back most +1.8%
+
+# 3. Where the gain comes from: pairs right against today, each class held out (range 90%, classes redrawn)
+  WR: draft-day odds and points +0.7% [+0.3%, +1.2%] 9; with draft slot +0.6% [+0.2%, +1.1%] 9; points and draft slot +0.8% [+0.2%, +1.6%] 10; draft-day odds alone -9.6% [-12.3%, -7.1%] 1; draft slot alone -8.2% [-10.5%, -5.6%] 1; points alone +0.7% [+0.2%, +1.3%] 7
+  RB: draft-day odds and points +1.4% [+0.1%, +2.7%] 9; with draft slot +1.4% [+0.1%, +2.7%] 9; points and draft slot +1.1% [-0.2%, +2.4%] 9; draft-day odds alone -0.6% [-2.9%, +1.6%] 3; draft slot alone -4.1% [-6.6%, -1.2%] 2; points alone -1.0% [-2.2%, +0.2%] 3
+  TE: draft-day odds and points +4.1% [+1.0%, +8.0%] 6; with draft slot +4.0% [+0.8%, +7.9%] 8; points and draft slot +3.8% [+0.2%, +8.0%] 7; draft-day odds alone +4.3% [-2.0%, +10.0%] 7; draft slot alone +2.4% [-5.0%, +8.7%] 7; points alone +2.2% [-2.1%, +7.3%] 6
+  QB: draft-day odds and points -0.8% [-4.9%, +2.3%] 4; with draft slot -0.8% [-4.9%, +2.3%] 4; points and draft slot -0.4% [-4.5%, +2.7%] 5; draft-day odds alone -9.0% [-14.0%, -4.4%] 2; draft slot alone -12.3% [-18.0%, -7.3%] 1; points alone -2.4% [-7.7%, +2.4%] 4

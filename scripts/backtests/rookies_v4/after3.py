@@ -4,7 +4,7 @@
   2. how weak a made-up input each position could still prove (rules 1-3), 30 tries each"""
 import os, sys; sys.argv = ["lab2.py", ""]; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, pandas as pd, lab as M, lab2 as Q   # noqa: E402
-F, say = M.F, M.say; TRIES = 30; BIG = 10      # BIG: a big rookie year, points a game, picked by the builder after seeing the lead (NUMBERS N246)
+F, say = M.F, M.say; TRIES = 30; NEAR = 13.7; BIG = 10      # BIG: a big rookie year, points a game, picked by the builder after seeing the lead (NUMBERS N246). NEAR: within 0.3 of the mark, set after seeing the 11 (N246)
 
 
 def made(job):
@@ -19,7 +19,7 @@ if __name__ == "__main__":
     z = alone(ppg * -np.log(pick.astype(float)), 1)[1]; say(f"  a smooth slope (points times earlier pick): {z['d']:+.4f} / {z['r']:+.4f} / {z['up']}")
     P = alone(np.where(pick > 100, ppg, 0.0), -1)[0]; e = (F.ll(y, P) - F.ll(y, U["T"]))[u].mean(0); say("  the filed form mark by mark: " + "  ".join(f"{r}: {x:+.4f}" for r, x in zip(F.SPEC["RB"]["rungs"], e)))
     m = u & (pick > 100) & (ppg >= BIG); say(f"  its {m.sum()} big rookie years, mark by mark, hits against what the tab expected: " + "  ".join(f"{r}: {int(y[m, k].sum())} / {U['T'][m, k].sum():.1f}" for k, r in enumerate(F.SPEC["RB"]["rungs"])) + f"; none at 14 by chance, if the tab is right: {np.prod(1 - U['T'][m, 2]):.1%}")
-    y2 = y.copy(); near = m & (a.hit.values >= 13.7); y2[near, 2] = 1; q = (F.ll(y2, P) - F.ll(y2, U["T"]))[u, 2].mean(); say(f"  with its {near.sum()} near misses ({', '.join(f'{n} {h:.2f}' for n, h in zip(a['name'].values[near], a.hit.values[near]))}) counted as hits, pushes unchanged: {q:+.4f}")
+    y2 = y.copy(); near = m & (a.hit.values >= NEAR); y2[near, 2] = 1; q = (F.ll(y2, P) - F.ll(y2, U["T"]))[u, 2].mean(); say(f"  with its {near.sum()} near misses ({', '.join(f'{n} {h:.2f}' for n, h in zip(a['name'].values[near], a.hit.values[near]))}) counted as hits, pushes unchanged: {q:+.4f}")
     M.column = col; say(f"\\n# Made-up inputs, {TRIES} tries each: tie to the real Years 2-3, what they take off the hit mark, how often rules 1-3 hold".replace("\\n", "\n")); J = [(p, w, s) for p in M.POS for w in (8, 12, 16, 24) for s in range(TRIES)]; O = dict(zip(J, M.go(made, J)))
     for p in M.POS: say(f"  {p}: " + "; ".join(f"noise {w} (tie {np.mean([O[(p, w, s)][2] for s in range(TRIES)]):.2f}) {np.mean([O[(p, w, s)][0] for s in range(TRIES)]):+.4f}, {sum(O[(p, w, s)][1] for s in range(TRIES))} of {TRIES}" for w in (8, 12, 16, 24)))
     open(os.path.join(M.HERE, "out", "after3.txt"), "w").write("\n".join(M.L) + "\n")
