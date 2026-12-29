@@ -102,7 +102,8 @@ def why(S, R, r):
     sg = 1 if r["list"] == "up" else -1
     opp = sorted([(max(-q["u3"] * sg, -q["u1"] * sg), q["n"], bool(sg > 0 and (q["low"] or OUTISH.match(q["inj"])))) for q in R if q["tm"] == r["tm"] and q["pos"] in grp and q["id"] != r["id"] and q["floor"] and max(-q["u3"] * sg, -q["u1"] * sg) >= MOVE and not (sg > 0 and q["lw"] < r["lw"])], reverse=True)
     nm = lambda l, k: [n for _, n in sorted(l, reverse=True)[:k]]; opp = [o for o in opp if o[1] not in [n for _, n in out]][:1]
-    return dict(out=nm(out, 2), back=nm(back, 1), other=[o[1] for o in opp], hurt=[o[1] for o in opp if o[2]])
+    tag = lambda n: next((f"{n} ({t})" for j, p in S.SK.items() if p["n"] == n and j in S.team.get(r["tm"], {}) and (t := getattr(S, "inj", {}).get(str(p.get("sl") or ""), [""])[0])), n)   # his status on the day of the run
+    return dict(out=[tag(n) for n in nm(out, 2)], back=nm(back, 1), other=[o[1] for o in opp], hurt=[o[1] for o in opp if o[2]])
 
 
 def pbp_counts(raw, season, W):
@@ -167,7 +168,7 @@ def main():
     if W < 5: print("fewer than 5 weeks played: the forecast needs 3 earlier games and 2 recent ones"); return
     model = json.load(open(os.path.join(root, "scripts/report/usage_model.json")))
     assert model["inputs"] == dict(skill=names(MEAS), QB=names(QMEAS)) and model["through"] < season, "the frozen forecast doesn't match this code, or has seen this season"
-    inj = {} if "--no-injuries" in a else br.sleeper_injuries(root); R = [forecast(model, r) for r in S.players(W) + S.qbs(W)]
+    S.inj = inj = {} if "--no-injuries" in a else br.sleeper_injuries(root); R = [forecast(model, r) for r in S.players(W) + S.qbs(W)]
     for r in R: r["inj"] = inj.get(str(r["sl"] or ""), [""])[0]
     ups = [r for r in R if not OUTISH.match(r["inj"])]; L = lists(R); U = lists(ups)
     L = dict(up=U["up"], down=U["down"], qb_up=U["qb_up"], qb_down=U["qb_down"], hurt=L["hurt"] + sorted([r for r in R if r["pos"] != "QB" and r["floor"] and OUTISH.match(r["inj"]) and min(r["u3"], r["u1"]) <= -MOVE and r not in L["hurt"]], key=lambda r: -r["avg"]))
