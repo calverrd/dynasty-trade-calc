@@ -17,3 +17,9 @@ differences, 98.3% ranges by redraws (`out/real.txt`; its own words say 97.5%). 
 **What next.** Nothing goes in. 2026 can't settle gains this small: on about 5,000 games the range would be about twice as wide as here. If the correction is refit in January for another reason, A and D may be one look together, filed first.
 
 **Where I'd look hardest for my own error:** these four seasons have been used many times, so a lean like A's is what one look in a few would show from luck.
+
+**Fable's check (Dec 29): recounted, no leak or bug, "none goes in" is fair.** What it adds:
+- **D can't pass the floor even if it is real.** One slope on all four seasons: 0.275 [95% 0.07, 0.47]. The most a slope like that can win is 0.014. It isn't S4 leaning too little on the consensus: with S4's own shift beside it the slope stays 0.27.
+- **A's first rule is a coin flip:** the range ends at -0.0001 here and at +0.0003 in its redraws. It fails the floor and the pairs either way.
+- D is the better lead of the two. P is out.
+- `out/real.txt` prints "97.5%" on the result lines (words from `avg.py`); they are 98.3% ranges, as its first line says.
