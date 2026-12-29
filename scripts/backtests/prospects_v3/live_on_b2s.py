@@ -9,6 +9,7 @@ The inputs, forms and strengths are the live ones, taken from the live files (da
   QB  unchanged. The live model already runs on his best single season of Years 1-3, so its odds are copied from the live file
 B2S = his best two seasons of Years 1-3 averaged (7+ games, weeks 1-17, a shorter season = 0). Trained on classes 2011-2023; those get odds from a fit without their class. No result of a 2024-2026 player is read.
 "Any year" is the live odds where the live mark is the same (WR 14+, TE 12+); RB (live mark 15+) and QB (live window Years 1-3) are the same forms fit to any year at the tab's mark. Never below the B2S odds.
+points: the order the tab opens on since Dec 28 (plans/order.md, order.py): his odds at the position's six marks, each times the points it adds. An order, not a projection.
 Projected points: the live projection (data/predraft-b2s.json). QB's is the same ridge aimed at his best single season of Years 1-3.
 """
 import json, os, sys, warnings
@@ -21,6 +22,7 @@ import pos_model as PM, wr_model_v3 as W
 FIRST, LAST, OLD = 2011, 2023, (2005, 2010)
 SPEC = {"QB": dict(head=20, second=16, top=24, tiers=PM.SPEC["QB"]["tiers"]), "RB": dict(head=14, second=12, top=16, tiers=PM.SPEC["RB"]["tiers"]),
         "WR": dict(head=14, second=12, top=16, tiers=W.TIERS), "TE": dict(head=12, second=10, top=14, tiers=PM.SPEC["TE"]["tiers"])}
+SIX = {"QB": [16, 18, 20, 22, 24, 26], "RB": [10, 12, 14, 16, 18, 20], "WR": [10, 12, 14, 16, 18, 20], "TE": [8, 10, 12, 14, 16, 18]}      # the tier matrix's six marks (make_beta_json.MARKS); `points` adds up what his odds at each are worth: the first mark's points, then the step to each next one (NUMBERS.md N255)
 lines = []; OUT = {}
 def say(s=""): print(s); lines.append(s)
 def live(p):
@@ -53,7 +55,7 @@ def odds(pos, T, Q, label, marks):
     P = []
     for k in marks:
         y = b >= k - 1e-9; c = [0, 1] if pos == "TE" and k <= 12 else list(range(X.shape[1])); s = RT.zfit(X[:, c])      # zfit: the live median fill and scales
-        P.append(LogisticRegression(C=.2 if pos == "WR" else .3, max_iter=2000).fit(RT.zapp(X[:, c], s), y).predict_proba(RT.zapp(Y[:, c], s))[:, 1])
+        P.append(LogisticRegression(C=.2 if pos == "WR" else .3, max_iter=2000).fit(RT.zapp(X[:, c], s), y).predict_proba(RT.zapp(Y[:, c], s))[:, 1]) if y.any() else P.append(np.zeros(len(Y)))      # a mark nobody in the fit has reached is a plain 0 (only the top marks of `points` get there)
     return np.minimum.accumulate(np.column_stack(P), 1)
 
 
@@ -72,7 +74,7 @@ def position(pos):
     if pos == "QB":      # the live projection's form (ridge, alpha 1, on log pick and rushing share) aimed at the best single season
         g = lambda T, Q: BP.pred(BP.fit(np.stack(T.X.values), T.best_two.values), np.stack(Q.X.values)).clip(0); pb = np.r_[np.concatenate([g(A[A.yr != y], A[A.yr == y]) for y in sorted(A.yr.unique())]), g(A, N)].round(1)
     else: b = {(n, y): v for n, y, v in json.load(open(os.path.join(ROOT, "data", "predraft-b2s.json")))["pos"][pos]["rows"]}; gone = [n for n, y in zip(F.n, F.yr) if (n, y) not in b]; assert not gone, (pos, "no projection in data/predraft-b2s.json (run scripts/predraft/b2s_proj.py first)", gone); pb = np.array([b[(n, y)] for n, y in zip(F.n, F.yr)])      # not left blank: the page can't draw a row without one
-    R = pd.DataFrame(dict(pos=pos, yr=F.yr, name=F.n, pick=F.pick, rd=F.rd_l if "rd_l" in F else F.rd, school=[next((x for x in q if isinstance(x, str)), "") for q in zip(F.last_college, F.college)], status=F.status, best_two=F.best_two, best_any=F.best_any, best_any_year=F.best_any_year, tier=[next(n for n, c in S["tiers"].items() if x >= c) for x in col[h]], p_head=col[h], p_second=np.maximum(col[s2], col[h]), p_top=np.minimum(col[t], col[h]), p_any=np.maximum(100 * any_, col[h]), projected=pb, slot=100 * sl, now=F.now, now_tier=F.now_tier))
+    R = pd.DataFrame(dict(pos=pos, yr=F.yr, name=F.n, pick=F.pick, rd=F.rd_l if "rd_l" in F else F.rd, school=[next((x for x in q if isinstance(x, str)), "") for q in zip(F.last_college, F.college)], status=F.status, best_two=F.best_two, best_any=F.best_any, best_any_year=F.best_any_year, tier=[next(n for n, c in S["tiers"].items() if x >= c) for x in col[h]], p_head=col[h], p_second=np.maximum(col[s2], col[h]), p_top=np.minimum(col[t], col[h]), p_any=np.maximum(100 * any_, col[h]), projected=pb, slot=100 * sl, now=F.now, now_tier=F.now_tier, points=np.vstack([held(A, f("two", SIX[pos])), f("two", SIX[pos])(A, N)]) @ np.r_[SIX[pos][0], np.diff(SIX[pos])]))
     if pos == "TE": F["ms100"] = 100 * F.share
     for k, c in {"WR": dict(rk="rk", ed="ed", bo="bo"), "RB": dict(rs="rs_l" if "rs_l" in F else "rs", nf="nf"), "TE": dict(ms="ms100", wt="wt"), "QB": dict(ru="cs", ty="ty")}[pos].items(): R[k] = F[c].values      # what an opened row shows: the live inputs
     # how it does: classes 2011-2023 held out, and the older classes
@@ -88,4 +90,5 @@ def position(pos):
 if __name__ == "__main__":
     say("The live prospect models retrained on B2S (QB: unchanged). live_on_b2s.py, Dec 22 2026"); T = pd.concat([position(p) for p in SPEC], ignore_index=True)
     for c in ("p_head", "p_second", "p_top", "p_any", "slot"): T[c] = T[c].round(3)
+    T["points"] = T.points.round(4)
     T.to_csv(os.path.join(HERE, "live_on_b2s.csv"), index=False); json.dump(OUT, open(os.path.join(HERE, "live_on_b2s.json"), "w"), indent=1); open(os.path.join(HERE, "live_on_b2s.txt"), "w").write("\n".join(lines) + "\n")
