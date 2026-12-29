@@ -34,7 +34,7 @@ N = open(os.path.join(ROOT, "NUMBERS.md"), encoding="utf-8").read(); row = lambd
 ch, pr, kp = (json.loads(V[k]) for k in ("cheap", "priced", "kept")); how = page[page.index("function uHow"):page.index("function nUsage")]
 want = [("N264", f"KTC line {int(V['line']):,}: {ch[0]}% of {ch[1]} below, {pr[0]}% of {pr[1]} above"), ("N264", f"{kp[0]}% and {kp[1]}% of a riser's extra work kept"), ("N264", f"{kp[2]}% when nobody was missing"), ("N264", f"{V['snap'][1:-1]}% of a one-game snap jump"), ("N264", f"{V['tgt'][1:-1]}% of a one-game target jump"), ("N264", "70% of 264")]
 ok("the lab's numbers on the page are the ones on record in NUMBERS.md", all(t in row(k) for k, t in want), [t for k, t in want if t not in row(k)])
-ok("and so are the ones in its text", "by 1.6 expected points a game" in how and "against 1.0 for the current" in how and "10 of 10 seasons" in how and "70% of the time over six weeks (2021–2025, 264 players)" in how and "+1.63 XFP" in row("N261") and "Movers list +1.04" in row("N261") and "10 of 10 seasons" in row("N261"))
+ok("and so are the ones in its text", "by 1.6 expected points a game" in how and "against 1.0 for the current" in how and "10 of 10 seasons" in how and "70% of the time over six weeks (2021–2025, 264 listings of 123 players)" in how and "+1.63 XFP" in row("N261") and "Movers list +1.04" in row("N261") and "10 of 10 seasons" in row("N261"))
 
 # 3. nothing from after the week: a season cut at Week 9 gives the same lists as the whole season
 S = bu.Season(ROOT, 2025); C = copy.deepcopy(S)
