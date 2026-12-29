@@ -20,7 +20,7 @@
 - **Locked for January:** the class of 2024, for Rookies 2.0 (a64b9ee) and for the averaged prospect odds (`p2-average-january`).
 - **8:05 am:** Fable confirmed the fixes (ba4e071), nothing new to fix. c8a7a4a: What changed still said Game 4 for quarterbacks; mended and tested (check_rookies_beta 416, check_prospects_beta 528). Fable's second build matches the odds to 0.00 points. FFToday (branch `fftoday`) and averaged weekly fits (`mix_average/`): REGISTER. Nothing goes in.
 - **8:21 am: Gemini (Neon) confirmed both pages at 17a63e3,** nothing new. Its first read (c8a7a4a) recounted every player and every number matched, but five sentences were wrong or unclear; mended in 17a63e3 (check_rookies_beta 417, check_prospects_beta 528), logged in feae2a8.
-- **Open:** the owner's `push`. main's Tuesday job rebuilds data/rookies-beta.json: merge main first and rebuild.
+- **Live Dec 29 as a03a1a4** (see the entry below on the missed-practice point).
 
 ### Dec 29, a point off a man who missed the last practice: built on branch `no-practice`, not pushed — Claude (Opus 5.6 builds; Fable 5.2 checks)
 - **The owner asked for it by name.** Lab: scripts/backtests/no_practice (6be09bc), **failed its filed rule**, and its real score ran before the plan was committed, by mistake (REGISTER). Main's own rule for now (no model changes until Week 18) gives way only to his word.
@@ -32,7 +32,8 @@
 - **Fable confirmed the mends (56e9a49). Gemini read the page lines:** one sentence to mend and four small points, all in a3ac0a3 (check_mix 69, the table's own note says it too).
 - **Gemini confirmed a3ac0a3, nothing new** (f13f289 logs it). Both checks are done.
 - **Ready together on local branch `dec29-live` (ea67c3c):** `two-oh-compare` (main 4593a30 merged in, page tests 417 and 528 on that merge) with `no-practice` merged in; one clash, two What changed lines, both kept. Projection tests pass on it (25, 23, 16).
-- **Open:** main's Tuesday data (last week it landed 9:36 am Chicago): merge it, rebuild data/rookies-beta.json with the branch's code, run the page tests, then the owner's `push`.
+- **Live Dec 29, 8:59 am, as a03a1a4 on the owner's `push`** (both 2.0 pages and this point; a fast-forward from 4593a30, before the Tuesday job had started, so that job builds the week's data with the new code). Tests on the pushed files: check_rookies_beta 417, check_prospects_beta 528, check_mix 69, check_proj_ranges 87, check_site no failure, check_rookies_refresh 64, six projection suites. The live files are the branch's, byte for byte (9:00 am).
+- **Open:** GitHub's checks on a03a1a4, and the Tuesday job's first run with the new Rookies 2.0 code.
 
 ### Dec 29, Neon's second look at the weekly projections: three ideas tested, none goes in — Claude (Opus 5.6 builds; Neon scouts; Fable 5.2 checks)
 - **Files:** scripts/backtests/neon2_proj/ (492df31 plan and code, 2324410 result), REGISTER, JANUARY_PROCESS. No live file.
