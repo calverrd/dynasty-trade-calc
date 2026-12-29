@@ -1,6 +1,8 @@
 # CLAUDE.md — working discipline for this repo
 
 Read NOTES.md first for how the site works. This file is about how to work on it.
+Before any work on how the site looks, read DESIGN.md as it is on main (`git show origin/main:DESIGN.md`; a copy in
+another branch or folder may be old): it says what each kind of button, badge, box and card gets.
 Every rule here exists because something went wrong without it.
 
 ## Working Discipline & Audit Rules
