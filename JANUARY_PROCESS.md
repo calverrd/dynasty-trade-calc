@@ -574,9 +574,10 @@ A draft of what the swap needs. Fable reads it at the first checkpoint (section 
 - **"Early declare" is mislabeled** on both prospect models: 3 or fewer college seasons with 6+ games, or under 21.5, is 64% of receivers. Fix the words, or the flag, at the refit.
 - **The 2024 class finishes Years 1-3 on Jan 10:** the first fresh class for the Late-Round 2024 version against ours (odds locked Dec 22). File the comparison before opening it.
 - **Decided Dec 29:** one order for all four positions, his odds at the six marks added up in points (NUMBERS N255 on `two-oh-compare`); the page says "about level with the draft". Rookies 2.0 averages its four forms (the owner's yes) and moves tight ends once, after the season (the owner, on Gemini's view).
-- **Two one-time reads of the class of 2024, odds already locked. Before any refit takes the class in:**
+- **Three one-time reads of the class of 2024, odds already locked. Before any refit takes the class in:**
   1. Prospects 2.0 averaged with v3 at WR and RB (Years 1-3): `p2-average-january`, `p2_average/january24.py --grade`. If it holds at a position it goes to the owner, RB first; if not it is dropped there, and in Rookies 2.0's draft-day number too (`rk-v3-prior`).
-  2. Rookies 2.0 averaged against picked, and tight ends' one move (Years 2-3): `two-oh-compare`, `rookies_v2/january24.py --grade`, PLAN.md Amendment 14.
+  2. An August order for Year 2, our place averaged with the redraft price (Years 2-3): `year2-price-fresh`, `year2_price/fresh.py --grade24`. It held on the class of 2023. If it holds again it goes to the owner, as an order and never as odds.
+  3. Rookies 2.0 averaged against picked, and tight ends' one move (Years 2-3): `two-oh-compare`, `rookies_v2/january24.py --grade`, PLAN.md Amendment 14.
 - **At the rebuild:** mend the Combine forty flags (eight backs in v3's rb_inputs.csv, six fullbacks in data/predraft-rb.json), then rerun what reads them.
 - **Before September:** Rookies 2.0's weekly job can't run in a class's first weeks: `current.py` stops unless every team has played 4 games (`own.min() >= 4`, from the old Years 1-3 odds). The new odds start at Game 1.
 - **Weekly number, small, the owner decides:** `add_context` in build_proj.py takes Sleeper's IR, PUP and Sus tags but not Out or Doubtful; about 7 men with a real role a season, teammates move 0.10 on average. It needs a guard for last week's tag. And men who didn't practise but play run about a point under their number (REGISTER, Dec 29).
