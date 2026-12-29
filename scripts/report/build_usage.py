@@ -16,7 +16,7 @@ MEAS, QMEAS = ["snap", "car", "tgt", "air", "xf"], ["pxf", "rxf", "carn", "att",
 FLOOR = 35                        # role score in one of the three windows: NUMBERS N37's floor
 MOVE = 8                          # usage must have moved this much, on the role score's scale without its points term: N261
 TOP, QTOP = 15, 5                 # players a side: N261 (QBs N262)
-LIMITED, USUAL = 0.5, 40          # newest game under half of usual snaps, usual 40%+: N41's own flag
+LIMITED, USUAL = 0.5, 40          # newest game at or under half of usual snaps, usual 40%+ (N41's own flag), and the same against the other games of his last 3, so an old role doesn't count as usual: N263
 OUTISH = re.compile(r"^(IR|PUP|NFI|Sus|Out|Doubtful)", re.I)
 MATE_XF = 5                       # a teammate counts as having had a role at 5+ XFP a game over 2+ games: N38's figure, text only
 CHARTED = .95                     # share of targets charted before first looks count, for a game and for the season: N263
@@ -60,7 +60,7 @@ class Season:
             u = lambda v: 100 * sum(w * v[k] for w, k in zip(U["w"][:4], MEAS[:4])) / U["top"]
             role = [br.role(pos, x, self.tc)["score"] for x in (be, now, [nw])]
             out.append(dict(id=i, n=p["n"], sl=p.get("sl"), pos=pos, tm=nw["tm"], lw=nw["w"], wk=[[(q["tm"], q["w"]) for q in x] for x in (be, now, [nw])], avg=avg([r["xf"] for r in g]), xf3=n3["xf"], x=[v[k] for v in (b, n3, n1) for k in MEAS], win={k: [b[k], n3[k], n1[k]] for k in MEAS},
-                            floor=max(role) >= FLOOR, u3=u(n3) - u(b), u1=u(n1) - u(e1), low=nw["snpp"] <= LIMITED * e1["snap"] and e1["snap"] >= USUAL, usual=e1["snap"], g=len(g)))
+                            floor=max(role) >= FLOOR, u3=u(n3) - u(b), u1=u(n1) - u(e1), low=all(nw["snpp"] <= LIMITED * v and v >= USUAL for v in (e1["snap"], avg([float(r["snpp"]) for r in now[:-1]]))), usual=e1["snap"], g=len(g)))
         return out
 
     def qbs(self, W):
@@ -91,7 +91,7 @@ def lists(R):
 
 
 def why(S, R, r):
-    """facts about the teammates at his position (a back's backs; for WR and TE, both) who had a role (MATE_XF): who missed his newest game and since when, who plays for another team now, who came back, whose work moved the other way.
+    """facts about the teammates at his position (a back's backs; for WR and TE, both) who had a role (MATE_XF): who missed his newest game and since when, who plays for another team now, who came back, whose work moved the other way (his newest game too).
     out: [name, last week he played for this team, his status on the day of the run, True when he has played since the listed man's newest game] (more than 4 weeks before counts for a riser only); gone: [name, new team]; other: [name, played under half his usual snaps, status]"""
     grp = ("RB",) if r["pos"] == "RB" else ("WR", "TE"); out, gone, back, st = [], [], [], lambda i: getattr(S, "inj", {}).get(str(S.SK[i].get("sl") or ""), [""])[0]
     for j, rs in S.team.get(r["tm"], {}).items():
@@ -105,7 +105,7 @@ def why(S, R, r):
         elif not any(q["w"] >= r["lw"] - 2 for q in bf): back.append((True, x, n))
     sg = 1 if r["list"] == "up" else -1; miss = {o[2][0] for o in out + gone}
     opp = sorted([(max(-q["u3"] * sg, -q["u1"] * sg), q["n"], [q["n"], bool(q["low"]), q["inj"] if OUTISH.match(q["inj"]) else ""]) for q in R if q["tm"] == r["tm"] and q["pos"] in grp and q["id"] != r["id"] and q["floor"] and q["n"] not in miss
-                  and max(-q["u3"] * sg, -q["u1"] * sg) >= MOVE and not (sg > 0 and q["lw"] < r["lw"])], reverse=True)
+                  and max(-q["u3"] * sg, -q["u1"] * sg) >= MOVE and -q["u1"] * sg > 0 and not (sg > 0 and q["lw"] < r["lw"])], reverse=True)
     top = lambda l, k: [n for _, _, n in sorted(l, key=lambda t: (t[0], t[1]), reverse=True)[:k]]; keep = lambda l: [o for o in l if o[0]] if sg < 0 else l      # a man long gone doesn't bear on a fall
     return dict(out=top(keep(out), 2), gone=top(keep(gone), 1), back=top(back, 1), other=[o[2] for o in opp[:1]])
 
@@ -159,7 +159,7 @@ def teams(S, R, W, C, reads):
             p = S.SK[i]; by = {r["w"]: r for r in rs if r["w"] <= W}
             if not by or not any(w in by for w in wk[-4:]): continue      # on the field in one of the team's last 4 games
             mean = lambda ws, k, s=1: round(s * avg([float(by[w][k] or 0) if w in by else 0.0 for w in ws]), 1) if any(w in by for w in ws) else None
-            cnt = lambda ws, k: sum(C.get((i, w), {}).get(k, 0) for w in ws if w in by); fl = lambda j, ws: (lambda v: None if v is None else round(v))(looks(C, i, [(tm, w) for w in ws], j == 0, by)) if any(w in by for w in ws) else None
+            cnt = lambda ws, k: sum(C.get((i, w), {}).get(k, 0) for w in ws if w in by) if any(w in by for w in ws) else None; fl = lambda j, ws: (lambda v: None if v is None else round(v))(looks(C, i, [(tm, w) for w in ws], j == 0, by)) if any(w in by for w in ws) else None
             q = dict(n=p["n"], pos=p["pos"], sl=p.get("sl"), g=len(by), snap=[mean(ws, "snpp") for ws in W3], tgt=[mean(ws, "tsh", 100) for ws in W3], xf=[mean(ws, "xf") for ws in W3])
             if p["pos"] == "RB":
                 q |= dict(car=[mean(ws, "carsh", 100) for ws in W3], bx=[round(100 * sum(by[w]["xf"] for w in ws if w in by) / t) if (t := sum(rbx[w] for w in ws)) and any(w in by for w in ws) else None for ws in W3])

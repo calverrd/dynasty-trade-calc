@@ -34,7 +34,7 @@ N = open(os.path.join(ROOT, "NUMBERS.md"), encoding="utf-8").read(); row = lambd
 ch, pr, kp = (json.loads(V[k]) for k in ("cheap", "priced", "kept")); how = page[page.index("function uHow"):page.index("function nUsage")]
 want = [("N264", f"KTC line {int(V['line']):,}: {ch[0]}% of {ch[1]} below, {pr[0]}% of {pr[1]} above"), ("N264", f"{kp[0]}% and {kp[1]}% of a riser's extra work kept"), ("N264", f"{kp[2]}% when nobody was missing"), ("N264", f"{V['snap'][1:-1]}% of a one-game snap jump"), ("N264", f"{V['tgt'][1:-1]}% of a one-game target jump"), ("N264", "70% of 264")]
 ok("the lab's numbers on the page are the ones on record in NUMBERS.md", all(t in row(k) for k, t in want), [t for k, t in want if t not in row(k)])
-ok("and so are the ones in its text", "by 1.6 expected points a game" in how and "against 1.0 for the current" in how and "10 of 10 seasons" in how and "70% of the time over six weeks (2021–2025, 264 listings of 123 players)" in how and "+1.63 XFP" in row("N261") and "Movers list +1.04" in row("N261") and "10 of 10 seasons" in row("N261"))
+ok("and so are the ones in its text", "by 1.7 expected points a game" in how and "against 1.0 for the current" in how and "10 of 10 seasons" in how and "70% of the time over six weeks (2021–2025, 264 listings of 123 players)" in how and "+1.72 XFP" in row("N261") and "Movers list +1.04" in row("N261") and "10 of 10 seasons" in row("N261"))
 
 # 3. nothing from after the week: a season cut at Week 9 gives the same lists as the whole season
 S = bu.Season(ROOT, 2025); C = copy.deepcopy(S)
@@ -55,6 +55,13 @@ for W in range(5, 18):
     seen["hurt"] += len(L["hurt"]); bad += [(W, "both", r["n"]) for r in L["down"] if r["low"]] + [(W, "size") for k in ("up", "down") if len(L[k]) > 15] + [(W, "qb") for k in ("qb_up", "qb_down") if len(L[k]) > 5 or any(r["pos"] != "QB" for r in L[k])]
 ok("every listed player moved 8+ the way the forecast says; the short-snap ones are apart", not bad, bad[:5]); ok("each list has players in it", min(seen.values()) > 20, seen)
 
+# "left early" is against what he played lately too, not only an old role (Gemini's page check: a man benched for six weeks stood there)
+def early(p, W): s = [q["snpp"] for q in p["rows"] if q["w"] <= W]; k = [q["snpp"] for q in p["rows"] if W - 3 <= q["w"] <= W][-3:]; h = lambda v: v >= 40 and s[-1] <= v / 2; return h(np.mean(s[:-1])), h(np.mean(k[:-1]))
+both, old = [], []
+for W in range(5, 18):
+    for r in S.players(W): a, b = early(S.SK[r["id"]], W); both.append(bool(r["low"]) == (a and b)); old.append(a and not b)
+ok("left early: half or less of both his season's snaps and his recent ones", all(both) and sum(old) >= 20, [both.count(False), sum(old)])
+
 # 4b. the line under a card, against the stats read again without the builder's code: who missed his newest game, since when, who changed teams, who came back, whose work moved the other way
 def facts(S, W, r, D):
     up = r["list"] == "up"; grp = ("RB",) if r["pos"] == "RB" else ("WR", "TE"); w = bu.why(S, D, r); e = []; every = {p["n"]: [(q["w"], q["tm"], float(q["xfp"] or 0)) for q in p["rows"] if q["w"] <= W] for p in S.P.values() if p["pos"] in grp}
@@ -69,7 +76,7 @@ def facts(S, W, r, D):
         if n not in role or n in miss or role[n][-1][0] >= r["lw"] - 2: e.append((n, "back"))
     for n, low, _ in w["other"]:
         q = next(q for q in D if q["n"] == n and q["tm"] == r["tm"] and q["pos"] in grp); mv = [-q[k] for k in ("u3", "u1")] if up else [q[k] for k in ("u3", "u1")]
-        if max(mv) < 8 or n in miss or low != bool(q["low"]): e.append((n, "other"))
+        if max(mv) < 8 or mv[1] <= 0 or n in miss or low != bool(q["low"]): e.append((n, "other"))
     return e
 wrong, cnt = [], dict(out=0, gone=0, back=0, other=0, long=0, since=0)
 for y in (2024, 2025):
@@ -84,6 +91,8 @@ D = [bu.forecast(M, r) for r in S.players(10)]; [r.__setitem__("inj", "") for r 
 ok("a man traded away plays for his new team; he isn't out (Shaheed, New Orleans to Seattle, 2025)", (g := bu.why(S, D, sh))["gone"] == [["Rashid Shaheed", "SEA"]] and not any(o[0] == "Rashid Shaheed" for o in g["out"]), bu.why(S, D, sh))
 si = next(i for i, p in S.P.items() if p["n"] == "Rashid Shaheed"); fake = {(si, w): dict(ez=1, fr=5) for w in range(1, 11)} | {("SEA", w): dict(fr=10) for w in range(1, 11)} | {"charted": {("SEA", w) for w in range(1, 11)}}; nw = len({q["w"] for q in S.SK[si]["rows"] if q["tm"] == "SEA" and q["w"] <= 10}); sg = len({q["w"] for rs in S.team["SEA"].values() for q in rs if q["w"] <= 10})
 p = next((p for p in bu.teams(S, D, 10, fake, True)["SEA"]["rec"] if p["n"] == "Rashid Shaheed"), {}); ok("a traded man's end-zone targets and first looks are only the ones for his new team", nw and p.get("ez", [0])[0] == nw and p["fr"][0] == round(50 * nw / sg), [p, nw, sg])
+T10 = bu.teams(S, D, 10, fake, True); off = [q for t in T10.values() for q in t["rb"] + t["rec"] if q["snap"][2] is None]; on_ = [q for t in T10.values() for q in t["rb"] + t["rec"] if q["snap"][2] is not None]
+ok("a man who didn't play the newest game has blanks there, not zeros", len(off) >= 10 and all(v[2] is None for q in off for k, v in q.items() if isinstance(v, list)) and all((q.get("i10") or q.get("ez"))[2] is not None for q in on_), off[:1])
 
 # 5. the weekly run on a copy of the site: a normal one, then with something wrong each time
 def run(change=None, args=(), files=None, again=False):
