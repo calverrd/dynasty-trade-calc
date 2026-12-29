@@ -1,0 +1,31 @@
+Real dynasty startup drafts (one QB, 12 teams), men matched / not matched: 2015 148; 2016 183 / Lache Seastrunk, Marcus Lattimore, Maurice Jones-Drew; 2017 190 / Bucky Hodges; 2018 183; 2019 187; 2020 171; 2021 136; 2022 175; 2023 156
+4053 men-seasons, 5 with no birth date (given the usual age of their year)
+
+The estimate where there is no dynasty draft, each year from a fit on the others (places missed over the first 100 real ones; the same for the redraft order, the keeper order):
+  2015: 19.4; 25.8, 31.6 (match in log places 0.81)
+  2016: 42.9; 45.4, 61.2 (match in log places 0.84)
+  2017: 15.4; 19.6, 32.2 (match in log places 0.90)
+  2018: 14.7; 19.1, 25.9 (match in log places 0.87)
+  2019: 18.7; 22.3, 31.3 (match in log places 0.88)
+  2020: 17.9; 17.3, 19.7 (match in log places 0.88)
+  2021: 23.8; 20.2, 20.1 (match in log places 0.86)
+  2022: 15.4; 18.6, 18.7 (match in log places 0.88)
+  2023: 16.7; 19.9, 20.0 (match in log places 0.81)
+  average 20.5; 23.1, 29.0 (0.86); the estimate is closest in 7 of 9
+
+Superflex: a QB's place from his one-QB place, learned on the experts' two lists of late August 2021-2023 (95 QBs), each year from the other two: misses by 3.9 places; left at his one-QB place he'd miss by 60.3
+Tight end premium, how many places a tight end moves up on average (first 200 places): one QB +0.5 22.9; +1.0 38.1; superflex +0.5 21.7; +1.0 34.8
+
+Today's KeepTradeCut value at places 1, 12, 24, 48, 100, 150, 200, 300: one QB 9999, 7207, 6327, 5572, 4111, 3367, 2838, 1802; superflex 9999, 7273, 6221, 5365, 3553, 2775, 2375, 1585
+2011 (estimated), one QB: Adrian Peterson, Ray Rice, Arian Foster, Chris Johnson, LeSean McCoy, Jamaal Charles, Aaron Rodgers, Andre Johnson, Calvin Johnson, Maurice Jones-Drew, Rashard Mendenhall, Hakeem Nicks, Roddy White, Larry Fitzgerald
+2011, superflex: Aaron Rodgers, Mike Vick, Tom Brady, Drew Brees, Philip Rivers, Tony Romo, Adrian Peterson, Matt Ryan, Peyton Manning, Ray Rice, Arian Foster, Matt Schaub, Chris Johnson, Ben Roethlisberger
+2014 (estimated), one QB: LeSean McCoy, Jamaal Charles, Calvin Johnson, Matt Forte, Demaryius Thomas, Eddie Lacy, Dez Bryant, Jimmy Graham, A.J. Green, Julio Jones, Giovani Bernard, Montee Ball, Peyton Manning, Brandon Marshall
+2014, superflex: Peyton Manning, Aaron Rodgers, Drew Brees, Andrew Luck, Matthew Stafford, LeSean McCoy, Jamaal Charles, Calvin Johnson, Matt Forte, Demaryius Thomas, Nick Foles, Eddie Lacy, Dez Bryant, Jimmy Graham
+2015, one QB: Odell Beckham Jr., Dez Bryant, Julio Jones, Le'Veon Bell, Antonio Brown, Rob Gronkowski, Andrew Luck, Mike Evans, A.J. Green, Demaryius Thomas, Eddie Lacy, Aaron Rodgers, Randall Cobb, Alshon Jeffery
+2015, superflex: Andrew Luck, Aaron Rodgers, Russell Wilson, Odell Beckham Jr., Dez Bryant, Julio Jones, Cam Newton, Le'Veon Bell, Antonio Brown, Rob Gronkowski, Matt Ryan, Mike Evans, A.J. Green, Demaryius Thomas
+2019, one QB: Saquon Barkley, Christian McCaffrey, Alvin Kamara, Ezekiel Elliott, DeAndre Hopkins, Odell Beckham Jr., Davante Adams, JuJu Smith-Schuster, Michael Thomas, David Johnson, Joe Mixon, Nick Chubb, Melvin Gordon, Mike Evans
+2019, superflex: Patrick Mahomes, Saquon Barkley, Christian McCaffrey, Alvin Kamara, Ezekiel Elliott, DeAndre Hopkins, Deshaun Watson, Andrew Luck, Odell Beckham Jr., Baker Mayfield, Aaron Rodgers, Davante Adams, JuJu Smith-Schuster, Michael Thomas
+2023, one QB: Ja'Marr Chase, Justin Jefferson, Jonathan Taylor, Breece Hall, Bijan Robinson, A.J. Brown, Jaylen Waddle, Christian McCaffrey, Garrett Wilson, Saquon Barkley, Travis Etienne, Amon-Ra St. Brown, Kenneth Walker III, Chris Olave
+2023, superflex: Patrick Mahomes, Josh Allen, Jalen Hurts, Joe Burrow, Ja'Marr Chase, Justin Jefferson, Lamar Jackson, Justin Herbert, Jonathan Taylor, Breece Hall, Trevor Lawrence, Bijan Robinson, Justin Fields, A.J. Brown
+
+Kept: the first 320 each year, 3980 rows; by year 2011 287, 2012 290, 2013 286, 2014 294, 2015 315, 2016 326, 2017 321, 2018 322, 2019 323, 2020 326, 2021 299, 2022 282, 2023 309
