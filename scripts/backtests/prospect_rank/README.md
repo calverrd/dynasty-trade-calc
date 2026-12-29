@@ -1,6 +1,6 @@
 # Do our prospect odds beat draft capital? (run once, Dec 28 2026)
 
-**Answer: not shown at any position, and at receiver Prospects 2.0 is worse.** Plan, rule and code were filed before the run (PLAN.md). Not yet checked by Fable. Nothing on the site changed.
+**Answer: not shown at any position, and at receiver Prospects 2.0 is worse.** Plan, rule and code were filed before the run (PLAN.md). Fable's check (Dec 28): stands, in separate code; also worse forward in time, 0 of 8 classes. Nothing on the site changed.
 Classes 2011-2023, drafted players, each class held out. Share of pairs within a class in the right order, counted by points apart, graded on the best two of Years 1-3 averaged (QB best one; TE 1.5 a catch). 98.75% ranges.
 
 | | Draft pick | The original | Prospects 2.0 | 2.0 minus draft pick | Classes better | Verdict |

@@ -31,3 +31,5 @@ Each form alone, no verdict: pairs against draft order / against the tab / error
   yards       +0.70% [95% -0.60%, +1.91%], better in 8 of 13 / +3.05% / +0.0067, +0.0119 / 7, 16 ; dealt-out college numbers do as well 0% of the time
   early_yards +0.60% [95% -0.97%, +2.03%], better in 9 of 13 / +2.96% / +0.0059, +0.0067 / 9, 17 ; dealt-out college numbers do as well 0% of the time
   shared      -0.14% [95% -1.72%, +1.42%], better in 7 of 13 / +2.22% / +0.0089, +0.0114 / 8, 15 ; dealt-out college numbers do as well 12% of the time
+
+[Note added Dec 28 after Fable's check: not a pass. No form changed the odds, so rules 3 and 4 tested nothing, and rule 1 compared two sorts. README.md has the corrected reading. The lines above are the run as printed.]
