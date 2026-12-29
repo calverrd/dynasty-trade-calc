@@ -10,7 +10,7 @@ The page was first built with a weekly file from Monday night and a schedule fro
   8. the Tuesday run itself, its builders replaced by stand-ins: a gap (a yellow note, or red on the week's last slot), nothing new, a step that fails, data that looks wrong, a good week. Whatever goes wrong, every file is what it was
   9. its job in stats-refresh.yml: after the live one, on main as it is by then, committing the files the run writes and no others; the live job never touches them
 usage: python3 tests/site/check_rookies_refresh.py [repo root]"""
-import contextlib, copy, csv, io, json, os, re, shutil, sys, tempfile
+import contextlib, copy, csv, importlib.util, io, json, os, re, shutil, subprocess, sys, tempfile
 
 ROOT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else "."); LAB = os.path.join(ROOT, "scripts", "backtests", "rookies_v2"); sys.path.insert(0, LAB)
 import refresh as R  # noqa: E402
@@ -51,6 +51,30 @@ for f in [f"{p}_weeks.csv" for p in R.POS] + ["source_check.json"]: shutil.copy(
 R.HERE, R.STAMP = t, os.path.join(t, "source_check.json"); ok("6. a copy passes too", R.passed(D["season"], D["through"]) == "")
 with open(os.path.join(t, "te_weeks.csv"), "a") as h: h.write("2026,95,15,15,H,0,0,0,0,0,0,0,0\n")
 ok("6. a changed week file is refused", "aren't the ones" in R.passed(D["season"], D["through"])); os.remove(R.STAMP); ok("6. so is a missing record", "run refresh.py" in R.passed(D["season"], D["through"]))
+
+# ---------------------------------------------------------------- 6b. a man whose teams have played 16 games in 16 weeks (Dec 29 2026: Justin Joly changed teams and missed his bye, and the Tuesday run stopped)
+ok("6b. before the season is over his odds stop at game 15 (QB 16), however many games his teams have played", [R.shown(k, one) for k, one in ((3, False), (15, False), (16, False), (17, False), ("16", False), (15, True), (16, True), (17, True))] == [3, 15, 15, 15, 15, 15, 16, 16])
+bad = [r[0] for p, v in D["pos"].items() if not v["over"] for r in v["rows"] if r[1] == D["season"] and (len(r[v["fields"].index("v")]) != R.shown(r[v["fields"].index("k")], p == "QB") or None in r[v["fields"].index("v")])]; ok("6b. on the page: a number after every game that counts, none missing", not bad, bad[:5])
+
+def one_game_more(broken=False):
+    """the real builder on a copy of the site, with one more team game for a rookie whose odds after game 15 are in (this season's, not a QB); None when there's nobody (a season just started or over). broken: the builder as it was before Dec 29"""
+    with tempfile.TemporaryDirectory() as d:
+        shutil.copytree(os.path.join(ROOT, "scripts", "backtests"), os.path.join(d, "scripts", "backtests"), ignore=lambda at, names: [n for n in names if n.startswith("locked") or (at.endswith("backtests") and n not in ("rookies_v2", "prospects_v3", "refresh"))]); [os.symlink(os.path.join(ROOT, "scripts", n), os.path.join(d, "scripts", n)) for n in os.listdir(os.path.join(ROOT, "scripts")) if n != "backtests"]; os.makedirs(os.path.join(d, "data")); shutil.copy(os.path.join(ROOT, "data", "rookie-y2.json"), os.path.join(d, "data"))
+        lab = os.path.join(d, "scripts", "backtests", "rookies_v2"); who = None
+        for p in ("wr", "rb", "te"):
+            f = os.path.join(lab, f"{p}_current.csv"); T = list(csv.DictReader(open(f, encoding="utf-8"))); r = next((r for r in T if r["yr"] == str(D["season"]) and r["y1"] == "" and r.get("y24_g15")), None)
+            if r and not who:
+                r["team_games"] = "16"; who = (p.upper(), r["name"])
+                with open(f, "w", newline="", encoding="utf-8") as h: w = csv.DictWriter(h, T[0]); w.writeheader(); w.writerows(T)
+        if not who: return None
+        if broken: f = os.path.join(lab, "make_beta_json.py"); b = open(f, encoding="utf-8").read(); open(f, "w", encoding="utf-8").write(b.replace('refresh.shown(r["team_games"], one)', 'int(r["team_games"])').replace("refresh.shown(r.team_games, one)", "int(r.team_games)"))
+        q = subprocess.run([sys.executable, os.path.join(lab, "make_beta_json.py")], capture_output=True, text=True); f = os.path.join(d, "data", "rookies-beta.json"); row = None
+        if q.returncode == 0: v = json.load(open(f, encoding="utf-8"))["pos"][who[0]]; row = next(dict(zip(v["fields"], r)) for r in v["rows"] if r[0] == who[1] and r[1] == D["season"])
+        return q.returncode, who, row, q.stderr[-300:]
+lib = all(importlib.util.find_spec(m) for m in ("pandas", "sklearn")); a, b = (one_game_more(), one_game_more(True)) if lib else (None, None)
+if not lib: print("     6b. (pandas or scikit-learn isn't installed: the builder isn't run here)")
+elif a is None: print("     6b. (nobody this season has odds after game 15 yet, or the season is over: the builder isn't run on a 16-game rookie today)")
+else: ok("6b. the builder itself, on a rookie with 16 team games before the season is over: it finishes, says 16 games and shows 15 numbers", a[0] == 0 and a[2]["k"] == 16 and len(a[2]["v"]) == 15 and None not in a[2]["v"], a); ok("6b. (as it was before the fix, it stops there)", b[0] != 0 and "TypeError" in b[3], b)
 
 # ---------------------------------------------------------------- 7. what changed
 NOW, W = D["season"], D["through"]; text = open(os.path.join(LAB, "wr_weeks.csv"), encoding="utf-8").read(); H, *body = text.splitlines(); at = {c: i for i, c in enumerate(H.split(","))}; mine = [i for i, l in enumerate(body) if l.split(",")[at["yr"]] == str(NOW)]
