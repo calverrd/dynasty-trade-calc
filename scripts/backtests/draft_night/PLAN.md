@@ -75,6 +75,13 @@ The J65 record rebuilt first (A +8.2, B +8.3, C +11.1, D +16.3) or the run stops
 **Look 4's result (Dec 29, 3:46 pm, out/look4.txt).** An average of 3 real drafts misses by 1.9 places (the night's price 4.2), of 5 by 1.5, of 8 by 1.2. At 3 drafts the tested list keeps +4.4% of +8.1% in superflex and +12.1% of +13.5% in one QB: **the tested list takes over at 3 real drafts of the format**, the count the board already waits for (N215).
 
 # What the four looks say, for the page (nothing here is live)
+**Corrected Dec 29, after Fable's check ("numbers reproduce, the reading is too strong") and J72 (../draft_list_v2/PLAN.md).** Where a line below differs from J72, J72 stands:
+- **Item 6 is withdrawn.** The wrong prices here were random; the real estimate's error goes with our odds (correlation −0.36, Fable), and superflex's +4% moved with the random seed. With the estimate's own errors: superflex +1.5% (4 of 13), one QB −2.8% (6 of 13), about even with a room that already knows the real prices.
+- **Item 2** stands on J72's test (superflex half and half; one QB half and half with the slide), not on this one.
+- **Items 1 and 3:** three FINISHED drafts, and drafts under way are mixed into the estimate before that (J72 step 4).
+- **Item 4:** what was tried is one flat number for each position by league, not every way the settings could go through the market's half.
+- **Part 1's window** starts at 7 am Central on the draft's last day (day −0.5), not at its end as the plan says.
+
 1. **Before 3 real drafts of the format are in:** the price is P4 (his NFL pick, the experts' last order from before the draft's end, his position; a QB's own slope), not the stand-in and not last year's values. **No TE premium shift:** it passed on P3 by 0.04 of a place, but on top of P4 it adds nothing (−0.001 of a place, closer in 2 of 6 classes; build.py prints it), so it's left out. Real leagues with a full premium take TEs about 8% earlier than half-premium ones (12th instead of 13th).
 2. **The list that evening** is half that price and half our value; in one-QB leagues it also moves a man down as the room passes him.
 3. **From 3 real drafts on:** J65's list as it is, three quarters and a quarter.

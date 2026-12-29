@@ -6,7 +6,7 @@ draft_night_fit.json beside it. The page turns a man's NFL pick, his place in th
 (data/rookie-adp.json) or the days are over. Standard library only.
 
 usage: draft_night.py <repo root> <season> [the experts' csv, instead of the download]
-Nothing is written, and the exit code is 0, when: the file is dated after the draft's last day (the one already written stays), it's older than OLDEST days, or its rookies aren't this class yet.
+Nothing is written, and the exit code is 0, when: the file is dated after the draft's last day (the one already written stays), it's older than OLDEST days, its rookies aren't this class yet, or its superflex page doesn't have them.
 """
 import csv, io, json, os, sys, urllib.request
 from datetime import date, timedelta
@@ -17,7 +17,7 @@ from rookie_adp import DRAFT_END  # noqa: E402  (one table of the drafts' last d
 URL = "https://raw.githubusercontent.com/dynastyprocess/data/master/files/db_fpecr_latest.csv"
 POS = ("QB", "RB", "WR", "TE")
 OLDEST = 45      # NUMBERS.md N269: days before the draft's end an order may be from; the lab's were all a day old, and the page says how old this one is
-SAME = 0.5       # N269: this share of its first 36 names has to be on the site's list of the class (the experts' rookie page shows last year's class until winter)
+SAME = 0.5       # N269: this share of its first 36 names has to be on the site's list of the class (the experts' rookie page shows last year's class until winter), and on their superflex page
 norm = lambda s: "".join(c for c in str(s).lower().replace(" jr", "").replace(" sr", "").replace(" iii", "").replace(" ii", "") if c.isalpha())
 
 
@@ -25,13 +25,15 @@ def build(root, season, text):
     rows = [r for r in csv.DictReader(io.StringIO(text)) if r.get("page_type") in ("dynasty-rk", "dynasty-op") and r.get("pos") in POS and r.get("ecr") not in (None, "", "NA")]
     rk = sorted((r for r in rows if r["page_type"] == "dynasty-rk"), key=lambda r: float(r["ecr"])); op = sorted((r for r in rows if r["page_type"] == "dynasty-op"), key=lambda r: float(r["ecr"]))
     if not rk or not op: return None, "the experts' file has no rookie or superflex list"
-    end, day = date.fromisoformat(DRAFT_END[season]), date.fromisoformat(rk[0]["scrape_date"])
+    end, day = date.fromisoformat(DRAFT_END[season]), max(date.fromisoformat(r["scrape_date"]) for r in rk + op)      # the later of the two pages: neither may know the picks
     if day > end: return None, f"the experts' file is from {day}, after the draft ended ({end}); the one written before it stays"
     if (end - day).days > OLDEST: return None, f"the experts' file is from {day}, more than {OLDEST} days before the draft ends ({end})"
     beta = json.load(open(os.path.join(root, "data", "prospects-beta.json"))); cls = {(p, norm(a[v["fields"].index("n")])) for p, v in beta["pos"].items() for a in v["rows"] if a[v["fields"].index("yr")] == season}
     top = rk[:36]; same = sum((r["pos"], norm(r["player"])) in cls for r in top) / len(top)
     if same < SAME: return None, f"only {same:.0%} of the experts' first {len(top)} rookies are on the site's {season} list: not this class yet"
-    ids = {r["id"] for r in rk}; names = lambda q: [[r["pos"], r["player"]] for r in q]; fit = json.load(open(os.path.join(root, "scripts", "drafts", "draft_night_fit.json")))
+    ids = {r["id"] for r in rk}; on = sum(r["id"] in {q["id"] for q in op} for r in top) / len(top)
+    if on < SAME: return None, f"only {on:.0%} of the experts' first {len(top)} rookies are on their superflex page: no superflex order to use"
+    names = lambda q: [[r["pos"], r["player"]] for r in q]; fit = json.load(open(os.path.join(root, "scripts", "drafts", "draft_night_fit.json")))
     return dict(season=season, asof=str(day), last=str(end), until=f"{end + timedelta(days=fit['days'])}T23:59-05:00", sf=names(r for r in op if r["id"] in ids), oneqb=names(rk), **{k: fit[k] for k in ("fit", "forms", "miss", "record")}), f"{season}: the experts' order of {day}, {len(rk)} rookies"
 
 

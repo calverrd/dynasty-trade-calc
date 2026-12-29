@@ -10,6 +10,10 @@ on:
     - cron: "5 */2 25-30 4 *"
     - cron: "5 */2 1-9 5 *"
     - cron: "5 10 10-31 5 *"
+    - cron: "20,50 20-23 25-30 4 *"      # these four: every half hour from 3pm to midnight Central on the day the draft ends (between Apr 25 and May 1), for a 7pm draft that evening
+    - cron: "20,50 0-4 26-30 4 *"        # (N215; J72 step 4: drafts under way sharpen the estimate). GitHub can start a job an hour late: press Run workflow at 6:30pm
+    - cron: "20,50 20-23 1 5 *"
+    - cron: "20,50 0-4 1,2 5 *"
     - cron: "5 10 * 6-8 *"
   workflow_dispatch:
 
@@ -42,7 +46,7 @@ jobs:
           path: .adp-state
           key: adp-state-${{ github.run_id }}
           restore-keys: adp-state-
-      # the experts' last order from before the draft ends -> data/draft-night.json, what the board goes by that evening until three real drafts are in (J71). It never fails the job:
+      # the experts' last order from before the draft ends -> data/draft-night.json, what the board starts from that evening until three real drafts are finished (J71). It never fails the job:
       # a file it can't use leaves the one already written. Run it by hand in mid-April for the rehearsal.
       - name: The experts' order for draft night
         run: python scripts/drafts/draft_night.py . "$(date -u +%Y)"
@@ -57,7 +61,8 @@ jobs:
         with:
           path: .adp-state
           key: adp-state-${{ github.run_id }}
-      - name: Commit if anything changed
+      - name: Commit if anything changed      # also when the drafts couldn't be read: the experts' order may be new, and a failed read leaves its own file as it was
+        if: ${{ !cancelled() }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

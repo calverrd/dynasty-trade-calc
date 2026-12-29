@@ -73,3 +73,23 @@ On the evening the same with the look ahead reading the estimate in place of the
 **Reported:** real drafts of 2021-2023 (O straight down); O with the NFL pick in place of our odds; Round 1 alone, and Rounds 2 on.
 **Seen before:** J65 looked at our value alone on stand-in prices (about even in superflex, ahead in one QB with a range that crossed 0); step 1 here had a quarter market at +1.0% and +14.4%.
 **Where I'd look hardest:** the odds were designed on these classes, so the more weight they get, the more this flatters them. The NFL-pick line is the check on that.
+
+- Dec 29, 4:33 pm: ours.py, once (out/ours.txt), after a dry run on shuffled results.
+
+**Step 5's result. Our model alone is level with the market; the two together beat either.**
+
+| Over drafting by the real price | Superflex | One QB |
+|---|---|---|
+| Our model alone | +0.2% [-15, +18], ahead in 4 of 13 | +0.3% [-20, +23], 5 of 13 |
+| Our model alone, waiting when he'll last | +4.2%, 6 of 13 | +10.6%, 6 of 13 |
+| Today's list, three quarters price | +7.3% [+4, +11], 10 of 13 | +6.4% [+1, +12], 9 of 13 |
+
+Nothing passes against today's list or the evening's. In Round 1 our model alone was 5.8% behind the price in superflex; today's list was 5.1% ahead. Our model gives more than the NFL pick alone (-2.3%, -13.9%).
+**On the evening itself** the price is only an estimate, and our model alone does about as well as the evening's list (superflex +0.2 against +1.5, one QB +0.3 against -2.2). So that night no draft is needed; real drafts are what turn "level" into "ahead" once they come.
+Looking ahead is worth more the less the price is in the list (+4 and +10 on our model alone, nothing on today's list), because today's list already takes the market into account.
+
+# Where this leaves the page
+1. The usual list: unchanged. Its note quotes its record at real prices (record.py).
+2. The evening: half and half, the slide in one QB, as J71 built. The estimate with real drafts mixed in as they come; the usual weights at three finished.
+3. January: the 2024 class, today's list by J65's rule, and one QB's challenger by step 4's.
+Fourteen looks here (four in step 2, two in step 3, one in step 4, three forms against two lists in step 5, one regrade), on J65's thirteen classes.

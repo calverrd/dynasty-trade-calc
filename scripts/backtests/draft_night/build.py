@@ -40,7 +40,7 @@ if __name__ == "__main__":
     n = [int((L.D.yr == y).sum()) for y in M.C13]; sd = {"sf": K.spread_for(e, n), "oneqb": K.spread_for(f, n)}; premium4(L, DR, FR)      # printed for the record: it does not pass on top of P4 (Dec 29), so the page has no TE shift
     tgt = lambda R, FR, y: (FR[y].loc[list(R[y][0])], np.array([R[y][0][i][0] for i in R[y][0]], float)); b0, b1 = K.fit4([tgt(R, FR, y) for y in CLS]), K.fit4([tgt(R1, FR1, y) for y in CLS]); names = ("one", "pick", "ex", "QB", "RB", "TE", "qbpick"); r5 = lambda v: round(float(v), 5)
     room = M.ROOM[1] * np.pi / 3 ** .5; out = dict(built="J71, classes %d-%d" % (CLS[0], CLS[-1]), fit=dict(sf={k: r5(v) for k, v in zip(names, b0)}, oneqb={k: r5(v) for k, v in zip(names, b1)}), miss=dict(sf=round(e, 1), oneqb=round(f, 1)),
-        forms=dict(superflex=dict(w=.5, slide=0), oneqb=dict(w=.5, slide=round((sd["oneqb"] ** 2 + room ** 2) ** .5, 3))), record=dict(n=13, classes=[2011, 2023], superflex=dict(avg=4.0, up=8, slot=-4.3), oneqb=dict(avg=18.8, up=9, slot=5.9)), days=3)
+        forms=dict(superflex=dict(w=.5, slide=0), oneqb=dict(w=.5, slide=round((sd["oneqb"] ** 2 + room ** 2) ** .5, 3))), record=json.load(open(FIT))["record"], days=3)      # the record is ../draft_list_v2/record.py's (J72, step 3); J71's own (+4.0, +18.8) had random price errors and is withdrawn
     json.dump(out, open(FIT, "w"), indent=1); print(open(FIT).read())
     # cases: the class of 2023 valued here on the night's price, four leagues, before pick 1 and after 12
     cases = []; DLF = json.load(open(os.path.join(ROOT, "data", "draft-list.json"))); D = L.D

@@ -5,14 +5,14 @@ ROOT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else "."); SCRIPT = f"{R
 res = []; ok = lambda c, n, x="": (res.append(bool(c)), print(("ok   " if c else "FAIL ") + n + ("" if c else f" :: {x}"[:600])))
 T = tempfile.mkdtemp(); os.makedirs(f"{T}/data"); os.makedirs(f"{T}/scripts/drafts"); shutil.copy(f"{ROOT}/scripts/drafts/draft_night_fit.json", f"{T}/scripts/drafts/"); FIT = json.load(open(f"{T}/scripts/drafts/draft_night_fit.json"))
 POS = ["QB", "RB", "WR", "TE"]; cls = [(POS[i % 4], f"Rookie Man{chr(97 + i // 26)}{chr(97 + i % 26)}" + (" Jr." if i == 5 else "")) for i in range(60)]
-json.dump({"pos": {p: {"fields": ["yr", "n"], "rows": [[2027, n.replace(" Jr.", "")] for q, n in cls if q == p] + [[2026, f"Old {p}"]]} for p in POS}}, open(f"{T}/data/prospects-beta.json", "w"))
+json.dump({"pos": {p: {"fields": ["yr", "n"], "rows": [[2027, n.replace(" Jr.", "")] for q, n in cls if q == p] + [[2026, f"Old {p}"]] + [[2026, "Last Years " + n.replace(" Jr.", "")] for q, n in cls if q == p]} for p in POS}}, open(f"{T}/data/prospects-beta.json", "w"))
 F = ["fp_page", "page_type", "ecr_type", "player", "id", "pos", "ecr", "scrape_date"]
-def sheet(day, men=cls, sf=True, rk=True, cols=F):
+def sheet(day, men=cls, sf=True, rk=True, cols=F, drop=0, opday=None):
     """The one-QB rookie page in the order of `men`, and the superflex page with the QBs first, veterans mixed in, rows shuffled, a kicker and a man with no rank that don't count."""
     rows = [dict(page_type="dynasty-rk", player=n, id=str(i), pos=p, ecr=str(i + 1.5)) for i, (p, n) in enumerate(men)] if rk else []
-    if sf: rows += [dict(page_type="dynasty-op", player=n, id=str(i), pos=p, ecr=str(20 + (0 if p == "QB" else 200) + i)) for i, (p, n) in enumerate(men)] + [dict(page_type="dynasty-op", player=f"Veteran {i}", id=f"v{i}", pos="QB", ecr=str(i + 1)) for i in range(15)]
+    if sf: rows += [dict(page_type="dynasty-op", player=n, id=str(i), pos=p, ecr=str(20 + (0 if p == "QB" else 200) + i)) for i, (p, n) in enumerate(men) if i >= drop] + [dict(page_type="dynasty-op", player=f"Veteran {i}", id=f"v{i}", pos="QB", ecr=str(i + 1)) for i in range(15)]
     rows += [dict(page_type="dynasty-rk", player="Kick Er", id="k", pos="K", ecr="1"), dict(page_type="dynasty-rk", player="No Rank", id="n", pos="WR", ecr="NA"), dict(page_type="redraft-op", player="Else Where", id="e", pos="WR", ecr="1")]
-    o = io.StringIO(); w = csv.DictWriter(o, cols, extrasaction="ignore"); w.writeheader(); [w.writerow({**r, "fp_page": "x", "ecr_type": "x", "scrape_date": day}) for r in rows[::-1]]; return o.getvalue()
+    o = io.StringIO(); w = csv.DictWriter(o, cols, extrasaction="ignore"); w.writeheader(); [w.writerow({**r, "fp_page": "x", "ecr_type": "x", "scrape_date": opday if opday and r["page_type"] == "dynasty-op" else day}) for r in rows[::-1]]; return o.getvalue()
 OUT = f"{T}/data/draft-night.json"
 def go(text, season="2027"):
     f = f"{T}/experts.csv"; open(f, "w", encoding="utf8").write(text) if text is not None else (os.path.exists(f) and os.remove(f))
@@ -25,6 +25,9 @@ b4 = open(OUT).read(); same = lambda: open(OUT).read() == b4 and not os.path.exi
 for name, text, words, season in [
     ("a file dated after the draft (it already knows the picks)", sheet("2027-05-07"), "after the draft ended", "2027"),
     ("last year's rookies still on the page", sheet("2027-04-30", [(p, "Last Years " + n) for p, n in cls]), "not this class yet", "2027"),
+    ("a superflex page with no rookies on it", sheet("2027-04-30", drop=60), "no superflex order to use", "2027"),
+    ("a superflex page with 17 of the first 36", sheet("2027-04-30", drop=19), "47%", "2027"),
+    ("a superflex page dated after the draft beside an older rookie page", sheet("2027-04-30", opday="2027-05-08"), "after the draft ended", "2027"),
     ("no superflex list", sheet("2027-04-30", sf=False), "no rookie or superflex list", "2027"),
     ("no rookie list", sheet("2027-04-30", rk=False), "no rookie or superflex list", "2027"),
     ("the date column gone", sheet("2027-04-30", cols=F[:-1]), "::warning::draft night: KeyError", "2027"),
