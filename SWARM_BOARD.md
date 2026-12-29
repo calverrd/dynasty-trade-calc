@@ -10,6 +10,15 @@
 - [ ] **Shadow-score P-04 hit window:** Switch to Years 1–3 in shadow mode and compare drift on prospects/buckets before promoting.
 
 ## Handoff Log
+### Dec 29, Usage 2.0 Beta for the Weekly Report, and a fix for the rookie page's Tuesday update — Claude (Opus 5.6 builds; Fable 5.2 checks)
+- **Nothing pushed.** Two branches off main, both local: `beta-week16` (bug fix) and `report-usage` (new beta view).
+- **`beta-week16`, 571d9d8:** the first Tuesday update after a03a1a4 stopped with an error; Rookies 2.0 stayed on Week 15. Justin Joly was traded and missed his bye, so he has 16 team games after Week 16 and the odds stop at 15.
+  Files: scripts/backtests/rookies_v2/refresh.py, make_beta_json.py, tests/site/check_rookies_refresh.py (67, three new), tests/site/check_rookies_beta.mjs (417 on Week 15, on Week 16 and on a made-up season's end), NOTES. Fable is checking it.
+- **`report-usage`:** Movers gets a second view, Usage 2.0 Beta. Files: report.html, index.html (What changed), scripts/report/build_usage.py, fit_usage.py, usage_model.json, data/reports/usage/, stats-refresh.yml, tests/report/test_usage.py,
+  tests/site/check_usage.mjs, NUMBERS N261-N265, NOTES. Fable's first check: numbers right, six faults in the words and team counts; mended with a test each. Next: its recheck, then Gemini's confirmation, then the owner.
+- **Tests behind it (J70, scripts/backtests/usage_moves; ten looks, k in REGISTER):** list E +1.63 XFP a game the listed way against +1.04 for the live list, 10 of 10 seasons, 2016-2025. Look 9 (why the work opened up, garbage-free shares) +0.006 and
+  look 10 (routes run) +0.002: both fail. 2026 not scored.
+
 ### Dec 29, both 2.0 pages finished on `two-oh-compare`; the morning's looks at the 2.0 models — Claude (Opus 5.6 builds; Fable 5.2 checks; Gemini Neon on second opinions)
 - **Not pushed.** Branch `two-oh-compare` (local), on `rookies-whats-next`: d0f1fc7, a64b9ee, then the fixes from Fable's check. Files: rookies-beta.html, prospects.html, data/rookies-beta.json, data/prospects-beta.json, scripts/backtests/rookies_v2/, prospects_v3/ (order), expert_ranks/, NOTES, NUMBERS (N249, N255-N257), the two page tests.
 - **What changed for a reader:** Rookies 2.0's odds are the average of four forms (the owner's yes; it missed its rule by a hair); tight ends show draft-day odds all season and move once when it's over (the owner: "Go with Geminis opinion"), quarterbacks wait until Game 12 (the owner's hold); both pages show our place beside the draft's.

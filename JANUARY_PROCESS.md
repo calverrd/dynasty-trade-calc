@@ -625,5 +625,7 @@ A second view on Movers: who is gaining and losing work, by a forecast of usage 
 2. **Then the owner's call:** does it replace the Movers list? What reads that list has to move with it: the written column, Scout's riser and faller cards, the player card's calls, the N44 tags. Their records were graded on the old list.
 3. **Refit `usage_model.json` with 2026 in it** before next season (`fit_usage.py`), and re-count the page's rates (tests/report/test_usage.py fails until they match).
 4. **Tried and closed (22 versions):** garbage-free shares, usage since a teammate went out, injured reserve against out, halves, red-zone and passing-down shares, tree models. Don't reopen without new data (routes or charting in season).
-5. **Shown by the paid reports, not here:** route share in season (no free source until the season ends), 2-minute and long-down snaps, the coming schedule and finish odds on each card.
+5. **Shown by the paid reports, not here:** route share in season, 2-minute and long-down snaps, the coming schedule and finish odds on each card. Routes don't help the lists
+   (look 10: +0.002, 3 of 7 seasons). Free pages show them in season for reading by eye (SumerSports' receiver and tight end pages, ESPN's receiver page, The Fantasy Footballers' weekly targets-per-route article); SumerSports' terms and ESPN's
+   robots file rule out automatic use, and no terms were found for the third. nflverse posts them after the season.
 6. **Label to check on the live report:** its trade-value record says 2020–2025. The source has no usable 2020 weeks, so it probably means 2021–2025. A wording fix once recounted.
