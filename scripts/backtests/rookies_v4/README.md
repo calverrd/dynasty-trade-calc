@@ -1,7 +1,7 @@
 # Rookies 2.0, one position at a time (two sets, each run once, Dec 28 2026)
 
-**Answer: no position passes; the tab stays as it is. One lead worth keeping: at RB, a late pick's big rookie year should count for less.** Plans, rules and code were filed before each run (PLAN.md, PLAN2.md). Classes 2011-2023, rookies with 2+ games, season end, each class held out, graded against what the tab shows today.
-Log loss, lower is better, point differences. No 2024+ result was read. Not yet checked by Fable.
+**Answer: no position passes; the tab stays as it is. One weak lead at RB: a late pick's big rookie year may be worth less at the 14 mark.** Plans, rules and code were filed before each run (PLAN.md, PLAN2.md). Classes 2011-2023, rookies with 2+ games, season end, each class held out, graded against what the tab shows today.
+Log loss, lower is better, point differences. No 2024+ result was read. Fable 5.2 confirmed the result on Dec 28; the late-back lead and the size of what these tests can find were reworded after that check.
 
 ## Results
 | Position | What was added | Error at the hit mark | Classes better | Verdict |
@@ -13,15 +13,32 @@ Log loss, lower is better, point differences. No 2024+ result was read. Not yet 
 | WR, second set | target share, targets a route | +0.0006 [99.17% -0.0001, +0.0021] | 3 | no |
 | **RB, second set** | target share, backfield share, yards a team play, late picks' points counting for less | .2885 to .2818, **-0.0067** [-0.0166, +0.0042] | 8 | no: rules 1 and 3 hold, 2 and 4 fail |
 
-**Could these tests have found something?** Yes, more than rookies_v3's. An input as good as his Years 2-3 average plus 8 points of noise passed rules 1-3 in 11 of 12 made-up tries at WR, 12 at RB and QB, 6 at TE; noise never did (out/check.txt).
+**Could these tests have found something?** Something big, yes; something small, no. Made-up inputs, 30 tries each, rules 1-3 (out/after3.txt):
+| | Worth / passed | Worth / passed | Worth / passed |
+|---|---|---|---|
+| WR | -0.013 / 25 of 30 | -0.007 / 14 | -0.004 / 8 |
+| RB | -0.039 / 28 | -0.021 / 18 | -0.013 / 8 |
+| TE | -0.015 / 15 | -0.007 / 9 | -0.004 / 3 |
+| QB | -0.054 / 27 | -0.033 / 15 | -0.021 / 8 |
 
-## The lead: late backs
-His points already carry most of what other models use at WR and RB (target share runs at +0.90 with a receiver's points, yards a team play at +0.94 with a back's). The late-pick input is different: it says something about what the same points are worth.
-- By itself -0.0070 at the hit mark, better in 10 of 13 classes; without the three backs it helps most -0.0041.
-- **Backs picked after 100 with 10+ a game as rookies: 11, and none became a hit. The tab gave them 31% on average; with the input, 22%.** They fell from 12.6 a game to a best of 8.9 in Years 2-3. Backs picked by 100 with 10+ a game: 40, 26 hit, and they went from 14.8 to 16.0.
-- Dealt to other backs it does as well 0.5% of the time at the hit mark and 2.5% over the six marks (out/after2.txt; written after the result, one of ten inputs read alone, so take it as a lead).
-- The idea is the Late-Round guide's, and its author saw it on these same classes. New classes would prove it slowly: if it is right, 13% of the time with one class and 32% with eight.
-- **A better check:** undrafted backs of 2011-2023. They were in no lab here. It needs its own filed plan, and draft-day odds for players who weren't drafted.
+At RB a real gain the size of the lead below (0.007) would fail about 9 times in 10. Noise never passed (out/check.txt).
+
+## The lead: late backs, and how thin it is
+His points already carry most of what other models use at WR and RB (target share runs at +0.90 with a receiver's points, yards a team play at +0.94 with a back's). The late-pick input asks something else: what the same points are worth from a late pick.
+
+**For it**
+- By itself -0.0070 at the hit mark (14), better in 10 of 13 classes.
+- Backs picked after 100 with 10+ a game as rookies: 11, none reached 14. The tab expected 3.4 (31% on average). If the tab were right, that happens 1.5% of the time. Backs picked by 100 with 10+: 26 of 40 hit.
+
+**Against it** (Fable, then out/after3.txt)
+- **It needs the line near pick 100.** After 80 it is -0.0009, after 120 -0.0022, after 140 +0.0007. A smooth slope finds nothing: +0.0004.
+- **It isn't there at the lower marks.** 10: -0.0008; 12: +0.0002, where 4 of the 11 got there and the tab expected 5.6. It is a point about 14 and up.
+- **Two of the 11 just missed:** Alfred Morris (13.75) and Jordan Howard (13.91). Had both made it, the gain would be -0.0025.
+- It is the best of 21 inputs read alone, and the guide's author saw it on these same classes. Dealt to other backs it does as well 0.7% of the time at the hit mark and 2.7% over the six marks, the filed measure (out/after2.txt, counted as the lab counts).
+- "12.6 a game as rookies to a best of 8.9 in Years 2-3" counts seasons under 7 games as 0 (Helu, Williams and Mitchell had one or two).
+
+New classes would settle it slowly: if it is exactly right, 13% of the time with one class and 32% with eight.
+**Undrafted backs of 2011-2023 would be a separate check, not a clean one:** the well-known ones are known, the tab has no draft-day odds for them, and few scored 10+. A plan would need the push frozen from here, a rule for stand-in odds, the six marks as the main measure, and the count and power printed first. Builder's advice: not worth it now; keep the lead on the list.
 
 ## QB late form
 By itself -0.0138 against the tab, 8 of 13 classes. That is the lead seen before (rookies_v3, PR #4), on the same 84 QBs, so it adds nothing new.
@@ -33,14 +50,14 @@ His scores for the 2022 and 2023 classes came out before those players' Years 2 
 | WR | 33, 4 | .74 / .69 / .62 | .90 / .85 |
 | RB | 17, 8 | .50 / .55 / .51 | .78 / .79 |
 
-**Level.** The gaps are inside luck (90%: WR -0.03 to +0.13, RB -0.20 to +0.11). His was a real forecast; ours had a small edge, since it could learn from the classes around them. Three of his backs weren't drafted and aren't on our tab.
+**No gap we can show.** 4 hits at WR and 8 at RB can't separate them (rank correlation, his minus the tab, 90%: WR -0.03 to +0.13, RB -0.20 to +0.11). He leads on both WR measures. His was a real forecast; ours had two small edges: it could learn from the classes around them, and the hit counts the rookie year, which both had seen but only ours is fit to. Three of his backs weren't drafted and aren't on our tab.
 
 ## Other ideas in the guides, not tested
 - His 2026 version grades on Years 2-4, for a steadier answer. Ours could be fit that way once the 2023 class finishes its fourth year (January).
-- Prospect models, for January's refit, only if REGISTER doesn't already have them: at RB, expert mock drafts blended with the real pick (about 17%); at TE, draft slot meaning more for a less athletic player.
+- Prospect models, for January's refit, only if REGISTER doesn't already have them: at RB, expert mock drafts blended with the real pick; at TE, draft slot meaning more for a less athletic player.
 
 ## Where I'd look hardest for my own error
-1. About 28 forms have now been scored on these classes, and the second set was written after the first failed.
+1. About 28 forms, and 21 inputs one at a time, have now been scored on these classes. The second set was written after the first failed, and the six tests together spend 6.7%, not 5%.
 2. The late-back finding rests on 11 players.
-3. Routes are estimated from snaps, and 2011 and 2012 have none. True route counts could do better at WR.
+3. Routes are estimated from snaps, and 2011 and 2012 have none. TE games with no stat line are left out (10 to 14% of their snaps, Fable's count), which flatters blocking TEs. True route counts could do better at WR.
 4. The studies were mostly read through search summaries; two of the best pages (Fantasy Points, RotoViz) were paywalled.

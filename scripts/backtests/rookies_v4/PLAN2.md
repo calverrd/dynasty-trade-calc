@@ -19,7 +19,7 @@ The guides are paid. Nothing is copied here but the ideas in my words, and no sc
 
 Pulled toward the average by 130 team targets, 90 backfield carries and 250 team plays, about four games of each.
 
-**Pass:** PLAN.md's four rules, with the ranges at 99.17% and the deals at 0.83% (5% over six tests). A pass changes nothing on the tab; it is frozen for the 2024 class. **My odds:** WR 7%, RB 10%.
+**Pass:** PLAN.md's four rules, with the ranges at 99.17% and the deals at 0.83% (5% over six tests) [corrected after the run: with the first four at 1.25% each, the six spend 6.7%]. A pass changes nothing on the tab; it is frozen for the 2024 class. **My odds:** WR 7%, RB 10%.
 
 ## Head to head, a report with no verdict
 His 2023 and 2024 guides print a score before Year 2 for backs and receivers of the 2022 and 2023 classes (53 players). They came out before those players' Years 2 and 3, so for him it is a real forecast. Our odds for the same players come from fits without their class, but with later and earlier ones: a small edge to ours. Compared on the order of their best season in Years 2-3, and on telling hits apart. The scores of the 2024 and 2025 classes in the newer guides are not used.
