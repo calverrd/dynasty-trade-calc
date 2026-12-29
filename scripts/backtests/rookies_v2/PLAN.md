@@ -104,3 +104,22 @@ The owner asked for the order from the Rookies 2.0 order lab (`../rookies_v5`, b
 - **Changed once, before the full run (Dec 28, night).** The first version aimed at the average of Years 2 and 3. Its run stopped after the receivers, on a check that a coin's order is right half the time: one coin is too few with this many backs (it can read 61%), so now it is the average of 60.
   What it had shown, receivers only, Years 2-3: +0.7 at the end of the rookie year, +0.1 over games 4-15, +0.4 over games 12-15, and it met the rule. Then the owner asked for a number that lines up with the Late-Round Year 2 Model, whose 2026 guide says it predicts B2S over Years 2-4. So the target is now that.
   The reason is the comparison, not the score: the order lab had already found the two targets give almost the same order. The rule is the same.
+
+## Amendment 6 (Dec 28, late, Chicago): the odds over Years 2-4, from the first game
+Owner: "When it says 80%, I expect that the player has an 80% chance at a particular points threshold in years 2-4." And: "Ours is weekly. Technically it starts week 4 but there wasn't a particular reason for that. We could start it in week 1 if you can find supporting data. Week 1 would start at what their prospect model predicts and it would adjust from there."
+Filed with its code (`ahead.py`) before any real outcome is scored by it. Trial runs before filing: outcomes dealt to the wrong rookies only (`--shuffle`).
+- **The question:** the chance his best two of Years 2-4, averaged, reach each of the position's six marks (QB: his best season of Years 2-4). The Late-Round Year 2 Model's target since its 2026 guide. His rookie year is what the odds learn from; it doesn't count toward them.
+- **When:** at the draft, after each of his team's games 1-15 (QB 16), and at the end of the season. Every drafted rookie, played or not.
+- **How:** draft-day odds, and points a game pulled toward them. The pull is learned from finished rookie years, so one game moves him little and fifteen a lot. One fit for the whole season. Three forms, each plain or stretched to match what happened; picked on the other classes only.
+- **Classes:** 2011-2023, each by fits that never saw it. Graded on 2011-2022: 2023 has no Year 4. 2024 on is not read.
+- **Against:** draft-day odds alone, and a plain rival (a logistic on draft-day odds and raw points a game).
+
+**The rule**
+1. All positions and marks together, games 1 to the end: in every band with 20 or more rookies (under 10%, 10-30, 30-50, 50-70, 70-90, 90+), what it said is within 8 points of what happened.
+2. In the 70-90% band, the 90% range of what happened takes in what it said.
+3. At every position the slope of what happened on what it said is between 0.8 and 1.25 (1 is right).
+4. At every position it beats draft-day odds alone over games 4-15, and is not more than 0.002 behind the plain rival.
+5. **The first week:** it starts moving after the first game from which every later week beats draft-day odds alone, all positions together. Before that the page shows the draft-day number.
+
+If 1-4 hold, these become the tab's odds, tiers and results; the Years 1-3 odds leave the tab, and so does Amendment 5's separate number. If a position fails 3 or 4 alone, the owner is shown it before anything changes. If 1 or 2 fails, nothing is swapped.
+**Weak spots, said now:** few rookies ever stand at 80%, so that claim rests on few players. These classes have been used many times. The six marks and the weeks of one rookie move together, so the counts are smaller than they look; the ranges redraw whole classes.

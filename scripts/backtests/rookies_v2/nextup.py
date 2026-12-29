@@ -21,19 +21,19 @@ GAMES = 2      # NUMBERS.md N248: rookie games before he has a number, the rule 
 def years(raw):
     """year4.csv, and the same rule run on Years 1-3 has to give what <pos>_rookies.csv has"""
     out = []; S_ = {}
-    for y in range(2011, 2026): s = pd.read_csv(os.path.join(raw, f"stats_{y}.csv"), low_memory=False, usecols=["player_id", "week", "season_type", "receptions", "fantasy_points_ppr"]); S_[y] = s[(s.season_type == "REG") & (s.week <= 17)].fillna(0)
-    for pos in POS:
+    for y in range(2011, 2026): s = pd.read_csv(os.path.join(raw, f"stats_{y}.csv"), low_memory=False, usecols=["player_id", "week", "season_type", "receptions", "passing_tds", "fantasy_points_ppr"]); S_[y] = s[s.season_type == "REG"].fillna(0)
+    for pos in F.SPEC:
         R, _ = G.load(pos); R = R[R.yr <= G.LAST].reset_index(drop=True); t = {}
-        for y, s in S_.items(): g = s[s.player_id.isin(R.gsis)].assign(p=lambda d: d.fantasy_points_ppr + (.5 * d.receptions if pos == "TE" else 0)).groupby("player_id").agg(n=("week", "nunique"), p=("p", "sum")); t.update({(i, y): p / n for i, n, p in g.itertuples() if n >= F.SPEC[pos]["gate"]})
+        for y, s in S_.items(): g = s[s.player_id.isin(R.gsis) & ((s.week <= 17) | (pos == "QB"))].assign(p=lambda d: d.fantasy_points_ppr + (.5 * d.receptions if pos == "TE" else 2 * d.passing_tds if pos == "QB" else 0)).groupby("player_id").agg(n=("week", "nunique"), p=("p", "sum")); t.update({(i, y): p / n for i, n, p in g.itertuples() if n >= F.SPEC[pos]["gate"]})
         Y = np.array([[t.get((i, c + k), 0.0) for k in range(4)] for i, c in zip(R.gsis, R.yr)]); gap = np.abs(Y[:, :3] - R[["y1", "y2", "y3"]].values.astype(float)).max(); assert gap < 2e-3, (pos, gap); print(f"{pos}: Years 1-3 match the tab's file, largest gap {gap:.4f}")
         out.append(R.assign(pos=pos, y4=Y[:, 3].round(4))[R.yr <= LEARN][["pos", "name", "yr", "pick", "y4"]])
     pd.concat(out).to_csv(os.path.join(HERE, "year4.csv"), index=False)
 
 
 def future(pos, R):
-    """his best two of Years 2-4, averaged. (what it is graded on: the class of 2023 on Years 2 and 3; what a fit may learn from: classes to 2022). Later classes: blank"""
+    """his best two of Years 2-4, averaged (QB: the best one). (what it is graded on: the class of 2023 on Years 2 and 3; what a fit may learn from: classes to 2022). Later classes: blank"""
     Y = pd.read_csv(os.path.join(HERE, "year4.csv")); Y = Y[Y.pos == pos]; y4 = R[["yr", "pick"]].merge(Y[["yr", "pick", "y4"]], on=["yr", "pick"], how="left", validate="1:1").y4.values; yr = R.yr.values; assert (~np.isnan(y4) == (yr <= LEARN)).all(), "year4.csv has to hold the classes to 2022 and no other"
-    a = np.sort(np.column_stack([R.y2.values.astype(float), R.y3.values.astype(float), np.nan_to_num(y4)]), 1)[:, 1:].mean(1); a[yr > G.LAST] = np.nan; return a, np.where(yr <= LEARN, a, np.nan)
+    a = np.sort(np.column_stack([R.y2.values.astype(float), R.y3.values.astype(float), np.nan_to_num(y4)]), 1); a = a[:, 2] if F.SPEC[pos]["kind"] == "one" else a[:, 1:].mean(1); a[yr > G.LAST] = np.nan; return a, np.where(yr <= LEARN, a, np.nan)
 
 
 def points(T, Q, S):
