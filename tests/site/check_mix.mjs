@@ -112,6 +112,8 @@ const proj = (page, sid, sc = 'STATS_STD_SC') => ev(page, `(r => r && { v: r.v, 
     return page.evaluate(() => { const e = [...document.querySelectorAll('div')].filter(x => /Week \d+ projections/.test(x.textContent) && x.children.length < 12).pop(); return e ? e.textContent.replace(/\s+/g, ' ') : ''; }); };
   const a = await note(doc()), b = await note(doc({ mix: { consensus: true, ranked: 300 } })), c = await note(doc({ mix: { consensus: true, ranked: 0 } })), e = await note(noM), tm = await note(doc({ mix: { consensus: false, ranked: 0, team: true } }));
   const tc = await note(doc({ mix: { consensus: true, ranked: 300, team: true } })), tc0 = await note(doc({ mix: { consensus: true, ranked: 0, team: true } }));   // (Dec 28) the consensus with team context: ranks in, and not out yet
+  const mp = await note(doc({ mix: { consensus: true, ranked: 300, team: true, missed: ['1'] } })), mp0 = await note(doc({ mix: { consensus: true, ranked: 300, team: true, missed: [] } })), LINE_MP = 'missed the last practice loses 1 point';   // (Dec 29, N260)
+  ok('the note says a Questionable man who missed the last practice loses a point, in a file built that way and in no older one', mp.includes(LINE_MP) && mp0.includes(LINE_MP) && !tc.includes(LINE_MP) && !e.includes(LINE_MP), mp.slice(0, 400));
   // Saturday: KC has played (carried p and m), DEN hasn't; then the same with no new mix in the run
   const two = { ...SLP, 9002: { ...P('WR', { ...WR, pts_ppr: 17 }), team: 'KC' }, 9004: { ...P('WR', { ...WR, pts_ppr: 17 }), team: 'DEN' } };
   await set(page, doc({ m: { 9002: -1.2, 9004: 0.6 } }), two); const before = [(await proj(page, 9002)).v, (await proj(page, 9004)).v];
