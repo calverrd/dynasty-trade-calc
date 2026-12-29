@@ -35,13 +35,13 @@ const ok = (m, c, x) => { if (c) pass++; else fail++; if (!c || process.env.V) c
 const want = s => !ONLY.length || ONLY.includes(s);
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 const disk = f => JSON.parse(fs.readFileSync(path.join(FIX, f), 'utf8'));
-// files: { path: json => json } on top of the moment's own; gate: { path: promise } answers once the promise resolves; down: hosts that don't answer; early: don't wait for the league
-async function open(M, { width = 1280, files = {}, gate = {}, down = null, early = false } = {}) {
+// files: { path: json => json } on top of the moment's own; gate: { path: promise } answers once the promise resolves; down: hosts that don't answer; early: don't wait for the league; league: false = nobody has saved one here
+async function open(M, { width = 1280, files = {}, gate = {}, down = null, early = false, league = true } = {}) {
   const B = buildMoment(FIX, M), ctx = await browser.newContext({ viewport: { width, height: 900 }, timezoneId: 'America/Chicago', hasTouch: width < 640, isMobile: width < 640 }), page = await ctx.newPage(), errs = [], n = {};
   await page.clock.setFixedTime(new Date(M.now));
   page.on('pageerror', e => errs.push(String(e.message || e).slice(0, 220)));
   page.on('console', m => { if (m.type() === 'error' && !/Failed to load|net::ERR|ERR_FAILED|status of|CORS|access control/i.test(m.text())) errs.push('console: ' + m.text().slice(0, 200)); });
-  await page.addInitScript(([lg]) => { try { localStorage.setItem('dtv_hub_active_league_v2', lg); localStorage.setItem('dtv_hub_leagues_v2', JSON.stringify([{ id: lg, name: 'Test League', numTeams: 12, isSf: true, ppr: 1, tep: 0, rounds: 4, slots: ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'FLEX', 'FLEX', 'SUPER_FLEX'], me: 'Team1', qbValMode: 'auto' }])); localStorage.setItem('dtc_bsview', 'all'); } catch (e) { /* */ } }, [B.L]);
+  if (league) await page.addInitScript(([lg]) => { try { localStorage.setItem('dtv_hub_active_league_v2', lg); localStorage.setItem('dtv_hub_leagues_v2', JSON.stringify([{ id: lg, name: 'Test League', numTeams: 12, isSf: true, ppr: 1, tep: 0, rounds: 4, slots: ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'FLEX', 'FLEX', 'SUPER_FLEX'], me: 'Team1', qbValMode: 'auto' }])); localStorage.setItem('dtc_bsview', 'all'); } catch (e) { /* */ } }, [B.L]);
   const js = (route, o) => route.fulfill({ body: JSON.stringify(o), contentType: 'application/json', headers: { 'access-control-allow-origin': '*' } });
   await page.route(/./, async route => {
     const url = route.request().url(), u = new URL(url), f = u.pathname.slice(1); n[u.host.startsWith('localhost') ? f : u.host + u.pathname] = (n[u.host.startsWith('localhost') ? f : u.host + u.pathname] || 0) + 1;
@@ -352,6 +352,9 @@ try {
     val.push(['a pick', await S.card(pk, 'value')]); const no = val.filter(([, t]) => /is not on KeepTradeCut|fewer than 2 days|not enough FantasyCalc history/.test(t) || !/KeepTradeCut's values haven't loaded/.test(t));
     ok(`nosync: the Value tab says the values haven't loaded, not that he "is not on KeepTradeCut" (${val.length} cards)`, !no.length, `${no.length}: ${no.slice(0, 1).map(x => `${x[0]}: ${x[1].slice(-260)}`)}`);
     const er = S.errs.filter(e => !/^console: Sync error: TypeError: Failed to fetch/.test(e)); ok('nosync: no page errors but the failed sync itself', !er.length, er.slice(0, 2).join(' | ')); await S.ctx.close();
+    // (Dec 29, Fable) nothing warmed: with no league the card itself has to ask for the projections, also for a man with no game yet
+    { const C = await open(NOW, { league: false, early: true }), cold = await C.ev('!PROJ.doc && !PROJ.loading'); await C.ev(`(async () => { await statsLoad(); await statsLoad(STATS.index.current); statsPlFor = () => null; return 1; })()`); const id = await C.ev(`P.filter(p => p && !p.pick && p.pos === 'QB').sort((a, b) => (V[b.id] || 0) - (V[a.id] || 0))[0].id`), asked = C.n['data/proj.json'] || 0; await C.ev(`(openPlayerModal(${id}), 1)`); let t = ''; for (let i = 0; i < 40 && !/Week \d+ proj/.test(t); i++) { await sleep(250); t = await C.page.evaluate(() => document.getElementById('pmnOverview').innerText.replace(/\s+/g, ' ')); }
+      ok('nosync: no league saved, and a card opened first, on a man with no game yet, loads his projection by itself', cold && !asked && /No \d{4} regular-season games\./.test(t) && /Week \d+ proj [\d.]+/.test(t), [cold, asked, t.slice(0, 200)]); await C.ctx.close(); }
     // and once a sync is in, both go back to the strict rule: an ID that isn't in the pool opens nobody's card, and "not on KeepTradeCut" is said of the players it lacks
     const T = await open(NOW), e2 = T.ev; await T.warm(); const own = await e2(`(p => [p.name, statsPid('999999999', { n: p.name, pos: p.pos, ssn: 2026 }), statsPid(String(p.sleeperId), { n: p.name, pos: p.pos, ssn: 2026 }) === p.id])(P.find(p => p && !p.pick && p.sleeperId && (V[p.id] || 0) > 0))`);
     ok("nosync: after a sync, another man's Sleeper ID never opens a namesake's card", own[1] == null && own[2] === true, own); const off = await e2(`P.filter(p => p && !p.pick && (V[p.id] || 0) > 0).map(p => [p.name, !!p.ktcKey, pmNoteTxt(p, 'ktc', 'KTC')])`), none = off.filter(x => !x[1]);

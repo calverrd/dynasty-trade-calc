@@ -4887,7 +4887,8 @@
       const S = pmnSeasonAgg(p);
       if (!S) return `<div class="pmn-panel p-3.5">${pmnLbl('This season')}<div class="text-xs ${PMN_MUT} mt-1">${STATS.index ? statsWait(STATS.index.current) : STATS.err || 'Loading stats…'}</div></div>`;
       const SL = pmnSeasonLbl(S.y), snote = SL.note ? `<div class="text-[10.5px] ${PMN_MUT}">${SL.note}</div>` : '';
-      if (S.none) return `<div class="pmn-panel p-3.5">${pmnLbl(SL.t)}<div class="text-xs ${PMN_MUT} mt-1">No ${S.y} regular-season games.</div>${snote}${(pmnPj(p) || {}).v > 0 ? pmnProjLine(p, S, SL) : ''}</div>`;   // no projection: no line, so no Schedule Edge chip by itself either
+      if (S.none) { const line = pmnProjLine(p, S, SL);   // asked first either way: it's what loads the projections (with no league saved nothing else has)
+        return `<div class="pmn-panel p-3.5">${pmnLbl(SL.t)}<div class="text-xs ${PMN_MUT} mt-1">No ${S.y} regular-season games.</div>${snote}${(pmnPj(p) || {}).v > 0 ? line : ''}</div>`; }   // no projection: no line, so no Schedule Edge chip by itself either
       const A = S.A, f = statsFmt;
       const dx = A.dxp != null && (A.dxBase === 'usage' || A.xfp > 0) ? ` (${f('dxp', A.dxp)} ${A.dxBase === 'usage' ? '± usage' : '± xFP before bonuses'})` : '';
       const U = { RB: [['snpp', 'Snaps'], ['rshp', 'Rush share'], ['tsh', 'Target share']], WR: [['tsh', 'Target share'], ['aysh', 'Air-yards share'], ['snpp', 'Snaps']], TE: [['tsh', 'Target share'], ['aysh', 'Air-yards share'], ['snpp', 'Snaps']], QB: [['epag', 'EPA/G'], ['ry', 'Rush yd'], ['snpp', 'Snaps']] }[S.pos] || [];
