@@ -27,3 +27,6 @@ form before the consensus (2018-2021), S4, today's form (from 2022). `out/score.
 
 **Where I'd look hardest for my own error:** the first sight of this group was one of seven printed after three looks had failed, on games that are most of these 259. The honest evidence is the 63 unseen
 games: -0.72, with luck worth about 0.8 either way.
+
+**Correction, Dec 29, 8:19 am: "no practice all week" is too strong, here and in the plan's title.** The report's practice line is his *last* practice. The daily copies of Week 16 show it: of 26 men listed as not practising on
+Saturday's copy who were on Wednesday's too, 24 were already out on Wednesday and 2 had been limited. So the group is "missed the last practice". No number changes. The live step (branch `no-practice`) says it that way.

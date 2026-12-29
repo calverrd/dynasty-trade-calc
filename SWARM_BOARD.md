@@ -19,7 +19,15 @@
 - **Fable's check of the pages (7:44 am):** every number it recounted matches; three sentences and two test holes to mend, ten small points. Mended the same morning on the branch.
 - **Locked for January:** the class of 2024, for Rookies 2.0 (a64b9ee) and for the averaged prospect odds (`p2-average-january`).
 - **8:05 am:** Fable confirmed the fixes (ba4e071), nothing new to fix. c8a7a4a: What changed still said Game 4 for quarterbacks; mended and tested (check_rookies_beta 416, check_prospects_beta 528). Fable's second build matches the odds to 0.00 points. FFToday (branch `fftoday`) and averaged weekly fits (`mix_average/`): REGISTER. Nothing goes in.
-- **Open:** Gemini's confirmation (with Neon); then the owner's `push`. main's Tuesday job rebuilds data/rookies-beta.json: merge main first and rebuild.
+- **8:21 am: Gemini (Neon) confirmed both pages at 17a63e3,** nothing new. Its first read (c8a7a4a) recounted every player and every number matched, but five sentences were wrong or unclear; mended in 17a63e3 (check_rookies_beta 417, check_prospects_beta 528), logged in feae2a8.
+- **Open:** the owner's `push`. main's Tuesday job rebuilds data/rookies-beta.json: merge main first and rebuild.
+
+### Dec 29, a point off a man who missed the last practice: built on branch `no-practice`, not pushed — Claude (Opus 5.6 builds; Fable 5.2 checks)
+- **The owner asked for it by name.** Lab: scripts/backtests/no_practice (6be09bc), **failed its filed rule**, and its real score ran before the plan was committed, by mistake (REGISTER). Main's own rule for now (no model changes until Week 18) gives way only to his word.
+- **467f3eb, off main 4593a30. Files:** scripts/proj/mix.py, scripts/proj/build_proj.py, tests/proj/test_mix_cons.py, index.html (What changed, How it works), NUMBERS (N260), NOTES.
+- **Metrics (player-games 2016-2026 Week 15, men who played):** 259 scored 0.95 below their number [95% -1.65, -0.20]. Start / sit pairs over everyone, 2022-2025: 57.19% against 57.16%. About 1 or 2 men a week.
+- **Tests:** test_mix_cons 23, test_mix 23, test_team_context 16, test_ranges 6, test_wx 21, test_dec22_fixes 8, check_mix 68, check_syntax: all passed. The live code finds the lab's men on 2016-2026 Week 15: 2,308 report lines in both, 2 more live (edited after kickoff, left out of the lab).
+- **Open:** Fable's check, a real build old against new, Gemini on the two page lines, then the owner's `push`.
 
 ### Dec 28, New layout: the glass finish on every strip, Trade Calc's four buttons and the idea finder (owner's picture) — Claude (Opus 5.6 builds; Fable 5.2 checks)
 - **Live Dec 29 as 4593a30 on the owner's `push`** (a fast-forward from f466d5d). Branch `tidy-glass-finish`: 0cb2e4b the build, 4fd1c1d the fixes from Fable's check, f756e9b, f1af5eb and 7a3c9e1 the test only, fe56ef6 NOTES, a75fee9 and 4593a30 main merged in. Shows only with the New layout on.
