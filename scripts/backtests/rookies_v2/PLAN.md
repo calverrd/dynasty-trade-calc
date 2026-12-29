@@ -170,3 +170,16 @@ The owner, Dec 29: "find ways to make our rookie 2.0 and prospect 2.0 models bet
 - **The rule, for each of the two (two looks, so 97.5% ranges in 1):** (1) four positions together, Game 1 to the season's end, error lower with its range wholly below 0; (2) no position shown worse (90% range wholly above 0) over games 1-3, 4-15 or at the end; (3) rules 1 to 3 of Amendment 6 hold on its own run; (4) order by six-mark points, four together, no lower over games 4-15 and at the end; (5) Amendment 9's rule still opens the tab on the projection; (6) better in 8 or more of 12 classes. If both pass, `mean` is used unless `shared` is shown better than it (90%). If neither passes, nothing changes.
 - **The hold.** The owner chose this morning to hold tight ends all season and quarterbacks to Game 12 because their games hadn't been shown to help. If the winner's start comes earlier by the same rule, that goes back to the owner with the numbers.
 - **Trial before filing:** one class at TE on dealt-out outcomes (`--shuffle`'s), to see it run. No real outcome was scored by either.
+
+### What the run found (`mean.txt`, `mean_run/`): neither passes, both by a hair
+`mean`, four together, Game 1 to the season's end: error -0.0044 [97.5% -0.0091, **+0.0003**], better in 11 of 12 classes, so **rule 1 fails**. **Rule 5 fails** too: over games 4-15 the projection orders 0.04 pairs in 100 worse than the odds, so by Amendment 9's rule the tab would open on the odds. Rules 2, 3, 4 and 6 hold. `shared` is the same story (-0.0046 [-0.0097, +0.0002], 9 of 12) and no better than `mean`, so the fifth form is dropped.
+By the filed verdict nothing changes. What it did find, for the owner to weigh:
+- At the end of the rookie year the error is lower at WR (-0.0101 [90% -0.0129, -0.0075]), TE (-0.0201 [-0.0322, -0.0110]) and QB (-0.0153 [-0.0367, +0.0018]) and the same at RB (+0.0005); four together -0.0096 [-0.0127, -0.0070]. Order +0.64 pairs [95% +0.28, +1.00].
+- RB is where it doesn't help in season (+0.0027 [-0.0027, +0.0079] over games 4-15). There every class had picked the same form, so there was no price to win back. **Said after the result.**
+- Rule 4 as first filed in Amendment 6 (no more than 0.002 behind the plain rival), which has failed at WR, TE and QB since then, holds at all four.
+- By Amendment 8's rule tight ends would move from Game 1 and quarterbacks from Game 3. Moving beats draft-day odds at TE by 0.0107 over games 4-15, but its range is [-0.0301, +0.0080]: leaning, not shown.
+
+## Amendment 12 (Dec 29, morning): one fresh read, the class of 2023
+Filed with its code (`fresh23.py`) before this error has been read. The class of 2023 has no Year 4, so Amendments 6 to 11 graded nothing on it but the season-end order in `ahead.txt` (13 classes, 2023 among them). It has two finished seasons after its rookie year.
+- **Read:** the averaged forms (`mean`, all four positions, as run) against the odds the page shows now, error over the six marks from Game 1 to the end, on Years 2 and 3. A mark not reached yet can still be reached in Year 4, so whichever form says less is favoured a little; what each said is printed.
+- **The rule:** higher error with the four together, and the averaged forms are dropped. Lower, and they go to the owner with Amendment 11's two misses stated. About 80 rookies can contradict it; they can't prove it.
