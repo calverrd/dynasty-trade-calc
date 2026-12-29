@@ -1,0 +1,4 @@
+DRY RUN, SHUFFLED OUTCOMES
+left early, 2016-2025: 617 by the old rule, 434 stay, 183 let out (50% of them were under half in the game before too)
+missed his team's next game: let out 28% of 139, stay 49% of 295; expected points over the next 3 games against his average: let out +1.24, stay -1.56
+Look 13: list gain -0.140 -> -0.169 (-0.029, not lower in 2 of 10 seasons); fallers' side -0.568 -> -0.626; right way 66% -> 65%; 97% same places: fail

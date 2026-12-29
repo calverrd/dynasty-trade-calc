@@ -600,6 +600,7 @@ those looks are counted there.
     **Scored Dec 29 (out/lab7.txt; not yet checked by Fable).** Look 11, risers: **fails.** 73% of 134 with the points there and 66% of 130 with the points behind beat similar players (+7 points [-9, +24], 3 of 5 seasons). Look 12, fallers: **a lean,** 49% of 106 against 37% of 167
     (+12 points; k = 12 [-5, +30], plain 90% [+1, +23], 4 of 5 seasons): a faller whose points have already dropped keeps losing value; one still scoring holds about even. So neither "buy him before the points come" nor "sell him while he still scores" is shown. Nothing goes on the page.
     These counts are list places, not players (264 risers' places are 123 players, 273 fallers' places 132), and about half of the places can't be compared (under 3 similar players).
+  - **A mend, Dec 29, filed with its code before scoring (usage_moves/PLAN8.md; look 13):** list E's "left early" guard also has to look at what he played lately (Gemini's page check: a man benched for six weeks stood under "left early"). One version; passes if those let out missed less and the list isn't worse.
   - **Fable's check (Dec 29): all eight looks stand,** no leak; E holds with the live list's own candidates and position counts (+0.46 [+0.27, +0.65], 9 of 10 seasons). Its corrections are in usage_moves/README.md: trade values are 2021-2025, fallers who left early don't bounce back,
     the 67% and 74% go beside 46% and 54% for all players, and the quarterback list is a forecast more than a list of changes.
 
