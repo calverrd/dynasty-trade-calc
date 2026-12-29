@@ -27,7 +27,14 @@
 - **467f3eb, off main 4593a30. Files:** scripts/proj/mix.py, scripts/proj/build_proj.py, tests/proj/test_mix_cons.py, index.html (What changed, How it works), NUMBERS (N260), NOTES.
 - **Metrics (player-games 2016-2026 Week 15, men who played):** 259 scored 0.95 below their number [95% -1.65, -0.20]. Start / sit pairs over everyone, 2022-2025: 57.19% against 57.16%. About 1 or 2 men a week.
 - **Tests:** test_mix_cons 23, test_mix 23, test_team_context 16, test_ranges 6, test_wx 21, test_dec22_fixes 8, check_mix 68, check_syntax: all passed. The live code finds the lab's men on 2016-2026 Week 15: 2,308 report lines in both, 2 more live (edited after kickoff, left out of the lab).
-- **Open:** Fable's check, a real build old against new, Gemini on the two page lines, then the owner's `push`.
+- **Fable checked 467f3eb:** no code fault, every number recounted, one row to reopen, wording and two untested lines; all mended in 56e9a49 (test_mix_cons 25). Its view: it wouldn't have put it in on this evidence; a fair call for the owner either way.
+- **Real builds, main against the branch, same saved files, six men planted:** five lost 1.00, one stopped at 0; the other 464 players, the ranges, the log and the side files unchanged. check_proj_ranges 87 passed; check_site no failure (its sideways check at 1280 skipped, no Tailwind).
+- **Open:** Fable on the mends, Gemini on the page lines, then the owner's `push`.
+
+### Dec 29, Neon's second look at the weekly projections: three ideas tested, none goes in — Claude (Opus 5.6 builds; Neon scouts; Fable 5.2 checks)
+- **Files:** scripts/backtests/neon2_proj/ (492df31 plan and code, 2324410 result), REGISTER, JANUARY_PROCESS. No live file.
+- **Metrics (squared error on S4's, 23,144 player-games of 2022-2025, 98.3% ranges):** the rank's move since Wednesday -0.0137 [-0.0398, +0.0166]; age and rookies -0.0134 [-0.0281, -0.0001]; pressure +0.0048 [+0.0004, +0.0095].
+- **Year 2 price lead (branch `year2-price-fresh`, 854d768):** Fable confirmed it, with how much could be luck written in.
 
 ### Dec 28, New layout: the glass finish on every strip, Trade Calc's four buttons and the idea finder (owner's picture) — Claude (Opus 5.6 builds; Fable 5.2 checks)
 - **Live Dec 29 as 4593a30 on the owner's `push`** (a fast-forward from f466d5d). Branch `tidy-glass-finish`: 0cb2e4b the build, 4fd1c1d the fixes from Fable's check, f756e9b, f1af5eb and 7a3c9e1 the test only, fe56ef6 NOTES, a75fee9 and 4593a30 main merged in. Shows only with the New layout on.
