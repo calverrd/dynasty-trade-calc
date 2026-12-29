@@ -28,7 +28,7 @@ By the filed rule both are closed on these classes. No second version, no wider 
 ## What it means
 As built, no analyst's recipe improves the model. McFarland prints the same of his own: .02 over his draft value curve.
 **One lead survives, and it isn't a pass.** Gilworth's row fails because of the boosted trees, not his inputs: 150 trees on about 380 players predict badly (+0.0252 alone, Fable). His expected points and catch numbers in the tab's own fit, without trees, come to -0.0066 [98% -0.0121, -0.0008], better in 8 of 13, and hold rules 1 to 6; the order is no better (-0.18), so rule 7 fails. Fable looked at that form after the results, unfiled, on heavily used classes. It agrees with p2_more's `epa` (-0.0037 [-0.0092, +0.0015]). The place for it is the frozen January EPA test (`prospect_ideas_lab/JANUARY_SPEC.md`), which this lab doesn't close.
-**What this can't answer:** anything a route, contested catches, broken tackles and yards after contact are PFF's. The real ones are untested.
+**What this can't answer:** anything a route, contested catches, broken tackles and yards after contact are PFF's. The real ones are untested **at RB, TE and QB**. [Corrected Dec 29: at WR four of them were tested on Dec 11 with the owner's own downloads (NOTES, "Closed, Dec 11: pre-draft PFF college receiving data", lab 48): yards and targets a route, route grade and depth of target, 263 receivers of 2015-2023, none passed and none beat draft slot alone.]
 
 ## Where I'd look hardest for my own error
 1. **Stand-ins.** First downs a team pass isn't first downs a route. A fail here is about the free version.
