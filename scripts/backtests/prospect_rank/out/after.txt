@@ -1,0 +1,7 @@
+best two of Years 1-3 at 14+ (2.0): 39 hits; pull per standard deviation: draft rank -0.88, early declare +0.53, early breakout +0.23; the two college flags against draft rank 0.86
+any year at 14+ (the original): 74 hits; pull per standard deviation: draft rank -1.08, early declare +0.27, early breakout +0.34; the two college flags against draft rank 0.56
+picks 1-100, 2.0 has him 5+ places above his draft place: 7 receivers, average pick 83, 0 hits, best two 6.2; all picks: 76, 2 hits, best two 3.3
+picks 1-100, within 5: 131 receivers, average pick 45, 31 hits, best two 10.0; all picks: 260, 34 hits, best two 6.3
+picks 1-100, 5+ places below: 35 receivers, average pick 63, 3 hits, best two 7.2; all picks: 78, 3 hits, best two 5.1
+looked at after the run, no verdict: each mark's odds added up, not one mark, minus draft pick -0.7% [95% -2.0%, +0.2%]
+looked at after the run, no verdict: half 2.0, half draft place (class ranks), minus draft pick -0.2% [95% -1.0%, +0.5%]

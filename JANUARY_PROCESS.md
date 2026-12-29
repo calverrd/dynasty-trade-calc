@@ -568,6 +568,11 @@ A draft of what the swap needs. Fable reads it at the first checkpoint (section 
 - **Rookies 2.0 against the original:** the same rookies, the same weeks, each graded on the label it claims and both graded on Years 2-4; the 70%+ bands; the 2023 class (section 15).
 - An independent second build of both, Fable's check, Gemini's pass, then the owner's `push`.
 
+**Found the same night, before any swap:**
+- **Hits are counted the Late-Round way** (owner, Dec 28: "Align our prospect model to how jj counts his "hits". I would still like a matrix that shows a career-long hit rate as well ... just to add context to a player."). Prospects 2.0 already does both: best two of Years 1-3 averaged, 7+ games, Weeks 1-17, and beside it a matrix of any season of his career. One difference: tight ends get 1.5 a catch here, 1 there. The owner's call. Both have to come along in the swap.
+- **Receiver needs a fix first.** Prospects 2.0 orders receivers worse than plain draft order (-2.4 pairs [98.75% -4.5, -0.7], prospect_rank/README.md); the original is about level with it. As it stands the swap would make receivers worse.
+- **The 2024 class finishes Years 1-3 on Jan 10:** the first fresh class for the Late-Round 2024 version against ours (odds locked Dec 22). File the comparison before opening it.
+
 **Everything the swap touches (section 4 has the full list for the prospect odds):**
 - `data/predraft-*.json`: Prospects, Profile Buckets, Draft Board, player card, strategy tags, the BUY gate (N85), the draft list.
 - `data/rookie-y2.json`: the Rookies tab and site-wide badges (index.html), Profile Buckets, the weekly report, the weekly state check, the prediction logs, the workflows that write it.

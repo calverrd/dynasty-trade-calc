@@ -1,0 +1,6 @@
+With either direction allowed, the push a standard deviation (log-odds), average of 13 fits, how many of 13 are above 0, and what it does
+  ashare: -0.085, 0 of 13; pairs right 90.0% -> 90.0%, +0.00% [95% -0.15%, +0.15%], better in 5 of 13; error over six marks +0.0004 [90% -0.0008, +0.0018], at 14+ +0.0009
+  aypg: -0.164, 0 of 13; pairs right 90.0% -> 90.1%, +0.13% [95% -0.18%, +0.42%], better in 8 of 13; error over six marks -0.0013 [90% -0.0033, +0.0006], at 14+ -0.0023
+  wopr: -0.077, 0 of 13; pairs right 90.0% -> 90.0%, +0.02% [95% -0.16%, +0.18%], better in 6 of 13; error over six marks +0.0007 [90% -0.0002, +0.0017], at 14+ +0.0018
+  racr: +0.227, 13 of 13; pairs right 90.0% -> 90.1%, +0.14% [95% -0.27%, +0.50%], better in 8 of 13; error over six marks -0.0029 [90% -0.0050, -0.0009], at 14+ -0.0063
+  adot: -0.096, 0 of 13; pairs right 90.0% -> 90.1%, +0.09% [95% -0.14%, +0.34%], better in 7 of 13; error over six marks -0.0000 [90% -0.0012, +0.0012], at 14+ -0.0002
