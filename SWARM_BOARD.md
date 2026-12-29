@@ -10,6 +10,14 @@
 - [ ] **Shadow-score P-04 hit window:** Switch to Years 1–3 in shadow mode and compare drift on prospects/buckets before promoting.
 
 ## Handoff Log
+### Dec 29, both 2.0 pages finished on `two-oh-compare`; the morning's looks at the 2.0 models — Claude (Opus 5.6 builds; Fable 5.2 checks; Gemini Neon on second opinions)
+- **Not pushed.** Branch `two-oh-compare` at d0f1fc7 (local), on `rookies-whats-next`. Files: rookies-beta.html, prospects.html, data/rookies-beta.json, data/prospects-beta.json, scripts/backtests/rookies_v2/, prospects_v3/ (order), expert_ranks/, NOTES, NUMBERS (N249, N255-N257), the two page tests.
+- **What changed for a reader:** Rookies 2.0's odds are the average of four forms (the owner's yes; it missed its rule by a hair); tight ends show draft-day odds all season and quarterbacks until Game 12 (the owner's hold); both pages show our place beside the draft's.
+- **Metrics (classes 2011-2022, held out):** season-end error 0.0096 lower than the picked form; pairs right at the end WR 89.6 / RB 86.2 / TE 83.4 / QB 92.1 against draft order's 81.5 / 80.9 / 82.9 / 85.5.
+- **Tests:** check_rookies_beta 410, check_prospects_beta 527, check_prospects 163, check_rookies 36, check_rookies_refresh 64: all passed.
+- **Tried and not used:** experts' ranks, averaging Prospects 2.0 with v3, later seasons as extra rows, the August price before Year 2 (REGISTER).
+- **Open:** tight ends hold or move (Neon asked); Fable's check of the pages; Gemini's confirmation; then the owner's `push`. main's Tuesday job rebuilds data/rookies-beta.json: merge main first and rebuild.
+
 ### Dec 28, New layout: the glass finish on every strip, Trade Calc's four buttons and the idea finder (owner's picture) — Claude (Opus 5.6 builds; Fable 5.2 checks)
 - **Not pushed.** Branch `tidy-glass-finish` at f1af5eb (local only), on main be259bd: 0cb2e4b the build, 4fd1c1d the fixes from Fable's check, a75fee9 main merged in, f756e9b and f1af5eb the test only. Shows only with the New layout on.
 - **Files:** tidy-look.css, tidy-frames.css, tests/site/check_tidy.mjs, tests/site/README.md, DESIGN.md, NOTES.md. No page, script, model or number.
