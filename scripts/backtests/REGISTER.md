@@ -574,6 +574,9 @@ those looks are counted there.
   (small roles 77%). Movers by forecast pass (+0.80 -> +1.53 PPG beyond what his average predicts, +0.74 [+0.59, +0.87], 10 of 10); running hot by forecast passes (0.55 -> 1.89, +1.34 [+0.75, +1.98],
   10 of 10), but that list holds trade value less often (58% against 68%). Cuts sit on flat stretches: riser 6 to 12 points, floors 25 to 45, hot / cold 8 to 12 xFP. **2026's eight are used.**
 
+- **J70, Dec 29, filed with its code before scoring (scripts/backtests/usage_moves/PLAN.md; k = 3; 2016–2025 only, 2026's eight are used):** the movers list graded on what it is for, usage that lasts (expected points over the
+  next 3 games beyond what his average predicts), against the shipped list: the same score without its points term (1); a usage forecast (1); his newest game alone (1).
+
 ## Year 2–3 odds and the Hold panel (Fable's fourth review, Dec 20; k = looks)
 - Hold: the 2-year multiplier for Year 1–3 players scaled by their Years 1–3 hit odds (owner, Dec 20: the edge uses one
   age curve for every player, so a rookie the model rates far above or below his price gets the average multiplier). Graded
