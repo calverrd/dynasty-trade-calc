@@ -59,3 +59,17 @@ The loss is the price, not the list, so what helps is a real price sooner. That 
 **Also in after.py, reported:** today's live file learned what a pick returns from the stand-in orders; the same list with that old curve on real prices. And the 2024 lists are locked: today's formula relearned on real prices (all four leagues) and the one-QB challenger, half and half (C, D). Their prices and odds only; no result.
 **January, one QB:** the challenger replaces today's list if over fourteen classes it is ahead of it on average and in 9 or more, and 2024 isn't 5 points or more under it.
 **Where I'd look hardest here:** drafts that begin that afternoon may differ from the owner's room, and their first picks come before Rounds 4 to 7.
+
+- Dec 29, 4:29 pm: after.py, once (out/after.txt). **Step 4 passes:** at 3 drafts and 12 picks in, 3.94 places missed against the estimate's 4.26 (6 of 6) and the stand-in's 6.06 (6 of 6). **Today's live curve is as good as the relearned one on real prices:** superflex +7.9% (11 of 13) against +7.3%, one QB +6.3% (8) against +6.4%: the live list isn't touched. `locked_2024_v2.csv` sha256 `83c2a567def626fdf21629f2da9e8690e6082aa429322b48d4940070838f860a`.
+
+# Step 5. Our model alone (filed Dec 29 2026 with ours.py, before its run)
+Owner, that afternoon: "Do we need those drafts since we use part of the market to decide our draft order? There isn't a way to optimize draft picks based purely on our model and hit rates?"
+**Forms,** the room by the real order, thirteen classes, Years 1-3:
+- **O:** our value alone (odds x what each outcome is worth in the league), straight down. No price of any kind.
+- **OA:** our value alone decides who; the room's order only says who is likely to be left at your next pick (step 2's look ahead).
+- **HA:** half and half with the look ahead.
+On the evening the same with the look ahead reading the estimate in place of the real order; O needs neither, so its number is the same on any evening.
+**Rule.** Against today's list, by kind of league: the bars of step 2, three looks (low end at 1.67%). For the evening, against the evening's own form (step 3): the same bars. A form that fails but is ahead on average and in 8 or more is named as such, not used.
+**Reported:** real drafts of 2021-2023 (O straight down); O with the NFL pick in place of our odds; Round 1 alone, and Rounds 2 on.
+**Seen before:** J65 looked at our value alone on stand-in prices (about even in superflex, ahead in one QB with a range that crossed 0); step 1 here had a quarter market at +1.0% and +14.4%.
+**Where I'd look hardest:** the odds were designed on these classes, so the more weight they get, the more this flatters them. The NFL-pick line is the check on that.
