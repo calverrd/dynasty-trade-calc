@@ -29,7 +29,8 @@
 - **Tests:** test_mix_cons 23, test_mix 23, test_team_context 16, test_ranges 6, test_wx 21, test_dec22_fixes 8, check_mix 68, check_syntax: all passed. The live code finds the lab's men on 2016-2026 Week 15: 2,308 report lines in both, 2 more live (edited after kickoff, left out of the lab).
 - **Fable checked 467f3eb:** no code fault, every number recounted, one row to reopen, wording and two untested lines; all mended in 56e9a49 (test_mix_cons 25). Its view: it wouldn't have put it in on this evidence; a fair call for the owner either way.
 - **Real builds, main against the branch, same saved files, six men planted:** five lost 1.00, one stopped at 0; the other 464 players, the ranges, the log and the side files unchanged. check_proj_ranges 87 passed; check_site no failure (its sideways check at 1280 skipped, no Tailwind).
-- **Open:** Fable on the mends, Gemini on the page lines, then the owner's `push`.
+- **Fable confirmed the mends (56e9a49). Gemini read the page lines:** one sentence to mend and four small points, all in a3ac0a3 (check_mix 69, the table's own note says it too).
+- **Open:** Gemini on a3ac0a3, then the owner's `push`.
 
 ### Dec 29, Neon's second look at the weekly projections: three ideas tested, none goes in — Claude (Opus 5.6 builds; Neon scouts; Fable 5.2 checks)
 - **Files:** scripts/backtests/neon2_proj/ (492df31 plan and code, 2324410 result), REGISTER, JANUARY_PROCESS. No live file.
