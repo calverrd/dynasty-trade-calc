@@ -10,6 +10,14 @@
 - [ ] **Shadow-score P-04 hit window:** Switch to Years 1–3 in shadow mode and compare drift on prospects/buckets before promoting.
 
 ## Handoff Log
+### Dec 29, afternoon: the draft-night list (J71), and the weather page's second check — Claude (Opus 5.6 builds; Fable 5.2 checks; Gemini Neon confirms)
+- **`weather-small` (4533a2f, off a6f02c3), ready, waits for the owner's `push`:** wording and small fixes on the weather page; a player card with no games this year loads its projection with no league saved; the tests that turned GitHub's Site checks red on 3f0bfcc. Files: index.html, weather code and tests (check_weather 223, check_card,
+  check_new_year, check_tidy), NOTES. Fable confirmed 4cf016c and Gemini the pages; Audit rows say Done.
+- **`draft-night` (4ab712c, off d638dd6), not live, being checked:** the Draft Board's list for the evening the NFL draft ends, and "NN% there at 1.05" on the Draft list. Files: draft-board.html, index.html (What changed), scripts/drafts/draft_night.py, draft_night_fit.json, scripts/backtests/draft_night/, rookie-adp.yml, site-checks.yml,
+  tests/site/check_draft_night.mjs (25), check_draft_night_file.py (15), check_draft_list_maths.mjs (40), NUMBERS N266-N269, NOTES. check_draft_list 21, check_draft_board 46 pass.
+- **Metrics:** estimated price 4.21 places off over the first 36 in superflex (the stand-in 6.69), 4.17 in one QB (7.26), classes 2021-2026 each held out. The list on it: superflex +4.0% over the room, 8 of 13 classes; one QB +18.8%, 9 of 13; classes 2011-2023, Years 1-3 points.
+- **Where I'd look hardest for my own error:** the odds behind the list were designed on the same classes; with only the NFL pick in their place superflex is -4.3%.
+
 ### Dec 29, Usage 2.0 Beta for the Weekly Report, and a fix for the rookie page's Tuesday update — Claude (Opus 5.6 builds; Fable 5.2 checks)
 - **Live Dec 29, 11:33 am, as 3f0bfcc,** on the owner's "push both": `beta-week16` (bug fix) and `report-usage` (new beta view), merged in `dec29-both`. On the merged tree: check_rookies_beta 417, check_rookies_refresh 68, check_usage 75, test_usage, check_report, check_site all passed.
 - **`beta-week16`, 571d9d8:** the first Tuesday update after a03a1a4 stopped with an error; Rookies 2.0 stayed on Week 15. Justin Joly was traded and missed his bye, so he has 16 team games after Week 16 and the odds stop at 15.

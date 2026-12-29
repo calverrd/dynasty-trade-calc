@@ -605,6 +605,11 @@ those looks are counted there.
     real points +0.61, 9 of 10. The missed-game half of the rule was seen in the dry run, before filing (PLAN8).
   - **Fable's check (Dec 29): all eight looks stand,** no leak; E holds with the live list's own candidates and position counts (+0.46 [+0.27, +0.65], 9 of 10 seasons). Its corrections are in usage_moves/README.md: trade values are 2021-2025, fallers who left early don't bounce back,
     the 67% and 74% go beside 46% and 54% for all players, and the quarterback list is a forecast more than a list of changes.
+- **J71, Dec 29, the draft list on the night the NFL draft ends (scripts/backtests/draft_night/PLAN.md on branch `draft-night`; each of four looks filed with its code before its run; the owner's request).** Where rookies were taken, classes 2021-2026; what they were worth, classes 2011-2023 (J65's thirteen,
+  so these come off J65's classes, not 2027's budget). No result of 2024-2026 was read.
+  **The price before there is a market (3 looks):** NFL pick + experts' last order + position beats the board's stand-in, 4.34 places missed over the first 36 against 6.69 in superflex, 6 of 6 classes (passes); a QB's own slope on the pick 4.21 (passes, used); a tight end premium shift 0.04 better on the first, nothing on the second (left out).
+  **League settings through the market's half too (4):** none passes in either kind of league; settings count through our half only. **The list on an estimated price (weight, 3 forms by kind of league: 6):** superflex half and half, +4.0% over a room that knows the real order, 8 of 13 (three quarters: -1.6%); one QB half and half with a slide as the room
+  passes a man, +18.8%, 9 of 13. With the NFL pick in place of our odds: -4.3% and +5.9%. **The odds of lasting to your next pick, refit for that evening (1):** worse in 5 of 6, left as they are. **When the usual list is back (1):** three real drafts. Fifteen looks in all; J65's January test of 2024 is untouched.
 
 ## Year 2–3 odds and the Hold panel (Fable's fourth review, Dec 20; k = looks)
 - Hold: the 2-year multiplier for Year 1–3 players scaled by their Years 1–3 hit odds (owner, Dec 20: the edge uses one

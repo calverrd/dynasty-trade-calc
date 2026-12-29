@@ -614,6 +614,13 @@ Owner, Dec 28: "our prospects model has to be updated quickly and not several we
    - The nflverse file stays as the slower second source and is compared with the feed.
 5. **The two weeks after:** the saved files catch up on their own (picks, KeepTradeCut and FantasyCalc values daily, rookie draft averages every two hours, already scheduled from April 25), and undrafted players drop off.
 
+**The Draft Board's list that evening (J71, Dec 29; built on branch `draft-night`, not live until the owner's `push`).** Owner, Dec 29: "I want a filter that shows the optimized order that players should be drafted in, taking into account league settings such as tight end premium and superflex, as well as future hit rate."
+- Until three real drafts of the format are in, a rookie's price is an estimate from his NFL pick, the experts' last order and his position; the list is half that price and half our value, and with one QB a man slides as the room passes him. Then the usual list is back by itself, which also covers the owner's drafts of the next two weeks.
+- **It stands on items 2 and 4 above:** the list reads the Prospects 2.0 odds, and in superflex its whole edge is those odds. On projected picks they're stale by 7 pm. The recalculated odds have to reach the board (`DLO` in draft-board.html), typed picks included.
+- `data/draft-night.json` (the experts' order) is written by rookie-adp.yml from April 25. For the rehearsal run it by hand after April 1 (the file may be at most 45 days older than May 1), and once more on Saturday morning; look at its date on the page.
+- The rehearsal goes on to the board: type or load the 2026 picks, check that the list, the ghost picks and "there at" follow, then put in three real drafts and see the usual list come back.
+- **Fit the price again in the winter after,** with the class of 2027 in it (`draft_night/build.py`).
+
 **Rehearsal, by April 17:** replay the 2026 draft pick by pick through the real page on a phone, with the feed stopped halfway once; time it from pick to new odds. **Pass:** every drafted QB, RB, WR and TE on his real pick within 2 minutes of the feed, the odds equal to the model's own to 0.1 point, a hand-typed pick works with the feed off, and typing still works with only Rounds 1-4 in the saved file. A second rehearsal the week of the draft. **Not provable before the night:** how fast the feed itself moves live.
 Then Fable, Gemini's pass and the owner's `push`, like any page.
 
