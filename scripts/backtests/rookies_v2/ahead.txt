@@ -63,7 +63,7 @@ The order: pairs of one class in the right order, counted by the points between 
   all four, season end: projection v odds +0.10% [-0.25%, +0.49%]
   THE RULE (Amendment 9): the tab keeps opening on the odds: all four, games 4-15
 
-The hit mark at 80% or more, after any game from the first on: {'min': 80, 'who': 28, 'said': 0.8808396351230935, 'did': 0.8183333333333332, 'made': 22, 'pos': {'QB': 6, 'RB': 4, 'TE': 1, 'WR': 17}}
+The hit mark at 80% or more, after any game from the first on: {'min': 80, 'lo': 0.6591251673880107, 'hi': 0.962769071112811, 'who': 28, 'said': 0.8808396351230935, 'did': 0.8183333333333332, 'made': 22, 'pos': {'QB': 6, 'RB': 4, 'TE': 1, 'WR': 17}}
 
 All positions, all six marks, after every game from the first to the season's end
   said          average said   did   rookies

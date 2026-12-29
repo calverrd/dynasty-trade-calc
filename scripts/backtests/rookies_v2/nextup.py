@@ -49,7 +49,7 @@ def pairs(score, real, yr, use):
 
 
 def against(new, old, a=.05):
-    """share of pairs right, old and new, and the 90% range of the difference by redrawing classes. new, old: lists of pairs(), one a game, added up class by class"""
+    """share of pairs right, old and new, and the range of the difference by redrawing classes (a: what each end leaves out, so .05 is a 90% range and .025 a 95% one). new, old: lists of pairs(), one a game, added up class by class"""
     c = sorted({k for o in old for k in o}); add = lambda L: np.array([[sum(o[k][j] for o in L if k in o) for j in (0, 1)] for k in c]); n, o = add(new), add(old); i = np.random.default_rng(11).integers(0, len(c), (4000, len(c))); g = (n[i, 0] - o[i, 0]).sum(1) / o[i, 1].sum(1); r = lambda x: round(float(x), 4)
     return dict(was=r(o[:, 0].sum() / o[:, 1].sum()), now=r(n[:, 0].sum() / n[:, 1].sum()), lo=r(np.quantile(g, a)), hi=r(np.quantile(g, 1 - a)), better=int((n[:, 0] - o[:, 0] > 1e-9).sum()), classes=len(c))
 

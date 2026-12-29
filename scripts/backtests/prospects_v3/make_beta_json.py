@@ -17,7 +17,7 @@ BASE = ["n", "yr", "pk", "rd", "sc", "tier", "h", "s", "t", "any", "pb", "slot",
 FACTS = {"QB": dict(ru=1, ty=word), "RB": dict(rs=1, nf=0), "WR": dict(rk=0, ed=0, bo=1), "TE": dict(ms=1, wt=0)}      # the live model's own inputs
 T, G, ORD = pd.read_csv(os.path.join(HERE, "live_on_b2s.csv")), *(json.load(open(os.path.join(HERE, f"{n}.json"))) for n in ("live_on_b2s", "order")); assert ORD["opens"] == "x", "order.py sends the order back to the owner"
 T["us"] = T.sort_values(["points", "p_head", "pick"], ascending=[False, False, True]).groupby(["pos", "yr"]).cumcount() + 1; T["dk"] = T.sort_values("pick", kind="stable").groupby(["pos", "yr"]).cumcount() + 1
-versus = lambda p: dict(ours=ORD[p]["draft"]["now"], draft=ORD[p]["draft"]["was"], lo=ORD[p]["draft"]["lo"], hi=ORD[p]["draft"]["hi"], better=ORD[p]["draft"]["better"], classes=ORD[p]["draft"]["classes"], **({} if p == "all" else dict(hits=ORD[p]["hits"], top=ORD[p]["top"]["ours"], first=ORD[p]["top"]["draft"])))
+versus = lambda p: dict(ours=ORD[p]["draft"]["now"], draft=ORD[p]["draft"]["was"], lo=ORD[p]["draft"]["lo"], hi=ORD[p]["draft"]["hi"], better=ORD[p]["draft"]["better"], classes=ORD[p]["draft"]["classes"], **({} if p == "all" else dict(hits=ORD[p]["hits"], top=ORD[p]["top"]["ours"], first=ORD[p]["top"]["first"])))
 
 
 def position(p):

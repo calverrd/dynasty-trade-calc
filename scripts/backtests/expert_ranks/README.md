@@ -12,7 +12,7 @@ FantasyPros' dynasty ranks by position, classes 2019-2023 (Rookies 2.0, end of t
 - **The average of the two orders is a little better than ours** (+0.39 [-0.51, +1.36] and +0.51 [-0.48, +1.65]): inside luck.
 - After games 4, 8 and 12 it is the same story: ours 86.6 / 88.0 / 88.8, theirs 86.0 / 87.5 / 88.3.
 - **What it means:** five classes don't show the page needs the experts, and don't show it doesn't. "Ahead" isn't shown either: experts on ours -0.80 [-2.49, +0.89].
-- **A lead, not a finding (Fable):** at quarterback the experts' order is ahead of ours in all four Rookies 2.0 looks (after games 4, 8, 12 and at the end: 93.6 / 92.2, 87.1 / 85.3, 88.4 / 86.8, 89.8 / 87.9), and at tight end after games 4, 8 and 12. Those are the two positions the page holds at draft-day odds. Seen after the result, on few players.
+- **A lead, not a finding (Fable):** at quarterback the experts' order is ahead of ours in all four Rookies 2.0 looks (at the end, then after games 4, 8 and 12: 93.6 / 92.2, 87.1 / 85.3, 88.4 / 86.8, 89.8 / 87.9), and at tight end after games 4, 8 and 12. Those are the two positions the page holds at draft-day odds. Seen after the result, on few players.
 - **Two players were missed:** the ranks list Lynn Bowden (2020) at RB and Jacob Harris (2021) at TE, and the lab looks each man up at the position he was drafted at (`lab.py`, line 19). They count as unranked.
 
 ## Where I'd look hardest for my own error

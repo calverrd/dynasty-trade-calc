@@ -3,7 +3,7 @@ Pairs of one class in the right order, in 100, counted by the points between the
 QB (150 drafted, 30 hits at 20+)
   against the old sort   88.8% against 88.7%: +0.09 [-0.19, +0.53], better in 2 of 13
   against draft order    88.8% against 87.8%: +0.98 [-3.88, +5.47], better in 7 of 13
-  the 30 it had highest: 21 hits; by the old sort 20; the first 30 drafted 20
+  the 30 it had highest: 21 hits; by the old sort 20; the first 30 drafted 20 or 21
 
 RB (283 drafted, 36 hits at 14+)
   against the old sort   84.7% against 84.7%: +0.00 [+0.00, +0.00], better in 0 of 13
@@ -18,7 +18,7 @@ WR (414 drafted, 39 hits at 14+)
 TE (183 drafted, 14 hits at 12+)
   against the old sort   85.2% against 84.9%: +0.38 [-0.08, +1.00], better in 5 of 13
   against draft order    85.2% against 84.7%: +0.52 [-2.23, +2.80], better in 6 of 13
-  the 14 it had highest: 6 hits; by the old sort 6; the first 14 drafted 7
+  the 14 it had highest: 6 hits; by the old sort 6; the first 14 drafted 6 or 7
 
 All four together
   against the old sort   85.4% against 83.7%: +1.74 [+1.05, +2.51], better in 11 of 13
