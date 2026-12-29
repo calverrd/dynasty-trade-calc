@@ -3,6 +3,16 @@
 ## Roles
 - Builder (claude): makes the changes.
 - Checker (claude or gemini): reviews the builder's changes.
+- Scout (gemini): finds new ideas and sources; scores nothing.
+- Who does what (owner, Dec 28 2026), until Neon's usage runs out:
+  - Opus 5.6 builds and runs the tests.
+  - Fable 5.2 checks the numbers and the code.
+  - Gemini Neon gives finished pages their Gemini check (CLAUDE.md rule 7) first, then
+    one research job at a time, then a second opinion when Opus and Fable disagree. It
+    doesn't build, rerun tests or review long code. It works in its own copy and never
+    commits or pushes.
+  - When Neon is out: Opus and Fable carry on. A page still waits for a Gemini check.
+- A scout's idea gets the same filed plan, one run and Fable check as any other.
 - No agent reviews its own work.
 - A task is not done until the checker has confirmed the fixes.
 
