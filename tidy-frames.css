@@ -133,6 +133,8 @@ html.nl[class].tidy-fr input:not([type="range"], [type="checkbox"], [type="radio
 html.nl[class].tidy-fr button[data-hl][class~="bg-violet-600"] { background: rgba(139, 92, 246, .20) !important; border-color: rgba(139, 92, 246, .40) !important; box-shadow: inset 0 0 0 1px rgba(139, 92, 246, .40); color: #6d28d9; }
 html.nl[class].tidy-fr.dark button[data-hl][class~="bg-violet-600"] { color: #c4b5fd; }
 html.nl[class].tidy-fr #chips button { box-shadow: var(--ob-highlight); }
+html.nl[class].tidy-fr .pb-more { border: 1px solid var(--ob-border); border-radius: 14px; background: var(--ob-inset); box-shadow: var(--ob-highlight); }   /* a player's card, opened from his tile: a tile */
+html.nl[class].tidy-fr:not(.dark) :is(button, span).text-amber-500 { color: #b45309; }   /* a target's star, in light: gold on white was 2.15 to 1 */
 html.nl[class].tidy-fr main .pb-chip:not(:is(.pb-bar, .pb-seg) > *) { --ob-muted: var(--ob-quiet); border: 0 !important; background: var(--ob-now, var(--ob-ctl)) !important; box-shadow: var(--ob-ctl-shadow), inset 0 0 0 1px var(--ob-border-on); }   /* "Show all 252" under the board, "Make him a target" on a player's card */
 html.nl[class].tidy-fr main .pb-chip[data-star][aria-pressed="true"] { background: var(--ob-now, var(--ob-ctl)) var(--ob-on) !important; box-shadow: var(--ob-ctl-shadow), inset 0 0 0 1px var(--ob-on-line); color: var(--ob-on-ink) !important; }
 html.nl[class].tidy-fr #prMore { box-shadow: var(--ob-ctl-shadow) !important; }   /* the page's one button inside a card that takes the shadow off what's in it */
