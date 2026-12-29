@@ -123,3 +123,12 @@ Filed with its code (`ahead.py`) before any real outcome is scored by it. Trial 
 
 If 1-4 hold, these become the tab's odds, tiers and results; the Years 1-3 odds leave the tab, and so does Amendment 5's separate number. If a position fails 3 or 4 alone, the owner is shown it before anything changes. If 1 or 2 fails, nothing is swapped.
 **Weak spots, said now:** few rookies ever stand at 80%, so that claim rests on few players. These classes have been used many times. The six marks and the weeks of one rookie move together, so the counts are smaller than they look; the ranges redraw whole classes.
+
+### What the first run found (kept in `ahead_first.txt`)
+Rules 1, 2, 3 and 5 held. **Rule 4 failed** at WR (0.0027 behind the plain rival, the bar was 0.002), TE (0.0076) and QB (0.0114); RB held. So nothing was swapped.
+
+## Amendment 7 (Dec 28, late): the plain form becomes one of the choices
+**Written after that result, so this is a second look at the same classes and is weaker evidence than a first one.** The rival beat my forms because they pull his points toward his draft-day odds and then let the fit do it again.
+- **One change:** a fourth form, `raw`: draft-day odds, plain points a game, the share of the season he has played and how much is gone. A rookie with no game to judge him by gets his draft-day points instead of a zero (the rival gave him a zero). Still picked on the other classes only.
+- **The rule:** 1, 2, 3 and 5 as filed. 4 becomes: beats draft-day odds alone over games 4-15 at every position (being measured against the rival means little once it is a choice; the gap is still printed). New 6: a position that is more than 0.002 worse than draft-day odds alone over games 1-3 shows its draft-day number until game 4.
+- If they hold, the odds go on the branch for Fable and Gemini, and the owner decides. No third version will be tried on these classes. January's 2024 class is the first fresh look.

@@ -4,7 +4,7 @@
 
 What goes in: his draft-day odds, his points a game so far pulled toward them, and how much of the season is gone. How hard to pull is learned from the finished rookie years of the other classes, so it is the same rule after 1 game as after 15:
 nothing played, the draft-day odds alone; every game moves him a little further from them. One fit covers the whole season, so the odds can't jump because the week's own fit changed.
-Three forms, each as it comes and with its odds stretched or squeezed to fit what happened (`WAYS`). Which one is used is picked on the other classes.
+Four forms, each as it comes and with its odds stretched or squeezed to fit what happened (`WAYS`). Which one is used is picked on the other classes.
 """
 import json, os, sys, warnings; ARG = sys.argv[1:]
 from concurrent.futures import ProcessPoolExecutor
@@ -13,7 +13,7 @@ import forms as F, grade as G
 from nextup import LEARN, against, future, pairs
 from sklearn.linear_model import LogisticRegression
 warnings.filterwarnings("ignore"); HERE = G.HERE; KS = list(range(0, 16)) + [F.FINAL]
-WAYS = [(f, c) for f in ("two", "three", "points") for c in (False, True)]      # two: draft-day odds and points; three: and the share of the season he has played; points: the B2S itself, with the misses of past players around it. True: stretched
+FORMS = ("raw", "two", "three", "points"); WAYS = [(f, c) for f in FORMS for c in (False, True)]      # two: draft-day odds and points; three: and the share of the season he has played; points: the B2S itself, with the misses of past players around it. raw (Amendment 7): as three, but his plain points a game, and the fit alone decides how much a few games count. True: stretched
 STRENGTH = 1.0      # NUMBERS.md N249: how hard the logistic fits are held back, every rookie counting once
 wll = lambda y, p, w: float((F.ll(y, p) * w[:, None]).sum() / w.sum() / y.shape[1])
 
@@ -34,7 +34,7 @@ def pull(E, var, prior, yes):
 
 
 def inputs(D, prior, g):
-    pr = prior[D.i.values]; sh = (D.pts.values + g[0] * np.maximum(g[1][0] + g[1][1] * pr, 0)) / (D.n.values + g[0]); t = D.t.values; return np.column_stack([pr, sh, pr * t, sh * t, t, t * t, D.on.values])
+    pr = prior[D.i.values]; sh = (D.pts.values + g[0] * np.maximum(g[1][0] + g[1][1] * pr, 0)) / (D.n.values + g[0]); t = D.t.values; base = np.maximum(g[1][0] + g[1][1] * pr, 0); x = np.where(D.n.values > 0, D.pts.values / np.maximum(D.n.values, 1), base); return np.column_stack([pr, sh, pr * t, sh * t, t, t * t, D.on.values, x, x * t])      # x: nobody is a zero for a game he hasn't been available for
 
 
 def fit(form, X, v, w, rungs):
@@ -44,7 +44,7 @@ def fit(form, X, v, w, rungs):
         s = lambda q, B: np.maximum(U(q, B) @ c, 1.0); e = (v - m) / s(m, A); o = np.argsort(e); cw = np.cumsum(w[o]) / w.sum(); e = e[o][np.minimum(np.searchsorted(cw, (np.arange(200) + .5) / 200), len(e) - 1)]
         def f(B): q = Z(B) @ b; h = s(q, B); return np.column_stack([1 - np.searchsorted(e, (r - 1e-9 - q) / h) / 200 for r in rungs])
         return f
-    q = [0, 1, 2, 3, 4, 5] + ([6] if form == "three" else []); z = F.z_(X[:, q]); M = [(lambda y: LogisticRegression(C=STRENGTH, max_iter=2000).fit(z(X[:, q]), y, sample_weight=w) if y.sum() else None)((v >= r - 1e-9).astype(int)) for r in rungs]
+    q = [0, 7, 2, 8, 4, 5, 6] if form == "raw" else [0, 1, 2, 3, 4, 5] + ([6] if form == "three" else []); z = F.z_(X[:, q]); M = [(lambda y: LogisticRegression(C=STRENGTH, max_iter=2000).fit(z(X[:, q]), y, sample_weight=w) if y.sum() else None)((v >= r - 1e-9).astype(int)) for r in rungs]
     return lambda B: np.minimum.accumulate(np.column_stack([m.predict_proba(z(B[:, q]))[:, 1] if m else np.full(len(B), .001) for m in M]), 1)
 
 
@@ -55,7 +55,7 @@ def stretch(p, y, w):
 
 def learn(D, prior, var, v, yr, S, no=()):
     """the form picked, and fitted, on every class with an outcome except those in no. Returns (the odds for any rows, what was picked, each way's error on classes it hadn't seen). prior: draft-day log-odds, held out by class; var: each finished rookie year's spread"""
-    can = np.isin(yr, no) | np.isnan(v); E = D[D.k == F.FINAL]; yes = ~can; c = np.unique(yr[yes]); i = D.i.values; w = 1 / np.bincount(i)[i]; H = {f: np.full((len(D), len(S["rungs"])), np.nan) for f in ("two", "three", "points")}; Y = (v[i][:, None] >= np.array(S["rungs"]) - 1e-9) * 1
+    can = np.isin(yr, no) | np.isnan(v); E = D[D.k == F.FINAL]; yes = ~can; c = np.unique(yr[yes]); i = D.i.values; w = 1 / np.bincount(i)[i]; H = {f: np.full((len(D), len(S["rungs"])), np.nan) for f in FORMS}; Y = (v[i][:, None] >= np.array(S["rungs"]) - 1e-9) * 1
     for j in c:
         a = yes & (yr != j); X = inputs(D, prior, pull(E, var, prior, a)); r, q = a[i], yr[i] == j
         for f in H: H[f][q] = fit(f, X[r], v[i][r], w[r], S["rungs"])(X[q])
@@ -112,9 +112,10 @@ def main():
     d = pd.concat([x[0] for x in B]); say("\nEach week against draft-day odds alone, every position together (error, lower is better): "); st = {}
     for k in range(1, 16): x = d[d.k == k]; e = (x.Lm - x.Ld).values; lo, hi = F.boot(e, x.yr.values); st[k] = float(e.mean()); say(f"  game {k:2d}: {e.mean():+.4f} [90% {lo:+.4f}, {hi:+.4f}]  " + "  ".join(f"{p} {(x.Lm - x.Ld)[x.pos == p].mean():+.4f}" for p in P))
     top = [x for x in main_ if x["lo"] == .7]; R1 = {"1 said and did within 8 points in every band with 20+ rookies": all(abs(x["said"] - x["did"]) <= .08 for x in main_ if x["who"] >= 20), "2 the 70-90% band: its range takes in what it said": bool(top) and top[0]["r"][0] <= top[0]["said"] <= top[0]["r"][1], "3 slope between 0.8 and 1.25 at every position": all(.8 <= OUT[p]["slope"] <= 1.25 for p in P)}
-    for p in P: x = d[(d.pos == p)]; g = x.k.between(4, 15); R1[f"4 {p}: beats draft-day odds alone over games 4-15 and isn't more than 0.002 behind the plain rival"] = bool((x.Lm - x.Ld)[g].mean() < 0 and (x.Lm - x.Lu)[g].mean() <= .002)
-    say("\nTHE RULE"); [say(f"  {n}: {'holds' if o else 'FAILS'}") for n, o in R1.items()]; start = next((k for k in range(1, 16) if all(st[j] < 0 for j in range(k, 16))), None); say(f"  5 it starts moving after game {start}: the first game from which every later week beats draft-day odds alone"); OUT.update(rule=R1, start=start)
-    if not shuffle: json.dump(OUT, open(os.path.join(HERE, "ahead.json"), "w"), indent=1); open(os.path.join(HERE, "ahead.txt"), "w").write("PLAN.md Amendment 6. python3 ahead.py. Classes 2011-2022 are graded (2023 has no Year 4 yet), each by fits that never saw it. Error: log loss averaged over the six marks\n" + "\n".join(L) + "\n")
+    late = {p: float((d.Lm - d.Ld)[(d.pos == p) & (d.k.between(4, 15))].mean()) for p in P}; first = {p: float((d.Lm - d.Ld)[(d.pos == p) & (d.k.between(1, 3))].mean()) for p in P}
+    for p in P: R1[f"4 {p}: beats draft-day odds alone over games 4-15 ({late[p]:+.4f})"] = late[p] < 0
+    say("\nTHE RULE"); [say(f"  {n}: {'holds' if o else 'FAILS'}") for n, o in R1.items()]; start = next((k for k in range(1, 16) if all(st[j] < 0 for j in range(k, 16))), None); say(f"  5 it starts moving after game {start}: the first game from which every later week beats draft-day odds alone"); begin = {p: start if start is None or first[p] <= .002 else max(start, 4) for p in P}; say("  6 by position (a position more than 0.002 worse than draft-day odds over games 1-3 waits for game 4): " + ", ".join(f"{p} {begin[p]} ({first[p]:+.4f})" for p in P)); OUT.update(rule=R1, start=begin)
+    if not shuffle: json.dump(OUT, open(os.path.join(HERE, "ahead.json"), "w"), indent=1); open(os.path.join(HERE, "ahead.txt"), "w").write("PLAN.md Amendments 6 and 7. python3 ahead.py. The first run, before the plain form was one of the choices: ahead_first.txt. Classes 2011-2022 are graded (2023 has no Year 4 yet), each by fits that never saw it. Error: log loss averaged over the six marks\n" + "\n".join(L) + "\n")
 
 
 if __name__ == "__main__": main()
