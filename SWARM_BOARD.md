@@ -10,6 +10,15 @@
 - [ ] **Shadow-score P-04 hit window:** Switch to Years 1–3 in shadow mode and compare drift on prospects/buckets before promoting.
 
 ## Handoff Log
+### Dec 28, New layout: the glass finish on every strip, Trade Calc's four buttons and the idea finder (owner's picture) — Claude (Opus 5.6 builds; Fable 5.2 checks)
+- **Not pushed.** Branch `tidy-glass-finish` at f1af5eb (local only), on main be259bd: 0cb2e4b the build, 4fd1c1d the fixes from Fable's check, a75fee9 main merged in, f756e9b and f1af5eb the test only. Shows only with the New layout on.
+- **Files:** tidy-look.css, tidy-frames.css, tests/site/check_tidy.mjs, tests/site/README.md, DESIGN.md, NOTES.md. No page, script, model or number.
+- **check_tidy, main to branch:** Chrome phones 283 / 1 failed to 354 / 1 (the same line, "Season+1040%" at 360 in a wide font); computers 238 / 0 to 310 / 0. Part F alone on f1af5eb: 138 of 138 at five widths. 53 other suites on a75fee9: all passed (check_site skipped its sideways check at 1280, no Tailwind).
+- **Planted faults:** 49 kinds, 48 caught. Through: a rule in `newlook.css` that names none of the finder's parts (in NOTES).
+- **Fable, two passes:** the first found eight small points, no blockers; the second (a75fee9) closed them and raised three on the test, two fixed, one written down. It has not seen f756e9b and f1af5eb.
+- **WebKit has not run on this version:** it takes no mouse input while the Mac's screen is locked. On 0cb2e4b: 335 / 5 and 294 / 0, main 278 / 5 and 236 / 0.
+- **Next:** WebKit, then Gemini (`gemini_glass_finish_review_v2_NOT_NAME_CHECKED.zip`; there is no names list to scan against), then the owner's `push`. main has moved by data files only; merge it in first.
+
 ### Dec 28, four fixes the owner asked for ("fix these"): plans filed — Claude (Opus 5.6, now the builder; Fable 5.2 checks)
 - **Filed before any run:** `scripts/backtests/startsit_shown/` (the start / sit divisors and caps on the shown number) and `scripts/backtests/ros_steady/` (J31, 20 fits in place of one). Self-tests only so far. REGISTER has both.
 - **Under way on a branch off main, `dec28-fixes`:** `carry_over` and a mid-week team change. The contradictions between the files come after it.
