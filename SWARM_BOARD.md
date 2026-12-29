@@ -30,7 +30,9 @@
 - **Fable checked 467f3eb:** no code fault, every number recounted, one row to reopen, wording and two untested lines; all mended in 56e9a49 (test_mix_cons 25). Its view: it wouldn't have put it in on this evidence; a fair call for the owner either way.
 - **Real builds, main against the branch, same saved files, six men planted:** five lost 1.00, one stopped at 0; the other 464 players, the ranges, the log and the side files unchanged. check_proj_ranges 87 passed; check_site no failure (its sideways check at 1280 skipped, no Tailwind).
 - **Fable confirmed the mends (56e9a49). Gemini read the page lines:** one sentence to mend and four small points, all in a3ac0a3 (check_mix 69, the table's own note says it too).
-- **Open:** Gemini on a3ac0a3, then the owner's `push`.
+- **Gemini confirmed a3ac0a3, nothing new** (f13f289 logs it). Both checks are done.
+- **Ready together on local branch `dec29-live` (ea67c3c):** `two-oh-compare` (main 4593a30 merged in, page tests 417 and 528 on that merge) with `no-practice` merged in; one clash, two What changed lines, both kept. Projection tests pass on it (25, 23, 16).
+- **Open:** main's Tuesday data (last week it landed 9:36 am Chicago): merge it, rebuild data/rookies-beta.json with the branch's code, run the page tests, then the owner's `push`.
 
 ### Dec 29, Neon's second look at the weekly projections: three ideas tested, none goes in — Claude (Opus 5.6 builds; Neon scouts; Fable 5.2 checks)
 - **Files:** scripts/backtests/neon2_proj/ (492df31 plan and code, 2324410 result), REGISTER, JANUARY_PROCESS. No live file.
