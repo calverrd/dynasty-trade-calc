@@ -18,7 +18,8 @@
 - **Tried and not used:** experts' ranks, averaging Prospects 2.0 with v3, one ordinal fit, later seasons as extra rows, the August price before Year 2, a usage form, v3 in the rookies' draft-day number; injury detail in the weekly number (REGISTER).
 - **Fable's check of the pages (7:44 am):** every number it recounted matches; three sentences and two test holes to mend, ten small points. Mended the same morning on the branch.
 - **Locked for January:** the class of 2024, for Rookies 2.0 (a64b9ee) and for the averaged prospect odds (`p2-average-january`).
-- **Open:** Fable's word on the fixes; Gemini's confirmation; then the owner's `push`. main's Tuesday job rebuilds data/rookies-beta.json: merge main first and rebuild.
+- **8:05 am:** Fable confirmed the fixes (ba4e071), nothing new to fix. c8a7a4a: What changed still said Game 4 for quarterbacks; mended and tested (check_rookies_beta 416, check_prospects_beta 528). Fable's second build matches the odds to 0.00 points. FFToday (branch `fftoday`) and averaged weekly fits (`mix_average/`): REGISTER. Nothing goes in.
+- **Open:** Gemini's confirmation (with Neon); then the owner's `push`. main's Tuesday job rebuilds data/rookies-beta.json: merge main first and rebuild.
 
 ### Dec 28, New layout: the glass finish on every strip, Trade Calc's four buttons and the idea finder (owner's picture) — Claude (Opus 5.6 builds; Fable 5.2 checks)
 - **Live Dec 29 as 4593a30 on the owner's `push`** (a fast-forward from f466d5d). Branch `tidy-glass-finish`: 0cb2e4b the build, 4fd1c1d the fixes from Fable's check, f756e9b, f1af5eb and 7a3c9e1 the test only, fe56ef6 NOTES, a75fee9 and 4593a30 main merged in. Shows only with the New layout on.
