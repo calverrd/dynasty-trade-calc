@@ -589,6 +589,8 @@ those looks are counted there.
     Lead for January: garbage-free shares alone qualified on 2016-2021 and weren't tested by themselves.
   - **Look 8, Dec 29, filed with its code before scoring (usage_moves/PLAN4.md):** the quarterback list kept to QBs whose expected points moved 3+.
     **Scored Dec 29 (out/lab4.txt): fails.** It beats the plain list (+0.59 against -0.00) but not look 7's own (+0.75), so the quarterback list stays without a guard and the page calls it a forecast.
+  - **Fourth set, Dec 29, filed with its code before scoring (usage_moves/PLAN5.md; look 9, k = 9):** whether it matters why the work opened up (a missing teammate on injured reserve or off the team, against one still on the active roster; usage since the same teammates were
+    missing). Eight variants explored on 2016-2021 only (counted here); at most one tested once on 2022-2025.
   - **Fable's check (Dec 29): all eight looks stand,** no leak; E holds with the live list's own candidates and position counts (+0.46 [+0.27, +0.65], 9 of 10 seasons). Its corrections are in usage_moves/README.md: trade values are 2021-2025, fallers who left early don't bounce back,
     the 67% and 74% go beside 46% and 54% for all players, and the quarterback list is a forecast more than a list of changes.
 
