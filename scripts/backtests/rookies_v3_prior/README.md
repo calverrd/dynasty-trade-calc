@@ -15,6 +15,8 @@ Drafted WR and RB, classes 2011-2022 (646 rookies), each held out; best two of Y
 - **By position on draft day:** WR -0.0052 [-0.0077, -0.0025], 11 of 12; RB -0.0040 [-0.0092, +0.0009], 8 of 12.
 - **On results dealt out again it gains nothing** (`trial.txt`: +0.0002 [-0.0002, +0.0006]), so averaging alone doesn't lower the error by itself.
 
+- **What happens next:** nothing until January. The class of 2024 is graded once on the prospect odds (branch `p2-average-january`, p2_average/PLAN.md). If the average is dropped at a position there, it is dropped here too. Fable, on the prospect half of this gain: between half and all of it could be v3 having been picked on these classes.
+
 ## Where I'd look hardest for my own error
 1. **v3 was built on these classes.** Its inputs and form were picked over hundreds of looks on Years 1-3 of the same players. Held-out fits don't undo that choosing. A fresh class does.
 2. **The rule's third part asks for "no lower" with no room.** 0.07 pairs is far inside luck. It was written that way and it stands.
