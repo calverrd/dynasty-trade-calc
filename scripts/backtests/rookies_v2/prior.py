@@ -8,7 +8,7 @@ import forms as F, grade as G
 from nextup import LEARN, against, future, pairs
 L = []; ALL = []; E = {}; HERE = G.HERE; SPAN = {"draft day": [0], "games 1-3": [1, 2, 3], "games 4-15": list(range(4, 16)), "season end": ["e"]}
 def say(s=""): print(s); L.append(s)
-def load(where, pos, S, start): C = pd.read_csv(os.path.join(where, f"{pos.lower()}_ahead.csv")); g = lambda k: C[[f"{'d' if k == 0 or (k != 'e' and k < start) else k}_{r}" for r in S["rungs"]]].values / 100; return C, {k: g(k) for K in SPAN.values() for k in K}
+def load(where, pos, S, start): C = pd.read_csv(os.path.join(where, f"{pos.lower()}_ahead.csv")); g = lambda k: C[[f"{'d' if k == 0 or start == 17 or (k != 'e' and k < start) else k}_{r}" for r in S["rungs"]]].values / 100; return C, {k: g(k) for K in SPAN.values() for k in K}
 new, old = (json.load(open(os.path.join(w, "ahead.json"))) for w in (HERE, DIR)); assert new["start"].keys() == old["start"].keys(); bad = []; O = {s: ([], []) for s in SPAN}
 say(f"Draft-day odds at six marks (new) against one mark (old), the odds as the page shows them. Classes 2011-{LEARN}, each by fits that never saw it. Error: log loss over the six marks, 90% ranges; order: pairs right by six-mark points, 95%. First game that counts, new {new['start']}, old {old['start']}")
 for pos, S in F.SPEC.items():

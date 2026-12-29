@@ -177,9 +177,29 @@ By the filed verdict nothing changes. What it did find, for the owner to weigh:
 - At the end of the rookie year the error is lower at WR (-0.0101 [90% -0.0129, -0.0075]), TE (-0.0201 [-0.0322, -0.0110]) and QB (-0.0153 [-0.0367, +0.0018]) and the same at RB (+0.0005); four together -0.0096 [-0.0127, -0.0070]. Order +0.64 pairs [95% +0.28, +1.00].
 - RB is where it doesn't help in season (+0.0027 [-0.0027, +0.0079] over games 4-15). There every class had picked the same form, so there was no price to win back. **Said after the result.**
 - Rule 4 as first filed in Amendment 6 (no more than 0.002 behind the plain rival), which has failed at WR, TE and QB since then, holds at all four.
-- By Amendment 8's rule tight ends would move from Game 1 and quarterbacks from Game 3. Moving beats draft-day odds at TE by 0.0107 over games 4-15, but its range is [-0.0301, +0.0080]: leaning, not shown.
+- By Amendment 8's rule tight ends would move from Game 1 and quarterbacks from Game 3. Moving beats draft-day odds at TE by 0.0107 over games 4-15, but its range is [-0.0301, +0.0080]: leaning, not shown. Quarterbacks' Game 3 isn't steady: chosen without the class it is graded on it lands anywhere from 2 to 12, and over games 1-15 it is worth -0.0004.
+
+**Corrected after Fable's check (Dec 29). The verdict above stands as filed; rule 1 asked two questions at once.** The averaged run started tight ends at Game 1 and quarterbacks at Game 3, the picked run held them, so -0.0044 mixes "average or pick" with "move or hold". With both on one start (`mean.py --like mean_run`, `like.txt`; said after the result, no rule hangs on it):
+| Averaged against picked, Game 1 to the season's end | Error [97.5%] | Classes lower |
+|---|---|---|
+| both from Game 1 | -0.0053 [-0.0079, -0.0029] | 12 of 12 |
+| both on the holds (TE all season, QB to Game 12) | -0.0023 [-0.0039, -0.0008] | 10 of 12 |
+| both by the averaged run's own starts | -0.0051 [-0.0076, -0.0029] | 12 of 12 |
+
+Fable reproduced the run, found no leak, and tested the plain doubt that averaging only makes odds more careful: the averaged odds also beat a shrunk version of the picked ones (-0.0053 [-0.0085, -0.0022]).
 
 ## Amendment 12 (Dec 29, morning): one fresh read, the class of 2023
 Filed with its code (`fresh23.py`) before this error has been read. The class of 2023 has no Year 4, so Amendments 6 to 11 graded nothing on it but the season-end order in `ahead.txt` (13 classes, 2023 among them). It has two finished seasons after its rookie year.
 - **Read:** the averaged forms (`mean`, all four positions, as run) against the odds the page shows now, error over the six marks from Game 1 to the end, on Years 2 and 3. A mark not reached yet can still be reached in Year 4, so whichever form says less is favoured a little; what each said is printed.
 - **The rule:** higher error with the four together, and the averaged forms are dropped. Lower, and they go to the owner with Amendment 11's two misses stated. About 80 rookies can contradict it; they can't prove it.
+
+**Result (`fresh23.txt`): lower, so they go to the owner.** 80 rookies: error -0.0014 [90% -0.0095, +0.0067], order +0.64 pairs in 100. TE was worse (+0.0096) and WR better (-0.0077). It doesn't contradict the averaging and is far too small to confirm it.
+
+## Amendment 13 (Dec 29, morning): the averaged odds go behind the beta page on this branch, with the owner's two holds
+**This isn't a pass.** Amendment 11's rule failed by a hair (0.0003 in rule 1, 0.04 pairs in rule 5) and that verdict stands. It is a choice made after the result, written down as one:
+- **The averaged odds** (`SHIP = "mean"` in `ahead.py`). Fable, asked for a view after the check: use them. The like-for-like rows above are the reason. **The owner said yes** (Dec 29, 7:22 am, told that it missed its rule by a hair). `SHIP = "pick"` and `HOLD` as it is give the page as it was planned the night before.
+- **The holds** (`HOLD`): tight ends show their draft-day number all season and after it, quarterbacks until Game 12. The owner's word this morning ("hold"), said before the averaged run was in. Fable: keep both. The averaged odds lean toward moving tight ends (-0.0076 over games 1-15; -0.0138 [90% -0.0345, +0.0065] at the end; the start is Game 1 in the full sample, 1 to 7 without a class), which isn't shown, so that also goes back to the owner.
+- **Not position by position.** The averaging helps WR, TE and QB and not RB (+0.0025 over the season). Taking it only where it helped would be picking by the result.
+- **The list opens on the odds,** by Amendment 9's rule as filed, read on this run: the projection is 0.02 pairs in 100 behind over games 4-15.
+- **What tests it:** the class of 2024, once, in January, by a rule filed first: averaged against picked, both on one start, and tight ends moving against tight ends held. Until then every number here comes from classes used many times.
+- **The start rule also reads the season's end** (Fable): a position starts after the first game from which every later one *and the end* beat draft-day odds alone. It changes no start here.
