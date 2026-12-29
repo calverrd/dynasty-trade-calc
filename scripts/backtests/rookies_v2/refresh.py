@@ -60,6 +60,12 @@ def lacking(miss, part):
     return "; ".join([f"finished games with no {k}: " + ", ".join(f"week {w} {t}" for w, t, m in miss if m == k) for k in dict.fromkeys(m for _, _, m in miss)] + [f"week {w} isn't over" for w in part])
 
 
+def shown(games, one):
+    """before his rookie season is over: the last game his odds are worked out after, his team's games so far but one short of the season's end, as current.py stops too. A man who changed teams can miss his bye and have
+    16 games after Week 16 (Justin Joly, 2026). The season isn't over then, so there is no game-16 number, and odds that wait for the end (TE) go on waiting"""
+    return min(int(games), 16 if one else 15)
+
+
 def hashes(): return {p: hashlib.sha256(open(os.path.join(HERE, f"{p}_weeks.csv"), "rb").read()).hexdigest() for p in POS}
 
 

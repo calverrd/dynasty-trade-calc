@@ -52,6 +52,11 @@ R.HERE, R.STAMP = t, os.path.join(t, "source_check.json"); ok("6. a copy passes 
 with open(os.path.join(t, "te_weeks.csv"), "a") as h: h.write("2026,95,15,15,H,0,0,0,0,0,0,0,0\n")
 ok("6. a changed week file is refused", "aren't the ones" in R.passed(D["season"], D["through"])); os.remove(R.STAMP); ok("6. so is a missing record", "run refresh.py" in R.passed(D["season"], D["through"]))
 
+# ---------------------------------------------------------------- 6b. a man whose teams have played 16 games in 16 weeks (Dec 29 2026: Justin Joly changed teams and missed his bye, and the Tuesday run stopped)
+ok("6b. before the season is over his odds stop at game 15 (QB 16), however many games his teams have played", [R.shown(k, one) for k, one in ((3, False), (15, False), (16, False), (17, False), ("16", False), (15, True), (16, True), (17, True))] == [3, 15, 15, 15, 15, 15, 16, 16])
+make = open(os.path.join(LAB, "make_beta_json.py"), encoding="utf-8").read(); ok("6b. both places in make_beta_json.py that ask how far his odds go use it", make.count('refresh.shown(r.team_games, one)') == 1 and make.count('refresh.shown(r["team_games"], one)') == 1 and "else int(r.team_games)) <" not in make)
+bad = [r[0] for p, v in D["pos"].items() if not v["over"] for r in v["rows"] if r[1] == D["season"] and (len(r[v["fields"].index("v")]) != R.shown(r[v["fields"].index("k")], p == "QB") or None in r[v["fields"].index("v")])]; ok("6b. on the page: a number after every game that counts, none missing", not bad, bad[:5])
+
 # ---------------------------------------------------------------- 7. what changed
 NOW, W = D["season"], D["through"]; text = open(os.path.join(LAB, "wr_weeks.csv"), encoding="utf-8").read(); H, *body = text.splitlines(); at = {c: i for i, c in enumerate(H.split(","))}; mine = [i for i, l in enumerate(body) if l.split(",")[at["yr"]] == str(NOW)]
 def week_file(n, col="pts", drop=False):
