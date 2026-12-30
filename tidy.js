@@ -232,7 +232,9 @@
       var n = el('div', { id: 'tidyNums' }); c.forEach(function (x) { var d = el('div', {}); d.appendChild(el('b')).textContent = x[0]; d.appendChild(el('span')).textContent = x[1]; if (x[2]) d.appendChild(x[2]); n.appendChild(d); });
       o.insertBefore(n, o.firstChild); box.setAttribute('data-tds', 'same');   /* not a class: see tradeInit */
     };
-    new MutationObserver(cardNow).observe($('#pmnHeader'), { childList: true });
+    var mo = new MutationObserver(function () { cardNow(); mo.takeRecords(); }); mo.observe($('#pmnHeader'), { childList: true });
+    /* (Dec 30) a tab drawn again by itself, as Stats is when its file comes after the card is open: its small print stayed on the card and the ? button away until the next card */
+    ['#pmnOverview', '#pmnValue', '#pmnOutlook', '#pmnStatsWrap'].forEach(function (i) { if ($(i)) mo.observe($(i), { childList: true, subtree: true }); });
   }
 
   /* the lit tab: one soft block behind a row of buttons that slides to the one in use. It is drawn by the sheet from four sizes measured here (--pl, --pw, --pt, --ph); without them the button lights up by itself.

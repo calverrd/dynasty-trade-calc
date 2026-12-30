@@ -24,8 +24,7 @@ What the Summary's table says about a check that failed on a daily run:
 `node tests/site/prices.mjs run check_mine.mjs`. On saved prices the check runs inside a copy of the repo with the price files swapped, so the page and the check's own arithmetic have nothing else to read.
 `check_data.py` and `check_postdraft.py` always read the site's real files. A check run without `prices.mjs` reads the folder it's given, that is, live prices.
 
-**Which look.** Since Dec 30 2026 New layout is on for everybody, so a check opens the pages that way too. The checks that measure or press the old look's own parts are listed in `look.mjs` (`OLD`), each with its reason, and `prices.mjs`
-switches the layout off for those. `LOOK=new` or `LOOK=old` in front runs any check in the other look. A check run without `prices.mjs` gets the pages as a visitor does.
+**Which look.** Since Dec 30 2026 New layout is on for everybody, so a check opens the pages that way too. `LOOK=old` in front runs any check with it switched off (`look.mjs`). `check_header.mjs` part D always does: it measures the phone's old header.
 
 **Moving the saved prices up:** `node tests/site/prices.mjs save`, then commit the `fixtures/prices-<day>` folder. It refuses a set from mixed days. Do it when the 2027 rookies join KTC (around Feb 17), and whenever
 the Summary of a run says the saved day is missing players that matter. `save <commit>` takes an older day's.

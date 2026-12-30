@@ -2,7 +2,7 @@
 //   A. one row from 1280 px up, two short ones on tablets, with the longest league, page and sync wording: nothing on top of anything else, nothing off the page
 //   B. nothing lost: the two value links always in view (FantasyCalc's terms ask for one); the settings button opens the rest, each piece works, and it stays the way it was left
 //   C. a first visit (a built-in league, nobody marked as you): "+ League" is in the row
-//   D. phones, upright and sideways: the header they had
+//   D. phones, upright and sideways: the header they had (New layout switched off; its own header is check_tidy's)
 // Usage: PW_MODULE=<playwright> [CHROME_PATH=<chrome>] OFFLINE=1 [TW_CSS=<sheet>] [SHOTS=<folder>] node tests/site/check_header.mjs [repo root]
 import http from 'http'; import fs from 'fs'; import path from 'path';
 import { buildLeague } from './fixture.mjs';
@@ -15,10 +15,11 @@ const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath
 const LG = { id: L, name: 'Test League', numTeams: 12, isSf: true, ppr: 1, tep: 0, rounds: 4, slots: ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'FLEX', 'FLEX', 'SUPER_FLEX'], me: 'Team1', qbValMode: 'auto' };
 const ev = (p, s) => p.evaluate(x => window.__ev(x), s), until = async (p, s, n = 80) => { for (let i = 0; i < n; i++) { try { if (await ev(p, s)) return true; } catch (e) { /* not yet */ } await sleep(250); } return false; };
 const sheet = async p => { if (process.env.TW_CSS) await p.addStyleTag({ content: fs.readFileSync(process.env.TW_CSS, 'utf8') }); };
-async function open({ w = 1280, h = 800, saved = [LG] } = {}) {
+async function open({ w = 1280, h = 800, saved = [LG], old = false } = {}) {
   const c = await browser.newContext({ viewport: { width: w, height: h }, isMobile: w < 640, hasTouch: w < 640 }), p = await c.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(String(e).slice(0, 200)));
   await c.route(/^https:/, r => { const u = new URL(r.request().url()); if (!/sleeper/.test(u.host)) return /tailwind/.test(u.host) ? (process.env.OFFLINE === '1' ? r.fulfill({ body: 'window.tailwind = window.tailwind || {};', contentType: 'text/javascript' }) : r.continue()) : r.abort();
     const q = u.pathname.replace(/^\/v1/, ''), b = q === '/state/nfl' ? { season: '2026', week: 16, season_type: 'regular' } : body[q]; return r.fulfill({ contentType: 'application/json', body: JSON.stringify(b === undefined ? [] : b) }); });
+  if (old) await p.addInitScript(() => localStorage.setItem('dtc_tidy', '0'));   // New layout off: the phone's old header
   await p.addInitScript(s => { try { if (localStorage.getItem('dtv_hub_leagues_v2') === null) { localStorage.setItem('dtv_hub_leagues_v2', JSON.stringify(s)); localStorage.setItem('dtv_hub_active_league_v2', s.length ? s[0].id : ''); } } catch (e) { /* */ } }, saved);
   await p.goto(`${HERE}/index.html#scout`); await sheet(p); await until(p, saved.length ? 'owners.length === 12 && P.length > 100' : 'P.length > 100'); await sleep(800); return { c, p }; }
 // what's in the header and can be seen: its height as drawn, pieces on top of each other, pieces off the page
@@ -52,6 +53,6 @@ await part('C', async () => { for (const w of [1366, 1024]) { const { c, p } = a
      await sleep(200); const g = await look(p); ok(`C. a first visit, ${w} wide: "+ League" is in the row`, await vis(p, '#btnOpenLeagueModal') && !(await vis(p, '#fairSlider')) && g.h <= (w < 1230 ? 125 : 70) && !g.bad.length && g.over <= 0, g); await p.click('#btnOpenLeagueModal'); await sleep(200); ok('C. and it opens', await vis(p, '#newLeagueInput')); await shut(p);
     await p.click('#hdrSet'); await sleep(200); ok('C. settings open: still there, once, nothing on top of it', await vis(p, '#btnOpenLeagueModal') && !(await look(p)).bad.length && !p.errs.length, [await look(p), p.errs]); await c.close(); } });
 
-await part('D', async () => { for (const [w, h] of [[390, 844], [360, 740]]) { const { c, p } = await open({ w, h }), got = []; for (const s of ['#headerTitle', '#syncPill', '#headerSubtitle', '#valToggle', '#leagueSel', '#btnOpenLeagueModal', '#btnOpenSync', '.vals-src']) if (!await vis(p, s)) got.push(s); const extra = []; for (const s of ['#hdrSet', '#hdrSrc', '#glassTintWrap', '#btnTheme', '#btnGlass']) if (await vis(p, s)) extra.push(s);
+await part('D', async () => { for (const [w, h] of [[390, 844], [360, 740]]) { const { c, p } = await open({ w, h, old: true }), got = []; for (const s of ['#headerTitle', '#syncPill', '#headerSubtitle', '#valToggle', '#leagueSel', '#btnOpenLeagueModal', '#btnOpenSync', '.vals-src']) if (!await vis(p, s)) got.push(s); const extra = []; for (const s of ['#hdrSet', '#hdrSrc', '#glassTintWrap', '#btnTheme', '#btnGlass']) if (await vis(p, s)) extra.push(s);
     ok(`D. ${w} wide: the phone's header, whole, with nothing of the computer's`, !got.length && !extra.length && !p.errs.length, [got, extra, p.errs]); await p.click('#valToggle'); await sleep(200); ok(`D. ${w} wide: its value settings open and shut`, await vis(p, '#fairSlider') && await (async () => { await p.click('#valToggle'); await sleep(200); return !(await vis(p, '#fairSlider')); })()); await c.close(); } });
 console.log(`${pass} passed, ${fail} failed`); await browser.close(); srv.close(); process.exit(fail ? 1 : 0);

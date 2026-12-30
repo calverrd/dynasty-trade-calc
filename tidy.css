@@ -278,6 +278,9 @@ html.nl.tidy #chartMobList .cm-val { font-size: 15px; }
 html.nl.tidy #view-stats [data-statssub="proj"], html.nl.tidy #view-stats > div:first-child > div:first-child:has([data-statssub="proj"][aria-pressed="true"]) :is(h2, [role="group"]) { display: none; }
 html.nl.tidy #view-stats > div:first-child > div:first-child [role="group"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
+/* ---- Weather, a screen under 360px: the page's font is wider than the typewriter one its table had, so the table ran 22px past its box and had to be slid (Dec 30) ---- */
+@media (max-width: 359.98px) { html.nl.tidy #wxRoot .overflow-x-auto { margin-inline: -8px; } html.nl.tidy #wxRoot .overflow-x-auto :is(th, td) { padding-inline: 1px; } }
+
 /* ---- More: the pages with a button or a tab of their own aren't listed twice; the link to the other site stays ---- */
 html.nl.tidy #nlSheet [data-nlsheetgroup="weekly"] :is(a[data-tab="scout"], a[data-tab="stats"]) { display: none; }
 html.nl.tidy #nlSheet [data-nlsheetgroup="team"] :is(a[data-tab], .uppercase) { display: none; }
