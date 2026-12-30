@@ -1792,6 +1792,7 @@ different filter, and it silently looks like a worse model rather than a wrong t
     position this week, for the weeks the league has left and in value, each the number the page itself prints: Stats → Projections' (`projList`, with our own file's players when Sleeper is down), the Cheat Sheet's (`csOrder`) and the Trade Chart's (`valueRanks`); his game, its kickoff, Schedule Edge's rank for this week alone (`schedEdgeNext4(pos, 1)`) and the Weather tab's
     forecast. No number of its own. Regular season only. The season panel under it leaves out the projection line it used to have. The first card opened now also asks for the forecast (one request for all the week's outdoor games, at most
     once an hour).
+  - **Sizes** (DESIGN section 2): section headings 15px, a player's name in a phone row 15px. START, SIT, injury and weather tags lead the row's second line, so a row is always two lines at 390 (beside the bigger name they made some four).
   - **What went:** the leagues side by side, who you own twice, shares of your value, the hurt list, and who's free in another league. With more than one league saved, buttons switch between them, and one that has renewed still says so
     (each other league is asked for at most once in ten minutes, and only on this page).
   - **A username that isn't in the league** (`ME_STAND`): the rest of the site takes the league's first team as yours after a message that fades. This page says the name isn't there instead of showing that roster as yours.
