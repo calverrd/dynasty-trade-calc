@@ -646,3 +646,16 @@ A second view on Movers: who is gaining and losing work, by a forecast of usage 
    (look 10: +0.002, 3 of 7 seasons). Free pages show them in season for reading by eye (SumerSports' receiver and tight end pages, ESPN's receiver page, The Fantasy Footballers' weekly targets-per-route article); SumerSports' terms and ESPN's
    robots file rule out automatic use, and no terms were found for the third. nflverse posts them after the season.
 6. **Label to check on the live report:** its trade-value record says 2020–2025. The source has no usable 2020 weeks, so it probably means 2021–2025. A wording fix once recounted.
+
+## 19. The old look comes out (owner, Dec 30)
+
+Owner, Dec 30: "make New layout the default for everyone", then "i'd just have everyone use the new layout and phase out the old". Built on `new-layout-default`: New layout is on for everybody, whoever had switched it off
+too, and the switch stays as a way back until Week 18 is over. The page tells visitors the old look goes away after this season, so this is a promise with a date.
+1. **After Week 18, on a branch of its own,** once New layout has been everybody's for the last weeks of the season. Ask the owner first whether anybody needed the way back.
+2. **What goes:** the switch (More -> New layout on a phone, `#btnTidy` behind the settings button on a computer, `data-tidysw`); `dtc_tidy`, `dtc_tidy_visit` and `?layout=` in tidy.js and tidy-frames.js `wanted()`;
+   the phone's old header and the other parts of index.html that only the old look shows. The classes `tidy`, `tidy-pc`, `tidy-fr` can stay as names: the sheets hang on them.
+3. **What hangs on it in the tests:** `LOOK=old` (tests/site/look.mjs, prices.mjs), check_header part D, check_tidy's parts that compare on with off (base: "off, the page is as it was"), and the "off" halves of check_news, check_outside, check_new_year L and
+   check_own_leagues A and B. `LOOK=old` runs any check on the old look until then.
+4. **If a sheet fails to load,** the page falls back to the old look today. Decide what it falls back to before taking it out.
+5. **Not part of it:** Glass is its own switch, off by default. Whether it stays is the owner's call; nothing is decided.
+6. No number may change: the same pages, text and values before and after, checked as in the build.
