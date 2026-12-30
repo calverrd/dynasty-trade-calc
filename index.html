@@ -6561,7 +6561,7 @@
     // Weights are judgment calls, not a fitted model; the card says so and shows its math.
     const TAKE_CTX = { asked: false, key: '', tw: null, by: null };   // this season's games per team and per player, for the card's "Worth knowing" lines
     // NUMBERS.md N86 (judgment, disclosed on the card; R43)
-    const RISER_TIP = 'His price is up over 30 days. That isn\'t a reason to add him: tested on 2019–2025, free players marked like this beat similar ones a year later 44% of the time (286 cases, by expert ranks turned into prices), and 37% after six weeks.';   // NUMBERS.md N148
+    const RISER_TIP = 'His price is up over 30 days. That isn\'t a reason to add him: tested on 2019 and 2021–2025, free players marked like this beat similar ones a year later 44% of the time (286 cases, by expert ranks turned into prices), and 37% after six weeks.';   // NUMBERS.md N148
     const TAKE_OLD_AGE = { RB: 26, WR: 28, TE: 29, QB: 31 };   // at or past these ages a player's value is in its decline years; NUMBERS.md N148 (no source, R61)
     // 30-day price move (%): KTC history when 30 days are saved, else FantasyCalc's own 30-day trend
     function move30(p) {
@@ -12751,7 +12751,7 @@
         lines: ['The goal that fits your team did as well as Closest Value Swaps, no better, so the Finder still opens on Closest', 'Chance at a Hit, for rebuilders: +0.94% a trade, twice Closest\'s, ahead in 8 of 9 summers. But the other team came out 0.06% down where Closest leaves it 0.22% up, so it missed the rule set for it', 'Chance at a Hit, for contenders: no better than Closest (−0.03)'],
         note: 'Chance at a Hit was replayed on the Rookies 2.0 and Prospects 2.0 odds. The goal here still reads the older odds, so that result isn\'t about it yet. For rebuilders it was level with Closest in the last two summers, 2022 and 2023. The other team is taken to say yes. Upgrade Young-Core Hit Odds wasn\'t replayed.' },
       // the same branch: out/partner.txt (J78)
-      { name: 'League: the Fit score', test: 'replay', tab: 'league', metric: '+0.02 · +0.08', lbl: 'how well Fit ordered the other teams by what the Finder\'s five highest-scored trades with each did for you (rank correlation: 0 = no better than chance, 1 = perfectly): contenders this season · rebuilders over the two after it', vs: '0 = no better than chance', pop: 'Summers 2015–2023, 81 made-up 12-team leagues, four teams in each, 11 partners a team, five trades with each, players only', verdict: 'Not shown to pick the partner', cls: AB_MID,
+      { name: 'League: the Fit score', test: 'replay', tab: 'league', metric: '+0.02 · +0.08', lbl: 'how well Fit ordered the other teams by what the Finder\'s five highest-scored trades with each did for you (rank correlation: 0 = no better than chance, 1 = perfectly): contenders this season · rebuilders over the two after it', vs: '0 = no better than chance', pop: 'Summers 2015–2023, 81 made-up 12-team leagues, two contenders and two rebuilders in each, 11 partners a team, five trades with each, players only', verdict: 'Not shown to pick the partner', cls: AB_MID,
         lines: ['Contenders: the right way in 5 of 9 summers', 'Rebuilders: the right way in 6 of 9, a lean, under the 7 the rule asked for'],
         note: 'Read Fit for who needs what, not as a ranking of whom to trade with. What it names (their RBs for you, your WRs for them) is read straight off the rosters.' },
       // the same run: out/whole.txt, THE CARD; the 62.6% is out/run.txt (J73)
