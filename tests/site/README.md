@@ -3,6 +3,8 @@
 Run by `.github/workflows/site-checks.yml` on every push to the pages, data or these tests, once a day, and by hand
 (Actions → Site checks → Run workflow). A red run means a check failed; open the run's **Summary** to see which.
 
+**Before a push:** `python3 tests/site/quick.py` runs every check of that workflow that needs no browser (a dozen, under half a minute; it reads the list from the workflow), then the browser checks for what changed. (Dec 29: five lines on How it works went live without their rows in `check_data.py`; GitHub said so and nobody looked.)
+
 ## Saved and live prices (Dec 24, owner)
 
 The checks draft made-up leagues from the price files, so a price move could fail a check when the page was fine. Since Dec 24:
