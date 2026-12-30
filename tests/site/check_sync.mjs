@@ -59,7 +59,7 @@ async function open(net, o = {}) {
   S.saved = () => page.evaluate(() => ({ on: localStorage.getItem('dtv_hub_active_league_v2'), all: JSON.parse(localStorage.getItem('dtv_hub_leagues_v2')).map(l => [l.name, l.me, l.draftOrder, l.qbValMode].join(' ')).join(' | ') }));
   return S;
 }
-const SAVED = 'Alpha Team1 standings auto | Bravo Team2 maxpf sf', ASK = /no league synced|sync a (sleeper )?league|sync league rosters|add your sleeper league/i;
+const SAVED = 'Alpha Team1 standings auto | Bravo Team2 maxpf sf', ASK = /no league synced|sync a (sleeper )?league|sync league rosters|add your (sleeper )?league/i;
 const lines = (T, re) => Object.entries(T).flatMap(([t, x]) => x.split('\n').filter(l => re.test(l)).map(l => `${t}: ${l.trim().slice(0, 90)}`));
 const done = async (S, m) => { ok(`${m}: no page errors`, !S.errs.length, S.errs.slice(0, 2)); await S.ctx.close(); };
 

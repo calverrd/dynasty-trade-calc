@@ -3337,7 +3337,7 @@
     }
     // ---- your leagues by your username, and a link that carries them (Dec 30: no league is built into the page any more) ----
     const slGet = p => fetch(`https://api.sleeper.app/v1/${p}`).then(r => (r.ok ? r.json() : r.status === 404 ? null : Promise.reject(new Error(`HTTP ${r.status}`))));
-    const lgHave = id => savedLeagues.find(l => l.id === String(id) || (l.was || []).includes(String(id)));
+    const lgHave = id => savedLeagues.find(l => l.id === String(id)) || savedLeagues.find(l => (l.was || []).includes(String(id)) || l.prevId === String(id));   // by an earlier season's ID too
     // the NFL leagues a username is in, dynasty first: this season's (scoutSeason's rule: a new one starts in August) and, once leagues renew, next season's in their place. null: Sleeper has nobody by that name.
     // me: the name his teams go by on Sleeper, which can be written otherwise than the username
     async function leaguesOfName(name) {
@@ -3351,7 +3351,7 @@
     function addLeagues(rows) {
       let n = 0, now = false, to = null;
       rows.forEach(({ meta, me, set }) => { const have = lgHave(meta.id); if (have) { if (!have.me && me) { have.me = me; if (have.id === activeLeague.id) { activeLeague.me = me; now = true; } } return; }
-        const i = savedLeagues.findIndex(l => l.id === meta.prevId); n++; if (i < 0) { savedLeagues.push(lgNew(meta, me, set)); return; } const up = savedLeagues[i].id === activeLeague.id; savedLeagues[i] = renewed(savedLeagues[i], meta.id, meta); if (up) to = savedLeagues[i]; });   // last season's league, renewed: this one takes its place, and stays open if it was
+        const i = savedLeagues.findIndex(l => l.id === meta.prevId); n++; if (i < 0) { savedLeagues.push(lgNew(meta, me, set)); return; } const up = savedLeagues[i].id === activeLeague.id; savedLeagues[i] = renewed({ ...savedLeagues[i], me: savedLeagues[i].me || me || '' }, meta.id, meta); if (up) to = savedLeagues[i]; });   // last season's league, renewed: this one takes its place, and stays open if it was
       if (!savedLeagues.length) return 0;
       const open = !!to || !activeLeague.id || !savedLeagues.some(l => l.id === activeLeague.id); if (open) { activeLeague = { ...(to || savedLeagues[0]) }; st.A = []; st.B = []; st.tA = ''; st.tB = ''; st.open = null; }
       saveLeaguesToStorage(); applyActiveLeagueConfig(); renderSavedLeaguesModal(); if (open || now) syncLiveSleeperAndFC(true); return n;
@@ -3363,13 +3363,14 @@
       try { const a = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(String(t || '').replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))));
         return (Array.isArray(a) ? a : []).filter(x => Array.isArray(x) && /^\d{12,24}$/.test(String(x[0]))).slice(0, 40).map(x => ({ id: String(x[0]), me: String(x[1] || '').slice(0, 60), set: { draftOrder: x[2] ? 'maxpf' : 'standings', draftLottery: !!x[3], qbValMode: ['sf', '1qb'].includes(x[4]) ? x[4] : 'auto', ...(Array.isArray(x[5]) && x[5].length ? { was: x[5].map(String).filter(z => /^\d{12,24}$/.test(z)).slice(-9) } : {}) } })); } catch (e) { return []; }
     }
+    let LG_BAR = false; const myBar = () => { LG_BAR = true; try { history.replaceState(history.state, '', (savedLeagues.length ? myLink() : location.pathname) + location.hash); return true; } catch (e) { return false; } };      // "Bookmark my leagues": the link in the address bar, and in step with the list, until the next load
     let lgOffer = () => {};      // shows leagues in the + League window, each with a button (set where the window is wired)
     // the page was opened with ?my=<link> or ?me=<username>: what isn't in this browser yet comes from Sleeper. A bookmark on a browser that has them all asks for nothing. A browser that has leagues of
     // its own is only offered the new ones, in the + League window: the link could be somebody else's. Once they're in, the link leaves the address bar, where it would go along when the address is shared (Dec 30, Fable)
     async function leaguesFromLink() {
       let q; try { q = new URLSearchParams(location.search); } catch (e) { return; }
-      const name = (q.get('me') || '').trim(), need = myLinkRead(q.get('my')).filter(x => !lgHave(x.id)), ask = !!name && !savedLeagues.some(l => String(l.me || '').toLowerCase() === name.toLowerCase()), had = savedLeagues.length > 0;
-      const drop = () => { if (!q.get('my') || window.dtcKept) return; q.delete('my'); const r = q.toString(); try { history.replaceState(history.state, '', `${location.pathname}${r ? `?${r}` : ''}${location.hash}`); } catch (e) { /* it stays */ } };   // dtcKept: nothing can be saved here, so a reload still needs it
+      const name = (q.get('me') || '').trim(), need = myLinkRead(q.get('my')).filter(x => !lgHave(x.id)), ask = !!name && !savedLeagues.some(l => String(l.me || '').toLowerCase() === name.toLowerCase()), had = savedLeagues.length > 0 && !q.get('more');
+      const bar = f => { f(); const r = q.toString(); try { history.replaceState(history.state, '', `${location.pathname}${r ? `?${r}` : ''}${location.hash}`); } catch (e) { /* it stays */ } }, drop = () => { if (q.get('my') && !window.dtcKept) bar(() => { q.delete('my'); q.delete('more'); }); };   // dtcKept: nothing can be saved here, so a reload still needs it
       if (q.get('my') && !need.length && savedLeagues.length) drop();
       if (q.get('my') && !need.length && !savedLeagues.length) { LG_FIND = 'That link has no leagues in it'; recompute(); }
       if (!need.length && !ask) return;
@@ -3377,7 +3378,7 @@
       try {
         const got = need.length ? (await Promise.all(need.map(x => fetchSleeperLeagueMeta(x.id).then(meta => ({ meta, me: x.me, set: x.set }), () => null)))) : [], F = ask ? await leaguesOfName(name) : { list: [] };
         const mine = F ? F.list.filter((l, i, a) => l.kind > 0 || !a.some(z => z.kind > 0)).map(meta => ({ meta, me: F.me })) : [];   // by username: dynasty and keeper leagues; the rest only when there are none
-        const rows = [...got.filter(Boolean), ...mine], miss = got.length - got.filter(Boolean).length, isNew = r => !lgHave(r.meta.id); if (had && rows.some(isNew)) { const more = rows.filter(isNew); addLeagues(rows.filter(r => !isNew(r))); lgOffer(more); } else addLeagues(rows); if (!miss) drop();
+        const rows = [...got.filter(Boolean), ...mine], miss = got.length - got.filter(Boolean).length, isNew = r => !lgHave(r.meta.id); if (had && rows.some(isNew)) { const more = rows.filter(isNew); addLeagues(rows.filter(r => !isNew(r))); lgOffer(more); } else addLeagues(rows); if (!miss) drop(); else if (!had && q.get('my')) bar(() => q.set('more', '1'));      // more: some of the link's leagues are in and the rest are still to come, so on the next load they aren't somebody else's
         say(miss ? `${miss} of the leagues in your link didn't load. Open it again to retry` : !rows.length ? (F ? `${name} is in no NFL league on Sleeper` : `Sleeper has nobody called ${name}`) : ''); if (LG_FIND) toast(`${LG_FIND}.`);
       } catch (e) { say("Sleeper didn't answer, so your leagues aren't here yet. Load the page again to retry"); toast(`${LG_FIND}.`); }
     }
@@ -7997,7 +7998,7 @@
     const ALL_CHECK = 150, ALL_POOL = 20;   // per team: card checks and top assets per side (one-team mode: 400 and 30)
     function renderAllIdeas(listEl) {
       const tKey = document.getElementById('ideaTeamSel')?.value;
-      if (!tKey || !T[tKey]) { listEl.innerHTML = `<div class="text-xs text-[#5d6672] dark:text-[#98a2ae] py-3">${esc(syncHint('Sync league rosters to generate tailored trade ideas.'))}</div>`; return; }
+      if (!tKey || !T[tKey]) { listEl.innerHTML = `<div class="text-xs text-[#5d6672] dark:text-[#98a2ae] py-3">${esc(syncHint('Sync a league to generate tailored trade ideas.'))}</div>`; return; }
       const posF = document.getElementById('ideaPosSel')?.value || 'ALL', goal = document.getElementById('ideaGoalSel')?.value || 'closest';
       const key = [ideaRev(), tKey, posF, goal, ideaTol(), ideaArch(), ideaMeArch(tKey), owners.join(',')].join('|');
       if (!ALL_IDEAS || ALL_IDEAS.key !== key) {
@@ -8166,7 +8167,7 @@
       const posF = document.getElementById('ideaPosSel')?.value || 'ALL';
 
       if (!listEl || !tKey || !T[tKey] || !P[pId]) {
-        if (listEl) listEl.innerHTML = `<div class="text-xs text-[#5d6672] dark:text-[#98a2ae] py-3">${esc(syncHint('Sync league rosters to generate tailored trade ideas.'))}</div>`;
+        if (listEl) listEl.innerHTML = `<div class="text-xs text-[#5d6672] dark:text-[#98a2ae] py-3">${esc(syncHint('Sync a league to generate tailored trade ideas.'))}</div>`;
         return;
       }
 
@@ -9926,7 +9927,7 @@
     function renderSavedLeaguesModal() {
       const box = document.getElementById('savedLeaguesList');
       if (!box) return;
-      const ln = document.getElementById('myLinkRow'); if (ln) ln.hidden = !savedLeagues.length;
+      const ln = document.getElementById('myLinkRow'); if (ln) ln.hidden = !savedLeagues.length; if (LG_BAR) myBar();
       if (!savedLeagues.length) { box.innerHTML = `<p class="text-xs ${MUTED}">None yet.</p>`; return; }
       box.innerHTML = savedLeagues.map(lg => {
         const qbTxt = lg.qbValMode === 'sf' ? 'QB: SF (Forced)' : lg.qbValMode === '1qb' ? 'QB: 1-QB (Forced)' : `QB: Auto (${useSfValues(lg) ? 'SF' : '1-QB'})`;
@@ -13915,7 +13916,7 @@
         ${isDst ? `<div class="text-[11px] font-semibold text-blue-700 dark:text-blue-300">${SF.dsort === 'proj' ? `Sorted by projected D/ST points, a total for ${wksTxt(lo, hi)} (a bye counts 0): each game = the betting line (the opponent's implied team total, the strongest D/ST signal) plus the defense's own points a game (${formTxt}) and that opponent's effect, both pulled toward average. ${lnNote}` : 'Sorted by matchup only (how generous the opponents are), ignoring how good each defense is and the betting lines. "Projected pts" adds them in.'}</div>` : ''}
         ${isK ? `<div class="text-[11px] font-semibold text-blue-700 dark:text-blue-300">${SF.dsort === 'proj' ? `Sorted by projected kicker points, a total for ${wksTxt(lo, hi)} (a bye counts 0): each game = the betting line (how much his team is favored by and its implied points, the main kicker signals), a small dome bonus or late-season outdoor cut, and the team's kicking points a game (${formTxt}) pulled toward average${PROJ.doc && PROJ.doc.wx ? '; this week\'s has the weather in it' : ''}. ${lnNote}` : 'Sorted by matchup only (kicking points the opposing defenses allow), ignoring the team\'s own offense and the betting lines. "Projected pts" adds them in.'}</div>` : ''}
         ${futW.length ? '' : `<div class="rounded-lg border border-amber-500/50 bg-amber-500/5 p-2 text-[11px] font-semibold text-amber-800 dark:text-amber-200">The ${esc(cur)} regular season is over, so this looks back at its last weeks. A new season's schedule shows here once its first week of stats is in.</div>`}
-        <div class="text-[11px] ${MUTED}">${isK ? `${wksTxt(lo, hi)} · K · rows are kickers by team; ${byProj ? 'cells: opponent and projected points (~ = no line yet, estimated)' : `cells grade the defense they face: ${SF.metric === 'pae' ? 'K points above expectation that defense allows' : 'K points that defense allows per game'}, ${formTxt}; opponent, rank (1 toughest · ${nD} easiest)`}, ${esc(ksc.label)}. Data through Week ${M.weeks}.` : isDst ? `${wksTxt(lo, hi)} · D/ST · rows are defenses to stream; cells grade the offense they face: ${SF.metric === 'pae' ? 'D/ST points above expectation that offense gives up (what each defense scored against it, minus that defense\'s average in its other games)' : 'D/ST points that offense gives up per game'}, ${formTxt} offense, ${esc(dsc.label)}. Cells: opponent, offense rank (1 toughest · ${nD} easiest), ${SF.metric === 'pae' ? 'PAE' : 'points'}. Data through Week ${M.weeks}.` : byEdge ? `${wksTxt(lo, hi)} · ${pos} · <b>Edge</b> = points a game a team's ${pos}s together should score above or below their own average, in ${statsScoringNow().league ? 'your league\'s' : 'standard PPR'} scoring, from ${byLine ? 'the points the defense allows and the betting line (implied team total against its usual). Easy and hard matchups usually differ by a point or two for the whole group' : `${E2 ? 'what each defense allows (this season and last), how the betting market rates the matchup, home or away, and playing indoors, all against the games the team has already played. In past seasons the 8 easiest next-4-week schedules beat the 8 hardest by about ' + SE2_GAP[pos].toFixed(1) + ' points a game for the whole group' : `the points each defense allows this season alone (${F.weeks < 1 || thisW <= 1 ? 'no games to go on yet' : 'last season\'s ratings or the betting lines haven\'t loaded'}). Easy and hard schedules usually differ by a point or two for the whole group`}`}, less for one starter. Cells: opponent, defense rank (1 toughest · ${nD} easiest), edge. Data through Week ${M.weeks}.${small ? ' <b>Small sample:</b> only ' + M.weeks + ' week' + (M.weeks === 1 ? '' : 's') + ' played.' : ''}${po.start && !synced ? ` Playoffs = Weeks 15–17 (${syncHint('sync a league')} for its own).` : ''}` : `${wksTxt(lo, hi)} · ${pos} · ${SF.metric === 'pae' ? `points above expectation allowed (what an offense scores at ${pos} vs that defense, minus its average in its other games)` : `raw ${pos} points allowed per game`}, ${formTxt} defense, in ${statsScoringNow().league ? 'your league\'s' : 'standard PPR'} scoring. Cells: opponent, defense rank (1 toughest · ${nD} easiest), ${SF.metric === 'pae' ? 'PAE' : 'points allowed'}. The small number by each team is its Edge: about how many points a game its ${pos}s together should score above or below their own average. Data through Week ${M.weeks}.${small ? ' <b>Small sample:</b> only ' + M.weeks + ' week' + (M.weeks === 1 ? '' : 's') + ' played.' : ''}${po.start && !synced ? ` Playoffs = Weeks 15–17 (${syncHint('sync a league')} for its own).` : ''}`}</div>`;
+        <div class="text-[11px] ${MUTED}">${isK ? `${wksTxt(lo, hi)} · K · rows are kickers by team; ${byProj ? 'cells: opponent and projected points (~ = no line yet, estimated)' : `cells grade the defense they face: ${SF.metric === 'pae' ? 'K points above expectation that defense allows' : 'K points that defense allows per game'}, ${formTxt}; opponent, rank (1 toughest · ${nD} easiest)`}, ${esc(ksc.label)}. Data through Week ${M.weeks}.` : isDst ? `${wksTxt(lo, hi)} · D/ST · rows are defenses to stream; cells grade the offense they face: ${SF.metric === 'pae' ? 'D/ST points above expectation that offense gives up (what each defense scored against it, minus that defense\'s average in its other games)' : 'D/ST points that offense gives up per game'}, ${formTxt} offense, ${esc(dsc.label)}. Cells: opponent, offense rank (1 toughest · ${nD} easiest), ${SF.metric === 'pae' ? 'PAE' : 'points'}. Data through Week ${M.weeks}.` : byEdge ? `${wksTxt(lo, hi)} · ${pos} · <b>Edge</b> = points a game a team's ${pos}s together should score above or below their own average, in ${statsScoringNow().league ? 'your league\'s' : 'standard PPR'} scoring, from ${byLine ? 'the points the defense allows and the betting line (implied team total against its usual). Easy and hard matchups usually differ by a point or two for the whole group' : `${E2 ? 'what each defense allows (this season and last), how the betting market rates the matchup, home or away, and playing indoors, all against the games the team has already played. In past seasons the 8 easiest next-4-week schedules beat the 8 hardest by about ' + SE2_GAP[pos].toFixed(1) + ' points a game for the whole group' : `the points each defense allows this season alone (${F.weeks < 1 || thisW <= 1 ? 'no games to go on yet' : 'last season\'s ratings or the betting lines haven\'t loaded'}). Easy and hard schedules usually differ by a point or two for the whole group`}`}, less for one starter. Cells: opponent, defense rank (1 toughest · ${nD} easiest), edge. Data through Week ${M.weeks}.${small ? ' <b>Small sample:</b> only ' + M.weeks + ' week' + (M.weeks === 1 ? '' : 's') + ' played.' : ''}${po.start && !synced ? ` Playoffs = Weeks 15–17 (${syncHint('sync a league for its own')}).` : ''}` : `${wksTxt(lo, hi)} · ${pos} · ${SF.metric === 'pae' ? `points above expectation allowed (what an offense scores at ${pos} vs that defense, minus its average in its other games)` : `raw ${pos} points allowed per game`}, ${formTxt} defense, in ${statsScoringNow().league ? 'your league\'s' : 'standard PPR'} scoring. Cells: opponent, defense rank (1 toughest · ${nD} easiest), ${SF.metric === 'pae' ? 'PAE' : 'points allowed'}. The small number by each team is its Edge: about how many points a game its ${pos}s together should score above or below their own average. Data through Week ${M.weeks}.${small ? ' <b>Small sample:</b> only ' + M.weeks + ' week' + (M.weeks === 1 ? '' : 's') + ' played.' : ''}${po.start && !synced ? ` Playoffs = Weeks 15–17 (${syncHint('sync a league for its own')}).` : ''}`}</div>`;
       let body;
       if (phone) {
         body = `<div class="space-y-2">${show.map(r => `<div class="rounded-lg border border-[#e3e6eb] dark:border-[#2a3039] p-2">
@@ -14254,7 +14255,7 @@
         }).join('');
         const li = (t, v) => `<li class="flex items-baseline gap-1.5"><button type="button" data-uvteam="${esc(t.tm)}" class="font-semibold hover:underline cursor-pointer">${esc(t.tm)}</button><span class="${MUTED} text-[10px]">${t.plays.toFixed(0)} plays/G · WR ${t.split.WR.toFixed(0)}% / RB ${t.split.RB.toFixed(0)}% / TE ${t.split.TE.toFixed(0)}% of targets</span><span class="ml-auto tabular-nums font-bold">${v}</span></li>`;
         const topX = TM.slice().sort((p, q) => q.y - p.y).slice(0, 6), topP = TM.slice().sort((p, q) => q.x - p.x).slice(0, 6);
-        const note = `<div class="text-[11px] ${MUTED}">${TM.length} teams · Weeks ${lo}–${hi}${xLag ? ` (xFP through Week ${xLag})` : ''} · team xFP/G in your league's rec / TE / pass TD / INT values.</div>`;
+        const note = `<div class="text-[11px] ${MUTED}">${TM.length} teams · Weeks ${lo}–${hi}${xLag ? ` (xFP through Week ${xLag})` : ''} · team xFP/G in ${activeLeague.id ? 'your league\'s' : 'standard'} rec / TE / pass TD / INT values.</div>`;
         uvPut(viewNote + note + info + svgWrap(grid + cross + dots + lab, 'Team pass rate vs team xFP/G')
           + `<div class="grid sm:grid-cols-2 gap-2">${box('Most team xFP/G', '(expected points a game)', topX.map(t => li(t, t.y.toFixed(1))).join(''))}${box('Highest pass rate', '(pass attempts share of plays)', topP.map(t => li(t, `${t.x.toFixed(1)}%`)).join(''))}</div>`);
         return;
@@ -14974,7 +14975,7 @@
       const box = document.getElementById('statsBox');
       if (!box) return;
       // Players | Schedule Edge | Usage Chart
-      STV.sub = STV.sub || 'players';
+      STV.sub = STV.sub || 'players'; if (!activeLeague.id) STV.owner = 'all';      // no league: no My team or Free agents left on
       document.querySelectorAll('[data-statssub]').forEach(b => { const on = b.dataset.statssub === STV.sub; b.classList.toggle('bg-blue-600', on); b.classList.toggle('text-white', on); b.setAttribute('aria-pressed', on); });
       if (NLON() && window.innerWidth < 640) { const L = ST_SORTS(STV.pos, STV.view === 'week'), el = document.getElementById('statsSort');   // a sort the phone doesn't offer (a computer's column) goes back to the usual one
         if (!L.some(x => x[0] === STV.sort)) STV.sort = L[0][0];
@@ -15013,7 +15014,7 @@
       }
       document.querySelectorAll('[data-statsview]').forEach(b => { const on = b.dataset.statsview === STV.view; b.classList.toggle('bg-blue-600', on); b.classList.toggle('text-white', on); b.setAttribute('aria-pressed', on); });
       document.querySelectorAll('[data-statspos]').forEach(b => { const on = b.dataset.statspos === STV.pos; b.classList.toggle('bg-blue-600', on); b.classList.toggle('text-white', on); b.setAttribute('aria-pressed', on); });
-      const oSel = document.getElementById('statsOwner'); if (oSel) { if (!activeLeague.id) STV.owner = 'all'; oSel.value = STV.owner; oSel.disabled = !owners.length; oSel.hidden = !activeLeague.id; }
+      const oSel = document.getElementById('statsOwner'); if (oSel) { oSel.value = STV.owner; oSel.disabled = !owners.length; oSel.hidden = !activeLeague.id; }
       const ouSel = document.getElementById('statsOU'); if (ouSel) { ouSel.value = STV.ou; ouSel.classList.toggle('hidden', STV.view === 'week'); ouSel.title = ST_DXP_TIP; }
       const mSel = document.getElementById('statsMinG'); if (mSel) { mSel.value = String(STV.minG); mSel.disabled = STV.view === 'week' || !!STV.q.trim(); mSel.title = STV.q.trim() ? 'Search shows every player with 1+ game' : ''; }
       const current = F.season === STATS.index.current && !F.final;
@@ -15767,7 +15768,7 @@
       document.getElementById('foundLeagues')?.addEventListener('click', e => { const b = e.target.closest('[data-addfound]'); if (!b || !FOUND || !FOUND.list) return; const k = b.dataset.addfound, left = FOUND.list.filter(l => !lgHave(l.id)), dyn = left.filter(l => l.kind > 0);
         const n = addLeagues((k === 'all' ? (dyn.length ? dyn : left) : left.filter(l => l.id === k)).map(meta => ({ meta, me: FOUND.me, ...(FOUND.by || {})[meta.id] }))); foundDraw(); if (n) toast(n > 1 ? `Added ${n} leagues.` : `Added ${k === 'all' ? 'your league' : (FOUND.list.find(l => l.id === k) || {}).name}.`); });
       document.getElementById('btnMyLink')?.addEventListener('click', () => copyText(myLink()));
-      document.getElementById('btnMyMark')?.addEventListener('click', () => { try { history.replaceState(history.state, '', myLink() + location.hash); const t = 'Your leagues are in the address bar now. Bookmark this page, or add it to your home screen.', p = document.getElementById('myLinkSay'); if (p) p.textContent = t; toast(t); } catch (e) { copyText(myLink()); } });   // leaguesFromLink takes it out again on the next load
+      document.getElementById('btnMyMark')?.addEventListener('click', () => { if (myBar()) { const t = 'Your leagues are in the address bar now. Bookmark this page, or add it to your home screen.', p = document.getElementById('myLinkSay'); if (p) p.textContent = t; toast(t); } else copyText(myLink()); });   // leaguesFromLink takes it out again on the next load
       document.getElementById('btnAddLeague')?.addEventListener('click', async () => {
         const raw = (document.getElementById('newLeagueInput')?.value || '').trim();
         const user = (document.getElementById('newLeagueUser')?.value || '').trim();
