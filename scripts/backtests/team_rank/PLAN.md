@@ -18,6 +18,7 @@ After Weeks 4, 6, 8, 10, 12 and 14 of 2015-2023, through Week 17: nine seasons, 
 - **bench**: the same and a quarter of the bench.
 - Real points: each week the best men who played, by their two places in the two ratings averaged. (The average of the ratings themselves would lean to points so far, which spreads more.) In hindsight's best lineups: printed.
 - **Looks (2):** model over sofar; bench over model.
+- A man with fewer than two games by the cutoff has no numbers in any form (14 to 26 of about 315 men after Week 4). So a man who has been out until then counts for nothing in the forms and never starts in the real lineups either, even if he comes back: all three forms miss him alike.
 
 ## Dynasty
 In September, for that season and the next two together.
@@ -67,3 +68,5 @@ Luck passes points 1 to 3 in 0 of 100 deals for each dynasty look, 0 of 200 when
 **Fable's check of the first version (Dec 29): fix first.** The dynasty range ignored that summers share seasons; the plan didn't say how big a lead it could find; the real lineups leaned to points so far; uneven leagues favour `total`; nothing tied the predictions to the code that made them (now `ros.json`, checked by `made_by`); seven planted faults got past the self-test. Mended above, and 30 leagues a type and summer instead of 10.
 
 **Fable's second check (Dec 30): fix first, four things.** (1) The table of leads was too kind (above). (2) The rest-of-season half learned from 2016 and had five seasons, with no reason written down: now 2011 and nine. (3) The commit check left out files the run reads (now on the list: the predictions' code, the model's, J72's lab and the stamp), and a slip of the hand could have made the real run. (4) 16 of 54 planted faults got past the self-test; all 54 are caught now, and 15 of my own.
+
+**Fable's third check (Dec 30): fix first, the rest-of-season half only; the dynasty half stands.** The stats files call the Rams, Chargers and Raiders by today's names in every season, the schedule file by that year's. So in 2015 (all three), 2016 (two) and 2017-2019 (the Raiders) their players had no games left, fell out of the predictions, and counted for nothing on a roster; 2011-2014 lost three teams from training as well. The predictions go from 23,683 rows to 24,328. `pred.py` and `rank.games()` now put the schedule in today's names, `pred.py` stops if a team with stat lines has no games, and `check.py` asks for 32 teams after every cutoff, 15 or 16 games for each, and has a team that moved in its made-up league. (On the site's own model this was J30, on January's list since Dec 23.)

@@ -86,19 +86,25 @@ ok("the same seed, the same league", X.uneven(m, l, "p2", 1, .35) == t and X.une
 import pred as Pr  # noqa: E402
 class Spy:      # pred.py's step 1 with a model that only notes what it is given
     CUTOFFS, MEAN_GAMES = Pr.M.CUTOFFS, 2; loaded = trained = None
-    def load(self, raw, seasons): self.loaded = list(seasons); return None, None
-    def cutoff_frame(self, df, tg, s, k): return pd.DataFrame(dict(season=[s, s], games=[1, 2], k=k))
+    def load(self, raw, seasons): self.loaded = list(seasons); return pd.DataFrame(dict(season=2015, team=["LV", "LAC", "LA", "KC"])), pd.DataFrame(dict(season=2015, week=1, team=["OAK", "SD", "STL", "KC"], opp=["SD", "OAK", "KC", "STL"]))
+    def cutoff_frame(self, df, tg, s, k): self.names = sorted(set(tg.team)), sorted(set(tg.opp)); return pd.DataFrame(dict(season=[s, s], games=[1, 2], k=k))
     def fit_models(self, train): self.trained = sorted(set(train.season)); return None
     def predict(self, models, f): return f
 real_M = Pr.M; w = []
 for S in range(2013, 2024):
     Pr.M = Spy()
     with tempfile.TemporaryDirectory() as t, contextlib.redirect_stdout(io.StringIO()): Pr.main("", t, S); q = pd.read_pickle(f"{t}/step1_{S}.pkl")
-    w.append(Pr.M.loaded == list(range(2010, S + 1)) and Pr.M.trained == list(range(2011, S)) and set(q.season) == {S} and list(q.k0) == Pr.M.CUTOFFS and (q.games == 2).all())
-ok("pred.py: every season from 2011 to the one before trains, 2010 only as 2011's last season, and he is asked about his own season", all(w), w); no = []
+    w.append(Pr.M.loaded == list(range(2010, S + 1)) and Pr.M.trained == list(range(2011, S)) and set(q.season) == {S} and list(q.k0) == Pr.M.CUTOFFS and (q.games == 2).all() and Pr.M.names == (["KC", "LA", "LAC", "LV"],) * 2)
+ok("pred.py: every season from 2011 to the one before trains, 2010 only as 2011's last season, he is asked about his own season, and the schedule goes by today's names", all(w), w); no = []
 for S in (2012, 2024):
     try: Pr.main("", "", S); no.append(False)
     except AssertionError: no.append(True)
+class Lost(Spy):
+    def load(self, raw, seasons): a, b = super().load(raw, seasons); return a, b[b.team != "SD"]
+Pr.M = Lost()
+try: Pr.main("", "", 2015); lost = ""
+except AssertionError as e_: lost = str(e_)
+ok("... a team with stat lines and no games stops it", "LAC" in lost, lost)
 Pr.M = real_M; ok("... nothing before 2013 (two seasons to learn from), nothing after 2023", all(no))
 # the whole assembly, one summer and one league on made-up files, against a plain count by hand
 def by_hand(men, e, slots):
@@ -109,10 +115,11 @@ def by_hand(men, e, slots):
             if s_ and left[s_]: left[s_] -= 1; take.append(i); break
     return take
 with tempfile.TemporaryDirectory() as t:
-    g = np.random.default_rng(8); N_ = 300; POS_ = g.permutation(["QB"] * 38 + ["RB"] * 96 + ["WR"] * 116 + ["TE"] * 50); AGE = np.round(g.uniform(21.2, 33.4, N_), 3); IDS = np.array([f"00-{i:07d}" for i in range(N_)]); TM = np.array([f"T{i % 6}" for i in range(N_)]); Y = 2015; mix = g.permutation(N_)
+    g = np.random.default_rng(8); N_ = 300; POS_ = g.permutation(["QB"] * 38 + ["RB"] * 96 + ["WR"] * 116 + ["TE"] * 50); AGE = np.round(g.uniform(21.2, 33.4, N_), 3); IDS = np.array([f"00-{i:07d}" for i in range(N_)]); TM = np.array([{4: "LV"}.get(i % 6, f"T{i % 6}") for i in range(N_)]); Y = 2015; mix = g.permutation(N_)
     [os.makedirs(f"{t}/{q}") for q in ("lab/leagues", "lab/finds")]; D_ = pd.DataFrame(dict(yr=Y, id=IDS, name="x", pos=POS_, age=AGE, p2t=g.permutation(N_) + 1.))[["yr", "id", "name", "pos", "age", "p2t"]]; shift = pd.DataFrame(dict(yr=2014, id=["x"] * 7, name="x", pos="QB", age=30., p2t=1.)); pd.concat([shift, D_], ignore_index=True).to_csv(f"{t}/lab/prices.csv")
     V_ = {int(i): [int(1000 + 9 * i), int(900 + 7 * ((i * 37) % N_))] for i in range(N_) if i % 9}; V_[4] = [4000, None]; json.dump(dict(yr=Y, row={str(9000000 + n): int(7 + i) for n, i in enumerate(mix)}), open(f"{t}/lab/leagues/A_{Y}_0.json", "w")); json.dump(dict(val={str(n): V_[int(i)] for n, i in enumerate(mix) if int(i) in V_}), open(f"{t}/lab/finds/A_{Y}_0.json", "w"))
-    pd.DataFrame([dict(season=Y, game_type=k_, week=w_, home_team=f"T{h_}", away_team=f"T{a_}") for k_, w_, h_, a_ in [("REG", w_, *q) for w_ in range(1, 18) for q in ((0, 1), (2, 3), (4, 5)) if not (w_ == 9 and q == (0, 1) or w_ == 12 and q == (2, 3))] + [("POST", 12, 2, 3)]]).to_csv(f"{t}/games.csv")
+    pd.DataFrame([dict(season=Y, game_type=k_, week=w_, home_team={4: "OAK"}.get(h_, f"T{h_}"), away_team=f"T{a_}") for k_, w_, h_, a_ in [("REG", w_, *q) for w_ in range(1, 18) for q in ((0, 1), (2, 3), (4, 5)) if not (w_ == 9 and q == (0, 1) or w_ == 12 and q == (2, 3))] + [("POST", 12, 2, 3)]]).to_csv(f"{t}/games.csv")
+    # the fifth team moved: OAK on the schedule, LV on the stat lines
     # one bye just after a cutoff (9) and one on a cutoff (12), so a bye read a week early or late shows; and a playoff game in that week, which isn't a game
     st = "pass_att pass_yd pass_td pass_int carries rush_yd rush_td targets rec rec_yd rec_td fum_lost two_pt".split(); rows = []; have = [i for i in range(N_) if i % 11]
     for c in X.CUTS:
@@ -173,4 +180,6 @@ if len(sys.argv) > 1:      # the folder with pred.py's files
     import pandas as pd
     o = pd.read_pickle(f"{sys.argv[1]}/ros.pkl"); s1 = pd.concat([pd.read_pickle(f"{sys.argv[1]}/step1_{y}.pkl") for y in X.ROS]); z_ = o.merge(s1[["pid", "season", "k0", "p_avail"]], on=["pid", "season", "k0"])
     ok(f"the predictions on hand are this code's ({len(o):,} rows, {o.season.min()}-{o.season.max()})", X.made_by(sys.argv[1]) == "", X.made_by(sys.argv[1])); ok("... with the second step in: chances to play corrected from earlier seasons, points on their own line", len(z_) == len(o) and (z_.av - z_.p_avail).abs().mean() > .005 and (o.k_ != 1).all(), ((z_.av - z_.p_avail).abs().mean(), (o.k_ == 1).mean()))
+    tm = o.groupby(["season", "k0"]).team.nunique(); ok("... with 32 teams after every cutoff of every season, the ones that have moved since too", set(tm) == {32} and len(tm) == len(X.ROS) * len(X.CUTS), tm[tm != 32].to_dict())
+    if len(sys.argv) > 2: on_ = X.games(sys.argv[2]); left = {(y, t_): sum((y, t_, w_) in on_ for w_ in range(1, 18)) for y, t_ in set(zip(o.season, o.team))}; ok("... and 15 or 16 games of each on the schedule through Week 17", len(left) == 32 * len(X.ROS) and set(left.values()) <= {15, 16}, sorted(k_ for k_, v_ in left.items() if v_ not in (15, 16))[:6])
 print(f"{n - bad} of {n} passed"); raise SystemExit(bad > 0)

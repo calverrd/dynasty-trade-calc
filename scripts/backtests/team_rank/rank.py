@@ -12,6 +12,7 @@ from scipy.stats import rankdata, t as T_
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, "..", "trade_outlook"))
 import team as G  # noqa: E402  J74's lineups; G.J is J73's lab
 import leagues as K74  # noqa: E402  J74's draft: its noise, tastes and caps
+from pred import FIX  # noqa: E402  the names of the teams that moved
 
 J, C = G.J, G.C; KINDS, RULE, SEEDS, CUTS = "ABCD", "ACD", 30, (4, 6, 8, 10, 12, 14); YEARS = ROS = tuple(range(2015, 2024)); APART = (2015, 2018, 2021); END = 17; LONG = 3      # LONG: dynasty is that season and the next two
 BENCH = dict(ros=.25, dyn=.5)                                             # N281: what a man on the bench counts for in the forms that count him
@@ -91,7 +92,7 @@ def pay(l, q, c):
 
 
 def games(raw):
-    g = pd.read_csv(f"{raw}/games.csv", usecols=["season", "game_type", "week", "home_team", "away_team"]); g = g[(g.game_type == "REG") & g.season.isin(ROS)]; return {(y, t, w) for a in ("home_team", "away_team") for y, t, w in zip(g.season, g[a], g.week)}
+    g = pd.read_csv(f"{raw}/games.csv", usecols=["season", "game_type", "week", "home_team", "away_team"]); g = g[(g.game_type == "REG") & g.season.isin(ROS)]; return {(y, FIX.get(t, t), w) for a in ("home_team", "away_team") for y, t, w in zip(g.season, g[a], g.week)}
 
 
 def rates(P, l):

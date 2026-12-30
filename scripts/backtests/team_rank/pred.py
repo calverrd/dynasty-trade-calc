@@ -13,12 +13,18 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.jo
 import ros_model as M  # noqa: E402
 
 FLOOR, FIRST, KEPT, LAST = 2011, 2013, 2015, 2023      # the first season that trains, the first predicted (two seasons to learn from), the first kept, the last
+FIX = {"OAK": "LV", "SD": "LAC", "STL": "LA"}         # the schedule calls a team by its name of that year, the stats files by today's in every season. A team without a schedule has no games left, and the model drops its men (Fable, Dec 30)
 sha = lambda f: hashlib.sha256(open(f, "rb").read()).hexdigest(); MADE = dict(pred=sha(__file__), model=sha(M.__file__))      # whose work the files are: rank.py checks it
+
+
+def load(raw, seasons):
+    """the model's own reading, with the schedule in the stats files' names; every team with a stat line has to have games"""
+    df, tg = M.load(raw, seasons); tg = tg.assign(team=tg.team.replace(FIX), opp=tg.opp.replace(FIX)); a, b = ({(y, t) for y, t in zip(q.season, q.team) if t == t} for q in (df, tg)); assert a <= b, f"no games on the schedule: {sorted(a - b)[:6]}"; return df, tg
 
 
 def main(raw, out, what):
     if what != "join":
-        S = int(what); assert FIRST <= S <= LAST; df, tg = M.load(raw, range(FLOOR - 1, S + 1)); F = {(s, k): M.cutoff_frame(df, tg, s, k) for s in range(FLOOR, S + 1) for k in M.CUTOFFS}
+        S = int(what); assert FIRST <= S <= LAST; df, tg = load(raw, range(FLOOR - 1, S + 1)); F = {(s, k): M.cutoff_frame(df, tg, s, k) for s in range(FLOOR, S + 1) for k in M.CUTOFFS}
         train = pd.concat([F[(s, k)] for s in range(FLOOR, S) for k in M.CUTOFFS]); assert train.season.max() < S and train.season.min() == FLOOR; models, o = M.fit_models(train), []
         for k in M.CUTOFFS: f = F[(S, k)]; f = f[f.games >= M.MEAN_GAMES].copy(); f["k0"] = k; o.append(M.predict(models, f))
         q = pd.concat(o); q.attrs = MADE; q.to_pickle(f"{out}/step1_{S}.pkl"); print(S, sum(map(len, o)), "rows"); return

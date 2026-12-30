@@ -2,7 +2,7 @@
 summers, as in the real run. Dealing results among a league's teams (rank.py --shuffle) treats those leagues as separate draws and makes the bar look 1.5 to 3 times too low. No undealt result is computed or printed.
   python trial.py TRADE_LAB RAW PRED dyn|ros DEALS [once]      once: one shuffle for every summer (how often luck gets through); else each summer its own, among that summer's men (how big a lead has to be)
 Points 1 to 3 of the rule only: point 4 needs the even leagues too and can only fail more."""
-import json, sys, time
+import json, subprocess, sys, time
 
 import numpy as np
 import pandas as pd
@@ -44,7 +44,7 @@ def main(lab, raw, pred, part, N, once=False):
             for c, f, by in b["f"]:      # the dealt man brings his own rating: the lineups are his, the forms know nothing
                 r = dict(zip(b["ids"], by)); real = [X.rest(b["pos"], t, np.array([r.get(w[i], 0.) for i in b["ids"]]), *memo[(k, y)], c, W.sl, W.rep[y])[0] for t in b["teams"]]; [acc[n][k][y].append(X.rho(f[n], real)) for n in names]
         T = {n: {k: np.array([np.mean(v) for v in q.values()]) for k, q in a.items()} for n, a in acc.items()}; v = [X.verdict(np.mean([T[a][k] - T[o][k] for k in X.RULE], 0), {k: float((T[a][k] - T[o][k]).mean()) for k in X.RULE}, len(looks), X.WIDER[part]) for a, o in looks]; bars.append([q["bar"] for q in v]); leads.append([q["mean"] for q in v]); wins.append([q["passes"] for q in v])
-    print(f"stamp: team_rank/trial.py, {part}, {len(B)} leagues of {len(X.YEARS)} summers, {len(every)} men, {N} deals by man ({'one shuffle for every summer' if once else 'each summer its own shuffle'}); {time.time() - t0:.0f} seconds")
+    print(f"stamp: team_rank/trial.py, commit {subprocess.run(['git', '-C', X.HERE, 'log', '-1', '--format=%h'], capture_output=True, text=True).stdout.strip()}, predictions {X.sha(f'{pred}/ros.pkl')[:12]}, {part}, {len(B)} leagues of {len(X.YEARS)} summers, {len(every)} men, {N} deals by man ({'one shuffle for every summer' if once else 'each summer its own shuffle'}); {time.time() - t0:.0f} seconds")
     for (a, o), b, l, w in zip(looks, np.array(bars).T, np.array(leads).T, np.array(wins).T): print(f"  {a} over {o}: has to lead by {np.median(b):.3f} (middle deal; 10% to 90%: {np.percentile(b, 10):.3f} to {np.percentile(b, 90):.3f}); leads by {l.mean():+.4f} on average, sd {l.std():.3f}; passes points 1 to 3 in {int(w.sum())} of {N}")
 
 
