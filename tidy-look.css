@@ -428,6 +428,8 @@ html.nl[class]:is(.tidy, .tidy-pc) [id^="view-"]:is(#view-mine, #view-scout) :is
 /* (Dec 29, the owner: "Trim those rows in compact") Scout's buy and sell rows take Compact's row padding, as the other lists do: they kept the usual page's 10px, and with
    the 28px marks Compact came out longer than the usual page */
 html.nl[class]:is(.tidy, .tidy-pc)[data-density="compact"] #view-scout #buySellBox [data-bscard] > .divide-y > * { padding-block: var(--pad-row-y); }
+/* and on a phone their cards have no padding of their own: the heading and the rows bring theirs, as on the usual page, and the 12px on top of it squeezed the words onto more lines */
+html.nl[class].tidy[data-density="compact"] #view-scout #buySellBox > [data-bscard][class~="overflow-hidden"] { padding: 0; }
 html.nl[class].tidy-pc #view-league [data-lgsec] table :is(th, td) { padding-block: var(--row); transition: padding 260ms var(--ease-spring); }
 html.nl[class].tidy-pc:not(.tp-open-league) #view-league [data-lgsec="rankings"] tr[data-openrow] > td { padding-block: var(--pad-row-y); transition: padding 260ms var(--ease-spring); }
 html.nl[class].tidy-pc #view-league :is(tr[data-openrow], tbody tr[class~="border-t"]):hover { background: var(--ob-inset); }
