@@ -791,3 +791,4 @@ order.
   scores, checked Dec 21); the build has a games floor but no attempts floor. QB stays off the page in 2027.
 - Look 6: do class hit totals vary more than chance once slots are known? Run first; it decides what goes beside
   the count test, not whether it runs (1).
+- **J73, Dec 29, which side of an even trade scores more later (scripts/backtests/trade_outlook/PLAN.md on branch `trade-outlook`, 0d4b7159; filed with its code before any real result; the owner's request).** Two looks (this season; seasons two and three, the owner's "long run is 2-3 years") and one settings rule. Even trades made up at real dynasty prices, summers 2015-2023 (no dynasty price exists before 2015), graded on the league's VORP in four leagues, 24 teams and premium tight ends among them. No result of the classes of 2024-2026 is read. Shuffled runs only so far; the price part of the first form was partly visible in them, and the plan says so. Result: to come.
