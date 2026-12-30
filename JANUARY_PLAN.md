@@ -95,8 +95,8 @@ Runs beside step 3; the two share nothing. **Order inside it** (Fable, Dec 30): 
 1. **The bug fixes, tried on copies:** neutral fields and old team codes (J39, J30: in `ros_model.py` since Dec 30, still to do in the projection's builders: `j39_neutral/lab.py --prep RAW`, `--check RAW`, `--score RAW OUT`; `--prep` practised), two-way
    players (J42), a traded player's new team (J68).
 2. **Tests that need the number as it was:** J67 (`j67_jan/j67.py selftest`, `ours`, `score`), J29 (`ros_tags/leftover_count.py --jan`), the ranges (J86: `range_fix2/lab.py --rows ROWS.pkl`, then `--real ROWS.pkl RAW`; the lab under it reads to Week 18 by itself once RAW is whole), ESPN (J24).
-   Also J34 part A, the betting lines on each build day (`j34_line_days`; `--step0` practised). J67 needs stack_lab's working files: rebuild those first (its README).
-   **Two runbook steps are out (found practising, Dec 30):** step 4, the tight ends' low end, is J86's job now (its rule 2 asks it of every end at every position, 2026 in). Step 14, the start / sit words on Weeks 16-18, can't decide anything: cut into
+   Also J34 part A, the betting lines on each build day (`j34_line_days`; `--step0` practised). J67 needs stack_lab's working files (so does runbook step 14, if it stays): rebuild those first (its README).
+   **Two runbook steps (found practising, Dec 30):** step 4, the tight ends' low end, is out: it's J86's job now (its rule 2 asks it of every end at every position, 2026 in). Step 14, the start / sit words on Weeks 16-18, **I'd drop, and that is the owner's call, since it was filed**: it can't decide anything: cut into
    three-week blocks, the seasons already seen give 11.2 over 9.6 in 16 of 29, a coin flip, and the share won strays up to 7 points from the chance shown by luck alone (`startsit_shown/blocks.py`, out/blocks.txt). The words stay; ask again after a whole season.
 3. **The refit, once, with what passed:** stack_lab's README has the order (`fetch.py`, the build steps, `export_model.py`, `role_v3/role_export.py`, `sched_edge_v2/se_final.py`, `kdst_v2/forms.py fit`, then the three fixtures). By the floor,
    `se_final.py` and `forms.py fit` start in 2011. Then R67's leftover, the weather table from 2011 (R79), and the K and D/ST range constants from 2011 (R74).
@@ -159,7 +159,7 @@ Each of these improves a model that step 5 retires. None is struck yet.
 | `scripts/predraft/labels.py` and `p04_lab.py` don't exist, though CLAUDE.md's checklist runs them | This plan |
 | J64's first step needs a file (`wk_page.pkl`) that isn't on this Mac | Closed or rebuilt: "What I'd take off" |
 | The second build for Rookies 2.0 is for the old odds | Step 5, item 4 |
-| Runbook steps 4 and 14 ran two scripts with 2022-2025 written into them: they would have run, said something, and never read 2026 | Both out, step 4.2 |
+| Runbook steps 4 and 14 ran two scripts with 2022-2025 written into them: they would have run, said something, and never read 2026 | 4 out, 14 the owner's call: step 4.2 |
 
 **Practised later that day:** J67's self-test and its dry run on 2022-2025 (equals the figure on record, -0.0123 on 23,144 player-games), and `jan_oneqb.py --dry` on the class of 2023 (-24.7 against -23.1 on record, with fewer draws there).
 

@@ -103,7 +103,7 @@ exists to catch. **Closed Dec 28 2026: the owner dropped all three** (R2 after o
 
 ### TE ranges' lower tail (Gate 2, `qgbm_swap`)
 
-- After the season: `gate2_range_blend.py` with 2026 added (Sleeper's 2026 numbers from the projlog snapshots).
+- After the season: `gate2_range_blend.py` with 2026 added (Sleeper's 2026 numbers from the projlog snapshots). **(Dec 30: not this one any more.** The script reads 2022-2025 only; J86, `range_fix2`, asks the same of every end at every position with 2026 in.)
 - If 2026 alone has 17-23% of TE games below P20, 2023's 16% was noise: `qgbm_swap` stays, nothing changes.
 - If 2026 alone is also under 17%, the TE lower quantile is reopened (its own plan and rule before any change).
   Above 23% is the other direction and is reopened the same way. The pooled 2022-2026 figure is reported beside it.

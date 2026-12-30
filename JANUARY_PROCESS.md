@@ -516,8 +516,8 @@ squared error: the owner's call, simpler against slightly better).
 
 **Left off the first list (found by the checker, Dec 28; each checked against the files):** active odds Stage A with role and body part (REGISTER slot 6, 35%): run Dec 28 with
 the plain Stage A, and both passed. R74, the K and D/ST range constants, which reach back to 1999: rebuild from 2011 and compare coverage, with the ranges item. N221, a hand-set
-number in team context (a teammate's normal share) with no source: due with the team-context refit. (Dec 30: out, three weeks can't settle it; JANUARY_PLAN step 4.2.) The QB start / sit words at 11.2 (runbook step 14): 2026 is its first
-unseen check, so it runs as filed. J45 (d) to (f): stop or repoint the WR rain logger, one stadium with empty hours, a high chance with no amount: small fixes, no look.
+number in team context (a teammate's normal share) with no source: due with the team-context refit. The QB start / sit words at 11.2 (runbook step 14): 2026 is its first
+unseen check, filed to run. (Dec 30: Weeks 16-18 are all that is unseen, and three weeks can't settle it; I'd drop it, and since it was filed that is the owner's call: JANUARY_PLAN step 4.2.) J45 (d) to (f): stop or repoint the WR rain logger, one stadium with empty hours, a high chance with no amount: small fixes, no look.
 
 **The owner's calls the floor already left open, unchanged:** the K2 form (level with the formula before it on 2016–2025: I'd keep it and refit the weights from 2011);
 Schedule Edge and the weather table from 2011 or an exception (section 13); R68.
