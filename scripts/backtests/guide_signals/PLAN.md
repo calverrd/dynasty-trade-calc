@@ -1,0 +1,62 @@
+# J90: targets, busts and summer moves, part 3 of the draft guide
+
+Filed Dec 30 2026 with its code (`lab.py`), before any real result is scored by it. For the redraft guide only: nothing on the dynasty site reads it, and nothing changes on the live redraft site from it.
+
+## Why
+The owner, Dec 30: "i want targets, busts, and late round dart throws"; "the goal is an evolving draft guide over the summer as adp and things change with players"; "if you come up with other more predictive ideas … that's fine". Dart throws were J89 (no edge). This is the other two, and the summer.
+1. **There is no bust list today.** The Pre-Season tab has Avoids (the lowest calls) and a flop chance for everybody: 2 or more points a week below his price, a missed week counted as a waiver player's. That chance knows only his price, his position and the call. The call says how good he'll be on average; nothing in it says how **uncertain** he is, and a
+   flop is as much about that (an old back with a big load, a man hurt two years running, one the experts can't agree on).
+2. **The calls rest on eleven signals,** picked from about 65 on 2012-2025. The guides and Gemini Neon's search bring a few that weren't among those, as far as the record says.
+3. **A guide that moves all summer** has to know what a move means: is a man who rose since June still a buy, or is it paid for?
+
+## The three looks
+Picks 1-200, seasons **2012-2026 (15; prices start in 2012)**, 2,541 player seasons, QB, RB, WR and TE; men out before Week 1 left out, as on the tab; Weeks 1-15, PPR. Each season is called from the seasons before it, 2016-2026 graded (11), as the tab's record is. 2026 is Weeks 1-15; Weeks 16-18 stay shut. J87's rows, rebuilt there 66 of 66. Everything new goes in at once; nothing is picked or dropped after a look.
+
+**Look 1, busts.** The tab's own flop odds, moved by seven signs of risk, each set against what is normal at his position and price, one weight each with a smaller one by position, pulled toward none (ridge 200, NUMBERS.md N298):
+how far the experts disagree on him for his rank · age · share of games missed over the last two seasons · a back's touches a game · share of his points from touchdowns · how much his weeks swing · rookie.
+The bust list: the highest odds in rounds 1-5 and in 6-10, as many as the tab has Avoids there. All of it has to hold:
+1. A lower error (log loss) than the tab's flop odds on picks 1-120, the 95% range over seasons wholly below 0.
+2. In 8 or more of the 11 seasons.
+3. Its list flops more often than the Avoids.
+4. Said and did within 8 points in every band (under 15%, 15-25, 25-35, 35 and up) of 60 men or more.
+
+**Look 2, targets.** Eight new signals beside the eleven, in the site's own fit, nothing else changed: how much the draft expects of the other backs, receivers and tight ends on his team · how early his quarterback goes · air yards a target (WR, TE) · yards after the catch a catch · a back's share of runs of 10 or more yards · a quarterback's expected points added a pass
+play · NFL draft pick, years 1-3 · his target share against the season before. All of it has to hold:
+1. The call lines up better with the results (correlation within position, the tab's own measure), the 95% range over seasons wholly above 0.
+2. In 8 or more of the 11 seasons.
+3. The target list isn't shown worse against the price (90% range).
+4. With each season of 2012-2025 called from the other 13: better in 9 or more of the 14.
+
+**Look 3, summer.** The experts' ranks (FantasyPros, weekly from 2020): his place at his position in the first list of June against the last one before kickoff. **Seven summers, 2020-2026: a data limit;** past summers' draft prices by month aren't kept anywhere we may read. Does the move say anything beyond the kickoff price and the call? Either way counts.
+1. Its correlation with what the price and the call missed: the 95% range over the seven summers leaves out 0.
+2. The same way in 6 or more of the 7.
+
+**What each can see** (`--power`, dealt signs with an effect put in; `out/power.txt`). Nothing put in: look 1 passed 0 of 60, look 2 0 of 60, look 3 6 in 100. Look 1 finds a sign worth 0.4 log-odds (flops 26% against 34% for one standard deviation) 62% of the time and one of 0.3 a third of the time. Look 2 finds one signal worth 0.7 points a week 72% of the time and one of 0.4 only 15%: eight signals that know nothing cost the
+call 0.012 of its 0.17, and they have to earn that back first. Look 3 finds 0.3 points a week for one standard deviation of the move 83% of the time and 0.2 57%. So looks 1 and 2 can miss small real gains; a fail doesn't show there is nothing.
+Three looks: at 95% each, the chance that one passes on luck alone is a few in a hundred for 1 and 2 with their second conditions, and 6 in 100 for look 3. Said with any pass.
+
+## What follows
+- **Look 1 passes:** the guide's Busts are that list with its record, and the flop chance on every card is the new one. **Fails:** no bust list; the Avoids keep their name, with how often they flopped printed beside how often they fell short.
+- **Look 2 passes:** the eight join the model at its yearly refit. **Fails:** the eleven stay. No smaller set of the eight is tried on these seasons.
+- **Look 3 passes:** the guide says which way a summer move points and by how much, as a fact beside the player; it isn't added to the call without a test of its own. **Fails:** the guide says that a rise or fall since June has told nothing beyond today's price, and shows the move as a fact.
+- Whatever passes is graded again on 2027, the first clean season.
+
+## The closed classes
+Rookies and young players of the 2024 to 2026 draft classes are among these rows, as in J87 and J89. Only totals and weights over all seasons are printed, never a player's or a class's result; nothing reads the 2.0 odds and nothing here goes to the Prospects or Rookies 2.0 work.
+
+## What was seen before filing
+- How many men have each sign and its spread (`--count`), and that 26.0% of picks 1-120 flopped (the tab's record has it).
+- An early self-test took a sign out on real flops and showed that a back's touches moved 2021's odds by less than 0.1 point: a glimpse that this sign weighs about nothing. It stays in. The self-test uses made-up flops now.
+- The tab's record on these seasons, J87's and J89's results.
+
+## Where I'd look hardest for my own error
+- **The seasons have been asked a lot:** about 65 signals, three ways to pick darts, J89. The eleven were picked on them; the eight and the seven come from people who had seen these seasons. The old report lists some of the 65 by kind and not all by name: age, workload, last season against price and the experts' disagreement were tried there **for the call** and left out.
+  Here three of them are asked something else, whether he flops.
+- **Expert ranks are by position before 2020 and overall after,** so the disagreement is read against what is usual at his rank in that season.
+- **Team in the signals is his Week 1 team.** In June it can be another one: `crowd` and `passer` move over the summer with trades and signings, and with every teammate's price.
+- **A flop counts a missed week as a waiver player's.** By points a game in the games he played (the owner's favourite guide's way) an injured star isn't a flop. Both are printed.
+- **The experts' June list follows the news of the spring;** a man hurt in August falls and is mostly gone from the rows if he's out by Week 1. So "fell" here is mostly lost roles, not injuries.
+- **Weights learned on 2012-2015 are the thinnest,** and 2016 is called from four seasons.
+
+## Files
+`lab.py --selftest` (29), `--count`, `--power`, `--run` once: `out/lab.txt`.
