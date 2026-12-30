@@ -2573,6 +2573,7 @@
     // Kept: the one this tab is showing, and one added back by hand to look at (keep)
     const notPast = (a, open) => { const past = new Set(a.flatMap(l => l.was || [])); return a.filter(l => !past.has(l.id) || l.keep || l.id === open); };
     let LG_KNOWN = new Map(); const lgNote = a => { LG_KNOWN = new Map(a.map(l => [l.id, { ...l }])); };
+    let LG_BAR = false;   // "Bookmark my leagues" was pressed: the address bar holds the link (myBar), in step with every save
     let LG_FIND = '';   // what the page is doing about leagues it doesn't have yet ("Finding your leagues…"), or how that went
     function loadSavedLeagues() {
       savedLeagues = lgStored() || [];   // (Dec 30) this browser's own and nothing else. ?me= and ?my= (leaguesFromLink) add to them once the page is up
@@ -2599,6 +2600,7 @@
         localStorage.setItem(ACTIVE_LG_KEY, activeLeague.id);
       } catch (e) {}
       try { mypRedraw(); } catch (e) { /* before the page is up */ }   // My Players lists every saved league
+      if (LG_BAR) myBar();
     }
 
     function applyActiveLeagueConfig() {
@@ -3338,7 +3340,7 @@
     }
     // ---- your leagues by your username, and a link that carries them (Dec 30: no league is built into the page any more) ----
     const slGet = p => fetch(`https://api.sleeper.app/v1/${p}`).then(r => (r.ok ? r.json() : r.status === 404 ? null : Promise.reject(new Error(`HTTP ${r.status}`))));
-    const lgHave = id => savedLeagues.find(l => l.id === String(id)) || savedLeagues.find(l => (l.was || []).includes(String(id)) || l.prevId === String(id));   // by an earlier season's ID too
+    const lgHave = id => savedLeagues.find(l => l.id === String(id)) || (id && savedLeagues.find(l => (l.was || []).includes(String(id)) || l.prevId === String(id)));   // by an earlier season's ID too
     // the NFL leagues a username is in, dynasty first: this season's (scoutSeason's rule: a new one starts in August) and, once leagues renew, next season's in their place. null: Sleeper has nobody by that name.
     // me: the name his teams go by on Sleeper, which can be written otherwise than the username
     async function leaguesOfName(name) {
@@ -3352,7 +3354,7 @@
     function addLeagues(rows) {
       let n = 0, now = false, to = null; const fresh = new Set();
       rows.forEach(({ meta, me, set }) => { const have = lgHave(meta.id); if (have) { if (!have.me && me) { have.me = me; if (have.id === activeLeague.id) { activeLeague.me = me; now = true; } } return; }
-        const i = savedLeagues.findIndex(l => l.id === meta.prevId); n++; if (i < 0) { savedLeagues.push(lgNew(meta, me, set)); fresh.add(meta.id); return; } if (fresh.has(meta.prevId)) { n--; savedLeagues[i] = lgNew(meta, me || savedLeagues[i].me, { ...set, was: [...new Set([...((set || {}).was || []), meta.prevId])] }); fresh.add(meta.id); return; }      /* both its years in one link: the new one, with its own settings */ const up = savedLeagues[i].id === activeLeague.id; savedLeagues[i] = renewed({ ...savedLeagues[i], me: savedLeagues[i].me || me || '' }, meta.id, meta); if (up) to = savedLeagues[i]; });   // last season's league, renewed: this one takes its place, and stays open if it was
+        const i = savedLeagues.findIndex(l => l.id === meta.prevId); n++; if (i < 0) { savedLeagues.push(lgNew(meta, me, set)); fresh.add(meta.id); return; } if (fresh.has(meta.prevId)) { n--; savedLeagues[i] = lgNew(meta, me || savedLeagues[i].me, { ...set, was: [...new Set([...(savedLeagues[i].was || []), ...((set || {}).was || []), meta.prevId])] }); fresh.add(meta.id); return; }      /* both its years in one link: the new one, with its own settings */ const up = savedLeagues[i].id === activeLeague.id; savedLeagues[i] = renewed({ ...savedLeagues[i], me: savedLeagues[i].me || me || '' }, meta.id, meta); if (up) to = savedLeagues[i]; });   // last season's league, renewed: this one takes its place, and stays open if it was
       if (!savedLeagues.length) return 0;
       const open = !!to || !activeLeague.id || !savedLeagues.some(l => l.id === activeLeague.id); if (open) { activeLeague = { ...(to || savedLeagues[0]) }; st.A = []; st.B = []; st.tA = ''; st.tB = ''; st.open = null; }
       saveLeaguesToStorage(); applyActiveLeagueConfig(); renderSavedLeaguesModal(); if (open || now) syncLiveSleeperAndFC(true); return n;
@@ -3364,14 +3366,16 @@
       try { const a = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(String(t || '').replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))));
         return (Array.isArray(a) ? a : []).filter(x => Array.isArray(x) && /^\d{12,24}$/.test(String(x[0]))).slice(0, 40).map(x => ({ id: String(x[0]), me: String(x[1] || '').slice(0, 60), set: { draftOrder: x[2] ? 'maxpf' : 'standings', draftLottery: !!x[3], qbValMode: ['sf', '1qb'].includes(x[4]) ? x[4] : 'auto', ...(Array.isArray(x[5]) && x[5].length ? { was: x[5].map(String).filter(z => /^\d{12,24}$/.test(z)).slice(-9) } : {}) } })); } catch (e) { return []; }
     }
-    let LG_BAR = false; const myBar = () => { LG_BAR = true; try { history.replaceState(history.state, '', (savedLeagues.length ? myLink() : location.pathname) + location.hash); return true; } catch (e) { return false; } };      // "Bookmark my leagues": the link in the address bar, and in step with the list, until the next load
+    const myBar = () => { LG_BAR = true; try { history.replaceState(history.state, '', (savedLeagues.length ? myLink() : location.pathname) + location.hash); return true; } catch (e) { return false; } };      // "Bookmark my leagues": the link in the address bar, and in step with the list, until the next load
     let lgOffer = () => {};      // shows leagues in the + League window, each with a button (set where the window is wired)
     // the page was opened with ?my=<link> or ?me=<username>: what isn't in this browser yet comes from Sleeper. A bookmark on a browser that has them all asks for nothing. A browser that has leagues of
     // its own is only offered the new ones, in the + League window: the link could be somebody else's. Once they're in, the link leaves the address bar, where it would go along when the address is shared (Dec 30, Fable)
+    // half: the link some of whose leagues came into an empty list while the rest didn't load. On this tab's next load the rest aren't somebody else's. In the tab and not in the address, which can be passed on (Dec 30, Gemini)
+    const half = t => { try { if (t === undefined) return sessionStorage.getItem('dtc_my_half') || ''; if (t) sessionStorage.setItem('dtc_my_half', t); else sessionStorage.removeItem('dtc_my_half'); } catch (e) { /* storage off */ } return ''; };
     async function leaguesFromLink() {
       let q; try { q = new URLSearchParams(location.search); } catch (e) { return; }
-      const name = (q.get('me') || '').trim(), need = myLinkRead(q.get('my')).filter(x => !lgHave(x.id)), ask = !!name && !savedLeagues.some(l => String(l.me || '').toLowerCase() === name.toLowerCase()), had = savedLeagues.length > 0 && !q.get('more');
-      const bar = f => { f(); const r = q.toString(); try { history.replaceState(history.state, '', `${location.pathname}${r ? `?${r}` : ''}${location.hash}`); } catch (e) { /* it stays */ } }, drop = () => { if (q.get('my') && !window.dtcKept) bar(() => { q.delete('my'); q.delete('more'); }); };   // dtcKept: nothing can be saved here, so a reload still needs it
+      const name = (q.get('me') || '').trim(), need = myLinkRead(q.get('my')).filter(x => !lgHave(x.id)), ask = !!name && !savedLeagues.some(l => String(l.me || '').toLowerCase() === name.toLowerCase()), had = savedLeagues.length > 0 && !(q.get('my') && half() === q.get('my'));
+      const bar = f => { f(); const r = q.toString(); try { history.replaceState(history.state, '', `${location.pathname}${r ? `?${r}` : ''}${location.hash}`); } catch (e) { /* it stays */ } }, drop = () => { half(''); if (q.get('my') && !window.dtcKept) bar(() => q.delete('my')); };   // dtcKept: nothing can be saved here, so a reload still needs it
       if (q.get('my') && !need.length && savedLeagues.length) drop();
       if (q.get('my') && !need.length && !savedLeagues.length) { LG_FIND = 'That link has no leagues in it'; recompute(); }
       if (!need.length && !ask) return;
@@ -3379,7 +3383,7 @@
       try {
         const got = need.length ? (await Promise.all(need.map(x => fetchSleeperLeagueMeta(x.id).then(meta => ({ meta, me: x.me, set: x.set }), () => null)))) : [], F = ask ? await leaguesOfName(name) : { list: [] };
         const mine = F ? F.list.filter((l, i, a) => l.kind > 0 || !a.some(z => z.kind > 0)).map(meta => ({ meta, me: F.me })) : [];   // by username: dynasty and keeper leagues; the rest only when there are none
-        const rows = [...got.filter(Boolean), ...mine], miss = got.length - got.filter(Boolean).length, isNew = r => !lgHave(r.meta.id); if (had && rows.some(isNew)) { const more = rows.filter(isNew); addLeagues(rows.filter(r => !isNew(r))); lgOffer(more); } else addLeagues(rows); if (!miss) drop(); else if (!had && q.get('my')) bar(() => q.set('more', '1'));      // more: some of the link's leagues are in and the rest are still to come, so on the next load they aren't somebody else's
+        const rows = [...got.filter(Boolean), ...mine], miss = got.length - got.filter(Boolean).length, isNew = r => !lgHave(r.meta.id); if (had && rows.some(isNew)) { const more = rows.filter(isNew); addLeagues(rows.filter(r => !isNew(r))); lgOffer(more); } else addLeagues(rows); if (!miss) drop(); else if (!had && q.get('my')) half(q.get('my'));
         say(miss ? `${miss} of the leagues in your link didn't load. Open it again to retry` : !rows.length ? (F ? `${name} is in no NFL league on Sleeper` : `Sleeper has nobody called ${name}`) : ''); if (LG_FIND) toast(`${LG_FIND}.`);
       } catch (e) { say("Sleeper didn't answer, so your leagues aren't here yet. Load the page again to retry"); toast(`${LG_FIND}.`); }
     }
@@ -10067,7 +10071,7 @@
     function renderSavedLeaguesModal() {
       const box = document.getElementById('savedLeaguesList');
       if (!box) return;
-      const ln = document.getElementById('myLinkRow'); if (ln) ln.hidden = !savedLeagues.length; if (LG_BAR) myBar();
+      const ln = document.getElementById('myLinkRow'); if (ln) ln.hidden = !savedLeagues.length;
       if (!savedLeagues.length) { box.innerHTML = `<p class="text-xs ${MUTED}">None yet.</p>`; return; }
       box.innerHTML = savedLeagues.map(lg => {
         const qbTxt = lg.qbValMode === 'sf' ? 'QB: SF (Forced)' : lg.qbValMode === '1qb' ? 'QB: 1-QB (Forced)' : `QB: Auto (${useSfValues(lg) ? 'SF' : '1-QB'})`;
