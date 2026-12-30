@@ -10656,7 +10656,7 @@
         DC.data = { updatedAt: d.updatedAt, teams: read(d.teams), off: read(d.off) };   // off: hurt men Sleeper lists without a spot (most receivers on injured reserve); Depth Charts alone reads them
         renderDepthCharts();
         if (st.tab === 'scout') { try { renderInjuryAlert(); } catch (e) {} }
-        if (st.tab === 'stats' && SF.pos === 'QB') { try { renderStream(); } catch (e) {} }   // Schedule Edge QB starters
+        if (st.tab === 'stats' && STV.sub === 'stream') { try { renderStream(); } catch (e) {} }   // Schedule Edge: QB starters, injury tags
         pmnLate(); mypRedraw();   // his injury status
       }).catch(() => { DC.loading = false; DC.err = 'missing'; DC.errAt = Date.now(); renderDepthCharts(); try { scStrip(); } catch (e) { /* not on screen */ } setTimeout(() => { if (!DC.data && st.tab === 'scout') renderDepthCharts(); }, 61000); });
     }
@@ -12248,6 +12248,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 30', 'Stats, Schedule Edge: a receiver, tight end or quarterback who is hurt or ruled out now shows it beside his name, as running backs did.'],
       ['Dec 29', 'When Sleeper is down as the page opens, it still loads player values and says your league didn\'t come. Until now it showed a dozen built-in players.'],
       ['Dec 29', 'Trade Calc and League: How it works, Report card now says what was tested about the Finder\'s goals and the League tab\'s Fit score. No goal did clearly better than Closest Value Swaps, and Fit wasn\'t shown to pick the best trade partner. No number changed.'],
       ['Dec 29', 'Stats on a phone: the Forecast / Usage / Box / Market switch and the boxes under each name are gone, so the list is much shorter. Tap Log for his weeks; the Total row at the bottom has his numbers, now with his own position\'s columns even under All. Filters has a new Sort: PPG, total points, Usage (the Role Forecast score out of 100), xFP per game, total xFP and ± xFP. The number beside each name is the one you sorted by, and PPG stays on the line under it. "Open his card" has room round it.'],
@@ -13702,7 +13703,7 @@
     const SF_CREW_N = { QB: 1, RB: 2, WR: 3, TE: 1 };
     let SF_CREW = { key: '', d: null };
     function sfCrew(F, pos) {
-      if (pos === 'QB' && !DC.data) dcLoad();
+      if (!DC.data) dcLoad();   // the QB starters, and everybody's injury tag
       const key = `${F.season}|${F.weeks}|${pos}|${P.length}|${VALUES_REV}|${DEPTH ? DEPTH.updatedAt : ''}|${DC.data ? DC.data.updatedAt : ''}`;
       if (SF_CREW.key === key) return SF_CREW.d;
       const use = new Map(), lo = F.weeks - 3;
@@ -13735,7 +13736,7 @@
         }
         if (pick.length < SF_CREW_N[pos]) {
           ids.filter(i => use.get(i) && !pick.some(q => q.pid === i) && !/^(IR|PUP|NFI|Sus)/i.test(injNow(P[i]) || '')).sort((a, b) => use.get(b) - use.get(a) || (V[b] || 0) - (V[a] || 0))
-            .slice(0, SF_CREW_N[pos] - pick.length).forEach(i => pick.push({ pid: i, inj: '' }));
+            .slice(0, SF_CREW_N[pos] - pick.length).forEach(i => pick.push({ pid: i, inj: injNow(P[i]) || '' }));   // (Dec 30) a receiver or tight end who's Out had no tag beside him; a back always did
         }
         out[tm] = pick.map((q, k) => ({ ...q, name: q.pid != null ? P[q.pid].name : q.name, cuff: pos === 'RB' && k === 1 }));
       });
