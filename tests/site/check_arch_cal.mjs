@@ -3,7 +3,7 @@
 //   ARCH  teamArchetype's lineup leg fills an empty starting slot at waiver level (waiverFill('rdv')), as the Power
 //         Rankings' Win Now does: every team's lineup leg equals Win Now, and one team with its QBs taken away (failure
 //         injection) reads higher with the fill than without it (the code before 493310f).
-//   CAL   calibrateAdj's "Which source fits your league best" grades each source at its own adjustment (srcAdj(m)), as
+//   CAL   calibrateAdj's "How each source grades your league's trades" grades each source at its own adjustment (srcAdj(m)), as
 //         the trade analysis does, on a set of made-up uneven trades from the league's rosters; on Auto, at least one
 //         source's median differs from grading every source at the slider's adjustment (the code before).
 // The made-up league has no FantasyCalc redraft values offline; when none are loaded the check gives each player a

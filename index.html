@@ -302,7 +302,7 @@
        with padding and a matching negative margin, so the cards don't get taller. */
     @media (max-width: 639.98px) {
       html.nl #view-league details > summary { padding-block: max(0px, calc((44px - 1lh) / 2)); }
-      html.nl #view-league :is([data-mu-week], [data-mu-refresh], [data-mu-all], [data-useadj], [data-usesrc], [data-thopen]) { min-height: 44px; min-width: 44px; }
+      html.nl #view-league :is([data-mu-week], [data-mu-refresh], [data-mu-all], [data-useadj], [data-thopen]) { min-height: 44px; min-width: 44px; }
       html.nl #tradeHistoryBox button[data-player] { padding-block: 14px; margin-block: -14px; }
     }
     /* ---- Scout tab, New look (Dec 8, Gemini's design): a "for my team this week" strip, four sub-tabs, flat signal cards
@@ -445,7 +445,7 @@
             <input id="blendSlider" type="range" min="0" max="100" step="5" value="50" class="w-16 accent-blue-600 cursor-pointer" />
           </label>
           <span class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] font-medium text-[#5d6672] dark:text-[#98a2ae]">
-            <label class="flex items-center gap-1.5" title="Value adjustment for the side giving up the better single asset. ×1.00 = KeepTradeCut's setting, 0 = off. Auto starts from a default for each value source (KTC ×1.00, Blend ×0.50, FC ×0.15) and moves toward your league's recent trades as more uneven trades come in. Blend's Auto never goes below ×0.40 (×0.50 in leagues that start 8 or fewer).">
+            <label class="flex items-center gap-1.5" title="Value adjustment for the side giving up the better single asset. ×1.00 = KeepTradeCut's setting, 0 = off. Auto keeps KTC at its own ×1.00; FC (from ×0.15) and Blend (from ×0.50) move toward your league's recent trades as more uneven trades come in. Blend's Auto never goes below ×0.40 (×0.50 in leagues that start 8 or fewer).">
               <span>Value adj. <strong id="adjLbl" class="text-[#111827] dark:text-white">×1.00</strong></span>
               <input id="adjSlider" type="range" min="0" max="1.5" step="0.05" value="1" class="w-16 accent-blue-600 cursor-pointer" />
             </label>
@@ -1230,7 +1230,7 @@
         <details class="rounded-lg border border-[#e3e6eb] dark:border-[#2a3039] px-3 py-2">
           <summary class="cursor-pointer font-bold">Show the math</summary>
           <ul class="list-disc pl-5 mt-2 space-y-1.5 text-[#3d4652] dark:text-[#c3cad3] font-mono text-[11px] leading-relaxed">
-            <li>Auto adj = start + (league fit − start) × uneven ÷ (uneven + 25). Start: KTC 1.00 · FC 0.15. Blend on Auto grades its KTC and FC legs at each source's own factor. Blend's own Auto factor (0.50 start, moved toward Blend's own fit, never below 0.40, or 0.50 in leagues that start 8 or fewer) sets the 2-year value on Blend: the card's Hold read and 2-year line, and the Finder's Hold. Set by hand, the slider's one value grades both legs and the 2-year value.</li>
+            <li>Auto adj: KTC 1.00, in every league. FC = 0.15 + (league fit − 0.15) × uneven ÷ (uneven + 25). Blend on Auto grades its KTC and FC legs at each source's own factor. Blend's own Auto factor (0.50 start, moved toward Blend's own fit, never below 0.40, or 0.50 in leagues that start 8 or fewer) sets the 2-year value on Blend: the card's Hold read and 2-year line, and the Finder's Hold. Set by hand, the slider's one value grades both legs and the 2-year value.</li>
             <li>Value adjustment: each asset's raw adjustment grows faster than its value (≈10% of value for depth, up to ≈42% for the best player); the credit is figured for the side holding the best single player, even when its raw total is the smaller one, and sized to the extra the other side would need to add; when the other side's package is the more consolidated one, the credit goes to that side instead.</li>
             <li>Spread % = (KTC − rank-matched FC) ÷ max(KTC, FC) × 100. Blank under 1,000 or when only one source lists him.</li>
             <li>Fair squeeze: gap z (%) inside ±Fair scores z × 0.3; beyond it, sign(z) × (|z| − 0.7 × Fair).</li>
@@ -1249,7 +1249,7 @@
           <div><dt class="inline font-bold">Small sample</dt> <dd class="inline text-[#5d6672] dark:text-[#98a2ae]">A Prospect Model tier with fewer than 15 past players.</dd></div>
           <div><dt class="inline font-bold">You / FA</dt> <dd class="inline text-[#5d6672] dark:text-[#98a2ae]">Owner on Tier Grid chips; other owners are in the tooltip.</dd></div>
           <div><dt class="inline font-bold">Contender / Retool / Rebuild</dt> <dd class="inline text-[#5d6672] dark:text-[#98a2ae]">Team tag from record plus lineup rank (math above); tilts Scout lists and the card. A rule, not a tested forecast of where a team is headed.</dd></div>
-          <div><dt class="inline font-bold">⚑ on a pick</dt> <dd class="inline text-[#5d6672] dark:text-[#98a2ae]">Future 1st owned by a top-quarter-age or bottom-quarter-lineup roster.</dd></div>
+          <div><dt class="inline font-bold">⚑ on a pick</dt> <dd class="inline text-[#5d6672] dark:text-[#98a2ae]">Future 1st from a team with a bottom-quarter lineup, or for the last year shown a top-quarter age.</dd></div>
           <div><dt class="inline font-bold">C: / R: Buy · Hold · Sell</dt> <dd class="inline text-[#5d6672] dark:text-[#98a2ae]">Strategy call (beta) for a contender and a rebuilder, from dynasty rank vs redraft rank (rule above). Not Scout's BUY / SELL.</dd></div>
           <div><dt class="inline font-bold">Fair · Slight edge · Lopsided</dt> <dd class="inline text-[#5d6672] dark:text-[#98a2ae]">Trade Calc verdict: within Fair, up to 2.4 × Fair, or more.</dd></div>
         </dl>
@@ -3714,13 +3714,21 @@
         // 10 slots keep their total; value moves from the top of the draw to the bottom. Future years are untouched.
         const lotChips = activeLeague.draftLottery && activeLeague.draftOrder !== 'maxpf' && !orderSet ? rulesOf(activeLeague)?.lottery : null;   // drawn already once the order is on Sleeper
         const LOT = lotChips && lotChips.length <= nTeams ? lotteryDist(lotChips) : null;
+        // The 1.01 (Dec 24 2026; NOTES J56). KTC prices a round in thirds, and the line through Early, Mid and Late runs out at slot 1. KTC's own slot-by-slot lists (Sept 8 and 15, 2026) had it at 1.30 times
+        // their Early 1st and the other slots on the line within 4%; in real trades that spring people paid that much or more (scripts/backtests/slot_price). A list with single slots on it prices it itself.
+        // Only once the order is final: set on Sleeper, or by the final standings (the season is complete, or the league has renewed and its draft is still ahead). All of that evidence is on slots people already
+        // knew. During a season the 1.01 is only the team that's worst so far, so it stays on the line
+        const FIRST_PICK = 1.30;   // NUMBERS.md N211
+        const orderFinal = orderSet || activeLeague.status === 'complete' || !!(DRAFT_DUE && DRAFT_DUE.last);
+        const ktcAt = (year, rd, slot) => { const a = orderFinal && year === y0 && rd === 1 && slot === 1 && ktcPickTable[year] && ktcPickTable[year][1]; return a && a.length > 1 && Math.abs(a[0][0] - TIER_FRAC.Early) < 1e-9 ? Math.round(a[0][1] * FIRST_PICK) : pickValueFrom(ktcPickTable, year, rd, slot || null, nTeams); };
+        const fcAt = (year, rd, slot) => pickValueFrom(fcPickTable, year, rd, slot || null, nTeams);
         const addPick = (year, rd, slot) => {
           const pid = newP.length;
           const lm = lgPickMult(year, rd);
           const lot = LOT && year === y0 && rd <= 4 && slot >= 1 && slot <= LOT.length ? LOT[slot - 1] : null;
-          const lotAvg = src => lot.reduce((a, q, j) => a + q * pickValueFrom(src, year, rd, j + 1, nTeams), 0);
-          const kv = lot ? Math.round(lotAvg(ktcPickTable)) : pickValueFrom(ktcPickTable, year, rd, slot || null, nTeams);
-          const fv = lot ? Math.round(lotAvg(fcPickTable)) : pickValueFrom(fcPickTable, year, rd, slot || null, nTeams);
+          const lotAvg = at => lot.reduce((a, q, j) => a + q * at(year, rd, j + 1), 0);
+          const kv = lot ? Math.round(lotAvg(ktcAt)) : ktcAt(year, rd, slot);
+          const fv = lot ? Math.round(lotAvg(fcAt)) : fcAt(year, rd, slot);
           // FantasyCalc's half on KTC's scale. Past the rounds FantasyCalc prices (24-team rounds 3-4 map to 12-team rounds
           // 5-8), the anchor is mapped first and decayed after (pickValueFrom's toScale; Dec 13, Gemini audit pass 2);
           // inside them the raw value is mapped as before, so those picks are unchanged.
@@ -3764,7 +3772,7 @@
             fRaw: Math.round((fv || (kv ? 0 : fallback)) * lm),
             f: Math.round((fv ? fK : (kv ? 0 : fallback)) * lm),
             est: !kv && !fv, lgMult: lm, ...(lot ? { lot, ex: (() => {   // this slot's own value, without the lottery average (Draft Board)
-              const kx = pickValueFrom(ktcPickTable, year, rd, slot, nTeams), fx = pickValueFrom(fcPickTable, year, rd, slot, nTeams);
+              const kx = ktcAt(year, rd, slot), fx = pickValueFrom(fcPickTable, year, rd, slot, nTeams);
               return { k: Math.round(kx * lm), fRaw: Math.round(fx * lm), f: Math.round((fx ? (pastFc(slot) ? fcOnKtc(slot) : FC_SCALE.toKtc(fx)) : 0) * lm) };
             })() } : {}),
             ktcKey: ktcKey12(year, rd, slot)
@@ -5469,10 +5477,15 @@
       const incomplete = faabOnly || sides.some(sd => sd.got.some(a => !(a.v > 0) && a.pos !== 'FAAB'));
       return { t, sides, verdict, incomplete, faabOnly, faab, cons: typeof cons !== 'undefined' ? cons : null, when: new Date(t.status_updated || t.created || 0) };
     }
+    // (J53) "Too good to be accepted": how far ahead you can be before the offer check and the Trade Finder say they may turn it down. It was 12% on every source, with no source on record, and 58% of the trades people accept are past that
+    // on both. These are the lines that best tell accepted trades from random swaps of the same shape, at each trade's own week's prices (13,398 on KTC's grade, 341 on FantasyCalc's); past both: 12% of accepted trades, 57% of random ones.
+    // Twice the Fair setting if that's more, so a strict one can't make an ordinary win look insulting. Blend has no line: it's between the two (scripts/backtests/offer_line; NUMBERS.md N201)
+    const REJECT_AT = { ktc: 44, fc: 36 };
+    const rejectAt = m => (REJECT_AT[m] ? Math.max(REJECT_AT[m], st.fair * 2) : Infinity);
     // ---- Auto value adjustment ----
-    // Each source starts from its own default (KTC's calculator uses x1.00; FantasyCalc's steeper curve
-    // already prices studs, so it starts near 0; Blend sits between) and moves toward this league's
-    // best fit by uneven / (uneven + 25): 10 uneven trades = under a third of the way, 25 = half, 75 = three quarters.
+    // KTC keeps its own x1.00 (J54, below). FantasyCalc (whose steeper curve already prices studs, so it starts near 0) and
+    // Blend (between the two) start from their own default and move toward this league's best fit by
+    // uneven / (uneven + 25): 10 uneven trades = under a third of the way, 25 = half, 75 = three quarters.
     // Blend's Auto never drops below x0.40, or x0.50 in leagues that start 8 or fewer (fewer starters make studs worth
     // more, not less; League C's 9 trades alone had pulled it to x0.26, Nov 29).
     // On Auto, Blend grades a trade with its KTC and FC legs, each at that source's own Auto value (evalIds); Blend's own
@@ -5480,6 +5493,9 @@
     // starts and pull: NUMBERS.md P15 (the owner's setting; Lab 62 tested the start and the owner kept it, Dec 13; the pull
     // couldn't be tested → R48)
     const ADJ_PRIOR = { ktc: 1.0, blend: 0.5, fc: 0.15 };
+    // (J54) KTC's stays at its own ×1.00 in every league. A league's trades used to move it, to anywhere from 0.71 to 1.28, and on 330 real leagues that came no closer to what the league paid next (mean miss 1.217 with it,
+    // 1.219 without): leagues don't have a price of their own, and the fit reads low. FantasyCalc's and Blend's own weren't tested and still move (scripts/backtests/league_rate; NUMBERS.md P15)
+    const ADJ_OWN = { ktc: true };
     const ADJ_SHRINK_N = 25;
     function adjFloor(src) {
       if (src !== 'blend') return 0;
@@ -5494,7 +5510,7 @@
     function autoAdjFor(src) {
       const prior = ADJ_PRIOR[src] ?? 1;
       const f = AUTO_FIT;
-      const fit = f && f.league === activeLeague.id && (src !== 'blend' || f.w === st.w) ? f.fit[src] : null;
+      const fit = !ADJ_OWN[src] && f && f.league === activeLeague.id && (src !== 'blend' || f.w === st.w) ? f.fit[src] : null;
       const floor = adjFloor(src);
       if (fit == null) return { k: Math.max(floor, prior), prior, fit: null, uneven: 0, n: f && f.league === activeLeague.id ? f.n : null, floor, floored: false };
       const u = f.uneven || 0;
@@ -5517,6 +5533,7 @@
     }
     function autoAdjNote() {
       const a = autoAdjFor(st.src);
+      if (ADJ_OWN[st.src]) return "KTC's own setting, in every league";
       if (a.fit != null) return a.floored ? `floor ×${a.floor.toFixed(2)}; the fit from ${a.uneven} uneven trade${a.uneven === 1 ? '' : 's'} is lower` : `fit from ${a.uneven} uneven trade${a.uneven === 1 ? '' : 's'}`;
       if (a.n != null) return 'too few recent trades to fit — source default';
       return 'source default until league trades load';
@@ -5541,8 +5558,11 @@
       const sources = [['ktc', 'KTC'], ['fc', 'FantasyCalc'], ['blend', `Blend (${st.w}% KTC)`]].map(([m, label]) => {
         const gaps = usable.map(g => evalIds(g.sides[0].got.map(x => x.id), g.sides[1].got.map(x => x.id), m, srcAdj(m)).gapPct);   // (Dec 17, swarm Pass 2) each source at its own adjustment, as the trade analysis grades it: on Auto, KTC and FC were at the slider's value while Blend's legs were at their Auto values
         return { m, label, med: median(gaps), fairShare: gaps.filter(x => x <= st.fair).length / gaps.length };
-      }).sort((a, b) => a.med - b.med);
-      if (!fitSet.length) return { n: usable.length, uneven: 0, sources };
+      });
+      // (J59) trade by trade, how often KTC's grade is the one nearer to even. A count, not a recommendation: it used to star the source with the smallest median and offer to switch to it, and leagues of random swaps got that half the time. Real
+      // leagues don't lean toward either source: in 300 of them, two trades of one league are no more alike in this than chance (scripts/backtests/source_fit)
+      const duel = (() => { const G = usable.map(g => ['ktc', 'fc'].map(m => evalIds(g.sides[0].got.map(x => x.id), g.sides[1].got.map(x => x.id), m, srcAdj(m)).gapPct)).filter(([k, f]) => Math.abs(k - f) > 1e-9); return { n: G.length, k: G.filter(([a, b]) => a < b).length }; })();
+      if (!fitSet.length) return { n: usable.length, uneven: 0, sources, duel };
       let best = null;
       const curve = [];
       for (let k = 0; k <= 1.5001; k += 0.05) {
@@ -5564,7 +5584,7 @@
         return b.k;
       };
       const bestK = bestFor('ktc'), bestF = bestFor('fc'), bestB = bestFor('blend');
-      return { n: usable.length, uneven, bestK, bestF, bestB, best: best.k, bestMed: best.med, ktcMed: at(1), offMed: at(0), curMed: at(Math.round(st.adj * 20) / 20), sources };
+      return { n: usable.length, uneven, bestK, bestF, bestB, best: best.k, bestMed: best.med, ktcMed: at(1), offMed: at(0), curMed: at(Math.round(st.adj * 20) / 20), sources, duel };
     }
 
     function renderTradeHistory() {
@@ -5595,22 +5615,22 @@
       });
       const rows = Object.entries(sum).sort((a, b) => b[1].net - a[1].net);
       const cal = calibrateAdj(graded);
-      const srcHtml = cal.sources ? `            <div class="pt-1 border-t border-blue-500/15"><strong>Which source fits your league best</strong> <span class="text-[#5d6672] dark:text-[#98a2ae]">(median gap on the same trades, ${st.adjAuto ? 'each at its own Auto adjustment' : `adj. ×${st.adj.toFixed(2)}`} — lower = closer to what your league mates accept)</span></div>
-            <div class="flex flex-wrap gap-1.5">${cal.sources.map((r, i) => `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold border ${i === 0 ? 'bg-emerald-500/12 border-emerald-500/35 text-emerald-800 dark:text-emerald-200' : 'border-[#e3e6eb] dark:border-[#2a3039]'}">${i === 0 ? '★ ' : ''}${esc(r.label)}: ${r.med.toFixed(1)}% · ${Math.round(r.fairShare * 100)}% graded fair</span>`).join('')}
-              ${cal.sources[0].m !== st.src ? `<button type="button" data-usesrc="${cal.sources[0].m}" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer">Use ${esc(cal.sources[0].label.split(' (')[0])}</button>` : ''}</div>
-            <div class="text-[#5d6672] dark:text-[#98a2ae]">${cal.sources[1].med - cal.sources[0].med < 2 ? 'The sources are within 2 points of each other here, so no source clearly fits your league better — keep using the consensus check.' : `${esc(cal.sources[0].label.split(' (')[0])} matches your league’s accepted trades noticeably better.`}</div>` : '';
+      const du = cal.duel || { n: 0, k: 0 };
+      const srcHtml = cal.sources ? `            <div class="pt-1 border-t border-blue-500/15"><strong>How each source grades your league’s trades</strong> <span class="text-[#5d6672] dark:text-[#98a2ae]">(median gap between the sides, ${st.adjAuto ? 'each at its own Auto adjustment' : `adj. ×${st.adj.toFixed(2)}`})</span></div>
+            <div class="flex flex-wrap gap-1.5">${cal.sources.map(r => `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold border border-[#e3e6eb] dark:border-[#2a3039]">${esc(r.label)}: ${r.med.toFixed(1)}% · ${Math.round(r.fairShare * 100)}% graded fair</span>`).join('')}</div>
+            <div class="text-[#5d6672] dark:text-[#98a2ae]" data-srcduel>${du.n ? `KTC has ${du.k} of these ${du.n} trades closer to even, FantasyCalc ${du.n - du.k}. ` : ''}Don’t pick a source from this. In 300 superflex leagues we checked, a league’s trades didn’t lean toward either one, so keep using both.</div>` : '';
       const calHtml = cal.best == null
         ? `<div class="p-2.5 rounded-xl bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039] text-[11px] text-[#5d6672] dark:text-[#98a2ae]"><strong>Value adjustment check:</strong> needs at least 4 recent (last 120 days) two-team trades with every asset still valued, and at least one uneven trade (like 1-for-2) — found ${cal.n}${cal.n >= 4 ? ', none uneven' : ''}. Using the source's default setting.${srcHtml ? `<div class="mt-1.5 space-y-1 text-xs text-[#111827] dark:text-[#e5e7eb]">${srcHtml}</div>` : ''}</div>`
         : `<div class="p-2.5 rounded-xl bg-blue-500/5 border border-blue-500/25 text-xs space-y-1">
             <div><strong>Value adjustment vs. your league’s real trades</strong> <span class="text-[#5d6672] dark:text-[#98a2ae]">(${cal.n} recent two-team trades, ${cal.uneven} uneven)</span></div>
-            <div>Median gap between sides in the uneven trades: <strong>${cal.ktcMed.toFixed(1)}%</strong> at KTC’s setting (×1.00) · <strong>${cal.offMed.toFixed(1)}%</strong> with no adjustment · best fit <strong>×${cal.best.toFixed(2)}</strong> (${cal.bestMed.toFixed(1)}%).</div>
-            <div class="text-[#5d6672] dark:text-[#98a2ae]">Only uneven trades (like 1-for-2) move with this setting, so the fit uses those: <strong>${cal.uneven}</strong> of the ${cal.n}${cal.uneven < 10 ? ' — too few to pin the setting down; treat the best fit as rough' : ''}. Graded on each source alone, KTC fits best at ×${cal.bestK.toFixed(2)} and FantasyCalc at ×${cal.bestF.toFixed(2)}.</div>
-            <div class="text-[#5d6672] dark:text-[#98a2ae]">${Math.abs(cal.best - 1) <= 0.15 ? 'Your league trades about the way KTC’s adjustment expects.' : cal.best < 1 ? 'Your league pays less of a premium for studs than KTC assumes.' : 'Your league pays more of a premium for studs than KTC assumes.'} Accepted trades aren’t all fair, so treat this as a sanity check — a small sample can swing it.
+            <div>Median gap between sides in the uneven trades: <strong>${cal.ktcMed.toFixed(1)}%</strong> at KTC’s setting (×1.00) · <strong>${cal.offMed.toFixed(1)}%</strong> with no adjustment · smallest at <strong>×${cal.best.toFixed(2)}</strong> (${cal.bestMed.toFixed(1)}%).</div>
+            <div class="text-[#5d6672] dark:text-[#98a2ae]">Only uneven trades (like 1-for-2) move with this setting, so these numbers use those: <strong>${cal.uneven}</strong> of the ${cal.n}. Graded on each source alone, the gap is smallest at ×${cal.bestK.toFixed(2)} on KTC and ×${cal.bestF.toFixed(2)} on FantasyCalc. The smallest gap isn't the right setting: in made-up leagues that trade at exactly ×1.00, it comes out at ×0.25 to ×0.40.
               ${(() => { const a = autoAdjFor(st.src), bl = st.src === 'blend', aK = autoAdjFor('ktc'), aF = autoAdjFor('fc'), pctOf = z => z.fit != null ? Math.round(100 * z.uneven / (z.uneven + ADJ_SHRINK_N)) : 0;
                 const kTxt = bl ? `KTC ×${aK.k.toFixed(2)} / FC ×${aF.k.toFixed(2)}` : `×${a.k.toFixed(2)}`;
-                const why = bl ? `Blend grades the KTC half at KTC's Auto and the FantasyCalc half at FantasyCalc's; each starts at its default (×${aK.prior.toFixed(2)} / ×${aF.prior.toFixed(2)}) and moves ${pctOf(aK)}% of the way to its best fit, based on ${aK.uneven === aF.uneven ? aK.uneven : `${aK.uneven} KTC / ${aF.uneven} FC`} uneven trades`
+                const why = bl ? `Blend grades the KTC half at KTC's own ×${aK.k.toFixed(2)}, whatever your league's trades say, and the FantasyCalc half at FantasyCalc's Auto, which starts at ×${aF.prior.toFixed(2)} and moves ${pctOf(aF)}% of the way to its best fit, based on ${aF.uneven} uneven trades`
+                  : ADJ_OWN[st.src] ? `KTC's own setting. Your league's trades don't move it: on 330 real leagues, a league's past trades said nothing about what it paid next`
                   : `starts at ×${a.prior.toFixed(2)} and moves ${pctOf(a)}% of the way to the best fit, based on ${a.uneven} uneven trades`;
-                return `<span class="block mt-0.5">Auto for ${esc(st.src === 'ktc' ? 'KTC' : st.src === 'fc' ? 'FantasyCalc' : 'Blend')}: <strong>${kTxt}</strong> <span class="text-[#5d6672] dark:text-[#98a2ae]">(${why})</span>${st.adjAuto ? ' <span class="px-1.5 py-0.5 rounded bg-blue-500/12 text-blue-700 dark:text-blue-300 text-[10px] font-bold">In use</span>' : ` <button type="button" data-useadj="auto" class="ml-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer">Apply best fit (Auto ${kTxt})</button>`}</span>`; })()}
+                return `<span class="block mt-0.5">Auto for ${esc(st.src === 'ktc' ? 'KTC' : st.src === 'fc' ? 'FantasyCalc' : 'Blend')}: <strong>${kTxt}</strong> <span class="text-[#5d6672] dark:text-[#98a2ae]">(${why})</span>${st.adjAuto ? ' <span class="px-1.5 py-0.5 rounded bg-blue-500/12 text-blue-700 dark:text-blue-300 text-[10px] font-bold">In use</span>' : ` <button type="button" data-useadj="auto" class="ml-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer">Back to Auto (${kTxt})</button>`}</span>`; })()}
               ${Math.abs(st.adj - 1) > 0.001 || st.adjAuto ? `<button type="button" data-useadj="1" class="ml-1 px-2 py-0.5 rounded-md text-[11px] font-bold border border-blue-500/40 text-blue-700 dark:text-blue-300 cursor-pointer">Back to KTC ×1.00</button>` : ''}</div>
             ${srcHtml}
           </div>`;
@@ -7200,9 +7220,6 @@
         : '';
       const thinData = notes.length > 0;
       let banner;
-      // "Too good to be accepted": at least 12%, or twice the fair range if that is wider (so a strict
-      // Fair ± setting can't make ordinary wins look insulting, and a loose one can't hide a fleece)
-      const rejectAt = Math.max(12, st.fair * 2);
       if (mySide) {
         const mk0 = valid.filter(r => r.m === 'ktc' || r.m === 'fc');
         const losses = mk0.filter(r => r.winner && r.winner !== mySide);   // Blend isn't a third market
@@ -7212,7 +7229,7 @@
         const mk = valid.filter(r => r.m === 'ktc' || r.m === 'fc');
         const signed = r => (r.dir === mySide ? 1 : -1) * r.gap;   // + = you come out ahead
         const SRCN = { ktc: 'KTC', fc: 'FantasyCalc' };
-        const over = mk.filter(r => r.winner === mySide && r.gap > rejectAt);
+        const over = mk.filter(r => r.winner === mySide && r.gap > rejectAt(r.m));
         const lopsided = mk.length && over.length === mk.length;
         if (losses.length) {
           banner = `<div class="px-3 py-2 rounded-lg bg-rose-500/12 border border-rose-500/35 text-rose-800 dark:text-rose-200 text-xs font-bold">⚠ ${losses.length === mk0.length ? (mk0.length > 1 ? 'Both KTC and FantasyCalc say' : `${losses[0].label} says`) : `${losses.map(r => r.label).join(', ')} says`} you lose${losses.length < mk0.length ? ' (split market)' : ''} — ask for more or pass.</div>`;
@@ -7222,14 +7239,14 @@
             : `<div class="px-3 py-2 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-800 dark:text-emerald-200 text-xs font-bold">✓ Safe to send — every value source calls this fair (within ±${st.fair}%).</div>`;
         } else if (lopsided) {
           const minGap = Math.min(...valid.map(r => r.gap));
-          banner = `<div class="px-3 py-2 rounded-lg bg-amber-500/12 border border-amber-500/35 text-amber-800 dark:text-amber-200 text-xs font-bold">Lopsided your way — every source says you win by ${Math.floor(minGap)}%+. They may turn it down, so be ready to give a little back. <span class="font-normal">(A caution, not a prediction: over half of the accepted trades we checked were past 12%, but few were past 50%.)</span></div>`;
+          banner = `<div class="px-3 py-2 rounded-lg bg-amber-500/12 border border-amber-500/35 text-amber-800 dark:text-amber-200 text-xs font-bold">Lopsided your way — every source says you win by ${Math.floor(minGap)}%+. They may turn it down, so be ready to give a little back. <span class="font-normal">(A caution, not a prediction: about 1 in 8 of the accepted trades we checked were this far apart on both.)</span></div>`;
         } else if (over.length) {
           const hi = over[0], lo = mk.find(r => r !== hi), sHi = signed(hi), sLo = lo ? signed(lo) : null;
           const pctS = n => { const r = Math.abs(n) < 10 ? Math.round(n * 10) / 10 : Math.round(n); return r === 0 ? '0%' : `${r > 0 ? '+' : '−'}${Math.abs(r)}%`; };   // one decimal under 10%, so a fair −4.9% doesn't print as −5% beside a Fair (4.9%) chip (Gemini audit pass 2)
           if (lo && sHi - sLo >= 20) {
             // Mixed market (same 20-point test as the trade card's pill): name the split and what the other side's fans see
             const loSees = Math.abs(sLo) <= st.fair ? 'see it as fair' : 'see a smaller edge';   // a market that has you losing is a loss above, never here
-            banner = `<div class="px-3 py-2 rounded-lg bg-amber-500/8 border border-amber-500/30 text-amber-800 dark:text-amber-200 text-xs font-bold" title="KTC ${pctS(signed(mk.find(r => r.m === 'ktc')))} · FantasyCalc ${pctS(signed(mk.find(r => r.m === 'fc')))} from your side; the sources are 20+ points apart (Mixed market). Over ${rejectAt.toFixed(0)}% reads as lopsided.">Split market — ${SRCN[hi.m]} says you win by ${hi.gap.toFixed(0)}%, ${SRCN[lo.m]} ${pctS(sLo)}. Managers who trade off ${SRCN[hi.m]} will balk; ${SRCN[lo.m]} users ${loSees}.</div>`;
+            banner = `<div class="px-3 py-2 rounded-lg bg-amber-500/8 border border-amber-500/30 text-amber-800 dark:text-amber-200 text-xs font-bold" title="KTC ${pctS(signed(mk.find(r => r.m === 'ktc')))} · FantasyCalc ${pctS(signed(mk.find(r => r.m === 'fc')))} from your side; the sources are 20+ points apart (Mixed market). Over ${rejectAt('ktc')}% on KTC or ${rejectAt('fc')}% on FantasyCalc reads as lopsided.">Split market — ${SRCN[hi.m]} says you win by ${hi.gap.toFixed(0)}%, ${SRCN[lo.m]} ${pctS(sLo)}. Managers who trade off ${SRCN[hi.m]} will balk; ${SRCN[lo.m]} users ${loSees}.</div>`;
           } else {
             banner = `<div class="px-3 py-2 rounded-lg bg-amber-500/12 border border-amber-500/35 text-amber-800 dark:text-amber-200 text-xs font-bold">Might be rejected — ${SRCN[hi.m]} says you win by ${hi.gap.toFixed(0)}%${lo ? ` (${SRCN[lo.m]} ${pctS(sLo)})` : ''}. A manager who uses ${SRCN[hi.m]} will likely see this as lopsided.</div>`;
           }
@@ -7819,7 +7836,6 @@
         const pool = focus.side === 'send' ? mine : theirs;
         if (!pool.some(x => x.id === F.id)) pool.push({ ...F });
       }
-      const rejectAt = Math.max(12, st.fair * 2);
       const SRC = ['ktc', 'fc', 'blend'], SRC_L = { ktc: 'KTC', fc: 'FantasyCalc', blend: 'Blend' };
       // per-source adjustment, fixed for this run; cached gaps are keyed to it (and to the values in play)
       const kBy = { ktc: srcAdj('ktc'), fc: srcAdj('fc'), blend: srcAdj('blend') };
@@ -7837,7 +7853,7 @@
         return out;
       };
       let win = ideaTol();
-      const outBy = g => g < -win ? -win - g : g > Math.min(win, rejectAt) ? g - Math.min(win, rejectAt) : 0;   // distance outside the chosen value window
+      const outBy = g => g < -win ? -win - g : g > win ? g - win : 0;   // distance outside the chosen value window
       const ideas = [], pkSeen = new Set();
       const sum = arr => arr.reduce((a, x) => a + (V[x.id] || 0), 0);
       const fitsOf = (send, recv) => ({
@@ -7881,7 +7897,7 @@
         const warn = [];
         g.forEach((v, i) => {
           if (v < -st.fair) warn.push(`${SRC_L[SRC[i]]} says you lose by ${(-v).toFixed(0)}%`);
-          else if (v > rejectAt) warn.push(`${SRC_L[SRC[i]]} says you win by ${v.toFixed(0)}% (may be rejected)`);
+          else if (v > rejectAt(SRC[i])) warn.push(`${SRC_L[SRC[i]]} says you win by ${v.toFixed(0)}% (may be rejected)`);
         });
         const pk = `${send.map(y => y.id).sort().join(',')}>${recv.map(y => y.id).sort().join(',')}`;
         if (pkSeen.has(pk)) return;
@@ -10345,12 +10361,14 @@
           (grid[o][k] = grid[o][k] || []).push({ via: via === 'own' ? 'own' : via, k: origKey });
         });
       });
-      // Teams whose own future 1sts could land early: an aging roster (value-weighted age in the league's top quarter)
-      // or a thin starting lineup (bottom quarter of the league). A flag, not a projection.
+      // Teams whose own future 1sts could land early (J51): a thin starting lineup (bottom quarter of the league), and for the draft two seasons on an aging roster too (value-weighted age in the top quarter).
+      // On 4,892 teams of real leagues, 60% of thin teams' firsts landed in the first third after the next season, 23% of the others', and 51% against 27% two seasons on. Aging said nothing about the next season (31% against
+      // 33%: old rosters are built to win now) and a little about the one after (41% against 30%). A flag, not a projection (scripts/backtests/future_firsts; NUMBERS.md N212)
       const prof = (() => { try { return getLeaguePartnerProfiles().rows; } catch (e) { return []; } })();
-      const q = Math.max(1, Math.round(prof.length / 4)), weakOrigin = {};
-      prof.filter(r => r.age != null).sort((a, b) => b.age - a.age).slice(0, q).forEach(r => { weakOrigin[r.o] = `aging, avg ${r.age.toFixed(1)}`; });
-      prof.slice().sort((a, b) => a.startVal - b.startVal).slice(0, q).forEach(r => { weakOrigin[r.o] = weakOrigin[r.o] ? `${weakOrigin[r.o]}, thin lineup` : 'thin lineup'; });
+      const q = Math.max(1, Math.round(prof.length / 4)), aging = {}, thin = new Set();
+      prof.filter(r => r.age != null).sort((a, b) => b.age - a.age).slice(0, q).forEach(r => { aging[r.o] = `aging, avg ${r.age.toFixed(1)}`; });
+      prof.slice().sort((a, b) => a.startVal - b.startVal).slice(0, q).forEach(r => { thin.add(r.o); });
+      const weakOrigin = (k, y) => [thin.has(k) ? 'thin lineup' : '', y > DRAFT_YEARS[1] && aging[k] || ''].filter(Boolean).join(', ');
       const firsts = o => DRAFT_YEARS.reduce((s, y) => s + ((grid[o][`${y}_1`] || []).length), 0);
       const byFirsts = owners.slice().sort((a, b) => firsts(b) - firsts(a) || (T[a].slot || 99) - (T[b].slot || 99));
       const cell = (o, y, rd) => {
@@ -10358,10 +10376,10 @@
         const n = v.length, others = v.filter(x => x.via !== 'own');
         const cls = n === 0 ? 'bg-rose-500/12 text-rose-700 dark:text-rose-300' : n >= 2 ? 'bg-emerald-500/20 text-emerald-800 dark:text-emerald-200 font-extrabold' : '';
         const tip = n ? v.map(x => (x.via === 'own' ? 'own pick' : `via ${x.via}`)).join(', ') : 'traded away';
-        const flagged = rd === 1 && y > DRAFT_YEARS[0] ? v.map(x => x.via === 'own' ? o : (x.k && T[x.k] ? x.k : owners.find(k => T[k].n === x.via))).filter(k => k && weakOrigin[k]) : [];
-        return `<td class="py-1 px-1 text-center tabular-nums ${cls}" title="${esc(tip)}${flagged.length ? ` · could land early: ${flagged.map(k => `${esc(T[k].n)} (${weakOrigin[k]})`).join(', ')}` : ''}">${n || '–'}${others.length ? '<sup>*</sup>' : ''}${flagged.length ? '<span class="text-amber-600 dark:text-amber-400" aria-label="could land early"> ⚑</span>' : ''}</td>`;
+        const flagged = rd === 1 && y > DRAFT_YEARS[0] ? v.map(x => x.via === 'own' ? o : (x.k && T[x.k] ? x.k : owners.find(k => T[k].n === x.via))).filter(k => k && weakOrigin(k, y)) : [];
+        return `<td class="py-1 px-1 text-center tabular-nums ${cls}" title="${esc(tip)}${flagged.length ? ` · could land early: ${flagged.map(k => `${esc(T[k].n)} (${weakOrigin(k, y)})`).join(', ')}` : ''}">${n || '–'}${others.length ? '<sup>*</sup>' : ''}${flagged.length ? '<span class="text-amber-600 dark:text-amber-400" aria-label="could land early"> ⚑</span>' : ''}</td>`;
       };
-      el.innerHTML = cardHead('Pick ownership', `How many of each future pick every team holds (from Sleeper's traded picks): rounds 1–${maxRd} of ${DRAFT_YEARS[0]}, rounds 1–2 after${(activeLeague.rounds || 4) > 2 ? ` (the league drafts ${activeLeague.rounds || 4}, all in Trade Calc)` : ''}. Green = extra picks, red = traded away, * = includes a pick acquired from another team (hover for whose). Sorted by total 1sts. ⚑ = a future 1st from a team with an aging roster or a thin lineup, so it could land early (hover for whose; a rule, not tested on past drafts).`) +
+      el.innerHTML = cardHead('Pick ownership', `How many of each future pick every team holds (from Sleeper's traded picks): rounds 1–${maxRd} of ${DRAFT_YEARS[0]}, rounds 1–2 after${(activeLeague.rounds || 4) > 2 ? ` (the league drafts ${activeLeague.rounds || 4}, all in Trade Calc)` : ''}. Green = extra picks, red = traded away, * = includes a pick acquired from another team (hover for whose). Sorted by total 1sts. ⚑ = a future 1st that could land early (hover for whose): from a team with a thin lineup, or for ${DRAFT_YEARS[2]} an aging roster. On 4,892 teams of real leagues, 60% of the thin ones' firsts landed in the first third after the next season, 23% of the others'; an aging roster only told anything two seasons on (41% against 30%).`) +
         `<div class="overflow-x-auto"><table class="w-full text-xs border-collapse">
           <thead><tr class="text-[10px] uppercase tracking-wider ${MUTED}"><th class="sticky left-0 z-[1] bg-white dark:bg-[#171b21] text-left py-1 pr-2">Team</th>${cols.map(([y, rd]) => `<th class="px-1 text-center">'${String(y).slice(2)} ${ORD_NAME[rd]}</th>`).join('')}<th class="px-1 text-center">1sts</th></tr></thead>
           <tbody>${byFirsts.map(o => `<tr class="border-t border-[#eef0f4] dark:border-[#232933]"><td class="sticky left-0 z-[1] bg-white dark:bg-[#171b21] py-1 pr-2 font-semibold whitespace-nowrap">${esc(T[o].n)}${o === ME ? ' <span class="text-[10px] px-1 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400">YOU</span>' : ''}</td>${cols.map(([y, rd]) => cell(o, y, rd)).join('')}<td class="px-1 text-center font-extrabold">${firsts(o)}</td></tr>`).join('')}</tbody>
@@ -12559,7 +12577,7 @@
         ['SF values in 1-QB leagues', '20+ starting QBs league-wide', 'Every tab'],
         ['Blend', 'Each side graded on KTC and FC separately, mixed by the blend weight, so the verdict sits between the two. Totals: Raw = the sum of the side\'s Blend row values; one side gets the adjustment that puts the totals at that mixed verdict', 'Calculator, Finder'],
         ['FantasyCalc-only players', 'A player FantasyCalc lists but KTC doesn\'t rank (KTC ranks 500 assets): his KTC value is KTC\'s lowest listed value at his position at most, and Blend mixes that with FantasyCalc\'s. FantasyCalc mode shows FantasyCalc\'s own number', 'Chart, Calculator'],
-        ['Value adjustment', 'Auto by default. Start: KTC ×1.00 · FC ×0.15, moved toward the league fit as uneven trades come in. Blend on Auto grades its KTC and FC legs at each source\'s own factor; Blend\'s own Auto factor (×0.50 start, never below ×0.40, or ×0.50 in leagues that start 8 or fewer) sets the 2-year value on Blend: the card\'s Hold read and the Finder\'s Hold (math below)', 'Calculator, Finder, League'],
+        ['Value adjustment', 'Auto by default. KTC at its own ×1.00 in every league: on 330 real leagues, a league\'s past trades said nothing about what it paid next. FC starts at ×0.15 and moves toward the league fit as uneven trades come in. Blend on Auto grades its KTC and FC legs at each source\'s own factor; Blend\'s own Auto factor (×0.50 start, never below ×0.40, or ×0.50 in leagues that start 8 or fewer) sets the 2-year value on Blend: the card\'s Hold read and the Finder\'s Hold (math below)', 'Calculator, Finder, League'],
         ['Fair range', '±5% of the larger side by default (slider)', 'Calculator'],
         ['Consensus caps', 'KTC and FantasyCalc vote (Blend doesn\'t). Both say you lose → Coin flip at best. One says you lose by more than Fair → Lean yes at best ("split market"). Value line uses the median when sources split', 'Card, Finder'],
         ['2-year edge', 'Adjusted values, today and in 2 years. Players: value × the share of market value players that age kept 2 years later in DynastyProcess history 2020–2024 (fades from ~23 for RBs, ~26 for WRs and TEs, ~31 for QBs; thin old ages follow a smooth decay; 21–22 get 3% / 1%). Picks: the next draft held flat, later years rise to today\'s next-draft pick at the same round and tier', 'Card, Finder, Est. in 2 yrs, Finder rebuild sort'],
@@ -12569,7 +12587,7 @@
         ['Finder window', '±3 / ±5 / ±10% (separate from Fair ±); Even = within ±2%', 'Trade Finder'],
         ['KTC vs FC spread', 'Needs 1,000+ on at least one source (the larger of the two) and a value on both; inline tag at ≥10%', 'Chart, League drawer, phone rows, Profile Buckets'],
         ['Sources disagree ⚡', 'Same spread, rounded the same way, at 20%+ when both sources are 1,500+ (estimated picks never)', 'Chart table and Tier Grid'],
-        ['Acceptance banner', `KTC and FantasyCalc only (Blend sits between them). Both over max(12%, 2 × Fair) → Lopsided your way, a caution and not a prediction: of 389 player-for-player trades accepted in 12-team superflex leagues, Nov 23 to Dec 23, 57% were past 12% on both at Dec 23 values (50% of the 40 from the last week) and 8% were past 50%. Refused offers aren't on record anywhere, so how often one gets turned down isn't known. One over and the two 20+ points apart → Split market (the other source's fans see it as fair / a smaller edge). One over, closer than 20 → Might be rejected`, 'Calculator'],
+        ['Acceptance banner', `KTC and FantasyCalc only (Blend sits between them). Past ${REJECT_AT.ktc}% on KTC and ${REJECT_AT.fc}% on FantasyCalc (or 2 × Fair, if that's more) → Lopsided your way, a caution and not a prediction: of 242 player-for-player trades accepted in 12-team superflex leagues, Nov 25 to Dec 23, 12% were past both at that day's values, against 57% of random swaps. On KTC's grade the middle accepted trade is 28% apart. Refused offers aren't on record anywhere, so how often one gets turned down isn't known. One over and the two 20+ points apart → Split market (the other source's fans see it as fair / a smaller edge). One over, closer than 20 → Might be rejected`, 'Calculator'],
         ['Breakout profile', 'Usage Chart, WRs: drafted in round 1–2 (data/player-context.json; undrafted never qualify), in NFL seasons 1–3, average snap share 60%+ and target share 18%+ over the chosen weeks, season PPG under 12 in standard PPR (the backtest\'s scoring; the chart still plots your league\'s). Backtest (scripts/backtests/breakout_profile.py), 2018–2024 seasons → next season 12+ PPR PPG (fewer than 8 games counts as a miss): Weeks 9–12 usage 42% (14 of 33); season to date as of Week 4 / 8 / 12 / 17: 61 / 59 / 52 / 48% (18–27 players each); 14+: 18% on Weeks 9–12, 30–44% on season to date; round 3+ with the same usage 15–21%; every year 1–3 WR with 60%+ snaps and under 12 PPG, whatever his target share, 22–25%. These are counts on the same seasons the cut lines were picked on, not a test on unseen ones. NFL year from draft year. Bold green = 8+ PPR PPG already. The trend line still uses every WR', 'Stats → Usage Chart'],
         ['D/ST projected points', 'Default D/ST sort. A game with a betting line (or a rating from recent lines, marked ~) = league D/ST average + 0.172 × (own pace − average) + 0.15 × opponent effect − (average ÷ 6.16) × (0.406 × (the opponent\'s implied team total − the league\'s average implied total) + 0.062). Own pace and opponent effect are the shrunk numbers described next, which are also the whole projection when no line is available. Each game = the defense\'s own DEF points a game in your league\'s scoring (season, or last 4 with Last 4) + the opponent offense\'s effect (its average PAE vs D/ST: what defenses score against it above their own averages); summed over the window, byes 0. Both are shrunk: own pace = (points + 16 × league D/ST average) ÷ (games + 16), opponent effect = PAE total ÷ (games + 8). In a 2016–2025 backtest (3,788 team-games) that cut the error from 6.13 to 5.67 points a game (guessing the league average: 5.81) with the same ranking; Season ranked better than Last 4. Shown as Proj (phone: blue number); each week\'s value is in the cell tooltip. Matchup only = the opponent ratings alone', 'Stats → Schedule Edge'],
         ['K projected points', 'Schedule Edge → K and Stats → Projections → K, in your league\'s K scoring. Each game = league kicker average + 0.191 × (his team\'s kicking pace − average), plus, when the game has a betting line (or a rating from recent lines, marked ~), f × (0.076 × (his team\'s implied total − the league\'s average implied total) + 0.069 × the points his team is favored by + 0.367 in a fixed dome − 0.346 outdoors from Week 13 on − 0.071). f = your league\'s kicker average ÷ the same games\' average in standard scoring. A retractable roof gets neither, since nobody says before the game if it will be open. This week\'s game then moves by the weather in its forecast, from 36 hours before kickoff (see Projections). Pace = (team kicker points + 8 × league average) ÷ (games + 8); Last 4 uses the last 4 games. The spread and the cold-weather cut are new (Dec 22): over 2004–2025, each season by weights fit on earlier ones, it put the better of two kickers first 56.8% of the time against 56.3% before, ahead in 18 of 22 seasons; on 2018–2025 alone the lead is small (56.2% vs 56.1%, 6 of 8). Kickers are still close to a coin flip: the average miss is 3.5 points a game. The opposing defense, his accuracy, fourth-down habits and red-zone stalls added nothing', 'Stats → Schedule Edge, Projections'],
@@ -12580,7 +12598,7 @@
         ['Role Fcst', 'Stats, RBs / WRs / TEs. Two numbers. The 0–100 score is his role this season: snap share, rush share, target share, air-yard share and PPR points a game over his last 4 games and his season, each also × 4 ÷ (games + 4) so a short season counts for less, plus his last 1 and 2 games against his season. The ≈ number is the PPR PPG expected over his next 4 games: the same 27 inputs plus last season\'s PPG (4+ games), draft pick and Years 1–3, then moved part of the way toward Sleeper\'s projection for his next game: about a third to a half of the gap after one game, a quarter by season\'s end; with no projection for him it comes down a little instead. One ridge fit per position on every 2013–2025 game with 1+ offensive snap (scripts/backtests/role_v3), the step toward his next game on 2018–2025 (dec24_day). The 0–100 score never reads a projection. 100 = 20.75 PPG at RB, 18.24 at WR, 15.05 at TE; about 1% of games reach it. Past seasons, whose files count games another way, keep the version before (his last 4 games blended with his season). A forecast, not a pure opportunity read (± xFP is). The Weekly Report\'s role score is the last-3-games version.', 'Stats'],
         ['± xFP', 'Points per game minus xFP/G at every position, both in your league\'s reception, TE-premium, pass-TD and INT values (yardage / first-down bonuses left out of both). ▲ / ▼ at ±3 and 20%+; needs 4+ games (3 in Last 4), 40%+ snaps, 5+ expected PPG. A rest-of-season points read, not a dynasty buy / sell: in 2016–2025, ▲ WRs / TEs scored less the rest of the way than players with the same PPG and ▼ WRs / QBs more (RB flags didn\'t hold), while ▲ players\' dynasty values kept rising against similarly valued players and ▼ players\' kept falling (a count on those seasons; the check isn\'t in the repo yet)', 'Stats'],
         ['Tier Grid', '16 bands: 7,200 · 6,100 · 5,150 · 4,350 · 3,650 · 3,050 · 2,800 · 2,550 · 2,300 · 2,100 · 1,900 · 1,700 · 1,500 · 1,350 · 1,200 · 1,000 on KTC\'s scale; on FantasyCalc, players are placed by FantasyCalc\'s own value mapped onto that scale', 'Chart'],
-        ['Picks', `${DRAFT_YEARS[0]} at its projected slot; later years at Mid; ${DRAFT_YEARS[1]}–${String(DRAFT_YEARS[2]).slice(2)} Early / Mid / Late chips in the calculator only; leagues over 12 teams price by overall pick`, 'Calculator, Chart, League'],
+        ['Picks', `${DRAFT_YEARS[0]} at its projected slot; later years at Mid; ${DRAFT_YEARS[1]}–${String(DRAFT_YEARS[2]).slice(2)} Early / Mid / Late chips in the calculator only; leagues over 12 teams price by overall pick; once the order is final, the 1.01 at 1.30 times KTC\'s Early 1st, as on KTC\'s own slot-by-slot list`, 'Calculator, Chart, League'],
         ['Draft order', leaguesDraft + ((savedLeagues.length ? savedLeagues : DEFAULT_LEAGUES).some(l => l.draftLottery) ? '. Lottery leagues value .01–.10 at the lottery average for the projected slot' : ''), 'League, pick values'],
         ['Trends', '7d from local snapshots ("since" the first snapshot date until 7 full days); FantasyCalc\'s published 30-day change shows until local history covers it', 'Chart, Scout, player popup'],
         ['Trade History', 'Every Sleeper trade this season and last, graded at today\'s values on KTC, FC and Blend; trades over 30 days old are tagged "today\'s values". A trade with a pick that has already been used, or a player no longer on the value list, is marked Not graded and left out of the manager totals', 'League'],
@@ -12638,7 +12656,7 @@
       'SF values in 1-QB leagues': ['values', 'calc', 'A 1-QB league uses superflex values once 20+ QBs start league-wide.'],
       'Blend': ['values', 'calc', 'Each side is graded on KTC and FantasyCalc separately, then mixed, so the verdict sits between the two.'],
       'FantasyCalc-only players': ['values', 'chart', 'A player only FantasyCalc lists gets at most KTC\'s lowest value at his position on the KTC side.'],
-      'Value adjustment': ['team', 'calc', 'Two good players don\'t automatically beat one great one; the premium tunes itself to your league\'s trades.'],
+      'Value adjustment': ['team', 'calc', 'Two good players don\'t automatically beat one great one: the side with the best player gets a premium.'],
       'Fair range': ['team', 'calc', 'Within ±5% of the larger side is fair (you can move the slider).'],
       'Consensus caps': ['team', 'calc', 'KTC and FantasyCalc vote: if both say you lose, the best call is Coin flip.'],
       '2-year edge': ['team', 'calc', 'The same trade on values 2 years out, from how players of each age held value in 2020–2024.'],
@@ -12789,7 +12807,7 @@
         [[['YOU', 'bg-blue-600 text-white'], ['FA', 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300']], null, 'Your player (some lists, like Schedule Edge, say MY), or a free agent, in your synced league.'],
         [[['C: BUY', 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'], ['R: HOLD', 'bg-slate-400/15 text-[#5d6672] dark:text-[#98a2ae]'], ['SELL', 'bg-rose-500/15 text-rose-700 dark:text-rose-300']], null, 'Strategy call (beta), player card and Trade Chart: Buy / Hold / Sell for a contender (C:) and a rebuilder (R:), from his dynasty rank vs his redraft rank. Not Scout\'s BUY / SELL (those are above).'],
         [[['FAIR', 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'], ['SLIGHT EDGE', 'bg-amber-500/15 text-amber-800 dark:text-amber-300'], ['LOPSIDED', 'bg-rose-500/15 text-rose-700 dark:text-rose-300']], null, 'Trade Calc verdict: within Fair (±5% by default), up to 2.4 × Fair, or more.'],
-        ['⚑ on a pick', 'bg-purple-500/15 text-purple-700 dark:text-purple-300', 'A future 1st owned by a top-quarter-age or bottom-quarter-lineup roster.'],
+        ['⚑ on a pick', 'bg-purple-500/15 text-purple-700 dark:text-purple-300', 'A future 1st from a team whose lineup is in the league\'s bottom quarter, or for the last year shown, whose roster is in the oldest quarter.'],
         ['Small sample', 'border border-amber-400/60 text-amber-700 dark:text-amber-300', 'A Prospect Model tier with fewer than 15 past players.']
       ]]
     ];
@@ -12817,7 +12835,7 @@
       ['Calls', [
         ['Take it … Pass', 'Score +5 Take it · +1.5 Lean yes · between Coin flip · −1.5 Lean no · −5 Pass.'],
         ['Hold', 'Your edge in 2 years on the value age curves, with the change from today beside it. Each card says how often simulated player-for-player trades with that 2-year edge and Hit read ended ahead after 2 years, on 2020–2024 values: about 25% to 75% across the usual range, with seasons up to 8 points apart. Picks weren\'t in the simulation.'],
-        ['Offer check', 'Your edge over the larger of 12% and 2 × Fair on both KTC and FantasyCalc → "Lopsided your way"; on one, with the two far apart → "Split market"; on one, with the two close → "Might be rejected".'],
+        ['Offer check', 'You\'re ahead by more than 44% on KTC and 36% on FantasyCalc (or 2 × Fair, if that\'s more) → "Lopsided your way"; on one, with the two far apart → "Split market"; on one, with the two close → "Might be rejected".'],
         ['Weekly Report tags', 'BUY · WATCH (small role, or wait a game) · HOLD (borrowed role, or running hot) · DOWNGRADE (role drop) · SELL-LEAN (running cold).'],
         ['Streamers', 'Projected QB13–28 · RB25–45 · WR30–55 · TE10–20 this week (PPR blend, whole week\'s slate), healthy. Tiers by Sleeper rostered %. A usable start = QB1 · RB2 · WR3 · TE1 finish; "% usable" = that slot\'s 2022–25 rate (1 in 3 overall). "If he sits" = the backup behind a Questionable / Doubtful / Out starter. D/ST in a synced league lists only D/STs nobody has; when every one still to play is taken, a Show everyone button lists them all.'],
         ['Scout cards', 'Buy · role risers (marked "mostly priced" at 4,100+) · Sell · age · Sell-lean · running cold · Hold · running hot · Young players · live odds (information only).'],
@@ -15826,13 +15844,6 @@
         if (playerBtn) {
           e.stopPropagation();
           openPlayerModal(Number(playerBtn.dataset.player));
-          return;
-        }
-        const useSrc = e.target.closest('[data-usesrc]');
-        if (useSrc) {
-          const b = document.querySelector(`.src-btn[data-src="${useSrc.dataset.usesrc}"]`);
-          if (b) b.click();
-          renderTradeHistory();
           return;
         }
         const useAdj = e.target.closest('[data-useadj]');
