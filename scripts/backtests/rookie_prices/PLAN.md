@@ -49,6 +49,13 @@ The bold ones are the slow expert, who has to fail: 5 of 240 got through. So onl
 7. **Two files on one day** (14 of 352 days): the one whose commit id sorts last counts, which needn't be the later one.
 8. **Nobody drafted in 2024 or later** is read, as a rookie or beside one, in any look.
 
+## Known before the run, from Fable's third read (Dec 30: run). Wording only; no code moved
+- **The chip's 2019 season is nearly all ties.** The file a year later (Oct 2, 2020) has 289 names, none past place 238, so on dealt prices 37 to 40 of its 41 graded risers come out level. "Five of six seasons" really asks for all of 2021 to 2025, or four of them and a coin flip on one to four men. The luck counts in this plan already have that in them.
+- **39 of the 423 risers (9%) rise only because the list changed** (15 of 54 in 2019, 15 of 47 in 2025, 0 to 4 otherwise): a place is counted among everyone in its own file. They water the chip's result down.
+- **21 of the 286 graded risers (7%) start under 0 on the log scale,** and the later price is floored at 0 while the first isn't. For them dropping off the list reads as a gain. That flatters the chip.
+- **The newest price file read is Dec 25, 2026.** It grades 12 risers of Week 16 of 2025, a year on. It holds prices, not results, but it was saved during Week 16 of 2026.
+- **A season's-end price may be up to 35 days late** (N280 has it; this plan didn't).
+
 ## Seen before filing
 Counts, and runs with the later prices dealt among the 12 men around each at his position (one deal a file for every horizon), with and without a planted lead. The deals lean a little (a man keeps his own later price 1 time in 12, and flagged men aren't in the middle of their twelve), by about a point. `check.py`: 74 of 74: each of the pass points failed by itself; any word but the three (`--counts`, `--dry`, `--real`) stops the run; the real run waits for the commit of the lab, of the 2.0 odds and of `ktc.json`, and refuses another repository's folder; the price files' hash is in the stamp. No real later price was read or printed.
 
