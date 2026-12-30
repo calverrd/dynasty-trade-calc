@@ -29,7 +29,7 @@ and stop. Every test keeps its own PLAN.md, and that file's rule decides the tes
 4. **R68**, kickers under a retractable roof: keep the frozen form, refit from 2011, or drop it.
 5. **R70**, D/ST points about an eighth too wide: fix or leave. The builder said leave, the checker said wait.
 6. **J62**, one plain weight in place of five for the usage forecast: as good on the average miss, a little behind on big misses. *Can wait.*
-7. **J69**, how far back the Cheat Sheet's rest-of-season model learns. It starts in 2016 and no reason is on file; the data goes back to 2011. I'd test a 2011 start with the refit.
+7. **J69**, how far back the Cheat Sheet's rest-of-season model learns. It starts in 2016 and no reason is on file; the data goes back to 2011. J83 tests it: by your rule on seasons 2011 goes in unless it's shown worse. Tell me if you'd rather have it the other way round.
 8. **J3, J4 and half of J2** (age tests): results already on file say they will probably fail. Run them anyway, or drop them. I'd drop them.
 
 ## Step 0. Before Jan 10: file what will be tested on the end of 2026
@@ -37,7 +37,7 @@ A rule written after the answer is no test. These have a reason to run and no fi
 - [x] **Usage 2.0 against Movers on 2026**: J84, filed Dec 30 (`scripts/backtests/usage_moves/PLAN9.md`, `jan2026.py`). Two looks. Runs in step 4, before the stats files are rebuilt.
 - [ ] **2.0 against the originals,** both pages, side by side (step 5), with what would stop the swap.
 - [ ] **Old Out tags** on the Tuesday runs of Weeks 14-18 (J29); **the ranges repair** (J60 with the TE and WR floors); **the weather shares** on the number shown now (J45 a).
-- [ ] **The rest-of-season model from 2011** (J83, see "New").
+- [x] **The rest-of-season model from 2011**: J83, filed Dec 30 (`scripts/backtests/ros_start/`). One look.
 - [ ] A count of the looks these use against the year's eight (REGISTER).
 
 **Two that January can't decide, whatever it shows,** so they get a running count and a verdict after the 2027 season:
@@ -79,7 +79,7 @@ Runs beside step 3; the two share nothing.
    Also J34 part A, the betting lines on each build day (`j34_line_days`; `--step0` practised). J67, runbook step 4 and the QB words need stack_lab's working files: rebuild those first (its README).
 3. **The refit, once, with what passed:** stack_lab's README has the order (`fetch.py`, the build steps, `export_model.py`, `role_export.py`, `se_final.py`, `kdst_v2/forms.py fit`, then the three fixtures). By the floor,
    `se_final.py` and `forms.py fit` start in 2011. Then R67's leftover, the weather table from 2011 (R79), and the K and D/ST range constants from 2011 (R74).
-4. **The rest-of-season model** from 2011 against 2016 (J83), and refit with 2026 in it.
+4. **The rest-of-season model** from 2011 against 2016 (J83: `ros_start/lab.py RAW OUT --real`), then its refit with 2026 in it.
 5. J84 (`usage_moves/jan2026.py --real`), then **rebuild the stats files of 2016-2025** (`--rebuild`) and `finish-ranges.json`.
 6. **Reports, no pass or fail:** the injury rules (J5), the signal log (J14), the Strong role split (J10): runbook steps 12, 13 and 15, all practised. PropLine: step 2, practised.
 
