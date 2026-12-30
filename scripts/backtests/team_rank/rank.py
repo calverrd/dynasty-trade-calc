@@ -1,6 +1,6 @@
 """J82, step 2: how should My Players rank the teams of a league for the rest of the season and for dynasty? PLAN.md has the rules, filed first.
   python rank.py TRADE_LAB RAW PRED --shuffle N    the trial: each league's real results dealt among its teams, N times; nothing real is printed
-  python rank.py TRADE_LAB RAW PRED                the real run, once: out/rank.txt and out/rank.json; stops if they are there or if the plan and the code aren't committed
+  python rank.py TRADE_LAB RAW PRED --real         the real run, once: out/rank.txt and out/rank.json; stops if they are there or if the plan and the code aren't committed. Nothing else is taken for it
 TRADE_LAB: J74's made-up leagues (leagues/, and finds/, what the page itself made of each man's value). RAW: nflverse stats_<y>.csv, games.csv. PRED: ros.pkl from pred.py."""
 import hashlib, json, os, subprocess, sys, time
 from concurrent.futures import ProcessPoolExecutor
@@ -12,8 +12,9 @@ from scipy.stats import rankdata, t as T_
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, "..", "trade_outlook"))
 import team as G  # noqa: E402  J74's lineups; G.J is J73's lab
 import leagues as K74  # noqa: E402  J74's draft: its noise, tastes and caps
+from pred import FIX  # noqa: E402  the names of the teams that moved
 
-J, C = G.J, G.C; KINDS, RULE, SEEDS, CUTS = "ABCD", "ACD", 30, (4, 6, 8, 10, 12, 14); YEARS, ROS = tuple(range(2015, 2024)), tuple(range(2019, 2024)); APART = (2015, 2018, 2021); END = 17; LONG = 3      # LONG: dynasty is that season and the next two
+J, C = G.J, G.C; KINDS, RULE, SEEDS, CUTS = "ABCD", "ACD", 30, (4, 6, 8, 10, 12, 14); YEARS = ROS = tuple(range(2015, 2024)); APART = (2015, 2018, 2021); END = 17; LONG = 3      # LONG: dynasty is that season and the next two
 BENCH = dict(ros=.25, dyn=.5)                                             # N281: what a man on the bench counts for in the forms that count him
 WORLDS = dict(uneven=.35, level=0., mild=.2, wide=.5)                      # N281: how unequal the teams are (sd of a team's head start, see uneven). `uneven` decides: the roster totals spread by 13% (sd over mean), a strong team near 1.2 times the middle one. In `level` leagues a form that passes may not be worse; the other two are printed
 WIDER = dict(dyn=2., ros=1.)                                              # N281: dynasty's range is made twice as wide: neighbouring summers share two of their three seasons, so nine summers say less than nine (check.py deals such summers)
@@ -85,23 +86,42 @@ def uneven(m, l, p, seed, gap):
     return team
 
 
+def pay(l, q, c):
+    """a stat line's points in league l. c: which line, g (the model's a game) or std (his own a game so far)"""
+    return q[f"{c}_rec"] * (l["rec"] + l["tep"] * (q.position == "TE")) + l["py"] * q[f"{c}_pass_yd"] + l["ptd"] * q[f"{c}_pass_td"] + l["pint"] * q[f"{c}_pass_int"] + .1 * (q[f"{c}_rush_yd"] + q[f"{c}_rec_yd"]) + 6 * (q[f"{c}_rush_td"] + q[f"{c}_rec_td"]) - 2 * q[f"{c}_fum_lost"] + 2 * q[f"{c}_two_pt"]
+
+
+def games(raw):
+    g = pd.read_csv(f"{raw}/games.csv", usecols=["season", "game_type", "week", "home_team", "away_team"]); g = g[(g.game_type == "REG") & g.season.isin(ROS)]; return {(y, FIX.get(t, t), w) for a in ("home_team", "away_team") for y, t, w in zip(g.season, g[a], g.week)}
+
+
+def rates(P, l):
+    """{(season, cutoff): per man, points a game by the model (on its points line) and so far, his chance to play, his team}"""
+    assert P.season.max() <= 2023, "nobody drafted in 2024 or later is read"; P = P.assign(rate=pay(l, P, "g") * P.k_, sofar=pay(l, P, "std")); return {(y, c): q.drop_duplicates("pid").set_index("pid")[["rate", "av", "sofar", "team"]] for (y, c), q in P.groupby(["season", "k0"])}
+
+
+def summer(lab, D, k, y):
+    """the men of a summer's league and what the page made of each: (dynasty value, this season's)"""
+    f = f"{k}_{y}_0.json"; row = json.load(open(f"{lab}/leagues/{f}")); assert row["yr"] == y; row = row["row"]; V = json.load(open(f"{lab}/finds/{f}"))["val"]; at = {x: i for i, x in enumerate(row)}; m = D.loc[list(row.values())]; assert (m.yr == y).all(); val = np.zeros((len(m), 2))
+    for i, v in V.items(): val[at[str(9000000 + int(i))]] = [x or 0 for x in v]
+    return m, val
+
+
+def known(q, ids, on, y):
+    """what is known of each man after the cutoff: F (rate, chance to play, points so far), the weeks his team plays, and the rating the real lineups go by"""
+    q = q.reindex(ids); F = np.nan_to_num(q[["rate", "av", "sofar"]].values.astype(float)); return F, np.array([[(y, t, w) in on for w in range(1, END + 1)] for t in q.team]), one_scale(F[:, 0], F[:, 2])
+
+
 def one(a):
     """every league of one type: the forms' scores and what each team then did"""
-    lab, raw, pred, k = a; l = J.LG[k]; S = J.Seasons(raw); W = G.Weekly(S, l); D = pd.read_csv(f"{lab}/prices.csv"); P = pd.read_pickle(f"{pred}/ros.pkl"); assert P.season.max() <= 2023
-    g = pd.read_csv(f"{raw}/games.csv", usecols=["season", "game_type", "week", "home_team", "away_team"]); g = g[(g.game_type == "REG") & g.season.isin(ROS)]; on = {(y, t, w) for a_ in ("home_team", "away_team") for y, t, w in zip(g.season, g[a_], g.week)}
-    pay = lambda q, c: q[f"{c}_rec"] * (l["rec"] + l["tep"] * (q.position == "TE")) + l["py"] * q[f"{c}_pass_yd"] + l["ptd"] * q[f"{c}_pass_td"] + l["pint"] * q[f"{c}_pass_int"] + .1 * (q[f"{c}_rush_yd"] + q[f"{c}_rec_yd"]) + 6 * (q[f"{c}_rush_td"] + q[f"{c}_rec_td"]) - 2 * q[f"{c}_fum_lost"] + 2 * q[f"{c}_two_pt"]
-    P = P.assign(rate=pay(P, "g") * P.k_, sofar=pay(P, "std")); X = {(y, c): q.drop_duplicates("pid").set_index("pid")[["rate", "av", "sofar", "team"]] for (y, c), q in P.groupby(["season", "k0"])}; R = []
+    lab, raw, pred, k = a; l = J.LG[k]; W = G.Weekly(J.Seasons(raw), l); D = pd.read_csv(f"{lab}/prices.csv"); X = rates(pd.read_pickle(f"{pred}/ros.pkl"), l); on = games(raw); R = []
     for y in YEARS:
-        f = f"{k}_{y}_0.json"; Q = json.load(open(f"{lab}/leagues/{f}")); V = json.load(open(f"{lab}/finds/{f}"))["val"]; row = Q["row"]; sid = {x: i for i, x in enumerate(row)}; m = D.loc[list(row.values())]; assert (m.yr == y).all() and Q["yr"] == y; ids = m.id.values; val = np.zeros((len(m), 2)); pos = np.array([J.POS.index(p) for p in m.pos], np.int32)
-        for i, v in V.items(): val[sid[str(9000000 + int(i))]] = [x or 0 for x in v]
-        pts, pl = (np.stack([(W.m[(i, y)][q] if (i, y) in W.m else np.zeros(G.WEEKS)) for i in ids]) for q in (0, 1))
+        m, val = summer(lab, D, k, y); ids = m.id.values; pos = np.array([J.POS.index(p) for p in m.pos], np.int32); pts, pl = (np.stack([(W.m[(i, y)][q] if (i, y) in W.m else np.zeros(G.WEEKS)) for i in ids]) for q in (0, 1)); cuts = [(c, *known(X[(y, c)], ids, on, y)) for c in CUTS] if y in ROS else []
         for world, s in [(w, s) for w in WORLDS for s in range(SEEDS)]:
             teams = uneven(m, l, f"p{J.FMT[k].replace('x', '')}", 8300 + 1000 * y + 100 * KINDS.index(k) + s, WORLDS[world])
             L = dict(teams=teams, pos=pos, age=np.round(m.age.values.astype(float), 1), sl=W.sl); real = np.array([three(W, ids, pos, t, y) for t in teams]); R.append(dict(world=world, k=k, y=y, s=s, part="dyn", c=0, f=dynasty(L, val), real=real.sum(1), other=real[:, 1:].sum(1)))
-            if y not in ROS: continue
-            for c in CUTS:
-                q = X[(y, c)].reindex(ids); F = np.nan_to_num(q[["rate", "av", "sofar"]].values.astype(float)); plays = np.array([[(y, t, w) in on for w in range(1, END + 1)] for t in q.team]); by = one_scale(F[:, 0], F[:, 2]); A = [rest(pos, t, by, pts, pl, c, W.sl, W.rep[y]) for t in teams]
-                R.append(dict(world=world, k=k, y=y, s=s, part="ros", c=c, f=ros(L, F, plays, c), real=np.array([a for a, _ in A]), other=np.array([b for _, b in A])))
+            for c, F, plays, by in cuts:
+                A = [rest(pos, t, by, pts, pl, c, W.sl, W.rep[y]) for t in teams]; R.append(dict(world=world, k=k, y=y, s=s, part="ros", c=c, f=ros(L, F, plays, c), real=np.array([a for a, _ in A]), other=np.array([b for _, b in A])))
     return R
 
 
@@ -148,20 +168,26 @@ def deal(R, seed):
 sha = lambda f: hashlib.sha256(open(f, "rb").read()).hexdigest()
 def made_by(pred):
     """the predictions have to be the ones this pred.py and this model made: '' or what is wrong"""
-    f = os.path.join(pred, "ros.json"); q = json.load(open(f)) if os.path.exists(f) else {}; now = dict(pred=sha(os.path.join(HERE, "pred.py")), model=sha(os.path.join(HERE, "..", "..", "proj", "ros_model.py")), ros=sha(os.path.join(pred, "ros.pkl")))
+    f = os.path.join(pred, "ros.json"); q = json.load(open(f)) if os.path.exists(f) else {}; sha = lambda f: hashlib.sha256(open(f, "rb").read()).hexdigest() if os.path.exists(f) else "missing"; now = dict(pred=sha(os.path.join(HERE, "pred.py")), model=sha(os.path.join(HERE, "..", "..", "proj", "ros_model.py")), ros=sha(os.path.join(pred, "ros.pkl")))
     return "" if q == now else f"ros.pkl isn't what this pred.py made ({', '.join(k for k in now if q.get(k) != now[k])}): run pred.py again"
 
 
-FILES = ("PLAN.md", "rank.py", "pred.py", "../../proj/ros_model.py", "../trade_outlook/team.py", "../trade_outlook/lineup.c", "../trade_outlook/leagues.py", "../trade_outlook/lab.py", "../../../data/age-curves.json")
+FILES = ("PLAN.md", "rank.py", "pred.py", "../../proj/ros_model.py", "../trade_outlook/team.py", "../trade_outlook/lineup.c", "../trade_outlook/leagues.py", "../trade_outlook/lab.py", "../draft_list/lab.py", "../stamp.py", "../../../data/age-curves.json")
+def ready():
+    """why the real run can't start, or '': everything it is made of has to be committed as it is, in a repository"""
+    git = lambda *q: subprocess.run(["git", "-C", HERE, *q], capture_output=True, text=True); f = [os.path.join(HERE, x) for x in FILES]; g = git("status", "--porcelain", "--", *f)
+    return "commit the plan and the code first" if g.returncode or g.stdout.strip() or any(git("ls-files", "--error-unmatch", "--", x).returncode for x in f) else ""
+
+
 def main():
-    a = sys.argv[1:]; N = 0
-    if "--shuffle" in a: i = a.index("--shuffle"); N = int(a[i + 1]); del a[i:i + 2]
-    if len(a) != 3 or any(x.startswith("-") for x in a): sys.exit(__doc__)
+    a = sys.argv[1:]; mode = a[3:]; N = int(mode[1]) if len(mode) == 2 and mode[0] == "--shuffle" and mode[1].isdigit() else 0
+    if len(a) < 4 or not (mode == ["--real"] or N > 0) or any(x.startswith("-") for x in a[:3]): sys.exit(__doc__)
     git = lambda *q: subprocess.run(["git", "-C", HERE, *q], capture_output=True, text=True).stdout.strip(); to = [os.path.join(HERE, "out", f"rank.{x}") for x in ("txt", "json")]
-    if not N and (git("status", "--porcelain", "--", *[os.path.join(HERE, f) for f in FILES]) or any(os.path.exists(p) for p in to)): sys.exit("commit the plan and the code first; the real run is made once")
+    if not N and any(os.path.exists(p) for p in to): sys.exit("out/rank.txt is there already: the real run is made once")
+    if not N and ready(): sys.exit(ready())
     if made_by(a[2]): sys.exit(made_by(a[2]))
     t0 = time.time()
-    with ProcessPoolExecutor(3) as ex: R = [r for q in ex.map(one, [(*a, k) for k in KINDS]) for r in q]
+    with ProcessPoolExecutor(3) as ex: R = [r for q in ex.map(one, [(*a[:3], k) for k in KINDS]) for r in q]
     say(f"stamp: team_rank/rank.py, commit {git('log', '-1', '--format=%h at %cI')}; {f'RESULTS DEALT AMONG THE TEAMS, {N} deals' if N else 'real results'}; 12 teams: types {', '.join(RULE)}, {SEEDS} leagues each a summer with strong and weak teams (and as many of each other kind); 24 teams: B, printed only; no class after 2023")
     if N:
         Q = [judge(deal(R, s)) for s in range(N)]; [say(f"  {p} {n}: on average {np.mean([q[(p, n)]['mean'] for q in Q]):+.4f} (from {min(q[(p, n)]['mean'] for q in Q):+.3f} to {max(q[(p, n)]['mean'] for q in Q):+.3f}), has to lead by {np.median([q[(p, n)]['bar'] for q in Q]):.3f} (the middle deal), passes {sum(q[(p, n)]['passes'] for q in Q)} of {N}") for p, n in Q[0]]
