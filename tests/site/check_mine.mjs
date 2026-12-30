@@ -1,225 +1,191 @@
-// Self-test of My Team → My Players (every saved league at once). Headless Chromium, five made-up leagues, no network. Every number on the page is worked
-// out again here from ktc.json and the made-up rosters, and the odd cases are put in on purpose (CLAUDE.md rule 4):
-//   1. superflex, 1QB + TE premium: your total, rank and record in each league, at that league's own price; a username in the wrong case; a co-owner
-//   2. on more than one team, value by player and by NFL team, free in another league, hurt (worst first) and the open IR slot
-//   3. a league with no username, one you're not in, and one Sleeper won't send: each says so, the others still show; Try again brings it in
-//   4. an older answer that lands late doesn't replace a newer one; a league that stops answering keeps its last copy and says so
-//   5. one league only; no league; an undrafted team; prices that didn't load; injuries that didn't load
-//   6. league names with markup in them; a tap on a league opens it, a tap on a player opens his card; the league list changing while the tab is open
-//   7. phones (390): nothing scrolls sideways, the menu, sheet and search all reach it; #mine opens it directly
-// Usage: PW_MODULE=<playwright> [CHROME_PATH=<chrome>] OFFLINE=1 [TW_CSS=<compiled css>] [SHOTS=<folder>] node tests/site/check_mine.mjs [repo root]
+// Self-test of My Team → My Players (rebuilt Dec 29 2026): your roster and best lineup, your players' news, and where your team ranks this week, for the rest of the season and in
+// dynasty value. Headless Chromium on the made-up league (fixture.mjs, moments.mjs), no network. Every total is worked out again here, and the best lineup a second way: every way of
+// filling the slots is tried (a table over sets of slots), not the page's tightest-slot-first.
+//   A. Tuesday of Week 16, a league with a kicker and a D/ST: the lineup, its total, what it gains, START and SIT, the bench, the IR slot, the taxi squad, injury tags, values from ktc.json
+//   B. all twelve teams, three ways (this week, rest of season, dynasty) by three (overall, by position, by starter)
+//   C. Sunday, some games started: a man who has started stays, one on the bench who has started can't come in, for every team
+//   D. 2,000 made-up rosters on eleven kinds of slots: the page's lineup is worth as much as the best there is
+//   E. news: seven days, newest first, ten at most until Show all, markup stays text, not loaded, none
+//   F. no league, no username, somebody else's username, Sleeper down, no roster yet, no projections, before Week 4, the last week, season over, a defensive player's slot
+//   G. two leagues: a tap opens the other one; 1QB with a tight-end premium at its own prices; a name with markup in it
+//   H. phones, 390 and 360: nothing scrolls sideways, everything you tap is at least 44px, the lineup first, then news, then the ranks
+// The projections themselves are check_mix.mjs's and check_cheat.mjs's; the lineup check inside "Who to start" is check_matchups.mjs's; which sums rank teams best is NUMBERS N281's lab.
+// Usage: PW_MODULE=<playwright> [CHROME_PATH=<chrome>] OFFLINE=1 [TW_CSS=<compiled css>] [PART=A,C] [V=1] node tests/site/check_mine.mjs [repo root]
 import http from 'http'; import fs from 'fs'; import path from 'path';
-import { buildLeague } from './fixture.mjs';
+import { buildMoment } from './moments.mjs';
 
-const ROOT = path.resolve(process.argv[2] || '.'), PORT = +(process.env.PORT || 8831), HOOK_AT = '    function all() {';
+const ROOT = path.resolve(process.argv[2] || '.'), PORT = +(process.env.PORT || 8831), OFF = process.env.OFFLINE === '1', HOOK = '    function all() {';
 const { chromium } = await import(process.env.PW_MODULE || 'playwright');
-const KTC = JSON.parse(fs.readFileSync(`${ROOT}/ktc.json`, 'utf8')).players.filter(p => ['QB', 'RB', 'WR', 'TE'].includes(p.position) && p.sleeperId);
-const NAMES = JSON.parse(fs.readFileSync(`${ROOT}/data/sleeper-names.json`, 'utf8')).p, by = new Map(KTC.map(p => [String(p.sleeperId), p]));
-
-// ---------------------------------------------------------------- five made-up leagues
-const id = n => `90000000000000000${n}`, [A, B, C, D, E] = [1, 2, 3, 4, 5].map(id), { body } = buildLeague(ROOT);
-const league = (lid, { n, sf, tep, order, users, name }) => {   // a second shape: its own draft order, `n` teams of 20
-  const pool = KTC.slice().sort((a, b) => order(b) - order(a)), T = Array.from({ length: n }, () => []);
-  pool.slice(0, n * 20).forEach((p, i) => { const rd = Math.floor(i / n), k = i % n; T[rd % 2 ? n - 1 - k : k].push(String(p.sleeperId)); });
-  const rosterPositions = ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'FLEX', ...(sf ? ['SUPER_FLEX'] : []), ...Array(13).fill('BN')];
-  body[`/league/${lid}`] = { ...structuredClone(body[`/league/${A}`]), league_id: lid, name, total_rosters: n, roster_positions: rosterPositions };
-  body[`/league/${lid}`].scoring_settings.bonus_rec_te = tep || 0; body[`/league/${lid}`].settings.reserve_slots = 2;
-  body[`/league/${lid}/users`] = T.map((_, i) => ({ user_id: `${lid}u${i}`, display_name: users(i), metadata: {} }));
-  body[`/league/${lid}/rosters`] = T.map((pl, i) => ({ roster_id: i + 1, owner_id: `${lid}u${i}`, players: pl, reserve: [], taxi: [], starters: pl.slice(0, 8), settings: { wins: 13 - i, losses: i, ties: 0, fpts: 1500 - i } }));
-  body[`/league/${lid}/traded_picks`] = []; for (let w = 1; w <= 18; w++) body[`/league/${lid}/matchups/${w}`] = [];
-};
-league(B, { n: 10, sf: false, tep: 0.5, order: p => p.oneQBValues?.value || 0, users: i => `Boss${i}`, name: 'Ten <b>teams</b> & "friends" with a very long name' });
-league(C, { n: 8, sf: true, tep: 0, order: p => p.superflexValues?.value || 0, users: i => `Third${i}`, name: 'Third' });
-league(D, { n: 8, sf: true, tep: 0, order: p => p.superflexValues?.value || 0, users: i => `Fourth${i}`, name: 'Fourth' });
-league(E, { n: 12, sf: true, tep: 0, order: p => (p.superflexValues?.value || 0) * (p.position === 'WR' ? 1.2 : 1), users: i => `Fifth${i}`, name: 'Fifth' });
-const ra = body[`/league/${A}/rosters`], rb = body[`/league/${B}/rosters`], mineA = ra[0].players, co = rb[4];
-body[`/league/${B}`].settings.reserve_allow_out = 1;   // B lets an Out player sit in an IR slot; A doesn't say, so it doesn't
-co.co_owners = ['coo']; body[`/league/${B}/users`].push({ user_id: 'coo', display_name: 'CoBoss', metadata: {} });
-// three of A's best are free agents in B (their B team dropped them)
-const DROPPED = mineA.filter(s => rb.some(r => r !== co && r.players.includes(s))).slice(0, 3); rb.forEach(r => { r.players = r.players.filter(s => !DROPPED.includes(s)); });
-// (Dec 24) two players on both my teams whatever the day's prices: that day the two drafts left none. Two of A's that other B teams hold come over for two of mine there
-{ const far = mineA.slice(7).filter(s => !co.players.includes(s) && rb.some(r => r !== co && r.players.includes(s))).slice(0, 2), give = co.players.filter(s => !mineA.includes(s)).slice(-far.length - 3, -3);
-  if (far.length < 2) throw new Error('no two players to share'); far.forEach((s, i) => { const r = rb.find(x => x.players.includes(s)); r.players[r.players.indexOf(s)] = give[i]; co.players[co.players.indexOf(give[i])] = s; }); }
-// (Dec 24) on both teams the two least valuable are the ones in an IR slot and on the taxi squad, so "your lowest there" has to look past them
-const [TAXI, STASH] = mineA.slice(-2); mineA.push('KICKER1', 'DEN'); ra[0].reserve = [STASH]; ra[0].taxi = [TAXI];
-{ const w = s => ((by.get(s).oneQBValues || {}).tep || {}).value || 0, L = co.players.slice().sort((a, b) => w(a) - w(b)); co.reserve = [L[0]]; co.taxi = [L[1]]; }
-// hurt: one of A's in his IR slot, one of A's on IR with a slot open, one of B's out, one of B's doubtful; a healthy team-mate's tag is Questionable
-const HURT = { [STASH]: 'IR', [mineA[6]]: 'IR', [co.players[5]]: 'Out', [co.players[9]]: 'Doubtful', [co.players[12]]: 'Questionable' };
-const DEPTH = JSON.parse(fs.readFileSync(`${ROOT}/depth.json`, 'utf8')); DEPTH.updatedAt = new Date().toISOString(); DEPTH.inj = {}; DEPTH.out = {};
-Object.values(DEPTH.teams).forEach(l => l.forEach(z => { z.inj = ''; })); Object.entries(HURT).forEach(([s, t]) => { DEPTH.inj[s] = [t, 'Knee']; });
-
-// ---------------------------------------------------------------- the page
-const BLOCK = { ktc: false, depth: false, late: false };   // late: the depth-chart file takes 4 seconds
+const J = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8')), KTC = new Map(J('ktc.json').players.filter(p => p.sleeperId).map(p => [String(p.sleeperId), p]));
+let pass = 0, fail = 0, ran = 0; const sleep = ms => new Promise(r => setTimeout(r, ms)), PARTS = (process.env.PART || 'A,B,C,D,E,F,G,H').split(','), part = k => { const y = PARTS.includes(k); if (y) ran++; return y; };
+const ok = (m, c, x) => { if (c) pass++; else fail++; if (!c || process.env.V) console.log(`${c ? 'ok  ' : 'FAIL'} ${m}${!c && x !== undefined ? ' :: ' + String(typeof x === 'string' ? x : JSON.stringify(x)).slice(0, 500) : ''}`); return c; };
 const srv = http.createServer((q, r) => {
   const u = decodeURIComponent(q.url.split('?')[0]), f = path.join(ROOT, u === '/' ? '/index.html' : u);
-  if ((BLOCK.ktc && /^\/ktc(-history)?\.json$/.test(u)) || (BLOCK.depth && u === '/depth.json')) { r.writeHead(500); r.end(); return; }
-  if (u === '/depth.json') { r.writeHead(200, { 'content-type': 'application/json' }); r.end(JSON.stringify(DEPTH)); return; }
-  if (u === '/data/depth-chart.json') { const d = JSON.parse(fs.readFileSync(f, 'utf8')); Object.values(d.teams).forEach(l => l.forEach(z => { z[4] = z[0] === mineA[0] ? 'Questionable' : ''; })); if (!Object.values(d.teams).some(l => l.some(z => z[0] === mineA[0]))) d.teams.CIN.push([mineA[0], 'My best', 'WR', 9, 'Questionable', '']); setTimeout(() => { r.writeHead(200, { 'content-type': 'application/json' }); r.end(JSON.stringify(d)); }, BLOCK.late ? 4000 : 0); return; }   // Questionable is only in this file
-  if (u === '/ktc.json') { const k = JSON.parse(fs.readFileSync(f, 'utf8')); k.players.find(p => String(p.sleeperId) === mineA[0]).team = 'ZZZ'; r.writeHead(200, { 'content-type': 'application/json' }); r.end(JSON.stringify(k)); return; }   // KTC still has my best player on another team: Sleeper's list knows better
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
-  let b = fs.readFileSync(f); if (u === '/index.html') b = b.toString('utf8').replace(HOOK_AT, `    window.__ev = s => eval(s);\n${HOOK_AT}`);
+  let b = fs.readFileSync(f); if (u === '/index.html') b = b.toString('utf8').replace(HOOK, `    window.__ev = s => eval(s);\n${HOOK}`);
   r.writeHead(200, { 'content-type': f.endsWith('.html') ? 'text/html' : f.endsWith('.json') ? 'application/json' : f.endsWith('.css') ? 'text/css' : 'text/javascript' }); r.end(b);
 }).listen(PORT);
-const cfg = (lid, name, me, o = {}) => ({ id: lid, name, numTeams: 12, isSf: true, ppr: 1, tep: 0, rounds: 4, slots: ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'FLEX', 'FLEX', 'SUPER_FLEX'], me, qbValMode: 'auto', playoffTeams: 6, playoffWeekStart: 15, irSlots: 2, ...o });
-const LA = cfg(A, 'Test League', 'team1'), LB = cfg(B, 'Ten <b>teams</b> & "friends" with a very long name', 'coboss', { numTeams: 10, isSf: false, tep: 0.5, slots: ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'FLEX'], irSlots: undefined }), LC = cfg(C, 'Third', '', { numTeams: 8 }), LD = cfg(D, 'Fourth', 'nobody<i>', { numTeams: 8 }), LE = cfg(E, 'Fifth', 'Fifth2');
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
-let pass = 0, fail = 0; const ok = (m, c, x) => { c ? pass++ : fail++; console.log(`${c ? 'ok  ' : 'FAIL'} ${m}${!c && x !== undefined ? ' :: ' + String(typeof x === 'string' ? x : JSON.stringify(x)).slice(0, 500) : ''}`); };
-const sleep = ms => new Promise(r => setTimeout(r, ms)), DOWN = new Set(), SLOW = new Map(), CALLS = [];
+const SLOTS9 = ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'FLEX', 'FLEX', 'SUPER_FLEX'], lg = (id, o = {}) => ({ id, name: 'Test League', numTeams: 12, isSf: true, ppr: 1, tep: 0, rounds: 4, slots: SLOTS9, me: 'Team1', qbValMode: 'auto', ...o });
 
-async function open(saved, { width = 1280, hash = 'mine', active = saved[0] && saved[0].id } = {}) {
-  const ctx = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width < 500, isMobile: width < 500 }), page = await ctx.newPage(), errs = [];
-  page.on('pageerror', e => errs.push(String(e.message || e).slice(0, 200)));
-  await page.addInitScript(([lg, sv]) => { try { if (!sessionStorage.getItem('__seeded')) { if (lg) localStorage.setItem('dtv_hub_active_league_v2', lg); localStorage.setItem('dtv_hub_leagues_v2', sv); sessionStorage.setItem('__seeded', '1'); } } catch (e) { /* */ } }, [active, JSON.stringify(saved)]);
-  await page.route(/^https?:\/\/(?!localhost)/, async route => {
-    const u = new URL(route.request().url());
-    if (/cdn\.tailwindcss\.com/.test(u.host)) return process.env.OFFLINE === '1' ? route.fulfill({ body: 'window.tailwind = window.tailwind || {};', contentType: 'text/javascript' }) : route.continue();
-    if (/api\.sleeper\.app/.test(u.host)) {
-      const p = u.pathname.replace('/v1', ''), lid = (p.match(/^\/league\/(\d+)/) || [])[1]; CALLS.push(p); let b = body[p];
-      if (SLOW.has(p)) { const [ms, was] = SLOW.get(p); SLOW.delete(p); b = was; await sleep(ms); }
-      if (DOWN.has(lid)) return route.fulfill({ status: 503, body: 'x' });
-      return route.fulfill({ body: JSON.stringify(b !== undefined ? b : []), contentType: 'application/json' });
-    }
-    return /fantasycalc|sleeper\.com/.test(u.host) ? route.fulfill({ status: 500, body: 'x' }) : route.fulfill({ body: '' });
-  });
-  await page.goto(`http://localhost:${PORT}/index.html#${hash}`);
-  if (process.env.OFFLINE === '1' && process.env.TW_CSS) await page.addStyleTag({ content: fs.readFileSync(process.env.TW_CSS, 'utf8') });
-  const ev = s => page.evaluate(x => window.__ev(x), s), J = async s => JSON.parse(await ev(`JSON.stringify(${s})`)), txt = async s => (await page.locator(s).first().innerText().catch(() => '')).replace(/\s+/g, ' ').trim();
-  const until = async (e, ms = 30000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { try { if (await ev(e)) return true; } catch (x) { /* */ } await sleep(200); } return false; };
-  return { ctx, page, errs, ev, J, txt, until };
+// o: { width, edit: B => void (the made-up league), tags: { sleeper id: tag }, news: B => file, dead: url => bool, files, saved: B => leagues, wait: false }
+async function open(M, o = {}) {
+  const B = buildMoment(ROOT, M); if (o.edit) o.edit(B, B.body[`/league/${B.L}/rosters`]);
+  const phone = (o.width || 1280) < 500, ctx = await browser.newContext({ viewport: { width: o.width || 1280, height: 900 }, timezoneId: 'America/Chicago', hasTouch: phone, isMobile: phone }), page = await ctx.newPage(), errs = [], n = {}, dead = o.dead || (() => false);
+  const files = { 'data/ros.json': b => ({ ...b, season: M.season || 2026, through: M.week - 1 }), ...(o.files || {}) }, saved = o.saved ? o.saved(B) : [lg(B.L)];
+  await page.clock.setFixedTime(new Date(M.now)); page.on('pageerror', e => errs.push(String(e.message || e).slice(0, 220)));
+  await page.addInitScript(([sv, act]) => { try { if (act && !localStorage.getItem('dtv_hub_active_league_v2')) { localStorage.setItem('dtv_hub_active_league_v2', act); localStorage.setItem('dtv_hub_leagues_v2', sv); } } catch (e) { /* */ } }, [JSON.stringify(saved), saved.length ? saved[0].id : '']);
+  const js = (route, x) => route.fulfill({ body: JSON.stringify(x), contentType: 'application/json', headers: { 'access-control-allow-origin': '*' } });
+  const proj = url => B.sleeperProj(url).map(x => { const t = (o.tags || {})[x.player_id]; return t === undefined ? x : { ...x, player: { ...x.player, injury_status: t } }; });
+  await page.route(/./, route => { const url = route.request().url(), u = new URL(url); n[u.host + u.pathname] = (n[u.host + u.pathname] || 0) + 1;
+    if (dead(url)) return u.host.startsWith('localhost') ? route.fulfill({ status: 404, body: '' }) : route.fulfill({ status: 503, body: 'x', headers: { 'access-control-allow-origin': '*' } });
+    if (u.host.startsWith('localhost')) { const f = u.pathname.slice(1), g = files[f] || B.files[f]; return g && fs.existsSync(path.join(ROOT, f)) ? js(route, g(J(f))) : route.continue(); }
+    if (/cdn\.tailwindcss\.com/.test(u.host)) return OFF ? route.fulfill({ body: 'window.tailwind = window.tailwind || {};', contentType: 'text/javascript' }) : route.continue();
+    if (/api\.sleeper\.com/.test(u.host)) return js(route, proj(url));
+    if (/api\.sleeper\.app/.test(u.host)) { if (/schedule\/nfl/.test(u.pathname)) return js(route, B.schedOf(+u.pathname.split('/').pop())); const b = B.body[u.pathname.replace('/v1', '')]; return js(route, b !== undefined ? b : []); }
+    if (/raw\.githubusercontent/.test(u.host)) return o.news ? js(route, o.news(B)) : route.fulfill({ status: 404, body: '' });
+    if (/fantasycalc/.test(u.host)) return route.fulfill({ status: 500, body: 'x' }); return route.fulfill({ body: '' }); });
+  await page.goto(`http://localhost:${PORT}/index.html#mine`); if (OFF && process.env.TW_CSS) await page.addStyleTag({ content: fs.readFileSync(process.env.TW_CSS, 'utf8') });
+  const ev = s => page.evaluate(x => window.__ev(x), s), until = async (e, ms = 20000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { try { if (await ev(e)) return true; } catch (x) { /* */ } await sleep(200); } return false; };
+  const S = { B, ctx, page, errs, ev, n, M, until, ro: B.body[`/league/${B.L}/rosters`], text: () => page.evaluate(() => document.getElementById('mypRoot').innerText.replace(/\s+/g, ' ')) };
+  S.tap = async (k, v) => { await page.click(`#mypRoot button[data-myp="${k}"]${v ? `[data-v="${v}"]` : ''}`); await sleep(120); };
+  S.lineup = () => page.evaluate(() => { const row = li => { const c = [...li.children]; return { sid: li.dataset.mypman, lab: c[0].textContent, txt: c[1].innerText.replace(/\s+/g, ' ').trim(), nums: c.slice(2).map(x => x.textContent.trim()), mv: (li.querySelector('[data-mypmove]') || { dataset: {} }).dataset.mypmove || '' }; };
+    const q = s => document.querySelector(`#mypRoot ${s}`), sec = [...document.querySelectorAll('#mypRoot [data-mypsec="lineup"] h3')]; return { total: q('[data-myptotal]') && +q('[data-myptotal]').textContent, gain: q('[data-mypgain]') ? parseFloat(q('[data-mypgain]').textContent) : 0, sub: q('[data-mypsec="lineup"] p')?.innerText.replace(/\s+/g, ' '), start: [...document.querySelectorAll('#mypRoot [data-mypstart] > li')].map(row), rest: Object.fromEntries(sec.filter(h => /\(\d+\)$/.test(h.textContent)).map(h => [h.textContent, [...h.nextElementSibling.children].map(row)])) }; });
+  S.ranks = () => page.evaluate(() => { const c = document.querySelector('#mypRoot [data-mypsec="ranks"]'); return { mine: c.querySelector('[data-myprank]')?.textContent || '', on: [...c.querySelectorAll('button[aria-pressed="true"]')].map(b => b.dataset.v).join(), off: [...c.querySelectorAll('button[disabled]')].map(b => `${b.dataset.v}: ${b.title}`), foot: c.lastElementChild.textContent, rows: [...c.querySelectorAll('[data-mypteam]')].map(r => ({ o: r.dataset.mypteam, c: [...r.children].map(x => x.innerText.replace(/\s+/g, ' ').trim()), t: [...r.children].map(x => x.title) })), slots: [...c.querySelectorAll('[data-mypslot]')].map(r => [...r.children].map(x => x.innerText.replace(/\s+/g, ' ').trim())) }; });
+  if (o.wait !== false) S.up = await until(`owners.length >= 8 && !!PROJ.doc && SCHED.season === Number(PROJ.doc.season) && !!STATS.index && !!STATS.files[STATS.index.current] && !ROSP.loading && !!document.querySelector('#mypRoot [data-mypsec="ranks"]')`); if (o.src !== false && o.wait !== false) await ev(`document.querySelector('.src-btn[data-src="ktc"]').click()`); await sleep(500);   // KTC's own prices, so every value can be read from ktc.json
+  return S;
 }
-const READY = `st.tab === 'mine' && !!LIVE_KTC_ARRAY && !!MYP.rows && MYP.busy === '' && TEAMS_LID && !!DEPTH && !!SL_TEAM`;
-const shot = async (page, n) => { if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${n}.png`, fullPage: true }); };
 
 // ---------------------------------------------------------------- worked out here
-const price = { [A]: p => p.superflexValues?.value || 0, [B]: p => (p.position === 'TE' ? p.oneQBValues?.tep?.value : p.oneQBValues?.value) || 0 };
-const val = (lid, s) => (by.has(s) ? price[lid](by.get(s)) : 0), sum = (lid, r) => r.players.reduce((a, s) => a + val(lid, s), 0), rank = (lid, me) => 1 + body[`/league/${lid}/rosters`].filter(r => sum(lid, r) > sum(lid, me)).length;
-const hurtOn = r => r.players.filter(s => HURT[s] && HURT[s] !== 'Questionable').length, own = new Map(); [[A, ra[0]], [B, co]].forEach(([lid, r]) => r.players.forEach(s => { if (val(lid, s) > 0) { const o = own.get(s) || []; o.push([lid, val(lid, s)]); own.set(s, o); } }));
-const tot = [...own.values()].flat().reduce((a, x) => a + x[1], 0), v = s => own.get(s).reduce((a, x) => a + x[1], 0), nm = s => by.get(s).playerName, pct = x => { const q = x / tot; return q >= 0.005 ? `${Math.round(100 * q)}%` : '<1%'; };
+const FITS = { QB: ['QB'], RB: ['RB'], WR: ['WR'], TE: ['TE'], K: ['K'], DEF: ['DEF'], FLEX: ['RB', 'WR', 'TE'], WRRB_FLEX: ['RB', 'WR'], REC_FLEX: ['WR', 'TE'], SUPER_FLEX: ['QB', 'RB', 'WR', 'TE'] };
+// the most a pool of { sid, pos, v } can put in these slots: every player either sits or takes one slot still open. stay: { slot number: sid } can't move; out: can't come in
+function best(slots, pool, stay = {}, out = new Set()) {
+  const open = slots.map((s, i) => [s, i]).filter(([s, i]) => FITS[s] && !(i in stay)), full = (1 << open.length) - 1, P0 = pool.filter(p => !Object.values(stay).includes(p.sid) && !out.has(p.sid) && p.v >= 0);
+  let F = new Map([[0, { v: 0, who: [] }]]);
+  P0.forEach(p => { const G = new Map(F); F.forEach((x, m) => open.forEach(([s], b) => { if (m & (1 << b) || !FITS[s].includes(p.pos)) return; const k = m | (1 << b), v = x.v + p.v, y = G.get(k); if (!y || v > y.v + 1e-9) G.set(k, { v, who: [...x.who, p] }); })); F = G; });
+  const top = [...F].filter(([m]) => m <= full).reduce((a, [, x]) => (x.v > a.v + 1e-9 || (x.v > a.v - 1e-9 && x.who.length > a.who.length) ? x : a), { v: -1, who: [] }), held = Object.values(stay).map(s => pool.find(p => p.sid === s)).filter(Boolean);
+  return { v: top.v + held.reduce((a, p) => a + p.v, 0), who: [...top.who, ...held] };
+}
+const by = (L, k) => L.reduce((o, p) => { o[p.pos] = (o[p.pos] || 0) + k(p); return o; }, {}), near = (a, b, e = 0.0501) => Math.abs(a - b) <= e, NM = J('data/sleeper-names.json').p, posOf = s => (NM[s] ? NM[s][1] : /^[A-Z]{2,3}$/.test(s) ? 'DEF' : '');
+// this week's number for everyone on a roster, from the pages that show it: Stats → Projections, and its kicker and D/ST tables
+const nums = async S => { const ids = [...new Set(S.ro.flatMap(r => r.players))], N = await S.ev(`(() => { const { sc } = statsScoringNow(), o = {}; ${JSON.stringify(ids)}.forEach(s => { const q = projOf(s, sc); if (q) o[s] = q.v; }); if (activeLeague.slots.concat(activeLeague.startSlots || []).some(s => /^(K|DEF)$/.test(s))) { projKRows(kScoringNow().sc, () => {}).forEach(r => { o[r.sid] = r.v; }); projDstRows(defScoringNow(), () => {}).forEach(r => { o[r.sid] = r.v; }); } return o; })()`);
+  return s => ({ sid: s, pos: posOf(s), v: N[s] || 0 }); };
+const teamOf = (S, r) => S.ev(`owners.find(o => T[o].n === 'Team ${r.roster_id}')`), parked = r => new Set([...(r.reserve || []), ...(r.taxi || [])]);
+// slot by slot: each man in the tightest slot he can have, the best first
+const seat = (slots, who) => { const left = who.slice().sort((a, b) => b.v - a.v), out = Array(slots.length).fill(null); ['QB', 'RB', 'WR', 'TE', 'K', 'DEF', 'FLEX', 'SUPER_FLEX'].forEach(s => slots.forEach((x, i) => { if (x !== s) return; const k = left.findIndex(p => FITS[s].includes(p.pos)); if (k >= 0) [out[i]] = left.splice(k, 1); })); return out; };
+const rankIn = (all, v) => 1 + all.filter(x => x > v + 1e-9).length, POS = ['QB', 'RB', 'WR', 'TE'];
+const sf = s => KTC.get(s)?.superflexValues?.value || 0;
 
-// ================================================================ 1-3, 6: four leagues on a computer
-{
-  DOWN.add(E); const { ctx, page, errs, ev, J, txt, until } = await open([LA, LB, LC, LD, LE]);
-  ok('the tab opens by its own link and loads every league', await until(READY)); await sleep(600); await shot(page, 'mine_1280');
-  ok('no price from a fallback: both formats are in ktc.json for everyone I own', mineA.concat(co.players).filter(s => by.has(s)).every(s => by.get(s).superflexValues?.value > 0 && by.get(s).oneQBValues?.value > 0));
-  const cards = await page.locator('[data-mypsec="top"] .grid > *').allInnerTexts(), t = cards.map(x => x.replace(/\s+/g, ' ').trim());
-  const sa = ra[0].settings, inA = mineA.filter(s => by.has(s)).length, inB = co.players.filter(s => by.has(s)).length;
-  ok(`superflex league: #${rank(A, ra[0])} of 12 at superflex prices, with my record, ${inA} players and ${hurtOn(ra[0])} hurt`, t[0] === `Test League #${rank(A, ra[0])} of 12 in player value · ${sa.wins}–${sa.losses} ${inA} players · ${hurtOn(ra[0])} hurt Open ›`, t[0]);
-  ok(`1QB league with a TE premium, as a co-owner: #${rank(B, co)} of 10 at its own prices`, t[1] === `Ten <b>teams</b> & "friends" with a very long name #${rank(B, co)} of 10 in player value · 9–4 ${inB} players · ${hurtOn(co)} hurt Open ›`, t[1]);
-  ok('the two formats price a quarterback and a tight end differently, and each league gets its own', (() => { const q = KTC.find(p => p.position === 'QB' && p.superflexValues.value > 5000); return q.superflexValues.value !== q.oneQBValues.value; })() && await ev(`(() => { const D = mypData(), a = D.L[0], b = D.L[1], q = LIVE_KTC_ARRAY.find(p => p.position === 'TE' && p.oneQBValues.value > 2000); return a.val(q.sleeperId) === q.superflexValues.value && b.val(q.sleeperId) === q.oneQBValues.tep.value && b.val(q.sleeperId) > q.oneQBValues.value; })()`));
-  ok('no username saved: it says so and offers to add one', /No username saved, so I can't tell which team is yours\. Add it/.test(t[2]), t[2]);
-  ok("a username that isn't in the league: it says which", /“nobody<i>” isn't a team here\. Change it/.test(t[3]), t[3]);
-  ok("a league Sleeper won't send: it says so, and the others still show", /Sleeper didn't answer\. Try again/.test(t[4]), t[4]);
-  ok('markup in a league name stays text', await page.locator('#mypRoot b', { hasText: 'teams' }).count() === 0 && await page.locator('#mypRoot i').count() === 0);
-
-  // more than one team
-  const twice = [...own.keys()].filter(s => own.get(s).length > 1).sort((a, b) => v(b) - v(a)); const names = async sec => page.locator(`[data-mypsec="${sec}"] li`).evaluateAll(a => a.map(x => { const n = x.querySelector('.font-semibold'); return n ? n.textContent.trim() : ''; }));
-  ok(`on more than one team: ${twice.length}, most valuable first`, twice.length > 1 && (await txt('[data-mypsec="twice"] h3')) === `On more than one of your teams (${twice.length})` && JSON.stringify((await names('twice')).slice(0, 10)) === JSON.stringify(twice.slice(0, 10).map(nm)), await names('twice'));
-  const r0 = await txt('[data-mypsec="twice"] li'); ok(`his share is of all my value (${pct(v(twice[0]))}), and both leagues are named`, r0.includes(`2 of 2 ${pct(v(twice[0]))} of your value`) && r0.includes('Test League') && r0.includes('Ten <b>teams</b>'), r0);
-
-  // where the value sits
-  const big = [...own.keys()].sort((a, b) => v(b) - v(a) || nm(a).localeCompare(nm(b))).slice(0, 8), cols = page.locator('[data-mypsec="value"] ul'), P1 = await cols.nth(0).locator('li').allInnerTexts(), T1 = (await cols.nth(1).locator('li').allInnerTexts()).map(x => x.replace(/\s+/g, ' ').trim());
-  ok('by player: the eight with the most value, with their share', P1.length === 8 && P1.every((x, i) => x.includes(nm(big[i])) && x.replace(/\s+/g, ' ').includes(pct(v(big[i])))), P1);
-  const tm = {}; own.forEach((_, s) => { const k = (NAMES[s] || [])[2] || 'FA'; if (k !== 'FA') { (tm[k] = tm[k] || { v: 0, p: [] }).v += v(s); tm[k].p.push(s); } }); const best = Object.entries(tm).sort((a, b) => b[1].v - a[1].v).slice(0, 6);
-  ok('by NFL team: the six with the most of it, by Sleeper\'s current teams, stars first', T1.length === 6 && best.every(([k, x], i) => T1[i].startsWith(`${k} ${pct(x.v)}`) && T1[i].includes(nm(x.p.sort((a, b) => v(b) - v(a))[0]))), [T1, best.map(b => [b[0], pct(b[1].v)])]);
-
-  // free elsewhere
-  const low = (lid, r) => Math.min(...r.players.filter(s => by.has(s) && !(r.reserve || []).includes(s) && !(r.taxi || []).includes(s)).map(s => val(lid, s))), has = lid => new Set(body[`/league/${lid}/rosters`].flatMap(r => r.players));
-  const free = []; [[A, ra[0]], [B, co]].forEach(([lid, r]) => own.forEach((_, s) => { if (!has(lid).has(s) && val(lid, s) > low(lid, r)) free.push([s, lid, val(lid, s)]); })); free.sort((a, b) => b[2] - a[2]); const lowNm = (lid, r) => nm(r.players.filter(s => by.has(s) && !(r.reserve || []).includes(s) && !(r.taxi || []).includes(s) && val(lid, s) === low(lid, r))[0]);
-  const F = (await page.locator('[data-mypsec="free"] li').allInnerTexts()).map(x => x.replace(/\s+/g, ' ').trim());
-  ok(`yours in one league, free in another: ${free.length}, most valuable there first, above my lowest`, (await txt('[data-mypsec="free"] h3')).endsWith(`(${free.length})`) && free.length >= 3 && F.length === Math.min(free.length, free.length <= 12 ? 12 : 10) && F.every((x, i) => x.includes(nm(free[i][0])) && x.includes(free[i][2].toLocaleString()) && x.includes(`your lowest there: ${lowNm(free[i][1], free[i][1] === A ? ra[0] : co)}, ${low(free[i][1], free[i][1] === A ? ra[0] : co).toLocaleString()}`)), [F[0], free[0]]);
-  ok('nobody listed as free is on a team there', free.every(([s, lid]) => !has(lid).has(s)) && F.length <= 12);
-
-  ok('IR slots come from Sleeper, also for a league never opened in this browser', await ev(`mypData().L.map(x => x.irOpen).slice(0, 2).join() === '1,1'`), await ev(`mypData().L.map(x => x.irOpen).join()`));
-
-  ok('a player who\'s only Questionable wears the tag without Scout being opened first, and isn\'t on the hurt list', /Questionable/.test((await page.locator('[data-mypsec="value"] li').allInnerTexts()).find(x => x.includes(nm(mineA[0]))) || '') && !(await txt('[data-mypsec="hurt"]')).includes(nm(mineA[0])), nm(mineA[0]));
-  // hurt
-  const H = (await page.locator('[data-mypsec="hurt"] li').allInnerTexts()).map(x => x.replace(/\s+/g, ' ').trim()), want = [STASH, mineA[6]].sort((a, b) => v(b) - v(a)).concat([co.players[5], co.players[9]]);
-  ok('hurt: reserve lists first, then out, then doubtful; Questionable stays off it', H.length === 4 && H.every((x, i) => x.includes(nm(want[i]))), H);
-  ok('hurt: the share riding on each is the one it\'s sorted by', H.every((x, i) => x.endsWith(`${pct(v(want[i]))} of your value`)), H);
-  const slotRow = H.find(x => x.includes(nm(STASH))), openRow = H.find(x => x.includes(nm(mineA[6]))); ok('the one in an IR slot says so; the one who isn\'t, with a slot open, says which league', slotRow.includes('IR slot') && !slotRow.includes('Open IR slot') && openRow.includes('Open IR slot in Test League'), H);
-  { const o = H.find(x => x.includes(nm(co.players[5]))), d = H.find(x => x.includes(nm(co.players[9]))); ok('Out with a slot open: offered it where the league allows that; Doubtful isn\'t', /Open IR slot in Ten <b>teams/.test(o) && !/Open IR slot/.test(d), [o, d]); }
-  { const r = await J(`[[[], 'IR'], [[], 'PUP'], [[], 'Out'], [['out'], 'Out'], [['out'], 'Doubtful'], [['doubtful'], 'Doubtful'], [['sus'], 'suspended'], [['out'], 'Sus'], [['out', 'doubtful', 'sus'], 'Questionable'], [['out'], '']].map(([a, i]) => (irTakes({ irAlso: a }, i) ? 1 : 0)).join('')`); ok('who may go in an IR slot: IR and PUP anywhere, the rest by the league\'s own setting', r === '1101011000', r); }
-  ok('kickers and defenses count for nothing and are said to', (await txt('#mypRoot details summary')) === 'How this works' && (await page.locator('#mypRoot details p').textContent()).includes('2 of yours aren\'t on it'));
-
-  { await ev(`switchTab('scout')`); await sleep(900); const w = await ev(`document.getElementById('waiverDrop').textContent`), [a, b] = [await ev(`irWho({ irAlso: ['out', 'sus'] })`), await ev(`irWho({})`)]; await ev(`switchTab('mine')`); await sleep(400);
-    ok('Scout says who the open IR slot is for, by this league\'s setting', /open IR slot/.test(w) && w.includes('a player on IR or PUP, not one who\'s only Out: this league doesn\'t allow it') && !/if Sleeper allows/.test(w) && a === 'a player on IR or PUP, or Out or suspended: this league allows it' && b === 'a player on IR or PUP', [w, a, b]); }
-  ok('one row a player, however many leagues he is free in, and everyone on it is free there', await page.locator('[data-mypsec="free"] li').count() === new Set(free.map(f => f[0])).size);
-
-  // try again
-  DOWN.delete(E); await page.locator('[data-mypsec="top"] button[data-myp="again"]').last().click(); ok('Try again brings the missing league in', await until(`mypData().ok.length === 3`)); await sleep(200);
-  { const p2 = own.size && [...own.keys()].find(s => own.get(s).length === 1 && own.get(s)[0][0] === B && val(A, s) > low(A, ra[0]) && body[`/league/${E}/rosters`].some(r => r.players.includes(s))), kA = structuredClone(ra), kE = structuredClone(body[`/league/${E}/rosters`]);
-    [ra, body[`/league/${E}/rosters`]].forEach(R => R.forEach(r => { r.players = r.players.filter(s => s !== p2); })); await ev(`(mypLoad(true), true)`); await until(`MYP.busy === ''`); await sleep(300);
-    const x = (await page.locator('[data-mypsec="free"] li').allInnerTexts()).map(y => y.replace(/\s+/g, ' ')).filter(y => y.includes(nm(p2))); ok('a player free in two leagues: one row that names both', p2 && x.length === 1 && (x[0].match(/Free in/g) || []).length === 2, [p2 && nm(p2), x]);
-    ra.forEach((r, i) => { r.players = kA[i].players; }); body[`/league/${E}/rosters`] = kE; await ev(`(mypLoad(true), true)`); await until(`MYP.busy === ''`); await sleep(200); }
-  ok('three teams now: the counts say so', (await txt('[data-mypsec="twice"] li')).match(/[23] of 3/) !== null);
-  DOWN.add(E); await ev(`(MYP.at = 0, mypRedraw(), true)`); await until(`MYP.busy === ''`); await sleep(300); const five = (await page.locator('[data-mypsec="top"] .grid > *').nth(4).innerText()).replace(/\s+/g, ' ');
-  ok('a league that stops answering keeps its last copy and says so', /^Fifth #\d+ of 12/.test(five) && five.includes('an older copy'), five); DOWN.delete(E);
-  await ev(`(MYP.at = Date.now() - 61e3, mypRedraw(), true)`); ok('and it is asked again after a minute, not ten', await until(`!MYP.rows.some(x => x.bad)`));
-  const c0 = CALLS.length; await ev(`(mypRedraw(), true)`); await sleep(300); ok('a redraw soon after asks Sleeper for nothing', !CALLS.slice(c0).some(p => /rosters|users/.test(p)));
-
-  // last season's copy of a league that's here too (added back to look at, or both years added by hand): his team counts once
-  { const n0 = await ev(`mypData().L.length`), k = `savedLeagues.push({ ...savedLeagues.find(l => l.id === '${B}'), id: 'old1', name: 'Last year' })`, seen = async (x, y) => ev(`(() => { const keep = savedLeagues.slice(), now = savedLeagues.find(l => l.id === '${B}'), was = now.was, prev = now.prevId; ${k}; ${x}; const r = [mypLeagues().length, mypLeagues().some(l => l.id === 'old1')].join(); savedLeagues.length = 0; savedLeagues.push(...keep); now.was = was; now.prevId = prev; return r; })()`);
-    ok('last season\'s copy of a league isn\'t counted beside it, known by "was" or by Sleeper\'s own link; another league is', await seen(`now.was = ['old1']`) === `${n0},false` && await seen(`now.prevId = 'old1'`) === `${n0},false` && await seen('') === `${n0 + 1},true`, [n0, await seen(`now.was = ['old1']`), await seen('')]); }
-
-  // an old answer landing late
-  const now = structuredClone(ra), gone = mineA[0]; SLOW.set(`/league/${A}/rosters`, [1500, structuredClone(ra)]); await ev(`(mypLoad(true), true)`); await sleep(150);
-  now[0].players = now[0].players.filter(s => s !== gone); body[`/league/${A}/rosters`] = now; await ev(`(MYP.busy = '', mypLoad(true), true)`); await sleep(2200);
-  ok('an older read that lands late doesn\'t replace the newer one', await ev(`!mypData().P.some(p => p.sid === ${JSON.stringify(gone)} && p.on.some(o => o.row.l.id === '${A}'))`)); body[`/league/${A}/rosters`] = ra;
-
-  // taps
-  const tap = page.locator('[data-mypsec="value"] button[data-player]').first(), who = (await tap.innerText()).trim(); await tap.click(); await sleep(500); ok('a tap on a player opens his card', await ev(`pmIsOpen() && (pmnEl() || document.getElementById('playerModal')).textContent.includes(${JSON.stringify(who)})`), who); await ev(`(closePm(), true)`);
-  await ev(`(switchTab('mine'), true)`); await page.locator(`[data-mypsec="top"] button[data-v="${B}"]`).click();
-  ok('a tap on a league opens it on the League tab', await until(`st.tab === 'league' && activeLeague.id === '${B}' && TEAMS_LID === '${B}'`));
-  await ev(`(switchTab('mine'), savedLeagues.splice(savedLeagues.findIndex(l => l.id === '${E}'), 1), saveLeaguesToStorage(), true)`); await sleep(400);
-  ok('a league taken off the list leaves the page at once', await page.locator('[data-mypsec="top"] .grid > *').count() === 4 && await ev(`!mypData().P.some(p => p.on.some(o => o.row.l.id === '${E}'))`));
-  ok('no page errors', errs.length === 0, errs); await ctx.close();
+const TUE = { now: '2026-12-22T22:30Z', week: 16, type: 'regular', kdef: true }, SLOTS11 = [...SLOTS9, 'K', 'DEF'], NAMES11 = ['QB', 'RB1', 'RB2', 'WR1', 'WR2', 'TE', 'FLEX1', 'FLEX2', 'SF', 'K', 'D/ST'];
+if (part('A') || part('B')) {
+  // your best receiver is in the IR slot, your third runner on the taxi squad; one starter is Out and one is Questionable
+  let ir, tx, out, qu; const edit = (B, ro) => { const p = J('data/proj.json').p, r = ro[0], top = pos => r.players.filter(s => posOf(s) === pos && p[s]).sort((a, b) => p[b][0] - p[a][0]); [ir] = top('WR'); tx = top('RB')[2]; out = top('WR')[2]; qu = top('RB')[0]; r.reserve = [ir]; r.taxi = [tx]; r.starters = r.starters.map(s => (s === ir ? out : s === tx ? '0' : s)); };
+  const tags = {}, S = await (async () => { const B0 = buildMoment(ROOT, TUE); edit(B0, B0.body[`/league/${B0.L}/rosters`]); tags[out] = 'Out'; tags[qu] = 'Questionable'; return open(TUE, { edit, tags }); })();
+  ok('the page is up', S.up); const one = await nums(S), r = S.ro[0], off = parked(r), L = await S.lineup(), pool = r.players.filter(s => !off.has(s)).map(one), W = best(SLOTS11, pool), setV = r.starters.reduce((a, s) => a + (s === '0' ? 0 : one(s).v), 0), inW = new Set(W.who.map(p => p.sid));
+  if (part('A')) {
+    ok(`A. my best lineup is worth ${W.v.toFixed(1)}, as the page says`, near(L.total, W.v), [L.total, W.v]);
+    ok(`A. ${(W.v - setV).toFixed(1)} more than the one set in Sleeper`, W.v - setV > 1 && near(L.gain, W.v - setV) && /more than the one set in Sleeper/.test(L.sub), [L.gain, setV, L.sub]);
+    ok('A. the men in it, slot by slot, with their numbers', L.start.length === 11 && L.start.map(x => x.lab).join() === NAMES11.join() && seat(SLOTS11, W.who).every((p, i) => p && L.start[i].sid === p.sid && L.start[i].nums[0] === p.v.toFixed(1)), [L.start.map(x => x.sid), seat(SLOTS11, W.who).map(p => p && p.sid)]);
+    const set = new Set(r.starters), all = Object.values(L.rest).flat(); ok('A. START on each man who isn\'t in it now, SIT on each who is and shouldn\'t be, on nobody else', L.start.every(x => x.mv === (set.has(x.sid) ? '' : 'start')) && all.every(x => x.mv === (set.has(x.sid) ? 'sit' : '')) && L.start.some(x => x.mv) && all.some(x => x.mv), all.map(x => [x.txt, x.mv]));
+    ok('A. the best receiver is in the IR slot and a runner on the taxi squad: listed there, not in the lineup', [`In an IR slot (1)`, 'Taxi squad (1)'].every(k => L.rest[k]) && L.rest['In an IR slot (1)'][0].sid === ir && L.rest['In an IR slot (1)'][0].lab === 'IR' && L.rest['Taxi squad (1)'][0].sid === tx && one(ir).v > 8 && one(tx).v > 5, Object.keys(L.rest));
+    const bn = L.rest[`Bench (${r.players.length - 13})`]; ok(`A. everyone on the roster is on the page once (${r.players.length})`, !!bn && L.start.concat(all).map(x => x.sid).sort().join() === r.players.slice().sort().join(), Object.keys(L.rest)); ok('A. the bench by this week\'s points', bn && bn.every((x, i) => !i || +bn[i - 1].nums[0] >= +x.nums[0]));
+    ok('A. an Out man has 0 and his tag, and isn\'t started', !inW.has(out) && all.some(x => x.sid === out && x.nums[0] === '0.0' && /OUT|Out/.test(x.txt)), all.find(x => x.sid === out)); ok('A. a Questionable one keeps his number and his tag', L.start.some(x => x.sid === qu && / Q\b|QUES/i.test(x.txt)), L.start.find(x => x.sid === qu));
+    const val = [...L.start, ...all].filter(x => POS.includes(posOf(x.sid))), bad = val.filter(x => x.nums[2] !== (sf(x.sid) ? sf(x.sid).toLocaleString() : '—')).map(x => [x.txt, x.nums, sf(x.sid)]); ok(`A. each man's dynasty value is ktc.json's (${val.length})`, val.length > 15 && !bad.length && L.start.slice(-2).every(x => x.nums[2] === '—'), bad.slice(0, 3));
+    ok('A. each man\'s opponent is on his line', L.start.every(x => { const g = S.B.sched.find(z => z.week === 16 && [z.home, z.away].includes(S.B.tmOf(x.sid))); return !g ? / bye/.test(x.txt) : new RegExp(`${g.home === S.B.tmOf(x.sid) ? 'vs' : 'at'} [A-Z]{2,3}`).test(x.txt); }), L.start.map(x => x.txt));
+    const D = await S.ev(`(() => { const D = csData(), o = {}; CS_POS.forEach(p => D.rows[p].forEach(r => { o[r.sid] = [r.by[16] || 0, r.by[17] || 0]; })); return o; })()`); ok('A. Rest is the Cheat Sheet\'s Weeks 16 and 17 added up', L.start.every(x => x.nums[1] === String(Math.round(D[x.sid][0] + D[x.sid][1]))), L.start.map(x => [x.nums[1], D[x.sid]]));
+    ok('A. who to start opens, and stays open when something redraws', await (async () => { await S.page.click('#mypRoot details[data-mypwhy] > summary'); await sleep(150); const a = await S.page.evaluate(() => document.querySelector('#mypRoot details[data-mypwhy]').innerText); await S.ev('mypRedraw()'); return /Start/.test(a) && await S.page.evaluate(() => document.querySelector('#mypRoot details[data-mypwhy]').open); })());
+    await S.page.click(`#mypRoot [data-mypstart] button[data-player]`); await sleep(500); ok('A. a tap on a man opens his card', await S.page.evaluate(() => { const n = document.querySelector('#mypRoot [data-mypstart] button[data-player]').textContent, m = [...document.querySelectorAll('[role="dialog"], #playerModal, #pmNl')].filter(e => e.offsetHeight > 100); return m.some(e => e.innerText.includes(n)); }) && await S.ev('pmIsOpen()')); await S.page.keyboard.press('Escape'); await sleep(200);
+  }
+  if (part('B')) {
+    const own = {}; for (const x of S.ro) own[await teamOf(S, x)] = x; const mineO = await teamOf(S, S.ro[0]), sum = a => a.reduce((t, p) => t + p.v, 0);
+    const D = await S.ev(`(() => { const D = csData(), o = {}; CS_POS.forEach(p => D.rows[p].forEach(r => { o[r.sid] = [r.by[16] || 0, r.by[17] || 0]; })); return { ros: !!D.ros, o }; })()`), WANT = {};
+    Object.entries(own).forEach(([o, x]) => { const hid = parked(x), tax = new Set(x.taxi || []), w = best(SLOTS11, x.players.filter(s => !hid.has(s)).map(one)), rp = x.players.filter(s => !tax.has(s)), wk = [0, 1].map(k => best(SLOTS11, rp.map(s => ({ sid: s, pos: posOf(s), v: (D.o[s] || [0, 0])[k] })))), dp = x.players.map(s => ({ sid: s, pos: posOf(s), v: sf(s) }));
+      const rp2 = rp.map(s => ({ sid: s, pos: posOf(s), v: (D.o[s] || [0, 0]).reduce((a, b) => a + b, 0) }));
+      WANT[o] = { week: { v: w.v, pos: by(w.who, p => p.v), L: seat(SLOTS11, w.who) }, ros: { v: wk[0].v + wk[1].v, pos: by([...wk[0].who, ...wk[1].who], p => p.v), L: seat(SLOTS11, best(SLOTS11, rp2).who) }, dyn: { v: sum(dp), pos: by(dp, p => p.v), L: seat(SLOTS11, best(SLOTS11, dp).who) } }; });
+    ok('B. opens on this week, Overall', (await S.ranks()).on === 'week,all');
+    for (const [tf, lab] of [['week', 'this week'], ['ros', 'rest of season'], ['dyn', 'dynasty']]) {
+      await S.tap('tf', tf); await S.tap('by', 'all'); let R = await S.ranks(); const Q = Object.entries(WANT).map(([o, x]) => ({ o, ...x[tf] })).sort((a, b) => b.v - a.v), vs = Q.map(x => x.v), show = v => (tf === 'week' ? v.toFixed(1) : Math.round(v).toLocaleString());
+      ok(`B. ${lab}: twelve teams in order, the first at 100, each with its total and score`, R.rows.length === 12 && R.rows.every((x, i) => x.o === Q[i].o && x.c[0] === String(i + 1) && (tf === 'week' ? near(+x.c[2], Q[i].v) : Math.abs(+x.c[2].replace(/,/g, '') - Q[i].v) <= 0.51) && +x.c[3] === Math.round(100 * Q[i].v / Q[0].v)) && R.rows[0].c[3] === '100' && +R.rows[11].c[3] < 99, [R.rows.slice(0, 3), Q.slice(0, 3).map(x => [x.o, x.v])]);
+      const mine = Q.findIndex(x => x.o === mineO) + 1; ok(`B. ${lab}: mine is #${mine} of 12, and marked`, R.mine === `#${mine} of 12` && /YOU/.test(R.rows[mine - 1].c[1]) && R.rows.filter(x => /YOU/.test(x.c[1])).length === 1, R.mine);
+      await S.tap('by', 'pos'); R = await S.ranks(); const cols = tf === 'dyn' ? POS : [...POS, 'K', 'DEF']; ok(`B. ${lab}, by position: ${cols.length} ranks a team, each the rank of what its starters${tf === 'dyn' ? '' : ' there'} are worth`, R.rows.length === 12 && R.rows.every((x, i) => x.o === Q[i].o && x.c.length === cols.length + 1 && cols.every((p, k) => x.c[k + 1] === String(rankIn(Q.map(z => z.pos[p] || 0), Q[i].pos[p] || 0)) && x.t[k + 1] === show(Q[i].pos[p] || 0))), [R.rows[0], Q[0].pos]);
+      await S.tap('by', 'start'); for (const o of [mineO, Q[11].o === mineO ? Q[10].o : Q[11].o]) { await S.page.selectOption('#mypRoot select[data-myp="who"]', o); await sleep(120); R = await S.ranks(); const X = Q.find(x => x.o === o), at = i => Q.map(z => (z.L[i] ? z.L[i].v : 0)), n = tf === 'dyn' ? 9 : 11;
+        ok(`B. ${lab}, by starter, ${o === mineO ? 'mine' : 'the last team'}: each slot's man, the league's average there and his rank`, R.slots.length === n && R.slots.every((x, i) => x[0] === NAMES11[i] && x[2] === (X.L[i] ? show(X.L[i].v) : '—') && x[3] === `#${rankIn(at(i), X.L[i] ? X.L[i].v : 0)}` && x[1].includes(`league average ${show(at(i).reduce((a, b) => a + b, 0) / 12)}`)), [R.slots.slice(0, 4), X.L.slice(0, 4), show(at(0).reduce((a, b) => a + b, 0) / 12)]); }
+      await S.page.selectOption('#mypRoot select[data-myp="who"]', mineO);
+    }
+    ok('B. the three orders aren\'t the same one', new Set(['week', 'ros', 'dyn'].map(tf => Object.entries(WANT).sort((a, b) => b[1][tf].v - a[1][tf].v).map(x => x[0]).join())).size === 3);
+    ok('B. the pressed button keeps the focus after a redraw', await S.page.evaluate(() => document.activeElement && document.activeElement.dataset.myp === 'who'));
+  }
+  ok('A, B. no page errors', !S.errs.length, S.errs); await S.ctx.close();
 }
 
-// ================================================================ 5: the thin cases
-for (const [what, saved, want] of [['one league', [LA], /Add another league to see who you own twice/], ['the same league saved twice', [LA, { ...LA }], /Add another league/]]) {
-  const { ctx, page, errs, until, txt } = await open(saved); await until(READY); await sleep(400);
-  ok(`${what}: value and injuries, and no "more than one" or "free in another"`, want.test(await txt('[data-mypsec="top"]')) && await page.locator('[data-mypsec="twice"], [data-mypsec="free"]').count() === 0 && await page.locator('[data-mypsec="value"], [data-mypsec="hurt"]').count() === 2 && errs.length === 0, [await txt('[data-mypsec="top"]'), errs]);
-  if (what === 'one league') ok('with one league no row repeats its name', !(await txt('[data-mypsec="hurt"] ul')).includes('Test League'), await txt('[data-mypsec="hurt"] ul')); await ctx.close();
-}
-{
-  const { ctx, errs, until, txt, page } = await open([LC, LD]); await until(`st.tab === 'mine' && !!MYP.rows && !!LIVE_KTC_ARRAY`); await sleep(500);
-  ok('no team of mine anywhere: the two leagues say why, and nothing else is drawn', await page.locator('#mypRoot > section').count() === 1 && /No username saved/.test(await txt('#mypRoot')) && errs.length === 0, [await txt('#mypRoot'), errs]); await ctx.close();
-}
-{
-  const was = ra[0].players; ra[0].players = []; const r2 = ra[0].reserve; ra[0].reserve = null; const { ctx, errs, until, txt } = await open([LA]); await until(READY); await sleep(400);
-  ok('a team with nobody on it yet: it says so', /haven't drafted yet/.test(await txt('#mypRoot')) && errs.length === 0, [await txt('#mypRoot'), errs]); ra[0].players = was; ra[0].reserve = r2; await ctx.close();
-}
-{
-  BLOCK.ktc = true; const { ctx, errs, until, txt } = await open([LA, LB]); await until(`MYP.ktc === 2 && !!MYP.rows`); await sleep(600); const x = await txt('#mypRoot');
-  ok('prices that didn\'t load: it says so, with no numbers made up', /prices didn't load/.test(x) && !/#\d/.test(x) && errs.length === 0, [x, errs]); BLOCK.ktc = false; await ctx.close();
-}
-{
-  { BLOCK.late = true; const z = await open([LA, LB]), tag = async () => /Questionable/.test((await z.page.locator('[data-mypsec="value"] li').allInnerTexts()).find(x => x.includes(nm(mineA[0]))) || ''); await z.until(`st.tab === 'mine' && !!LIVE_KTC_ARRAY && !!MYP.rows && MYP.busy === '' && TEAMS_LID`); const a = await tag(); await z.until('!!DC.data'); await sleep(500); const b = await tag(); ok('a tag that comes late is put on when it comes', !a && b, [a, b]); BLOCK.late = false; await z.ctx.close(); }
-  BLOCK.depth = true; const { ctx, errs, until, txt } = await open([LA, LB]); await until(`st.tab === 'mine' && !!LIVE_KTC_ARRAY && !!MYP.rows && MYP.busy === '' && TEAMS_LID`); await sleep(800); const x = await txt('[data-mypsec="hurt"]');
-  ok('an injury report that didn\'t load isn\'t "nobody hurt"', /injury report didn't load/.test(x) && !/healthy/.test(x) && errs.length === 0, [x, errs]); BLOCK.depth = false; await ctx.close();
-}
-{
-  DOWN.add(A); DOWN.add(B); const { ctx, errs, until, txt, page } = await open([LA, LB]); await until(`st.tab === 'mine' && !!MYP.rows && !!LIVE_KTC_ARRAY`); await sleep(500);
-  ok('Sleeper down for every league: each says so and nothing is invented', (await txt('#mypRoot')).match(/Sleeper didn't answer/g)?.length === 2 && await page.locator('#mypRoot > section').count() === 1 && errs.length === 0, [await txt('#mypRoot'), errs]); DOWN.clear(); await ctx.close();
+if (part('C')) {
+  const SUN = { now: '2026-12-27T19:30Z', week: 16, type: 'regular', kdef: true }, S = await open(SUN), one = await nums(S), r = S.ro[0], L = await S.lineup(), going = s => { const x = S.B.statusOf(16, S.B.tmOf(s)); return !!x && x !== 'pre_game'; };
+  const solve = x => { const st = {}, out = new Set(x.players.filter(going)); x.starters.forEach((s, i) => { if (s !== '0' && going(s)) { st[i] = s; out.delete(s); } }); const hid = parked(x); return { st, out, ...best(SLOTS11, x.players.filter(s => !hid.has(s)).map(one), st, out) }; }, W = solve(r), free = best(SLOTS11, r.players.map(one));
+  ok(`C. Sunday 1:30 p.m. Central: ${Object.keys(W.st).length} of my starters and ${W.out.size} on my bench have started`, Object.keys(W.st).length >= 3 && W.out.size >= 2);
+  ok(`C. the best that can still be set, ${W.v.toFixed(1)}, isn't the best there was, ${free.v.toFixed(1)}`, near(L.total, W.v) && free.v > W.v + 0.2, [L.total, W.v]); ok('C. who has started stays in his slot and says so, with no START or SIT', Object.entries(W.st).every(([i, s]) => L.start[i].sid === s && / started$/.test(L.start[i].txt) && !L.start[i].mv));
+  ok('C. nobody comes off the bench once he has started', L.start.every(x => !W.out.has(x.sid)) && Object.values(L.rest).flat().filter(x => W.out.has(x.sid)).every(x => !x.mv && /started/.test(x.txt)));
+  const R = await S.ranks(), Q = []; for (const x of S.ro) Q.push([await teamOf(S, x), solve(x).v]); Q.sort((a, b) => b[1] - a[1]); ok('C. every team in the ranks by the same rule, mine with the same total as my lineup', R.rows.length === 12 && R.rows.every((x, i) => x.o === Q[i][0] && near(+x.c[2], Q[i][1])) && near(+R.rows.find(x => /YOU/.test(x.c[1])).c[2], L.total, 0.001), [R.rows.slice(0, 2), Q.slice(0, 2)]);
+  ok('C. no page errors', !S.errs.length, S.errs); await S.ctx.close();
 }
 
-{
-  DOWN.add(A); const { ctx, errs, until, txt } = await open([LA, LB]); ok('the open league won\'t load (its sync stops before the prices): the other league still works', await until(`!!MYP.rows && MYP.busy === '' && !!LIVE_KTC_ARRAY && mypData().ok.length === 1`)); await sleep(400);
-  const x = await txt('#mypRoot'); ok('and one team of two is shown without "more than one"', /Sleeper didn't answer/.test(x) && /of 10 in player value/.test(x) && !/On more than one/.test(x) && errs.length === 0, [x, errs]); DOWN.clear(); await ctx.close();
+if (part('D')) {
+  const S = await open(TUE), KIND = [SLOTS9, SLOTS11, ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'FLEX'], ['QB', 'RB', 'WR', 'WR', 'WR', 'TE', 'WRRB_FLEX', 'REC_FLEX'], ['QB', 'RB', 'WR', 'TE', 'WRRB_FLEX', 'WRRB_FLEX', 'REC_FLEX', 'REC_FLEX', 'FLEX'], ['QB', 'RB', 'RB', 'WR', 'WR', 'REC_FLEX', 'WRRB_FLEX', 'FLEX', 'SUPER_FLEX'], ['QB', 'QB', 'RB', 'WR', 'TE', 'TE', 'FLEX', 'FLEX', 'FLEX'], ['SUPER_FLEX', 'SUPER_FLEX', 'FLEX', 'FLEX', 'FLEX'], ['QB', 'RB', 'WR', 'TE', 'REC_FLEX', 'SUPER_FLEX', 'K'], ['QB', 'RB', 'WR', 'WRRB_FLEX', 'FLEX', 'DEF'], ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'DL', 'LB', 'IDP_FLEX', 'FLEX']];
+  let h = 20261229; const rnd = () => { h = (Math.imul(h, 1103515245) + 12345) >>> 0; return h / 2 ** 32; }, cases = Array.from({ length: 2000 }, (_, i) => { const slots = KIND[i % KIND.length], n = 3 + Math.floor(rnd() * 18), P = Array.from({ length: n }, (_, k) => ({ sid: `x${k}`, pos: ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'K', 'DEF'][Math.floor(rnd() * 8)], v: Math.round(rnd() * 250) / 10 })); return { slots, P }; });
+  const got = JSON.parse(await S.ev(`JSON.stringify(${JSON.stringify(cases)}.map(({ slots, P }) => mypBest(slots, P).map(x => x.r && x.r.sid)))`)), bad = [];
+  cases.forEach((c, i) => { const at = got[i].map((s, k) => [c.slots[k], c.P.find(p => p.sid === s)]).filter(x => x[1]), v = at.reduce((a, x) => a + x[1].v, 0), legal = at.every(([s, p]) => FITS[s] && FITS[s].includes(p.pos)) && new Set(at.map(x => x[1].sid)).size === at.length, w = best(c.slots, c.P).v; if (!legal || Math.abs(v - w) > 1e-6) bad.push([c.slots.join(), v, w]); });
+  // self-test: filling W/R before W/T every time, the page's first try, must come up short on some of them, or these cases would prove nothing
+  const plain = c => { const used = new Set(), out = []; ['QB', 'RB', 'WR', 'TE', 'WRRB_FLEX', 'REC_FLEX', 'FLEX', 'SUPER_FLEX', 'K', 'DEF'].forEach(s => c.slots.filter(x => x === s).forEach(() => { const r = c.P.filter(p => FITS[s].includes(p.pos) && !used.has(p.sid)).sort((a, b) => b.v - a.v)[0]; if (r) { used.add(r.sid); out.push(r.v); } })); return out.reduce((a, b) => a + b, 0); }, short = cases.filter(c => plain(c) < best(c.slots, c.P).v - 1e-6).length, empty = got.filter((g, i) => g.some((s, k) => !s && FITS[cases[i].slots[k]])).length;
+  ok(`D. 2,000 made-up rosters on ${KIND.length} kinds of slots: nobody in a slot he can't have or in two, and never less than the best there is`, !bad.length, [bad.length, bad.slice(0, 3)]); ok(`D. the cases can tell: the simple order alone falls short on ${short}, and ${empty} have a slot nobody fits`, short > 20 && empty > 50 && empty < 1500, [short, empty]);
+  const tie = JSON.parse(await S.ev(`JSON.stringify((() => { const a = { sid: 'a', pos: 'TE', v: 0 }, b = { sid: 'b', pos: 'TE', v: 0 }; return [mypBest(['TE'], [a, b], [b]), mypBest(['TE'], [a, b], [a]), mypBest(['TE'], [a, b])].map(L => L[0].r.sid); })())`)); ok('D. two men level: whoever is in the slot already stays', tie.join() === 'b,a,a', tie); await S.ctx.close();
 }
 
-// ================================================================ 7: a phone, the menus and the search
-{
-  const { ctx, page, errs, ev, until, txt } = await open([LA, LB, LC, LD, LE], { width: 390, hash: 'league' }); await until(`TEAMS_LID`); await sleep(500);
-  await page.locator('#nlBar [data-nlsheet="team"]').click(); await sleep(200); await page.locator('#nlSheet a[data-tab="mine"]').click(); ok('phone: the My Team sheet has My Players and opens it', await until(READY) && await ev(`location.hash === '#mine'`)); await sleep(500); await shot(page, 'mine_390');
-  ok('phone: its link in the row of tabs is the active one', await ev(`!!document.querySelector('.nl-pill[data-tab="mine"].active')`));
-  const wide = await page.evaluate(() => ({ w: document.documentElement.scrollWidth, v: innerWidth, out: [...document.querySelectorAll('#mypRoot *')].filter(x => x.getBoundingClientRect().right > innerWidth + 1).map(x => x.className).slice(0, 3) })); ok('phone: nothing runs off the side', wide.w <= wide.v && !wide.out.length, wide);
-  const small = await page.locator('#mypRoot button').evaluateAll(a => a.map(x => [x.textContent.trim().slice(0, 20), Math.round(x.getBoundingClientRect().height)]).filter(x => x[1] < 44)); ok('phone: every button and name is big enough to tap', !small.length, small);
-  ok('phone: the league cards are big enough to tap', (await page.locator('[data-myp="open"]').evaluateAll(a => Math.min(...a.map(x => x.getBoundingClientRect().height)))) >= 44); ok('no page errors on the phone', errs.length === 0, errs); await ctx.close();
+// ---------------------------------------------------------------- news
+const M0 = Math.floor(Date.parse(TUE.now) / 6e4), newsOf = (list, at = M0) => B => ({ v: 1, at: new Date(at * 6e4).toISOString(), since: '2026-12-15', p: Object.fromEntries(list(B.body[`/league/${B.L}/rosters`])) });
+if (part('E')) {
+  const read = S => S.page.evaluate(() => { const c = document.querySelector('#mypRoot [data-mypsec="news"]'); return { t: c.innerText.replace(/\s+/g, ' '), rows: [...c.querySelectorAll('li')].map(l => ({ who: l.querySelector('[data-player], .font-semibold').textContent, id: l.querySelector('[data-player]')?.dataset.player || '', when: l.querySelector('time').textContent, h: l.lastElementChild.textContent })), more: c.querySelector('[data-myp="morenews"]')?.textContent || '', b: c.querySelectorAll('li b, li img').length }; });
+  const S = await open(TUE, { news: newsOf(ro => [...ro[0].players.slice(0, 12).map((s, i) => [s, { r: `man-${i}`, n: [[M0 - 30 * (i + 1) ** 2, i === 3 ? '<img src=x onerror=alert(1)> <b>bold</b>' : `Headline ${i}`], [M0 - 1440 * 6.9 - i, `Late ${i}`], [M0 - 1440 * 7.1, `Old ${i}`]] }]), [ro[1].players[0], { r: 'other-man', n: [[M0 - 5, 'Somebody else\'s']] }]]) });
+  let N = await read(S); const mine = S.ro[0].players; ok('E. eight headlines and a button for all 24', N.rows.length === 8 && N.more === 'Show all 24', [N.rows.length, N.more]);
+  ok('E. newest first, on my own players', N.rows.every((x, i) => x.who === NM[mine[i]][0] && (i === 3 || x.h === `Headline ${i}`)) && N.rows[0].when === '30 min ago', N.rows.slice(0, 3)); ok('E. markup in a headline stays text', N.b === 0 && N.rows[3].h === '<img src=x onerror=alert(1)> <b>bold</b>', N.rows[3]);
+  await S.tap('morenews'); N = await read(S); ok('E. all of them: seven days\' worth, none older, nobody else\'s', N.rows.length === 24 && !/Old|Somebody/.test(N.t) && /Late 11/.test(N.t) && !N.more, N.rows.length); ok('E. says whose headlines they are', /RotoWire's headlines from the last 7 days/.test(N.t) && await S.page.$eval('#mypRoot [data-mypsec="news"] a', a => a.href.startsWith('https://www.rotowire.com/') && a.rel.includes('noopener')));
+  ok('E. no page errors', !S.errs.length, S.errs); await S.ctx.close();
+  { const X = await open(TUE, { news: newsOf(ro => ro[0].players.slice(0, 10).map((s, i) => [s, { r: `man-${i}`, n: [[M0 - 60 - i, `H ${i}`]] }])) }); N = await read(X); ok('E. ten fit without a button', N.rows.length === 10 && !N.more, N.rows.length); await X.ctx.close(); }
+  { const X = await open(TUE, { news: newsOf(ro => [[ro[1].players[0], { r: 'other-man', n: [[M0 - 5, 'Somebody else\'s']] }]]) }); N = await read(X); ok('E. nothing on my players: says so', /No headlines about your players this week\./.test(N.t) && !N.rows.length, N.t); await X.ctx.close(); }
+  { const X = await open(TUE); N = await read(X); ok('E. the file didn\'t load: says so, with Try again', /The headlines didn't load\. Try again/.test(N.t), N.t); const k = Object.keys(X.n).filter(z => /raw\.github/.test(z)).reduce((a, z) => a + X.n[z], 0); await X.tap('news'); await sleep(500); ok('E. and Try again asks once more', Object.keys(X.n).filter(z => /raw\.github/.test(z)).reduce((a, z) => a + X.n[z], 0) === k + 1, k); await X.ctx.close(); }
 }
-{
-  const { ctx, page, until, ev } = await open([LA, LB], { hash: 'calc' }); await until(`TEAMS_LID`); await sleep(400); const c = CALLS.filter(p => p.startsWith(`/league/${B}`)).length;
-  ok('another tab never asks for the other leagues', c === CALLS.filter(p => p.startsWith(`/league/${B}`)).length && await ev(`MYP.rows === null`)); await page.locator('.nl-trig[data-nlgroup="team"]').click(); await page.locator('[data-nlmenu="team"] a[data-tab="mine"]').click(); ok('computer: the My Team menu opens it', await until(`st.tab === 'mine'`));
-  await ev(`(switchTab('calc'), true)`); await page.keyboard.press('/'); await page.keyboard.type('my pl'); await sleep(200); await page.keyboard.press('Enter'); ok('search finds it by name', await until(`st.tab === 'mine'`, 4000)); await ctx.close();
+
+// ---------------------------------------------------------------- the odd moments
+if (part('F')) {
+  const at = async (nm, M, o, f) => { const S = await open(M, o); await f(S, await S.text()); ok(`F. ${nm}: no page errors`, !S.errs.length, S.errs); await S.ctx.close(); };
+  await at('no league', TUE, {}, async S => { await S.ev('(savedLeagues.length = 0, mypRedraw(), 1)'); const t = await S.text(); ok('F. no league saved: how to add one', /No league saved yet\. Add your Sleeper league/.test(t) && !/undefined|NaN/.test(t), t); await S.tap('add'); await sleep(300); ok('F. and the link opens the box', await S.page.evaluate(() => { const m = document.getElementById('leagueModal'); return !!m && !m.classList.contains('hidden'); })); });
+  await at('no username', TUE, { saved: B => [lg(B.L, { me: '' })] }, async (S, t) => { ok('F. no username: says so, no news, and the ranks are still there with nobody marked', /I can't tell which team in Test League is yours\. Add your username/.test(t) && !/News on my players/.test(t) && (await S.ranks()).rows.length === 12 && !/YOU/.test(t), t.slice(0, 300)); await S.tap('by', 'start'); ok('F. and By starter opens on the first team', (await S.ranks()).slots.length === 11); });
+  await at('somebody else\'s username', TUE, { saved: B => [lg(B.L, { me: 'nobody<i>' })] }, async (S, t) => ok('F. a username that isn\'t in the league: says which', /“nobody<i>” isn't a team in Test League\. Change it/.test(t) && !/YOU/.test(t) && !/Week 16 lineup/.test(t), t.slice(0, 300)));
+  await at('Sleeper down', TUE, { dead: u => /api\.sleeper\.app\/v1\/league/.test(u), wait: false }, async S => { await S.until('SYNC_FAILED'); await sleep(300); const t = await S.text(); ok('F. Sleeper down: says so, with Try again', /Test League didn't load\..*Try again/.test(t), t.slice(0, 200)); });
+  await at('no roster yet', TUE, { edit: (B, ro) => { ro[0].players = []; ro[0].starters = []; } }, async (S, t) => ok('F. nobody on my roster: says so', /Nobody is on your roster in Test League yet\./.test(t) && !/undefined|NaN/.test(t), t.slice(0, 300)));
+  await at('no projections', TUE, { dead: u => /data\/proj\.json|api\.sleeper\.com/.test(u), wait: false }, async S => { await S.until('owners.length === 12 && !!PROJ.err'); await S.ev(`document.querySelector('.src-btn[data-src="ktc"]').click()`); await sleep(500); const t = await S.text(), L = await S.lineup(), R = await S.ranks(), W = best(SLOTS11, S.ro[0].players.map(s => ({ sid: s, pos: posOf(s), v: sf(s) }))); ok('F. no projections: the best lineup by dynasty value instead, said so', /projections didn't load\. Until there are projections, this is your best lineup by today's dynasty value\./.test(t) && L.start.slice(0, 9).map(x => x.sid).join() === seat(SLOTS11, W.who).slice(0, 9).map(p => p.sid).join() && !/START|SIT/.test(t), [t.slice(0, 300), L.start.map(x => x.sid)]); ok('F. and the ranks are Dynasty\'s, the other two off with the reason', R.on === 'dyn,all' && R.off.length === 2 && R.off.every(x => x.length > 12), R.off); });
+  await at('before Week 4', { now: '2026-09-17T18:00Z', week: 2, type: 'regular', kdef: true }, { files: { 'data/ros.json': b => ({ ...b, season: 2025 }) } }, async S => { const R = await S.ranks(), L = await S.lineup(); ok('F. Week 2: this week works; the rest of the season is off, with when it starts', R.on === 'week,all' && R.off.length === 1 && /Starts once four weeks of the season are in/.test(R.off[0]) && L.start[0].nums.length === 2, [R.off, L.start[0]]); });
+  await at('the last week', { now: '2026-12-30T18:00Z', week: 17, type: 'regular', kdef: true }, {}, async S => { await S.tap('tf', 'ros'); const R = await S.ranks(), L = await S.lineup(); ok('F. Week 17, the last one: no Rest column, and the rest of the season says it is that week', L.start[0].nums.length === 2 && /Week 17 is the last week/.test(R.foot), [R.foot, L.start[0]]); });
+  await at('season over', { now: '2027-01-20T18:00Z', week: 2, type: 'post', kdef: true }, {}, async (S, t) => { const R = await S.ranks(); ok('F. the season is over: today\'s dynasty lineup and ranks, no START or SIT', /season is over\./.test(t) && /dynasty value/.test(t) && R.on === 'dyn,all' && R.off.length === 2 && !/START|SIT/.test(t), [t.slice(0, 260), R.off]); });
+  await at('a defender\'s slot', { ...TUE, kdef: false }, { edit: (B, ro) => { const g = B.body[`/league/${B.L}`]; g.roster_positions = [...g.roster_positions.slice(0, 9), 'IDP_FLEX', ...g.roster_positions.slice(9)]; ro.forEach(r => { r.players.push('DEFMAN1'); r.starters.push('DEFMAN1'); }); } }, async (S, t) => { const L = await S.lineup(), x = L.start[9]; ok('F. a defensive player\'s slot keeps whoever is in it, with no number', L.start.length === 10 && x.sid === 'DEFMAN1' && x.nums[0] === '—' && !x.mv && near(L.total, L.start.slice(0, 9).reduce((a, y) => a + +y.nums[0], 0), 0.46) && !/undefined|NaN/.test(t), [x, L.total]); await S.tap('by', 'start'); ok('F. and isn\'t ranked', (await S.ranks()).slots.length === 9); });
 }
-console.log(`\n${pass} passed, ${fail} failed`); await browser.close(); srv.close(); process.exit(fail ? 1 : 0);
+
+if (part('G')) {
+  const ID2 = '900000000000000002', NAME2 = 'Ten <b>teams</b> & "friends"', edit = B => { ['', '/users', '/rosters', '/traded_picks', '/drafts', '/winners_bracket', '/losers_bracket', ...Array.from({ length: 18 }, (_, i) => `/matchups/${i + 1}`)].forEach(k => { const b = B.body[`/league/${B.L}${k}`]; if (b !== undefined) B.body[`/league/${ID2}${k}`] = structuredClone(b); });
+    const g = B.body[`/league/${ID2}`]; g.league_id = ID2; g.name = NAME2; g.roster_positions = ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'FLEX', ...g.roster_positions.filter(x => /^(BN|IR|TAXI)$/.test(x))]; g.scoring_settings.bonus_rec_te = 0.5; B.body[`/league/${ID2}/rosters`].forEach(r => { r.starters = r.starters.slice(0, 7); }); };
+  const S = await open({ ...TUE, kdef: false }, { edit, saved: B => [lg(B.L), lg(ID2, { name: NAME2, isSf: false, tep: 0.5, slots: ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'FLEX'], me: 'team3' })] }), one = s => { const p = KTC.get(s); return p ? (p.position === 'TE' ? p.oneQBValues?.tep?.value : p.oneQBValues?.value) || 0 : 0; };
+  const chips = () => S.page.evaluate(() => [...document.querySelectorAll('#mypRoot button[data-myp="open"]')].map(b => [b.textContent, b.getAttribute('aria-pressed')])); ok('G. both leagues at the top, the open one marked, a name with markup in it as text', JSON.stringify(await chips()) === JSON.stringify([['Test League', 'true'], [NAME2, 'false']]), await chips());
+  await S.tap('open', ID2); const up = await S.until(`activeLeague.id === '${ID2}' && owners.length === 12 && T[ME] && T[ME].n === 'Team 3'`); await sleep(900); ok('G. a tap opens the other one, as my own team there (the name in another case)', up && (await chips())[1][1] === 'true', await chips());
+  const L = await S.lineup(), r = S.ro[2]; ok('G. its seven slots', L.start.map(x => x.lab).join() === 'QB,RB1,RB2,WR1,WR2,TE,FLEX' && L.start.every(x => r.players.includes(x.sid)), L.start.map(x => x.lab)); const all = [...L.start, ...Object.values(L.rest).flat()], bad = all.filter(x => x.nums[2] !== (one(x.sid) ? one(x.sid).toLocaleString() : '—')); ok(`G. values at one-quarterback, tight-end-premium prices (${all.length})`, !bad.length && all.some(x => one(x.sid) !== sf(x.sid)), bad.slice(0, 2).map(x => [x.txt, x.nums, one(x.sid)]));
+  await S.tap('tf', 'dyn'); const Q = S.ro.map(x => x.players.reduce((a, s) => a + one(s), 0)).sort((a, b) => b - a), R = await S.ranks(); ok('G. and the dynasty ranks are too', R.rows.length === 12 && R.rows.every((x, i) => Math.abs(+x.c[2].replace(/,/g, '') - Q[i]) <= 0.51), [R.rows[0], Q[0]]);
+  ok('G. no page errors', !S.errs.length, S.errs); await S.ctx.close();
+}
+
+if (part('H')) for (const width of [390, 360]) {
+  const S = await open(TUE, { width, edit: (B, ro) => { ro[0].reserve = [ro[0].players[3]]; B.body[`/league/${B.L}/users`][1].metadata = { team_name: 'A very long team name that goes on and on and on' }; }, news: newsOf(ro => ro[0].players.slice(0, 12).map((s, i) => [s, { r: `man-${i}`, n: [[M0 - 60 - i, `A headline of about the usual length, number ${i}, with a word or two more`]] }])) });
+  if (!OFF || process.env.TW_CSS) for (const [tf, by] of [['week', 'all'], ['ros', 'pos'], ['dyn', 'start']]) { await S.tap('tf', tf); await S.tap('by', by);
+    const g = await S.page.evaluate(() => ({ w: document.documentElement.scrollWidth, small: [...document.querySelectorAll('#mypRoot button, #mypRoot select, #mypRoot summary')].map(e => { const r = e.getBoundingClientRect(); return [e.innerText.slice(0, 20), Math.round(r.width), Math.round(r.height)]; }).filter(x => x[2] && (x[2] < 43.5 || x[1] < 43.5)), wide: [...document.querySelectorAll('#mypRoot *')].filter(e => e.getBoundingClientRect().right > innerWidth + 1 && !e.closest('.overflow-x-auto, .overflow-hidden')).length }));
+    ok(`H. ${width}px, ${tf} / ${by}: nothing scrolls sideways, everything you tap is 44px or more`, g.w <= width && !g.small.length && !g.wide, g); }
+  ok(`H. ${width}px: the lineup, then the news, then the ranks`, await S.page.evaluate(() => { const y = k => document.querySelector(`#mypRoot [data-mypsec="${k}"]`).getBoundingClientRect().top; return y('lineup') < y('news') && y('news') < y('ranks'); })); ok(`H. ${width}px: no page errors`, !S.errs.length, S.errs); await S.ctx.close();
+}
+
+await browser.close(); srv.close(); if (!ran) { console.log(`FAIL no part called ${process.env.PART}`); fail++; }
+console.log(`\n${fail ? 'FAIL' : 'PASS'}: My Players, ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
