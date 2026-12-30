@@ -14915,7 +14915,7 @@
       let fb = document.getElementById('stFiltBtn');
       if (!fb) { fb = document.createElement('button'); fb.type = 'button'; fb.id = 'stFiltBtn'; fb.className = 'items-center justify-center gap-1.5 px-3 rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] bg-[#f6f7f9] dark:bg-[#0f1216] font-semibold cursor-pointer'; ctl.appendChild(fb); }
       const s0 = STATS.index ? Math.max(...STATS.index.seasons.filter(x => x.weeks > 0).map(x => x.season), -1) : null;   // (Dec 8, Gemini) newest season with games, whatever order index.json lists them in
-      const nAct = [s0 != null && STV.season != null && STV.season !== s0, STV.view !== 'season', STV.owner !== 'all', STV.ou !== 'all', STV.minG !== 4, STV.sort !== (STV.view === 'week' ? 'pts' : 'ppg') && !(STV.ou !== 'all' && STV.sort === 'dxp')].filter(Boolean).length;   // over / under sorts by ± xFP itself: one filter, not two
+      const nAct = [s0 != null && STV.season != null && STV.season !== s0, STV.view !== 'season', STV.owner !== 'all', STV.ou !== 'all' && STV.view !== 'week', STV.minG !== 4, STV.sort !== (STV.view === 'week' ? 'pts' : 'ppg') && !(STV.ou !== 'all' && STV.sort === 'dxp')].filter(Boolean).length;   // over / under sorts by ± xFP itself: one filter, not two, and none in One week, where its menu is away
       fb.innerHTML = `Filters${nAct ? ` <span class="px-1.5 rounded-full bg-blue-600 text-white text-[10px] font-bold">${nAct}</span>` : ''} <span aria-hidden="true">${pane.dataset.stf ? '▴' : '▾'}</span>`;
       fb.setAttribute('aria-expanded', pane.dataset.stf ? 'true' : 'false');
       if (!document.getElementById('stCards')) { const c = document.createElement('div'); c.id = 'stCards'; c.className = 'space-y-2'; document.getElementById('statsBox').before(c); }
@@ -14961,7 +14961,8 @@
       STV.sub = STV.sub || 'players';
       document.querySelectorAll('[data-statssub]').forEach(b => { const on = b.dataset.statssub === STV.sub; b.classList.toggle('bg-blue-600', on); b.classList.toggle('text-white', on); b.setAttribute('aria-pressed', on); });
       if (NLON() && window.innerWidth < 640) { const L = ST_SORTS(STV.pos, STV.view === 'week'), el = document.getElementById('statsSort');   // a sort the phone doesn't offer (a computer's column) goes back to the usual one
-        if (!L.some(x => x[0] === STV.sort)) { STV.sort = L[0][0]; STV.dir = -1; }
+        if (!L.some(x => x[0] === STV.sort)) STV.sort = L[0][0];
+        STV.dir = STV.sort === 'dxp' && STV.ou === 'under' ? 1 : -1;   // most first, but for "Under": the menu can't turn an order round, so none is kept from "Under" or from a heading pressed twice on a wider screen
         if (el) { const h = L.map(x => `<option value="${x[0]}">Sort: ${x[1]}</option>`).join(''); if (el.dataset.sig !== h) { el.innerHTML = h; el.dataset.sig = h; } el.value = STV.sort; } }
       stNl();
       const { sc, league, gaps } = statsScoringNow(), scEl = document.getElementById('statsScoring');   // on every sub-tab: only Players wrote this line, so the others kept the last league's name, or "Loading", under this one's numbers
@@ -15066,7 +15067,8 @@
       const heatGame = (pos, a, k) => (a.snpp >= 20 || (!a.snpp && a.g)) ? heat({ pos, a: { ...a, g: 3, snpp: Math.max(a.snpp, 20) } }, k) : '';
       const sortKey = STV.sort === 'cmpatt' ? 'att' : STV.sort, dir = STV.dir;
       rowsOut.sort((x, y) => {
-        if (sortKey === 'dxp' && (x.a.dxpQ == null || y.a.dxpQ == null)) return (x.a.dxpQ == null) - (y.a.dxpQ == null) || y.a.pts - x.a.pts;   // under the floor: last
+        const last = r => (sortKey === 'dxp' ? r.a.dxpQ == null : sortKey === 'usage' && r.a.usage == null);   // under the floor, or a dash (a QB has no Usage; it counted as 0): last, whichever way the list runs
+        if (last(x) || last(y)) return last(x) - last(y) || y.a.pts - x.a.pts;
         const a = sortKey === 'name' ? x.pl.n : sortKey === 'val' ? (V[x.pid] || 0) : sortKey === 'dxp' ? x.a.dxpQ : x.a[sortKey] ?? 0;
         const b = sortKey === 'name' ? y.pl.n : sortKey === 'val' ? (V[y.pid] || 0) : sortKey === 'dxp' ? y.a.dxpQ : y.a[sortKey] ?? 0;
         return (typeof a === 'string' ? a.localeCompare(b) : (a - b)) * dir || y.a.pts - x.a.pts;
@@ -15134,7 +15136,7 @@
       document.getElementById('statsSeason')?.addEventListener('change', e => { STV.season = Number(e.target.value); STV.open = null; STV.show = 50; renderStats(); });
       document.getElementById('statsWeek')?.addEventListener('change', e => { STV.week = Number(e.target.value); renderStats(); });
       document.getElementById('statsOwner')?.addEventListener('change', e => { STV.owner = e.target.value; STV.show = 50; renderStats(); });
-      document.getElementById('statsSort')?.addEventListener('change', e => { STV.sort = e.target.value; STV.dir = STV.sort === 'dxp' && STV.ou === 'under' ? 1 : -1; STV.show = 50; renderStats(); });
+      document.getElementById('statsSort')?.addEventListener('change', e => { STV.sort = e.target.value; STV.show = 50; renderStats(); });
       document.getElementById('statsMinG')?.addEventListener('change', e => { STV.minG = Number(e.target.value); renderStats(); });
       document.getElementById('statsOU')?.addEventListener('change', e => { STV.ou = e.target.value; STV.show = 50; if (STV.ou !== 'all') { STV.sort = 'dxp'; STV.dir = STV.ou === 'over' ? -1 : 1; } renderStats(); });
       let t = null;
