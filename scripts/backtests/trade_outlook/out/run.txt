@@ -1,0 +1,62 @@
+stamp: plan trade_outlook/PLAN.md sha256 b55376cb5517, commit 2b575d83 at 2026-12-29T18:09:32-06:00; script sha256 af7773f01a53; run started 2026-12-29T18:28:33-06:00
+Summers 2015-2023 at real dynasty prices (9), 2011-2014 at estimated ones (a side check); results: league points over a replacement in this season and in seasons two and three, through 2025; leagues A, B (superflex prices, tight end premium 0.5; B has 24 teams), C, D (one QB)
+men a summer: 2011 287, 2012 290, 2013 286, 2014 294, 2015 315, 2016 326, 2017 321, 2018 322, 2019 323, 2020 326, 2021 299, 2022 282, 2023 309; with 2.0 odds 1579; even trades a summer and kind of price: 6,000, of which every man has a real price in A 31%, B 19%, C 32%, D 32%; 1-for-1 of one position 4.7%, 5.1%, 4.9%, 4.9%
+an open roster spot counts for (points, now / long run): A 4 / 9, B 0 / 0, C 1 / 4, D 1 / 4
+
+THIS SEASON (what a contender buys): the favoured side's lead in even trades, % of a side's average points; in the tenth of trades it is surest of; how often it was ahead; in trades of equal numbers of men
+  T  today's page: +32.8; +99.2; 62.6%; +28.1
+  F1 price by position: +20.2; +61.9; 58.6%; +13.8
+  F2 + age: +24.5; +74.5; 60.3%; +19.1   over the form before +4.27, better in 8 of 9
+  F3 + his last season: +27.9; +82.6; 61.6%; +23.0   over the form before +3.39, better in 7 of 9
+  F4 + this season's price: +31.2; +92.5; 62.6%; +26.8   over the form before +3.31, better in 9 of 9
+  F5 + the 2.0 odds: +31.5; +94.1; 62.8%; +27.0   over the form before +0.28, better in 5 of 9
+  The ladder on all nine keeps: F1, F2, F3, F4. Walked without each summer: 2015 1+2+3+4; 2016 1+2+3+4; 2017 1+2+3+4; 2018 1+2+3+4; 2019 1+2+3+4; 2020 1+2+3+4; 2021 1+2+3+4; 2022 1+2+3+4; 2023 1+2+3+4+5
+  RULE, the ladder's form (chosen without the summer it is scored on) over today's page: -2.0 [-4.2, +0.3], better in 2 of 9 (2015 +5.1, 2016 -8.3, 2017 +0.4, 2018 -1.9, 2019 -2.8, 2020 -0.7, 2021 -1.8, 2022 -2.4, 2023 -5.2), 2021-2023 -3.1, superflex -0.3, oneqb -3.6; equal numbers of men -1.5, better in 4; every man at a real price -1.0, better in 4; one position, 1-for-1 -0.9, better in 3; the five summers that share no season -0.9 [-4.6, +2.8]
+  => FAILS on low end above 0, 7 of 9 summers, 2021-2023, both kinds of league, equal numbers, real prices only, one position, 1-for-1
+  each form in trades of equal numbers / every man at a real price / one position, 1-for-1: T +28.1 / +30.2 / +15.2; to F1 +13.8 / +19.2 / +6.6; to F2 +19.1 / +23.1 / +6.7; to F3 +23.0 / +25.7 / +11.7; to F4 +26.8 / +29.5 / +15.4; to F5 +27.0 / +29.8 / +15.7
+
+SEASONS TWO AND THREE (what a rebuilder buys): the favoured side's lead in even trades, % of a side's average points; in the tenth of trades it is surest of; how often it was ahead; in trades of equal numbers of men
+  T  today's page: +10.9; +10.5; 53.2%; +10.3
+  F1 price by position: +18.3; +55.5; 57.7%; +13.3
+  F2 + age: +22.6; +61.5; 58.7%; +18.9   over the form before +4.30, better in 7 of 9
+  F3 + his last season: +27.1; +79.5; 59.9%; +23.3   over the form before +4.50, better in 8 of 9
+  F4 + this season's price: +29.7; +87.2; 60.4%; +26.0   over the form before +2.55, better in 6 of 9
+  F5 + the 2.0 odds: +29.9; +84.4; 61.0%; +25.9   over the form before +0.18, better in 5 of 9
+  The ladder on all nine keeps: F1, F2, F3, F4. Walked without each summer: 2015 1+2+3+4; 2016 1+3+5; 2017 1+2+3+4; 2018 1+2+3+4+5; 2019 1+2+3+4; 2020 1+2+3+4; 2021 1+2+3+4; 2022 1+2+3+4; 2023 1+2+3+4
+  RULE, the ladder's form (chosen without the summer it is scored on) over today's page: +17.6 [+12.1, +23.1], better in 9 of 9 (2015 +21.0, 2016 +20.7, 2017 +4.2, 2018 +5.5, 2019 +31.6, 2020 +23.6, 2021 +21.9, 2022 +18.1, 2023 +11.5), 2021-2023 +17.2, superflex +13.7, oneqb +21.5; equal numbers of men +14.3, better in 9; every man at a real price +16.6, better in 9; one position, 1-for-1 +3.3, better in 8; the five summers that share no season +18.1 [+8.0, +28.1]
+  => PASSES
+  each form in trades of equal numbers / every man at a real price / one position, 1-for-1: T +10.3 / +13.4 / +14.0; to F1 +13.3 / +19.1 / +7.8; to F2 +18.9 / +23.7 / +16.1; to F3 +23.3 / +28.6 / +14.9; to F4 +26.0 / +31.7 / +18.4; to F5 +25.9 / +30.6 / +18.0
+
+What the men still cost two summers later (real dynasty prices, summers 2015-2021): the favoured side's lead, % of a side's value: today's Hold +16.9; to F1 +3.0, to F2 +13.3, to F3 +15.8, to F4 +17.6, to F5 +18.3
+
+LEAGUE SETTINGS. The ladder's form in eight leagues: its lead over today's page; and what reading the league's own points adds over the plain league's at the same prices (12 teams, a point a catch, no premium, as many QB spots), % of a side's average points, nine summers
+  Checks of 1+2+3+4 over today's page, no rule, this season: 2011-2014 at estimated prices +3.2 (+5.3, +0.5, +5.7, +1.2); no summer within two years of the one scored -3.5 (+6.1, -9.7, -3.1, -0.8, -4.6, -6.6, -5.3, -5.1, -2.4); earlier summers only, 2020-2023 -5.4 (-8.6, -5.3, -5.1, -2.4)
+  Checks of 1+2+3+4 over today's page, no rule, seasons 2-3: 2011-2014 at estimated prices +15.3 (+15.9, +17.3, +14.0, +14.0); no summer within two years of the one scored +9.9 (+13.9, +27.6, -4.8, -5.2, +13.8, +16.0, +6.7, +12.6, +8.5); earlier summers only, 2020-2023 +10.8 (+15.6, +6.7, +12.6, +8.5)
+  this season, A (12 teams, superflex, TE +0.5, 1 a catch, 2 RB 3 WR 3 flex): over today's page -2.3, better in 3 of 9; own settings over plain +4.2, better in 9 of 9
+  this season, B (24 teams, one QB, TE +0.5, 1 a catch, 1 RB 2 WR 2 flex): over today's page +2.2, better in 5 of 9; own settings over plain +10.4, better in 9 of 9
+  this season, C (12 teams, one QB, TE +0, 1 a catch, 2 RB 2 WR 1 flex): over today's page -3.0, better in 3 of 9; own settings over plain +1.2, better in 7 of 9
+  this season, D (12 teams, one QB, TE +0, 0.5 a catch, 2 RB 2 WR 1 flex): over today's page -3.6, better in 2 of 9; own settings over plain +3.7, better in 6 of 9
+  this season, E (12 teams, superflex, TE +0, 0.5 a catch, 2 RB 3 WR 2 flex): over today's page -4.9, better in 2 of 9; own settings over plain +2.0, better in 6 of 9
+  this season, F (12 teams, one QB, TE +1, 1 a catch, 2 RB 3 WR 2 flex): over today's page +1.2, better in 4 of 9; own settings over plain +11.5, better in 9 of 9
+  this season, G (10 teams, superflex, TE +0.5, 0.5 a catch, 2 RB 2 WR 2 flex): over today's page -3.1, better in 2 of 9; own settings over plain +5.5, better in 8 of 9
+  this season, H (14 teams, one QB, TE +0.5, 1 a catch, 2 RB 2 WR 2 flex): over today's page -4.1, better in 2 of 9; own settings over plain +1.7, better in 7 of 9
+  RULE, settings (this season): all eight +5.0, better in 9 of 9: the league own points are read
+  seasons 2-3, A (12 teams, superflex, TE +0.5, 1 a catch, 2 RB 3 WR 3 flex): over today's page +15.2, better in 9 of 9; own settings over plain +4.0, better in 9 of 9
+  seasons 2-3, B (24 teams, one QB, TE +0.5, 1 a catch, 1 RB 2 WR 2 flex): over today's page +13.5, better in 8 of 9; own settings over plain +6.5, better in 8 of 9
+  seasons 2-3, C (12 teams, one QB, TE +0, 1 a catch, 2 RB 2 WR 1 flex): over today's page +22.0, better in 9 of 9; own settings over plain +0.7, better in 5 of 9
+  seasons 2-3, D (12 teams, one QB, TE +0, 0.5 a catch, 2 RB 2 WR 1 flex): over today's page +24.5, better in 8 of 9; own settings over plain +2.7, better in 6 of 9
+  seasons 2-3, E (12 teams, superflex, TE +0, 0.5 a catch, 2 RB 3 WR 2 flex): over today's page +17.8, better in 9 of 9; own settings over plain +1.1, better in 7 of 9
+  seasons 2-3, F (12 teams, one QB, TE +1, 1 a catch, 2 RB 3 WR 2 flex): over today's page +18.3, better in 8 of 9; own settings over plain +8.4, better in 8 of 9
+  seasons 2-3, G (10 teams, superflex, TE +0.5, 0.5 a catch, 2 RB 2 WR 2 flex): over today's page +22.6, better in 9 of 9; own settings over plain +2.9, better in 6 of 9
+  seasons 2-3, H (14 teams, one QB, TE +0.5, 1 a catch, 2 RB 2 WR 2 flex): over today's page +15.1, better in 7 of 9; own settings over plain +1.8, better in 6 of 9
+  RULE, settings (seasons 2-3): all eight +3.5, better in 9 of 9: the league own points are read
+
+What a price led to, points over a replacement (this season / seasons two and three), at places 1, 12, 24, 48, 96, 150, by position; no test, to see what the form says
+  A (12 teams, superflex, TE +0.5, 1 a catch, 2 RB 3 WR 3 flex): QB 128/244, 102/173, 87/141, 66/104, 38/63, 21/38; RB 164/274, 116/193, 88/146, 58/96, 30/50, 16/28; WR 146/272, 116/200, 95/160, 67/112, 37/62, 20/34; TE 142/292, 118/202, 98/155, 70/104, 37/56, 19/32
+  B (24 teams, one QB, TE +0.5, 1 a catch, 1 RB 2 WR 2 flex): QB 147/281, 125/212, 109/178, 86/135, 53/83, 32/50; RB 179/328, 139/242, 113/191, 81/132, 47/75, 28/45; WR 176/326, 142/245, 120/205, 91/154, 56/93, 34/55; TE 161/327, 143/256, 126/209, 98/153, 60/93, 35/58
+  C (12 teams, one QB, TE +0, 1 a catch, 2 RB 2 WR 1 flex): QB 100/251, 85/160, 72/121, 51/81, 26/44, 12/25; RB 113/172, 69/110, 47/78, 27/47, 12/22, 6/11; WR 104/201, 69/112, 51/80, 31/50, 14/25, 6/13; TE 115/238, 82/142, 62/97, 39/57, 19/28, 9/16
+  D (12 teams, one QB, TE +0, 0.5 a catch, 2 RB 2 WR 1 flex): QB 97/244, 82/156, 69/117, 49/77, 25/41, 12/24; RB 108/173, 69/115, 49/84, 29/52, 14/25, 7/13; WR 81/163, 54/86, 39/61, 23/37, 10/18, 4/9; TE 107/224, 72/126, 52/83, 32/47, 16/23, 8/13
+  E (12 teams, superflex, TE +0, 0.5 a catch, 2 RB 3 WR 2 flex): QB 126/240, 100/167, 84/136, 63/100, 35/59, 19/35; RB 143/245, 104/174, 80/133, 53/87, 27/45, 14/24; WR 116/219, 84/141, 66/109, 46/76, 23/39, 11/20; TE 185/464, 88/155, 62/98, 41/64, 18/27, 9/15
+  F (12 teams, one QB, TE +1, 1 a catch, 2 RB 3 WR 2 flex): QB 99/320, 85/161, 72/120, 52/84, 27/45, 13/26; RB 130/211, 86/143, 63/105, 39/66, 19/34, 10/18; WR 120/232, 90/148, 70/113, 46/75, 23/40, 12/21; TE 143/307, 108/168, 86/126, 59/86, 32/50, 17/31
+  G (10 teams, superflex, TE +0.5, 0.5 a catch, 2 RB 2 WR 2 flex): QB 102/195, 73/121, 60/95, 42/67, 22/40, 11/24; RB 125/190, 83/133, 60/100, 36/64, 17/31, 8/16; WR 88/159, 63/104, 47/75, 29/46, 13/22, 6/11; TE 110/248, 79/127, 59/87, 36/51, 16/23, 7/12
+  H (14 teams, one QB, TE +0.5, 1 a catch, 2 RB 2 WR 2 flex): QB 113/333, 98/178, 83/138, 61/101, 34/55, 17/32; RB 135/223, 91/150, 66/110, 42/70, 21/36, 11/20; WR 126/250, 95/157, 75/121, 50/83, 26/45, 13/24; TE 131/241, 99/160, 78/118, 52/77, 27/42, 14/25
