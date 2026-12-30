@@ -80,6 +80,7 @@ for i, (s, d, want) in enumerate(codes):
 out, _ = run(2017, 3, {"reg": reg, "a": {1: "AA"}}, {}, everyone + [("a", w, "AA", "ACT", "A01") for w in (1, 2, 3)], [("a", 3, "Knee", "", "Out", "Knee")])
 ok("2017: active with no snaps is 'did not play'; ruled out is 'out'", R(out, "a") == [[2, 2, "AA", "dnp"], [3, 3, "AA", "out", "knee", "Out"]], R(out, "a"))
 ok("Questionable, and nothing else, isn't ruled out", R(run(2024, 2, {"reg": reg, "a": {1: "AA"}}, {}, everyone + [("a", 1, "AA", "ACT", "A01"), ("a", 2, "AA", "INA", "A01")], [("a", 2, "Knee", "", "Questionable", "")])[0], "a") == [[2, 2, "AA", "ina", "knee", "Questionable"]])
+ok("... and an active man listed Questionable who didn't get on the field isn't 'out' either", R(run(2024, 2, {"reg": reg, "a": {1: "AA"}}, {}, everyone + [("a", 1, "AA", "ACT", "A01"), ("a", 2, "AA", "ACT", "A01")], [("a", 2, "Knee", "", "Questionable", "")])[0], "a") == [[2, 2, "AA", "ns", "knee", "Questionable"]])
 # where the years change: 2015 reads the week's own flag, 2016 the status; 2018 can't tell a man who dressed, 2019 can; RES with no code is injured reserve to 2019
 for y, res, act in ((2015, "ns", "ns"), (2016, "ir", "dnp"), (2018, "ir", "dnp"), (2019, "ir", "ns"), (2020, "res", "ns")):
     out, _ = run(y, 3, {"reg": reg, "a": {1: "AA"}}, {}, everyone + [("a", 1, "AA", "ACT", "A01"), ("a", 2, "AA", "RES", ""), ("a", 3, "AA", "ACT", "A01")])
@@ -98,6 +99,9 @@ ok("before 2016: inactive while listed, then the reserve list he ended on, his b
 ok("before 2016: a gap he came back from isn't called injured reserve", R(out, "mid") == [[2, 4, "AA", "off"], [5, 5, "AA", "bye"], [7, 8, "AA", "ina"]], R(out, "mid"))
 ok("before 2016: cut and gone has no team and no bye", R(out, "cut") == [[2, 8, "", "off"]], R(out, "cut"))
 
+out, _ = run(2010, 6, {"reg": reg, "a": {1: "AA", 4: "AA"}}, {}, everyone + [("a", 1, "AA", "RES", "A01"), ("a", 4, "AA", "RES", "A01")])
+ok("before 2016: ended on a reserve list: only the weeks after his last one are that, not the gap he came back from", R(out, "a") == [[2, 3, "AA", "off"], [5, 6, "AA", "res"]], R(out, "a"))
+
 # 2. byes, a canceled game, a trade, the last week not out yet, a whole season missed
 L = {"reg": {w: "AA" for w in range(1, 9) if w not in (4, 7)}, "regb": {w: "BB" for w in range(1, 9) if w != 5}}
 out, _ = run(2022, 8, {**L, "t": {1: "AA", 2: "AA", 3: "AA", 6: "BB", 7: "BB", 8: "BB"}}, {"AA": [4, 7], "BB": [5]},
@@ -115,6 +119,16 @@ ok("not in the file any more: not on the active roster (never 'not on a roster')
 # the 2020 opt-outs: one reason all season; a man who was only away stays that
 out, _ = run(2020, 3, {"reg": reg}, {}, everyone + [("o", 1, "AA", "NWT", ""), ("o", 2, "AA", "RES", "R62"), ("o", 3, "AA", "RES", "R62"), ("h", 1, "AA", "NWT", ""), ("h", 2, "AA", "NWT", ""), ("h", 3, "AA", "RES", "R01")])
 ok("opted out: the same words before the file had a code for it", R(out, "o") == [[1, 3, "AA", "opt"]] and R(out, "h") == [[1, 2, "AA", "away"], [3, 3, "AA", "ir"]], [R(out, "o"), R(out, "h")])
+# 2020's RSR: the COVID list, or a man already on a reserve or PUP list (his practice window, or a move the file can't tell from it); rows out of order, two in a row, a week he isn't listed between
+A = lambda g, *ws: [(g, w, "AA", "ACT", "A01") for w in ws]  # noqa: E731
+out, _ = run(2020, 6, {"reg": reg, "c": {1: "AA", 6: "AA"}, "i": {6: "AA"}, "p": {6: "AA"}, "z": {6: "AA"}, "n": {6: "AA"}, "v": {6: "AA"}}, {}, everyone + A("c", 1, 2, 6) + [("c", w, "AA", "RSR", "A01") for w in (5, 4, 3)]
+             + A("i", 6) + [("i", w, "AA", "RSR", "") for w in (5, 4)] + [("i", w, "AA", "RES", "") for w in (3, 2, 1)] + A("p", 6) + [("p", 1, "AA", "PUP", ""), ("p", 3, "AA", "RSR", ""), ("p", 5, "AA", "RSR", "")]
+             + A("z", 6) + [("z", 1, "AA", "RSR", "")] + A("n", 6) + [("n", 1, "AA", "RES", "R01"), ("n", 2, "AA", "RES", "R05"), ("n", 3, "AA", "RSR", "")] + A("v", 3, 6) + [("v", 1, "AA", "RES", ""), ("v", 4, "AA", "RSR", "")])
+codeat = lambda g, w: next((r[3] if len(r) > 3 else "" for r in R(out, g) if r[0] <= w <= r[1]), None)  # noqa: E731
+ok("RSR after an active week is the COVID list, every week of it", [codeat("c", w) for w in (3, 4, 5)] == ["cov"] * 3, R(out, "c"))
+ok("RSR after a reserve list is a reserve list", [codeat("i", w) for w in (1, 3, 4, 5)] == ["res"] * 4, R(out, "i"))
+ok("... after PUP or the non-football list too, with weeks off the file between", [codeat("p", 3), codeat("p", 5), codeat("n", 3)] == ["res"] * 3, [R(out, "p"), R(out, "n")])
+ok("RSR with nothing before it, or active since his reserve list: the COVID list", [codeat("z", 1), codeat("v", 4)] == ["cov", "cov"], [R(out, "z"), R(out, "v")])
 # a run that goes ahead without a game (Wednesday's): its two teams aren't on a bye, before their bye or after it
 L = {"reg": {w: "AA" for w in range(1, 7) if w not in (3, 6)}, "regb": {w: "BB" for w in range(1, 7) if w != 5}}
 out, _ = run(2024, 6, L, {"AA": [3, 6], "BB": [5]}, [r for r in everyone if r[1] < 7], late=[("AA", 3), ("BB", 5)], final=False)

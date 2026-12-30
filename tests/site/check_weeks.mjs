@@ -5,7 +5,8 @@
 //   3. Snap% right after points, on screen at 390 without a swipe, every touchdown column still there and no new one; a season with no snap counts keeps Snap% where it was; the Career table too;
 //   4. the Stats tab's log: the whole season, the last four weeks, one week;
 //   5. made up: no file for a season, a file that fails, one a week behind, the newest week half played, words with markup in them;
-//   6. the Total row, games, PPG and points come from his stat lines alone.
+//   6. the Total row, games, PPG and points come from his stat lines alone;
+//   7. the words: every reason's label, and men whose case is known (Tom Brady 2016, the 2020 opt-outs, COVID list and practice windows).
 // Usage: node tests/site/check_weeks.mjs [repo root]. Env: PW_MODULE, CHROME_PATH, PORT (default 8796).
 import http from 'http'; import fs from 'fs'; import path from 'path';
 import { buildLeague } from './fixture.mjs';
@@ -43,7 +44,7 @@ async function open(width) {
   const files = async ys => ev(`(async () => { for (const y of ${JSON.stringify(ys)}) { await statsLoad(y); missLoad(y); } for (let i = 0; i < 80 && ${JSON.stringify(ys)}.some(y => y >= MISS_FROM && !MISS[y]); i++) await new Promise(r => setTimeout(r, 50)); return ${JSON.stringify(ys)}.map(y => [y, !!STATS.files[y], !!MISS[y]]); })()`);
   // a card by stats ID: its table, a row an array of cell texts
   const card = async (gid, name, pos, y) => { await ev(`(closePm(), openStatsCard({ gid: '${gid}', name: ${JSON.stringify(name)}, pos: '${pos}', team: '', season: ${y === 'career' ? "'career'" : y} }), 1)`); await page.waitForTimeout(150);
-    return page.evaluate(() => { const b = document.getElementById('pmnStatsWrap'); return { text: b.innerText.replace(/\s+/g, ' '), rows: [...b.querySelectorAll('table tr')].map(r => [...r.children].map(c => c.textContent)), span: [...b.querySelectorAll('tr[data-off]')].map(r => r.children[3].colSpan), tips: [...b.querySelectorAll('tr[data-off]')].map(r => r.title) }; }); };
+    return page.evaluate(() => { const b = document.getElementById('pmnStatsWrap'); return { text: b.innerText.replace(/\s+/g, ' '), rows: [...b.querySelectorAll('table tr')].map(r => [...r.children].map(c => c.textContent)), span: [...b.querySelectorAll('tr[data-off]')].map(r => r.children[3].colSpan), tips: [...b.querySelectorAll('tr[data-off]')].map(r => r.title), tipAt: Object.fromEntries([...b.querySelectorAll('tr[data-off]')].map(r => [r.children[0].textContent, r.title])) }; }); };
   return { page, ev, errs, files, card };
 }
 const YS = [1999, 2001, 2008, 2014, 2017, 2022, CUR - 1, CUR];
@@ -133,6 +134,16 @@ try {
     const r = await S.ev(`(() => { const F = STATS.files[2024], { sc } = statsScoringNow(), bad = []; let n = 0; F.players.filter((p, i) => i % 9 === 0).forEach(pl => { openStatsCard({ gid: pl.gid, name: pl.n, pos: pl.pos, team: '', season: 2024 }); const b = document.getElementById('pmnStatsWrap'), t = [...b.querySelectorAll('tbody tr')].at(-1), a = statsAgg(pl, pl.rows, sc, pl.pos); n++;
       const got = [...t.children].slice(1, 4).map(x => x.textContent), exp = [pl.rows.length + ' G', statsFmt('pts', a.pts), statsFmt('snpp', a.snpp)]; if (JSON.stringify(got) !== JSON.stringify(exp) || b.querySelectorAll('tbody tr').length !== 19) bad.push([pl.n, got, exp]); }); closePm(); return { n, bad: bad.slice(0, 3) }; })()`);
     ok(`6. ${r.n} cards: games, points and Snap% in the Total row are his stat lines' alone`, r.n > 50 && !r.bad.length, r.bad); ok('6. no page error', !S.errs.length, S.errs.join(' | ')); await S.page.close();
+  }
+  if (want(7)) {   // the words themselves: a reason said wrong is a wrong fact about a man (Fable's checks, Dec 29)
+    const S = await open(1280); await S.files([2016, 2017, 2020]); const at = (c, wk) => (c.rows.find(x => x[0] === String(wk)) || [])[3], tip = (c, wk) => c.tipAt[wk] || '';
+    const WORDS = { ir: 'IR', res: 'Reserve list', pup: 'PUP list', nfi: 'Non-football injury list', cov: 'COVID list', opt: 'Opted out', sus: 'Suspended', ex: 'Exempt list', away: 'Not with the team', out: 'Out', ina: 'Inactive', ns: 'No offensive snaps', dnp: 'Did not play', ps: 'Practice squad', none: 'Not on a roster', off: 'Not on the active roster', bye: '', nog: 'No game', late: 'Stats not in yet', '': 'No stats' };
+    const got = await S.ev('Object.fromEntries(Object.entries(MISS_LAB).map(([k, v]) => [k, v[0]]))'); ok('7. every reason, in these words', same(got, WORDS), got);
+    const tips = await S.ev('Object.fromEntries(Object.entries(MISS_LAB).map(([k, v]) => [k, v[1]]))'); ok('7. the tips say only what the files do: off is not "cut", no snaps is not "inactive"', /doesn’t have him this week/.test(tips.off) && !/^Cut/.test(tips.off) && /^Cut/.test(tips.none) && /active roster, no snaps on offense/.test(tips.ns) && /doesn’t say if he was active/.test(tips.dnp) && /doesn’t say which/.test(tips.res), tips);
+    const P7 = [['Tom Brady', 'QB', 2016, 2, 'Not on the active roster'], ["Le'Veon Bell", 'RB', 2016, 1, 'Not on the active roster'], ['Damien Williams', 'RB', 2020, 3, 'Opted out'], ['Cam Newton', 'QB', 2020, 4, 'COVID list'], ['Corey Davis', 'WR', 2020, 5, 'COVID list'], ['Denzel Mims', 'WR', 2020, 6, 'Reserve list'], ['Marcus Mariota', 'QB', 2020, 4, 'Reserve list']];
+    for (const [n, pos, y, wk, w] of P7) { const id = gid(n, y) || Object.entries(J(`data/stats/missed/${y}.json`).p).find(([, p]) => p.n === n)?.[0], c = await S.card(id, n, pos, y); ok(`7. ${n} ${y}, Week ${wk}: ${w}`, String(at(c, wk)).split(' · ')[0] === w && tip(c, wk).length > 5, [at(c, wk), tip(c, wk)]); }
+    const f16 = await S.card(gid('Tom Brady', 2016), 'Tom Brady', 'QB', 2016), f17 = await S.card(gid('Odell Beckham Jr.', 2017), 'Odell Beckham Jr.', 'WR', 2017); ok('7. the note about old rosters is there through 2016 and not in 2017', /Through 2016 those rosters leave out/.test(f16.text) && !/Through 2016/.test(f17.text) && /nflverse’s rosters and injury reports/.test(f17.text));
+    ok('7. no page error', !S.errs.length, S.errs.join(' | ')); await S.page.close();
   }
 } catch (e) { ok('runs to the end', false, e.stack || e.message); }
 async function ev4(S, view, wk, g) { await S.ev(`(switchTab('stats'), STV.sub = 'players', STV.season = 2024, STV.view = '${view}', STV.week = ${wk || 1}, STV.pos = 'RB', STV.minG = 1, STV.owner = 'all', STV.ou = 'all', STV.open = '${g}', STV.team = null, STV.n = 400, renderStats(), 1)`); await S.page.waitForTimeout(400);

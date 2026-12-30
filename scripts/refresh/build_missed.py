@@ -12,7 +12,7 @@ Output: {season, weeks, built, p: {gsis id: {r: [[first week, last week, team, c
   line all season also has n, pos and s (Sleeper id), so his card can find him.
 
 What nflverse's files can and can't say (checked Dec 29 2026 against how often the men under each code have a stat line):
-  2016 on     status is that week's: RES never has a stat line. 2016-2018 don't say who was inactive on game day: ACT with no
+  2016 on     status is that week's: RES has no stat line (but for 8 rows in 2016). 2016-2018 don't say who was inactive on game day: ACT with no
               stat line is "dnp" unless the injury report had him Out. A man who isn't in the file that week is "off": the files
               leave out some reserve lists (Calvin Ridley's first eight weeks of 2022) and, in 2016, nearly every cut and practice
               squad man (Tom Brady's suspension). "none" (not on a roster) only where the file has him cut.
@@ -44,7 +44,8 @@ RES = {"R01": "ir", "R48": "ir",                          # injured reserve; 48 
        "R59": "cov", "R62": "opt",                        # A.J. Dillon 2020; Damien Williams 2020 (opted out)
        "R30": "sus", "R33": "sus", "R40": "sus",          # Calvin Ridley 2022; Diontae Johnson 2024 (by the club); DeAndre Hopkins 2022
        "R02": "away", "R03": "away", "R06": "away", "R09": "away"}   # Drew Brees 2021 (retired); Brandon Aiyuk 2025 (left)
-# RSR: from 2016 on only in 2020, Weeks 1-7, before R59 began: the COVID list (Cam Newton, Week 4). NWT: Le'Veon Bell 2018
+# RSR: from 2016 on only in 2020, Weeks 1-7, before R59 began, and it is two things: the COVID list (Cam Newton, Week 4) or, for a man already on a reserve or
+# PUP list, usually his practice window before he comes off it (Denzel Mims, Week 6). read_rosters tells them apart by the week before. NWT: Le'Veon Bell 2018
 STATUS = {"PUP": "pup", "RSN": "nfi", "SUS": "sus", "EXE": "ex", "DEV": "ps", "INA": "ina", "ACT": "act", "NWT": "away", "RET": "away",
           "RSR": "cov", "CUT": "none", "UFA": "none", "RFA": "none"}
 MOVED = {"TRC", "TRD", "TRT"}          # a trade's or a claim's own row: it doesn't say where he was that week, so from 2016 on it is as if he weren't listed
@@ -91,7 +92,7 @@ def body(*parts):
 
 def read_rosters(path, y):
     """{(gsis id, week): (team, code, name, pos, sleeper id)} for the regular season, one row a man a week."""
-    rank, best, last, opted = {"act": 0, "ina": 1}, {}, {}, set()
+    rank, best, last, opted, rsr = {"act": 0, "ina": 1}, {}, {}, set(), set()
     with open(path, encoding="utf-8", newline="") as f:
         for x in csv.DictReader(f):
             if x.get("game_type") != "REG" or not x.get("gsis_id") or not str(x.get("week", "")).split(".")[0].isdigit():
@@ -110,10 +111,16 @@ def read_rosters(path, y):
                 code = "ina"
             else:
                 code = STATUS.get(st, "")
+                if st == "RSR":
+                    rsr.add((x["gsis_id"], w))
             v = (TEAM.get(x["team"], x["team"]), code, x.get("full_name") or "", x.get("position") or "", str(x.get("sleeper_id") or "").split(".")[0])
             k = (x["gsis_id"], w)
             if k not in best or rank.get(code, 2) < rank.get(best[k][1], 2):
                 best[k] = v
+    for g, w in rsr:                    # on a reserve or PUP list the last week he was listed before it: "Reserve list", which is true whether he was coming back or moved to the COVID list
+        was = max(((x, best[(h, x)][1]) for h, x in best if h == g and x < w and (h, x) not in rsr), default=(0, ""))[1]
+        if best[(g, w)][1] == "cov" and was in ("ir", "res", "pup", "nfi"):
+            best[(g, w)] = (best[(g, w)][0], "res", *best[(g, w)][2:])
     for k, v in best.items():           # the 2020 opt-outs read "not with the team" until the file gave them a code of their own in Week 8
         if k[0] in opted and v[1] == "away":
             best[k] = (v[0], "opt", *v[2:])
