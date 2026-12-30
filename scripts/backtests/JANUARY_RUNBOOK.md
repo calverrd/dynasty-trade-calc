@@ -1,5 +1,8 @@
 # January runbook (after Week 18 is final and data/ has refreshed)
 
+> **The order is in JANUARY_PLAN.md (draft, Dec 30 2026).** This file keeps the commands. A practice run on Dec 30 went through it on made-up end-of-season files; what it found is written into the steps below.
+> **OUT is a file name, not a folder,** in steps 8, 10, 12, 13 and 15: with a folder each of them crashes at the very end. RAW also needs `draft_picks.csv` (step 16 and `open_2024.py`).
+
 > **Commands only (Dec 21).** JANUARY_PROCESS.md (swarm/dec-updates) decides what runs, in what order and what counts as a pass; where the
 > two differ, it wins. Step 6 below was stopped there. The one chain is: label switch, challengers, refit, Year 2–3 challenger M, Hold test.
 
@@ -10,7 +13,7 @@ RAW = a folder with nflverse `stats_<year>.csv` (weekly player stats, 1999-2026)
 
 | Order | Item | Command | Rule / decision |
 |---|---|---|---|
-| 1 | Data check | `python3 -I tests/proj/check_asof_leakage.py RAW` and the unit suites (`tests/proj`, `tests/age`) | must pass first |
+| 1 | Data check | `python3 -I tests/proj/check_asof_leakage.py RAW` and the unit suites (`tests/proj`, `tests/age`) | must pass first. Mended Dec 30: it stopped every time once the season was over |
 | 2 | Weekly graders (Jan 10) | `bash scripts/backtests/jan_grade/run_jan10.sh RAW` | PropLine Phase 3 only. The script also prints the WR rain grade: skip it, N133 is out of use since Dec 23 (N205 is the live weather) |
 | ~~3~~ | ~~P1 / R4 / R2 + combined~~ | — | **Closed** Dec 28: the owner dropped them ("drop them"). R2 was tested once more first (r2_last2 on `swarm/dec-updates`): it adds almost nothing on top of `last_snap` |
 | 3b | J67 `last_snap`, before the mix refit | `python3 scripts/backtests/j67_jan/j67.py selftest`, then `ours`, then `score` (environment and rebuild steps in its PLAN.md) | j67_jan/PLAN.md: four rules, one run; it stops by itself if 2026 isn't whole |
@@ -36,7 +39,7 @@ Added Dec 23 (J33, J34 part A, J39 with J30; each folder's PLAN.md is the rule) 
 | 18 | J34 A lines by build day | `python3 -I scripts/backtests/j34_line_days/lines_asof.py NFLDATA RAW/games.csv LINES.csv`, then `lab.py --step0 FRAME`, `lab.py --score FRAME LINES.csv RAW/games.csv` | an audit; before J7 (step 5) is read. NFLDATA = a full clone of nflverse/nfldata; FRAME = stack_lab/dump_frame.py's pickle |
 | 19 | J33 real rookie order | `python3 -I scripts/backtests/j33_rookie_order/fetch_drafts.py index.html DRAFTS.json`, `lab.py --step0 RAW`, `--counts DRAFTS.json RAW/db_playerids.csv`, `--build RAW DRAFTS.json RAW/db_playerids.csv OUT` | a correction: the owner reads the changes and decides. RAW = build_pick_odds.py's folder, games.csv in it; run the pick-odds workflow first, so step 0 compares the same seasons |
 | 20 | J7 betting-line step | the stack_lab files first (its README, from `fetch.py` through `ecr.py`, then `dev2.py` and `nocons.py`), then `python3 -I scripts/backtests/j7_lines_step/lab.py --step0 LAB RAW .` and `--score LAB RAW . LINES.csv` | must pass on closing **and** Tuesday's lines, against the learned mix; 2026 and the live record can veto. After 17 and 18. LAB and RAW are stack_lab's two folders, LINES.csv is step 18's |
-| 21 | J64 far from Sleeper's number | dec24_day's files first (its README on `swarm/dec-updates`, through `wk_page.py`), then `python3 -I scripts/backtests/j64_gap/check.py --step0 LAB` and `--run LAB RAW` | j64_gap/PLAN.md: a check, not a look. "NOTHING LEFT" closes it; "FIRES" goes to the owner before anything is built. After 20, on the number the page shows by then |
+| 21 | J64 far from Sleeper's number (its first step needs `wk_page.pkl`, which isn't on the Mac any more; recommended closed) | dec24_day's files first (its README on `swarm/dec-updates`, through `wk_page.py`), then `python3 -I scripts/backtests/j64_gap/check.py --step0 LAB` and `--run LAB RAW` | j64_gap/PLAN.md: a check, not a look. "NOTHING LEFT" closes it; "FIRES" goes to the owner before anything is built. After 20, on the number the page shows by then |
 | 22 | J65 the draft list on the 2024 class | `python3 -I scripts/backtests/draft_list/lab.py --jan RAW [DRAFTS.json]` (branch `draft-list`; needs statsmodels and gcc) | draft_list/PLAN.md: one look, lists locked Dec 24; superflex and one QB judged apart, and the page's sentence for each result is written there. DRAFTS.json = step 19's file, for the reported replay. The run writes draft_list/out/jan.json; then `lab.py --build RAW data/draft-list.json` carries the outcome to the page (its sentence, and off for a kind of league under its floor). Nothing in draft-board.html is edited for it. **Before this step:** the weight's replay check and switch (PLAN "Decided"), if not done yet |
 
 With step 16 (B2S migration, January; owner / Gemini Dec 18: not during the freeze): rebuild
