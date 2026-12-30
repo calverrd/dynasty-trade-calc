@@ -345,9 +345,9 @@
       html.nl #scMovBar { display: grid; }
       html.nl #scoutMovers[data-scmov="up"] .sc-fall, html.nl #scoutMovers[data-scmov="dn"] .sc-rise { display: none; }
     }
-    #stCards, #stFiltBtn, .uv-lbar, .pj-rows, .st-lbl-s { display: none; }   /* New look pieces; Classic never shows them */
+    #stCards, #stFiltBtn, #statsSort, .uv-lbar, .pj-rows, .st-lbl-s { display: none; }   /* New look pieces; Classic never shows them */
     /* ---- Stats tab, New look (Dec 8, Gemini's design): one header row with the scoring pill, four 44 px sub-tabs with short
-       phone labels, phone player cards with a column-set switch, a Filters toggle on phones, folded notes, one-row
+       phone labels, phone player cards, a Filters toggle on phones, folded notes, one-row
        schedule strips, a phone switch for the Usage Chart's lists and two-line projection rows. Built under html.nl only
        (stNl); Classic matches none of these rules. ---- */
     html.nl #view-stats > div:first-child > div:first-child { align-items: center; }
@@ -375,7 +375,8 @@
       html.nl #statsPlayersPane > div:first-child > [aria-label="Position"] { order: 0; flex-basis: 100%; display: flex; overflow-x: auto; }
       html.nl #statsPlayersPane > div:first-child > [aria-label="Position"] button { flex: 1 0 auto; }
       html.nl #statsPlayersPane:not([data-stf]) > div:first-child > :is(#statsSeason, #statsWeek, #statsOwner, #statsOU, #statsMinG, [aria-label="Range"]) { display: none; }
-      html.nl #statsPlayersPane[data-stf] > div:first-child > :is(#statsSeason, #statsWeek, #statsOwner, #statsOU, #statsMinG) { order: 1; flex: 1 1 45%; }
+      html.nl #statsPlayersPane[data-stf] > div:first-child > :is(#statsSeason, #statsWeek, #statsOwner, #statsOU, #statsMinG, #statsSort) { order: 1; flex: 1 1 45%; }
+      html.nl #statsPlayersPane[data-stf] > div:first-child > #statsSort { display: block; flex-basis: 100%; }
       html.nl #statsPlayersPane[data-stf] > div:first-child > [aria-label="Range"] { order: 1; flex-basis: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
       html.nl .uv-lbar { display: grid; }
       html.nl [data-uvl="1"] > .uv-l2, html.nl [data-uvl="2"] > .uv-l1 { display: none; }
@@ -985,6 +986,7 @@
           <select id="statsMinG" aria-label="Minimum games" class="bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#d6dbe3] dark:border-[#2e3540] rounded-lg px-2 py-1.5 font-semibold">
             <option value="1">Any games</option><option value="2">2+ games</option><option value="4" selected>4+ games</option><option value="6">6+ games</option><option value="8">8+ games</option>
           </select>
+          <select id="statsSort" aria-label="Sort by" class="bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#d6dbe3] dark:border-[#2e3540] rounded-lg px-2 py-1.5 font-semibold"></select>
           <input id="statsSearch" type="search" placeholder="Search players…" class="w-full sm:w-48 bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#d6dbe3] dark:border-[#2e3540] rounded-lg px-3 py-1.5" />
         </div>
         <div id="statsNote" class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]"></div>
@@ -12226,7 +12228,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
-      ['Dec 29', 'Stats on a phone: the Forecast / Usage / Box / Market switch and the boxes under each name are gone, so the list is much shorter. Tap Log for his weeks; the Total row at the bottom has his numbers, now with his own position\'s columns even under All. "Open his card" has room round it.'],
+      ['Dec 29', 'Stats on a phone: the Forecast / Usage / Box / Market switch and the boxes under each name are gone, so the list is much shorter. Tap Log for his weeks; the Total row at the bottom has his numbers, now with his own position\'s columns even under All. Filters has a new Sort: PPG, total points, Usage (the Role Forecast score out of 100), xFP per game, total xFP and ± xFP. The number beside each name is the one you sorted by, and PPG stays on the line under it. "Open his card" has room round it.'],
       ['Dec 29', 'Trade Chart: the count of hit seasons beside a veteran ("7× 20+") is gone from the list. It\'s still on his player card.'],
       ['Dec 29', 'New layout, Compact: the buy and sell lists on Scout have less space between players now, like the other lists. Compact was coming out longer than the usual page there.'],
       ['Dec 29', 'Player card, Stats: every week of the season is listed now. A bye says BYE, and a game he missed says why when the files know: injured reserve, ruled out (with the injury), inactive, suspended, practice squad. Snap% moved next to his points. The game log on the Stats page does the same. No total, average or color changed.'],
@@ -13260,6 +13262,7 @@
       a.xg = xg;
       const ps = xfpParitySc(sc);
       a.td = a.ptd + a.rtd + a.ctd; a.epag = a.g ? a.epa / a.g : 0; a.xfpg = xg ? xr.reduce((t, r) => t + xfpLeague(r, pos, ps), 0) / xg : 0;
+      a.xfpt = a.xfpg * xg;   // the whole of it, for the phone's Sort (Dec 29)
       a.xfpgStd = xg ? xr.reduce((t, r) => t + (Number(r.xfp) || 0), 0) / xg : 0;
       if (xg && a.xfp > 0) { const pts = xr.reduce((t, r) => t + statsPoints(r, pos, ps), 0); a.pprpg = pts / xg; a.dxp = a.pprpg - a.xfpg; }
       a.tprr = a.rt ? a.tgt / a.rt : 0; a.yprr = a.rt ? a.cy / a.rt : 0; a.tps = a.snp ? a.tgt / a.snp : 0;
@@ -13294,7 +13297,7 @@
       if (['snpp', 'tsh', 'aysh', 'rshp'].includes(k)) return v ? `${Math.round(v)}%` : '—';
       if (k === 'usage') return v == null ? '—' : String(Math.round(v));
       if (['wopr', 'tprr', 'tps'].includes(k)) return v ? v.toFixed(2) : '—';
-      if (['adot', 'ypt', 'yprr', 'epag', 'xfpg', 'ppg'].includes(k)) return v ? v.toFixed(1) : '—';
+      if (['adot', 'ypt', 'yprr', 'epag', 'xfpg', 'xfpt', 'ppg'].includes(k)) return v ? v.toFixed(1) : '—';
       if (k === 'dxp') return v == null ? '—' : `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(1)}`;
       if (k === 'pts') return v ? (Math.round(v * 10) / 10).toFixed(1) : '0.0';
       return v == null ? '—' : Math.round(Number(v) || 0).toLocaleString();   // null = not recorded that season (Dec 12)
@@ -14872,6 +14875,11 @@
     // and player cards under 640 px (the table stays on desktop); the name opens his card, Log opens the weekly log.
     // Built under html.nl only; in Classic stNl() takes the pieces out and restores the tab labels.
     const UV_NL = { list: 1 };
+    // (Dec 29, the owner) the phone's Sort, in Filters: the computer sorts by a column's heading. A card shows the number the list is in order of. [key, the menu's words, the words under
+    // the number, the key its color comes from]: totals have no color, as in the table. One week has no per-game or season numbers of its own, and a QB has no Role Forecast
+    const ST_SORTS = (pos, w) => { const u = pos === 'QB' ? [] : [['usage', 'Usage (Role Forecast)', 'Usage', 'usage']];
+      return w ? [['pts', 'Points', 'Pts', 'ppg'], ...u, ['xfpg', 'xFP', 'xFP', 'xfpg']]
+        : [['ppg', 'PPG', 'PPG', 'ppg'], ['pts', 'Total points', 'Total pts', null], ...u, ['xfpg', 'xFP per game', 'xFP/G', 'xfpg'], ['xfpt', 'Total xFP', 'Total xFP', null], ['dxp', '± xFP per game', '± xFP', null]]; };
     { let stW = window.innerWidth; window.addEventListener('resize', () => { const was = stW < 640; stW = window.innerWidth;   // (Dec 8, Gemini) cards vs table switch at 640 px
       if (NLON() && st.tab === 'stats' && (stW < 640) !== was) { try { renderStats(); } catch (e) { console.error(e); } } }); }
     function stNl() {
@@ -14887,15 +14895,17 @@
       let fb = document.getElementById('stFiltBtn');
       if (!fb) { fb = document.createElement('button'); fb.type = 'button'; fb.id = 'stFiltBtn'; fb.className = 'items-center justify-center gap-1.5 px-3 rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] bg-[#f6f7f9] dark:bg-[#0f1216] font-semibold cursor-pointer'; ctl.appendChild(fb); }
       const s0 = STATS.index ? Math.max(...STATS.index.seasons.filter(x => x.weeks > 0).map(x => x.season), -1) : null;   // (Dec 8, Gemini) newest season with games, whatever order index.json lists them in
-      const nAct = [s0 != null && STV.season != null && STV.season !== s0, STV.view !== 'season', STV.owner !== 'all', STV.ou !== 'all', STV.minG !== 4].filter(Boolean).length;
+      const nAct = [s0 != null && STV.season != null && STV.season !== s0, STV.view !== 'season', STV.owner !== 'all', STV.ou !== 'all', STV.minG !== 4, STV.sort !== (STV.view === 'week' ? 'pts' : 'ppg') && !(STV.ou !== 'all' && STV.sort === 'dxp')].filter(Boolean).length;   // over / under sorts by ± xFP itself: one filter, not two
       fb.innerHTML = `Filters${nAct ? ` <span class="px-1.5 rounded-full bg-blue-600 text-white text-[10px] font-bold">${nAct}</span>` : ''} <span aria-hidden="true">${pane.dataset.stf ? '▴' : '▾'}</span>`;
       fb.setAttribute('aria-expanded', pane.dataset.stf ? 'true' : 'false');
       if (!document.getElementById('stCards')) { const c = document.createElement('div'); c.id = 'stCards'; c.className = 'space-y-2'; document.getElementById('statsBox').before(c); }
     }
-    // (Dec 29, the owner) a card is his name, team, games and PPG; his numbers are in the log's Total row, which has his own position's columns whatever the filter.
+    // (Dec 29, the owner) a card is his name, team, games and PPG, and the number the list is sorted by when it's another; his numbers are in the log's Total row, which has his own position's columns whatever the filter.
     // The Forecast / Usage / Box / Market switch and its boxes are gone: the log under them was the same on all four
     function stCardsRender(c) {
       const cards = document.getElementById('stCards'); if (!cards) return;
+      const [sk, , slab, hk] = ST_SORTS(STV.pos, STV.view === 'week').find(x => x[0] === STV.sort) || ['ppg', '', 'PPG', 'ppg'];
+      const dxCls = a => (a.ou === 'over' ? 'text-emerald-700 dark:text-emerald-400' : a.ou === 'under' ? 'text-rose-600 dark:text-rose-400' : a.dxpQ == null ? MUTED : '');   // as in the table: gray = under the floor for ▲ / ▼, and last in this order
       const cellBase = 'bg-white dark:bg-[#111418] border border-[#e3e6eb] dark:border-[#2a3039]';
       cards.innerHTML = c.shown.map((r, i) => {
         const open = STV.open === r.pl.gid;
@@ -14903,10 +14913,10 @@
           <div class="flex items-center justify-between gap-2">
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-1.5 min-w-0"><span class="w-5 shrink-0 text-[10.5px] tabular-nums ${MUTED}"${r.no != null ? ` title="Row ${r.no} in this list (its filters and sort)"` : ''}>${r.no != null ? r.no : ''}</span>${posTag(r.pos)}<button type="button" ${c.stCardAttr(r)} class="text-xs font-bold truncate hover:underline cursor-pointer text-left">${esc(r.pl.n)}</button></div>
-              <div class="pl-6 mt-0.5 text-[10.5px] ${MUTED} truncate">${esc(r.team || '')} · ${r.a.g} G${c.tagOwn(r)}${r.pid != null ? injMark(P[r.pid]) : ''}</div>
+              <div class="pl-6 mt-0.5 text-[10.5px] ${MUTED} truncate">${esc(r.team || '')} · ${r.a.g} G${sk !== 'ppg' && STV.view !== 'week' ? ` · ${statsFmt('ppg', r.a.ppg)} PPG` : ''}${c.tagOwn(r)}${r.pid != null ? injMark(P[r.pid]) : ''}</div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <div class="px-2 py-1 rounded-lg text-center ${c.heat(r, 'ppg') ? '' : cellBase}"${c.heat(r, 'ppg')}><div class="text-xs font-extrabold leading-tight tabular-nums">${statsFmt('ppg', r.a.ppg)}</div><div class="text-[9px] font-bold opacity-80">PPG</div></div>
+              <div data-stnum="${sk}" class="px-2 py-1 rounded-lg text-center ${hk && c.heat(r, hk) ? '' : cellBase} ${sk === 'dxp' ? dxCls(r.a) : ''}"${hk ? c.heat(r, hk) : ''}><div class="text-xs font-extrabold leading-tight tabular-nums">${sk !== 'dxp' ? '' : r.a.ou === 'over' ? '▲ ' : r.a.ou === 'under' ? '▼ ' : ''}${statsFmt(sk, r.a[sk])}</div><div class="text-[9px] font-bold opacity-80 whitespace-nowrap">${slab}</div></div>
               <button type="button" data-statsopen="${esc(r.pl.gid)}" aria-expanded="${open}" class="min-w-[44px] min-h-[44px] px-2 rounded-xl ${cellBase} text-[11px] font-bold cursor-pointer">${open ? 'Log ▴' : 'Log ▾'}</button>
             </div>
           </div>
@@ -14930,6 +14940,9 @@
       // Players | Schedule Edge | Usage Chart
       STV.sub = STV.sub || 'players';
       document.querySelectorAll('[data-statssub]').forEach(b => { const on = b.dataset.statssub === STV.sub; b.classList.toggle('bg-blue-600', on); b.classList.toggle('text-white', on); b.setAttribute('aria-pressed', on); });
+      if (NLON() && window.innerWidth < 640) { const L = ST_SORTS(STV.pos, STV.view === 'week'), el = document.getElementById('statsSort');   // a sort the phone doesn't offer (a computer's column) goes back to the usual one
+        if (!L.some(x => x[0] === STV.sort)) { STV.sort = L[0][0]; STV.dir = -1; }
+        if (el) { const h = L.map(x => `<option value="${x[0]}">Sort: ${x[1]}</option>`).join(''); if (el.dataset.sig !== h) { el.innerHTML = h; el.dataset.sig = h; } el.value = STV.sort; } }
       stNl();
       const { sc, league, gaps } = statsScoringNow(), scEl = document.getElementById('statsScoring');   // on every sub-tab: only Players wrote this line, so the others kept the last league's name, or "Loading", under this one's numbers
       if (scEl) scEl.textContent = league ? `Points: ${league} scoring${gaps.length ? ` (not counted: ${gaps.join(', ')})` : ''}` : `Points: standard full PPR (${syncHint('sync a league to use its scoring')})`;
@@ -15101,6 +15114,7 @@
       document.getElementById('statsSeason')?.addEventListener('change', e => { STV.season = Number(e.target.value); STV.open = null; STV.show = 50; renderStats(); });
       document.getElementById('statsWeek')?.addEventListener('change', e => { STV.week = Number(e.target.value); renderStats(); });
       document.getElementById('statsOwner')?.addEventListener('change', e => { STV.owner = e.target.value; STV.show = 50; renderStats(); });
+      document.getElementById('statsSort')?.addEventListener('change', e => { STV.sort = e.target.value; STV.dir = STV.sort === 'dxp' && STV.ou === 'under' ? 1 : -1; STV.show = 50; renderStats(); });
       document.getElementById('statsMinG')?.addEventListener('change', e => { STV.minG = Number(e.target.value); renderStats(); });
       document.getElementById('statsOU')?.addEventListener('change', e => { STV.ou = e.target.value; STV.show = 50; if (STV.ou !== 'all') { STV.sort = 'dxp'; STV.dir = STV.ou === 'over' ? -1 : 1; } renderStats(); });
       let t = null;
@@ -15171,8 +15185,8 @@
           else if (d.uvwb) { UV.wb = !UV.wb; if (UV.wb) { UV.win = 'last4'; UV.view = ['WR', 'TE'].includes(UV.pos) ? 'wopr' : 'xfp'; UV.roster = 'all'; UV.bo = false; UV.rook = false; } }   // WR / TE on WOPR (as backtested); RB / QB on xFP/G
           renderUsage(); return;
         }
-        const v = e.target.closest('[data-statsview]'); if (v) { STV.view = v.dataset.statsview; if (STV.view === 'week' && (STV.sort === 'ppg' || STV.sort === 'dxp')) STV.sort = 'pts'; if (STV.view !== 'week' && STV.sort === 'pts') STV.sort = 'ppg'; renderStats(); return; }
-        const ps = e.target.closest('[data-statspos]'); if (ps) { STV.pos = ps.dataset.statspos; if (!['g', 'pts', 'ppg', 'name', 'val', 'xfpg', 'dxp', 'usage'].includes(STV.sort)) STV.sort = STV.view === 'week' ? 'pts' : 'ppg'; STV.show = 50; renderStats(); return; }
+        const v = e.target.closest('[data-statsview]'); if (v) { const was = STV.view; STV.view = v.dataset.statsview; if (STV.view === 'week') { if (STV.sort === 'dxp') { STV.sort = 'pts'; STV.dir = -1; } if (STV.sort === 'ppg') STV.sort = 'pts'; if (STV.sort === 'xfpt') STV.sort = 'xfpg'; } if (was === 'week' && STV.view !== 'week' && STV.sort === 'pts') STV.sort = 'ppg'; renderStats(); return; }   // (Dec 29) back to PPG only on the way out of a week: Season to Last 4 undid a sort by points. Most first on the way in: "Under" sorts lowest first, and One week kept that
+        const ps = e.target.closest('[data-statspos]'); if (ps) { STV.pos = ps.dataset.statspos; if (!['g', 'pts', 'ppg', 'name', 'val', 'xfpg', 'xfpt', 'dxp', 'usage'].includes(STV.sort) || (STV.sort === 'usage' && STV.pos === 'QB')) { STV.sort = STV.view === 'week' ? 'pts' : 'ppg'; STV.dir = -1; } STV.show = 50; renderStats(); return; }
         const so = e.target.closest('[data-statssort]'); if (so) { const k = so.dataset.statssort; if (STV.sort === k) STV.dir = -STV.dir; else { STV.sort = k; STV.dir = k === 'name' ? 1 : -1; } renderStats(); return; }
         const op = e.target.closest('[data-statsopen]'); if (op) { STV.open = STV.open === op.dataset.statsopen ? null : op.dataset.statsopen; renderStats(); return; }
         if (e.target.closest('[data-statsmore]')) { STV.show = Math.max(STV.show, window.innerWidth < 640 ? 0 : 150) + 50; renderStats(); }   // (Dec 5 audit) desktop already shows 150
