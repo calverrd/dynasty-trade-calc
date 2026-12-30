@@ -1,4 +1,4 @@
-J90, Dec 30 2026, before the run. Dealt signs with an effect of a known size put in: share that pass rules 1 and 2, and the average gain (lab.py --power)
-look 1, busts, log-odds a standard deviation of one sign:      0: 0% +0.0010 | 0.2: 10% -0.0012 | 0.3: 32% -0.0039 | 0.4: 62% -0.0077   (60 tries each; log loss, lower is better)
+J90, Dec 30 2026, before the run. Dealt signs with an effect of a known size put in: share that pass rules 1 and 2 (look 1: 1, 2 and 5; run again after rule 5 came in), and the average gain (lab.py --power)
+look 1, busts, log-odds a standard deviation of one sign:      0: 0% +0.0010 | 0.2: 10% -0.0012 | 0.3: 28% -0.0039 | 0.4: 60% -0.0077   (60 tries each; log loss, lower is better)
 look 2, targets, points a week a standard deviation of one:    0: 0% -0.0115 | 0.4: 15% +0.0134 | 0.7: 72% +0.0551 | 1.0: 88% +0.1054   (60 tries each; correlation)
 look 3, summer, points a week a standard deviation of the move: 0: 6% +0.0032 | 0.2: 57% +0.0756 | 0.3: 83% +0.1115 | 0.5: 99% +0.1817   (180 tries each; correlation)

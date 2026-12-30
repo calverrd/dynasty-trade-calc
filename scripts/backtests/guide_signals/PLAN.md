@@ -19,6 +19,7 @@ The bust list: the highest odds in rounds 1-5 and in 6-10, as many as the tab ha
 2. In 8 or more of the 11 seasons.
 3. Its list flops more often than the Avoids.
 4. Said and did within 8 points in every band (under 15%, 15-25, 25-35, 35 and up) of 60 men or more.
+5. *(added before the run)* The signs do it, not the level: the error is also lower than that of the tab's odds with only their level learned again, the 95% range wholly below 0. The new odds may set their level freely each season; without this rule a look could pass because the tab's odds sat a little high or low, with no sign helping.
 
 **Look 2, targets.** Eight new signals beside the eleven, in the site's own fit, nothing else changed: how much the draft expects of the other backs, receivers and tight ends on his team · how early his quarterback goes · air yards a target (WR, TE) · yards after the catch a catch · a back's share of runs of 10 or more yards · a quarterback's expected points added a pass
 play · NFL draft pick, years 1-3 · his target share against the season before. All of it has to hold:
@@ -31,7 +32,7 @@ play · NFL draft pick, years 1-3 · his target share against the season before.
 1. Its correlation with what the price and the call missed: the 95% range over the seven summers leaves out 0.
 2. The same way in 6 or more of the 7.
 
-**What each can see** (`--power`, dealt signs with an effect put in; `out/power.txt`). Nothing put in: look 1 passed 0 of 60, look 2 0 of 60, look 3 6 in 100. Look 1 finds a sign worth 0.4 log-odds (flops 26% against 34% for one standard deviation) 62% of the time and one of 0.3 a third of the time. Look 2 finds one signal worth 0.7 points a week 72% of the time and one of 0.4 only 15%: eight signals that know nothing cost the
+**What each can see** (`--power`, dealt signs with an effect put in; `out/power.txt`). Nothing put in: look 1 passed 0 of 60, look 2 0 of 60, look 3 6 in 100. Look 1 finds a sign worth 0.4 log-odds (flops 26% against 34% for one standard deviation) 60% of the time and one of 0.3 28% of the time. Look 2 finds one signal worth 0.7 points a week 72% of the time and one of 0.4 only 15%: eight signals that know nothing cost the
 call 0.012 of its 0.17, and they have to earn that back first. Look 3 finds 0.3 points a week for one standard deviation of the move 83% of the time and 0.2 57%. So looks 1 and 2 can miss small real gains; a fail doesn't show there is nothing.
 Three looks: at 95% each, the chance that one passes on luck alone is a few in a hundred for 1 and 2 with their second conditions, and 6 in 100 for look 3. Said with any pass.
 
@@ -48,6 +49,7 @@ Rookies and young players of the 2024 to 2026 draft classes are among these rows
 - How many men have each sign and its spread (`--count`), and that 26.0% of picks 1-120 flopped (the tab's record has it).
 - An early self-test took a sign out on real flops and showed that a back's touches moved 2021's odds by less than 0.1 point: a glimpse that this sign weighs about nothing. It stays in. The self-test uses made-up flops now.
 - The tab's record on these seasons, J87's and J89's results.
+- After filing and before any run (Dec 30, 5:25 p.m.): rule 5 of look 1, `--power` again for look 1 (rules 1, 2 and 5), a self-test with flop odds that are only at the wrong level: the error falls and the look doesn't pass. No real result was scored.
 
 ## Where I'd look hardest for my own error
 - **The seasons have been asked a lot:** about 65 signals, three ways to pick darts, J89. The eleven were picked on them; the eight and the seven come from people who had seen these seasons. The old report lists some of the 65 by kind and not all by name: age, workload, last season against price and the experts' disagreement were tried there **for the call** and left out.
@@ -59,4 +61,4 @@ Rookies and young players of the 2024 to 2026 draft classes are among these rows
 - **Weights learned on 2012-2015 are the thinnest,** and 2016 is called from four seasons.
 
 ## Files
-`lab.py --selftest` (29), `--count`, `--power`, `--run` once: `out/lab.txt`.
+`lab.py --selftest` (30), `--count`, `--power`, `--run` once: `out/lab.txt`.

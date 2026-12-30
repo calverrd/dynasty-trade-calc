@@ -3,7 +3,7 @@
     P=~/draft_lab/venv/bin/python
     $P -W ignore lab.py --selftest     # made-up effects, dealt signals, a leak test, broken inputs
     $P -W ignore lab.py --count        # how many men have each sign; no results
-    $P -W ignore lab.py --power        # what each look can see, from dealt signs and made-up results
+    $P -W ignore lab.py --power [1]    # what each look (or only look 1) can see, from dealt signs and made-up results
     $P -W ignore lab.py --run          # the one run: out/lab.txt
 
 Reads ~/guide_lab (J87's rows and the redraft site's own code), data/stats, nflverse's weekly player file and draft picks. Prints totals and weights, never a player's result.
@@ -125,9 +125,9 @@ def push(X, y, off, pull=PULL):
 
 
 def busts(ok, s, y_=flop):
-    """season s, from the seasons before it only: (his rows, the tab's flop odds, ours, the weights)"""
+    """season s, from the seasons before it only: (his rows, the tab's flop odds, ours, the weights, the tab's with only their level learned again)"""
     past = [dict(r) for r in ok if r["season"] < s]; F.set_calls(past, sorted({r["season"] for r in past}), lambda y: [r for r in past if r["season"] != y], "inner"); c = F.fit_odds(past, "inner"); now = [r for r in ok if r["season"] == s]
-    z = z_risk(past); o, q = base(past, "inner", c), base(now, "earlier", c); w = push(z(past), np.array([y_(r) for r in past], float), o); X = z(now); return now, sig(q), sig(q + np.column_stack([X, np.ones(len(X))]) @ w), w
+    z = z_risk(past); o, q = base(past, "inner", c), base(now, "earlier", c); y = np.array([y_(r) for r in past], float); w = push(z(past), y, o); X = z(now); return now, sig(q), sig(q + np.column_stack([X, np.ones(len(X))]) @ w), w, sig(q + push(np.zeros((len(past), 0)), y, o)[0])
 
 
 def fifth(now, score, n=None):
@@ -145,20 +145,20 @@ ll = lambda y, p: -(y * np.log(p) + (1 - y) * np.log(1 - p))
 
 
 def look1(ok, say, seasons=GRADED, y_=flop):
-    d, L, W, Q = [], defaultdict(list), [], []
+    d, L, W, Q, v5 = [], defaultdict(list), [], [], []
     for s in seasons:
-        now, a, b, w = busts(ok, s, y_); y = np.array([y_(r) for r in now], float); e = np.array([r["adp"] <= TOP for r in now]); d.append(float((ll(y, b) - ll(y, a))[e].mean())); W.append(w); Q.append(np.column_stack([a, b, y])[e])
+        now, a, b, w, a0 = busts(ok, s, y_); y = np.array([y_(r) for r in now], float); e = np.array([r["adp"] <= TOP for r in now]); d.append(float((ll(y, b) - ll(y, a))[e].mean())); v5.append(float((ll(y, b) - ll(y, a0))[e].mean())); W.append(w); Q.append(np.column_stack([a, b, y])[e])
         av = {id(r) for r in bench.ours(now, COEF[s])["avoid"]}; n = [sum(id(r) in av for r in now if lo < r["adp"] <= hi) for _, lo, hi in F.POOLS]; lists = dict(ours=fifth(now, b, n), tab=fifth(now, a, n), avoid=[i for i, r in enumerate(now) if id(r) in av], everyone=[i for i in range(len(now)) if e[i]])
         for k, v in lists.items(): L[k].append([(y[i], now[i]) for i in v])
     lo, hi = rng(d); Q = np.vstack(Q); R = {f"1 a lower error than the tab's flop odds, picks 1-{TOP}: {np.mean(d):+.4f} [95% {lo:+.4f}, {hi:+.4f}]": hi < 0, f"2 in {NEED} or more of {len(d)} seasons ({sum(x < 0 for x in d)})": sum(x < 0 for x in d) >= NEED}
     say(f"\nLOOK 1, BUSTS. A flop: {F.FLOP:.0f}+ points a week below his price, a missed week counted as a waiver player's. Log loss a man, by season: " + " ".join(f"{s} {x:+.4f}" for s, x in zip(seasons, d))); share = {k: np.mean([y for v in x for y, _ in v]) for k, x in L.items()}
     C = {s: bench.curves(ok, s) for s in seasons}
     for k, name in (("ours", "our bust list"), ("tab", "the tab's own flop odds, same number"), ("avoid", "the tab's Avoids"), ("everyone", "everyone in rounds 1-10")):
-        m = [r for v in L[k] for _, r in v]; g = [x for x in (bench.gap(r, C[r["season"]][r["pos"]] if False else C) for r in m) if x is not None]; say(f"  {name:<38} n {len(m):>4} | flopped {share[k]:.1%} | against the price {np.mean([r['vs_price_ppr'] for r in m]):+.2f} a week | 4+ a week below {np.mean([r['vs_price_ppr'] <= -4 for r in m]):.1%} | points a game, 8+ games: 2+ below {np.mean([x <= -2 for x in g]):.0%}, 4+ below {np.mean([x <= -4 for x in g]):.0%} of {len(g)}")
+        m = [r for v in L[k] for _, r in v]; g = [x for x in (bench.gap(r, C) for r in m) if x is not None]; say(f"  {name:<38} n {len(m):>4} | flopped {share[k]:.1%} | against the price {np.mean([r['vs_price_ppr'] for r in m]):+.2f} a week | 4+ a week below {np.mean([r['vs_price_ppr'] <= -4 for r in m]):.1%} | points a game, 8+ games: 2+ below {np.mean([x <= -2 for x in g]):.0%}, 4+ below {np.mean([x <= -4 for x in g]):.0%} of {len(g)}")
     per = [np.mean([y for y, _ in a]) - np.mean([y for y, _ in b]) for a, b in zip(L["ours"], L["avoid"])]; lo, hi = rng(per, .1); R[f"3 our list flops more often than the Avoids: {100 * (share['ours'] - share['avoid']):+.1f} points (by season {100 * np.mean(per):+.1f} [90% {100 * lo:+.1f}, {100 * hi:+.1f}])"] = share["ours"] > share["avoid"]; far = []
     say("  said and did, our odds: ", end="")
     for a, b in ((0, .15), (.15, .25), (.25, .35), (.35, 1)): m = (Q[:, 1] >= a) & (Q[:, 1] < b); say(f"{a:.0%}-{b:.0%}: {Q[m, 1].mean():.1%} and {Q[m, 2].mean():.1%} ({m.sum()})   " if m.any() else "", end=""); far += [a] if m.sum() >= BAND and abs(Q[m, 1].mean() - Q[m, 2].mean()) > OFF else []
-    say(""); R[f"4 said and did within {100 * OFF:.0f} points in every band of {BAND} men or more"] = not far; k = len(RISK); w = W[-1]
+    say(""); R[f"4 said and did within {100 * OFF:.0f} points in every band of {BAND} men or more"] = not far; lo, hi = rng(v5); R[f"5 the signs do it, not the level: a lower error than the tab's odds with only their level learned again: {np.mean(v5):+.4f} [95% {lo:+.4f}, {hi:+.4f}]"] = hi < 0; k = len(RISK); w = W[-1]
     say(f"  weights on 2012-{max(seasons) - 1} (log-odds for one standard deviation; + means more flops): " + " | ".join(f"{p}: " + ", ".join(f"{s} {w[j] + P.POS_DEPART * w[k * (1 + i) + j]:+.2f}" for j, s in enumerate(RISK)) for i, p in enumerate(POS))); return R, d
 
 
@@ -205,8 +205,8 @@ def load():
 
 
 def one1(job):
-    """a made-up set of flops: from the tab's odds and e times one dealt sign"""
-    e, seed = job; g = np.random.default_rng(seed); q = dealt(OK, "risk", seed); j = RISK[seed % len(RISK)]; z = z_risk(q)(q)[:, RISK.index(j)]; b = base([dict(r, c=r.get("earlier", 0.0)) for r in q], "c", COEF[2026]); y = g.random(len(q)) < sig(b + e * z); [r.__setitem__("made", bool(v)) for r, v in zip(q, y)]; R, d = look1(q, quiet, y_=lambda r: r["made"]); return all(list(R.values())[:2]), float(np.mean(d))
+    """a made-up set of flops: from the tab's odds and e times one dealt sign (a third number: every odds moved that much, a level and no sign)"""
+    e, seed, *up = job; g = np.random.default_rng(seed); q = dealt(OK, "risk", seed); j = RISK[seed % len(RISK)]; z = z_risk(q)(q)[:, RISK.index(j)]; b = base([dict(r, c=r.get("earlier", 0.0)) for r in q], "c", COEF[2026]); y = g.random(len(q)) < sig(b + e * z + sum(up)); [r.__setitem__("made", bool(v)) for r, v in zip(q, y)]; R, d = look1(q, quiet, y_=lambda r: r["made"]); held = {k[0]: v for k, v in R.items()}; return all(held[k] for k in "125"), float(np.mean(d))
 
 
 def one2(job):
@@ -228,12 +228,12 @@ def one3(job):
 def take(ok, coef): global OK, COEF; OK, COEF = ok, coef
 
 
-def power(ok, n=60):
+def power(ok, n=60, only="123"):
     from concurrent.futures import ProcessPoolExecutor
-    print("What each look can see: dealt signs with an effect of a known size put in. Share that pass rules 1 and 2, and the average gain")
+    print("What each look can see: dealt signs with an effect of a known size put in. Share that pass rules 1 and 2 (look 1: 1, 2 and 5), and the average gain")
     with ProcessPoolExecutor(6, initializer=take, initargs=(ok, COEF)) as ex:
         for name, f, grid, unit in (("1 busts", one1, (0, .2, .3, .4), "log-odds a standard deviation of one sign"), ("2 targets", one2, (0, .4, .7, 1.0), "points a week a standard deviation of one signal"), ("3 summer", one3, (0, .2, .3, .5), "points a week a standard deviation of the rise")):
-            for e in grid: r = list(ex.map(f, [(e, i) for i in range(n * (3 if name[0] == "3" else 1))])); print(f"  look {name}, {e} {unit}: {np.mean([a for a, _ in r]):.0%} pass, average {np.mean([b for _, b in r]):+.4f} ({len(r)} tries)", flush=True)
+            for e in grid if name[0] in only else (): r = list(ex.map(f, [(e, i) for i in range(n * (3 if name[0] == "3" else 1))])); print(f"  look {name}, {e} {unit}: {np.mean([a for a, _ in r]):.0%} pass, average {np.mean([b for _, b in r]):+.4f} ({len(r)} tries)", flush=True)
 
 
 def count(ok):
@@ -256,7 +256,7 @@ def selftest(rows, ok):
     for j in NEW: k = [dict(r, new={**r["new"], j: None}) for r in ok if r["season"] <= s]; calls(k, "all19", lambda y: [r for r in k if r["season"] < y], [s], True); check(np.abs(np.array(pick(k, "all19")) - np.array(pick(ok, "all19"))).max() > .005, f"without {j} some calls move")
     q = [r for r in ok if r["season"] <= s]; Z = z_risk(q)(q)      # made-up flops, so that no real weight is seen here
     for i, j in enumerate(RISK): y = g.random(len(q)) < sig(-1 + .5 * Z[:, i]); m = [dict(r, made=bool(v)) for r, v in zip(q, y)]; k = [dict(r, risk={**r["risk"], j: None}) for r in m]; check(np.abs(busts(k, s, lambda r: r["made"])[2] - busts(m, s, lambda r: r["made"])[2]).max() > .02, f"without {j} some flop odds move")
-    take(ok, COEF); p1 = [one1((.6, i)) for i in range(3)]; check(sum(a for a, _ in p1) >= 2, "look 1 finds a big planted sign"); p0 = [one1((0, i)) for i in range(4)]; check(sum(a for a, _ in p0) <= 1, "and doesn't pass dealt ones"); p2 = [one2((1.5, i)) for i in range(3)]; check(sum(a for a, _ in p2) >= 2, "look 2 finds a big planted signal"); p0 = [one2((0, i)) for i in range(4)]; check(sum(a for a, _ in p0) <= 1, "and doesn't pass dealt ones"); p3 = [one3((2.5, i)) for i in range(4)]; check(sum(a for a, _ in p3) >= 3, "look 3 finds a big planted rise")
+    take(ok, COEF); p1 = [one1((.6, i)) for i in range(3)]; check(sum(a for a, _ in p1) >= 2, "look 1 finds a big planted sign"); p0 = [one1((0, i)) for i in range(4)]; check(sum(a for a, _ in p0) <= 1, "and doesn't pass dealt ones"); up = [one1((0, i, .6)) for i in range(3)]; check(all(b < -.01 for _, b in up) and not any(a for a, _ in up), "nor flop odds that are only at the wrong level: the error falls, the look doesn't pass"); p2 = [one2((1.5, i)) for i in range(3)]; check(sum(a for a, _ in p2) >= 2, "look 2 finds a big planted signal"); p0 = [one2((0, i)) for i in range(4)]; check(sum(a for a, _ in p0) <= 1, "and doesn't pass dealt ones"); p3 = [one3((2.5, i)) for i in range(4)]; check(sum(a for a, _ in p3) >= 3, "look 3 finds a big planted rise")
     X = g.normal(size=(4000, 2)); off = g.normal(size=4000); y = g.random(4000) < sig(off + X @ [.5, 0] + .3); w = push(X, y.astype(float), off, 1.0); check(abs(w[0] - .5) < .12 and abs(w[1]) < .12 and abs(w[2] - .3) < .12, "the ridge logistic finds planted weights"); check(np.abs(push(X, y.astype(float), off, 1e7)[:2]).max() < .01, "and a hard pull leaves the tab's odds alone")
     r = next(r for r in rows if r["name"] == "Justin Jefferson" and r["season"] == 2023); check(abs(r["prev"]["ay"] / r["prev"]["tgt"] - r["new"]["depth"]) < .35, "air yards a target: two sources agree on one man"); check(all(r["risk"]["rookie"] in (0.0, 1.0, None) for r in rows) and all(r["new"]["capital"] is None for r in rows if r["yexp"] is not None and r["yexp"] >= YOUNG), "rookies and draft capital only where they belong")
     global WEEKLY; keep, WEEKLY = WEEKLY, WEEKLY.format(2015)      # every year reads 2015's file
@@ -270,7 +270,7 @@ def main():
     rows, ok = load(); print(f"{len(ok)} player seasons, 2012-2026, picks 1-200; results Weeks 1-15")
     if "--count" in sys.argv: return count(ok)
     if "--selftest" in sys.argv: return selftest(rows, ok)
-    if "--power" in sys.argv: return power(ok)
+    if "--power" in sys.argv: return power(ok, only=sys.argv[-1] if sys.argv[-1].isdigit() else "123")
     if "--run" in sys.argv:
         out = os.path.join(HERE, "out", "lab.txt"); assert not os.path.exists(out), f"{out} is there: this runs once"; L = []
         def say(s="", end="\n"): print(s, end=end, flush=True); L.append(s + end)
