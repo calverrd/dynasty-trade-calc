@@ -45,7 +45,18 @@ def season(y, weeks, lines, off, snaps=True, final=True):
             "players": {g: {"n": g, "pos": "WR", "sl": "", "rows": [[w, t, "ZZ", 30 if snaps else None] for w, t in ws.items()]} for g, ws in lines.items()}}
 
 
-def run(y, weeks, lines, off, ros, inj=(), late=(), **k):   # late: (team, week) on the schedule with no stats in
+SF = ["game_type", "week", "pfr_player_id", "position", "team", "offense_snaps", "offense_pct"]
+WF = ["player_id", "week", "season_type", "targets", "carries", "receiving_yards"]
+
+
+def snap_files(t, rows):   # rows: (id, week, team, snaps, share, he has a target); the ids go through players.csv, as nflverse's do
+    put(os.path.join(t, "c.csv"), SF, [{"game_type": x[0] if x else "REG", "week": w, "pfr_player_id": f"pfr-{g}", "position": "WR", "team": tm, "offense_snaps": n, "offense_pct": pct} for g, w, tm, n, pct, _, *x in rows])
+    put(os.path.join(t, "w.csv"), WF, [{"player_id": g, "week": w, "season_type": "REG", "targets": 1 if box else 0, "carries": "", "receiving_yards": 0} for g, w, *_, box in [r[:6] for r in rows]])
+    put(os.path.join(t, "players.csv"), ["gsis_id", "pfr_id"], [{"gsis_id": g, "pfr_id": f"pfr-{g}"} for g in dict.fromkeys(r[0] for r in rows)] + [{"gsis_id": "noid", "pfr_id": ""}])
+    return bm.read_snaps(os.path.join(t, "c.csv"), os.path.join(t, "w.csv"), bm.pfr_ids(t))
+
+
+def run(y, weeks, lines, off, ros, inj=(), late=(), on=(), **k):   # late: (team, week) on the schedule with no stats in; on: men with snaps and no stat line, as snap_files has them
     with tempfile.TemporaryDirectory() as t:
         rp, ip = os.path.join(t, "r.csv"), os.path.join(t, "i.csv")
         put(rp, RF, [{"season": y, "team": tm, "position": k2.get("pos", "WR"), "status": s, "full_name": g, "gsis_id": g, "sleeper_id": k2.get("sl", ""), "week": w,
@@ -58,7 +69,8 @@ def run(y, weeks, lines, off, ros, inj=(), late=(), **k):   # late: (team, week)
         put(gp, ["season", "game_type", "week", "home_team", "away_team"], [{"season": y, "game_type": "REG", "week": w, "home_team": tm, "away_team": "ZZ"} for tm, w in
             {(r[1], r[0]) for r in F["def"]["rows"]} | set(late)] + [{"season": y - 1, "game_type": "REG", "week": w, "home_team": "AA", "away_team": "BB"} for w in range(1, 18)]
             + [{"season": y, "game_type": "WC", "week": w, "home_team": "AA", "away_team": "BB"} for w in range(1, 18)])   # last season's games and the playoffs aren't this schedule
-        return bm.build(F, rost, ended, bm.read_injuries(ip), {}, bm.read_sched(gp, y)), F
+        played, counted = snap_files(t, [(g, w, tm, 30, .5, True) for g, ws in lines.items() for w, tm in ws.items()] + list(on)) if y >= bm.FIRST_SNAP and k.get("snaps", True) else ({}, ())
+        return bm.build(F, rost, ended, bm.read_injuries(ip), {}, bm.read_sched(gp, y), played, counted), F
 
 
 reg = {w: "AA" for w in range(1, 9)}                                     # a regular who plays every week, so AA's games have snap counts
@@ -75,7 +87,7 @@ out, _ = run(2024, 3, {"reg": reg, "regb": {w: "BB" for w in reg}, **{f"m{i}": {
              everyone + [(f"m{i}", w, "AA", *(("ACT", "A01") if w != 2 else (s, d))) for i, (s, d, _) in enumerate(codes) for w in (1, 2, 3)])
 for i, (s, d, want) in enumerate(codes):
     r = R(out, f"m{i}")
-    ok(f"code {s} {d or '-'} reads {want or 'unknown'}", r and r[0][:3] == [2, 2, "AA"] and (r[0][3] if len(r[0]) > 3 else "") == want, r)
+    ok(f"code {s} {d or '-'} reads {want or 'unknown'}", r and r[0][:3] == [2, 2, "" if want == "none" else "AA"] and (r[0][3] if len(r[0]) > 3 else "") == want, r)
 # 2016-2018: ACT with no stat line can't be told from inactive, unless the report had him Out
 out, _ = run(2017, 3, {"reg": reg, "a": {1: "AA"}}, {}, everyone + [("a", w, "AA", "ACT", "A01") for w in (1, 2, 3)], [("a", 3, "Knee", "", "Out", "Knee")])
 ok("2017: active with no snaps is 'did not play'; ruled out is 'out'", R(out, "a") == [[2, 2, "AA", "dnp"], [3, 3, "AA", "out", "knee", "Out"]], R(out, "a"))
@@ -89,6 +101,22 @@ for y, res, act in ((2015, "ns", "ns"), (2016, "ir", "dnp"), (2018, "ir", "dnp")
 # no snap counts for the team that week (2011, or a Monday game whose counts aren't in): no claim about snaps
 out, _ = run(2024, 3, {"reg": {1: "AA"}, "a": {1: "AA"}}, {}, everyone + [("a", w, "AA", "ACT", "A01") for w in (1, 2, 3)])
 ok("active, and no snap counts for the team that week: unknown, not 'no snaps'", R(out, "a") == [[2, 3, "AA"]], R(out, "a"))
+
+# on the field with no stat line (the 2016-2025 files list a man only in games he has a stat in): his share of the snaps, whatever the roster file calls him
+act = lambda g, *ws: [(g, w, "AA", "ACT", "A01") for w in ws]  # noqa: E731
+for y, was in ((2017, "dnp"), (2024, "ns")):
+    out, _ = run(y, 5, {"reg": reg, "a": {1: "AA"}}, {}, everyone + act("a", 1, 2, 3, 4, 5), on=[("a", 2, "AA", 14, .22, False), ("a", 3, "AA", 0, 0, False), ("a", 4, "AA", 1, .004, True)])
+    ok(f"{y}: played with no stats, no snaps, played with stats the file leaves out", R(out, "a") == [[2, 2, "AA", "np", 22], [3, 3, "AA", was], [4, 4, "AA", "pk", 1], [5, 5, "AA", was]], R(out, "a"))
+out, _ = run(2024, 6, {"reg": reg, "a": {1: "AA"}, "b": {1: "AA"}, "c": {1: "AA", 3: "AA"}}, {}, everyone + act("a", 1) + [("a", 2, "AA", "INA", "A01"), ("a", 3, "AA", "RES", "R01"), ("a", 4, "AA", "RES", "R01")] + act("b", 1, 2)
+             + [("b", w, "AA", "RES", "R01") for w in (3, 4)] + act("c", 1, 3) + [("c", 2, "AA", "CUT", "W03"), ("n", 1, "AA", "ACT", "A01"), ("k", 1, "AA", "ACT", "A01")],
+             [("a", 2, "Knee", "", "Out", "")], on=[("a", 3, "AA", 9, .15, False), ("b", 5, "AA", 9, .15, False), ("n", 1, "AA", 9, .15, False), ("k", 1, "AA", 9, .15, True), ("b", 6, "AA", 9, .15, False, "POST")])
+ok("the snap counts win over the roster file, and the injury he was out with ends when he plays", R(out, "a")[:3] == [[2, 2, "AA", "out", "knee", "Out"], [3, 3, "AA", "np", 15], [4, 4, "AA", "ir"]], R(out, "a"))
+ok("... in a week the roster file leaves him out too; a playoff game's snaps are no week of the season", R(out, "b") == [[2, 2, "AA", "ns"], [3, 4, "AA", "ir"], [5, 5, "AA", "np", 15], [6, 6, "", "off"]], R(out, "b"))
+ok("cut for a week between two stints with one team: no team, so no opponent", R(out, "c")[0] == [2, 2, "", "none"], R(out, "c"))
+ok("a man with no stat line all season who got on the field is in the file; one whose stats are left out isn't", R(out, "n")[0] == [1, 1, "AA", "np", 15] and "k" not in out, [R(out, "n"), R(out, "k")])
+# a team that hasn't played yet (Week 1 called off, Miami and Tampa Bay in 2017): no crash, no claim
+out, _ = run(2024, 1, {"regb": {1: "BB"}, "x": {1: "BB"}}, {"AA": [1]}, everyone[:1] + everyone[8:9] + [("h", 1, "AA", "RES", "R01"), ("x", 1, "BB", "ACT", "A01")])
+ok("a team with no game yet doesn't stop the season", R(out, "reg") is None and (R(out, "h") is None or R(out, "h")[0][3] in ("bye", "nog")), [R(out, "reg"), R(out, "h")])
 
 # before 2016: the status is where he ended the season
 out, _ = run(2010, 8, {"reg": {w: t for w, t in reg.items() if w != 5}, "ended": {1: "AA", 2: "AA"}, "mid": {1: "AA", 6: "AA"}, "cut": {1: "AA"}}, {"AA": [5]},
@@ -134,7 +162,7 @@ L = {"reg": {w: "AA" for w in range(1, 7) if w not in (3, 6)}, "regb": {w: "BB" 
 out, _ = run(2024, 6, L, {"AA": [3, 6], "BB": [5]}, [r for r in everyone if r[1] < 7], late=[("AA", 3), ("BB", 5)], final=False)
 ok("a game on the schedule with no stats in is 'late', not a bye, and doesn't use his bye up", R(out, "reg") == [[3, 3, "AA", "late"], [6, 6, "AA", "bye"]] and R(out, "regb") == [[5, 5, "BB", "late"]], [R(out, "reg"), R(out, "regb")])
 # the same man twice in a week: the active row wins
-out, _ = run(2012, 2, {"reg": reg, "a": {1: "AA"}}, {}, everyone + [("a", 1, "AA", "ACT", "A01"), ("a", 2, "AA", "TRC", "A01"), ("a", 2, "AA", "ACT", "I01")])
+out, _ = run(2013, 2, {"reg": reg, "a": {1: "AA"}}, {}, everyone + [("a", 1, "AA", "ACT", "A01"), ("a", 2, "AA", "TRC", "A01"), ("a", 2, "AA", "ACT", "I01")])
 ok("listed twice, active and inactive: active", R(out, "a") == [[2, 2, "AA", "ns"]], R(out, "a"))
 
 # 3. the injury
@@ -155,6 +183,11 @@ ok("too few players in a finished season", "only 10" in bm.check(2024, dict(list
 ok("... but not in Week 1 of one being played", bm.check(2024, dict(list(many.items())[:10]), None, {**F, "final": False}) == "")
 ok("15% fewer than the old file", "the old file has 500" in bm.check(2024, many, {"weeks": 3, "p": dict.fromkeys(range(500))}, F))
 ok("a reason for a week he has a stat line in", "stat line" in bm.check(2024, {**many, "a": {"r": [[1, 2, "AA", "ir"]]}}, None, F))
+def snap_csvs(raw):   # the snap counts and what goes with them, under the names the script asks for
+    snap_files(raw, [("a", 1, "AA", 30, .5, True)])
+    os.rename(os.path.join(raw, "c.csv"), os.path.join(raw, "snap_counts_2024.csv")), os.rename(os.path.join(raw, "w.csv"), os.path.join(raw, "stats_player_week_2024.csv"))
+
+
 with tempfile.TemporaryDirectory() as t:   # the whole script: a roster file cut short keeps the old file, and the run ends 1
     raw, st = os.path.join(t, "raw"), os.path.join(t, "stats")
     os.makedirs(raw), os.makedirs(os.path.join(st, "missed"))
@@ -162,6 +195,7 @@ with tempfile.TemporaryDirectory() as t:   # the whole script: a roster file cut
     json.dump(season(2024, 3, {"a": {1: "AA"}}, {}), open(os.path.join(st, "2024.json"), "w"))
     put(os.path.join(raw, "roster_weekly_2024.csv"), RF, [{"week": 1, "game_type": "REG", "gsis_id": "a", "team": "AA", "status": "ACT", "status_description_abbr": "A01", "position": "WR"}])
     put(os.path.join(raw, "injuries_2024.csv"), IF, [])
+    snap_csvs(raw)
     put(os.path.join(raw, "games.csv"), ["season", "game_type", "week", "home_team", "away_team"], [])
     old = '{"season":2024,"weeks":3,"built":"2024-01-01","p":{}}'
     open(os.path.join(st, "missed/2024.json"), "w").write(old)
@@ -177,7 +211,7 @@ class NoNet:   # every download fails
             e = OSError("made up")
             e.code = 404
             raise e
-for gone, says in (("injuries_2024.csv", "2024"), ("roster_weekly_2024.csv", "2024"), ("games.csv", "no schedule")):
+for gone, says in (("injuries_2024.csv", "2024"), ("roster_weekly_2024.csv", "2024"), ("snap_counts_2024.csv", "2024"), ("stats_player_week_2024.csv", "2024"), ("players.csv", "2024"), ("games.csv", "no schedule")):
     with tempfile.TemporaryDirectory() as t:
         import contextlib
         import io
@@ -187,6 +221,7 @@ for gone, says in (("injuries_2024.csv", "2024"), ("roster_weekly_2024.csv", "20
         json.dump(season(2024, 3, {"a": {1: "AA"}}, {}, final=False), open(os.path.join(st, "2024.json"), "w"))
         put(os.path.join(raw, "roster_weekly_2024.csv"), RF, [{"week": w, "game_type": "REG", "gsis_id": "a", "team": "AA", "status": "ACT", "status_description_abbr": "A01", "position": "WR"} for w in (1, 2, 3)])
         put(os.path.join(raw, "injuries_2024.csv"), IF, [])
+        snap_csvs(raw)
         put(os.path.join(raw, "games.csv"), ["season", "game_type", "week", "home_team", "away_team"], [])
         open(os.path.join(st, "missed/2024.json"), "w").write(old)
         net, argv, bm.urllib, sys.argv = bm.urllib, sys.argv, NoNet, ["build_missed.py", raw, st]
@@ -224,9 +259,16 @@ for y in [s["season"] for s in idx["seasons"] if s["season"] >= bm.FIRST and s["
         if y != idx["current"] or M["built"] >= F["built"]:
             clash += bool(has & why)
         gaps += bool(set(range(1, upto + 1)) - has - why) and y != idx["current"]
-        odd += any(len(r) > 3 and r[3] not in set(bm.RES.values()) | set(bm.STATUS.values()) | {"", "res", "off", "out", "ns", "dnp", "bye", "nog", "late"} for r in M["p"].get(g, {"r": []})["r"])
+        odd += any(len(r) > 3 and r[3] not in set(bm.RES.values()) | set(bm.STATUS.values()) | {"", "res", "off", "out", "ns", "dnp", "np", "pk", "bye", "nog", "late"} for r in M["p"].get(g, {"r": []})["r"])
 ok(f"{n} player-seasons: no reason given for a week with a stat line", n > 10000 and not clash, clash)
 ok("... every other week has an entry (finished seasons)", not gaps, gaps)
 ok("... and every code is one the page knows", not odd, odd)
+# men on the field without a stat line, 2016-2025: 723 to 1,040 weeks a season when this was built (nflverse's snap counts); each has a team and a share of 1 to 100
+M = {y: json.load(open(os.path.join(D, "missed", f"{y}.json")))["p"] for y in range(2013, 2026)}
+on = {y: [(g, r) for g, o in m.items() for r in o["r"] if len(r) > 3 and r[3] in ("np", "pk")] for y, m in M.items()}
+ok("2016-2025: every season has hundreds of weeks played with no stats, 2013-2015 none (those files list every game he took a snap in)", all(len(v) > 500 if y > 2015 else not v for y, v in on.items()), {y: len(v) for y, v in on.items()})
+ok("... each with his team and a share from 1 to 100", all(r[2] and isinstance(r[4], int) and 1 <= r[4] <= 100 for v in on.values() for _, r in v))
+who = {p["n"]: g for g, p in json.load(open(os.path.join(D, "2025.json")))["players"].items()}
+ok("2025: Adam Thielen's Weeks 5 and 9 and Brandin Cooks's Weeks 10 and 14 read played", [[r[0], r[3], r[4]] for n in ("Adam Thielen", "Brandin Cooks") for r in M[2025][who[n]]["r"] if len(r) > 3 and r[3] == "np"] == [[5, "np", 22], [9, "np", 6], [10, "np", 50], [14, "np", 36]], [M[2025][who[n]] for n in ("Adam Thielen", "Brandin Cooks")])
 print(f"{good} passed, {bad} failed")
 sys.exit(1 if bad else 0)

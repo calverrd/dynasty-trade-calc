@@ -4,12 +4,16 @@ their byes and games they may have missed due to injury"). Read by the player ca
 (index.html statsWeeks). Display only: no model, projection, value or odds reads it.
 
 Usage: python build_missed.py RAW_DIR STATS_DIR [--rebuild] [--seasons 2025,2026]
-  RAW_DIR gets nflverse's roster_weekly_YYYY.csv (2002 on), injuries_YYYY.csv (2009 on) and games.csv (the schedule). By default the current season is
-  built, plus any earlier one with no file yet. A season that fails its checks keeps its old file, and the run ends 1.
+  RAW_DIR gets nflverse's roster_weekly_YYYY.csv (2002 on), injuries_YYYY.csv (2009 on), snap_counts_YYYY.csv and the weekly stats (2013 on), players.csv
+  and games.csv (the schedule). By default the current season is built, plus any earlier one with no file yet. A season that fails its checks keeps its
+  old file, and the run ends 1.
 
 Output: {season, weeks, built, p: {gsis id: {r: [[first week, last week, team, code, injury, report status, report week], ...]}}}
   Runs of weeks he has no stat line in, whether his team played or not; trailing empty fields are left off. A man with no stat
   line all season also has n, pos and s (Sleeper id), so his card can find him.
+  "np" (played, no stats) and "pk" (played, and data/stats leaves out what he did) come from the snap counts, and their fifth field is his share of the
+  offense's snaps, a whole number. The 2016-2025 files of data/stats list a man only in games he has a stat in (2013-2015 and 2026 list every
+  game he took a snap in), so having no line there never means he didn't play. (Dec 29 2026: Gemini found them reading "No offensive snaps" or "Did not play": 7,824 weeks.)
 
 What nflverse's files can and can't say (checked Dec 29 2026 against how often the men under each code have a stat line):
   2016 on     status is that week's: RES has no stat line (but for 8 rows in 2016). 2016-2018 don't say who was inactive on game day: ACT with no
@@ -32,7 +36,7 @@ from collections import Counter, defaultdict
 from datetime import datetime, timezone
 
 REL = "https://github.com/nflverse/nflverse-data/releases/download"
-FIRST, FIRST_INJ = 2002, 2009          # the first seasons nflverse has weekly rosters and injury reports for
+FIRST, FIRST_INJ, FIRST_SNAP = 2002, 2009, 2013   # the first seasons nflverse has weekly rosters, injury reports and snap counts for (its 2012 snap file is empty)
 WEEKLY_STATUS, GAME_DAY = 2016, 2019   # status is the week's from here on; INA (inactive on game day) is told apart from here on
 POS = {"QB", "RB", "WR", "TE"}
 # nflverse's roster files spell some teams another way, by era; data/stats uses today's
@@ -49,8 +53,9 @@ RES = {"R01": "ir", "R48": "ir",                          # injured reserve; 48 
 STATUS = {"PUP": "pup", "RSN": "nfi", "SUS": "sus", "EXE": "ex", "DEV": "ps", "INA": "ina", "ACT": "act", "NWT": "away", "RET": "away",
           "RSR": "cov", "CUT": "none", "UFA": "none", "RFA": "none"}
 MOVED = {"TRC", "TRD", "TRT"}          # a trade's or a claim's own row: it doesn't say where he was that week, so from 2016 on it is as if he weren't listed
-LISTED = {"ir", "res", "pup", "nfi", "cov", "opt", "sus", "ex", "out", "ina", "away"}   # a man with no stat line all season is kept if he has one of these
-FEWEST = 300        # NUMBERS N277: a season's file with fewer players than this isn't written (2002-2026 have 565 to 728)
+BOX = ("attempts", "carries", "targets", "receptions", "passing_yards", "rushing_yards", "receiving_yards", "passing_tds", "rushing_tds", "receiving_tds")   # nflverse's weekly stats: something he did on offense
+LISTED = {"ir", "res", "pup", "nfi", "cov", "opt", "sus", "ex", "out", "ina", "away", "np"}   # a man with no stat line all season is kept if he has one of these
+FEWEST = 300        # NUMBERS N277: a season's file with fewer players than this isn't written (2002-2026 have 565 to 753)
 MAX_DROP = 0.15     # the same 15% build_stats.py's check() allows a season's player count to fall by before it keeps the old file
 
 
@@ -148,20 +153,45 @@ def read_sched(path, y):
         return {(TEAM.get(x[t], x[t]), int(x["week"])) for x in csv.DictReader(f) if x["game_type"] == "REG" and int(x["season"]) == y for t in ("home_team", "away_team")}
 
 
-def build(F, rost, ended, inj, in_file, sched):
-    """F = the season's data/stats file; the runs of weeks each man has no stat line in."""
+def pfr_ids(raw):
+    """the snap counts' player id (Pro Football Reference) -> gsis id, from nflverse's players.csv, as build_stats.py does it"""
+    with open(os.path.join(raw, "players.csv"), encoding="utf-8", newline="") as f:
+        ids = {}
+        for x in csv.DictReader(f):
+            if x.get("pfr_id") and x.get("gsis_id"):
+                ids.setdefault(x["pfr_id"], x["gsis_id"])
+        return ids
+
+
+def read_snaps(snap, stats, ids):
+    """{(gsis id, week): (team, share of the offense's snaps, he has something in the box score)} for every man with an offensive snap, and the team-weeks counted"""
+    did, out, teams = set(), {}, set()
+    with open(stats, encoding="utf-8", newline="") as f:
+        for x in csv.DictReader(f):
+            if x["season_type"] == "REG" and any(float(x.get(c) or 0) for c in BOX):
+                did.add((x["player_id"], int(float(x["week"]))))
+    with open(snap, encoding="utf-8", newline="") as f:
+        for x in csv.DictReader(f):
+            if x["game_type"] != "REG":
+                continue
+            tm, w, g = TEAM.get(x["team"], x["team"]), int(float(x["week"])), ids.get(x["pfr_player_id"])
+            teams.add((tm, w))
+            if g and float(x["offense_snaps"] or 0) > 0:
+                out[(g, w)] = (tm, max(1, round(100 * float(x["offense_pct"] or 0))), (g, w) in did)
+    return out, teams
+
+
+def build(F, rost, ended, inj, in_file, sched, played=None, counted=()):
+    """F = the season's data/stats file; the runs of weeks each man has no stat line in. played, counted: read_snaps"""
     y, W, iw, it = F["season"], F["weeks"], F["cols"].index("w"), F["cols"].index("tm")
-    isnp = F["cols"].index("snp") if "snp" in F["cols"] else None
+    played = played or {}
     dc = F["def"]["cols"]
     games = {(r[dc.index("tm")], r[dc.index("w")]) for r in F["def"]["rows"]}   # team-weeks with a game
-    snaps = set()                                                               # ... with snap counts
     line = defaultdict(dict)                                                    # gsis id -> {week: team} he has a stat line in
     for g, pl in F["players"].items():
         for r in pl["rows"]:
             line[g][r[iw]] = r[it]
             games.add((r[it], r[iw]))
-            if isnp is not None and (r[isnp] or 0) > 0:
-                snaps.add((r[it], r[iw]))
     # a team's first week off is its bye; a second one is a game never played (Buffalo and Cincinnati, Week 17 of 2022)
     # ("late" = on the schedule, but its stats aren't in: a Wednesday run can go ahead without a game)
     idle = {t: [w for w in range(1, W + 1) if (t, w) not in games and (t, w) not in sched] for t in {t for t, _ in games}}
@@ -173,6 +203,8 @@ def build(F, rost, ended, inj, in_file, sched):
         for w in range(1, W + 1):
             if w in line[g]:
                 seen[w] = line[g][w]
+            elif (g, w) in played:
+                seen[w] = played[(g, w)][0]
             elif (g, w) in rost and rost[(g, w)][1] != "none":
                 seen[w] = rost[(g, w)][0]
         if not seen:
@@ -181,6 +213,10 @@ def build(F, rost, ended, inj, in_file, sched):
         for w in range(1, W + 1):
             if w in line[g]:
                 carry = None
+                continue
+            if (g, w) in played:                       # on the field, whatever the roster file calls him
+                tm, pct, box = played[(g, w)]
+                wk[w], carry = [tm, "pk" if box else "np", pct], None
                 continue
             before = next((seen[v] for v in range(w - 1, 0, -1) if v in seen), "")
             after = next((seen[v] for v in range(w + 1, W + 1) if v in seen), "")
@@ -193,15 +229,15 @@ def build(F, rost, ended, inj, in_file, sched):
                 gone = not after and ended.get(g) == "RES"
                 tm, code = (before, "res") if gone else (before if before == after else "", "off")
             else:
-                tm, code = (before if before == after else "", "none" if r else "off")
+                tm, code = ("", "none") if r else (before if before == after else "", "off")   # cut: no team, so no opponent and no bye, even between two stints with one
             # his team's week off: the roster files leave those out, so a man listed the week before or after has it too
             off = [t for t in ([tm] if tm else [seen.get(w - 1), seen.get(w + 1)]) if t and (t, w) not in games]
             if off:
-                wk[w] = [off[0], "late" if (off[0], w) in sched else "bye" if w == idle[off[0]][0] else "nog"]
+                wk[w] = [off[0], "late" if (off[0], w) in sched else "bye" if w == next(iter(idle.get(off[0], ())), w) else "nog"]
                 continue
             b, s = inj.get((g, w), ("", ""))
             if code == "act":
-                code = ("out" if s == "Out" else "" if (tm, w) not in snaps else "dnp" if WEEKLY_STATUS <= y < GAME_DAY else "ns")
+                code = ("out" if s == "Out" else "" if (tm, w) not in counted else "dnp" if WEEKLY_STATUS <= y < GAME_DAY else "ns")
             elif code == "ina" and s == "Out":
                 code = "out"
             if code in ("none", "off", "ps", "sus", "away", "ex", "opt"):
@@ -265,8 +301,14 @@ def main():
         if not get(f"{REL}/weekly_rosters/roster_weekly_{y}.csv", rp) or (y >= FIRST_INJ and not get(f"{REL}/injuries/injuries_{y}.csv", ip)):
             failed.append(y)
             continue
+        # the same for the snap counts: without them a man who played would read as one who didn't
+        cp, wp = os.path.join(raw, f"snap_counts_{y}.csv"), os.path.join(raw, f"stats_player_week_{y}.csv")
+        if y >= FIRST_SNAP and not (get(f"{REL}/snap_counts/snap_counts_{y}.csv", cp) and get(f"{REL}/stats_player/stats_player_week_{y}.csv", wp) and get(f"{REL}/players/players.csv", os.path.join(raw, "players.csv"))):
+            failed.append(y)
+            continue
         rost, ended = read_rosters(rp, y)
-        new = build(F, rost, ended, read_injuries(ip if y >= FIRST_INJ else None), {g: p.get("sl") or "" for g, p in F["players"].items()}, read_sched(os.path.join(raw, "games.csv"), y))
+        played, counted = read_snaps(cp, wp, pfr_ids(raw)) if y >= FIRST_SNAP else ({}, ())
+        new = build(F, rost, ended, read_injuries(ip if y >= FIRST_INJ else None), {g: p.get("sl") or "" for g, p in F["players"].items()}, read_sched(os.path.join(raw, "games.csv"), y), played, counted)
         path = os.path.join(out, f"{y}.json")
         old = json.load(open(path, encoding="utf-8")) if os.path.exists(path) else None
         why = check(y, new, old, F)
