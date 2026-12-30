@@ -87,6 +87,15 @@ jobs:
         continue-on-error: true
         run: python scripts/build_stats.py nflverse_raw data/stats ${{ inputs.rebuild && '--rebuild' || '' }}
 
+      # (Dec 29 2026, owner) data/stats/missed/YYYY.json: why a player has no stat line in a week (injured reserve, ruled out, his
+      # bye), for the player card's game log. nflverse's weekly rosters and injury reports, this season's only. Nothing else reads it:
+      # if it fails, its old file stays and the card says "No stats" for the new week. The run ends red (last step).
+      - name: Build data/stats/missed (why a player missed a week)
+        id: missed
+        if: steps.games.outputs.go != 'false'
+        continue-on-error: true
+        run: python scripts/refresh/build_missed.py nflverse_raw data/stats
+
       # proj=true when data/rookie-y2.json stops before the last stats week or data/proj.json wasn't built today;
       # rookies=true when the rookie tabs weren't built today from the latest stats week
       - name: Which parts are behind the stats?
@@ -332,6 +341,12 @@ jobs:
         if: ${{ !cancelled() && steps.build.outcome == 'failure' }}
         run: |
           echo "::error::One or more seasons failed their checks; their old files were kept (see the Build data/stats log)."
+          exit 1
+
+      - name: Report a failed missed-games file
+        if: ${{ !cancelled() && steps.missed.outcome == 'failure' }}
+        run: |
+          echo "::error::data/stats/missed was not updated: the player card can't say why someone missed the newest week. Everything else is up (see the step log)."
           exit 1
 
   # ---------------- The Rookies 2.0 Beta tab (Dec 22 2026, owner) ----------------
