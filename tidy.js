@@ -70,7 +70,7 @@
       '<div class="td-row"><div class="td-title" role="heading" aria-level="1"></div>'
       + BTNS + '</div><div class="td-sub"><label class="td-lg"><span></span><i hidden>Syncing…</i>' + svg(I.down, 2.4) + '<select aria-label="League"></select></label>'
       + '<span class="td-src"><a href="https://keeptradecut.com" target="_blank" rel="noopener">KeepTradeCut</a> + <a href="https://fantasycalc.com" target="_blank" rel="noopener">FantasyCalc</a></span></div>'
-      + '<button type="button" class="td-new" data-td="league" hidden><b>+ League</b> to see your own team</button>'   // (Dec 30) a first visit, or a league with nobody marked as you: on the page itself, as the old header and a computer's have it, not behind the settings button
+      + '<button type="button" class="td-new" data-td="league" hidden><strong>+ League</strong> to see your own team</button>'   // (Dec 30) a first visit, or a league with nobody marked as you: on the page itself, as the old header and a computer's have it, not behind the settings button
       + '<button type="button" class="td-warn" data-td="sync" hidden></button><nav class="td-tabs" aria-label="Pages in this section"></nav>');
     inner.insertBefore(top, inner.firstChild);
     var bar = el('nav', { id: 'tidyBar', 'aria-label': 'Sections' }, [['team', 'My Team'], ['trade', 'Trade'], ['players', 'Players'], ['models', 'Models'], ['more', 'More']].map(function (b) {
