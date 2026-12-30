@@ -75,7 +75,7 @@ A rule written after the answer is no test. These have a reason to run and no fi
 ## Step 2. Join the branches
 Practised on `january-merge`: ten files clashed and all are solved there. It adds the lab folders, the notes, the 2011 floor in three scripts, one college data job and a fix to the props log. **It changes no page.**
 Do it again on the day (main will have moved), with the same solutions; then the site suites; then the owner's `push`. Three one-time tests that sat on stray branches are now in it: `p2-average-january`,
-`year2-price-fresh`, `rk-v3-prior`. **The page branches after it, in this order** (practised Dec 30): `small-fixes`, `mine-new`, `scout-january` (it holds `scout-labs`), `trade-outlook`, `calc-january-3`; and `draft-live` (odds at the pick for draft night; started Dec 30, off `small-fixes`). Only NUMBERS.md clashes: keep both sides' rows, and N281 from `mine-new`. The syntax
+`year2-price-fresh`, `rk-v3-prior`. **The page branches after it, in this order** (practised Dec 30): `small-fixes`, `mine-new`, `scout-january` (it holds `scout-labs`), `trade-outlook`, `calc-january-3`; `draft-live` (odds at the pick for draft night; started Dec 30, off `small-fixes`); and `board-two` (the Draft Board on Prospects 2.0 all year; off `draft-live`). Only NUMBERS.md clashes: keep both sides' rows, and N281 from `mine-new`. The syntax
 and quick checks pass on the joined tree. What of these goes live when is steps 5 and 6. Take the unused `JAN` switches (J17) out of index.html here.
 
 ## Step 3. The class of 2024, once each, before any refit takes the class in
@@ -116,7 +116,7 @@ Runs beside step 3; the two share nothing. **Order inside it** (Fable, Dec 30): 
    So what's live has no second build yet. Fable, before the swap.
 5. **What reads the old files** (all in one commit): `scripts/backtests/swap_check/SWITCH_LIST.md`, 113 places on Dec 30, held against the code by `readers.py` beside it. Six of them aren't a swap of files and need work first, set out at its top: second- and third-year players
    (2.0 has no odds that move for them), "already hit", the pick-odds table, the bars set on the old odds, facts 2.0's file lacks, the 171 prospects on no mock board. Keep the old files for one offseason, so that it can be undone.
-   **The Draft Board** (owner, Dec 30: "i want it switched over to show the 2.0 model", then "sounds good" to doing it with the rest) is built ahead on `draft-live`.
+   **The Draft Board** (owner, Dec 30: "i want it switched over to show the 2.0 model", then "sounds good" to doing it with the rest) is built ahead on `board-two` (off `draft-live`; Fable and Gemini still to read it).
 6. **The Hold card** adds up the old Year 2-3 odds. Years 2-4 is a different sum: refit it in the same commit.
 7. **A refresh job for Prospects 2.0** (it has none), and `current.py`'s wait for a fourth game taken out before September.
 8. Tiers, track records, "How it works", the pinned scorecard, NUMBERS. Fable, Gemini, then `push`.

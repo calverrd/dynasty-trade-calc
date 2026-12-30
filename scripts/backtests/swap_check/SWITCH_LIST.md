@@ -30,7 +30,7 @@ Also: Prospects 2.0 has no refresh job. The Draft Board and Prospects can work t
 | `index.html · MODEL_P` | Loads the four `predraft-*.json` files into `MODEL`: tier, odds, marks, seasons at each mark, board rank, comps' inputs | Odds, tiers, second-mark odds and marks from Prospects 2.0; the facts (board rank, size, season counts, comps' inputs) stay with the old files, because 2.0's file doesn't have them. Backs' mark 15 -> 14: `sc6` has no 14 for backs, so the counts are rebuilt (gap 5) |
 | `index.html · (top) fetch('./data/rookie-y2.json', { cache: 'no-` | Loads the Year 2-3 odds into `Y2IDX`, their track record by band, and each man's live Year 2 / Year 3 number | Rookies from Rookies 2.0 (Years 2-4, bands of its own). Men in Year 2 and 3: gap 1 |
 | `index.html · pickHitOdds` | A rookie pick's Hit share at its slot | The pick-odds table on the same meaning of a hit: gap 3 |
-| `index.html · sendDraftCtx` | Sends the Draft Board each man's value, odds, label and the pick-odds table | Label words; the board shows Prospects 2.0 for the class whatever this sends (branch `draft-live`) |
+| `index.html · sendDraftCtx` | Sends the Draft Board each man's value, odds, label and the pick-odds table | Label words; the board shows Prospects 2.0 for the class whatever this sends (branch `board-two`) |
 
 ## 2. In index.html: the numbers follow the doors, the rule or the words need work
 | Reader | What it shows | After the switch |
@@ -105,7 +105,7 @@ Also: Prospects 2.0 has no refresh job. The Draft Board and Prospects can work t
 | `index.html` | The page as a file | All of the above, plus the words: `readers.py words` lists the lines |
 | `prospects.html` | The Prospects page: the original list, and the 2.0 view beside it | 2.0 becomes the page; the switch between the two goes. The 2028 watch list stays (it is about being drafted, not hitting) |
 | `bucket-explorer.html` | Profile Buckets: tiers, players, Compare, closest profiles, live odds | Its own loader: the same join as door one; tiers and records from 2.0; `renderY2`'s odds in Compare and the player window |
-| `draft-board.html` | Draft Board: tier, hit %, two sorts, tier runout; the board rank everyone shares | Built on `draft-live`: 2.0 for the class (see there). The board rank stays |
+| `draft-board.html` | Draft Board: tier, hit %, two sorts, tier runout; the board rank everyone shares | Built on `board-two`: 2.0 for the class (see there). The board rank stays |
 
 ## 5. Jobs and scripts
 | Reader | What it shows | After the switch |
