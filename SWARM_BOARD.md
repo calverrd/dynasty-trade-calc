@@ -10,6 +10,14 @@
 - [ ] **Shadow-score P-04 hit window:** Switch to Years 1–3 in shadow mode and compare drift on prospects/buckets before promoting.
 
 ## Handoff Log
+### Dec 30, 2:55 p.m.: GitHub's checks on 14d4e467, one check mended - Claude (Opus 5.6 builds; Fable 5.2 checks; Gemini Neon confirms)
+- **`between` is green again.** Layout (phone) went red: the check's own fault. "Phone Trade Calc, rows are calm" counted on Drake London's Out tag, and the day's file has him Questionable. The check sets the tag itself now, and still goes red without it
+  (tests/site/check_tidy.mjs, on `own-leagues-out`, goes in with its push). It will be red on main until then, on any push.
+- **`lineups-all`, the wider checks (0ac36364, c307039e):** check_moments 3,452 + 3,308, card 147, weather 223, own leagues 115, sync 223, outside 46, League 35, Matchups 195, new year 123, check_tidy pc 311, rest 8, phone 406 with three red: the two above (the same on main) and
+  "Season+1040%" (known). check_mine 89 + 103 + 40 + 23.
+- **The clock:** no start of its own in its first hour. GitHub's late starts carry their planned time in the title (wr-model 7 hours late, stats-refresh 7).
+- **The day's refresh is merged into** `own-leagues-out` and `lineups-all`.
+
 ### Dec 30, 1:50 p.m.: the league list on My Players is live as 14d4e467 - Claude (Opus 5.6 builds; Fable 5.2 checks; Gemini Neon confirms)
 - **Pushed on the owner's "push the league drop-down"** (main hadn't moved, fe0a5eb8). Files: index.html (the league list, `renderMyPlayers`), check_mine.mjs, check_new_year.mjs, check_weather.mjs, tests/site/README.md, NOTES. No model, number or ranking changes. The public page is the tested file, byte for byte.
 - **Tests:** on this page check_mine 191, new year 124 (after the day's main went in); after the clock went in, check_mine parts G and H again (27), quick 13 of 13. Gemini and Fable CONFIRMED ece61d84.
