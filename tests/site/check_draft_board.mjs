@@ -38,7 +38,7 @@ const { chromium } = await import(process.env.PW_MODULE || 'playwright');
 const HUB_HOOK = '    function all() {', PAGE_HOOK = '    function render() {';
 const FX = path.join(ROOT, 'tests/site/fixtures/postdraft');
 const POST = { '/draft_latest.json': 'draft_latest.json', '/data/predraft-wr.json': 'predraft-wr.json', '/data/predraft-rb.json': 'predraft-rb.json',
-  '/data/predraft-te.json': 'predraft-te.json', '/data/predraft-qb.json': 'predraft-qb.json', '/data/predraft-b2s.json': 'predraft-b2s.json' };
+  '/data/predraft-te.json': 'predraft-te.json', '/data/predraft-qb.json': 'predraft-qb.json' };
 const MODE = { post: false, draft: false };
 const srv = http.createServer((q, r) => {
   const u = decodeURIComponent(q.url.split('?')[0]);
@@ -303,7 +303,7 @@ const BAD = /\$\{|\bNaN\b|\bundefined\b|\[object Object\]/;
     S.picks = [0, 1, 2, 3, 5, 6, 7, 8].map((j, i) => mk(O0.order[j], i + 1)); render(); const near = document.querySelectorAll('[data-tile].fell').length; S.picks = keep; document.querySelector('#dbNlSub [data-dbsub="board"]').click(); return { first: O0.order[0].k, f, none, near }; })()`);
   ok(`slid: the player in spot 1 still there at pick 16 is ringed (${JSON.stringify(sl.f)}); nobody is when the first 15 go in order, or when the player in spot 5 is there at pick 9`, sl.near === 0 && sl.f.length === 1 && sl.f[0][0] === sl.first && sl.f[0][1] === '+15' && sl.none === 0, JSON.stringify(sl));
   // the hub's nicknames can land after the data files: whoever goes by another name there must still be found in them
-  const nk = await FJ(`(() => { const A = ALIAS, k = 'WR|kevinconcepcion', has = () => [!!MODEL_DB[k], !!B2DB[k], !!(RADP && RADP['2026'].sf.m[k])], was = has(); ALIAS = {}; KEYED.forEach(f => f()); const without = has(); setAliases(A); return { n: Object.keys(A).length, was, without, after: has() }; })()`);
+  const nk = await FJ(`(() => { const A = ALIAS, k = 'WR|kevinconcepcion', has = () => [!!MODEL_DB[k], !!DLT['2026|' + k], !!(RADP && RADP['2026'].sf.m[k])], was = has(); ALIAS = {}; KEYED.forEach(f => f()); const without = has(); setAliases(A); return { n: Object.keys(A).length, was, without, after: has() }; })()`);
   ok(`nicknames that land after the files: the lookups are built again (KC Concepcion: ${nk.without} without them, ${nk.after} with)`, nk.n > 5 && nk.after.every(Boolean) && nk.was.every(Boolean) && nk.without.some(x => !x), JSON.stringify(nk));
   // real drafts' average picks: a past class goes by them; the next class mixes them in by how many there are
   const ra = await FJ(`(() => { const keepA = RADP, M = model(), PL = pool(M), mk = [...PL.all.values()].sort(byMarket), last = mk[29].k, m = {}; mk.forEach((e, i) => { m[e.k] = i + 1.5; }); m[last] = 1.0;   // everyone else goes where the market has him
