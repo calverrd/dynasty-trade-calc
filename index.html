@@ -3350,9 +3350,9 @@
     const lgNew = (meta, me, set) => { const h = houseOf(meta), e = { ...(h ? { draftOrder: h.draftOrder, draftLottery: !!h.draftLottery } : {}), ...meta, me: me || '', qbValMode: 'auto', ...set }; delete e.kind; return e; };
     // rows: { meta, me, set } go into the list; one that's here already keeps all that was set on it. The first one opens when nothing was open. How many were new
     function addLeagues(rows) {
-      let n = 0, now = false, to = null;
+      let n = 0, now = false, to = null; const fresh = new Set();
       rows.forEach(({ meta, me, set }) => { const have = lgHave(meta.id); if (have) { if (!have.me && me) { have.me = me; if (have.id === activeLeague.id) { activeLeague.me = me; now = true; } } return; }
-        const i = savedLeagues.findIndex(l => l.id === meta.prevId); n++; if (i < 0) { savedLeagues.push(lgNew(meta, me, set)); return; } const up = savedLeagues[i].id === activeLeague.id; savedLeagues[i] = renewed({ ...savedLeagues[i], me: savedLeagues[i].me || me || '' }, meta.id, meta); if (up) to = savedLeagues[i]; });   // last season's league, renewed: this one takes its place, and stays open if it was
+        const i = savedLeagues.findIndex(l => l.id === meta.prevId); n++; if (i < 0) { savedLeagues.push(lgNew(meta, me, set)); fresh.add(meta.id); return; } if (fresh.has(meta.prevId)) { n--; savedLeagues[i] = lgNew(meta, me || savedLeagues[i].me, { ...set, was: [...new Set([...((set || {}).was || []), meta.prevId])] }); fresh.add(meta.id); return; }      /* both its years in one link: the new one, with its own settings */ const up = savedLeagues[i].id === activeLeague.id; savedLeagues[i] = renewed({ ...savedLeagues[i], me: savedLeagues[i].me || me || '' }, meta.id, meta); if (up) to = savedLeagues[i]; });   // last season's league, renewed: this one takes its place, and stays open if it was
       if (!savedLeagues.length) return 0;
       const open = !!to || !activeLeague.id || !savedLeagues.some(l => l.id === activeLeague.id); if (open) { activeLeague = { ...(to || savedLeagues[0]) }; st.A = []; st.B = []; st.tA = ''; st.tB = ''; st.open = null; }
       saveLeaguesToStorage(); applyActiveLeagueConfig(); renderSavedLeaguesModal(); if (open || now) syncLiveSleeperAndFC(true); return n;

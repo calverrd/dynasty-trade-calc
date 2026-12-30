@@ -37,7 +37,7 @@ const [REPO, OUT] = [process.argv[2] || '.', process.argv[3] || 'data/pred-log']
 const { chromium } = await import(process.env.PW_MODULE || 'playwright');
 const setup = process.env.PL_SETUP ? (await import(path.resolve(process.env.PL_SETUP))).setup : null;
 const CARDS_ONLY = process.env.CARDS_ONLY === '1';
-const MY = linkPart(linkText()), WANT = myLeagues().length, noId = t => (MY ? String(t).split(MY).join('#') : String(t)).replace(/\d{12,}/g, '#').replace(/my=[\w-]+/g, 'my=#');
+const MY = linkPart(linkText()), WANT = myLeagues().length, noId = t => (MY ? String(t).split(MY).join('#') : String(t)).replace(/\d{12,}/g, '#').replace(/my=[\w-]+/g, 'my=#').replace(/"[^"\n]*"?/g, q => (q.includes('my=#') ? q : '"#"'));      // what an error quotes can be a piece of what it was reading, a league's name in it
 // GitHub hides only the secret's own text, and an error of Playwright's quotes the address it was opening, link and all: whatever ends this run goes through noId first (Dec 30, Fable)
 for (const k of ['uncaughtException', 'unhandledRejection']) process.on(k, e => { console.error(`page_log: stopped: ${noId((e && e.stack) || e)}`); process.exit(1); });
 
