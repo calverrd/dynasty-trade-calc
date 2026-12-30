@@ -236,6 +236,9 @@ bonuses or D/ST block in that test).
 workflow" button, with the cron line in the job's `slot` box and in the run's title. The jobs keep their own cron lines: a late start that finds the work done stops in its first step. A new scheduled job
 needs: its name in `JOBS` (scripts/clock/clock.py), or in the left-out list of `tests/site/check_clock.py`; the `slot` box, the run title and the `slot` job, copied from trade-log.yml; and
 `(github.event.schedule || inputs.slot)` wherever it asks which line started it. check_clock.py fails until it has them. To stop the clock: Actions → Clock → Disable workflow.
+**Reviews (Dec 30, on 48f61ff6):** Fable: three to fix first (the values job tried four times on a day KeepTradeCut fails; the pass rule had no code for its third part and counted a start as work done; ten planted breaks the check let
+through). Gemini Neon: two; one doesn't hold (the commit step runs when the values read fails, so FantasyCalc's times are saved), the other is meant (a failed projections run gets a second try). Its small one, a person's three starts
+stopping the clock, is mended too. All fixed the same day; needs both to confirm. Not seen on GitHub yet: whether 48 lines of one file each get their own start.
 
 Every workflow (rebuilt from the yml files Dec 9, audit A-04; times are UTC, and GitHub's own starts are often hours late):
 

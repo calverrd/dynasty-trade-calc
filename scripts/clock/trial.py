@@ -87,6 +87,11 @@ class Made:
         if r["job"] == "update-ktc":            # its own gate, on the values' time
             t = clock.last("17 11 * * *", self.now, clock.DAY)
             go = not (r["slot"] and self.values and self.values >= t)
+            if go and r["slot"]:
+                try:
+                    go = not clock.tried(self, r["job"], r["slot"], self.now, r["id"])[0]
+                except clock.Away:
+                    pass
         elif r["job"] == "news":
             go = True
         else:

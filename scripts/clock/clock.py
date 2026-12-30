@@ -8,8 +8,9 @@ a late start comes for work already done, `gate` ends it in seconds.
 
     clock.py tick [--dry]             clock.yml: start what is due (--dry: only say it)
     clock.py gate                     a job's first step, SLOT = the cron line: go=false when this planned time's work is done
-    clock.py values <file> <line>     update-ktc.yml's own gate: skip=true when the values were saved since that line's last planned time
-    clock.py report [days]            planned and real starts of the last days (3), from GitHub's public page, no login
+    clock.py values <file> <line>     update-ktc.yml's own gate: skip=true when the values were saved since that line's last planned time, or when
+                                      a run for the same cron line (SLOT) has already tried
+    clock.py report [days]            the pass rule on the last full days (3), from GitHub's public pages, no login
 
 A job started for a cron line has that line in its run's title, in [brackets]: that is how a start is matched to a planned time.
 """
@@ -18,6 +19,7 @@ import json
 import os
 import re
 import sys
+import tempfile
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -35,6 +37,9 @@ LOOKBACK = D.timedelta(hours=6)
 BRAKE = 3                         # should GitHub ever stop showing our titles, a job is pressed three times at the most, not at every tick for six hours
 DAY = D.timedelta(hours=24)       # a late line's own planned time is looked for this far back (the latest so far was 10.8 hours late)
 WAIT = 10                         # seconds for one answer: 24 calls at the most in a tick, inside clock.yml's 5 minutes
+# The steps whose success means a job's work was done (the start of their names; the first step that has it). Not the run's own colour: a run its gate ended is green too, and one
+# that ends red on purpose (stats-refresh with a game missing) has saved everything. The values job commits whatever it has, so there the read counts too.
+DONE = {"update-ktc": ("Scrape KeepTradeCut", "Commit"), "stats-refresh": ("Commit if anything changed",)}
 
 
 # ---- cron lines
@@ -95,7 +100,7 @@ class Away(Exception):
 
 class GitHub:
     def __init__(self, repo, token="", base=""):
-        self.base = f"{base or 'https://api.github.com'}/repos/{repo}/actions/workflows"
+        self.base = f"{base or 'https://api.github.com'}/repos/{repo}/actions"
         self.head = {"Accept": "application/vnd.github+json", "User-Agent": "Mozilla/5.0", **({"Authorization": f"Bearer {token}"} if token else {})}
 
     def _call(self, url, body=None):
@@ -113,19 +118,30 @@ class GitHub:
 
     def runs(self, job, since):
         q = urllib.parse.urlencode({"per_page": 100, "created": ">=" + since.strftime("%Y-%m-%dT%H:%M:%SZ")})
-        got = self._call(f"/{job}.yml/runs?{q}").get("workflow_runs")
+        got = self._call(f"/workflows/{job}.yml/runs?{q}").get("workflow_runs")
         if not isinstance(got, list):
             raise Away("an answer without a list of runs")
         return [run(x) for x in got]
 
     def start(self, job, slot):
-        self._call(f"/{job}.yml/dispatches", {"ref": "main", "inputs": {"slot": slot}})
+        self._call(f"/workflows/{job}.yml/dispatches", {"ref": "main", "inputs": {"slot": slot}})
+
+    def before(self, job, t):
+        """had the job run by then?"""
+        return bool(self._call(f"/workflows/{job}.yml/runs?{urllib.parse.urlencode({'per_page': 1, 'created': '<=' + t.strftime('%Y-%m-%dT%H:%M:%SZ')})}").get("workflow_runs"))
+
+    def steps(self, id):
+        """[(step, how it ended)] of one run, over all its jobs"""
+        got = self._call(f"/runs/{id}/jobs?per_page=100").get("jobs")
+        if not isinstance(got, list):
+            raise Away("an answer without a list of jobs")
+        return [(s.get("name") or "", s.get("conclusion")) for j in got for s in j.get("steps") or []]
 
 
 def run(x):
     m = re.search(r"\[([^\]]+)\]$", x.get("display_title") or "")
     return dict(id=x["id"], at=D.datetime.fromisoformat(x["created_at"].replace("Z", "+00:00")), slot=m[1] if m else "",
-                event=x.get("event"), over=x.get("status") == "completed", end=x.get("conclusion"))
+                event=x.get("event"), over=x.get("status") == "completed", end=x.get("conclusion"), person=(x.get("actor") or {}).get("type") == "User")
 
 
 # ---- the two decisions
@@ -152,7 +168,7 @@ def tick(gh, now, dry=False, root=ROOT, say=print):
                 say(f"{job}: [{left[0][1]}] is due, but the job is at work now; the next tick looks again")
                 continue
             t, line = left[0]
-            if sum(not r["slot"] and r["event"] == "workflow_dispatch" for r in rs) >= BRAKE:
+            if sum(not r["slot"] and r["event"] == "workflow_dispatch" and not r.get("person") for r in rs) >= BRAKE:      # a person's own starts have no cron line either
                 raise ValueError(f"{BRAKE} started by button since {due[0][0]:%H:%M} without a cron line in the title: are the clock's own starts losing theirs?")
             if not dry:
                 gh.start(job, line)
@@ -190,7 +206,15 @@ def saved_since(path, line, now):
         return False, f"can't read when the values were saved ({type(e).__name__})"
 
 
-# ---- the pass rule's numbers
+def tried(gh, job, line, now, own):
+    """(skip?, why): has another run for this line's last planned time already ended, well or badly? For the values: a day has two tries, one a line, not
+    four (Fable, Dec 30: on a day KeepTradeCut fails, GitHub's own late start of each line came on top of the clock's)"""
+    t = last(line, now, DAY)
+    mine = [r for r in gh.runs(job, t) if r["slot"] == line and r["id"] != own and r["at"] >= t and r["over"] and r["end"] != "cancelled"] if t else []
+    return bool(mine), f"[{line}], planned {t:%a %H:%M} UTC, was tried at {min(r['at'] for r in mine):%a %H:%M} ({mine[-1]['end']})" if mine else f"[{line}] hasn't been tried since its planned time"
+
+
+# ---- the pass rule
 def fires(line, a, b):
     mi, ho, da, mo, wd = parse(line)
     t = a.replace(second=0, microsecond=0)
@@ -202,35 +226,77 @@ def fires(line, a, b):
     return out
 
 
-def lateness(rs, line, a, b):
-    """[(planned, minutes to the first start for it or None, starts that ended well)] of one line, for planned times from a to b"""
+def worked(job, steps):
+    """did a run with these steps do the job's work?"""
+    return all(any(name.startswith(x) and end == "success" for name, end in steps) for x in DONE.get(job, ("Commit",)))
+
+
+def lateness(rs, line, a, b, did):
+    """[(planned, minutes, times the work was done, note)] of one line, for planned times from a to b. Minutes: from the planned time to the start of the
+    first run that did the work; when none did, of the first run (the note says whether it had nothing to do or failed); None when none came"""
     times = fires(line, a, b + DAY)
     out = []
     for t, nxt in zip(times, times[1:] + [b + 2 * DAY]):
         if t < b:
-            mine = sorted((r for r in rs if r["slot"] == line and t <= r["at"] < nxt), key=lambda r: r["at"])
-            out.append((t, (mine[0]["at"] - t).total_seconds() / 60 if mine else None, sum(r["end"] == "success" for r in mine)))
+            mine = sorted((r for r in rs if r["slot"] == line and t <= r["at"] < nxt and r["end"] != "cancelled"), key=lambda r: r["at"])
+            done = [r for r in mine if r["over"] and did(r)]
+            first = (done or mine or [None])[0]
+            out.append((t, (first["at"] - t).total_seconds() / 60 if first else None, len(done), "" if done else "never started" if not mine else "nothing to do" if any(r["end"] == "success" for r in mine) else "tried, not done"))
     return out
 
 
-def report(gh, now, days, root=ROOT, say=print):
-    b = now.replace(hour=0, minute=0, second=0, microsecond=0)
+def report(gh, now, days, root=ROOT, say=print, keep=None):
+    """prints the pass rule's three parts; True when all three pass, False when not, None when it can't be said yet"""
+    b = (now - D.timedelta(hours=12)).replace(hour=0, minute=0, second=0, microsecond=0)       # GitHub's own late starts for a day come up to 11 hours after it
     a = b - D.timedelta(days=days)
-    late = []
-    say(f"Planned times from {a:%a %b %d} to {b:%a %b %d}, 00:00 UTC; minutes from the planned time to the first start for it")
-    for job in JOBS:
-        if job == "news":            # several planned times an hour: not in the pass rule
-            continue
-        rs = gh.runs(job, a)
-        for line in lines(job, root):
-            for t, m, _ in lateness(rs, line, a, b):
-                late.append(m)
-                say(f"  {job:15} {t:%a %d %H:%M}  {'never started' if m is None else f'{m:.0f}'}")
-    got = [m for m in late if m is not None]
-    if late:
-        say(f"{len(late)} planned times: {sum(m <= 45 for m in got)} started within 45 minutes ({sum(m <= 45 for m in got) / len(late):.0%}); "
-            f"the latest {max(got):.0f} minutes; never started {len(late) - len(got)}" if got else f"{len(late)} planned times, none started")
-    return late
+    try:
+        there = gh.before("clock", a)
+    except Refused:                      # no such file on main yet
+        there = False
+    except Away as e:
+        say(f"No answer from GitHub ({e}). Run it again in an hour")
+        return None
+    if not there:
+        say(f"The clock hadn't run yet by {a:%a %b %d}, 00:00 UTC: too early for a report on {days} full days")
+        return None
+    keep = os.path.join(tempfile.gettempdir(), "clock-report.json") if keep is None else keep      # what was read of a finished run stays true: 60 answers an hour without a login
+    try:
+        with open(keep, encoding="utf-8") as fh:
+            seen = json.load(fh)
+    except (OSError, ValueError):
+        seen = {}
+
+    def did(job, r):
+        k = str(r["id"])
+        if k not in seen:
+            seen[k] = worked(job, gh.steps(r["id"]))
+            with open(keep, "w", encoding="utf-8") as fh:
+                json.dump(seen, fh)
+        return seen[k]
+
+    say(f"Planned times from {a:%a %b %d} to {b:%a %b %d}, 00:00 UTC; minutes from the planned time to the start of the run that did the work")
+    rows = []
+    try:
+        for job in JOBS:
+            if job != "news":            # several planned times an hour: not in the pass rule
+                rs = gh.runs(job, a)
+                rows += [(job, line, *x) for line in lines(job, root) for x in lateness(rs, line, a, b, lambda r: did(job, r))]
+    except Away as e:
+        say(f"GitHub stopped answering ({e}). What was read is kept: run it again in an hour")
+        return None
+    for job, line, t, m, n, note in rows:
+        say(f"  {job:15} {t:%a %d %H:%M}  {'-' if m is None else f'{m:.0f}':>4}  {note or ('done' if n == 1 else f'DONE {n} TIMES')}")
+    got = [r[3] for r in rows if r[3] is not None]
+    if not got:
+        say("no starts to count")
+        return None
+    soon, late, never, twice = sum(m <= 45 for m in got), sum(m > 90 for m in got), len(rows) - len(got), sum(r[4] > 1 for r in rows)
+    parts = [(soon >= .9 * len(rows), f"1. within 45 minutes: {soon} of {len(rows)} ({soon / len(rows):.0%}); at least 90% wanted"),
+             (not late and not never, f"2. more than 90 minutes late: {late}, never started: {never}; the latest {max(got):.0f} minutes; none wanted"),
+             (not twice, f"3. planned times whose work was done twice: {twice}; none wanted")]
+    for good, text in parts:
+        say(f"{'PASS' if good else 'FAIL'} {text}")
+    return all(good for good, _ in parts)
 
 
 def main(argv):
@@ -251,10 +317,18 @@ def main(argv):
             go, why = True, f"couldn't look: {e}"
         return out("go", go, why)
     if what == "values":
-        return out("skip", *saved_since(argv[2], argv[3], now))
+        skip, why = saved_since(argv[2], argv[3], now)
+        if not skip and env.get("SLOT"):
+            try:
+                gh = GitHub(env["GITHUB_REPOSITORY"], env["GITHUB_TOKEN"], env.get("GITHUB_API_URL", ""))
+                skip, more = tried(gh, "update-ktc", env["SLOT"], now, int(env["GITHUB_RUN_ID"]))
+            except (Away, Off, Refused, KeyError, TypeError, ValueError) as e:     # as in the gate: no reason not to run
+                more = f"couldn't look at the earlier tries: {e}"
+            why = f"{why}; {more}"
+        return out("skip", skip, why)
     if what == "report":
-        report(GitHub("calverrd/dynasty-trade-calc"), now, int(argv[2]) if len(argv) > 2 else 3)
-        return 0
+        good = report(GitHub("calverrd/dynasty-trade-calc", env.get("GITHUB_TOKEN", "")), now, int(argv[2]) if len(argv) > 2 else 3)
+        return {True: 0, False: 1, None: 2}[good]
     print(__doc__)
     return 2
 

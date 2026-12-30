@@ -18,6 +18,7 @@ on:
 
 permissions:
   contents: write
+  actions: read      # the gate looks at this job's own earlier runs
 
 concurrency:
   group: update-ktc
@@ -25,7 +26,8 @@ concurrency:
 
 jobs:
   # skip a planned run when the values were already saved since the last 11:17. Three runs meet that: the 15:43 backup after a good morning run,
-  # and (Dec 30) GitHub's own late start of either line after the clock (scripts/clock) started it on time. A manual run always goes.
+  # and (Dec 30) GitHub's own late start of either line after the clock (scripts/clock) started it on time. That late start is also skipped when the clock's
+  # one for the same line failed: a day has two tries, one a line. A manual run always goes.
   gate:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -42,6 +44,9 @@ jobs:
       - name: Were the values saved since the last 11:17?
         id: today
         if: github.event.schedule || inputs.slot
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SLOT: ${{ github.event.schedule || inputs.slot }}
         run: python3 scripts/clock/clock.py values ktc.json "17 11 * * *"
 
   update-ktc:
