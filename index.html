@@ -15102,8 +15102,8 @@
     function stCardsRender(c) {
       const cards = document.getElementById('stCards'); if (!cards) return;
       const [sk, , slab, hk] = ST_SORTS(STV.pos, STV.view === 'week').find(x => x[0] === STV.sort) || ['ppg', '', 'PPG', 'ppg'];
-      // (Dec 30, Fable) xFP can come out after the box scores: sorted by an xFP number, a man with games it leaves out has its own count under it ("xFP/G · 13 G"; a total drops the word "Total", or his PPG is cut off at 360px), since the G, PPG and Total points count them all. In One week a dash says why
-      const lab = a => (STV.view === 'week' ? (sk === 'xfpg' && !a.xg ? 'xFP not in yet' : slab) : ['xfpg', 'xfpt', 'dxp'].includes(sk) && a.xg < a.g ? `${sk === 'xfpt' ? 'xFP' : slab} · ${a.xg} G` : slab);
+      // (Dec 30, Fable) xFP can come out after the box scores: sorted by an xFP number, a man with games it leaves out has its own count on a line under it ("xFP/G", "13 G": beside it, it cut his PPG off at 360px in a wide font), since the G, PPG and Total points count them all. In One week a dash says why
+      const lab = a => (STV.view === 'week' ? (sk === 'xfpg' && !a.xg ? 'xFP not in yet' : slab) : ['xfpg', 'xfpt', 'dxp'].includes(sk) && a.xg < a.g ? `${slab} <span class="block">${a.xg} G</span>` : slab);
       const dxCls = a => (a.ou === 'over' ? 'text-emerald-700 dark:text-emerald-400' : a.ou === 'under' ? 'text-rose-600 dark:text-rose-400' : a.dxpQ == null ? MUTED : '');   // as in the table: gray = under the floor for ▲ / ▼, and last in this order
       const cellBase = 'bg-white dark:bg-[#111418] border border-[#e3e6eb] dark:border-[#2a3039]';
       cards.innerHTML = c.shown.map((r, i) => {
@@ -15115,7 +15115,7 @@
               <div class="pl-6 mt-0.5 text-[10.5px] ${MUTED} truncate">${esc(r.team || '')} · ${r.a.g} G${sk !== 'ppg' && STV.view !== 'week' ? ` · ${statsFmt('ppg', r.a.ppg)} PPG` : ''}${c.tagOwn(r)}${r.pid != null ? injMark(P[r.pid]) : ''}</div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <div data-stnum="${sk}" class="px-2 py-1 rounded-lg text-center ${hk && c.heat(r, hk) ? '' : cellBase} ${sk === 'dxp' ? dxCls(r.a) : ''}"${hk ? c.heat(r, hk) : ''}><div class="text-xs font-extrabold leading-tight tabular-nums">${sk !== 'dxp' ? '' : r.a.ou === 'over' ? '▲ ' : r.a.ou === 'under' ? '▼ ' : ''}${statsFmt(sk, r.a[sk])}</div><div class="text-[9px] font-bold opacity-80 whitespace-nowrap">${lab(r.a)}</div></div>
+              <div data-stnum="${sk}" class="${sk === 'dxp' ? 'px-1' : 'px-2'} py-1 rounded-lg text-center ${hk && c.heat(r, hk) ? '' : cellBase} ${sk === 'dxp' ? dxCls(r.a) : ''}"${hk ? c.heat(r, hk) : ''}><div class="text-xs font-extrabold leading-tight tabular-nums">${sk !== 'dxp' ? '' : r.a.ou === 'over' ? '▲ ' : r.a.ou === 'under' ? '▼ ' : ''}${statsFmt(sk, r.a[sk])}</div><div class="text-[9px] font-bold opacity-80 whitespace-nowrap leading-tight">${lab(r.a)}</div></div>
               <button type="button" data-statsopen="${esc(r.pl.gid)}" aria-expanded="${open}" class="min-w-[44px] min-h-[44px] px-2 rounded-xl ${cellBase} text-[11px] font-bold cursor-pointer">${open ? 'Log ▴' : 'Log ▾'}</button>
             </div>
           </div>
