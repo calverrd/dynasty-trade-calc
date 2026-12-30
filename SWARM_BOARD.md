@@ -10,6 +10,15 @@
 - [ ] **Shadow-score P-04 hit window:** Switch to Years 1–3 in shadow mode and compare drift on prospects/buckets before promoting.
 
 ## Handoff Log
+### Dec 30, small hours: J81's result, J82 mended again, January practised - Claude (Opus 5.6 builds; Fable 5.2 checks)
+- **Nothing below is pushed, and nothing on the live site changed.** Fable's verdicts: `small-fixes` 1abe6049 READY (also names each hurt man's tag in Schedule Edge); My Players and the card's Overview on `mine-new` READY (the New-layout mend after it waits for a short re-read); `scout-january` 840b8704 READY to wait.
+- **`scout-labs` cefc75d6, 3858cc49:** J81 run once (REGISTER): rookie buys pass, sells and the 30-day chip don't. Files: scripts/backtests/rookie_prices/ (PLAN.md, PLAN_2.md, class2024.py, out/), scout_audit/EVIDENCE.md, NUMBERS N280, N288.
+- **`mine-new` 005cf002:** J82's predictions made again with the teams that moved in (24,328 rows; 23,683 before); check.py 73 of 73. Files: scripts/backtests/team_rank/.
+- **`scout-january` 3f9989f5 (not for main before Jan 10):** the Trade Chart's tags that held, as cards; the free back behind a starter who's out; the riser chip off. check_scout_held, check_scout_audit 84, check_moments 6760, check_new_year 124, check_paths 440: all pass. Files: index.html, NOTES, NUMBERS N148 and N282, tests/site/check_scout_held.mjs.
+- **`january-merge` 8c7bb2d1:** JANUARY_PLAN.md, one page for the owner and the steps behind it; J83 to J86 and J29 filed; `ros_model.py` keeps the moved teams (J30: 448 of 30,548 rows of 2016-2025 come back); `scorecard.py` counts the experts' ranks and the missed-practice point by themselves; college-csv.yml names its versions. test_ros 30, ros_start/check.py 30, swap_check 37, range_fix2 23, ros_tags 10: all pass.
+  Practised joining the five page branches onto it: only NUMBERS.md clashes; check_syntax and the 12 quick checks pass on the joined tree.
+- **Where I'd look hardest for my own error:** J81's early and late halves were split after seeing the result; J85 compares pages on classes both were built on.
+
 ### Dec 30, overnight: My Players from scratch, the tags, the handcuffs — Claude (Opus 5.6 builds; Fable 5.2 checks; Gemini Neon confirms)
 - **Nothing below is pushed** except what the owner sent live on Dec 29: the player card's every week (4ff201ca, 7fa1515d), Depth Charts' missing back (de34d793), the Trade Calc notes (4c84947c), hurt receivers on Depth Charts (537cd122). Gemini confirmed them all; it also confirmed the traded-rookie fix (571d9d8f, ab6e5634).
 - **`small-fixes` (9003b6b3), waiting for the owner's push:** the three fixes and tests/site/quick.py (12 checks without a browser, one minute), then two tests brought up to date: check_card with Sleeper down (it had failed since the fix; 9 of 9 now) and a tight end's 16th team game in check_rookies_refresh (69 of 69).
