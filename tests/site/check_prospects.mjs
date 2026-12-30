@@ -331,16 +331,16 @@ let PROS = [], HIST = {};
   // the single-row reset, then Reset all with two edits
   await pg.click(`[data-reset="${B.n}"]`); await sleep(200);
   ok('the single-row reset puts the file\'s odds back', await J(`(() => { const p = byName(${JSON.stringify(B.n)}); return p.dcSrc === 'proj' && p.hit === ${B.hit} && !Object.keys(OV).length; })()`));
-  await ev(`OV[okey(byName(${JSON.stringify(A.n)}))] = 90; OV[okey(byName(${JSON.stringify(B.n)}))] = 91; saveOV(); render()`); await pg.fill('#search', ''); await sleep(200);
+  await ev(`putPick(okey(byName(${JSON.stringify(A.n)})), 90); putPick(okey(byName(${JSON.stringify(B.n)})), 91); render()`); await pg.fill('#search', ''); await sleep(200);
   ok('Reset all shows the edit count', (await J(`document.getElementById('resetAll').textContent`)).includes('(2)'));
   await pg.click('#resetAll'); await sleep(200);
   ok('Reset all clears every edit', await J(`!Object.keys(OV).length && document.getElementById('resetAll').hidden && JSON.parse(localStorage.getItem(OV_KEY)).season === ${SEASON}`));
   // 6. kept across a reload
-  await ev(`OV[okey(byName(${JSON.stringify(B.n)}))] = 77; saveOV()`);
+  await ev(`putPick(okey(byName(${JSON.stringify(B.n)})), 77)`);
   await pg.reload(); await css(pg);
   await pg.waitForFunction(() => { try { return window.__ev('PM_SETTLED'); } catch (e) { return false; } }, null, { timeout: 20000 }); await sleep(200);
   ok('an edit is kept across a reload', await J(`(() => { const p = byName(${JSON.stringify(B.n)}); return p.dcSrc === 'edit' && p.dcPick === 77; })()`));
-  await ev(`OV = {}; saveOV()`);
+  await ev(`change(() => { OV = {}; })`);
   const LS1 = await J('Object.keys(localStorage).sort()');
   const extra = LS1.filter(k => !LS0.includes(k) && !['dtc_pros_pick_v1', 'dtc_prsub'].includes(k));
   ok('the page writes only its edits and sub-tab to localStorage', !extra.length, extra.join(', '));
@@ -440,10 +440,10 @@ let PROS = [], HIST = {};
   ok(`phones: 25 cards a page, nothing scrolls sideways (${P1.sw}px)`, P1.shown === 25 && P1.sw <= 390 && P1.disp !== 'table-row', JSON.stringify(P1));
   const w = await J(`D.pros.find(p => p.pos === 'WR' && p.dcSrc === 'proj').n`);
   // (Dec 14) his card must be on the page: at pick 120 he can sort past the first 25 cards (it did after the Dec 14 regrade)
-  await ev(`OV[okey(byName(${JSON.stringify(w)}))] = 120; saveOV(); st.more = 99; render()`); await sleep(200);
+  await ev(`putPick(okey(byName(${JSON.stringify(w)})), 120); st.more = 99; render()`); await sleep(200);
   const bx = await pg.locator(`[data-reset="${w}"]`).first().boundingBox({ timeout: 5000 }).catch(() => null);
   ok(`phones: the single-row reset is a 44 px target (${bx ? `${Math.round(bx.width)}x${Math.round(bx.height)}` : 'missing'})`, bx && bx.width >= 44 && bx.height >= 44);
-  await ev(`OV = {}; saveOV(); st.more = 1; render()`);
+  await ev(`change(() => { OV = {}; }); st.more = 1; render()`);
   await pg.click('#prNlTabs [data-prsub="tiers"]'); await sleep(250);
   const before = await J(`document.getElementById('tierTbl').innerHTML`), btns = await J(`[...document.querySelectorAll('#tierTbl [data-prmark]')].map(b => b.dataset.prmark)`);
   const other = await J(`([...document.querySelectorAll('#tierTbl [data-prmark]')].find(b => !b.className.includes('bg-blue-600')) || {}).dataset?.prmark || null`);   // (Dec 14, Gemini) not the one already on

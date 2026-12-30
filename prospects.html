@@ -27,6 +27,7 @@
 <script src="./tidy-frames.js"></script>
 <script src="./beta-classes.js"></script>
 <script src="./draft-picks.js"></script>
+<script src="./draft-feed.js"></script>
 <script src="./beta-odds.js"></script>
   <style>
     body { font-family: 'Montserrat', system-ui, -apple-system, sans-serif; }
@@ -151,7 +152,10 @@
     <details id="dq" class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm">
       <summary class="cursor-pointer px-4 py-3 font-bold">Draft night: enter the real picks <span id="dqSum" class="ml-1 text-xs font-normal text-slate-500 dark:text-slate-400"></span></summary>
       <div class="px-4 pb-4 space-y-3">
-        <p class="text-xs text-slate-600 dark:text-slate-300">Set the pick number, type a few letters of his name and tap him. Both lists here and the Draft Board work his odds out again right away. What you enter stays on this device, and it works without a signal once the page is open.</p>
+        <p class="text-xs text-slate-600 dark:text-slate-300">Set the pick number, type a few letters of his name and tap him. Both lists here and the Draft Board work his odds out again right away. What you enter stays on this device. With this box open it works without a signal, until the page is reloaded.</p>
+        <p id="dqSave" class="text-xs font-semibold text-rose-600 dark:text-rose-400" hidden>This browser isn’t saving what you enter: it counts while the page stays open, and a reload will lose it.</p>
+        <div id="dqLive" class="text-xs text-slate-600 dark:text-slate-300 space-y-1" hidden><p id="dqLiveSay"></p><p id="dqLost" hidden></p>
+          <label class="flex items-start gap-2"><input id="dqFeed" type="checkbox" class="mt-0.5 w-5 h-5 shrink-0"><span><strong>Use the live picks.</strong> From <a id="dqWiki" class="underline" target="_blank" rel="noopener">Wikipedia</a>’s page for the draft (CC BY-SA). Anyone can edit it, so a wrong pick can turn up there: enter the right one and yours counts.</span></label></div>
         <p id="dqFile" class="text-xs text-slate-600 dark:text-slate-300" hidden></p>
         <div class="flex flex-wrap items-end gap-2">
           <div><label for="dqN" class="block text-xs font-semibold mb-1">Pick</label><div class="flex gap-1">
@@ -163,6 +167,7 @@
         <div id="dqHits" class="space-y-1.5"></div>
         <p id="dqSay" role="status" class="text-xs font-semibold"></p>
         <label class="flex items-start gap-2 text-xs"><input id="dqAll" type="checkbox" class="mt-0.5 w-5 h-5 shrink-0"><span><strong>I’m entering every pick.</strong> A man I haven’t entered is still there, so once his projected pick has passed he counts as going next. Leave it off if you only enter some of them.</span></label>
+        <div id="dqOverRow" hidden><label class="flex items-start gap-2 text-xs"><input id="dqOver" type="checkbox" class="mt-0.5 w-5 h-5 shrink-0"><span><strong>The draft is over.</strong> Anyone I haven’t entered went undrafted.</span></label></div>
         <div id="dqLog"></div>
       </div>
     </details>
@@ -371,18 +376,32 @@
     // The picks typed on this device (draft-picks.js: what-ifs, and the real ones on draft night), kept per class so a player who goes back to school, or a later prospect with the same name, never
     // inherits last year's edit (Dec 14, Gemini Prospects audit). ST: where each man of the class stands, worked out again in computeDC; the Draft Board reads the same file and the same rule.
     const DP = window.draftPicks, OV_KEY = DP.KEY, nn = DP.nn, okey = p => DP.key(p.pos, p.n);
-    let { picks: OV, made: MADE, all: ALL } = DP.read(SEASON), ST = null, SAVED = true;
-    const saveOV = () => { SAVED = DP.write(SEASON, { picks: OV, made: MADE, all: ALL }); };
+    let { picks: OV, made: MADE, all: ALL, over: OVER } = DP.read(SEASON), ST = null, SAVED = true, LOST = [], FEED = null;
+    // one change at a time, each made on what the browser holds now, not on this tab's older copy: with the page open twice, the tab that was busy when the other saved used to write its own list over the other's picks (Fable, Dec 30).
+    // A browser that won't save has nothing newer to read, so there the page's own copy goes on
+    const newest = () => { if (SAVED) ({ picks: OV, made: MADE, all: ALL, over: OVER } = DP.read(SEASON)); };
+    const change = f => { newest(); f(); SAVED = DP.write(SEASON, { picks: OV, made: MADE, all: ALL, over: OVER }); };
+    // the live picks (draft-feed.js), matched to every name of the class these lists have
+    const FD = window.draftFeed;
+    function liveNow() {
+      LOST = []; const feed = FEED = FD && FD.read(SEASON); if (!feed) return null; const men = D.pros.map(p => ({ pos: p.pos, k: ck(p.n) }));
+      Object.entries(PM).forEach(([pos, P]) => Object.values(P.cur).forEach(r => men.push({ pos, k: ck(r.n) }))); if (BT.d) Object.entries(BT.d.pos).forEach(([pos, v]) => [...v.file.filter(r => r.yr === SEASON).map(r => r.n), ...Object.keys((BT.fit && BT.fit.pos[pos].more) || {})].forEach(n => men.push({ pos, k: ck(n) })));
+      const m = FD.match(feed, men, ck); LOST = m.lost; return { feed, picks: m.picks };
+    }
+    const standNow = () => DP.stand({ picks: OV, made: MADE, all: ALL, over: OVER }, DRAFT, ck, liveNow());
+    // two men can't hold one real pick: who else has it, in words, or '' (the box and both row editors ask before they save)
+    const nameOf = k => { const p = D.pros.find(x => okey(x) === k || `${x.pos}|${ck(x.n)}` === k); return p ? p.n : k.slice(k.indexOf('|') + 1).replace(/\b[a-z]/g, c => c.toUpperCase()); };
+    const heldBy = (k, n) => { newest(); const h = n ? standNow().holder(k, n) : null; return !h ? '' : h.live || h.file ? `Pick ${n} is ${nameOf(h.k)} ${h.live ? 'on the live list' : 'in the draft file'}. If that’s wrong, enter him where he really went first.` : `Pick ${n} is already ${nameOf(h.k)}. Change the number, or undo that one first.`; };
     // one man's pick, by his key: a number (real: it happened), 'u' for undrafted, null to go back to the board. A what-if on the board's own number is no edit; a real pick there still is
-    function putPick(k, v, cons, real) { delete OV[k]; delete MADE[k]; if (v === 'u') MADE[k] = 'u'; else if (v != null && (real || v !== cons)) { OV[k] = v; if (real) MADE[k] = 1; } saveOV(); }
+    function putPick(k, v, cons, real) { change(() => { delete OV[k]; delete MADE[k]; if (v === 'u') MADE[k] = 'u'; else if (v != null && (real || v !== cons)) { OV[k] = v; if (real) MADE[k] = 1; } }); }
     let WR_MOVED = false, WR_EDS = [];   // the WRs with an edited pick, set in computeDC (so recompute() alone keeps it current)
     function computeDC() {
-      ST = DP.stand({ picks: OV, made: MADE, all: ALL }, DRAFT, ck);
+      ST = standNow();
       D.pros.forEach(p => {
         const mr = PM[p.pos] && PM[p.pos].cur[ck(p.n)];      // the rank the models were actually graded at
         p.dcCons = mr && mr.bd != null ? mr.bd : null;
-        const a = ST.at(p.pos, p.n, p.dcCons); p.dcRd = a && a.rd || null; p.made = !!(a && a.made); p.typed = !!(a && a.src === 'typed'); p.other = a && a.other || null;
-        if (a) { p.dcPick = a.gone ? null : a.pick; p.dcSrc = a.gone ? 'undrafted' : a.src === 'file' ? 'drafted' : a.src; }   // typed (a real pick you entered), drafted (the draft file's), edit (a what-if), wait (his number has passed and he's still there)
+        const a = ST.at(p.pos, p.n, p.dcCons); p.dcRd = a && a.rd || null; p.made = !!(a && a.made); p.typed = !!(a && a.src === 'typed'); p.other = a && a.other || null; p.src = a ? a.src : null; p.by = a && a.by;
+        if (a) { p.dcPick = a.gone ? null : a.pick; p.dcSrc = a.gone ? 'undrafted' : a.src === 'file' || a.src === 'live' ? 'drafted' : a.src; }   // typed (a real pick you entered), drafted (the draft file's or the live list's), edit (a what-if), wait (his number has passed and he's still there)
         else if (p.dcCons) { p.dcPick = p.dcCons; p.dcSrc = 'proj'; }
         else { p.dcPick = null; p.dcSrc = 'out'; }
       });
@@ -478,13 +497,13 @@
       const sub = t => `<div class="text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap">${t}</div>`, small = (a, t, l) => `<button type="button" ${a}="${esc(o.id)}" class="pk-small ml-0.5 font-bold text-sky-700 dark:text-sky-300 hover:underline" aria-label="${esc(l)}">${t}</button>`;
       const undo = o.typed ? small('data-reset', '↺', `Take back what you entered for ${o.n}`) : '', was = o.cons && o.cons !== o.pick ? ` · board #${o.cons}` : '', wr = o.rank ? `WR${o.rank} · ` : '', real = o.src === 'typed' || o.src === 'drafted';
       return `<div class="font-semibold tabular-nums whitespace-nowrap ${real ? 'text-emerald-700 dark:text-emerald-300' : ''}"><button type="button" data-edit="${esc(o.id)}" class="pk-edit rounded px-1 -mx-1 hover:bg-slate-100 dark:hover:bg-slate-800 underline decoration-dotted decoration-slate-400 underline-offset-2" aria-label="Change the pick for ${esc(o.n)}">${o.src === 'undrafted' ? 'Undrafted' : `#${o.pick}${real ? ' <span aria-hidden="true">✓</span>' : ''}`}</button></div>`
-        + (o.src === 'undrafted' ? sub(`${o.typed ? 'you entered it' : 'not in the draft file'} ${undo}`) : o.src === 'wait' ? sub(`still there${was}`) : sub(`${wr}${o.rd ? `Rd ${o.rd}` : o.typed ? 'entered' : 'picked'}${was} ${undo}`))
-        + (o.other ? sub(`the draft file has #${o.other} ${small('data-usefile', 'Use it', `Use the draft file's pick for ${o.n}, #${o.other}`)}`) : '');
+        + (o.src === 'undrafted' ? sub(`${{ typed: 'you entered it', live: 'not on the live list', over: 'never entered' }[o.from] || 'not in the draft file'} ${undo}`) : o.src === 'wait' ? sub(`still there${was}`) : sub(`${wr}${o.rd ? `Rd ${o.rd}` : o.typed ? 'entered' : 'picked'}${o.from === 'live' ? ' · live' : ''}${was} ${undo}`))
+        + (o.other ? sub(`the ${o.by === 'live' ? 'live list' : 'draft file'} has #${o.other} ${small('data-usefile', 'Use it', `Use the ${o.by === 'live' ? 'live list' : 'draft file'}'s pick for ${o.n}, #${o.other}`)}`) : '');
     }
     function pickCell(p) {
-      const ed = !ST.done || p.typed;
+      const ed = !ST.full || p.typed;      // locked once the draft file has the whole draft; a man the live list or "the draft is over" leaves out can still be entered
       const btn = (inner, extra = '') => ed ? `<button type="button" data-edit="${esc(p.n)}" class="pk-edit rounded px-1 -mx-1 hover:bg-slate-100 dark:hover:bg-slate-800 underline decoration-dotted decoration-slate-400 underline-offset-2 ${extra}" aria-label="Change projected pick for ${esc(p.n)}">${inner}</button>` : inner;
-      if (!['edit', 'proj', 'out'].includes(p.dcSrc) && ed) return pickNow({ id: p.n, n: p.n, src: p.dcSrc, pick: p.dcPick, rd: p.dcRd, cons: p.dcCons, other: p.other, typed: p.typed, rank: p.dcRank });
+      if (!['edit', 'proj', 'out'].includes(p.dcSrc) && ed) return pickNow({ id: p.n, n: p.n, src: p.dcSrc, pick: p.dcPick, rd: p.dcRd, cons: p.dcCons, other: p.other, by: p.by, from: p.src, typed: p.typed, rank: p.dcRank });
       if (p.dcSrc === 'edit') {
         return `<div class="font-semibold tabular-nums whitespace-nowrap text-amber-700 dark:text-amber-300">${btn(`#${p.dcPick} <span aria-hidden="true">✎</span>`)}</div><div class="text-[10px] text-slate-500 dark:text-slate-400 whitespace-nowrap">${p.dcRank ? `WR${p.dcRank} · ` : ''}edited${p.dcCons ? ` · was #${p.dcCons}` : ''} <button type="button" data-reset="${esc(p.n)}" class="ml-0.5 font-bold text-sky-700 dark:text-sky-300 hover:underline" aria-label="Reset ${esc(p.n)} to the consensus pick" title="Reset to consensus">↺</button></div>`;
       }
@@ -494,6 +513,7 @@
       }
       return `<div class="text-[10px] text-slate-500 dark:text-slate-400 whitespace-nowrap">${p.dcSrc === 'undrafted' ? 'Undrafted' : btn('No board slot')}</div>`;
     }
+    const HINT = { ok: 'text-slate-500 dark:text-slate-400', bad: 'font-semibold text-rose-600 dark:text-rose-400' };
     // the editor under a row, on both lists. o: { id, n, v (the number shown), cons, real (it happened), gone, cols, hint }
     function editorHtml(o) {
       const id = 'pk' + Math.abs([...o.n].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7)), b = 'min-h-[36px] px-2.5 py-1.5 rounded-lg border font-semibold ', tog = on => b + (on ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300 dark:border-slate-700');
@@ -504,7 +524,7 @@
           <input id="${id}n" data-pk="num" type="number" inputmode="numeric" min="1" max="${DP.LAST}" step="1" value="${o.v}" class="w-20 px-2 py-1.5 rounded-lg text-sm tabular-nums bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700" />
           <label for="${id}r" class="sr-only">Pick slider, 1 to ${DP.LAST}</label>
           <input id="${id}r" data-pk="range" type="range" min="1" max="${DP.LAST}" step="1" value="${o.v}" class="flex-1 min-w-[10rem] accent-sky-600" />
-          <span class="text-slate-500 dark:text-slate-400" data-pk="hint">${o.hint || (o.cons ? `Consensus #${o.cons}` : 'Not on the consensus board')}</span>
+          <span class="${HINT.ok}" role="status" data-pk="hint">${o.hint || (o.cons ? `Consensus #${o.cons}` : 'Not on the consensus board')}</span>
           <span class="flex flex-wrap gap-2 ml-auto">
             <button type="button" data-pk="real" aria-pressed="${!!o.real}" class="${tog(o.real)}">He really went here</button>
             <button type="button" data-pk="gone" aria-pressed="${!!o.gone}" class="${tog(o.gone)}">Undrafted</button>
@@ -512,7 +532,7 @@
             <button type="button" data-pk="done" class="${b}border-sky-600 bg-sky-600 text-white">Done</button>
           </span>
         </div>
-        <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">Enter or Done keeps the pick; Escape undoes this edit. A number by itself is a what-if. Rows don't re-sort until you close this.</div>
+        <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">Enter or Done keeps the pick; Escape undoes this edit. A number by itself is a what-if. Rows don't re-sort until you close this.${SAVED ? '' : ' <strong class="text-rose-600 dark:text-rose-400">This browser isn’t saving: a reload will lose it.</strong>'}</div>
         </div>
       </td></tr>`;
     }
@@ -782,20 +802,21 @@
           const b = e.target.closest('[data-edit], [data-reset], [data-usefile], [data-pk]'); if (!b || b.tagName !== 'BUTTON') return; const s = b.dataset;
           if (s.edit) { const was = BT.edit; if (was) shut(false); if (was !== s.edit) start(s.edit); return; }
           if (s.reset || s.usefile) { const r = row(s.reset || s.usefile); if (r) putPick(key(r), null); BT.edit = BT.froz = null; render(); return; }
-          const r = row(BT.edit); if (s.pk === 'done') shut(false); else if (r) { const real = !!(r.at && r.at.made); if (s.pk === 'reset') putPick(BT.ek, null); else putPick(BT.ek, s.pk === 'gone' ? 'u' : num(), cons(r), s.pk === 'real' && !real); if (s.pk === 'gone') { BT.edit = BT.froz = null; render(); } else { render(); btFit(); tb.querySelector(`[data-pk="${s.pk}"]`)?.focus(); } }
+          const r = row(BT.edit); if (s.pk === 'done') shut(false); else if (r) { const real = !!(r.at && r.at.made), held = s.pk === 'real' && !real ? heldBy(BT.ek, num()) : ''; if (held) { btHint(held, true); return; } if (s.pk === 'reset') putPick(BT.ek, null); else putPick(BT.ek, s.pk === 'gone' ? 'u' : num(), cons(r), s.pk === 'real' && !real); if (s.pk === 'gone') { BT.edit = BT.froz = null; render(); } else { render(); btFit(); tb.querySelector(`[data-pk="${s.pk}"]`)?.focus(); } }
         });
-        tb.addEventListener('input', e => { const t = e.target.closest('[data-pk="num"], [data-pk="range"]'), v = parseInt(t && t.value, 10), r = row(BT.edit); if (!t || !r || !Number.isFinite(v)) return; const n = Math.max(1, Math.min(DP.LAST, v)), o = tb.querySelector(`[data-pk="${t.dataset.pk === 'num' ? 'range' : 'num'}"]`); if (o) o.value = n; putPick(BT.ek, n, cons(r), !!(r.at && r.at.made)); btPatch(); });
+        tb.addEventListener('input', e => { const t = e.target.closest('[data-pk="num"], [data-pk="range"]'), v = parseInt(t && t.value, 10), r = row(BT.edit); if (!t || !r || !Number.isFinite(v)) return; const n = Math.max(1, Math.min(DP.LAST, v)), o = tb.querySelector(`[data-pk="${t.dataset.pk === 'num' ? 'range' : 'num'}"]`); if (o) o.value = n; const real = !!(r.at && r.at.made), held = real ? heldBy(BT.ek, n) : ''; if (held) { btHint(held, true); return; } putPick(BT.ek, n, cons(r), real); btPatch(); });
         tb.addEventListener('keydown', e => { if (!e.target.closest('tr[data-editor]') || !['Enter', 'Escape'].includes(e.key) || (e.key === 'Enter' && e.target.tagName === 'BUTTON')) return; e.preventDefault(); shut(e.key === 'Escape'); });
         host.querySelector('#btGone').addEventListener('click', e => { const b = e.target.closest('[data-ungone]'); if (b) { putPick(b.dataset.ungone, null); render(); } });
       }
       host.querySelector('#btRows').addEventListener('click', e => { const b = e.target.closest('[data-bt]'); if (!b) return; BT.open.has(b.dataset.bt) ? BT.open.delete(b.dataset.bt) : BT.open.add(b.dataset.bt); betaRows(b.dataset.bt); });
     }
+    const btHint = (t, bad) => { const h = document.querySelector('#btRows [data-pk="hint"]'); if (h) { h.textContent = t; h.className = bad ? HINT.bad : HINT.ok; } };
     const btFit = () => { const b = document.querySelector('#btRows [data-pk="box"]'); if (b) { b.classList.remove('sticky'); b.style.width = ''; } };
     // while a number is being typed: every row on screen is drawn again but the editor's own, so the keyboard and the caret stay where they are
     function btPatch() {
       recompute(); btWork(); renderTop(); const at = new Map(BT.v.list.map(r => [btId(r), r])), tb = document.getElementById('btRows');
       [...tb.querySelectorAll('tr.bt-row')].forEach(tr => { const r = at.get(tr.dataset.id); if (!r) return; const box = document.createElement('tbody'); const was = BT.edit; BT.edit = null; box.innerHTML = betaRow(r); BT.edit = was; let more = tr.nextElementSibling; if (more && more.dataset.editor != null) more = more.nextElementSibling; if (more && more.classList.contains('bt-more') && box.children[1]) more.replaceWith(box.children[1]); if (tr.querySelector('td[data-c="res"]').hidden) box.children[0].querySelector('td[data-c="res"]').hidden = true; tr.replaceWith(box.children[0]); });
-      const h = document.getElementById('btHeat'); if (h) h.innerHTML = BT.v.matrix.map(betaTier).join(''); const r = at.get(BT.edit), hint = tb.querySelector('[data-pk="hint"]'); if (r && hint) hint.textContent = `${r.file ? `Board #${r.file.pk}` : 'On no mock board'} · now ${r.tier}, ${Math.floor(r.h)}%`;
+      const h = document.getElementById('btHeat'); if (h) h.innerHTML = BT.v.matrix.map(betaTier).join(''); const r = at.get(BT.edit); if (r) btHint(`${r.file ? `Board #${r.file.pk}` : 'On no mock board'} · now ${r.tier}, ${Math.floor(r.h)}%`);
     }
     // All's own card: a tier is a cut on the odds, and both the mark and the cuts differ by position, so a Blue Chip tight end can have lower odds than a Cornerstone quarterback
     function betaMarks() {
@@ -820,8 +841,8 @@
         <div class="flex flex-wrap items-center gap-1 mt-1 text-[11px]"><span class="px-1.5 rounded font-bold ${TIER_CLS[m.tier] || ''}">${t.max >= 100 ? '\u2265' + t.min + '%' : t.min === 0 ? '<' + t.max + '%' : t.min + '\u2013' + t.max + '%'}</span><span class="text-slate-500 dark:text-slate-400">${m.b2s[iH]}/${m.n}</span>${m.n < 15 ? '<span class="px-1 rounded border border-amber-400/60 text-amber-600 dark:text-amber-400">small sample</span>' : ''}${Object.entries(m.now).map(([y, n]) => [y, +y === BT.d.season && BT.moved ? v.list.filter(r => r.yr === +y && r.tier === m.tier).length : n]).filter(x => x[1]).map(([y, n]) => `<span class="px-1 rounded bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 font-bold">${n} in '${y.slice(2)}</span>`).join('')}</div></td>
         ${cells('b2s', BTP[BT.pos].two)}${cells('any', 'A season at each mark, any year')}</tr>`;
     }
-    const btPick = (r, id) => { const a = r.at, cons = r.file ? r.file.pk : null; if (!BT.fit || (ST.done && !(a && a.typed) && !(a && a.src === 'typed'))) return `<div class="font-semibold tabular-nums">#${r.pk}</div><div class="text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap">${a && a.rd ? `Rd ${a.rd} · ${r.yr}` : a && a.made ? 'picked' : 'projected'}</div>`;
-      if (a && a.src !== 'edit') return pickNow({ id, n: r.n, src: a.src === 'file' ? 'drafted' : a.src, pick: r.pk, rd: a.rd, cons, other: a.other, typed: a.src === 'typed', rank: r.p === 'WR' ? r.rk : null });
+    const btPick = (r, id) => { const a = r.at, cons = r.file ? r.file.pk : null; if (!BT.fit || (ST.full && !(a && a.src === 'typed'))) return `<div class="font-semibold tabular-nums">#${r.pk}</div><div class="text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap">${a && a.rd ? `Rd ${a.rd} · ${r.yr}` : a && a.made ? 'picked' : 'projected'}</div>`;
+      if (a && a.src !== 'edit') return pickNow({ id, n: r.n, src: a.src === 'file' || a.src === 'live' ? 'drafted' : a.src, from: a.src, by: a.by, pick: r.pk, rd: a.rd, cons, other: a.other, typed: a.src === 'typed', rank: r.p === 'WR' ? r.rk : null });
       return `<div class="font-semibold tabular-nums whitespace-nowrap ${a ? 'text-amber-700 dark:text-amber-300' : ''}"><button type="button" data-edit="${esc(id)}" class="pk-edit rounded px-1 -mx-1 hover:bg-slate-100 dark:hover:bg-slate-800 underline decoration-dotted decoration-slate-400 underline-offset-2" aria-label="Change the pick for ${esc(r.n)}">#${r.pk}${a ? ' <span aria-hidden="true">✎</span>' : ''}</button></div><div class="text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap">${a ? `edited${cons ? ` · was #${cons}` : ''} <button type="button" data-reset="${esc(id)}" class="pk-small ml-0.5 font-bold text-sky-700 dark:text-sky-300 hover:underline" aria-label="Put ${esc(r.n)} back on the board’s pick">↺</button>` : 'projected'}</div>`; };
     const btEditor = (r, id) => editorHtml({ id, n: r.n, v: r.pk || 120, cons: r.file ? r.file.pk : null, real: !!(r.at && r.at.made), gone: false, cols: 8 });
     function betaRow(r) {
@@ -986,11 +1007,12 @@
       syncResetAll(); renderTop(); renderB2Grade(); prNl(all); after();
     }
     // ---- draft night: the box at the top. The next free pick is filled in; one tap on a name saves it, one on Undo takes it back
-    const DQ = { n: null, q: '', all: false, sure: false }, dqBtn = 'px-3 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold', dqEl = id => document.getElementById(id);
+    const DQ = { n: null, mine: false, q: '', all: false, sure: false }, dqBtn = 'px-3 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold', dqEl = id => document.getElementById(id);
     // everyone of the class who has been entered: { k, pos, n, pick } by pick, then the undrafted. A receiver who's on neither list is kept under the name typed for him
     const dqIn = () => Object.keys(MADE).map(k => { const [pos, n] = k.split('|'), p = D.pros.find(x => okey(x) === k); return { k, pos, n: p ? p.n : n.replace(/\b[a-z]/g, c => c.toUpperCase()), pick: MADE[k] === 1 ? OV[k] : null }; }).sort((a, b) => (a.pick || 999) - (b.pick || 999));
-    const dqTaken = () => new Map([...Object.entries((DRAFT && DRAFT.picks) || {}).filter(([k]) => { const i = k.lastIndexOf('|'), p = D.pros.find(x => x.pos === k.slice(i + 1) && ck(x.n) === k.slice(0, i)); return !(p && MADE[okey(p)]); }).map(([k, v]) => [v.pick, k.slice(0, k.lastIndexOf('|')).replace(/\b[a-z]/g, c => c.toUpperCase())]), ...dqIn().filter(x => x.pick).map(x => [x.pick, x.n])]);
-    function dqNext(from) { const t = dqTaken(); let n = from; while (n < DP.LAST && t.has(n)) n++; return Math.max(1, Math.min(DP.LAST, n)); }
+    // the next number to fill in: the first free one after the last that's known. The file and the live list know every pick up to theirs, the linemen too. A number you set yourself stays (DQ.mine)
+    const dqKnown = () => Math.max(ST.filed, ST.live ? ST.live.run : 0);
+    function dqNext(from) { let n = from; while (n < DP.LAST && ST.holder('', n)) n++; return Math.max(1, Math.min(DP.LAST, n)); }
     function dqHits() {
       const q = nn(DQ.q), host = dqEl('dqHits'); if (!q) { host.innerHTML = ''; return; }
       const hit = D.pros.filter(p => nn(p.n).includes(q)).sort((a, b) => (a.made || a.typed) - (b.made || b.typed) || !nn(a.n).split(' ').some(w => w.startsWith(q)) - !nn(b.n).split(' ').some(w => w.startsWith(q)) || (a.dcCons || 999) - (b.dcCons || 999) || a.n.localeCompare(b.n)).slice(0, 5);
@@ -999,35 +1021,53 @@
     }
     function dqSay(t, bad) { const e = dqEl('dqSay'); e.textContent = t; e.className = `text-xs font-semibold ${bad ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-300'}`; }
     function dqPut(k, v, name) {
-      const cons = (D.pros.find(p => okey(p) === k) || {}).dcCons, held = v === 'u' ? null : dqTaken().get(v), was = MADE[k] === 1 && OV[k] === v;
-      if (held && !was) { dqSay(`Pick ${v} is already ${held}. Change the number, or undo that one first.`, true); return; }
-      putPick(k, v, cons, v !== 'u'); st.edit = null; st.frozen = null; BT.edit = BT.froz = null; DQ.q = dqEl('dqQ').value = ''; if (v !== 'u') DQ.n = dqNext(v + 1); render();
+      const cons = (D.pros.find(p => okey(p) === k) || {}).dcCons, held = v === 'u' ? '' : heldBy(k, v); if (held) { dqSay(held, true); return; }
+      putPick(k, v, cons, v !== 'u'); st.edit = null; st.frozen = null; BT.edit = BT.froz = null; DQ.q = dqEl('dqQ').value = ''; render(); if (v !== 'u') { DQ.n = dqNext(Math.max(v, dqKnown()) + 1); DQ.mine = false; dqShow(); }
       dqSay(SAVED ? (v === 'u' ? `${name}: undrafted.` : `${name} in at #${v}.`) : `${name} counts, but this browser won’t save it: a reload will lose it.`, !SAVED); if (window.innerWidth > 1023) dqEl('dqQ').focus();
     }
+    // the live list in the box: how far it is, and who's on it that these lists don't have (a name spelled another way would leave him "still there")
+    function dqFeed() {
+      const w = FD && !ST.full ? FD.say(SEASON) : null, box = dqEl('dqLive'); box.hidden = !w; if (!w) return; const f = FD.read(SEASON), t = dqEl('dqLiveSay'); t.textContent = w.t; t.className = w.warn ? 'font-semibold text-amber-700 dark:text-amber-300' : '';
+      dqEl('dqFeed').checked = !(f && f.off); dqEl('dqWiki').href = `https://en.wikipedia.org/wiki/${encodeURIComponent(FD.DRAFTS[SEASON].title.replace(/ /g, '_'))}`;
+      const l = dqEl('dqLost'); l.hidden = !LOST.length; l.textContent = LOST.length ? `Picked, but not on our lists by that name: ${LOST.slice(-12).map(([n, name, pos]) => `#${n} ${name} (${pos})`).join(', ')}. If one of them is here under another spelling, enter him yourself.` : '';
+    }
+    // somebody else at a number you entered: also one you typed, or a man at any position on the live list (a lineman there may be right, and yours a slip)
+    function dqClash(x) {
+      if (!x.pick) return ''; const h = ST.holder(x.k, x.pick); if (h) return `${h.live ? 'the live list has' : h.file ? 'the draft file has' : 'you also have'} ${esc(nameOf(h.k))}`;
+      const r = ST.live && FEED.rows.find(r => r[0] === x.pick); return r && ck(r[2]) !== ck(x.n) ? `the live list has ${esc(r[2])}${r[3] ? ` (${esc(r[3])})` : ''}` : '';
+    }
     function dqShow() {
-      if (DQ.n == null) { const L = dqIn().filter(x => x.pick), top = Math.max(0, DRAFT ? ST.last : 0, ...L.map(x => x.pick)); DQ.n = dqNext(top + 1); }
-      const inn = dqIn(), picks = inn.filter(x => x.pick), out = inn.filter(x => !x.pick), n = dqEl('dqN'); if (document.activeElement !== n) n.value = DQ.n; n.max = DP.LAST; dqEl('dqAll').checked = !!ALL;
-      dqEl('dqSum').textContent = [picks.length && `${picks.length} in, through #${picks[picks.length - 1].pick}`, out.length && `${out.length} undrafted`, DRAFT && (ST.done ? 'the draft file is in' : `the draft file has Round${ST.rd > 1 ? 's 1–' + ST.rd : ' 1'}`)].filter(Boolean).map(t => `· ${t}`).join(' ');
-      const f = dqEl('dqFile'), at = DRAFT && new Date(DRAFT.updatedAt); f.hidden = !DRAFT; f.textContent = !DRAFT ? '' : `The draft file has ${ST.done ? 'the whole draft' : `the real picks through Round ${ST.rd}`}${at && !isNaN(at) ? ` (${at.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })})` : ''}. What you enter counts ahead of it.`;
+      if (DQ.n == null) DQ.n = dqNext(Math.max(ST.last, ...dqIn().map(x => x.pick || 0)) + 1); else if (!DQ.mine && !DQ.q && DQ.n <= dqKnown()) DQ.n = dqNext(dqKnown() + 1);      // the live list has passed the number that was waiting here
+      const inn = dqIn(), picks = inn.filter(x => x.pick), out = inn.filter(x => !x.pick), n = dqEl('dqN'); if (document.activeElement !== n) n.value = DQ.n; n.max = DP.LAST; dqEl('dqAll').checked = !!ALL; dqEl('dqOver').checked = !!OVER; dqEl('dqOverRow').hidden = !ALL; dqEl('dqSave').hidden = SAVED; dqFeed();
+      dqEl('dqSum').textContent = [picks.length && `${picks.length} in, through #${picks[picks.length - 1].pick}`, out.length && `${out.length} undrafted`, ST.live && ST.live.run && (ST.live.whole ? 'live: every pick' : `live through #${ST.live.run}`), !SAVED && 'not being saved', DRAFT && (ST.full ? 'the draft file is in' : `the draft file has Round${ST.rd > 1 ? 's 1–' + ST.rd : ' 1'}`)].filter(Boolean).map(t => `· ${t}`).join(' ');
+      const f = dqEl('dqFile'), at = DRAFT && new Date(DRAFT.updatedAt); f.hidden = !DRAFT; f.textContent = !DRAFT ? '' : `The draft file has ${ST.full ? 'the whole draft' : `the real picks through Round ${ST.rd}`}${at && !isNaN(at) ? ` (${at.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })})` : ''}. What you enter counts ahead of it.`;
       const list = [...picks].reverse().concat(out), show = DQ.all ? list : list.slice(0, 5);
-      dqEl('dqLog').innerHTML = list.length ? `<h3 class="text-xs font-bold mb-1">Entered so far</h3><ul class="divide-y divide-slate-100 dark:divide-slate-800">${show.map(x => `<li class="flex items-center gap-2 text-sm"><span class="w-20 shrink-0 tabular-nums font-semibold">${x.pick ? `#${x.pick}` : 'Undrafted'}</span>${posTag(x.pos)}<span class="truncate">${esc(x.n)}</span><button type="button" data-dqun="${esc(x.k)}" class="ml-auto px-2 text-xs font-bold text-sky-700 dark:text-sky-300 hover:underline" aria-label="Undo ${esc(x.n)}">Undo</button></li>`).join('')}</ul>
+      dqEl('dqLog').innerHTML = list.length ? `<h3 class="text-xs font-bold mb-1">Entered so far</h3><ul class="divide-y divide-slate-100 dark:divide-slate-800">${show.map(x => `<li class="flex items-center gap-2 text-sm"><span class="w-20 shrink-0 tabular-nums font-semibold">${x.pick ? `#${x.pick}` : 'Undrafted'}</span>${posTag(x.pos)}<span class="min-w-0"><span class="block truncate">${esc(x.n)}</span>${(t => (t ? `<span class="block text-xs font-semibold text-amber-700 dark:text-amber-300">${t} there</span>` : ''))(dqClash(x))}</span><button type="button" data-dqun="${esc(x.k)}" class="ml-auto px-2 text-xs font-bold text-sky-700 dark:text-sky-300 hover:underline" aria-label="Undo ${esc(x.n)}">Undo</button></li>`).join('')}</ul>
         <div class="flex flex-wrap gap-2 mt-2">${list.length > 5 ? `<button type="button" data-dq="all" class="${dqBtn}">${DQ.all ? 'Show the last 5' : `Show all ${list.length}`}</button>` : ''}<button type="button" data-dq="clear" class="${dqBtn}${DQ.sure ? ' border-rose-500 text-rose-700 dark:text-rose-300' : ''}">${DQ.sure ? `Tap again to clear all ${list.length}` : 'Clear them all'}</button></div>` : '';
       dqHits();
     }
     { const box = dqEl('dq');
-      box.addEventListener('input', e => { if (e.target.id === 'dqN') { const v = parseInt(e.target.value, 10); if (Number.isFinite(v)) DQ.n = Math.max(1, Math.min(DP.LAST, v)); dqHits(); } else if (e.target.id === 'dqQ') { DQ.q = e.target.value; dqSay(''); dqHits(); } });
-      box.addEventListener('change', e => { if (e.target.id === 'dqAll') { ALL = e.target.checked ? 1 : 0; saveOV(); render(); } else if (e.target.id === 'dqN') e.target.value = DQ.n; });
+      box.addEventListener('input', e => { if (e.target.id === 'dqN') { const v = parseInt(e.target.value, 10); if (Number.isFinite(v)) { DQ.n = Math.max(1, Math.min(DP.LAST, v)); DQ.mine = true; } dqHits(); } else if (e.target.id === 'dqQ') { DQ.q = e.target.value; dqSay(''); dqHits(); } });
+      box.addEventListener('change', e => { if (e.target.id === 'dqAll') { const on = e.target.checked ? 1 : 0; change(() => { ALL = on; if (!on) OVER = 0; }); render(); } else if (e.target.id === 'dqOver') { const on = e.target.checked ? 1 : 0; change(() => { OVER = on; }); render(); } else if (e.target.id === 'dqFeed') { FD.turn(SEASON, e.target.checked); render(); } else if (e.target.id === 'dqN') e.target.value = DQ.n; });
       box.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.target.id !== 'dqQ') return; e.preventDefault(); const b = box.querySelector('[data-dqin]'); if (b) b.click(); });
       box.addEventListener('click', e => {
         const b = e.target.closest('button'); if (!b) return; const s = b.dataset, name = k => { const x = D.pros.find(p => okey(p) === k); return x ? x.n : k.slice(3); };
         if (s.dq !== 'clear') DQ.sure = false;
         if (s.dqin) dqPut(s.dqin, DQ.n, name(s.dqin)); else if (s.dqout) dqPut(s.dqout, 'u', name(s.dqout)); else if (s.dqnew) dqPut(DP.key('WR', DQ.q), DQ.n, DQ.q.trim());
-        else if (s.dqun) { const v = OV[s.dqun], n = name(s.dqun); putPick(s.dqun, null); if (v) DQ.n = v; render(); dqSay(`${n} taken back.`); }
-        else if (s.dq === 'all') { DQ.all = !DQ.all; dqShow(); } else if (s.dq === 'clear') { if (!DQ.sure) { DQ.sure = true; dqShow(); return; } DQ.sure = false; Object.keys(MADE).forEach(k => { delete MADE[k]; delete OV[k]; }); saveOV(); DQ.n = null; render(); dqSay('All cleared.'); }
-        else if (s.dq) { DQ.n = Math.max(1, Math.min(DP.LAST, DQ.n + +s.dq)); dqEl('dqN').value = DQ.n; dqHits(); }
+        else if (s.dqun) { const v = OV[s.dqun], n = name(s.dqun); putPick(s.dqun, null); if (v) { DQ.n = v; DQ.mine = true; } render(); dqSay(`${n} taken back.`); }
+        else if (s.dq === 'all') { DQ.all = !DQ.all; dqShow(); } else if (s.dq === 'clear') { if (!DQ.sure) { DQ.sure = true; dqShow(); return; } DQ.sure = false; change(() => { Object.keys(MADE).forEach(k => { delete MADE[k]; delete OV[k]; }); OVER = 0; }); DQ.n = null; DQ.mine = false; render(); dqSay('All cleared.'); }
+        else if (s.dq) { DQ.mine = true; DQ.n = Math.max(1, Math.min(DP.LAST, DQ.n + +s.dq)); dqEl('dqN').value = DQ.n; dqHits(); }
       });
-      // the same page open twice, or the hub's own copy: the last one to save wins, so the other takes it in unless a pick is being changed there
-      window.addEventListener('storage', e => { if (e.key !== OV_KEY || st.edit || BT.edit) return; ({ picks: OV, made: MADE, all: ALL } = DP.read(SEASON)); render(); });
+      box.addEventListener('toggle', () => { if (box.open && NLON()) betaShow(); });      // the 2.0 list's files come in now, so its odds can follow with no signal later
+      // the same page open twice, or the hub's own copy: what the other one saves is taken in at once. While a pick is being changed here nothing is drawn again, and Escape goes back to what the other one entered for that man
+      const other = () => { if (!st.edit && !BT.edit) { render(); return; } dqShow(); };
+      window.addEventListener('storage', e => {
+        if (e.key === OV_KEY || e.key === null) { const k = st.edit ? okey(byName(st.edit)) : BT.edit ? BT.ek : '', was = `${OV[k]},${MADE[k]}`; newest(); if (k && `${OV[k]},${MADE[k]}` !== was) st.edit ? st.editPrev = [OV[k], MADE[k]] : BT.was = [OV[k], MADE[k]]; ST = standNow(); other(); }
+        else if (FD && e.key === FD.KEY) fed();
+      });
+      // a new version of the live list: everything is worked out again; the same version once more only changes the line in the box
+      let seen = null; const fed = () => { const f = FD.read(SEASON), now = f ? `${f.rev}|${f.off}|${f.run}|${f.top}` : ''; if (now === seen) { dqFeed(); return; } seen = now; ST = standNow(); other(); };
+      if (FD) { const f = FD.read(SEASON); seen = f ? `${f.rev}|${f.off}|${f.run}|${f.top}` : ''; FD.watch(SEASON, fed); }
     }
     // what follows every redraw: the 2.0 list on the same picks, and the draft-night box
     function after() { if (BT.state === 'ok') { btWork(); if (document.getElementById('btRows')) { betaRows(); const h = document.getElementById('btHeat'); if (h) h.innerHTML = BT.v.matrix.map(betaTier).join(''); } } dqShow(); }
@@ -1079,8 +1119,8 @@
         const dt = tb.querySelector(`tr[data-detail="${CSS.escape(n)}"]`);
         if (dt) dt.outerHTML = detail(p);
       });
-      const ep = st.edit && byName(st.edit), hint = tb.querySelector('[data-pk="hint"]');
-      if (ep && hint) hint.textContent = `${ep.dcCons ? `Consensus #${ep.dcCons}` : 'Not on the consensus board'} · now ${ep.mtier || 'no tier'}${ep.hit != null ? `, ${Math.floor(ep.hit)}%` : ''}`;
+      const ep = st.edit && byName(st.edit);
+      if (ep) hint(`${ep.dcCons ? `Consensus #${ep.dcCons}` : 'Not on the consensus board'} · now ${ep.mtier || 'no tier'}${ep.hit != null ? `, ${Math.floor(ep.hit)}%` : ''}`);
       syncResetAll(); renderTop();
     }
     function openEditor(n) {
@@ -1095,7 +1135,8 @@
       if (box && sc) box.style.width = sc.clientWidth + 'px';
     }
     window.addEventListener('resize', fitEditor);
-    function backTo(k, [v, m]) { delete OV[k]; delete MADE[k]; if (v) OV[k] = v; if (m) MADE[k] = m; saveOV(); }
+    function backTo(k, [v, m]) { change(() => { delete OV[k]; delete MADE[k]; if (v) OV[k] = v; if (m) MADE[k] = m; }); }
+    const hint = (t, bad) => { const h = tbEl.querySelector('[data-pk="hint"]'); if (h) { h.textContent = t; h.className = bad ? HINT.bad : HINT.ok; } };
     function closeEditor(undo) {
       if (!st.edit) return;
       const p = byName(st.edit), n = st.edit;
@@ -1104,7 +1145,7 @@
       const b = document.querySelector(`[data-edit="${CSS.escape(n)}"]`); if (b) b.focus();
     }
     function setPick(p, v) {
-      if (!p) return;
+      if (!p) return; const held = p.made && v != null ? heldBy(okey(p), v) : ''; if (held) { hint(held, true); return; }      // a number that's somebody else's: his own last one stays
       putPick(okey(p), v, p.dcCons, p.made); patch();   // while a man counts as picked, another number is another real pick
     }
     // the editor's two switches: "He really went here" and "Undrafted". Pressed again, the number stays as a what-if
@@ -1125,7 +1166,7 @@
       if (e.key === 'Enter') { e.preventDefault(); closeEditor(false); }
       else if (e.key === 'Escape') { e.preventDefault(); closeEditor(true); }
     });
-    document.getElementById('resetAll').addEventListener('click', () => { Object.keys(OV).forEach(k => { if (!MADE[k]) delete OV[k]; }); saveOV(); st.edit = null; st.frozen = null; render(); });
+    document.getElementById('resetAll').addEventListener('click', () => { change(() => Object.keys(OV).forEach(k => { if (!MADE[k]) delete OV[k]; })); st.edit = null; st.frozen = null; render(); });
     document.querySelectorAll('.pos-btn').forEach(b => b.addEventListener('click', () => {
       st.pos = b.dataset.pos; st.edit = null; st.frozen = null; st.more = 1;
       document.querySelectorAll('.pos-btn').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
@@ -1144,7 +1185,7 @@
       const pk = e.target.closest('[data-pk]');
       if (pk) {
         if (pk.dataset.pk === 'done') closeEditor(false);
-        else if (pk.dataset.pk === 'real' || pk.dataset.pk === 'gone') { const p = byName(st.edit), w = pk.dataset.pk, v = +pk.closest('tr[data-editor]').querySelector('[data-pk="num"]').value || null; if (p) realOr(okey(p), w, v, p.dcCons, w === 'real' ? p.made : p.dcSrc === 'undrafted'); render(); fitEditor(); tbEl.querySelector(`[data-pk="${w}"]`)?.focus(); }
+        else if (pk.dataset.pk === 'real' || pk.dataset.pk === 'gone') { const p = byName(st.edit), w = pk.dataset.pk, v = +pk.closest('tr[data-editor]').querySelector('[data-pk="num"]').value || null, held = p && w === 'real' && !p.made ? heldBy(okey(p), v) : ''; if (held) { hint(held, true); return; } if (p) realOr(okey(p), w, v, p.dcCons, w === 'real' ? p.made : p.dcSrc === 'undrafted'); render(); fitEditor(); tbEl.querySelector(`[data-pk="${w}"]`)?.focus(); }
         else if (pk.dataset.pk === 'reset') { const p = byName(st.edit); setPick(p, null); const ed = pk.closest('tr[data-editor]'); const v = (p && (p.dcCons || 120)); ed.querySelectorAll('[data-pk="num"], [data-pk="range"]').forEach(i => { i.value = v; }); }
         return;
       }
