@@ -156,4 +156,4 @@ if (want('N')) {
 }
 if (want('N')) for (const w of [390, 340]) { const S = await open({ A: 'down', B: 0 }, { width: w }); await S.failed(); await sleep(400); if (STYLED) { const b = await S.page.$eval('[data-lgretry]', e => { const r = e.getBoundingClientRect(); return [r.height, r.left, r.right]; }); ok(`N. ${w} px: Try again is a 44 px target, and nothing scrolls sideways`, b[0] >= 43.5 && b[1] >= 0 && b[2] <= w && await S.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), b); } await done(S, `N. ${w} px`); }
 
-await browser.close(); srv.close(); console.log(`${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
+await browser.close(); srv.close(); if (!(pass + fail)) { console.log(`FAIL no part called ${process.env.PART}: nothing ran`); fail++; } console.log(`${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

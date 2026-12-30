@@ -108,6 +108,7 @@ class Watch(unittest.TestCase):
         """(Gemini, Dec 29) nothing new in the feed: the list went with the runner, and every look of a quiet day fetched all of Sleeper's players again"""
         a = item("1", "Nico Collins: Out"); _, _, _, out = run([feed(a)], busy=W.BUSY); sent = []; run([feed(a)], out=out, busy=W.BUSY, send=lambda n: sent.append(n) or True); self.assertEqual(sent, [])
         run([feed(a)], out=out, busy=W.BUSY, send=lambda n: sent.append(n) or True, due=True); self.assertEqual(sent, [0])
+        self.assertEqual(run([feed(a)], out=run([feed(a)], busy=W.BUSY)[3], busy=W.BUSY, due=True)[0], 0)   # (Dec 29, Fable) by hand, with nowhere to send it: not an error
         d = tempfile.mkdtemp(); raw = {str(i): {"rotowire_id": 5000 + i} for i in range(1500)}; self.assertEqual(W.listed(d), "")
         with mock.patch("builtins.print"): W.players(d, T0, lambda: raw); one = W.listed(d); W.players(d, T0, lambda: raw); self.assertEqual((one, W.listed(d)), (T0.strftime("%Y-%m-%d"),) * 2); W.players(d, T0 + dt.timedelta(days=1), lambda: raw); self.assertNotEqual(W.listed(d), one)
         src = open(W.__file__, encoding="utf-8").read(); self.assertIn("due=listed(OUT) != was", src); self.assertLess(src.index("was = listed(OUT)"), src.index("IDS = json.load(open(f"))

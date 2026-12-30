@@ -92,7 +92,7 @@ def push(out, n, wait=5):
 
 def watch(out, ids, fetch=lambda: get(URL), clock=lambda: dt.datetime.now(dt.timezone.utc), sleep=time.sleep, send=None, due=False):
     """one look, longer when it's busy. due: something else is waiting to be saved (the day's player list), so the first look sends even with nothing new. 0; or 1 when notes couldn't be pushed, or the feed has been silent for days (said once a day)"""
-    D, S = load(out, clock()); start = new = clock(); bad = 0; waiting = due; first = True
+    D, S = load(out, clock()); start = new = clock(); bad = 0; waiting = due and bool(send); first = True
     while True:
         now = clock()
         try: L = notes(fetch()); why = "no notes in it"
