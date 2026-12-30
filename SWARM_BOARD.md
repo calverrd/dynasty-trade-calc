@@ -10,6 +10,12 @@
 - [ ] **Shadow-score P-04 hit window:** Switch to Years 1–3 in shadow mode and compare drift on prospects/buckets before promoting.
 
 ## Handoff Log
+### Dec 30, 5:10 p.m.: J88 mended, the Draft Board's two wordings, guide A's 2026 lists graded - Claude (Opus 5.6 builds)
+- **`january-merge` edfd1337, J88:** Fable's points taken before the run. Rule 5 is Amendment 6's in full (six marks, every man one, no Year 4 games); rule 6 runs the filed model on careers dealt whole; each form alone has its own stretch; today's update is held against the number left standing; "when it moves" takes in Game 16 and the season's end. Self-test 32; the dry run's errors
+  are the same to the last digit as before; January labs 28; quick 13 of 13. **Not run yet: Fable reads it again first.** The switch list and JANUARY_PLAN say that the refresh job has to land with the Draft Board.
+- **`board-two` cbf48b59:** a man on the board without 2.0 odds no longer reads "no board rank yet", and no empty bracket when the file is missing. check_draft_night 61 (one new), check_draft_board 46.
+- **J87 amendment 1** (349b9908, `scripts/backtests/draft_guide`): guide A's 2026 lists on the same grade, and its own way of scoring beside it. Self-tests 23. Results with the owner.
+
 ### Dec 30, 4:57 p.m.: J89 run once: the dart throws don't pass - Claude (Opus 5.6 builds)
 - **Fable's second read:** one thing, 2016's roster file; mended as asked (f969b0a5; self-test 13; the 16 darts are the same men every season before and after).
 - **Result** (855 late picks, 2012-2026, Weeks 1-15, PPR): 3.65 startable weeks a dart against 3.85 straight off draft position, -0.19 [90% -0.40, +0.01], better in 6 of 15 seasons; full-season starters 21% and 26%. `scripts/backtests/draft_darts/out/darts.txt`, PLAN.md "Result", REGISTER, N296, ONE_SITE_PLAN. The guide will say late picks have no tested edge.

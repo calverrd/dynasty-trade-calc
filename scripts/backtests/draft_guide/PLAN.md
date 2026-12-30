@@ -69,3 +69,4 @@ The owner added guide A's 2026 edition. 2026 is the one season our own signals n
   its two marks, 2 and 4 points either side. It counts a hurt player's good games as good; ours counts his missed weeks at waiver level. Printed for guide A's four seasons.
 - **What was known before this run:** ours in 2026 (65% of 23 targets), and guides B and C. Guide A's 2026 result was not. The lists were matched to the player table first (one dart has no draft price).
 - 2026 is Weeks 1-15. One season, 58 names: "can't tell" is the likely answer.
+- **The run of amendment 1, Dec 30, 5 p.m.:** self-tests 23; our own record 66 of 66 again. One dart has no draft price, five went after pick 200. The reading is the same on targets and avoids; on darts straight draft position has to stand beside any difference. Results: with the owner.
