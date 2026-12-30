@@ -89,6 +89,8 @@ filed test.
 - **What gets worked on first:** the dart throws, which have shown nothing yet. Then new signals for targets and busts, then what a summer's rise or fall says. Each with its own filed plan, read by Fable
   before it runs. Work from our own data; the guides give ideas, never text, names or numbers.
 
+- **When the guide is done:** the owner wants to go back to the dynasty Draft Board page and update it (Dec 30: "remind me"). Say so in the message that says the guide is finished.
+
 **When.** After the January model work here (the 2.0 pages, the refits, the Trade Calc) and once no other branch is open on `index.html`. Two dates matter: May 1 2027, the owner's rookie draft night, which
 nothing here may touch (no merge of steps 1 to 3 from April 10 until May 3); and July, when the pre-season and draft tabs start to be used. So steps 0 to 3 in February and
 March, 4 in May, 5 and the first of 6 by July 1. Starting from May 3 instead puts 0 to 5 into eight weeks: then step 4, and 5 with it, would slip past July, and the pre-season tab would be used at its place in
