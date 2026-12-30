@@ -2154,7 +2154,7 @@
           return mb + extra + (pc ? `<div class="mt-1 text-[11px]">${pc}</div>` : '') + cl; } }
       return '';   // players the models don't cover show nothing here (the legacy bucket bar: retired Dec 4, code gone Dec 14)
     }
-    function bucketBadge(p, noCareer) {   // noCareer: the Trade Chart leaves the count of hit seasons ("7× 20+") out (Dec 29, the owner); the card, League and the trade cards keep it
+    function bucketBadge(p, noCareer) {   // noCareer: the Trade Chart leaves the count of hit seasons ("7× 20+") out (Dec 29, the owner); the card's Outlook tab, League and the trade cards keep it
       // New-model badge by NFL experience (Dec 4, replaces the legacy bucket badge and its age-25 rule): before 2 NFL
       // games the prospect model's tier + odds; Years 1-3 Year 2–3 odds (WR / RB / TE / QB); Year 4+ career hit seasons
       if (p && !p.pick) {
@@ -12389,6 +12389,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 30', 'Stats: expected points (xFP) can come out after a week\'s box scores. When they do, the line over the list now names the last week xFP has, and on a phone a player\'s xFP number says how many of his games it covers, since PPG and total points count them all. Sort offers only what a season has: no xFP before 2006, and no Usage or ± xFP before 2013, when snap counts start. No number changed.'],
       ['Dec 30', 'Player card, Overview: a new block says where he ranks at his position this week, for the rest of the season and in dynasty value, then his game: opponent, kickoff, how easy the matchup is (1 of 32 = the easiest) and the forecast. The numbers are the ones already on Stats, the Cheat Sheet, Schedule Edge and Weather.'],
       ['Dec 30', 'My Players is a new page. It shows your whole roster in the open league with the best lineup for the week in that league\'s slots and scoring, who to start and sit against what you have set in Sleeper, and how sure each call is. Under it: the last 7 days of headlines about your players, and where your team ranks, overall, by position or starter by starter, for this week, the rest of the season (by points a game so far) or dynasty. It replaces the page that put all your leagues side by side; with more than one league saved, buttons at the top switch between them.'],
       ['Dec 30', 'League, Matchups: your lineup check could miss the best lineup in a league with both a W/R and a W/T slot, and could offer a player who is out or on a bye for an empty slot. Both fixed.'],
@@ -12397,7 +12398,7 @@
       ['Dec 29', 'When Sleeper is down as the page opens, it still loads player values and says your league didn\'t come. Until now it showed a dozen built-in players.'],
       ['Dec 29', 'Trade Calc and League: How it works, Report card now says what was tested about the Finder\'s goals and the League tab\'s Fit score. No goal passed its test against Closest Value Swaps, and Fit wasn\'t shown to pick the best trade partner. No number changed.'],
       ['Dec 29', 'Stats on a phone: the Forecast / Usage / Box / Market switch and the boxes under each name are gone, so the list is much shorter. Tap Log for his weeks; the Total row at the bottom has his numbers, now with his own position\'s columns even under All. Filters has a new Sort: PPG, total points, Usage (the Role Forecast score out of 100), xFP per game, total xFP and ± xFP. The number beside each name is the one you sorted by, and PPG stays on the line under it. "Open his card" has room round it.'],
-      ['Dec 29', 'Trade Chart: the count of hit seasons beside a veteran ("7× 20+") is gone from the list. It\'s still on his player card.'],
+      ['Dec 29', 'Trade Chart: the count of hit seasons beside a veteran ("7× 20+") is gone from the list. It\'s still on his player card, under Outlook.'],
       ['Dec 29', 'New layout, Compact: the buy and sell lists on Scout have less space between players now, like the other lists, and on a phone their cards use the full width. Compact was coming out longer than the usual page there.'],
       ['Dec 29', 'Player card and Stats, every week of the season: a game he played without a touch, target or throw now says so, with his share of the snaps ("Played 34% of snaps, no stats"). In 2016–2025 those games read "No offensive snaps" or "Did not play", which was wrong. A season a current player missed whole has its button too.'],
       ['Dec 29', 'Trade Calc: How it works, Report card now says what was tested. The Trade Finder\'s suggestions, the trade card\'s parts and trades for picks were replayed on past summers with real results. The Finder\'s suggestions helped rebuilders and contenders by a little. No number or call changed.'],
@@ -15074,9 +15075,12 @@
     const UV_NL = { list: 1 };
     // (Dec 29, the owner) the phone's Sort, in Filters: the computer sorts by a column's heading. A card shows the number the list is in order of. [key, the menu's words, the words under
     // the number, the key its color comes from]: totals have no color, as in the table. One week has no per-game or season numbers of its own, and a QB has no Role Forecast
-    const ST_SORTS = (pos, w) => { const u = pos === 'QB' ? [] : [['usage', 'Usage (Role Forecast)', 'Usage', 'usage']];
-      return w ? [['pts', 'Points', 'Pts', 'ppg'], ...u, ['xfpg', 'xFP', 'xFP', 'xfpg']]
-        : [['ppg', 'PPG', 'PPG', 'ppg'], ['pts', 'Total points', 'Total pts', null], ...u, ['xfpg', 'xFP per game', 'xFP/G', 'xfpg'], ['xfpt', 'Total xFP', 'Total xFP', null], ['dxp', '± xFP per game', '± xFP', null]]; };
+    // A finished season offers only what its file can order: no xFP before 2006, and no snap counts before 2013, which Usage and the ± xFP order need (Dec 30, Fable and Gemini: choices that showed only dashes, or ± xFP in points order). every: the words, whatever the season
+    const stHas = F => { if (F.snaps == null) F.snaps = F.players.some(pl => pl.rows.some(r => Number(r.snpp) > 0)); return { xfpg: !!F.xfpThru, xfpt: !!F.xfpThru, usage: F.snaps, dxp: F.snaps && !!F.xfpThru }; };
+    const ST_SORTS = (pos, w, every) => { const F = STATS.files[STV.season], has = F && F.final && !every ? stHas(F) : {}, u = pos === 'QB' ? [] : [['usage', 'Usage (Role Forecast)', 'Usage', 'usage']];
+      const all = w ? [['pts', 'Points', 'Pts', 'ppg'], ...u, ['xfpg', 'xFP', 'xFP', 'xfpg']]
+        : [['ppg', 'PPG', 'PPG', 'ppg'], ['pts', 'Total points', 'Total pts', null], ...u, ['xfpg', 'xFP per game', 'xFP/G', 'xfpg'], ['xfpt', 'Total xFP', 'Total xFP', null], ['dxp', '± xFP per game', '± xFP', null]];
+      return all.filter(x => has[x[0]] !== false); };
     { let stW = window.innerWidth; window.addEventListener('resize', () => { const was = stW < 640; stW = window.innerWidth;   // (Dec 8, Gemini) cards vs table switch at 640 px
       if (NLON() && st.tab === 'stats' && (stW < 640) !== was) { try { renderStats(); } catch (e) { console.error(e); } } }); }
     function stNl() {
@@ -15102,6 +15106,8 @@
     function stCardsRender(c) {
       const cards = document.getElementById('stCards'); if (!cards) return;
       const [sk, , slab, hk] = ST_SORTS(STV.pos, STV.view === 'week').find(x => x[0] === STV.sort) || ['ppg', '', 'PPG', 'ppg'];
+      // (Dec 30, Fable) xFP can come out after the box scores: sorted by an xFP number, a man with games it leaves out has its own count under it ("xFP/G · 13 G"; a total drops the word "Total", or his PPG is cut off at 360px), since the G, PPG and Total points count them all. In One week a dash says why
+      const lab = a => (STV.view === 'week' ? (sk === 'xfpg' && !a.xg ? 'xFP not in yet' : slab) : ['xfpg', 'xfpt', 'dxp'].includes(sk) && a.xg < a.g ? `${sk === 'xfpt' ? 'xFP' : slab} · ${a.xg} G` : slab);
       const dxCls = a => (a.ou === 'over' ? 'text-emerald-700 dark:text-emerald-400' : a.ou === 'under' ? 'text-rose-600 dark:text-rose-400' : a.dxpQ == null ? MUTED : '');   // as in the table: gray = under the floor for ▲ / ▼, and last in this order
       const cellBase = 'bg-white dark:bg-[#111418] border border-[#e3e6eb] dark:border-[#2a3039]';
       cards.innerHTML = c.shown.map((r, i) => {
@@ -15113,7 +15119,7 @@
               <div class="pl-6 mt-0.5 text-[10.5px] ${MUTED} truncate">${esc(r.team || '')} · ${r.a.g} G${sk !== 'ppg' && STV.view !== 'week' ? ` · ${statsFmt('ppg', r.a.ppg)} PPG` : ''}${c.tagOwn(r)}${r.pid != null ? injMark(P[r.pid]) : ''}</div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <div data-stnum="${sk}" class="px-2 py-1 rounded-lg text-center ${hk && c.heat(r, hk) ? '' : cellBase} ${sk === 'dxp' ? dxCls(r.a) : ''}"${hk ? c.heat(r, hk) : ''}><div class="text-xs font-extrabold leading-tight tabular-nums">${sk !== 'dxp' ? '' : r.a.ou === 'over' ? '▲ ' : r.a.ou === 'under' ? '▼ ' : ''}${statsFmt(sk, r.a[sk])}</div><div class="text-[9px] font-bold opacity-80 whitespace-nowrap">${slab}</div></div>
+              <div data-stnum="${sk}" class="px-2 py-1 rounded-lg text-center ${hk && c.heat(r, hk) ? '' : cellBase} ${sk === 'dxp' ? dxCls(r.a) : ''}"${hk ? c.heat(r, hk) : ''}><div class="text-xs font-extrabold leading-tight tabular-nums">${sk !== 'dxp' ? '' : r.a.ou === 'over' ? '▲ ' : r.a.ou === 'under' ? '▼ ' : ''}${statsFmt(sk, r.a[sk])}</div><div class="text-[9px] font-bold opacity-80 whitespace-nowrap">${lab(r.a)}</div></div>
               <button type="button" data-statsopen="${esc(r.pl.gid)}" aria-expanded="${open}" class="min-w-[44px] min-h-[44px] px-2 rounded-xl ${cellBase} text-[11px] font-bold cursor-pointer">${open ? 'Log ▴' : 'Log ▾'}</button>
             </div>
           </div>
@@ -15306,7 +15312,11 @@
       const behindWk = NFL_NOW && !F.final && NFL_NOW.season === Number(F.season || STV.season) && F.weeks < NFL_NOW.week - 1 ? NFL_NOW.week - 1 : null;
       const behindTxt = behindWk ? `Week ${behindWk}'s stats aren't in yet (the Tuesday refresh hasn't run), so this stops at Week ${F.weeks}.` : '';
       if (note && !NL) note.textContent = noteTxt + (behindTxt ? ' ' + behindTxt : '');
-      if (note && NL) note.innerHTML = `${behindTxt ? `<div class="mb-1 rounded-lg border border-amber-500/50 bg-amber-500/5 px-2 py-1 font-semibold text-amber-800 dark:text-amber-200">${behindTxt}</div>` : ''}<div class="flex flex-wrap items-center justify-between gap-x-3"><span class="font-medium tabular-nums">${STV.view === 'week' ? `Week ${STV.week}` : STV.view === 'last4' ? `Weeks ${lo}–${hi}` : `${F.season}${F.final ? '' : ` · Weeks 1–${F.weeks}`}`} · ${rowsOut.length} ${STV.pos === 'ALL' ? `player${rowsOut.length === 1 ? '' : 's'}` : `${STV.pos}${rowsOut.length === 1 ? '' : 's'}`}${q ? ' · search ignores min games' : STV.view !== 'week' ? ` · ${minG}+ G` : ''}</span><details class="nl-fold"><summary class="cursor-pointer select-none font-semibold text-blue-700 dark:text-blue-300">How this works</summary><p class="mt-1 leading-relaxed">${esc(noteTxt)}</p></details></div>`;
+      // on screen, not only in the fold (Dec 30, Fable): the last week the xFP numbers have, and a sort the table has no heading for (a phone's Total xFP, turned sideways)
+      const xLate = F.xfpThru ? (F.xfpThru < hi ? (STV.view === 'week' ? ` · no xFP yet for Week ${STV.week}` : ` · xFP through Wk ${F.xfpThru}`) : '') : F.final ? ' · no xFP this far back' : ' · no xFP yet';
+      const byWhat = phone || STV.sort === 'name' || STV.sort === 'g' || STV.sort === 'pts' || STV.sort === 'ppg' || STV.sort === 'val' || cols.some(c => c[0] === STV.sort) ? '' : (ST_SORTS('ALL', false, true).find(x => x[0] === STV.sort) || [])[1];
+      const xRule = !F.xfpThru ? '' : ' xFP numbers, per game and in total, use your league\'s reception, TE-premium, pass-TD and INT values and leave out yardage and first-down bonuses, which PPG and Total points count.';
+      if (note && NL) note.innerHTML = `${behindTxt ? `<div class="mb-1 rounded-lg border border-amber-500/50 bg-amber-500/5 px-2 py-1 font-semibold text-amber-800 dark:text-amber-200">${behindTxt}</div>` : ''}<div class="flex flex-wrap items-center justify-between gap-x-3"><span class="font-medium tabular-nums">${STV.view === 'week' ? `Week ${STV.week}` : STV.view === 'last4' ? `Weeks ${lo}–${hi}` : `${F.season}${F.final ? '' : ` · Weeks 1–${F.weeks}`}`} · ${rowsOut.length} ${STV.pos === 'ALL' ? `player${rowsOut.length === 1 ? '' : 's'}` : `${STV.pos}${rowsOut.length === 1 ? '' : 's'}`}${q ? ' · search ignores min games' : STV.view !== 'week' ? ` · ${minG}+ G` : ''}${xLate}${byWhat ? ` · sorted by ${byWhat}` : ''}</span><details class="nl-fold"><summary class="cursor-pointer select-none font-semibold text-blue-700 dark:text-blue-300">How this works</summary><p class="mt-1 leading-relaxed">${esc(noteTxt + xRule)}</p></details></div>`;
       if (NL) stCardsRender({ shown: phone ? shown : [], heat, tagOwn, stCardAttr, logInner });   // cards only on phones
     }
     function wireStats() {
