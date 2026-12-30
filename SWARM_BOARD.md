@@ -10,6 +10,12 @@
 - [ ] **Shadow-score P-04 hit window:** Switch to Years 1–3 in shadow mode and compare drift on prospects/buckets before promoting.
 
 ## Handoff Log
+### Dec 30, 5:37 p.m.: J88 run once: doesn't pass; Fable's second read - Claude (Opus 5.6 builds)
+- **Fable (high):** J88 RUN IT (three sentences of the plan first), the Draft Board's wordings READY, J87's amendment SOUND.
+- **J88** (`january-merge` 340bf33e the plan, 902423fb the result; `scripts/backtests/y24_update/lab.txt`): 950 rookies of 2011-2022. Lower error than the number left standing in 12 of 12 classes, bands and slopes right, dealt careers clean; rule 4 fails: against today's Year 2-3 update the order of players goes from 94.6% to 93.7% of pairs [-1.3, -0.5], all of it at receiver. As filed: **today's update stays for second- and third-year players, labeled as the old question,** no second form, the class of 2023 isn't read for it. SWITCH_LIST gap 1 and JANUARY_PLAN say so. readers.py 113, 0 to settle; quick 13 of 13.
+- **`board-two`:** an undrafted man's tooltip says it once (check_draft_night rows 17, check_draft_board 46). Gemini reads the page at the switch.
+- **J87:** N300, the curve's form in the plan, a self-test that holds the graded season out of its curve (24). No number changes.
+
 ### Dec 30, 5:27 p.m.: J91 run, each position by itself for the draft guide; J90's rule 5 - Claude (Opus 5.6 builds)
 - **J91** (`scripts/backtests/guide_positions`: PLAN.md, lab.py, out/power.txt, out/lab.txt; NUMBERS N299; REGISTER): facts by part of the draft 2012-2026, and the tab's own calls by position 2016-2026. No clear difference between the positions, so one record stays for all four. Self-test 10. Nothing on the redraft site changes.
 - **J90** (`scripts/backtests/guide_signals`): rule 5 for the bust look before its run: the new odds must also beat the tab's odds with only their level learned again. Self-test 30, power again for look 1. Not run.

@@ -8,7 +8,7 @@ import history, fit_model as F
 from preseason import POS, norm, odds
 
 STATS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'data', 'stats')
-BIG = 4.0        # a big hit: points a week over the price (judgement, report only; about one pick in ten is printed with it)
+BIG = 4.0        # NUMBERS.md N300; a big hit: points a week over the price (judgement, report only; about one pick in ten is printed with it)
 DRAWS = 5000
 
 def load():
@@ -58,8 +58,8 @@ def diff(A, B, kind):
     lo, hi = np.percentile(d, [5, 95]); print(f'  ours less theirs: {100 * (a.mean() - b.mean()):+.1f} points [{100 * lo:.0f}, {100 * hi:.0f}] -> {"ours" if lo > 0 else "theirs" if hi < 0 else "can" + chr(39) + "t tell"}')
 
 # guide A's own way of keeping score (amendment 1): points a game against what that draft spot has usually given, 8 games or more, missed games not counted. Report only.
-MIN_G = 8                 # the guide's own cut
-GAPS = (2.0, 4.0)         # the guide's own two marks, points a game either side
+MIN_G = 8                 # N300; the guide's own cut
+GAPS = (2.0, 4.0)         # N300; the guide's own two marks, points a game either side
 def per_game(r):
     x = [v[0] for w, v in r['wk'].items() if w <= F.WEEKS]; return float(np.mean(x)) if len(x) >= MIN_G else None
 def curves(ok, season):
@@ -86,6 +86,7 @@ def selftest(rows, ok, coef):
     got, miss = find([['Nobody Atall', 'WR'], [t[0]['name'], t[0]['pos']]], [r for r in rows if r['season'] == t[0]['season']]); check(miss == ['Nobody Atall'] and got == [t[0]] or got[0]['name'] == t[0]['name'], 'a made-up name is reported')
     # guide A's way: the curve fits its own seasons, a price rise raises what's expected, and seven games is no grade
     C = {2026: curves(ok, 2026)}; old = [r for r in ok if r['season'] < 2026 and per_game(r) is not None]; m = [per_game(r) - float(np.polyval(C[2026][r['pos']], np.log(r['adp']))) for r in old]; check(abs(np.mean(m)) < .01, 'the curve fits its own seasons')
+    bad = lambda y: [dict(r, wk={w: (99.0, 99.0) for w in r['wk']}) if r['season'] == y else r for r in ok]; same = lambda q: all(np.allclose(curves(q, 2026)[p], C[2026][p]) for p in POS); check(same(bad(2026)) and not same(bad(2025)), "a season's own results never reach its curve, the season before's do")
     for p in POS: check(np.polyval(C[2026][p], np.log(10)) > np.polyval(C[2026][p], np.log(60)) > np.polyval(C[2026][p], np.log(150)), 'an early pick is expected to score more')
     r = old[0]; few = dict(r, wk=dict(list(sorted(r['wk'].items()))[:MIN_G - 1])); check(per_game(few) is None and per_game(r) is not None, 'too few games is no grade'); late = dict(r, wk={16: (99, 99), 17: (99, 99), **{w: (1, 1) for w in range(1, 9)}}); check(per_game(late) == 1, 'Weeks 16 on are not read')
     # against the site's saved record
