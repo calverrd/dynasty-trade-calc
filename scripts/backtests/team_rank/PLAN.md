@@ -72,3 +72,20 @@ Luck passes points 1 to 3 in 0 of 100 deals for each dynasty look, 0 of 200 when
 **Fable's third check (Dec 30): fix first, the rest-of-season half only; the dynasty half stands.** The stats files call the Rams, Chargers and Raiders by today's names in every season, the schedule file by that year's. So in 2015 (all three), 2016 (two) and 2017-2019 (the Raiders) their players had no games left, fell out of the predictions, and counted for nothing on a roster; 2011-2014 lost three teams from training as well. The predictions go from 23,683 rows to 24,328. `pred.py` and `rank.games()` now put the schedule in today's names, `pred.py` stops if a team with stat lines has no games, and `check.py` asks for 32 teams after every cutoff, 15 or 16 games for each, and has a team that moved in its made-up league. (On the site's own model this was J30, on January's list since Dec 23.)
 
 **Fable's fourth check (Dec 30): run.** The team names are whole, only the lost men came back, `check.py` bites. Four lines of this plan put right with the new trials' figures (the men without numbers were understated: only the one-game men had been counted). No code changed.
+
+## Result (run once, Dec 30, on fe10defc; `out/rank.txt` is the printout)
+810 leagues of 12 teams a half (types A, C, D; 30 a type and summer), summers and seasons 2015-2023. The figure is the rank match between a form's order and the order of real points. **No look passes.**
+
+| Look | Lead [low end] | Better in | Where teams are even | Verdict |
+|---|---|---|---|---|
+| the rest-of-season model over points a game so far | -0.001 [-0.038] (0.483 against 0.485) | 3 of 9 | -0.008 | fails: level |
+| the model with a quarter of the bench over the model | -0.025 [-0.039] | 0 of 9 | -0.046 | fails: worse |
+| best lineup at dynasty value over every player added up | -0.025 [-0.049] (0.598 against 0.623) | 0 of 9 | +0.020 | fails |
+| ... with half the bench | +0.002 [-0.007] | 6 of 9 | +0.024 | fails: level |
+| timeline | -0.010 [-0.120] | 5 of 9 | +0.066 | fails: too few to tell |
+| lineup and timeline, half each | +0.005 [-0.061] | 6 of 9 | +0.074 | fails: too few to tell |
+
+- **Dynasty: every player's value added up,** as the page and League's Value rank do it. Its first team was in the top 3 of 12 over the next three seasons 74% of the time (25% is luck); 33% where teams are about even, 57%, 74% and 82% as they get further apart.
+- **Rest of the season: the rule says points a game so far.** The page on this branch has the model's numbers, and the two are level: first team in the top 3 of 12 63% of the time for the model (50, 56, 63, 71% from even teams to very uneven ones), 62% for points so far (54, 56, 62, 69%). **The owner decides which one the page shows.** For points so far: it is what was filed, and anyone can check it by hand. For the model: it knows who is hurt, how likely he is to be back, and who has a bye, which the test left out of both (the plan said beforehand that this can only understate it); it is the same number as the Cheat Sheet's and the player card's; and points so far would count a man on injured reserve in full. My advice is the model, with the page saying plainly that it did no better in the test.
+- **Where teams are even** the timeline and the mix order them better than the plain total (0.245 and 0.253 against 0.179), and that is the one place they do. It was never a look on its own; not acted on.
+- **What it can't say:** the leagues are made up, rosters stay as they were, and no pick is counted.
