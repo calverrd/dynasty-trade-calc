@@ -1,0 +1,46 @@
+PLAN.md, J91. python3 lab.py --run. 2541 player seasons (QB 361, RB 857, WR 976, TE 347), picks 1-200, 2012-2026 (15 seasons), Weeks 1-15, PPR, 12 teams
+
+A. WHAT EACH PART OF THE DRAFT HAS BOUGHT, 2012-2026. Points a week over a waiver player (a missed week counts as one), the 90% range over seasons; how often he was a weekly starter, a top finish (QB and TE 5, RB and WR 12), 2+ points a week under his price, and missed 5+ of 15 games
+  QB rounds 1-2   n  26 | +5.20 [+4.0, +6.1] | starter  92% | top  65% | flop  19% | missed 5+  12%
+  QB rounds 3-4   n  34 | +2.88 [+2.0, +3.9] | starter  74% | top  29% | flop  26% | missed 5+  21%
+  QB rounds 5-7   n  73 | +2.33 [+1.7, +2.7] | starter  62% | top  30% | flop  25% | missed 5+  15%
+  QB rounds 8-10  n  81 | +0.87 [+0.3, +1.3] | starter  43% | top  12% | flop  21% | missed 5+  22%
+  QB round 11 on  n 147 | -0.08 [-0.5, +0.5] | starter  27% | top   8% | flop  22% | missed 5+  26%
+  RB rounds 1-2   n 169 | +6.98 [+6.4, +7.6] | starter  81% | top  54% | flop  36% | missed 5+  22%
+  RB rounds 3-4   n 128 | +4.10 [+3.5, +4.6] | starter  64% | top  30% | flop  29% | missed 5+  26%
+  RB rounds 5-7   n 160 | +2.34 [+1.8, +2.9] | starter  38% | top  14% | flop  26% | missed 5+  32%
+  RB rounds 8-10  n 145 | +1.04 [+0.5, +1.6] | starter  26% | top  10% | flop  28% | missed 5+  34%
+  RB round 11 on  n 255 | -0.30 [-0.7, +0.0] | starter  11% | top   4% | flop  23% | missed 5+  36%
+  WR rounds 1-2   n 136 | +6.86 [+6.3, +7.7] | starter  88% | top  60% | flop  29% | missed 5+  18%
+  WR rounds 3-4   n 156 | +4.52 [+4.0, +5.0] | starter  71% | top  31% | flop  27% | missed 5+  21%
+  WR rounds 5-7   n 204 | +2.74 [+2.3, +3.1] | starter  50% | top  15% | flop  22% | missed 5+  19%
+  WR rounds 8-10  n 184 | +1.15 [+0.7, +1.5] | starter  29% | top   7% | flop  25% | missed 5+  23%
+  WR round 11 on  n 296 | -0.29 [-0.7, +0.1] | starter  15% | top   2% | flop  24% | missed 5+  30%
+  TE rounds 1-2   n  17 | +6.21 [+4.8, +7.5] | starter 100% | top  82% | flop   6% | missed 5+  18%
+  TE rounds 3-4   n  39 | +3.69 [+3.0, +4.7] | starter  87% | top  51% | flop  21% | missed 5+  28%
+  TE rounds 5-7   n  68 | +1.28 [+0.8, +2.0] | starter  59% | top  26% | flop  28% | missed 5+  24%
+  TE rounds 8-10  n  66 | +1.01 [+0.5, +1.4] | starter  52% | top  15% | flop  12% | missed 5+  29%
+  TE round 11 on  n 157 | -0.52 [-0.7, -0.3] | starter  26% | top   6% | flop  17% | missed 5+  23%
+
+B. WHAT WAITING TWO ROUNDS (24 picks) COSTS at the position, points a week, by where he'd be taken now (each season's own line, average and 90% range over 15 seasons)
+  QB pick 12: 2.5 [2.1, 2.8] | pick 24: 1.6 [1.3, 1.8] | pick 48: 0.9 [0.8, 1.0] | pick 72: 0.6 [0.5, 0.7] | pick 96: 0.5 [0.4, 0.6] | pick 120: 0.4 [0.3, 0.5]
+  RB pick 12: 2.6 [2.3, 2.8] | pick 24: 1.6 [1.5, 1.8] | pick 48: 1.0 [0.9, 1.1] | pick 72: 0.7 [0.6, 0.7] | pick 96: 0.5 [0.5, 0.6] | pick 120: 0.4 [0.4, 0.5]
+  WR pick 12: 3.2 [2.8, 3.5] | pick 24: 2.0 [1.8, 2.2] | pick 48: 1.2 [1.0, 1.3] | pick 72: 0.8 [0.7, 0.9] | pick 96: 0.6 [0.6, 0.7] | pick 120: 0.5 [0.5, 0.6]
+  TE pick 12: 2.8 [2.5, 3.2] | pick 24: 1.8 [1.6, 2.0] | pick 48: 1.1 [0.9, 1.2] | pick 72: 0.7 [0.7, 0.8] | pick 96: 0.6 [0.5, 0.6] | pick 120: 0.5 [0.4, 0.5]
+
+C. WHY PICKS IN ROUNDS 1-5 FLOP (2+ points a week under the price), 2012-2026
+  QB 23 of 87 flopped (26%): 39% of them missed 5+ games, 61% played most of the season and scored too little
+  RB 108 of 343 flopped (31%): 45% of them missed 5+ games, 55% played most of the season and scored too little
+  WR 95 of 361 flopped (26%): 39% of them missed 5+ games, 61% played most of the season and scored too little
+  TE 18 of 81 flopped (22%): 33% of them missed 5+ games, 67% played most of the season and scored too little
+
+D. THE TAB'S CALLS BY POSITION, 2016-2026, each season called from the seasons before it. Correlation of the call with the result against the price, average of 11 seasons [90%]
+  QB +0.200 [+0.054, +0.346], up in 10 of 11: has held up
+     targets beat their price 9 of 13 (69%), +1.33 a week | avoids fell short 15 of 25 (60%), -0.94 | everyone in rounds 1-10 beat it 73 of 153 (48%) | darts became starters 14 of 33 (42%), by draft order 12
+  RB +0.151 [+0.078, +0.224], up in 10 of 11: has held up
+     targets beat their price 50 of 100 (50%), +0.58 a week | avoids fell short 59 of 95 (62%), -0.81 | everyone in rounds 1-10 beat it 195 of 429 (45%) | darts became starters 5 of 55 (9%), by draft order 8
+  WR +0.186 [+0.141, +0.231], up in 11 of 11: has held up
+     targets beat their price 68 of 109 (62%), +1.19 a week | avoids fell short 59 of 103 (57%), -0.46 | everyone in rounds 1-10 beat it 234 of 504 (46%) | darts became starters 11 of 55 (20%), by draft order 10
+  TE +0.114 [-0.012, +0.240], up in 8 of 11: can't tell
+     targets beat their price 14 of 23 (61%), +0.56 a week | avoids fell short 16 of 21 (76%), -1.06 | everyone in rounds 1-10 beat it 67 of 140 (48%) | darts became starters 12 of 33 (36%), by draft order 14
+  Do the positions differ more than they would if the calls were equally right at all four? As far apart in 77% of 400 made-up worlds: no

@@ -10,6 +10,11 @@
 - [ ] **Shadow-score P-04 hit window:** Switch to Years 1–3 in shadow mode and compare drift on prospects/buckets before promoting.
 
 ## Handoff Log
+### Dec 30, 5:27 p.m.: J91 run, each position by itself for the draft guide; J90's rule 5 - Claude (Opus 5.6 builds)
+- **J91** (`scripts/backtests/guide_positions`: PLAN.md, lab.py, out/power.txt, out/lab.txt; NUMBERS N299; REGISTER): facts by part of the draft 2012-2026, and the tab's own calls by position 2016-2026. No clear difference between the positions, so one record stays for all four. Self-test 10. Nothing on the redraft site changes.
+- **J90** (`scripts/backtests/guide_signals`): rule 5 for the bust look before its run: the new odds must also beat the tab's odds with only their level learned again. Self-test 30, power again for look 1. Not run.
+- Fable reads both next.
+
 ### Dec 30, 5:22 p.m.: J90 filed, not run: targets, busts and summer moves - Claude (Opus 5.6 builds)
 - **`swarm/dec-updates` bfe5ef82, J90** (`scripts/backtests/guide_signals`: PLAN.md, lab.py, out/power.txt; NUMBERS N298; REGISTER). Three looks on J87's 2,541 player seasons (2012-2026, graded 2016-2026): seven risk signs on the flop odds, eight new target signals beside the eleven, the experts' move from June to kickoff (2020-2026, a data limit). Self-test 29. **Not run: Fable reads it first.**
 - **With Fable (high):** J88's second read, the Draft Board's two wordings, J87's amendment.
