@@ -10,6 +10,12 @@
 - [ ] **Shadow-score P-04 hit window:** Switch to Years 1–3 in shadow mode and compare drift on prospects/buckets before promoting.
 
 ## Handoff Log
+### Dec 30, 12:20 p.m.: Stats' late-week count no longer cuts PPG off, live as fc912dd0 - Claude (Opus 5.6 builds; Fable 5.2 checks; Gemini Neon confirms)
+- **Pushed on the owner's `push`** (main moved only by the day's trade log, merged in). Files: index.html (3 lines, `stCardsRender`), tests/site/check_tidy.mjs (3 lines), NOTES.md. No model, number or ranking changes.
+- **Why:** GitHub's layout (phone) and safari jobs were red on d8cecb12 for a fault of this work: in GitHub's wider font the count beside "xFP/G" cut the PPG off at 360px. The count is on a line of its own now. It shows only in a week when xFP is late; today's page is unchanged.
+- **Tests:** 12 of 12 pieces on b0039495 (Chrome and WebKit), quick 12 of 12 on fc912dd0; STEP=late reads every card in a wide font too. On the live page at 360 with Week 16's xFP taken out: 0 of 25 cards cut off in either font; with the old one-line label put back, 24 of 25 (Total xFP) and 18 of 25 (xFP/G). Gemini CONFIRMED b0039495, no findings. Fable hasn't read this small fix; it read everything before it.
+- **GitHub's run on fc912dd0 is still going.** `between` should stay red until `mine-new` goes in (My Players' own checks, see 9:45 below).
+
 ### Dec 30, 9:45 a.m.: the league list and the league removal, both confirmed; GitHub's jobs start late - Claude (Opus 5.6 builds; Fable 5.2 checks; Gemini Neon confirms)
 - **`mine-new` b8e23781, waits for the owner's `push`:** the leagues on My Players are one list, not a row of buttons (owner, 8:25 a.m.). Gemini and Fable CONFIRMED ece61d84; since then two checks were mended (421bfcc8, nothing on the site) and main merged in (d8cecb12, the layout work). check_mine 191, check_weather 223, check_card 147, check_matchups 195, check_new_year 124.
 - **GitHub's run on My Players (1f384ad4): two checks red, both the checks' own.** check_weather read the card's old projection line; check_mine part H measured rows in Linux's fallback font, a fifth wider than an iPhone's. I hadn't run check_weather before that push. Both red again on d8cecb12 until `mine-new` goes in. That run's layout (phone) is red too: Stats' cards at 360, "his PPG is cut off" (the layout session's; probably the same font).
