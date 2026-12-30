@@ -31,8 +31,8 @@ ok(not Z.judge(fake(-.2), "now")["passes"], "a list that is no better fails"); o
 ok(only(Z.judge(fake([3, 3, 3, 3, 3, 3, -.5, -.6, -.5]), "now"), "2 3"), "one that lost its touch in 2021-2023 fails on that and on its count of summers")
 ok(only(Z.judge(fake([.5, 5, .5, 5, .5, 5, -.4, 5, -.4, ]), "now"), "") and only(Z.judge(fake([5, 5, -.4, 5, -.4, 5, -.4, 5, 5]), "now"), "2"), "better in 7 of 9 passes, in 6 of 9 fails on that alone")
 ok(only(Z.judge(fake(2., types={"B": -.5}), "now"), "4") and only(Z.judge(fake(2., types={"C": -.5}), "now"), "4"), "one league type that goes the other way fails it on that alone, the 24-team type too")
-ok(not Z.judge(fake(-.5, types={"B": 20.}), "now")["passes"], "the 24-team type can't carry the others"); ok(only(Z.judge(fake(2., base=-4.), "now"), "5"), "a list that beats today's and is still worse than no trade fails on that alone")
-ok(only(Z.judge(fake(2., fair=-.3), "now"), "7"), "one that wins on price alone fails on that alone"); ok(only(Z.judge(fake([6, .4, 6, .4, 6, .4, 6, .4, 6], h="long"), "long"), "") and only(Z.judge(fake([20, 6, .5, 6, .5, 6, .5, 6, .5], h="long"), "long"), "8"), "the long run has its eighth point, and it can fail alone")
+g = Z.judge(fake(1., types={"B": 20.}), "now"); ok(not Z.judge(fake(-.5, types={"B": 20.}), "now")["passes"] and abs(np.mean(g["lead"]) - 1.2) < .1, "the 24-team type can't carry the others: it isn't in the average"); ok(only(Z.judge(fake(2., base=-4.), "now"), "5"), "a list that beats today's and is still worse than no trade fails on that alone"); g = Z.judge(fake(2., base=-1.9, noise=3., seed=4), "now"); ok(np.mean(g["new"]) > 0 and only(g, "5"), "and so does one that is better than no trade only on average")
+ok(only(Z.judge(fake(2., fair=-.3), "now"), "7"), "one that wins on price alone fails on that alone"); ok(only(Z.judge(fake([6, .4, 6, .4, 6, .4, 6, .4, 6], h="long"), "long"), "") and only(Z.judge(fake([20, 6, .5, 6, .5, 6, .5, 6, .5], h="long"), "long"), "8"), "the long run has its eighth point, and it can fail alone"); ok(Z.judge(fake([6, -5, 6, 1, 6, 1, 6, -5, 6], h="long"), "long")["rule"]["8 summers that share no season"], "and it reads the five summers that share no season, not all nine")
 ok(only(Z.judge(fake(2., worth=-1., h="long"), "long"), "9"), "a rebuilder's list that leaves him poorer two summers later fails on that alone"); ok(only(Z.judge(fake(2., price=2.5, h="long"), "long"), "10") and Z.judge(fake(2., price=2.5), "now")["passes"], "one that is under the list by price alone fails on that alone, for a rebuilder only")
 
 
@@ -59,14 +59,33 @@ def hand(me, q):
     for t, out, in_ in ((me, a, b), (o, b, a)):
         x = [i for i in tm[t] if i not in out] + in_
         while len(x) > 5: x.remove(min(x))      # the cheapest: here the lowest number
-        z.append(100 * (PT[x + [25][:5 - len(x)]].sum(0) / PT[tm[t]].sum(0) - 1))
+        z.append(100 * (PT[x + [25, 24, 23][:5 - len(x)]].sum(0) / PT[tm[t]].sum(0) - 1))
     return z
 for t, me, j in ((got[0], 0, 1), (got[1], 1, 0)):
     H = [hand(me, q) for q in side(me)]; kd = lambda o: dict(rebuild=[1], contender=[0], retool=[0, 1])[F["kinds"][o]]; now = t["lists"]["now"]
     ok(np.allclose(now[:3], [np.mean([H[i][0][j] for i in range(3)]), np.mean([H[i][1][kd(side(me)[i][0])].mean() for i in range(3)]), np.mean([H[i][0][j] > 0 for i in range(3)])]) and np.isclose(now[4], np.mean([H[i][0][1 - j] for i in range(3)])), f"team {me}: today's list by hand: what came less what went, mine and the partner's, each in its own horizon")
     ok(np.allclose([now[3], now[5], now[6], now[8]], [3, np.mean([q[4] for q in raws[:3]]), 0, np.mean([val[q[2]].sum() - val[q[1]].sum() for q in side(me)[:3]])]), f"team {me}: how many trades, the market's gap, men got less men sent, and the market later")
     k = [v for q, v in t["lists"].items() if q[0] in (None, "fair", "price", 2019) and isinstance(q, tuple)]; ok(all(np.isclose(v[7], np.mean([H[i][0][j] for i in range(3)][:v[3]] or [H[i][0][j] for i in range(3)])) for v in k) and len({v[3] for v in k}) > 1, f"team {me}: today's list is cut to as many trades as the list beside it"); c = np.array(t["cards"], float); m = c[c[:, 1] == 0]; ok(np.allclose(m[:, 4], [h[0][j] for h in H]) and np.allclose(m[:, 5], [len(q[2]) - len(q[1]) for q in raws]) and set(c[:, 0]) <= {0., 1.}, f"team {me}: the cards' real gains by hand")
-x = Z.M.many([tuple(q[:3]) for q in side(0)], 0, tm, pos, E[None], val, free, sl, 0.); best = int(np.argmax(np.where((x[:, 1] > 0), x[:, 1], -1))); ok(got[0]["lists"][(None, 0., 1., 0.)][3] <= (x[:, 1] > 0).sum(), "no trade our reading has me losing is on the new list")
+# the same league with 300 trades: which ones are on each new list, worked out apart from the code
+r = np.random.default_rng(8); raws = []; seen = set()
+while len(raws) < 300:
+    o = int(r.integers(1, 4)); a = sorted(int(i) for i in r.choice(5, r.integers(1, 4), replace=False)); b = sorted(int(i) + 5 * o for i in r.choice(5, r.integers(1, 4), replace=False))
+    if (o, tuple(a), tuple(b)) not in seen: seen.add((o, tuple(a), tuple(b))); raws.append([o, a, b, 0., float(r.normal(0, 3)), 0])
+F = dict(kinds=["rebuild", "contender", "retool", "rebuild"], teams=[dict(me=0, kind="rebuild", raw=raws, shown=[dict(them=q[0], send=q[1], get=q[2]) for q in raws[:12]], cards=[[0, pt, pt]])]); L_ = Z.grade(F, tm, free, val, pos, E, sl, lambda t: tuple(PT[list(t)].sum(0)), lambda a, b: 0., 2016)[0]["lists"]; H = [hand(0, q) for q in raws]; exp = lambda t, e: Z.M.expect(t, e, pos, sl); sizes = set()
+def by_hand(e, v, fair=False):
+    """the new list for a least gain of the partner v: his reading and mine from the lineups themselves, one trade at a time"""
+    mine, ok_ = [], []
+    for q, h_ in zip(raws, range(300)):
+        o, a, b = q[:3]; kd = dict(rebuild=[1], contender=[0], retool=[0, 1])[F["kinds"][o]]; m, p = (Z.M.settle(tm[t], x, y, 5, val, free) for t, x, y in ((0, a, b), (o, b, a))); g1 = exp(m, e[:, 1]) - exp(tm[0], e[:, 1]); g2 = np.mean([100 * (exp(p, e[:, j]) - exp(tm[o], e[:, j])) / exp(tm[o], E[None][:, j]) for j in kd]); mine.append(g1); ok_.append(g1 > 0 and g2 >= v and (not fair or q[4] <= 0))
+    used, per, out = {}, {}, []
+    for i in np.argsort(-np.array(mine), kind="stable"):
+        o, a, b = raws[i][:3]
+        if ok_[i] and per.get(o, 0) < 2 and all(used.get((o, m), 0) < 2 for m in a + b): out.append(i); per[o] = per.get(o, 0) + 1; used.update({(o, m): used.get((o, m), 0) + 1 for m in a + b})
+    return out[:12]
+same = []
+for q, e, fair in ((None, E[None], False), ("fair", E[None], True), ("price", E["price"], False), (2019, E[2019], False)):
+    for v in Z.LEAVE: k = by_hand(e, v, fair); sizes.add(len(k)); got = L_[(q, 0., 1., v)]; same.append(got[3] == len(k) and np.allclose(got[:2], [np.mean([H[i][0][1] for i in k]), np.mean([H[i][1][dict(rebuild=[1], contender=[0], retool=[0, 1])[F["kinds"][raws[i][0]]]].mean() for i in k])] if k else [0, 0]))
+ok(all(same) and len({tuple(np.round(L_[(q, 0., 1., v)][:2], 6)) for q in (None, "price", 2019) for v in Z.LEAVE}) >= 6, "which trades are on a list, worked out by hand: what I gain by the reading of that list, what the partner has to gain, no price edge")
 men = [(y, p, i) for y in Z.YEARS for p in Z.J.POS for i in range(16)]; deal = Z.dealt(__import__("pandas").DataFrame(dict(id=range(len(men)), yr=[m[0] for m in men], pos=[m[1] for m in men], p1=[m[2] for m in men])), np.array([m[2] % 8 * 10. + m[2] // 8 for m in men]), True); q = [[deal(i, j) for i in range(len(men))] for j in (0, 1)]
 ok(all(sorted(v) == list(range(len(men))) and all(men[i][:2] == men[a][:2] for i, a in enumerate(v)) for v in q) and all(men[i][2] // 8 == men[a][2] // 8 for i, a in enumerate(q[1])) and all(men[i][2] % 8 // 4 == men[a][2] % 8 // 4 for i, a in enumerate(q[0])) and q[1] != list(range(len(men))), "shuffled, every man's results go to one man of his position and summer at nearly his price: this season's by this season's price, later ones by the dynasty price")
 lab = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser("~/trade_lab"); f = sorted(os.listdir(f"{lab}/finds"))[0]; L, F = (json.load(open(f"{lab}/{q}/{f}")) for q in ("leagues", "finds"))

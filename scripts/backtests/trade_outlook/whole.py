@@ -199,7 +199,7 @@ def cards(R, h):
 def main(raw, lab, shuffle, procs):
     import hashlib
     git = lambda *a: subprocess.run(["git", "-C", HERE, *a], capture_output=True, text=True).stdout.strip(); sha = lambda f: hashlib.sha256(open(os.path.join(HERE, f), "rb").read()).hexdigest()[:12]; t0 = time.time()
-    if not shuffle and git("status", "--porcelain", "--", *[os.path.join(HERE, f) for f in ("PLAN2.md", "whole.py", "team.py", "lineup.c", "leagues.py", "finder.mjs", "lab.py")]): sys.exit("the plan and the code must be committed before a real run")
+    if not shuffle and git("status", "--porcelain", "--", *[os.path.join(HERE, f) for f in ("PLAN2.md", "whole.py", "team.py", "lineup.c", "leagues.py", "finder.mjs", "lab.py", "pageval.py")]): sys.exit("the plan and the code must be committed before a real run")
     n = {k: len([f for f in os.listdir(f"{lab}/finds") if f[0] == k]) for k in J.LG}; assert set(n.values()) == {27} or shuffle, f"leagues missing: {n}"
     say(f"stamp: PLAN2.md {sha('PLAN2.md') if os.path.exists(os.path.join(HERE, 'PLAN2.md')) else 'not written'}, whole.py {sha('whole.py')}, commit {git('log', '-1', '--format=%h at %cI')}; " + ("SHUFFLED RESULTS" if shuffle else "real results") + f"; leagues {n}, summers {YEARS[0]}-{YEARS[-1]} (9), results through 2025; no summer within two years of the one read is in its fit or chooses its knobs")
     with ProcessPoolExecutor(procs) as ex: R = [r for q in ex.map(one, [(raw, lab, k, shuffle) for k in J.LG]) for r in q]
