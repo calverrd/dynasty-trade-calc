@@ -4406,8 +4406,69 @@
       const line = (a, c) => (c[3] ? heat(a, c[0]) : PMN_TOT[c[0]] ? heat(a, pmnTotKey(c)) + (a.g ? ` title="${(a[pmnTotKey(c)] || 0).toFixed(1)} per game"` : '') : '');
       return { heat, game, line };
     }
-    // the card's columns: Role Forecast (RB / WR / TE) and xFP/G first, next to points, as on the Stats tab
-    const pmnStatsCols = (cols, pos) => [...(['RB', 'WR', 'TE'].includes(pos) ? [['usage', 'Role Fcst · PPG', USAGE_TIP, 1]] : []), ...cols.filter(c => c[0] === 'xfpg'), ...cols.filter(c => c[0] !== 'xfpg')];
+    // (Dec 29, owner) next to points on the card and in the Stats tab's game log: Snap% (did he get on the field). A season with no
+    // snap counts (before 2013) keeps it where it was.
+    const statsHasSnaps = F => (F._sn ??= F.players.some(pl => pl.rows.some(r => Number(r.snpp) > 0)));
+    const statsLead = (cols, F) => (statsHasSnaps(F) ? [...cols.filter(c => c[0] === 'snpp'), ...cols.filter(c => c[0] !== 'snpp')] : cols);
+    // the card's columns after it: Role Forecast (RB / WR / TE) and xFP/G, as on the Stats tab
+    const pmnStatsCols = (cols, pos, F) => { const L = statsLead(cols, F), i = L[0][0] === 'snpp' ? 1 : 0, rest = L.slice(i); return [...L.slice(0, i), ...(['RB', 'WR', 'TE'].includes(pos) ? [['usage', 'Role Fcst · PPG', USAGE_TIP, 1]] : []), ...rest.filter(c => c[0] === 'xfpg'), ...rest.filter(c => c[0] !== 'xfpg')]; };
+    // (Dec 29, owner) every week of his season: the games he played, his bye and the games he missed. Which weeks his team played is in the
+    // season's file; why he missed one is in data/stats/missed (scripts/refresh/build_missed.py, 2002 on). Display only: totals, PPG, games
+    // and colors read his stat lines alone.
+    const MISS = {}, MISS_FROM = 2002;
+    const MISS_LAB = { ir: ['IR', 'Injured reserve'], res: ['Reserve list', 'Injured reserve or another reserve list: this season’s file doesn’t say which'], pup: ['PUP list', 'Physically unable to perform list'], nfi: ['Non-football injury list', 'Hurt or ill away from the team'],
+      cov: ['COVID list', 'Reserve/COVID-19 list'], opt: ['Opted out', 'Opted out of the 2020 season'], sus: ['Suspended', 'Suspended'], ex: ['Exempt list', 'Commissioner’s exempt list, or a roster exemption'], away: ['Not with the team', 'Retired, left the team or didn’t report'], out: ['Out', 'Ruled out on the injury report'], ina: ['Inactive', 'On the team, not active for this game'],
+      ns: ['No offensive snaps', 'On the active roster, no snaps on offense'], dnp: ['Did not play', 'No snaps on offense; this season’s file doesn’t say if he was active'], ps: ['Practice squad', 'On this team’s practice squad'], none: ['Not on a roster', 'Cut, or a free agent'],
+      off: ['Not on the active roster', 'The roster file doesn’t have him this week: he could be on a reserve list, suspended, on a practice squad or without a team'], bye: ['', 'His team’s week off'], nog: ['No game', 'His team’s game wasn’t played'], late: ['Stats not in yet', 'His team’s stats for this week aren’t in the file yet'], '': ['No stats', 'Nothing in the box score, and the files don’t say more'] };
+    function missLoad(y) {
+      if (y < MISS_FROM || MISS[y] !== undefined) return;
+      MISS[y] = null;
+      fetch(`data/stats/missed/${y}.json`, { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null).then(d => {
+        if (!d || Number(d.season) !== Number(y) || !d.p) { setTimeout(() => { if (!MISS[y]) delete MISS[y]; }, 30000); return; }   // asked for again after 30 s, as statsLoad does
+        MISS[y] = d;
+        if (st.pm && st.pm.season === y && (NLON() ? pmIsOpen() : st.pm.tab === 'stats' && !document.getElementById('playerModal')?.classList.contains('hidden'))) renderPmStats(pmCurrent());
+        if (st.tab === 'stats' && STV.open && STV.season === y) renderStats();
+      });
+    }
+    // his entry in that season's file; a man with no stat line all season is found by his stats ID, then his Sleeper ID
+    function missOf(F, p, pl) {
+      const M = MISS[F.season]; if (!M) return null;
+      const g = pl ? pl.gid : statsGidOf(p); if (g) return M.p[g] || null;
+      const vp = p && p.id != null ? P[p.id] : null, sl = String((vp && vp.sleeperId) || (p && p.sleeperId) || '');
+      return sl ? Object.values(M.p).find(o => o.s === sl && o.pos === p.pos) || null : null;
+    }
+    // team -> its games that season, week -> opponent
+    function statsTeamWeeks(F) {
+      if (!F._tw) {
+        const T = F._tw = new Map(), put = r => { if (!r.tm) return; if (!T.has(r.tm)) T.set(r.tm, new Map()); const g = T.get(r.tm); if (!g.get(r.w)) g.set(r.w, r.opp || ''); };
+        (F.def || []).forEach(put); F.players.forEach(pl => pl.rows.forEach(put));
+      }
+      return F._tw;
+    }
+    // Weeks 1 to the last in the file: { w, x } = his stat line; { w, opp, lab, tip } = a week without one
+    function statsWeeks(F, rows, miss) {
+      const T = statsTeamWeeks(F), by = new Map(rows.map(x => [x.w, x])), why = new Map(), out = [];
+      ((miss && miss.r) || []).forEach(([a, b, tm, code, inj, rs, at]) => { for (let w = a; w <= b; w++) why.set(w, { tm: tm || '', code: code || '', inj: inj || '', rs: rs || '', at: at || w }); });
+      const near = (w, d) => { for (let v = w + d; v > 0 && v <= F.weeks; v += d) { if (by.has(v)) return by.get(v).tm; if (why.get(v)?.tm) return why.get(v).tm; } return ''; };
+      for (let w = 1; w <= F.weeks; w++) {
+        if (by.has(w)) { out.push({ w, x: by.get(w) }); continue; }
+        const idle = t => t && T.has(t) && !T.get(t).has(w);
+        let r = why.get(w);
+        if (!r) { const a = near(w, -1), b = near(w, 1); r = { tm: a === b || !a || !b ? a || b : [a, b].find(idle) || '', code: '', inj: '', rs: '' }; }   // no file (1999-2001), or it isn't out yet for this week
+        let code = r.code;
+        if (idle(r.tm)) {
+          // the reason file knows the schedule: a bye, a game that wasn't played, or one whose stats aren't in. Without it, a team's first week off is its
+          // bye, except in the newest week of a season being played, where his team may not have played yet: no row then
+          if (!['bye', 'nog', 'late'].includes(code)) { if (w === F.weeks && !F.final) continue; const g = T.get(r.tm); let first = 1; while (g.has(first)) first++; code = first === w ? 'bye' : 'nog'; }
+        } else if (['bye', 'nog', 'late'].includes(code)) code = '';
+        const [lab, tip] = MISS_LAB[code] || MISS_LAB[''];
+        out.push({ w, code, opp: code === 'bye' ? 'BYE' : r.tm && T.get(r.tm)?.get(w) ? teamKey(T.get(r.tm).get(w)) : '—', lab: lab + (r.inj && !idle(r.tm) ? ` · ${r.inj}` : ''),
+          tip: tip + (r.inj && !idle(r.tm) ? `. Injury report${r.at !== w ? `, Week ${r.at}` : ''}: ${r.inj}${r.rs ? ` (${r.rs})` : ''}` : '') });
+      }
+      return out;
+    }
+    // a week without a stat line, as a table row: week, opponent, a dash for points, then the reason across the other columns
+    const statsOffRow = (o, n, cls, rc) => `<tr data-off="${o.code || 'x'}" class="${rc} ${MUTED}" title="${esc(o.tip)}"><td class="${cls} font-semibold">${o.w}</td><td class="${cls}">${esc(o.opp)}</td><td class="${cls} text-right">—</td><td class="${cls} text-left whitespace-nowrap" colspan="${n}">${esc(o.lab)}</td></tr>`;
     // (Dec 8) the score and the PPR PPG it points to, side by side ("65 ≈13.5"); unit adds "PPG" (the summary chip)
     const pmnUsageVal = (a, unit) => (a.usage == null ? '—' : `${statsFmt('usage', a.usage)}<span class="ml-1 text-[10px] font-normal opacity-75">≈${a.usageProj.toFixed(1)}${unit ? ' PPG' : ''}</span>`);
     const pmnUsageTip = a => (a.usage == null ? '' : ` title="${esc(a.g === 1 ? `Role Forecast after this game: role ${Math.round(a.usage)} of 100, about ${a.usageProj.toFixed(1)} PPR PPG expected over the four games that followed or follow (he scored ${a.uppr.toFixed(1)} PPR in this one)` : `Role ${Math.round(a.usage)} of 100; about ${a.usageProj.toFixed(1)} PPR PPG expected over his next four games (he's at ${a.uppr.toFixed(1)} PPR in this window)`)}"`);
@@ -4441,7 +4502,7 @@
         if (!okS.length) { box.innerHTML = pills + `<div class="text-xs ${MUTED}">Couldn’t load his seasons’ stats; open Career again in a moment to retry.</div>`; return; }
         const rows = okS.map(y => { const F = STATS.files[y], pl = statsPlFor(F, p); if (!pl || !pl.rows.length) return null; return { y, F, pl, a: statsAgg(pl, pl.rows, sc, pos === 'ALL' ? pl.pos : pos), tm: pl.rows[pl.rows.length - 1].tm }; }).filter(Boolean);
         if (!rows.length) { box.innerHTML = pills + `<div class="text-xs ${MUTED}">No NFL regular-season stats for ${esc(p.name)} since ${seasons[seasons.length - 1]}.</div>` + failNote; return; }
-        const cols0 = colsFor(rows[0].F).filter(c => c[0] !== 'tprr' && c[0] !== 'yprr' && c[0] !== 'tps'), NL = NLON(), cols = NL ? pmnStatsCols(cols0, pos) : cols0;
+        const cols0 = colsFor(rows[0].F).filter(c => c[0] !== 'tprr' && c[0] !== 'yprr' && c[0] !== 'tps'), NL = NLON(), cols = NL ? pmnStatsCols(cols0, pos, rows[0].F) : statsLead(cols0, rows[0].F);
         rows.forEach(r => { r.hz = NL ? pmnStatsHeat(r.F, sc, pos === 'ALL' ? r.pl.pos : pos, cols) : null; });
         const cv = (r, c) => (NL && c[0] === 'usage' ? pmnUsageVal(r.a) : statsFmt(c[0], r.a[c[0]]));
         box.innerHTML = pills + tbl(`<th class="px-2 py-1 text-left">Season</th><th class="px-2 py-1 text-left">Tm</th><th class="${th}">G</th><th class="${th}">Pts</th><th class="${th}">PPG</th>${cols.map(c => `<th class="${th}"${c[2] ? ` title="${esc(c[2])}"` : ''}>${c[1]}</th>`).join('')}`,
@@ -4452,16 +4513,23 @@
       // (Dec 13, Gemini chart audit) a file that failed says so, as Career does (it waited on "Loading" until the 30-second retry)
       if (!F) { statsLoad(sel); box.innerHTML = pills + `<div class="text-xs ${MUTED}">${statsWait(sel)}</div>`; return; }
       const pl = statsPlFor(F, p);
-      if (!pl || !pl.rows.length) { box.innerHTML = pills + `<div class="text-xs ${MUTED}">No ${sel} regular-season stats for ${esc(p.name)}.</div>`; return; }
-      const NL = NLON(), ps = pos === 'ALL' ? pl.pos : pos, cols = NL ? pmnStatsCols(colsFor(F), ps) : colsFor(F), A = statsAgg(pl, pl.rows, sc, ps);
+      missLoad(sel);
+      const miss = missOf(F, p, pl), offs = `<div class="text-[10px] ${MUTED}">Weeks he missed: the reason from nflverse’s rosters and injury reports.${sel <= 2016 ? ' Through 2016 those rosters leave out many players who weren’t active, so injured reserve or a suspension can read “Not on the active roster”.' : ''}</div>`;
+      if (!pl || !pl.rows.length) {
+        box.innerHTML = pills + `<div class="text-xs ${MUTED}">No ${sel} regular-season stats for ${esc(p.name)}.</div>`
+          + (miss ? tbl(`<th class="px-2 py-1 text-left">Wk</th><th class="px-2 py-1 text-left">Opp</th><th class="${th}">Pts</th><th class="px-2 py-1 text-left w-full">Status</th>`, statsWeeks(F, [], miss).map(o => statsOffRow(o, 1, 'px-2 py-1', 'border-t border-[#eef0f4] dark:border-[#232933]')).join('')) + offs : '');
+        return;
+      }
+      const NL = NLON(), ps = pos === 'ALL' ? pl.pos : pos, cols = NL ? pmnStatsCols(colsFor(F), ps, F) : statsLead(colsFor(F), F), A = statsAgg(pl, pl.rows, sc, ps);
       const hz = NL ? pmnStatsHeat(F, sc, ps, cols) : null;
       // New look: a colored chip (no tile background; label inherits the heat text color)
       const chipH = (v, l, h, tip) => (h ? `<div class="px-2.5 py-1.5 rounded-lg border border-transparent"${h}${tip || ''}><div class="text-sm font-extrabold">${v}</div><div class="text-[10px] opacity-80">${l}</div></div>` : chip(v, l));
       const chip = (v, l) => `<div class="px-2.5 py-1.5 rounded-lg bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039]"><div class="text-sm font-extrabold">${v}</div><div class="text-[10px] ${MUTED}">${l}</div></div>`;
       const sum = `<div class="flex flex-wrap gap-2">${chip(A.g, 'Games')}${hz ? chipH(statsFmt('ppg', A.ppg), 'PPG', hz.heat(A, 'ppg')) : chip(statsFmt('ppg', A.ppg), 'PPG')}${chip(statsFmt('pts', A.pts), 'Points')}${hz && A.usage != null ? chipH(pmnUsageVal(A, true), F.final || pmnSeasonLbl(sel).last ? `Role Fcst → PPR PPG, end of ${sel}` : 'Role Fcst → PPR PPG, next 4', hz.heat(A, 'usage'), pmnUsageTip(A)) : ''}${A.xfpg ? (hz ? chipH(statsFmt('xfpg', A.xfpg), 'xFP/G', hz.heat(A, 'xfpg')) : chip(statsFmt('xfpg', A.xfpg), 'xFP/G')) : ''}${A.dxp != null && (A.dxBase === 'usage' || A.xfp > 0) ? chip(statsFmt('dxp', A.dxp), A.dxBase === 'usage' ? '± Usage (PPR)' : '± xFP (before bonuses)') : ''}</div>`;
-      const body = pl.rows.map(x => { const a = statsAgg(pl, [x], sc, ps); return `<tr class="border-t border-[#eef0f4] dark:border-[#232933]"><td class="px-2 py-1 font-semibold">${x.w}</td><td class="px-2 py-1">${esc(teamKey(x.opp))}</td><td class="${th} font-bold"${hz ? hz.game(a, 'ppg') : ''}>${statsFmt('pts', a.pts)}</td>${cols.map(c => `<td class="${th}"${hz && c[3] ? hz.game(a, c[0]) : ''}${NL && c[0] === 'usage' ? pmnUsageTip(a) : ''}>${NL && c[0] === 'usage' ? pmnUsageVal(a) : statsFmt(c[0], a[c[0]])}</td>`).join('')}</tr>`; }).join('')
+      const wks = statsWeeks(F, pl.rows, miss);
+      const body = wks.map(o => { if (!o.x) return statsOffRow(o, cols.length, 'px-2 py-1', 'border-t border-[#eef0f4] dark:border-[#232933]'); const x = o.x, a = statsAgg(pl, [x], sc, ps); return `<tr class="border-t border-[#eef0f4] dark:border-[#232933]"><td class="px-2 py-1 font-semibold">${x.w}</td><td class="px-2 py-1">${esc(teamKey(x.opp))}</td><td class="${th} font-bold"${hz ? hz.game(a, 'ppg') : ''}>${statsFmt('pts', a.pts)}</td>${cols.map(c => `<td class="${th}"${hz && c[3] ? hz.game(a, c[0]) : ''}${NL && c[0] === 'usage' ? pmnUsageTip(a) : ''}>${NL && c[0] === 'usage' ? pmnUsageVal(a) : statsFmt(c[0], a[c[0]])}</td>`).join('')}</tr>`; }).join('')
         + `<tr class="font-bold border-t-2 border-[#d6dbe3] dark:border-[#2e3540]"><td class="px-2 py-1">Total</td><td class="px-2 py-1">${A.g} G</td><td class="${th}"${hz ? hz.heat(A, 'ppg') + ` title="${statsFmt('ppg', A.ppg)} PPG"` : ''}>${statsFmt('pts', A.pts)}</td>${cols.map(c => `<td class="${th}"${hz ? hz.line(A, c) : ''}${hz && c[0] === 'usage' ? pmnUsageTip(A) : ''}>${hz && c[0] === 'usage' ? pmnUsageVal(A) : statsFmt(c[0], A[c[0]])}</td>`).join('')}</tr>`;
-      box.innerHTML = pills + sum + tbl(`<th class="px-2 py-1 text-left">Wk</th><th class="px-2 py-1 text-left">Opp</th><th class="${th}">Pts</th>${cols.map(c => `<th class="${th}"${c[2] ? ` title="${esc(c[2])}"` : ''}>${c[1]}</th>`).join('')}`, body) + foot;
+      box.innerHTML = pills + sum + tbl(`<th class="px-2 py-1 text-left">Wk</th><th class="px-2 py-1 text-left">Opp</th><th class="${th}">Pts</th>${cols.map(c => `<th class="${th}"${c[2] ? ` title="${esc(c[2])}"` : ''}>${c[1]}</th>`).join('')}`, body) + (wks.some(o => !o.x && o.code !== 'bye') ? offs : '') + foot;
     }
     function renderPlayerModal() {
       if (!st.pm) return;
@@ -12158,6 +12226,9 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 29', 'Player card, Stats: every week of the season is listed now. A bye says BYE, and a game he missed says why when the files know: injured reserve, ruled out (with the injury), inactive, suspended, practice squad. Snap% moved next to his points. The game log on the Stats page does the same. No total, average or color changed.'],
+      ['Dec 29', 'Profile Buckets on a phone: tap a tier, and in the list of every tier at the bottom each row is now tall enough to tap and shows the tier\'s whole name and range. They were cut off.'],
+      ['Dec 29', 'New layout: buttons, menus, search boxes, badges and tiles look the same on every page now, on the player card and in the windows too, as Trade Calc and the trade idea finder already did. Off unless you turn it on, and no number changed.'],
       ['Dec 29', 'Draft Board, the Draft list: each player now says how likely he is to still be there at your next pick, and so does "Take next". New for the night the NFL draft ends: before real rookie drafts are in, the list estimates each rookie\'s price from his NFL pick and the experts\' last order. Half of his place is that price and half is our value for your league. In one-QB leagues a player also slides as the room passes him. Real drafts are mixed in as they come, and once three are finished the usual list takes over. The usual list was tested again on real past rookie draft prices, and its note shows that record. Still in testing.'],
       ['Dec 29', 'Weather: two small display fixes. An hour\'s top gust is never shown lower than that hour\'s wind, and a week whose kickoff times the league hasn\'t set yet (Week 18) says so instead of showing the same Sunday time for every game. No forecast, percent or projection changes.'],
       ['Dec 29', 'Player card: a player with no game yet this season shows his projection for the week too. His card used to stop at "No 2026 regular-season games".'],
@@ -15031,12 +15102,13 @@
         return `<td class="px-2 py-1.5 text-right font-bold"${heat(r, 'usage')} title="${esc(tip)}">${statsFmt('usage', a.usage)}<span class="ml-1 text-[10px] font-normal text-[#5d6672] dark:text-[#98a2ae]">≈${a.usageProj.toFixed(1)}</span></td>`;
       };
       const logInner = r => {
-        const lc = [['opp', 'Opp'], ['pts', 'Pts'], ...cols.filter(c => c[0] !== 'cmpatt' || r.pos === 'QB')];
-        const rowsW = r.pl.rows.filter(x => x.w >= lo && x.w <= hi);
+        const lc = [['opp', 'Opp'], ['pts', 'Pts'], ...statsLead(cols.filter(c => c[0] !== 'cmpatt' || r.pos === 'QB'), F)];
+        missLoad(F.season);
+        const rowsW = statsWeeks(F, r.pl.rows, missOf(F, null, r.pl)).filter(o => o.w >= lo && o.w <= hi);
         const one = x => statsAgg(r.pl, [x], sc, r.pos);
         return `<div class="overflow-x-auto bg-[#f6f7f9] dark:bg-[#0f1216] p-2">
           <table class="text-[11px] w-max"><thead><tr class="text-[10px] uppercase text-[#5d6672] dark:text-[#98a2ae]"><th class="px-2 py-1 text-left">Wk</th>${lc.map(c => `<th class="px-2 py-1 text-right">${c[1]}</th>`).join('')}</tr></thead><tbody>
-          ${rowsW.map(x => { const a = one(x); return `<tr><td class="px-2 py-1 font-semibold">${x.w}</td>${lc.map(c => `<td class="px-2 py-1 text-right"${c[3] || c[0] === 'pts' ? heatGame(r.pos, a, c[0] === 'pts' ? 'ppg' : c[0]) : ''}>${c[0] === 'opp' ? esc(x.opp || '') : statsFmt(c[0], a[c[0]])}</td>`).join('')}</tr>`; }).join('')}
+          ${rowsW.map(o => { if (!o.x) return statsOffRow(o, lc.length - 2, 'px-2 py-1', ''); const x = o.x, a = one(x); return `<tr><td class="px-2 py-1 font-semibold">${x.w}</td>${lc.map(c => `<td class="px-2 py-1 text-right"${c[3] || c[0] === 'pts' ? heatGame(r.pos, a, c[0] === 'pts' ? 'ppg' : c[0]) : ''}>${c[0] === 'opp' ? esc(x.opp || '') : statsFmt(c[0], a[c[0]])}</td>`).join('')}</tr>`; }).join('')}
           <tr class="font-bold border-t border-[#d6dbe3] dark:border-[#2e3540]"><td class="px-2 py-1">Total</td>${lc.map(c => `<td class="px-2 py-1 text-right">${c[0] === 'opp' ? `${r.a.g} G` : statsFmt(c[0], r.a[c[0]])}</td>`).join('')}</tr>
           </tbody></table></div>`;
       };
