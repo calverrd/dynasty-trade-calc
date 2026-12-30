@@ -1,4 +1,5 @@
 name: Rookie draft averages
+run-name: "${{ (github.event.schedule || inputs.slot) && format('Rookie draft averages [{0}]', github.event.schedule || inputs.slot) || 'Rookie draft averages' }}"
 
 # Average picks in real rookie drafts of public Sleeper leagues -> data/rookie-adp.json (the Draft Board's order and odds,
 # scripts/drafts/rookie_adp.py). Every two hours from the last days of April through May 9, because the owner's leagues draft on the
@@ -16,16 +17,44 @@ on:
     - cron: "20,50 0-4 1,2 5 *"
     - cron: "5 10 * 6-8 *"
   workflow_dispatch:
+    inputs:
+      slot:
+        description: "Leave empty (the clock fills in the cron line it starts)"
+        default: ""
 
 permissions:
   contents: write
+  actions: read      # the slot job reads this job's own runs
 
 concurrency:
   group: rookie-adp
   cancel-in-progress: false
 
 jobs:
+  # (Dec 30) the clock (scripts/clock) starts this job on time; GitHub's own start for the same cron line comes hours later. Is that work done already?
+  slot:
+    if: github.event.schedule || inputs.slot
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      go: ${{ steps.look.outputs.go }}
+    steps:
+      - uses: actions/checkout@v6
+        continue-on-error: true
+        with:
+          ref: main
+          sparse-checkout: scripts/clock
+          sparse-checkout-cone-mode: false
+      - id: look
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SLOT: ${{ github.event.schedule || inputs.slot }}
+        run: python3 scripts/clock/clock.py gate
+
   read:
+    needs: slot
+    if: ${{ !cancelled() && needs.slot.outputs.go != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -54,7 +83,7 @@ jobs:
         env:
           TRADE_STATE: .trade-state/leagues.json
           ADP_STATE: .adp-state/rookie-drafts.json
-          SCHEDULE: ${{ github.event.schedule }}      # the half-hourly lines read on the draft's last evening only
+          SCHEDULE: ${{ github.event.schedule || inputs.slot }}      # the half-hourly lines read on the draft's last evening only
         run: python scripts/drafts/rookie_adp.py . "$(date -u +%Y)"
       - name: Save the drafts read
         if: success()

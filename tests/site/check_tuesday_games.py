@@ -121,12 +121,17 @@ BUILDS = [s["id"] for s in STEPS if s["id"] and s["id"] not in ("games", "state"
 SLOTS = re.findall(r'^    - cron: "(.+)"', open(FLOW, encoding="utf-8").read(), re.M)
 
 
+CLOCK = False       # (Dec 30) started by the clock (scripts/clock): the cron line comes in the slot box and GitHub's own is empty
+
+
 def expr(e, outs, how, inputs, slot):
     """a GitHub expression, worked out: outputs, outcomes, inputs, the cron line, && || == !="""
     e = e.strip(); e = e[3:-2].strip() if e.startswith("${{") else e
     e = re.sub(r"!cancelled\(\)|always\(\)", "True", e).replace("&&", " and ").replace("||", " or ")
     e = re.sub(r"steps\.(\w+)\.outputs\.(\w+)", lambda m: repr(outs.get(m[1], {}).get(m[2], "")), e)
     e = re.sub(r"steps\.(\w+)\.outcome", lambda m: repr(how.get(m[1], "")), e)
+    e = e.replace("inputs.slot", repr(slot if CLOCK else ""))
+    slot = "" if CLOCK else slot
     e = re.sub(r"inputs\.(\w+)", lambda m: repr(m[1] in inputs), e).replace("github.event.schedule", repr(slot))
     assert not re.search(r"\b(steps|inputs|github|needs|env)\.", e), e
     return eval(e, {"__builtins__": {}})   # the workflow's own line, nothing from outside
@@ -161,6 +166,10 @@ for s in SLOTS:
     r, red, why = walk(whole, s); ok(f"all in, slot {s}: every step runs, green", sorted(r) == sorted(ALL) and not red, (sorted(set(ALL) - set(r)), why))
 for s in SLOTS[:-1]:
     r, red, why = walk(gap, s); ok(f"a gap, slot {s}: nothing is built, green", r == ["games"] and not red, (r, why))
+CLOCK = True
+for s in SLOTS:
+    r, red, why = walk(gap, s); ok(f"a gap, slot {s} started by the clock: as when GitHub starts it", (sorted(r) == sorted(ALL) and red) if s == wed else (r == ["games"] and not red), (r, why))
+CLOCK = False
 G = "Report a game built without its stats"
 r, red, why = walk(gap, wed); ok("a gap on Wednesday: everything is built and the run ends red", sorted(r) == sorted(ALL) and why == [G], (r, why))
 r, red, why = walk(gap); ok("a gap, manual run with no box ticked: holds", r == ["games"] and not red, (r, why))

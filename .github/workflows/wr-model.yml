@@ -1,4 +1,5 @@
 name: Prospect Models (WR / RB / TE / QB)
+run-name: "${{ (github.event.schedule || inputs.slot) && format('Prospect Models [{0}]', github.event.schedule || inputs.slot) || 'Prospect Models' }}"
 
 # Re-grades the Prospect Models (data/predraft-wr.json, -rb, -te, -qb; Profile Buckets tab)
 # whenever their inputs change:
@@ -23,6 +24,9 @@ on:
             "scripts/predraft/wr_model.py", "scripts/predraft/rbte_model.py", "scripts/predraft/qb_model.py"]
   workflow_dispatch:
     inputs:
+      slot:
+        description: "Leave empty (the clock fills in the cron line it starts)"
+        default: ""
       board_check:
         description: "Only report what the big-board fetch parses; write nothing"
         type: boolean
@@ -30,13 +34,37 @@ on:
 
 permissions:
   contents: write
+  actions: read      # the slot job reads this job's own runs
 
 concurrency:
   group: wr-model
   cancel-in-progress: false
 
 jobs:
+  # (Dec 30) the clock (scripts/clock) starts this job on time; GitHub's own start for the same cron line comes hours later. Is that work done already?
+  slot:
+    if: github.event.schedule || inputs.slot
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      go: ${{ steps.look.outputs.go }}
+    steps:
+      - uses: actions/checkout@v6
+        continue-on-error: true
+        with:
+          ref: main
+          sparse-checkout: scripts/clock
+          sparse-checkout-cone-mode: false
+      - id: look
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SLOT: ${{ github.event.schedule || inputs.slot }}
+        run: python3 scripts/clock/clock.py gate
+
   grade:
+    needs: slot
+    if: ${{ !cancelled() && needs.slot.outputs.go != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -64,6 +92,7 @@ jobs:
       # (Dec 8) The Monday check was github.event.schedule == '41 12 * * 1', but the only schedule is the daily
       # '41 12 * * *', so it never matched and the board refreshed only on manual runs. Monday is now read from the
       # run's UTC date (the daily slot is 12:41 UTC, so a late start stays on the same UTC day for 11 hours).
+      # (Dec 30) a run the clock started carries its cron line (inputs.slot): it is the daily run, not a manual one.
       - name: Refresh the consensus big board
         id: board
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
@@ -71,7 +100,7 @@ jobs:
         run: |
           # (Dec 24) and any day while the board on file is over a week old, so a Monday that failed is tried again the next day
           age=$(python -c "import json, datetime as d; print((d.datetime.now(d.timezone.utc).date() - d.date.fromisoformat(json.load(open('data/board-consensus.json'))['board_date'])).days)" || echo 99)
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "$(date -u +%u)" = "1" ] || [ "$age" -gt 7 ]; then
+          if [ "${{ github.event_name == 'workflow_dispatch' && !inputs.slot }}" = "true" ] || [ "$(date -u +%u)" = "1" ] || [ "$age" -gt 7 ]; then
             python scripts/predraft/fetch_board.py . ${{ inputs.board_check && '--check' || '' }}
           else
             echo "Not Monday (UTC) and the board is $age days old: it refreshes on Mondays, on a manual run, or when it is over a week old."
