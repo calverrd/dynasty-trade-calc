@@ -19,6 +19,8 @@ The 30-day riser chip (Rebuild's waiver list, NUMBERS N148) has no source. The D
 ## Part 2. The chip (look 3)
 Free men (past the deep leagues' QB 53, RB 92, WR 118, TE 50) after Weeks 4, 8, 12 and 16 of 2019-2024 who are up 15% or more on KeepTradeCut's scale in 30 days and at 300 or more there, against similar men who aren't, 12 months on. Nobody drafted in 2024 or later is read on either side. **Passes if:** low end above half (the same bar); above half in three quarters of the seasons; six months not under half. 376 moments, 247 players; 2020 gives none, because its saved lists were short (274 names in October).
 
+**What it can and can't find.** From the 40 shuffled runs, the low end sits about 9 points of % under the BUY share, 11 off the SELL share and 6 under the chip's. So a BUY has to be right about 60% of the time, a SELL wrong for the buyer about 62%, a riser 56%, before a pass is possible; a real edge smaller than that will read "fail", which then means "too few to tell".
+
 ## What follows (nothing on the live site changes before Week 18; a buy or sell tag is a recommendation)
 - **BUY or SELL passes:** a Rookies 2.0 card on Scout with that side goes on the January list, with its record. It is graded first on the class of 2024, once January opens it, and shown as "tested on five classes" until then.
 - **Fails:** no card. Scout links to the tab, and the odds stay information.
