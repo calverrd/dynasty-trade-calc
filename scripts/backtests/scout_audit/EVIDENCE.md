@@ -30,7 +30,7 @@ Nothing here changes the live site. A change to a recommendation waits until aft
 | Handcuff behind a starter who is **out** | J80 | +2.2 points a game over his usage, 7 of 7 seasons, 51 cases | **The best find on the page.** Say so in January |
 | Handcuff because the starter is 26.5 or older | J80 | Not shown | Say "tested, not shown", or drop it. Owner's decision |
 | x0.4 for older players in Rebuild | scout_lists | Without it the list was worth less two years later (596 against 626 on KTC's scale) | Keep |
-| 30-day riser chip | J81, 2019-2025 | 44% of 286 beat similar men a year on, 37% after six weeks, 1 of 6 seasons above half | **Not a reason to add him.** Off in January; until then its tooltip says so |
+| 30-day riser chip | J81, 2019-2025 | 44% of 286 beat similar men a year on, 37% after six weeks, 1 of 6 seasons above half (2020 gives none) | **Not a reason to add him.** Off in January; until then the chip needs a tooltip that says so (it has none; the wording fix is on `small-fixes`, not live) |
 | x1.25 for a position you're weak at | Never | It is about need, not about who scores | Untested. A test needs whole leagues. Low priority |
 | "Spot start" note | Its floors come from the Streamers tab | Wide receivers' floor tested there, the rest not | Words only, no order |
 
