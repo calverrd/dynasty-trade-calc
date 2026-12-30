@@ -10,6 +10,13 @@
 - [ ] **Shadow-score P-04 hit window:** Switch to Years 1–3 in shadow mode and compare drift on prospects/buckets before promoting.
 
 ## Handoff Log
+### Dec 30, 1:40 p.m.: the clock is live as fe0a5eb8 - Claude (Opus 5.6 builds; Fable 5.2 checks; Gemini Neon confirms)
+- **Pushed on the owner's "Push the clock"** (main hadn't moved, 9680b4dd). Files: `.github/workflows/clock.yml` (new), twelve job files, site-checks.yml, `scripts/clock/` (new), scripts/fetch-fc-cache.mjs, tests/site/check_clock.py (new) and three
+  checks that read the job files, NOTES, tests/site/README. No page, model, number or ranking changes.
+- **Before the push:** check_clock 181 of 181, quick 13 of 13, actionlint clean; Fable READY (45145fe4), Gemini CONFIRMED (2be38271).
+- **To do:** watch the first starts; twelve hours after three full UTC days with it, `python3 scripts/clock/clock.py report 3`, and write the result into scripts/clock/README.md. Dec 31, Jan 1 and Jan 2 are the first three: from noon UTC on Jan 3.
+- **Merged into** `mine-new`, `own-leagues-out` (one clash, site-checks.yml's list of files: both kept) and `lineups-all`. `draft-live`, `january-merge` and `scout-january` don't have it yet.
+
 ### Dec 30, 1 p.m.: the clock for GitHub's late jobs, the lineups of all leagues, a plan for one site - Claude (Opus 5.6 builds; Fable 5.2 checks; Gemini Neon confirms)
 - **Owner, today:** "Yes. Work on things in that order": the late jobs, then an all-leagues lineup alert, then the redraft / keeper plan. Nothing here is on main; no model, number or ranking changes.
 - **The clock** (branch `on-time`): `scripts/clock/` (README with the plan and pass rule, clock.py, trial.py, delays.json), `.github/workflows/clock.yml`, twelve job files, `scripts/fetch-fc-cache.mjs`, tests/site/check_clock.py,
