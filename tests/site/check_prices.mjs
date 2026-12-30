@@ -115,7 +115,7 @@ try {
   put(`${R}/tests/site/check_look.mjs`, SEEN); const pwm = { PW_MODULE: `${T}/pw/index.mjs` }, four = (o, l) => (o.match(/^told .*$/gm) || []).join('|') === Array(4).fill(l).join('|');
   for (const p of ['saved', 'live']) {
     let r = cli(['run', 'check_look.mjs'], { ...pwm, PRICES: p }); ok(`F ${p}: a check gets the pages as a visitor does, nothing said to them`, r.code === 0 && four(r.out, 'told 0 fresh nothing saved on 1') && !/Look:/.test(r.out), r.out);
-    r = cli(['run', 'check_look.mjs'], { ...pwm, PRICES: p, LOOK: 'old' }); ok(`F ${p}: LOOK=old switches the new layout off in both engines, however the page is made, and a choice the check saved wins`, r.code === 0 && four(r.out, 'told 1 fresh 0 saved on 1') && /Look: the old one/.test(r.out), r.out);
+    r = cli(['run', 'check_look.mjs'], { ...pwm, PRICES: p, LOOK: 'old' }); ok(`F ${p}: LOOK=old switches the new layout off in both engines, however the page is made, and a choice the check saved wins`, r.code === 0 && four(r.out, 'told 1 fresh off saved on 1') && /Look: the old one/.test(r.out), r.out);
   }
   { const r = cli(['run', 'check_look.mjs'], { ...pwm, LOOK: 'classic' }); ok('F a look there isn\'t stops before the check', r.code === 2 && /it can be new or old/.test(r.out) && !/told/.test(r.out), r.out); }
 } finally { fs.rmSync(T, { recursive: true, force: true }); }

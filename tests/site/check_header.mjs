@@ -19,7 +19,7 @@ async function open({ w = 1280, h = 800, saved = [LG], old = false } = {}) {
   const c = await browser.newContext({ viewport: { width: w, height: h }, isMobile: w < 640, hasTouch: w < 640 }), p = await c.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(String(e).slice(0, 200)));
   await c.route(/^https:/, r => { const u = new URL(r.request().url()); if (!/sleeper/.test(u.host)) return /tailwind/.test(u.host) ? (process.env.OFFLINE === '1' ? r.fulfill({ body: 'window.tailwind = window.tailwind || {};', contentType: 'text/javascript' }) : r.continue()) : r.abort();
     const q = u.pathname.replace(/^\/v1/, ''), b = q === '/state/nfl' ? { season: '2026', week: 16, season_type: 'regular' } : body[q]; return r.fulfill({ contentType: 'application/json', body: JSON.stringify(b === undefined ? [] : b) }); });
-  if (old) await p.addInitScript(() => localStorage.setItem('dtc_tidy', '0'));   // New layout off: the phone's old header
+  if (old) await p.addInitScript(() => localStorage.setItem('dtc_tidy', 'off'));   // New layout off: the phone's old header
   await p.addInitScript(s => { try { if (localStorage.getItem('dtv_hub_leagues_v2') === null) { localStorage.setItem('dtv_hub_leagues_v2', JSON.stringify(s)); localStorage.setItem('dtv_hub_active_league_v2', s.length ? s[0].id : ''); } } catch (e) { /* */ } }, saved);
   await p.goto(`${HERE}/index.html#scout`); await sheet(p); await until(p, saved.length ? 'owners.length === 12 && P.length > 100' : 'P.length > 100'); await sleep(800); return { c, p }; }
 // what's in the header and can be seen: its height as drawn, pieces on top of each other, pieces off the page

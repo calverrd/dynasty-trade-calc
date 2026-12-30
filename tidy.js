@@ -1,8 +1,9 @@
 /* tidy.js: the "New layout" for phones and computers (Dec 24 2026, owner: "What if we create the new ui as a toggle, like we
    did when we first built the glass option before we made it the standard?").
 
-   On by default since Dec 30 2026 (owner: "make New layout the default for everyone"); until then it was opt-in. Only a saved "off" (localStorage
-   dtc_tidy = '0', which the switch writes) turns it off, so whoever had switched it off keeps the old look. On = class "tidy" on <html> plus tidy.css
+   On for everybody since Dec 30 2026 (owner: "make New layout the default for everyone", then "i'd just have everyone use the new layout and phase
+   out the old"); until then it was opt-in. Only localStorage dtc_tidy = 'off', which the switch writes since that day, turns it off: the '0' it wrote
+   before doesn't count, so whoever had switched it off has it too. The switch and the old look are taken out after Week 18. On = class "tidy" on <html> plus tidy.css
    linked, on screens under 768px wide. Off = neither, and nothing on the page is touched, so it's exactly the old layout. The switch is in
    the phone menu: More -> New layout. ?layout=1 / ?layout=0 in the address turns it on or off for this visit only.
    (Dec 26, DESIGN.md stage 2) From 768px up the same switch means class "tidy-pc" and tidy-pc.css: no bar, nothing
@@ -26,7 +27,7 @@
   try { var q = new URLSearchParams(location.search).get('layout'); if (q === '1' || q === '0') { here = q; sessionStorage.setItem(SKEY, q); here = null; } } catch (e) { /* here has it */ }
   function wanted() {
     if (here !== null) return here === '1';
-    try { var v = sessionStorage.getItem(SKEY); if (v === '1' || v === '0') return v === '1'; return localStorage.getItem(KEY) !== '0'; } catch (e) { return true; }
+    try { var v = sessionStorage.getItem(SKEY); if (v === '1' || v === '0') return v === '1'; return localStorage.getItem(KEY) !== 'off'; } catch (e) { return true; }
   }
   /* the pages that go together: [page's own tab, its name in the row]; more = reached from More, so nothing at the bottom but More lights up */
   var GROUPS = {
@@ -314,7 +315,7 @@
     var moved = pc(); lookCss(); if (lookOn()) { cardInit(); tradeInit(); } if (cardNow) cardNow(); if (tradeNow) tradeNow(); densityInit(); pillsInit(); words();
     if (moved || on !== was) window.dispatchEvent(new Event('resize'));   // the page measures its header again
   }
-  window.dtcTidy = { on: wanted, set: function (v) { here = v ? '1' : '0'; try { localStorage.setItem(KEY, here); sessionStorage.removeItem(SKEY); here = null; } catch (e) { /* here has it */ } apply(); } };
+  window.dtcTidy = { on: wanted, set: function (v) { here = v ? '1' : '0'; try { localStorage.setItem(KEY, v ? '1' : 'off'); sessionStorage.removeItem(SKEY); here = null; } catch (e) { /* here has it */ } apply(); } };
 
   function start() {
     /* the switch: a row in the phone's More menu, next to Glass */

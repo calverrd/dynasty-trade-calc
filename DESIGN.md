@@ -4,7 +4,7 @@
 
 Corrected by Claude, Dec 26 2026, after measuring the live site (main at 739fc86). Lines marked **[changed]** differ from the first draft; the reason is in section 8.
 
-**On by default since Dec 30 2026** (owner: "make New layout the default for everyone"); before that it was opt-in. Only a saved off (`dtc_tidy` = '0', which its switch writes) turns it off; `?layout=0` in the address does so for one visit. Phones get `html.nl.tidy` and `tidy.css`, computers (768px and up) `html.nl.tidy-pc` and `tidy-pc.css`. The two never meet. **Off means no class, no extra bar, no style sheet, and the same page mark for mark.** No model or calculator number changes.
+**Everybody's look since Dec 30 2026** (owner: "make New layout the default for everyone", "phase out the old"); before that it was opt-in. The switch stays until after Week 18; then the old look is taken out. Only `dtc_tidy` = 'off', which its switch writes since that day, turns it off (an earlier off doesn't count); `?layout=0` in the address does so for one visit. Phones get `html.nl.tidy` and `tidy.css`, computers (768px and up) `html.nl.tidy-pc` and `tidy-pc.css`. The two never meet. **Off means no class, no extra bar, no style sheet, and the same page mark for mark.** No model or calculator number changes.
 
 ## 1. Spacing
 - **(Stage 3A)** Two sizes, the reader's choice, beside New layout in settings (`dtc_density`; Compact sets `data-density="compact"` on `<html>`, Comfortable sets nothing). Changing it eases over 260ms.
