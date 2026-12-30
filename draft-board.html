@@ -185,6 +185,8 @@
     /* (Dec 9 audit R14-05) inside the hub at 390 px (Classic) the page measured 52 px wider than its frame, so the whole
        board page slid sideways; only the board table (#board, its own scroller) should scroll */
     @media (max-width: 639px) { body { overflow-x: clip; } }   /* clip, not hidden: no new scroll box, so sticky parts still stick */
+    /* (Dec 30, Gemini) no league, or another one that hasn't come: the last one's teams and picks don't stay up under it, nor empty boxes and buttons for a draft that isn't there */
+    body[data-bare] main > :not(header), body[data-bare] #draftSel, body[data-bare] #pauseBtn, body[data-bare="none"] #syncBtn { display: none !important; }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased">
@@ -937,6 +939,7 @@
       const M = model();
       if (!NLON()) dbNlOff();
       $('#syncBtn').disabled = S.loading;
+      if (M) S.up = CTX.leagueId; const bare = M ? '' : !CTX.leagueId ? 'none' : S.up && S.up !== CTX.leagueId ? 'other' : ''; if (bare) document.body.dataset.bare = bare; else delete document.body.dataset.bare;      // up: the league the board on screen is of
       if (!M && !CTX.leagueId) { $('#sub').textContent = `Add your Sleeper league with + League ${EMBEDDED ? 'at the top' : 'on the main page'} to see its draft here.`; $('#status').textContent = 'No league'; post(); return; }
       if (!M) { $('#sub').textContent = S.err || 'Loading…'; $('#status').textContent = S.err ? 'Error' : '…'; post(); return; }
       const me = meRid(M);

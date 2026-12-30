@@ -2178,7 +2178,7 @@
     const rookieYr = p => (p && !p.pick ? rookieYrOf(p.sid || p.sleeperId, p.pos, p.name) : 0);
     const draftAhead = () => (owners.length ? DRAFT_YEARS[0] : new Date().getFullYear() + (new Date().getMonth() < 8 ? 0 : 1));   // the next rookie draft: this league's, or with no league in, this year's until September (N207)
     const notYet = p => rookieYr(p) >= draftAhead();                      // his rookie draft is still ahead
-    const isFree = p => !!p && !p.pick && !OWN[p.id] && !notYet(p);     // on nobody's roster, and he could be picked up
+    const isFree = p => owners.length > 0 && !!p && !p.pick && !OWN[p.id] && !notYet(p);     // on nobody's roster, and he could be picked up. With no league in nobody is: the whole NFL read as free agents (Dec 30, Gemini)
     function toast(msg) {
       const el = document.getElementById('toast');
       if (!el) return;
@@ -2450,7 +2450,7 @@
         const k = keyName(e.data.name), ka = aliasKey(e.data.name);   // the sheet can spell him differently (Kevin vs KC Concepcion)
         const p = P.find(q => q && !q.pick && !q.alt && q.pos === e.data.pos && keyName(q.name) === k) || P.find(q => q && !q.pick && !q.alt && q.pos === e.data.pos && aliasKey(q.name) === ka);
         if (!p) { toast(`${e.data.name} isn't in the current values`); return; }
-        if (!OWN[p.id]) { toast(notYet(p) ? `${p.name} goes in your league's ${rookieYr(p)} rookie draft, so nobody has him yet` : `${p.name} is a free agent; add him from the Waiver Scanner`); return; }
+        if (!OWN[p.id]) { toast(!owners.length ? syncHint('Add your league with + League first: assets go in from its teams.') : notYet(p) ? `${p.name} goes in your league's ${rookieYr(p)} rookie draft, so nobody has him yet` : `${p.name} is a free agent; add him from the Waiver Scanner`); return; }
         smartAddToCalc(p.id);
         return;
       }
@@ -3348,12 +3348,12 @@
     const lgNew = (meta, me, set) => { const h = houseOf(meta), e = { ...(h ? { draftOrder: h.draftOrder, draftLottery: !!h.draftLottery } : {}), ...meta, me: me || '', qbValMode: 'auto', ...set }; delete e.kind; return e; };
     // rows: { meta, me, set } go into the list; one that's here already keeps all that was set on it. The first one opens when nothing was open. How many were new
     function addLeagues(rows) {
-      let n = 0;
-      rows.forEach(({ meta, me, set }) => { const have = lgHave(meta.id); if (have) { if (!have.me && me) have.me = me; return; }
+      let n = 0, now = false;
+      rows.forEach(({ meta, me, set }) => { const have = lgHave(meta.id); if (have) { if (!have.me && me) { have.me = me; if (have.id === activeLeague.id) { activeLeague.me = me; now = true; } } return; }
         const i = savedLeagues.findIndex(l => l.id === meta.prevId); n++; if (i >= 0) savedLeagues[i] = renewed(savedLeagues[i], meta.id, meta); else savedLeagues.push(lgNew(meta, me, set)); });   // last season's league, renewed: this one takes its place
       if (!savedLeagues.length) return 0;
       const open = !activeLeague.id || !savedLeagues.some(l => l.id === activeLeague.id); if (open) { activeLeague = { ...savedLeagues[0] }; st.A = []; st.B = []; st.tA = ''; st.tB = ''; st.open = null; }
-      saveLeaguesToStorage(); applyActiveLeagueConfig(); renderSavedLeaguesModal(); if (open) syncLiveSleeperAndFC(true); return n;
+      saveLeaguesToStorage(); applyActiveLeagueConfig(); renderSavedLeaguesModal(); if (open || now) syncLiveSleeperAndFC(true); return n;
     }
     // the link: ?my=, a list of [league ID, username, draft by Max PF, lottery, QB setting] in letters that survive a text message
     const myLink = () => { const j = JSON.stringify(savedLeagues.map(l => [l.id, l.me || '', l.draftOrder === 'maxpf' ? 1 : 0, l.draftLottery ? 1 : 0, l.qbValMode || 'auto']));
@@ -5652,7 +5652,7 @@
 
       const cf = document.getElementById('chartOwnerFilter');
       if (cf) {
-        cf.hidden = !activeLeague.id;   // no league, no owners
+        cf.hidden = !activeLeague.id; if (cf.hidden) st.ownerFilter = 'ALL';   // no league, no owners, and no filter left on out of sight
         cf.innerHTML = `<option value="ALL">All Owners</option>${T[ME] ? '<option value="__ME">My team</option>' : ''}<option value="FA">Free Agents Only</option>${owners.length >= 4 ? '<option value="__CONT">Contenders</option><option value="__REB">Rebuilders</option>' : ''}` +
           owners.map(o => `<option value="${esc(o)}">${esc(T[o].n)} (${esc(teamArchetype(o).label)})</option>`).join('');
         // (Dec 13, Gemini chart audit) a choice this league doesn't offer (the last league's team; My team, Contenders or
@@ -8493,7 +8493,7 @@
 
       const tbody = document.getElementById('leagueBody');
       if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="17" class="py-6 text-center text-xs text-[#5d6672] dark:text-[#98a2ae]">No teams match this filter.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="17" class="py-6 text-center text-xs text-[#5d6672] dark:text-[#98a2ae]">${owners.length ? 'No teams match this filter.' : `<div class="space-y-1.5">${lgNoTeams()}</div>`}</td></tr>`;
         lgNlAfter({ rows, allRows, fit, posRanks, posHeat, nTeams, archStyles, pickPillOf, needPillOf, detailInner, hasRdv });
         return;
       }
@@ -9827,7 +9827,7 @@
         const chip = ([t, c, tip]) => `<span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-semibold ${CHIP[c]}"${tip ? ` title="${esc(tip)}"` : ''}>${esc(t)}</span>`;
 
         if (!fas.length) {
-          wBody.innerHTML = `<tr><td colspan="5" class="py-5 text-center text-xs text-[#5d6672] dark:text-[#98a2ae]">No unrostered players match this filter.</td></tr>`;
+          wBody.innerHTML = `<tr><td colspan="5" class="py-5 text-center text-xs text-[#5d6672] dark:text-[#98a2ae]">${owners.length ? 'No unrostered players match this filter.' : esc(syncHint('Add your Sleeper league with + League to see who is free in it.'))}</td></tr>`;
         } else {
           const tierBreak = mode === 'compete' && HAS_RDV() && (st.waiverSort || 'value') === 'value' ? fas.slice(0, 50).findIndex(p => !(p.rdv > 0) && !estRdv.has(p.id)) : -1;
           const divider = `<tr><td colspan="5" class="py-1.5 px-2 text-[11px] font-semibold text-[#5d6672] dark:text-[#98a2ae] bg-[#f6f7f9] dark:bg-[#0f1216]">${tierBreak === 0 ? 'No free agent here has a FantasyCalc redraft value (common in deep leagues): ranked by dynasty value, your RB handcuffs first.' : 'No redraft value below: no active redraft market, so ranked by dynasty value, your RB handcuffs first.'}</td></tr>`;
@@ -9876,7 +9876,7 @@
       const rEl = document.getElementById('risersList'), fEl = document.getElementById('fallersList');
       if (!rEl || !fEl) return;
       const days = Number(st.moversDays || 7);
-      const who = st.moversWho || 'all';
+      const lone = !owners.length, who = lone ? 'all' : st.moversWho || 'all';   // no league in: nobody's team and nobody free, so everybody
       // players worth 1,000+ (now or at the start of the window), so cheap backups' jumps don't fill the list
       const pool0 = P.filter(p => !p.pick && (who === 'fa' ? isFree(p) : who === 'me' ? OWN[p.id] === ME : true));
       const lm = listMode();
@@ -9909,7 +9909,7 @@
       const empty = '<div class="text-xs text-[#5d6672] dark:text-[#98a2ae] py-2">None yet.</div>';
       rEl.innerHTML = ups.length ? ups.map(row).join('') : empty;
       fEl.innerHTML = downs.length ? downs.map(row).join('') : empty;
-      document.querySelectorAll('.movers-who').forEach(b => { const on = b.dataset.mwho === who; b.classList.toggle('bg-blue-600', on); b.classList.toggle('text-white', on); });
+      document.querySelectorAll('.movers-who').forEach(b => { const on = b.dataset.mwho === who; b.parentElement.style.display = lone ? 'none' : ''; b.classList.toggle('bg-blue-600', on); b.classList.toggle('text-white', on); });
       document.querySelectorAll('.movers-btn').forEach(b => {
         const act = Number(b.dataset.movers) === days;
         b.classList.toggle('bg-blue-600', act);
@@ -14799,7 +14799,7 @@
       const projHeat = r => { const a = heatPool[r.pos]; if (!a || a.length < 5 || !(r.v > 0)) return ''; if (r.v < a[0]) return ` data-heat${heatStyle(0)}`; let i = 0; while (i < a.length && a[i] <= r.v) i++; return ` data-heat${heatStyle((i - 1) / (a.length - 1))}`; };
       if (PROJ.pos === 'FLEX') rows = rows.filter(r => r.pos !== 'QB');
       else if (PROJ.pos !== 'ALL' && !isDP) rows = rows.filter(r => r.pos === PROJ.pos);
-      if (PROJ.owner === 'mine') rows = rows.filter(r => r.own === ME);
+      if (!owners.length) { /* no league in: the filter isn't on the page, so it doesn't count */ } else if (PROJ.owner === 'mine') rows = rows.filter(r => r.own === ME);
       else if (PROJ.owner === 'fa') rows = rows.filter(r => r.own == null);
       else if (PROJ.owner !== 'all') rows = rows.filter(r => r.own === PROJ.owner);
       rows.sort((a, b) => b.v - a.v);
