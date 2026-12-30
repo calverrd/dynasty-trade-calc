@@ -7,9 +7,9 @@ window.draftFeed = (() => {
   const KEY = 'dtc_draft_feed_v1', LOCK = 'dtc_draft_feed_ask', DP = window.draftPicks, nn = DP.nn, API = 'https://en.wikipedia.org/w/api.php?action=query&prop=revisions&format=json&formatversion=2&origin=*&maxlag=5&redirects=1';
   // from half an hour before the first pick until four days after the last: outside that nothing is asked
   const DRAFTS = { 2027: { title: '2027 NFL draft', from: Date.UTC(2027, 3, 29, 23, 30), to: Date.UTC(2027, 4, 5, 5), says: 'the evening of Thursday, April 29' } };
-  const EVERY = 6e4, WAIT = 2e4, BACK = 5 * 6e4, DONE = 15 * 6e4, STALE = 15 * 6e4, AHEAD = 40, LOST = 3, LEAST = 224;      // a minute between asks; 20 seconds for an answer; five minutes after a refusal (one try, not newlook.js's three: `once`); 15 once every pick is in, for corrections; quiet this long is said; a pick this far past the last unbroken one isn't believed; a version that loses more than this many is not taken; the fewest rows a whole draft has (7 rounds of 32)
+  const EVERY = 6e4, WAIT = 2e4, BACK = 5 * 6e4, DONE = 15 * 6e4, STALE = 15 * 6e4, AHEAD = 40, LOST = 3, LEAST = 250;      // a minute between asks; 20 seconds for an answer; five minutes after a refusal (one try, not newlook.js's three: `once`); 15 once every pick is in, for corrections; quiet this long is said; a pick this far past the last unbroken one isn't believed; a version that loses more than this many is not taken; the fewest rows a whole draft has (NUMBERS N292)
   const plain = s => { let t = String(s || ''), u; while ((u = t.replace(/\{\{[^{}]*\}\}/g, '')) !== t) t = u; return t; };      // without the templates in it: a note after a number has numbers of its own
-  const bare = s => plain(s).replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1').replace(/'{2,}/g, '').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+  const bare = s => plain(s).replace(/<(sup|small)\b[^>]*>[\s\S]*?<\/\1>/gi, '').replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1').replace(/'{2,}/g, '').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
   // every pick on the page, in a row of its own there: {{NFLDraft-row |round=1 |picknum=1 |team=… |first=… |last=… |position=QB …}}. A pick to come has its row with no name yet
   function parse(text) {
     const t = String(text || '').replace(/<!--[\s\S]*?-->/g, '').replace(/<ref\b[^>]*\/>/gi, '').replace(/<ref\b[^>]*>[\s\S]*?<\/ref>/gi, ''), out = new Map(), re = /\{\{\s*NFL ?Draft-row\b/gi; let m, cut = 0;
@@ -29,7 +29,7 @@ window.draftFeed = (() => {
   function reach(all, cut = all.cut, most = 0) { let run = 0; const has = new Map(all.filter(r => r[2]).map(r => [r[0], r])); while (has.has(run + 1)) run++; const next = all.find(r => r[0] === run + 1); return { run, top: Math.max(0, ...has.keys()), total: all.length, whole: all.length >= LEAST && run === all.length && !cut && all.length >= most, rd: run ? has.get(run)[1] : null, next: next ? next[1] : null }; }
   const store = { get: k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } } };
   let MEM = null, LAST = 0;      // a browser that won't save still has the list, and when it last asked, while the page is open
-  const lastAsk = () => Math.max(Number(store.get(LOCK)) || 0, LAST), asked = t => { LAST = t; store.set(LOCK, t); };
+  const lastAsk = now => { const t = Math.max(Number(store.get(LOCK)) || 0, LAST); return t > now + BACK ? 0 : t; }, asked = t => { LAST = t; store.set(LOCK, t); };
   function read(season) {
     const o = store.get(KEY) || MEM; if (!o || typeof o !== 'object' || Number(o.season) !== season) return null;
     const rows = (Array.isArray(o.rows) ? o.rows : []).filter(r => Array.isArray(r) && Number.isInteger(r[0]) && r[0] >= 1 && r[0] <= DP.LAST && typeof r[2] === 'string' && typeof r[3] === 'string');
@@ -59,14 +59,14 @@ window.draftFeed = (() => {
   let timer = null, wait = 0, busy = false;
   async function ask(season, now = Date.now()) {
     const D = DRAFTS[season], old = read(season); if (!D || busy || now < D.from || now > D.to || (old && old.off) || now < wait || document.hidden) return false;
-    if (now - lastAsk() < (old && old.whole ? DONE : EVERY) - 5e3) return false; busy = true; asked(now);
+    if (now - lastAsk(now) < (old && old.whole ? DONE : EVERY) - 5e3) return false; busy = true; asked(now);
     try {
       const get = async p => { const c = new AbortController(), t = setTimeout(() => c.abort(), WAIT), r = await fetch(`${API}&titles=${encodeURIComponent(D.title)}&${p}`, { cache: 'no-store', once: true, signal: c.signal }); if (!r.ok) { clearTimeout(t); throw new Error(r.status); } const j = await r.json(); clearTimeout(t); if (j && j.error && j.error.code === 'maxlag') throw Object.assign(new Error('lag'), { soon: true }); const v = j && j.query && j.query.pages && j.query.pages[0] && j.query.pages[0].revisions && j.query.pages[0].revisions[0]; if (!v) throw new Error('no page'); return v; };
       const v = await get('rvprop=ids%7Ctimestamp'), base = read(season);
       if (base && base.rev === v.revid) save({ ...base, got: now, err: base.err === 'net' ? '' : base.err });
       else { const w = await get('rvprop=ids%7Ctimestamp%7Ccontent&rvslots=main'), txt = w.slots && w.slots.main && w.slots.main.content, cur = read(season); if (!(cur && cur.off)) save(take(cur, parse(txt), { season, rev: w.revid, ts: Date.parse(w.timestamp) || now, got: now })); }
       wait = 0; return true;
-    } catch (e) { if (!e.soon) { wait = now + BACK; asked(now + BACK - EVERY); } const o = read(season) || { season, all: [] }; save({ ...o, season, err: 'net' }); return true; } finally { busy = false; }
+    } catch (e) { if (!e.soon) { wait = now + BACK; asked(now + BACK - EVERY); } if (!e.soon) { const o = read(season) || { season, all: [] }; save({ ...o, season, err: 'net' }); } return true; } finally { busy = false; }
   }
   // a refusal is told to the other pages through the same clock, so they wait too; Wikipedia's own servers a few seconds behind each other (maxlag) is no refusal: a minute later is fine. cb: after every ask. The other page hears of it from the browser's own storage event
   function watch(season, cb) { if (timer || !DRAFTS[season]) return; const go = () => ask(season).then(y => { if (y) cb(); }); timer = setInterval(go, 1e4); document.addEventListener('visibilitychange', go); go(); }
@@ -76,6 +76,7 @@ window.draftFeed = (() => {
     const D = DRAFTS[season], f = read(season); if (!D) return null; const at = x => new Date(x).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }), day = x => (new Date(x).toDateString() === new Date(now).toDateString() ? '' : `${new Date(x).toLocaleDateString('en-US', { weekday: 'short' })} `);
     if (f && f.off) return { t: 'Live picks are off.', off: true }; if (f && f.whole) return { t: `Live picks: all ${f.total} are in.`, whole: true };
     if (now < D.from) return { t: `From ${D.says}, the real picks come in here by themselves, from Wikipedia's page for the draft. What you enter counts ahead of them.`, soon: true };
+    if (f && !f.run && f.rows.length) return { t: `Live picks: pick 1 isn't on the page right now, but ${f.rows.length} after it ${f.rows.length === 1 ? 'is' : 'are'}, and ${f.rows.length === 1 ? 'it counts' : 'they count'}.`, warn: true };
     if (!f || !f.run) return now > D.to && !(f && f.top) ? null : { t: f && f.err ? 'The live picks can\'t be read right now. Enter the ones you know.' : 'Live picks: none yet.', warn: !!(f && f.err) };
     const quiet = now - f.moved, holes = f.rows.filter(r => r[0] > f.run).length, off = f.err === 'net' ? ` It couldn't be asked just now, so this is from ${day(f.got)}${at(f.got)}.` : f.err ? ' The page there has lost some picks since, so the last good list is used.' : '', brk = f.next === 2 && f.rd === 1 || f.next === 4 && f.rd === 3;
     return { t: `Live picks: 1 to ${f.run} are in (Round ${f.rd})${holes ? `, and ${holes} after that` : ''}, the last at ${day(f.moved)}${at(f.moved)}.${off}${!off && !brk && quiet > STALE && now < D.to ? ` Nothing new for ${Math.round(quiet / 6e4)} minutes: it may be behind, so enter the ones you know.` : ''}`, warn: !!off || (!brk && quiet > STALE) };
