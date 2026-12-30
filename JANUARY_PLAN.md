@@ -71,7 +71,8 @@ A rule written after the answer is no test. These have a reason to run and no fi
 ## Step 2. Join the branches
 Practised on `january-merge`: ten files clashed and all are solved there. It adds the lab folders, the notes, the 2011 floor in three scripts, one college data job and a fix to the props log. **It changes no page.**
 Do it again on the day (main will have moved), with the same solutions; then the site suites; then the owner's `push`. Three one-time tests that sat on stray branches are now in it: `p2-average-january`,
-`year2-price-fresh`, `rk-v3-prior`. Take the unused `JAN` switches (J17) out of index.html here.
+`year2-price-fresh`, `rk-v3-prior`. **The page branches after it, in this order** (practised Dec 30): `small-fixes`, `mine-new`, `scout-january` (it holds `scout-labs`), `trade-outlook`, `calc-january-3`. Only NUMBERS.md clashes: keep both sides' rows, and N281 from `mine-new`. The syntax
+and quick checks pass on the joined tree. What of these goes live when is steps 5 and 6. Take the unused `JAN` switches (J17) out of index.html here.
 
 ## Step 3. The class of 2024, once each, before any refit takes the class in
 The odds and lists were locked in December. **Order matters:** what decides something first, the exams for the record last, so that they can't steer the others.

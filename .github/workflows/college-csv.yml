@@ -30,7 +30,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install pandas and pyarrow
-        run: pip install pandas pyarrow
+        run: pip install pandas==3.0.5 pyarrow==25.0.1
       - name: Self-test (made-up files, an injected missing season)
         run: python3 scripts/college/parquet_to_csv.py . --selftest
       - name: Convert (prints rows per season and the column list)
