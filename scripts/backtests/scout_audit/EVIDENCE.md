@@ -41,7 +41,7 @@ Nothing here changes the live site. A change to a recommendation waits until aft
 | Injury fill-ins | scout_lists | Ranked by projection the three listed scored 4.41 points against 3.74, 4 of 4 seasons; less sure in deep leagues | Better order built, held for one look at 2026 |
 | Usage movers | J70, ten seasons | The new list +1.63 expected points a game the listed way against +1.04, 10 of 10 | Live as the Beta view on the Weekly Report |
 | ... a faller whose points have already dropped | J70, look 12 | 37% of 167 kept up with similar men, against 49% of 106 who were still scoring | A lean, not a finding: don't buy that dip |
-| Schedule Edge | sched_edge_v2 | Its own record on the page | Keep. Its backs' pair can name a man who is out: a bug to fix |
+| Schedule Edge | sched_edge_v2 | Its own record on the page | Keep. A back who is Out is named with his tag beside him; a receiver or tight end who is Out is named without one: a small fix |
 | Depth Charts | A fact, not a forecast | Checked against Sleeper's list Dec 29; hurt men are back on it | Accurate. A team keeps five backs, so a sixth never shows |
 
 ## What I'd put on the page after Week 18
