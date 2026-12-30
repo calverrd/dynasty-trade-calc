@@ -70,12 +70,12 @@ html.nl[class].tidy #tidyBar[data-obpill] button[aria-current] { background: non
 /* ---- position marks ---- */
 html.nl[class]:is(.tidy, .tidy-pc) { --q: 244, 63, 94; --qi: #9f1239; --r: 16, 185, 129; --ri: #065f46; --w: 14, 165, 233; --wi: #075985; --t: 245, 158, 11; --ti: #78350f; --k: 139, 92, 246; --ki: #5b21b6; --glow: .20; }
 html.nl[class]:is(.tidy, .tidy-pc).dark { --qi: #fb7f91; --ri: #34d399; --wi: #38bdf8; --ti: #fbbf24; --ki: #b29bfb; --glow: .10; }
-html.nl[class]:is(.tidy, .tidy-pc) :is(#pmn, [id^="view-"]) .pos-QB { --p: var(--q); --pi: var(--qi); }
-html.nl[class]:is(.tidy, .tidy-pc) :is(#pmn, [id^="view-"]) .pos-RB { --p: var(--r); --pi: var(--ri); }
-html.nl[class]:is(.tidy, .tidy-pc) :is(#pmn, [id^="view-"]) .pos-WR { --p: var(--w); --pi: var(--wi); }
-html.nl[class]:is(.tidy, .tidy-pc) :is(#pmn, [id^="view-"]) .pos-TE { --p: var(--t); --pi: var(--ti); }
-html.nl[class]:is(.tidy, .tidy-pc) :is(#pmn, [id^="view-"]) .pos-PICK { --p: var(--k); --pi: var(--ki); }
-html.nl[class]:is(.tidy, .tidy-pc) :is(#pmn, [id^="view-"]) :is(.pos-QB, .pos-RB, .pos-WR, .pos-TE, .pos-PICK) { background: radial-gradient(circle at 50% 18%, rgba(var(--p), var(--glow)), transparent 72%), rgba(var(--p), .14); color: var(--pi); border: 1px solid rgba(var(--p), .42); box-shadow: var(--ob-highlight), 0 0 13px -5px rgba(var(--p), var(--mark)); }
+html.nl[class]:is(.tidy, .tidy-pc) :is(#pmn, [id^="view-"], #nlPalette, #y2ChartPop) .pos-QB { --p: var(--q); --pi: var(--qi); }
+html.nl[class]:is(.tidy, .tidy-pc) :is(#pmn, [id^="view-"], #nlPalette, #y2ChartPop) .pos-RB { --p: var(--r); --pi: var(--ri); }
+html.nl[class]:is(.tidy, .tidy-pc) :is(#pmn, [id^="view-"], #nlPalette, #y2ChartPop) .pos-WR { --p: var(--w); --pi: var(--wi); }
+html.nl[class]:is(.tidy, .tidy-pc) :is(#pmn, [id^="view-"], #nlPalette, #y2ChartPop) .pos-TE { --p: var(--t); --pi: var(--ti); }
+html.nl[class]:is(.tidy, .tidy-pc) :is(#pmn, [id^="view-"], #nlPalette, #y2ChartPop) .pos-PICK { --p: var(--k); --pi: var(--ki); }
+html.nl[class]:is(.tidy, .tidy-pc) :is(#pmn, [id^="view-"], #nlPalette, #y2ChartPop) :is(.pos-QB, .pos-RB, .pos-WR, .pos-TE, .pos-PICK) { background: radial-gradient(circle at 50% 18%, rgba(var(--p), var(--glow)), transparent 72%), rgba(var(--p), .14); color: var(--pi); border: 1px solid rgba(var(--p), .42); box-shadow: var(--ob-highlight), 0 0 13px -5px rgba(var(--p), var(--mark)); }
 html.nl[class]:is(.tidy, .tidy-pc) :is(.calc-asset .pos-QB, .calc-asset .pos-RB, .calc-asset .pos-WR, .calc-asset .pos-TE, .calc-asset .pos-PICK, #pmnHeader [class*="pos-"]) { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 28px; height: 28px; padding: 0 5px; border-radius: 9px; letter-spacing: 0; }
 html.nl[class]:is(.tidy, .tidy-pc) #pmnHeader [class*="pos-"] { min-width: 32px; height: 32px; font-size: 11px; }
 
@@ -386,12 +386,12 @@ html.nl[class]:is(.tidy, .tidy-pc):not(.dark) [id^="view-"]:not(#view-calc) [cla
 html.nl[class]:is(.tidy, .tidy-pc):not(.dark) #view-chart [class~="text-indigo-700"] { color: #9a3412; }   /* side B's orange; this site draws indigo as orange */
 html.nl[class]:is(.tidy, .tidy-pc) [id^="view-"]:not(#view-calc) [class~="bg-emerald-600"] { background-color: #047857; }
 html.nl[class]:is(.tidy, .tidy-pc) #view-chart [class~="bg-rose-500"] { background-color: #be123c; }
-html.nl[class]:is(.tidy, .tidy-pc) [id^="view-"]:not(#view-calc) [class~="opacity-75"] { opacity: 1; }
+html.nl[class]:is(.tidy, .tidy-pc) :is([id^="view-"]:not(#view-calc), #pmn) [class~="opacity-75"] { opacity: 1; }
 html.nl[class]:is(.tidy, .tidy-pc) [id^="view-"]:not(#view-calc) [class~="opacity-60"][class~="rounded"] { opacity: .88; }   /* still fainter than its neighbours, and readable */
 html.nl[class]:is(.tidy, .tidy-pc) :is(#view-rookies, #view-rbs, #view-tes, #view-qbs) [class~="opacity-50"] { opacity: 1; color: var(--ob-muted); }   /* few games so far: gray, not see-through */
 html.nl[class]:is(.tidy, .tidy-pc) #view-scout [class~="opacity-55"] { opacity: .84; }   /* hurt: dimmer than the healthy, and readable */
 html.nl[class]:is(.tidy, .tidy-pc) #view-scout [class~="opacity-55"] > button { font-weight: 400; }
-html.nl[class]:is(.tidy, .tidy-pc) [id^="view-"]:not(#view-calc) [class~="bg-[#1f9e3a]"][class~="text-white"] { background-color: #15803d; }
+html.nl[class]:is(.tidy, .tidy-pc) :is([id^="view-"]:not(#view-calc), #y2ChartPop) [class~="bg-[#1f9e3a]"][class~="text-white"] { background-color: #15803d; }
 html.nl[class]:is(.tidy, .tidy-pc) :is(#view-rookies, #view-rbs, #view-tes, #view-qbs) [class~="bg-rose-500"][class~="text-white"] { background-color: #be123c; }
 html.nl[class]:is(.tidy, .tidy-pc):not(.dark) [id^="view-"]:not(#view-calc) [class~="text-[#1f9e3a]"] { color: #166534; }
 html.nl[class]:is(.tidy, .tidy-pc):not(.dark) [id^="view-"]:not(#view-calc) [class~="text-[#d64545]"] { color: #be123c; }
