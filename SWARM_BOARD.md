@@ -10,6 +10,16 @@
 - [ ] **Shadow-score P-04 hit window:** Switch to Years 1–3 in shadow mode and compare drift on prospects/buckets before promoting.
 
 ## Handoff Log
+### Dec 30, 8 a.m.: small fixes live, My Players confirmed, no league built in, draft night after Gemini - Claude (Opus 5.6 builds; Fable 5.2 checks; Gemini Neon confirms)
+- **`small-fixes` live as ef307274** on the owner's "Push small fixes" (merged with main c29de6ce). GitHub's Site checks on it: check, between, moments 1/2 and 2/2, layout pc, phone and rest green; Safari was still going at the last look.
+- **`mine-new` 3bee2c56: both reviewers done.** Gemini CONFIRMED all eight points, nothing new; Fable READY. Merged with main (1f384ad4: only data files and one NUMBERS line came in). **Waits for the owner's `push`**; it also changes Matchups' lineup check and a D/ST's Week 1 opponent.
+- **`own-leagues-out` 48f70510 (new; not live):** the owner, told that the public code held their league names, ids and username: "I'd prefer if they were taken out." A browser without a league works on standard settings; leagues come in by Sleeper username, by ID, or by a link the site makes; house rules go by a one-way code; the prediction log, the trade log and the labs read the link from the Actions secret `MY_LEAGUES`, **to be set by the owner before this goes live**. Files: index.html, draft-board.html, five workflows, scripts/my_leagues.mjs and .py (new), scripts/log/page_log.mjs, scripts/trades/crawl_trades.py, six labs, docs, tests; NUMBERS N293. check_own_leagues 74 (new); every tab's text on a saved league is unchanged (12,639 lines at 1280, 8,134 at 390); every other page check passes but the three still running (moments, paths, the phone layout). With Fable and Gemini.
+- **`draft-live` 1831af35: Fable READY, Gemini NOT YET,** four blocking points and five small, all true, fixed in **62575c8b**: a typed number is your man's whatever the live list says; "The draft is over" once Round 7 is in; the Draft Board's rows show the 2.0's odds at the real pick; Clear no longer freezes the list. check_draft_live 189, check_draft_night 50 (12 new), Prospects 163, Prospects 2.0 524, Draft Board 46, draft list 21, its maths 43, beta odds 58, quick 12 of 12. With both again.
+- **`january-merge` bd1c198b:** Fable READY on 0d87cfaa, its small points mended. **One question for the owner:** drop runbook step 14 (the QB start / sit words on Weeks 16-18)? It was filed, but three weeks can't settle it.
+- **Backups on GitHub, never main:** mine-new, own-leagues-out, draft-live, january-merge and this branch, each scanned first (standing word from the owner: "Yes you can keep the GitHub backup updated").
+- **Where I'd look hardest for my own error:** the prediction log's L1 to L4 are the link's order, so a link copied from a browser with another order would swap them; and a rookie's row on the Draft Board changes model (Prospect Model to 2.0) the moment the first real pick is in, which the note says but may surprise.
+- Next free: J87, N294, R82.
+
 ### Dec 30, morning: the backup, My Players' rest-of-season order, draft night's live picks - Claude (Opus 5.6 builds; Fable 5.2 checks; Gemini Neon confirms)
 - **Nothing on the live site changed** (origin/main is c29de6ce, only automatic data commits since 0e91b101).
 - **Backup, on the owner's word ("Yes, backup unfinished work to GitHub"):** nine branches pushed as they stood, never main: small-fixes fca50302, mine-new a9da9566, draft-live 9f8eed54, january-merge a6461c00, scout-labs ca7a864e, scout-january 7d8db113, trade-outlook 0e683141, calc-january-3 5f95afb2, swarm/dec-updates 5336a232. Read before pushing: 112 commits, 417 file versions, for emails, names, home paths, league and trade ids, tokens and paid material: none. What is newer than that is on this Mac only.
@@ -930,7 +940,7 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   reads by name, check_data.py only reads the newest file's date). `tests/site/check_chart.mjs`: new J5 check fails on the
   old page and passes on the new one; its other 3 failures (Tier Grid, phone list, "tailwind is not defined") fail the same
   way on the old page (this sandbox blocks the Tailwind CDN).
-- Projections D/ST (owner's LFFL question): a D/ST pill on Stats → Projections; `projDstRows` uses `dstProjector` in
+- Projections D/ST (owner's League C question): a D/ST pill on Stats → Projections; `projDstRows` uses `dstProjector` in
   `defScoringNow()` scoring (one row per team playing the week, floored at 0 like Matchups); the row toggle opens Schedule
   Edge's `dstRangeHtml`; roster tags only where the league starts a D/ST; away games read "@"; the stale "D/ST projections
   are on Schedule Edge" line is gone in the D/ST view; on a phone the 8 pills sit in 2 rows of 4 (44 px taps). `loadSched`
