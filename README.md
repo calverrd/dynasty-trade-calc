@@ -42,6 +42,7 @@ tested once in a local lab and rejected (NOTES.md, lab 48); it stayed out of the
 |---|---|
 | `index.html` | The hub: calculator, league tools, Scout, Rookies, Prospects, Stats, Weekly Report, How it works. Its model code is inline. |
 | `newlook.js`, `newlook.css`, `glass.css` | The site's look on every page; `glass.css` is the opt-in Glass style, loaded only while its switch is on |
+| `tidy.js`, `tidy.css`, `tidy-pc.css`, `tidy-look.css`, `tidy-frames.js`, `tidy-frames.css` | New layout, on by default since Dec 30 2026 (DESIGN.md); switched off, the pages are the old look, untouched |
 | `report.html` | Weekly Report (the hub's Report tab) |
 | `trades.html` | Trade Log: real dynasty trades, search only, no values (the Trades tab's third view) |
 | `draft-board.html` | Draft Board (the hub's Draft Board tab) |

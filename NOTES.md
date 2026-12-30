@@ -81,7 +81,10 @@ settings, + League, light / dark, Glass and its slider. It is the value settings
 360 to 767 px, usual and New layout, plain and Glass, shut and open: every word and position the same, 26 identical to the pixel, six off by a shade of 1 or 2 in 255). The league's name is the menu; the h1 is still there for a
 screen reader. check_header.mjs tests it with the longest league, page and sync wording.
 
-**New layout for phones (Dec 24, owner: "What if we create the new ui as a toggle, like we did when we first built the glass option before we made it the standard?"; opt-in):**
+**New layout for phones (Dec 24, owner: "What if we create the new ui as a toggle, like we did when we first built the glass option before we made it the standard?"; opt-in until Dec 30, now the default):**
+**The default since Dec 30 2026** (owner: "make New layout the default for everyone"): `wanted()` in tidy.js and tidy-frames.js reads anything but a saved '0' as on, so a browser that never touched the switch gets it and one that
+switched it off keeps the old look. Its sheets are asked for with `blocking="render"`: on a slow line Chrome drew the page before they were in, half built, with arrows as big as a phone's screen. Tests open the pages as a visitor gets them;
+the ones that measure the old look's own parts are listed, with reasons, in `tests/site/look.mjs` (`OLD`), and prices.mjs switches the layout off for those. Below, "on (= '1')" and "off unless" are from before.
 `tidy.js` adds a "New layout" row to the phone's More menu. On (localStorage `dtc_tidy` = '1', under 768px wide only) = `html.tidy` + `tidy.css`; `?layout=1` / `?layout=0` = this visit only (sessionStorage
 `dtc_tidy_visit`). Off = nothing asked for, nothing added but that row. In the page itself there is one line, the script tag. What it does: one bar at the top (the section's name, the league as a picker, help, search,
 settings), a row of tabs for the pages that go together, five buttons at the bottom (My Team, Trade, Players, Models, More), slim rows on League → Rankings and Trade Chart. It draws no number and moves no control: its buttons

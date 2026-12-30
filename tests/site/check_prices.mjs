@@ -9,7 +9,7 @@
 //      is the one its last step reckons with; and the real saved day: the site's own files, one day, read as they should
 // No browser, no network. Usage: node tests/site/check_prices.mjs [repo root]
 import fs from 'fs'; import os from 'os'; import path from 'path'; import { spawnSync } from 'child_process'; import { fileURLToPath } from 'url';
-import { PRICE_FILES, REAL, STEP_ENV, MARK } from './prices.mjs';
+import { PRICE_FILES, REAL, STEP_ENV, MARK } from './prices.mjs'; import { OLD } from './look.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(process.argv[2] || '.');
 let pass = 0, fail = 0; const ok = (m, c, x) => { if (c) pass++; else fail++; if (!c || process.env.V) console.log(`${c ? 'ok  ' : 'FAIL'} ${m}${!c && x !== undefined ? ' :: ' + String(typeof x === 'string' ? x : JSON.stringify(x)).slice(0, 600) : ''}`); };
 const T = fs.mkdtempSync(path.join(os.tmpdir(), 'check-prices-')), R = path.join(T, 'repo'), RUN = path.join(T, 'run'), FIX = path.join(R, 'tests/site/fixtures'), put = (f, s) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, typeof s === 'string' ? s : JSON.stringify(s)); };
@@ -24,7 +24,7 @@ const snap = () => { const o = {}; (function walk(d) { fs.readdirSync(d, { withF
 
 try {
   prices(R, '2026-01-09', 999); prices(path.join(FIX, 'prices-2026-01-02'), '2026-01-02', 111); put(`${R}/data/other.json`, { v: 5 });
-  fs.copyFileSync(path.join(HERE, 'prices.mjs'), path.join(R, 'tests/site/prices.mjs'));
+  ['prices.mjs', 'look.mjs'].forEach(f => fs.copyFileSync(path.join(HERE, f), path.join(R, 'tests/site', f)));
   const get = `const g = d => [J(d + '/ktc.json').players[0].v, J(d + '/ktc-history.json').v, J(d + '/fc-history.json').v, J(d + '/data/fc/fc-sf-ppr1-none.json').v].join()`;
   put(`${R}/tests/site/check_reads.mjs`, `import fs from 'fs'; import path from 'path'; import { execFileSync } from 'child_process'; const J = f => JSON.parse(fs.readFileSync(f, 'utf8')); ${get};
     const py = "import json,os,sys;sys.stdout.write(str(json.load(open('ktc.json'))['players'][0]['v']))";
@@ -105,5 +105,20 @@ try {
   const D = f => JSON.parse(fs.readFileSync(path.join(at, f), 'utf8')), d = sd[0].slice(7), last = h => Object.keys(h.days).sort().pop(); ok('E all from the day in its name', D('ktc.json').updatedAt.startsWith(d) && last(D('ktc-history.json')) === d && last(D('fc-history.json')) === d && files(at).filter(f => /fc-(sf|1qb)/.test(f)).every(f => D(f).updated.startsWith(d) && D(f).players.length > 300) && D('ktc.json').players.length >= 300);
   // the pages' own fetches: a price file they ask for that isn't in the list would stay the day's own on a push
   const P = [...new Set(fs.readdirSync(ROOT).filter(f => /\.(html|js)$/.test(f)).flatMap(f => [...fs.readFileSync(path.join(ROOT, f), 'utf8').matchAll(/\.\/((?:[\w-]+\/)*[\w-]*(?:ktc|fc)[\w-]*(?:\.json|\/)?)/g)].map(m => m[1])))], out = P.filter(u => !PRICE_FILES.some(p => u === p || u.startsWith(`${p}/`))); ok(`E every KTC and FantasyCalc file a page asks for is in the list (${P.join(', ')})`, P.length >= 4 && !out.length, out);
+
+  // F (Dec 30) the look a check opens the pages in (look.mjs), with a stand-in for Playwright that writes down what each page was told before it loaded
+  put(`${T}/pw/index.mjs`, `const ctx = () => { const told = []; return { told, addInitScript: async f => { told.push(String(f)); }, newPage: async () => page(ctx0) }; let ctx0; }, page = c => ({ context: () => c });
+    const kind = () => ({ launch: async () => ({ newContext: async () => ctx(), async newPage() { return page(await this.newContext()); } }) }); export const chromium = kind(), webkit = kind();`);
+  const SEEN = `const pw = await import(process.env.PW_MODULE || 'playwright'); for (const k of ['chromium', 'webkit']) { const b = await pw[k].launch(), c = await b.newContext(), p = await b.newPage(); for (const t of [c.told, p.context().told]) {
+    const run = was => { const m = new Map(was), localStorage = { getItem: k => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, v) }; t.forEach(f => new Function('localStorage', '(' + f + ')()')(localStorage)); return m.get('dtc_tidy') ?? 'nothing'; };
+    console.log('told', t.length, 'fresh', run([]), 'saved on', run([['dtc_tidy', '1']])); } }`, pinned = Object.keys(OLD)[0] || 'check_none.mjs';
+  put(`${R}/tests/site/check_look.mjs`, SEEN); put(`${R}/tests/site/${pinned}`, SEEN); const pwm = { PW_MODULE: `${T}/pw/index.mjs` }, four = (o, l) => (o.match(/^told .*$/gm) || []).join('|') === Array(4).fill(l).join('|');
+  for (const p of ['saved', 'live']) {
+    let r = cli(['run', 'check_look.mjs'], { ...pwm, PRICES: p }); ok(`F ${p}: a check gets the pages as a visitor does, nothing said to them`, r.code === 0 && four(r.out, 'told 0 fresh nothing saved on 1') && /Look: as a visitor/.test(r.out), r.out);
+    r = cli(['run', 'check_look.mjs'], { ...pwm, PRICES: p, LOOK: 'old' }); ok(`F ${p}: LOOK=old switches the new layout off in both engines, however the page is made, and a choice the check saved wins`, r.code === 0 && four(r.out, 'told 1 fresh 0 saved on 1') && /Look: the old one/.test(r.out), r.out);
+    if (OLD[pinned]) { r = cli(['run', pinned], { ...pwm, PRICES: p }); ok(`F ${p}: a check on the list (${pinned}) gets the old look by itself`, four(r.out, 'told 1 fresh 0 saved on 1'), r.out); r = cli(['run', pinned], { ...pwm, PRICES: p, LOOK: 'new' }); ok(`F ${p}: and LOOK=new puts it on the new one`, four(r.out, 'told 0 fresh nothing saved on 1'), r.out); }
+  }
+  { const r = cli(['run', 'check_look.mjs'], { ...pwm, LOOK: 'classic' }); ok('F a look there isn\'t stops before the check', r.code === 2 && /it can be new or old/.test(r.out) && !/told/.test(r.out), r.out); }
+  ok(`F each of the ${Object.keys(OLD).length} checks on the old look's list is there, is run on GitHub and has a reason`, Object.entries(OLD).every(([f, why]) => fs.existsSync(path.join(HERE, f)) && why.length > 15 && runs.some(l => l.includes(`run ${f}`))), Object.keys(OLD).filter(f => !runs.some(l => l.includes(`run ${f}`))));
 } finally { fs.rmSync(T, { recursive: true, force: true }); }
 console.log(`${fail ? `${fail} FAILED` : 'all passed'} (${pass} passed)`); process.exit(fail ? 1 : 0);

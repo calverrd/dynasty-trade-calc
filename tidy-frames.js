@@ -1,7 +1,7 @@
-/* tidy-frames.js: the opt-in "New layout" on the pages the hub shows in a frame: Draft Board, Prospects, Profile Buckets, Real trades,
+/* tidy-frames.js: the "New layout" on the pages the hub shows in a frame: Draft Board, Prospects, Profile Buckets, Real trades,
    Rookies 2.0 and the Weekly Report (Dec 27 2026, DESIGN.md stage 4).
 
-   Off by default, and off = nothing here touches the page. On = the hub's own classes on <html> ("tidy" on a phone, "tidy-pc" on a computer,
+   On by default since Dec 30 2026, as in tidy.js; off (a saved '0') = nothing here touches the page. On = the hub's own classes on <html> ("tidy" on a phone, "tidy-pc" on a computer,
    data-density="compact" for Compact) plus "tidy-fr", with two sheets linked: tidy-look.css, for the colours and the room, and
    tidy-frames.css, for these pages. Inside the hub the page copies what the hub has on, so the switch, Comfortable / Compact and turning
    a phone reach it at once, and it gets "tidy-in" too: no page of its own behind its cards. Opened by itself it reads the saved choice.
@@ -9,13 +9,13 @@
 (function () {
   var H = document.documentElement, UP = null, small = window.matchMedia('(max-width: 767.98px)');
   try { if (window.parent !== window && window.parent.dtcTidy) UP = window.parent.document.documentElement; } catch (e) { /* inside another site: as if by itself */ }
-  function wanted() { try { var v = sessionStorage.getItem('dtc_tidy_visit'); if (v === '1' || v === '0') return v === '1'; return localStorage.getItem('dtc_tidy') === '1'; } catch (e) { return false; } }
+  function wanted() { try { var v = sessionStorage.getItem('dtc_tidy_visit'); if (v === '1' || v === '0') return v === '1'; return localStorage.getItem('dtc_tidy') !== '0'; } catch (e) { return true; } }   // tidy.js's own rule: keep the two in step
   function now() {   // [the class, Compact?]
     if (UP) return [UP.classList.contains('tidy') ? 'tidy' : UP.classList.contains('tidy-pc') ? 'tidy-pc' : '', UP.getAttribute('data-density') === 'compact'];
     var c = false; try { c = localStorage.getItem('dtc_density') === 'compact'; } catch (e) { /* Comfortable */ }
     return [wanted() ? (small.matches ? 'tidy' : 'tidy-pc') : '', c];
   }
-  function sheet(id, on) { var l = document.getElementById(id); if (on && !l) { l = document.createElement('link'); l.id = id; l.rel = 'stylesheet'; l.href = './' + id.replace('-css', '') + '.css'; l.onload = pills; (document.head || H).appendChild(l); } if (!on && l) l.parentNode.removeChild(l); }
+  function sheet(id, on) { var l = document.getElementById(id); if (on && !l) { l = document.createElement('link'); l.id = id; l.rel = 'stylesheet'; l.setAttribute('blocking', 'render'); l.href = './' + id.replace('-css', '') + '.css'; l.onload = pills; (document.head || H).appendChild(l); } if (!on && l) l.parentNode.removeChild(l); }
   function set(c, on) { if (H.classList.contains(c) !== on) H.classList.toggle(c, on); }
   function apply() {
     var s = now(), on = !!s[0];

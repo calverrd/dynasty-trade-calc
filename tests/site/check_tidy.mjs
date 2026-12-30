@@ -1,6 +1,7 @@
 // Self-test of the opt-in New layout for phones (tidy.js, tidy.css). Headless Chromium, two made-up leagues, no network. The usual layout is the yardstick:
 // every number and name is read there first and has to be the same with the switch on (CLAUDE.md rule 4):
 //   1. off (the default) nothing changes: no class, no style sheet asked for, no new bar, and the page's text and markup match a copy without tidy.js, on a phone and a computer
+//   (Dec 30) on by default: D. Everything opened here has the switch saved as off unless it says otherwise (open's fresh and store)
 //   2. on from More -> New layout; it survives a reload; off again puts the page back; ?layout=1 / ?layout=0 count for the visit only; another tab's switch carries over
 //   3. every page the menu has (read from the menu, so a new page has to be given a place) is reached by its section's tabs or More, with the right title, tab and button lit, and nothing scrolls sideways at 360 or 390
 //   4. the bottom bar: the page last open in a section comes back, a second tap goes to its first page at the top, More lists what has no button of its own; Back works
@@ -25,14 +26,14 @@ Object.keys(body).filter(k => k.startsWith(`/league/${A}`)).forEach(k => { body[
 const LONG = 'Ten <b>teams</b> & "friends" with a very long name'; body[`/league/${B}`].league_id = B; body[`/league/${B}`].name = LONG;
 body[`/league/${B}/users`].forEach((u, i) => { u.metadata = { team_name: `The Extraordinarily Long <i>Team</i> Name Number ${i + 1}` }; });
 
-const MODE = { bare: false, down: false, nocss: false, nolook: false }, ASKED = [];   // bare: index.html as if tidy.js had never been added
+const MODE = { bare: false, down: false, nocss: false, nolook: false, slow: 0 }, ASKED = [];   // bare: index.html as if tidy.js had never been added
 const srv = http.createServer((q, r) => {
   const u = decodeURIComponent(q.url.split('?')[0]), f = path.join(ROOT, u === '/' ? '/index.html' : u); ASKED.push(u);
   if (MODE.nolook && u === '/tidy-look.css') { r.writeHead(503); r.end(); return; }
   if (MODE.nocss && /^\/tidy(-pc|-look)?\.css$/.test(u)) { r.writeHead(503); r.end(); return; }
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
   let b = fs.readFileSync(f); if (u === '/index.html') { b = b.toString('utf8').replace(HOOK_AT, `    window.__ev = s => eval(s);\n${HOOK_AT}`); if (MODE.bare) b = b.replace(TAG, ''); }
-  r.writeHead(200, { 'content-type': f.endsWith('.html') ? 'text/html' : f.endsWith('.json') ? 'application/json' : f.endsWith('.css') ? 'text/css' : 'text/javascript' }); r.end(b);
+  const send = () => { r.writeHead(200, { 'content-type': f.endsWith('.html') ? 'text/html' : f.endsWith('.json') ? 'application/json' : f.endsWith('.css') ? 'text/css' : 'text/javascript' }); r.end(b); }; if (MODE.slow && /^\/tidy[\w-]*\.css$/.test(u)) setTimeout(send, MODE.slow); else send();
 }).listen(PORT);
 if (!fs.readFileSync(`${ROOT}/index.html`, 'utf8').includes(TAG)) throw new Error('index.html does not load tidy.js');
 const cfg = (lid, name) => ({ id: lid, name, numTeams: 12, isSf: true, ppr: 1, tep: 0, rounds: 4, slots: ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'FLEX', 'FLEX', 'SUPER_FLEX'], me: 'team1', qbValMode: 'auto', playoffTeams: 6, playoffWeekStart: 15, irSlots: 2 });
@@ -42,9 +43,10 @@ let pass = 0, fail = 0; const ok = (m, c, x) => { c ? pass++ : fail++; console.l
 const sleep = ms => new Promise(r => setTimeout(r, ms)), eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 // at: a moment of the season (moments.mjs). Without one Sleeper's schedule and projections don't answer, and what needs a week's games (the cheat sheet, live scores) never draws
-async function open({ width = 390, height = 844, hash = 'league', q = '', store = {}, saved = [LA, LB], active = saved[0] && saved[0].id, at = null } = {}) {
+// (Dec 30) New layout is on unless it's saved as off, so a page opened here has it saved as off, unless store says otherwise; fresh: nothing saved, as somebody who never touched the switch
+async function open({ width = 390, height = 844, hash = 'league', q = '', fresh = false, store: st0 = {}, saved = [LA, LB], active = saved[0] && saved[0].id, at = null } = {}) {
   const M = at && buildMoment(ROOT, at), J = (route, x) => route.fulfill({ body: JSON.stringify(x), contentType: 'application/json', headers: { 'access-control-allow-origin': '*' } });
-  const phone = width < 768, ctx = await browser.newContext({ viewport: { width, height }, hasTouch: phone, isMobile: phone }), page = await ctx.newPage(), errs = [];
+  const store = fresh ? st0 : { dtc_tidy: '0', ...st0 }, phone = width < 768, ctx = await browser.newContext({ viewport: { width, height }, hasTouch: phone, isMobile: phone }), page = await ctx.newPage(), errs = [];
   page.on('pageerror', e => { const x = String(e.message || e); if (!/^ResizeObserver loop/.test(x)) errs.push(x.slice(0, 200)); });   // Safari's engine reports a second measuring in one frame as an error (as in check_paths)
   await page.addInitScript(([lg, sv, x]) => { try { if (!sessionStorage.getItem('__seeded')) { if (lg) localStorage.setItem('dtv_hub_active_league_v2', lg); localStorage.setItem('dtv_hub_leagues_v2', sv); Object.keys(x).forEach(k => localStorage.setItem(k, x[k])); sessionStorage.setItem('__seeded', '1'); } } catch (e) { /* */ } }, [active, JSON.stringify(saved), store]);
   if (M) { await page.clock.setFixedTime(new Date(at.now)); const files = { 'data/ros.json': b => ({ ...b, season: at.season || 2026, through: at.week - 1 }), ...M.files }; await page.route(u => u.host.startsWith('localhost') && !!files[u.pathname.slice(1)], route => { const f = new URL(route.request().url()).pathname.slice(1); return J(route, files[f](JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8')))); }); }
@@ -70,7 +72,29 @@ const words = (page, s) => page.evaluate(q => { const vis = e => { for (let x = 
 const heads = p => p.evaluate(() => [document.querySelector('#tidyTop .td-title').textContent, (document.querySelector('#tidyTop .td-tabs [aria-current]') || {}).textContent || '', (document.querySelector('#tidyBar [aria-current]') || {}).textContent || '']);
 const vis = (p, s) => p.evaluate(x => { const e = document.querySelector(x); if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; }, s);
 
-const PART = process.env.PART || 'all', RUN = p => PART === 'all' || PART === p, STEP = n => !process.env.STEP || process.env.STEP.split(',').includes(n), SZ = a => (process.env.WIDTH ? a.filter(z => String(z[0]) === process.env.WIDTH) : a);   // STEP=base|build|finish|stats|late|looks|looks3|calc|cards|looks4|more and WIDTH=390: a piece of a part, to run several side by side at home   // phone, pc or all: GitHub runs the two in different jobs. finish: part F alone, both widths, in about two minutes
+const PART = process.env.PART || 'all', RUN = p => PART === 'all' || PART === p, STEP = n => !process.env.STEP || process.env.STEP.split(',').includes(n), SZ = a => (process.env.WIDTH ? a.filter(z => String(z[0]) === process.env.WIDTH) : a);   // STEP=default|base|build|finish|stats|late|looks|looks3|calc|cards|looks4|more and WIDTH=390: a piece of a part, to run several side by side at home   // phone, pc or all: GitHub runs the two in different jobs. finish: part F alone, both widths, in about two minutes
+// ================================================================ D (Dec 30, owner: "make New layout the default for everyone"): somebody who never touched the switch
+if (RUN('phone') && STEP('default')) { const cls = p => p.evaluate(() => [...document.documentElement.classList].filter(c => /^tidy(-pc|-fr)?$/.test(c)).sort().join(' ')), saved = p => p.evaluate(() => localStorage.getItem('dtc_tidy')), sheets = p => p.waitForFunction(() => { const l = [...document.querySelectorAll('link[id^="tidy-"]')]; return l.length > 1 && l.every(x => x.sheet); }, null, { timeout: 15000 }).then(() => true, () => false);
+  for (const [w, want] of [[390, 'tidy'], [1280, 'tidy-pc']]) {
+    const { ctx, page, errs, ev, until, css } = await open({ width: w, fresh: true }); await until(READY); await settle(page, 1200);
+    ok(`the default, ${w}: on, its sheets in, nothing saved, and the switch says so`, await cls(page) === want && await sheets(page) && await saved(page) === null && await page.locator('#nlSheet [data-tidysw] [data-tidylbl]').textContent() === 'On' && await page.getAttribute('#btnTidy', 'aria-pressed') === 'true' && !errs.length, [await cls(page), await saved(page), errs]);
+    // the same page as one with the switch saved as on: every section's words and marks, and where its boxes are
+    const { ctx: c2, page: p2, until: u2, ev: e2 } = await open({ width: w, store: { dtc_tidy: '1' } }); await u2(READY); await settle(p2, 1200); const odd = [], spots = p => p.evaluate(() => [...document.querySelectorAll('main > section:not(.hidden) *, body > header *')].filter(e => e.offsetHeight).map(e => { const r = e.getBoundingClientRect(); return `${e.id || e.tagName + '.' + String(e.className).slice(0, 30)} ${[r.left, r.top, r.width, r.height].map(Math.round).join()}`; }));
+    for (const t of ['league', 'calc', 'chart', 'stats']) { for (const e of [ev, e2]) await e(`(switchTab('${t}'), 1)`); await settle(page, 900); let a, b, x, y; for (let k = 0; k < 8; k++) { [a, b, x, y] = [await page.evaluate(TEXT), await p2.evaluate(TEXT), await spots(page), await spots(p2)]; if (a === b && eq(x, y)) break; await sleep(400); } /* a lit block may still be sliding: only a difference that stays counts */ if (a !== b || a.length < 5000) odd.push([t, 'words', a.length, b.length]); const d = x.map((v, i) => (v === y[i] ? null : [v, y[i]])).filter(Boolean); if (d.length || x.length !== y.length || x.length < 40) odd.push([t, 'places', x.length, y.length, d.length, ...d.slice(0, 3)]); } await c2.close(); ok(`the default, ${w}: the same page as with the switch saved as on, box for box`, !odd.length, odd);
+    // off is one press away, it lasts, and it's the old look; a reload doesn't bring the default back
+    if (w < 768) { await page.click('#tidyBar [data-tdbar="more"]'); await sleep(250); await page.click('#nlSheet [data-tidysw]'); } else { await page.click('header [aria-label*="settings" i]'); await settle(page, 300); await page.click('#btnTidy'); }
+    await settle(page, 900); const off = [await cls(page), await saved(page)]; await page.reload(); await css(); await until(READY); await settle(page, 1000); ok(`the default, ${w}: switched off, it's off after a reload too, and saved as off`, eq(off, ['', '0']) && await cls(page) === '' && await saved(page) === '0' && !(await page.locator('link[id^="tidy-"]').count()), [off, await cls(page), await saved(page)]); await ctx.close(); }
+  // the pages in a frame, opened by themselves: nothing saved = on, saved as off = none of it
+  const bad = [], PAGES = ['draft-board.html', 'prospects.html', 'bucket-explorer.html', 'trades.html', 'rookies-beta.html', 'report.html'], alone = async (u, was, slow) => { const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }), p = await ctx.newPage(); if (was != null) await p.addInitScript(v => localStorage.setItem('dtc_tidy', v), was); await p.route(/^https?:\/\/(?!localhost)/, r => (/tailwindcss/.test(r.request().url()) && process.env.OFFLINE !== '1' ? r.continue() : r.fulfill({ body: '' })));
+    MODE.slow = slow || 0; await p.goto(`http://localhost:${PORT}/${u}`); await settle(p, 700); const o = [await cls(p), await p.locator('#tidy-look-css, #tidy-frames-css').count(), await drawn(p)]; MODE.slow = 0; await ctx.close(); return o; };
+  // the first words drawn, and when the look's sheets were in: on a slow line the page waits for them (without that a phone showed a half-built page, its arrows as big as the screen)
+  const drawn = p => p.evaluate(() => { const f = performance.getEntriesByName('first-contentful-paint')[0], L = performance.getEntriesByType('resource').filter(e => /\/tidy[\w-]*\.css/.test(e.name)); return f && L.length ? Math.round(f.startTime - Math.max(...L.map(e => e.responseEnd))) : null; });
+  for (const u of PAGES) { const a = await alone(u, null, 900), b = await alone(u, '0'); if (a[0] !== 'tidy tidy-fr' || a[1] !== 2 || a[2] === null || a[2] < 0 || b[0] !== '' || b[1]) bad.push([u, a, b]); } ok(`the default, the ${PAGES.length} framed pages opened by themselves: on, drawn only once their sheets are in, and off when it's saved as off`, !bad.length, bad);
+  for (const w of [390, 1280]) { MODE.slow = 1200; const { ctx, page, until } = await open({ width: w, fresh: true }); await until(READY); await settle(page, 500); MODE.slow = 0; const d = await drawn(page); ok(`the default, ${w}, a slow line: nothing is drawn before the look's sheets are in`, d !== null && d >= 0, d); await ctx.close(); }
+  // a browser that keeps nothing: on, and ?layout=0 still turns it off
+  for (const [q, want] of [['', 'tidy'], ['?layout=0', '']]) { const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }), p = await ctx.newPage(); await p.addInitScript(() => { for (const k of ['localStorage', 'sessionStorage']) Object.defineProperty(window, k, { get() { throw new Error('blocked'); } }); }); await p.route(/^https?:\/\/(?!localhost)/, r => r.fulfill({ body: '' })); await p.goto(`http://localhost:${PORT}/index.html${q}`); await sleep(900); const c = await cls(p); ok(`the default, a browser that keeps nothing${q && ', ' + q}: ${want ? 'on' : 'off'}`, c === want, c); await ctx.close(); }
+}
+
 if (RUN('phone') && STEP('base')) {
 // ================================================================ 1: off
 for (const width of [390, 1280]) {
@@ -360,7 +384,8 @@ for (const width of [390, 360]) { const { ctx, page, until, errs, ev } = await o
   await page.reload(); await until(READY); await settle(page, 1200); ok(`${width}: loaded on Rookies 2.0, the same`, eq(await bars(), RK), await bars()); await ctx.close(); }
 
 // ================================================================ 2: one visit
-{ const { ctx, page, until } = await open({ q: '?layout=1' }); await until(READY); await settle(page); ok('?layout=1: on for this visit, nothing saved', await on(page) && await page.evaluate(() => localStorage.getItem('dtc_tidy')) === null); await ctx.close(); }
+{ const { ctx, page, until } = await open({ q: '?layout=1' }); await until(READY); await settle(page); ok('?layout=1: on for this visit, the saved off kept', await on(page) && await page.evaluate(() => localStorage.getItem('dtc_tidy')) === '0'); await ctx.close(); }
+{ const { ctx, page, until } = await open({ q: '?layout=0', fresh: true }); await until(READY); await settle(page); ok('?layout=0 for somebody who never touched the switch: off for this visit, nothing saved', !(await on(page)) && await page.evaluate(() => localStorage.getItem('dtc_tidy')) === null); await ctx.close(); }
 { const { ctx, page, until } = await open({ q: '?layout=0', store: { dtc_tidy: '1' } }); await until(READY); await settle(page); ok('?layout=0: off for this visit, the saved choice kept', !(await on(page)) && await page.evaluate(() => localStorage.getItem('dtc_tidy')) === '1'); await ctx.close(); }
 
 // ================================================================ 5: its style sheet doesn't come; no league; a sync that fails

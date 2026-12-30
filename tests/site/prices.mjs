@@ -12,7 +12,7 @@
 // How the page and a check's own arithmetic can't end up on different prices: on saved prices the check runs inside a full copy of the repo in which the price files have
 // been swapped, itself included. The copy has no other prices in it. Only handing the check another folder would not do: four checks build their league from the folder they
 // themselves sit in and serve the page from the one they're given, and r44.mjs takes no folder at all.
-import fs from 'fs'; import os from 'os'; import path from 'path'; import { spawn, execFileSync } from 'child_process'; import { fileURLToPath } from 'url';
+import fs from 'fs'; import os from 'os'; import path from 'path'; import { spawn, execFileSync } from 'child_process'; import { fileURLToPath, pathToFileURL } from 'url'; import { lookOf } from './look.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(HERE, '../..'), FIX = path.join(ROOT, 'tests/site/fixtures');
 // every price file the pages load: KeepTradeCut's and FantasyCalc's values, and the history of each. A folder counts with everything in it
@@ -21,7 +21,7 @@ export const PRICE_FILES = ['ktc.json', 'ktc-history.json', 'fc-history.json', '
 export const REAL = ['tests/site/check_data.py', 'tests/site/check_postdraft.py'];
 export const MARK = '.saved-prices';   // lies in the copy only; check_data.py refuses a folder that has it
 // a step's own settings, kept with a failure so `again` runs the check the way the step did (check_prices.mjs holds this list against site-checks.yml)
-export const STEP_ENV = ['OFFLINE', 'PART', 'SHARD', 'JOBS', 'LIVE', 'BROWSER', 'ONLY', 'SELFTEST'];
+export const STEP_ENV = ['OFFLINE', 'PART', 'SHARD', 'JOBS', 'LIVE', 'BROWSER', 'ONLY', 'SELFTEST', 'LOOK'];
 const FAILED = path.join(process.env.RUNNER_TEMP || os.tmpdir(), 'site-checks-failed.jsonl');
 
 const die = m => { console.error(`prices.mjs: ${m}`); process.exit(2); };
@@ -70,7 +70,8 @@ function failFull(txt) {
 async function go(p, x) {
   const real = REAL.includes(x.file), w = folder(real ? 'live' : p), t0 = Date.now(); let txt = '';
   console.log(`Prices: ${real ? 'the site\'s real files (this check always reads those)' : p === 'saved' ? `saved, ${day(savedDay())}` : `live, ${String(J(path.join(ROOT, 'ktc.json')).updatedAt).slice(0, 16)}Z`}`);
-  const kid = spawn(x.file.endsWith('.py') ? 'python3' : process.execPath, [path.join(w.dir, x.file), ...x.args], { cwd: w.dir, env: { ...process.env, ...x.env, PRICES: p }, stdio: ['ignore', 'pipe', 'pipe'] });
+  const py = x.file.endsWith('.py'), look = lookOf(x.file); if (!py) console.log(`Look: ${look === 'old' ? 'the old one, New layout switched off (look.mjs says why)' : 'as a visitor gets it'}`);
+  const kid = spawn(py ? 'python3' : process.execPath, [...(py ? [] : ['--import', pathToFileURL(path.join(w.dir, 'tests/site/look.mjs')).href]), path.join(w.dir, x.file), ...x.args], { cwd: w.dir, env: { ...process.env, ...x.env, PRICES: p, LOOK_NOW: look }, stdio: ['ignore', 'pipe', 'pipe'] });
   kid.stdout.on('data', b => { txt += b; process.stdout.write(b); }); kid.stderr.on('data', b => { txt += b; process.stderr.write(b); });
   const stop = () => { kid.kill('SIGKILL'); w.done(); process.exit(1); }; process.once('SIGINT', stop); process.once('SIGTERM', stop);
   const code = await new Promise(r => { kid.on('error', e => { txt += e; console.error(String(e)); r(1); }); kid.on('close', c => r(c ?? 1)); });
@@ -89,6 +90,7 @@ export function errorNotes(name, txt) {
 async function run([name, ...args]) {
   if (!name) die('run what? node tests/site/prices.mjs run check_mine.mjs');
   const file = name.includes('/') ? path.normalize(name) : `tests/site/${name}`;
+  if (!['new', 'old'].includes(lookOf(file))) die(`LOOK is "${process.env.LOOK}"; it can be new or old`);
   if (!fs.existsSync(path.join(ROOT, file))) die(`there's no ${file}`);
   if (args[0] && !args[0].startsWith('-') && path.resolve(ROOT, args[0]) !== ROOT) die(`leave the folder out (${args[0]}): the check runs in the one its prices are in`);
   const x = { file, args: args.map(a => (path.resolve(ROOT, a) === ROOT ? '.' : a)), env: Object.fromEntries(STEP_ENV.filter(k => process.env[k] != null).map(k => [k, process.env[k]])) };

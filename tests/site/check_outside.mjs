@@ -90,7 +90,7 @@ const named = live => p => { const u = `/league/${L}`; if (/schedule\/nfl/.test(
   if (p === `${u}/drafts`) return live ? [DR('drafting'), DR('complete')] : [DR('complete')]; if (/^\/draft\/d[a-z_]+$/.test(p)) return DR(p.slice(8)); if (/^\/draft\/.*\/picks$/.test(p)) return PK; if (/^\/draft\//.test(p)) return []; };
 const TABS = ['calc', 'chart', 'trades', 'league', 'rookies', 'pros', 'buckets', 'draft', 'stats', 'scout', 'report', 'mine', 'weather', 'about'];
 for (const [how, phone, tidy] of [['wide', 0, 0], ['on a phone', 1, 0], ['on a phone, New layout', 1, 1]]) await part('names', async () => { const c = await ctx(named(false), undefined, phone);   // no draft on yet, so the board inside has its what-if order; the live and held ones are K's
-  if (tidy) await c.addInitScript(() => { try { localStorage.setItem('dtc_tidy', '1'); } catch (e) { /* not this page */ } });
+  await c.addInitScript(v => { try { localStorage.setItem('dtc_tidy', v); } catch (e) { /* not this page */ } }, tidy ? '1' : '0');
   let whatif = false; const p = await hub(c, [LG]), seen = [], at = async (nm, x, ms = 700) => { try { await ev(p, `(${x}, 1)`); } catch (e) { seen.push(`${nm} stopped: ${String(e).slice(0, 80)}`); } await sleep(ms); if (await ran(p, true)) seen.push(nm); };
   const in1 = await until(p, 'owners.length === 12 && /onerror/.test(activeLeague.name) && /onerror/.test(T[owners[3]].n)'); await at('loading', '1', 1500);
   for (const t of TABS) await at(t, `switchTab('${t}')`, ['draft', 'report'].includes(t) ? 3500 : 700);

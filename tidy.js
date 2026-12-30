@@ -1,8 +1,9 @@
-/* tidy.js: the opt-in "New layout" for phones (Dec 24 2026, owner: "What if we create the new ui as a toggle, like we
+/* tidy.js: the "New layout" for phones and computers (Dec 24 2026, owner: "What if we create the new ui as a toggle, like we
    did when we first built the glass option before we made it the standard?").
 
-   Off by default. On (localStorage dtc_tidy = '1') = class "tidy" on <html> plus tidy.css linked, on screens under
-   768px wide. Off = neither, and nothing on the page is touched, so it's exactly the usual layout. The switch is in
+   On by default since Dec 30 2026 (owner: "make New layout the default for everyone"); until then it was opt-in. Only a saved "off" (localStorage
+   dtc_tidy = '0', which the switch writes) turns it off, so whoever had switched it off keeps the old look. On = class "tidy" on <html> plus tidy.css
+   linked, on screens under 768px wide. Off = neither, and nothing on the page is touched, so it's exactly the old layout. The switch is in
    the phone menu: More -> New layout. ?layout=1 / ?layout=0 in the address turns it on or off for this visit only.
    (Dec 26, DESIGN.md stage 2) From 768px up the same switch means class "tidy-pc" and tidy-pc.css: no bar, nothing
    moved. What the sheet leaves out of a table opens from a link beside it. The two never meet, so a change to one can't reach the other. Its button is in the
@@ -21,9 +22,10 @@
    and what the sync pill says whenever it isn't "Live". */
 (function () {
   var KEY = 'dtc_tidy', SKEY = 'dtc_tidy_visit', H = document.documentElement, small = window.matchMedia('(max-width: 767.98px)');
-  try { var q = new URLSearchParams(location.search).get('layout'); if (q === '1' || q === '0') sessionStorage.setItem(SKEY, q); } catch (e) { /* the saved choice decides */ }
+  var here = null;   // a browser that keeps nothing (storage blocked): the address or the switch, for this page only
+  try { var q = new URLSearchParams(location.search).get('layout'); if (q === '1' || q === '0') { here = q; sessionStorage.setItem(SKEY, q); } } catch (e) { /* the saved choice decides */ }
   function wanted() {
-    try { var v = sessionStorage.getItem(SKEY); if (v === '1' || v === '0') return v === '1'; return localStorage.getItem(KEY) === '1'; } catch (e) { return false; }
+    try { var v = sessionStorage.getItem(SKEY); if (v === '1' || v === '0') return v === '1'; return localStorage.getItem(KEY) !== '0'; } catch (e) { return here !== '0'; }
   }
   /* the pages that go together: [page's own tab, its name in the row]; more = reached from More, so nothing at the bottom but More lights up */
   var GROUPS = {
@@ -37,6 +39,8 @@
   var ROOK = { qbs: 1, rbs: 1, tes: 1, rookies: 1 };
   var groupOf = function (t) { if (ROOK[t]) t = 'rookies'; for (var g in GROUPS) if (GROUPS[g].tabs.some(function (x) { return x[0] === t; })) return g; return 'about'; };
   var $ = function (s, r) { return (r || document).querySelector(s); }, all = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  /* (Dec 30) a sheet asked for from the head: the browser waits for it before it draws anything, as for the page's own sheets. Without it a slow connection showed the page half built for a moment */
+  function first(l) { l.setAttribute('blocking', 'render'); }
   function el(tag, attrs, html) { var e = document.createElement(tag); Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); }); if (html != null) e.innerHTML = html; return e; }
   function svg(d, w) { return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (w || 2) + '" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'; }
   var I = {
@@ -274,9 +278,9 @@
     density();
   }
   /* the sheet for both widths. If it doesn't come, the layout is there without it */
-  function lookCss() { var l = document.getElementById('tidy-look-css'), on = lookOn(); if (on && !l) { l = document.createElement('link'); l.id = 'tidy-look-css'; l.rel = 'stylesheet'; l.href = './tidy-look.css'; l.onload = function () { if (l.parentNode) { pills(); window.dispatchEvent(new Event('resize')); } }; (document.head || H).appendChild(l); } if (!on && l) l.parentNode.removeChild(l); if (on && dens() === 'compact') H.setAttribute('data-density', 'compact'); }
+  function lookCss() { var l = document.getElementById('tidy-look-css'), on = lookOn(); if (on && !l) { l = document.createElement('link'); l.id = 'tidy-look-css'; l.rel = 'stylesheet'; first(l); l.href = './tidy-look.css'; l.onload = function () { if (l.parentNode) { pills(); window.dispatchEvent(new Event('resize')); } }; (document.head || H).appendChild(l); } if (!on && l) l.parentNode.removeChild(l); if (on && dens() === 'compact') H.setAttribute('data-density', 'compact'); }
 
-  function css() { if (document.getElementById('tidy-css')) return; var l = document.createElement('link'); l.id = 'tidy-css'; l.rel = 'stylesheet'; l.href = './tidy.css'; (document.head || H).appendChild(l);
+  function css() { if (document.getElementById('tidy-css')) return; var l = document.createElement('link'); l.id = 'tidy-css'; l.rel = 'stylesheet'; first(l); l.href = './tidy.css'; (document.head || H).appendChild(l);
     var hold = el('style', {}, 'html.tidy body > header > div > :not(#tidyTop), html.tidy #nlBar { display: none !important; }'), done = function () { if (hold.parentNode) hold.parentNode.removeChild(hold); };   // until the sheet is in
     (document.head || H).appendChild(hold); l.onload = done; l.onerror = function () { lost = true; done(); apply(); }; }   // no sheet, no new layout: the usual page
   /* a computer: the class and its sheet, and its links that open what the sheet takes out of a table (index.html's .tp-only buttons, data-tpmore) */
@@ -284,7 +288,7 @@
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-tpmore]'); if (!b) return; var k = b.getAttribute('data-tpmore'), on = H.classList.toggle('tp-open-' + k); all('[data-tpmore="' + k + '"]').forEach(function (x) { x.setAttribute('aria-expanded', String(on)); }); });
   function pc() {
     var on = wanted() && !small.matches && !lostPc, was = H.classList.contains('tidy-pc'), l = document.getElementById('tidy-pc-css');
-    if (on && !l) { l = document.createElement('link'); l.id = 'tidy-pc-css'; l.rel = 'stylesheet'; l.href = './tidy-pc.css'; l.onload = function () { if (l.parentNode) window.dispatchEvent(new Event('resize')); }; l.onerror = function () { lostPc = true; pc(); }; (document.head || H).appendChild(l); }
+    if (on && !l) { l = document.createElement('link'); l.id = 'tidy-pc-css'; l.rel = 'stylesheet'; first(l); l.href = './tidy-pc.css'; l.onload = function () { if (l.parentNode) window.dispatchEvent(new Event('resize')); }; l.onerror = function () { lostPc = true; pc(); }; (document.head || H).appendChild(l); }
     if (!on && l) l.parentNode.removeChild(l);
     if (!on) { MORE.forEach(function (k) { H.classList.remove('tp-open-' + k); }); all('[data-tpmore]').forEach(function (x) { x.setAttribute('aria-expanded', 'false'); }); }
     H.classList.toggle('tidy-pc', on); return on !== was;
@@ -304,7 +308,7 @@
     var moved = pc(); lookCss(); if (lookOn()) { cardInit(); tradeInit(); } if (cardNow) cardNow(); if (tradeNow) tradeNow(); densityInit(); pillsInit(); words();
     if (moved || on !== was) window.dispatchEvent(new Event('resize'));   // the page measures its header again
   }
-  window.dtcTidy = { on: wanted, set: function (v) { try { localStorage.setItem(KEY, v ? '1' : '0'); sessionStorage.removeItem(SKEY); } catch (e) { /* */ } apply(); } };
+  window.dtcTidy = { on: wanted, set: function (v) { here = v ? '1' : '0'; try { localStorage.setItem(KEY, v ? '1' : '0'); sessionStorage.removeItem(SKEY); } catch (e) { /* */ } apply(); } };
 
   function start() {
     /* the switch: a row in the phone's More menu, next to Glass */
