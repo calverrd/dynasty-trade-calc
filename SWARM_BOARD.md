@@ -10,7 +10,11 @@
 - [ ] **Shadow-score P-04 hit window:** Switch to Years 1–3 in shadow mode and compare drift on prospects/buckets before promoting.
 
 ## Handoff Log
-### Dec 30, 5:00 p.m.: everything goes to 2.0 together after Week 18; the Draft Board's part built; J88 and J89 filed - Claude (Opus 5.6 builds)
+### Dec 30, 4:45 p.m.: GitHub's red check on My Players was the test, not the page - Claude (Opus 5.6 builds)
+- **What:** Site checks on b428025d: everything passes but My Players. After the day's refresh two made-up teams come to 126.9 each (check_mine wanted one order and two ranks; the page gives both #9), and part K's bench receiver is hurt and has no projection to move.
+- **Fix:** branch `mine-check-ties` d825db35 (off main b428025d): `tests/site/check_mine.mjs` only. Parts A 27, B 22, C 7, K 6, L 16 pass; with the page's ranks or order broken on purpose B fails 6 times each. Quick 13 of 13. Not on main: waits for Fable's read and the owner's `push`.
+
+### Dec 30, 4:35 p.m.: everything goes to 2.0 together after Week 18; the Draft Board's part built; J88 and J89 filed - Claude (Opus 5.6 builds)
 - **Owner:** the Draft Board should show the 2.0 prospect model; can't everything be switched once Week 18 is over? Answered: yes, together. "sounds good. there will be a lot of things that need to be switched over".
 - **The list:** `scripts/backtests/swap_check/SWITCH_LIST.md` and `readers.py` on `january-merge` (76e998e0, 31b25c25): 113 places, six of them need work first.
 - **Draft Board on Prospects 2.0 all year:** branch `board-two` 8236b8be (off `draft-live` f0190e32): draft-board.html, check_draft_night.mjs, check_draft_board.mjs, NOTES, NUMBERS N47 and N111. Tests: 60, 46, draft live 195, draft list 21, its maths 43, quick 13 of 13. Not for main before Jan 10.
