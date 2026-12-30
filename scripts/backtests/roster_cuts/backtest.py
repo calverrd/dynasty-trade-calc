@@ -9,7 +9,7 @@ def get(p):
         r = subprocess.run(['curl', '-sS', '-f', '-m', '40', 'https://api.sleeper.app/v1/' + p], capture_output=True)
         if r.returncode == 0: return json.loads(r.stdout)
     raise SystemExit('Sleeper kept failing')   # no path printed: it carries a league id
-html = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read(); i = html.index('const DEFAULT_LEAGUES = ['); IDS = re.findall(r"id: '(\d+)'", html[i:html.index('];', i)])
+sys.path.insert(0, os.path.join(ROOT, 'scripts')); import my_leagues; IDS = my_leagues.need()   # (Dec 30 2026) the owner's own link; they were built into the page
 names = json.load(open(os.path.join(ROOT, 'data/sleeper-names.json'), encoding='utf-8'))['p']; pos = lambda s: (names.get(s) or ['', 'DEF' if re.fullmatch('[A-Z]{2,3}', s) else ''])[1]
 ktc = json.load(open(os.path.join(ROOT, 'ktc.json'), encoding='utf-8'))['players']; wk = get('state/nfl')['week']; T = Counter()
 def value(p, sf): return ((p.get('superflexValues' if sf else 'oneQBValues') or {}).get('value')) or 0

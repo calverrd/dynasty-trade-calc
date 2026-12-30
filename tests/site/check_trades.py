@@ -14,16 +14,15 @@ lost-cache-after-a-rollover case), and everything else from made-up ids. Three r
 usage: python3 tests/site/check_trades.py <repo root> [--script <crawler path>]   (--script: run an older crawler; the
 negative control: the crawler before Dec 17 fails 7 of the 9 run-1 checks and stops)
 """
-import json, os, subprocess, sys, tempfile, threading
+import base64, json, os, subprocess, sys, tempfile, threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 ROOT = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith("--") else "."
 SCRIPT = sys.argv[sys.argv.index("--script") + 1] if "--script" in sys.argv else os.path.join(ROOT, "scripts", "trades", "crawl_trades.py")
 
-# the crawler's seeds, read from its source so the test follows them (they answer here as an old season's leagues)
-SEEDS = []
-for line in open(os.path.join(ROOT, "scripts", "trades", "crawl_trades.py"), encoding="utf-8"):
-    if line.startswith("SEEDS = "): SEEDS = json.loads(line.split("=", 1)[1].strip().replace("'", '"')); break
+# the crawler's seeds: made-up leagues of an old season, in the link that the secret MY_LEAGUES holds (scripts/my_leagues.py; Dec 30 2026: the real ones left the source)
+SEEDS = ["900000000000000011", "900000000000000012", "900000000000000013"]
+MY = "https://example.com/?my=" + base64.urlsafe_b64encode(json.dumps([[s, "Someone", 0, 0, "auto"] for s in SEEDS]).encode()).decode().rstrip("=")
 
 def lg(lid, season, prev=None, status="in_season"):
     return {"league_id": lid, "season": season, "sport": "nfl", "status": status, "total_rosters": 12, "previous_league_id": prev,
@@ -65,7 +64,7 @@ class H(BaseHTTPRequestHandler):
 
 srv = ThreadingHTTPServer(("127.0.0.1", 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
 tmp = tempfile.mkdtemp(prefix="trades-"); state = os.path.join(tmp, "state", "leagues.json")
-env = dict(os.environ, SLEEPER_BASE=f"http://127.0.0.1:{srv.server_address[1]}/v1", TRADE_STATE=state, TRADE_RATE="500", TRADE_SAMPLE="30")
+env = dict(os.environ, SLEEPER_BASE=f"http://127.0.0.1:{srv.server_address[1]}/v1", TRADE_STATE=state, TRADE_RATE="500", TRADE_SAMPLE="30", MY_LEAGUES=MY)
 ok_n = bad_n = 0
 def check(name, cond, detail=""):
     global ok_n, bad_n

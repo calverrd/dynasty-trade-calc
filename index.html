@@ -421,11 +421,11 @@
           </div>
           <div class="hdr-r1 min-w-0">
             <div id="hdrLine" class="flex items-center gap-2 flex-wrap">
-              <h1 id="headerTitle" class="text-sm sm:text-base font-extrabold tracking-tight truncate">Planet of the DynastyIM Apes</h1>
+              <h1 id="headerTitle" class="text-sm sm:text-base font-extrabold tracking-tight truncate">Dynasty Trade Calculator</h1>
               <span id="syncPill" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25">Ready</span>
               <span id="hdrSrc" class="hidden text-[11px] text-[#5d6672] dark:text-[#98a2ae] whitespace-nowrap">Values: <a href="https://keeptradecut.com" target="_blank" rel="noopener" class="font-semibold underline hover:text-blue-600">KeepTradeCut</a> + <a href="https://fantasycalc.com" target="_blank" rel="noopener" class="font-semibold underline hover:text-blue-600">FantasyCalc</a></span>
             </div>
-            <p id="headerSubtitle" data-hdr-extra class="text-[11px] text-[#5d6672] dark:text-[#98a2ae] truncate">12-Team · Superflex · 1.0 PPR · 0.5 TEP · Start 11</p>
+            <p id="headerSubtitle" data-hdr-extra class="text-[11px] text-[#5d6672] dark:text-[#98a2ae] truncate"></p>
           </div>
         </div>
 
@@ -1271,28 +1271,42 @@
 
   <!-- ==================== MODAL: MANAGE SLEEPER LEAGUES ==================== -->
   <div id="leagueModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3">
-    <div class="bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl">
+    <div class="bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-2xl max-w-lg w-full max-h-full overflow-y-auto p-5 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-extrabold">Manage Sleeper Leagues</h3>
         <button id="btnCloseLeagueModal" type="button" class="text-sm font-bold px-2 py-1 rounded-lg hover:bg-[#f6f7f9] dark:hover:bg-[#232933] cursor-pointer">✕</button>
       </div>
-      <div class="space-y-2">
-        <label class="block text-xs font-semibold">Add Sleeper League ID or URL</label>
+      <form id="findLeagues" class="space-y-2">
+        <label for="findName" class="block text-xs font-semibold">Your Sleeper username</label>
         <div class="flex gap-2">
-          <input id="newLeagueInput" type="text" placeholder="e.g. 1312492943805779968 or sleeper.com/leagues/..."
-            class="flex-1 bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#d6dbe3] dark:border-[#2e3540] rounded-lg px-3 py-2 text-xs" />
-          <input id="newLeagueUser" type="text" value="" placeholder="Your Sleeper username"
-            class="w-28 bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#d6dbe3] dark:border-[#2e3540] rounded-lg px-2.5 py-2 text-xs" />
+          <input id="findName" type="text" placeholder="Username" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off"
+            class="flex-1 min-w-0 min-h-[44px] sm:min-h-0 bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#d6dbe3] dark:border-[#2e3540] rounded-lg py-2 text-base sm:text-xs px-3" />
+          <button id="btnFindLeagues" type="submit" class="shrink-0 min-h-[44px] sm:min-h-0 px-3 py-2 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer">Find my leagues</button>
+        </div>
+        <div id="foundLeagues" role="status" class="text-xs"></div>
+      </form>
+      <details id="addById" class="space-y-2">
+        <summary class="cursor-pointer select-none py-3.5 sm:py-1 text-xs font-semibold text-[#5d6672] dark:text-[#98a2ae]">Or add one by its league ID or link</summary>
+        <div class="flex gap-2 mt-2">
+          <input id="newLeagueInput" type="text" aria-label="Sleeper league ID or link" placeholder="League ID or sleeper.com/leagues/..."
+            class="flex-1 min-w-0 bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#d6dbe3] dark:border-[#2e3540] rounded-lg py-2 text-base sm:text-xs px-3" />
+          <input id="newLeagueUser" type="text" value="" aria-label="Your Sleeper username in it" placeholder="Your username" autocapitalize="off" spellcheck="false"
+            class="w-28 bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#d6dbe3] dark:border-[#2e3540] rounded-lg py-2 text-base sm:text-xs px-2.5" />
         </div>
         <button id="btnAddLeague" type="button"
-          class="w-full py-2 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer">
+          class="w-full mt-2 min-h-[44px] sm:min-h-0 py-2 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer">
           Detect &amp; Add League
         </button>
-        <div id="leagueModalStatus" class="text-xs text-[#5d6672] dark:text-[#98a2ae]"></div>
-      </div>
+        <div id="leagueModalStatus" role="status" class="text-xs text-[#5d6672] dark:text-[#98a2ae]"></div>
+      </details>
       <div class="space-y-2 pt-2 border-t border-[#eef0f4] dark:border-[#232933]">
         <div class="text-xs font-bold uppercase tracking-wider text-[#5d6672] dark:text-[#98a2ae]">Saved Leagues</div>
         <div id="savedLeaguesList" class="space-y-2 max-h-60 overflow-y-auto"></div>
+        <div id="myLinkRow" hidden class="space-y-1">
+          <div class="flex flex-wrap gap-2"><button id="btnMyLink" type="button" class="min-h-[44px] sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#f6f7f9] dark:bg-[#1e242d] border border-[#d6dbe3] dark:border-[#2e3540] cursor-pointer">Copy a link to my leagues</button>
+          <button id="btnMyMark" type="button" class="min-h-[44px] sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#f6f7f9] dark:bg-[#1e242d] border border-[#d6dbe3] dark:border-[#2e3540] cursor-pointer">Bookmark my leagues</button></div>
+          <p id="myLinkSay" role="status" class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]">Leagues are saved in this browser only. The link, or a bookmark made here, brings them back if it forgets them, and opens them on any other device. It shows which teams are yours: keep it to yourself.</p>
+        </div>
       </div>
     </div>
   </div>
@@ -1447,68 +1461,13 @@
     const STATE_KEY = 'dtv_hub_state_v2';
     const LEAGUES_KEY = 'dtv_hub_leagues_v2';
     const ACTIVE_LG_KEY = 'dtv_hub_active_league_v2';
-    const KTC_STORAGE_KEY = 'dtv_apes_ktc_v1';
+    const KTC_STORAGE_KEY = 'dtv_ktc_paste_v1';
 
-    const DEFAULT_LEAGUES = [
-      {
-        id: '1334642025076621312',
-        name: 'Planet of the DynastyIM Apes',
-        numTeams: 12,
-        isSf: true,
-        ppr: 1,
-        tep: 0.5,
-        rounds: 4,
-        slots: ['QB', 'RB', 'RB', 'WR', 'WR', 'WR', 'TE', 'FLEX', 'FLEX', 'FLEX', 'SUPER_FLEX'],
-        me: 'calverrd',
-        qbValMode: 'auto',
-        draftOrder: 'maxpf'          // owner, Nov 25: non-playoff rookie draft order is lowest Max PF first
-      },
-      {
-        id: '1312492943805779968',
-        name: '24-Team Dynasty League',
-        numTeams: 24,
-        isSf: false,
-        ppr: 1,
-        tep: 0.5,
-        rounds: 3,
-        slots: ['QB', 'RB', 'WR', 'WR', 'TE', 'FLEX', 'FLEX'],   // (Dec 24) Sleeper's: one RB spot and 3 rounds (two and 4 here, on screen until the league loads)
-        me: 'calverrd',
-        qbValMode: 'auto',
-        draftOrder: 'standings',     // owner, Nov 25: weighted lottery based on finish, so slots are projected by
-        draftLottery: true           // standings (expected order) and the 1.01 can't be read off the final standings
-      },
-      {
-        // Built in so it's on every device (a league added with + League lives only in that browser's storage)
-        id: '1312070951269076992',
-        name: 'LFFL',
-        numTeams: 12,
-        isSf: false,
-        ppr: 1,
-        tep: 0,
-        rounds: 5,
-        slots: ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'FLEX'],
-        me: 'calverrd',
-        qbValMode: 'auto',
-        draftOrder: 'standings'
-      },
-      {
-        // Built in so it's on every device (a league added with + League lives only in that browser's storage)
-        id: '1312088363624300544',
-        name: 'Game of Inches',
-        numTeams: 12,
-        isSf: false,
-        ppr: 0.5,
-        tep: 0,
-        rounds: 5,
-        slots: ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'FLEX'],
-        me: 'MarcChiefari',          // owner, Dec 7: taking this team over; the owner is not in this league
-        qbValMode: 'auto',
-        draftOrder: 'standings'
-      }
-    ];
+    // (Dec 30, owner: "I'd prefer if they were taken out") No league is built in any more. With none saved the site runs on these: a standard league, so values, rankings, prospects and stats all work,
+    // and every page that needs a league says how to add yours. NUMBERS N293
+    const NO_LEAGUE = { id: '', name: '', numTeams: 12, isSf: true, ppr: 1, tep: 0, rounds: 4, slots: ['QB', 'RB', 'RB', 'WR', 'WR', 'WR', 'TE', 'FLEX', 'FLEX', 'SUPER_FLEX'], me: '', qbValMode: 'auto', draftOrder: 'standings' };
 
-    // League-specific playoff rules Sleeper's settings don't express. Keyed by league ID, so add the new ID at each
-    // season rollover (Sleeper issues a new one every year; see NOTES.md).
+    // League-specific playoff rules Sleeper's settings don't express. Which league plays by which: HOUSE, below.
     // League B (rules sheet): 8 teams make it, the top 6 of the Top Division (Sleeper division 2) and the
     // top 2 of the Bottom Division (division 1), seeded in that order (matches Sleeper's 2025 bracket exactly).
     // lottery (owner's league note, Nov 26): the 10 worst teams get chips (worst = 1 chip … 15th = 15 chips, 70 total);
@@ -1583,12 +1542,18 @@
       if (left.size !== 1) return null;
       out.set([...left][0], R + 1); return { out, R, decided, games };
     }
-    const LEAGUE_RULES = { '1312492943805779968': QUOTA_LOTTERY_RULES, '1180587471338332160': QUOTA_LOTTERY_RULES, '1312070951269076992': DIV_BRACKET_RULES, '1181014173902921728': DIV_BRACKET_RULES };
+    // Which leagues play by rules of their own, and how they set their rookie draft order (owner, Nov 25). A league is known by a short code of its Sleeper ID (lgCode), so this public page doesn't name one.
+    // The code is no lock: somebody set on it could try every ID there is and find the one that fits (Fable, Dec 30). These five were public before; so no new season's goes in here. A renewed league keeps its rules by the IDs it had before (houseOf), and its link carries those
+    const lgCode = id => { let a = 0xdeadbeef, b = 0x41c6ce57; for (const c of String(id)) { const k = c.charCodeAt(0); a = Math.imul(a ^ k, 2654435761); b = Math.imul(b ^ k, 1597334677); }
+      a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909); return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36); };
+    const HOUSE_B = { rules: QUOTA_LOTTERY_RULES, draftOrder: 'standings', draftLottery: true }, HOUSE_C = { rules: DIV_BRACKET_RULES, draftOrder: 'standings' };   // League B: the lottery goes by the standings, so the 1.01 can't be read off them
+    const HOUSE = { '1gma3lnikhf': { draftOrder: 'maxpf' }, '2fc8t4n6975': HOUSE_B, '27hp8xbt8lp': HOUSE_B, '1bngow1ruj': HOUSE_C, '23zso4ve0np': HOUSE_C };   // League A (lowest Max PF first), then two seasons each of B and C
+    const LEAGUE_RULES = { };   // by league ID: a test or a backtest puts a league on one of these here
     // (Dec 24) a league that renews gets a new ID: its rules are found by this one, by the IDs the saved league had before (was; see renewSwitch) or by last year's
-    const rulesOf = l => (l ? [l.id, ...(l.was || []), l.prevId].map(id => LEAGUE_RULES[id]).find(Boolean) : null) || null;
+    const houseOf = l => (l ? [l.id, ...(l.was || []), l.prevId].filter(Boolean).map(id => (LEAGUE_RULES[id] ? { rules: LEAGUE_RULES[id] } : HOUSE[lgCode(id)])).find(Boolean) : null) || null, rulesOf = l => (houseOf(l) || {}).rules || null;
 
     let savedLeagues = [];
-    let activeLeague = { ...DEFAULT_LEAGUES[0] };
+    let activeLeague = { ...NO_LEAGUE };
     let ME = '';   // (Dec 10, R12-02) nobody is "you" until a league names a username
     let ME_STAND = false;   // (Dec 29) the username isn't in the open league, so ME is only its first team (a message says so once): My Players says so instead of showing that roster as yours
     let LIVE_KTC_ARRAY = null;
@@ -2206,7 +2171,7 @@
     }
     function ownTxt(id) {
       const o = OWN[id];
-      return o && T[o] ? T[o].n : (P[id]?.pick ? 'Draft Pick' : notYet(P[id]) ? `${rookieYr(P[id])} rookie` : 'Free Agent');
+      return o && T[o] ? T[o].n : (P[id]?.pick ? 'Draft Pick' : notYet(P[id]) ? `${rookieYr(P[id])} rookie` : owners.length ? 'Free Agent' : '');
     }
     // (Dec 24) The coming rookie class isn't on waivers. KeepTradeCut and FantasyCalc both added all of 2026's between Feb 10 and 18 (Love at 5,900), two months before the NFL draft and months before
     // a league's own, and until that draft nobody has them: they'd be every league's best free agents, in the adds, in what an open spot is worth on the trade card, and in the waiver level that
@@ -2215,7 +2180,7 @@
     const rookieYr = p => (p && !p.pick ? rookieYrOf(p.sid || p.sleeperId, p.pos, p.name) : 0);
     const draftAhead = () => (owners.length ? DRAFT_YEARS[0] : new Date().getFullYear() + (new Date().getMonth() < 8 ? 0 : 1));   // the next rookie draft: this league's, or with no league in, this year's until September (N207)
     const notYet = p => rookieYr(p) >= draftAhead();                      // his rookie draft is still ahead
-    const isFree = p => !!p && !p.pick && !OWN[p.id] && !notYet(p);     // on nobody's roster, and he could be picked up
+    const isFree = p => owners.length > 0 && !!p && !p.pick && !OWN[p.id] && !notYet(p);     // on nobody's roster, and he could be picked up. With no league in nobody is: the whole NFL read as free agents (Dec 30, Gemini)
     function toast(msg) {
       const el = document.getElementById('toast');
       if (!el) return;
@@ -2487,7 +2452,7 @@
         const k = keyName(e.data.name), ka = aliasKey(e.data.name);   // the sheet can spell him differently (Kevin vs KC Concepcion)
         const p = P.find(q => q && !q.pick && !q.alt && q.pos === e.data.pos && keyName(q.name) === k) || P.find(q => q && !q.pick && !q.alt && q.pos === e.data.pos && aliasKey(q.name) === ka);
         if (!p) { toast(`${e.data.name} isn't in the current values`); return; }
-        if (!OWN[p.id]) { toast(notYet(p) ? `${p.name} goes in your league's ${rookieYr(p)} rookie draft, so nobody has him yet` : `${p.name} is a free agent; add him from the Waiver Scanner`); return; }
+        if (!OWN[p.id]) { toast(!owners.length ? syncHint('Add your league with + League first: assets go in from its teams.') : notYet(p) ? `${p.name} goes in your league's ${rookieYr(p)} rookie draft, so nobody has him yet` : `${p.name} is a free agent; add him from the Waiver Scanner`); return; }
         smartAddToCalc(p.id);
         return;
       }
@@ -2608,45 +2573,13 @@
     // Kept: the one this tab is showing, and one added back by hand to look at (keep)
     const notPast = (a, open) => { const past = new Set(a.flatMap(l => l.was || [])); return a.filter(l => !past.has(l.id) || l.keep || l.id === open); };
     let LG_KNOWN = new Map(); const lgNote = a => { LG_KNOWN = new Map(a.map(l => [l.id, { ...l }])); };
+    let LG_BAR = false;   // "Bookmark my leagues" was pressed: the address bar holds the link (myBar), in step with every save
+    let LG_FIND = '';   // what the page is doing about leagues it doesn't have yet ("Finding your leagues…"), or how that went
     function loadSavedLeagues() {
-      // (Dec 10, owner's call on audit R12-02) The built-in leagues are the owner's. A browser that has never saved a
-      // league (a visitor) gets ONE of them to look at, with no team marked as theirs, and adds its own with + League;
-      // the owner's other leagues are never pushed back in. A browser that already holds the owner's copies (a built-in
-      // league with its built-in username) keeps getting any missing built-in league, as before. On a new device the
-      // owner opens the site once with ?me=<his username> to load all of them with him as "you" (a league-mate can do the
-      // same with his own name).
-      const meParam = (() => { try { return (new URLSearchParams(location.search).get('me') || '').trim(); } catch (e) { return ''; } })();
-      savedLeagues = lgStored() || [];
-      if (meParam) {
-        const owner = DEFAULT_LEAGUES.some(d => d.me.toLowerCase() === meParam.toLowerCase());   // the owner (any case): each built-in league keeps its own username
-        DEFAULT_LEAGUES.forEach(def => {
-          const lg = savedLeagues.find(l => l.id === def.id || (l.was || []).includes(def.id)), me = owner ? def.me : meParam;
-          if (!lg) savedLeagues.push({ ...def, me });
-          else if (!lg.me) lg.me = me;
-        });
-        try { localStorage.setItem(LEAGUES_KEY, JSON.stringify(savedLeagues)); } catch (e) {}
-      } else if (!savedLeagues.length) {
-        savedLeagues = [{ ...DEFAULT_LEAGUES[0], me: '' }];
-      } else if (savedLeagues.some(l => DEFAULT_LEAGUES.some(d => d.id === l.id && l.me && l.me === d.me))) {
-        DEFAULT_LEAGUES.forEach(def => {   // the owner's browser: keep every built-in league there
-          if (!savedLeagues.some(l => l.id === def.id)) savedLeagues.push({ ...def });   // (Dec 24) one that's already in its new year goes again below (notPast)
-        });
-      }
-      // One-time: apply the owner's draft-order rules to already-saved copies of the default leagues
-      // (later toggles in the league list still win)
-      try {
-        if (!localStorage.getItem('dtv_dorder_v1')) {
-          DEFAULT_LEAGUES.forEach(def => {
-            const lg = savedLeagues.find(l => l.id === def.id);
-            if (lg) { lg.draftOrder = def.draftOrder; lg.draftLottery = !!def.draftLottery; }
-          });
-          localStorage.setItem('dtv_dorder_v1', '1');
-          localStorage.setItem(LEAGUES_KEY, JSON.stringify(savedLeagues));
-        }
-      } catch (e) {}
+      savedLeagues = lgStored() || [];   // (Dec 30) this browser's own and nothing else. ?me= and ?my= (leaguesFromLink) add to them once the page is up
       let activeId = null; try { activeId = localStorage.getItem(ACTIVE_LG_KEY); } catch (e) { /* storage off: the page used to stop here, with no league and no values */ }
       savedLeagues = notPast(savedLeagues);
-      activeLeague = { ...(savedLeagues.find(l => l.id === activeId) || savedLeagues.find(l => (l.was || []).includes(activeId)) || savedLeagues[0]) };
+      activeLeague = { ...(savedLeagues.find(l => l.id === activeId) || savedLeagues.find(l => (l.was || []).includes(activeId)) || savedLeagues[0] || NO_LEAGUE) };
       lgNote(lgStored() || []);
     }
 
@@ -2667,6 +2600,7 @@
         localStorage.setItem(ACTIVE_LG_KEY, activeLeague.id);
       } catch (e) {}
       try { mypRedraw(); } catch (e) { /* before the page is up */ }   // My Players lists every saved league
+      if (LG_BAR) myBar();
     }
 
     function applyActiveLeagueConfig() {
@@ -2678,7 +2612,7 @@
       const subEl = document.getElementById('headerSubtitle');
       const sel = document.getElementById('leagueSel');
 
-      if (titleEl) titleEl.textContent = activeLeague.name || `League ${activeLeague.id}`;
+      if (titleEl) titleEl.textContent = activeLeague.name || (activeLeague.id ? `League ${activeLeague.id}` : 'No league added');
       const sfActive = useSfValues(activeLeague);
       const qbsStarted = startingQbCount(activeLeague);
       const qbLabel = activeLeague.isSf
@@ -2691,11 +2625,11 @@
       // (Dec 24) Sleeper's starters, all of them: a league that starts nine read "Start 7", its kicker and defense not mentioned (no trade value, so the lineups here leave them out)
       const others = ['K', 'DEF', 'IDP'].map(k => [k, (activeLeague.startSlots || []).filter(x => (k === 'IDP' ? /^(DL|DE|DT|LB|DB|CB|S|IDP_FLEX)$/.test(x) : x === k)).length]).filter(x => x[1]).map(([k, n]) => ` + ${n > 1 ? `${n} ` : ''}${k === 'DEF' ? 'D/ST' : k}`).join('');
       if (subEl) {
-        subEl.textContent = `${activeLeague.numTeams}-Team · ${qbLabel} · ${activeLeague.ppr} PPR${tepLabel} · Start ${startN}${others}`;
+        subEl.textContent = `${activeLeague.id ? '' : 'Standard settings: '}${activeLeague.numTeams}-Team · ${qbLabel} · ${activeLeague.ppr} PPR${tepLabel} · Start ${startN}${others}`;
       }
       document.querySelector('header')?.classList.toggle('hdr-new', !activeLeague.me);   // (Dec 25) computers: "+ League" stays in the header's row
       if (sel) {
-        sel.innerHTML = savedLeagues.map(l =>
+        sel.innerHTML = !savedLeagues.length ? '<option value="">No league added</option>' : savedLeagues.map(l =>
           `<option value="${esc(l.id)}" ${l.id === activeLeague.id ? 'selected' : ''}>${esc(l.name)} (${l.numTeams}T)</option>`
         ).join('');
         sel.title = subEl ? subEl.textContent : '';
@@ -3402,6 +3336,63 @@
       const res = await fetch(`https://api.sleeper.app/v1/league/${leagueId}`), d = res.ok ? await res.json() : null;
       if (res.status === 404 || (res.ok && !d)) throw Object.assign(new Error('Sleeper has no league with that ID'), { why: 'gone' });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return leagueMetaOf(d, leagueId);
+    }
+    // ---- your leagues by your username, and a link that carries them (Dec 30: no league is built into the page any more) ----
+    const slGet = p => fetch(`https://api.sleeper.app/v1/${p}`).then(r => (r.ok ? r.json() : r.status === 404 ? null : Promise.reject(new Error(`HTTP ${r.status}`))));
+    const lgHave = id => savedLeagues.find(l => l.id === String(id)) || (id && savedLeagues.find(l => (l.was || []).includes(String(id)) || l.prevId === String(id)));   // by an earlier season's ID too
+    // the NFL leagues a username is in, dynasty first: this season's (scoutSeason's rule: a new one starts in August) and, once leagues renew, next season's in their place. null: Sleeper has nobody by that name.
+    // me: the name his teams go by on Sleeper, which can be written otherwise than the username
+    async function leaguesOfName(name) {
+      const u = await slGet(`user/${encodeURIComponent(name)}`); if (!u || !u.user_id) return null;
+      const d = new Date(), y = d.getMonth() < 7 ? d.getFullYear() - 1 : d.getFullYear(), L = (await Promise.all([y, y + 1].map(z => slGet(`user/${u.user_id}/leagues/nfl/${z}`)))).flatMap(a => (Array.isArray(a) ? a : [])).filter(l => l && l.league_id), past = new Set(L.map(l => String(l.previous_league_id || '')));
+      return { me: String(u.display_name || name), list: L.filter(l => !past.has(String(l.league_id))).map(l => ({ ...leagueMetaOf(l, l.league_id), kind: Number((l.settings || {}).type) || 0 })).sort((a, b) => b.kind - a.kind) };
+    }
+    // a league new to this browser: your username, and the draft order its house rules go with
+    const lgNew = (meta, me, set) => { const h = houseOf(meta), e = { ...(h ? { draftOrder: h.draftOrder, draftLottery: !!h.draftLottery } : {}), ...meta, me: me || '', qbValMode: 'auto', ...set }; delete e.kind; return e; };
+    // two seasons of one league among the rows: only the newest is left, with its own settings (the older one's if it has none), the username and every earlier ID
+    const lgNewest = rows => { const id = r => r.meta.id, prev = r => rows.find(z => z !== r && id(z) === r.meta.prevId); return rows.filter(r => !rows.some(z => z !== r && z.meta.prevId === id(r))).map(r => { const old = []; for (let p = prev(r); p && !old.includes(p); p = prev(p)) old.unshift(p); if (!old.length) return r;
+      const set = r.set || (old.slice().reverse().find(p => p.set) || {}).set || {}; return { meta: r.meta, me: r.me || (old.slice().reverse().find(p => p.me) || {}).me || '', set: { ...set, was: [...new Set([...old.flatMap(p => [...((p.set || {}).was || []), id(p)]), ...((r.set || {}).was || [])])] } }; }); };
+    // rows: { meta, me, set } go into the list; one that's here already keeps all that was set on it. The first one opens when nothing was open. How many were new
+    function addLeagues(rows) {
+      let n = 0, now = false, to = null;
+      rows.forEach(({ meta, me, set }) => { const have = lgHave(meta.id); if (have) { if (!have.me && me) { have.me = me; if (have.id === activeLeague.id) { activeLeague.me = me; now = true; } } return; }
+        const i = savedLeagues.findIndex(l => l.id === meta.prevId); n++; if (i < 0) { savedLeagues.push(lgNew(meta, me, set)); return; } const up = savedLeagues[i].id === activeLeague.id; savedLeagues[i] = renewed({ ...savedLeagues[i], me: savedLeagues[i].me || me || '' }, meta.id, meta); if (up) to = savedLeagues[i]; });   // last season's league, renewed: this one takes its place, and stays open if it was
+      if (!savedLeagues.length) return 0;
+      const open = !!to || !activeLeague.id || !savedLeagues.some(l => l.id === activeLeague.id); if (open) { activeLeague = { ...(to || savedLeagues[0]) }; st.A = []; st.B = []; st.tA = ''; st.tB = ''; st.open = null; }
+      saveLeaguesToStorage(); applyActiveLeagueConfig(); renderSavedLeaguesModal(); if (open || now) syncLiveSleeperAndFC(true); return n;
+    }
+    // the link: ?my=, a list of [league ID, username, draft by Max PF, lottery, QB setting, the IDs it had in earlier seasons] in letters that survive a text message
+    const myLink = () => { const j = JSON.stringify(savedLeagues.map(l => [l.id, l.me || '', l.draftOrder === 'maxpf' ? 1 : 0, l.draftLottery ? 1 : 0, l.qbValMode || 'auto', ...((l.was || []).length ? [l.was.slice(-9)] : [])]));
+      return `${location.origin}${location.pathname}?my=${btoa(String.fromCharCode(...new TextEncoder().encode(j))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}`; };
+    function myLinkRead(t) {
+      try { const a = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(String(t || '').replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))));
+        return (Array.isArray(a) ? a : []).filter(x => Array.isArray(x) && /^\d{12,24}$/.test(String(x[0]))).slice(0, 40).map(x => ({ id: String(x[0]), me: String(x[1] || '').slice(0, 60), set: { draftOrder: x[2] ? 'maxpf' : 'standings', draftLottery: !!x[3], qbValMode: ['sf', '1qb'].includes(x[4]) ? x[4] : 'auto', ...(Array.isArray(x[5]) && x[5].length ? { was: x[5].map(String).filter(z => /^\d{12,24}$/.test(z)).slice(-9) } : {}) } })); } catch (e) { return []; }
+    }
+    const myBar = () => { LG_BAR = true; try { history.replaceState(history.state, '', (savedLeagues.length ? myLink() : location.pathname) + location.hash); return true; } catch (e) { return false; } };      // "Bookmark my leagues": the link in the address bar, and in step with the list, until the next load
+    let lgOffer = () => {};      // shows leagues in the + League window, each with a button (set where the window is wired)
+    // the page was opened with ?my=<link> or ?me=<username>: what isn't in this browser yet comes from Sleeper. A bookmark on a browser that has them all asks for nothing. A browser that has leagues of
+    // its own is only offered the new ones, in the + League window: the link could be somebody else's. Once they're in, the link leaves the address bar, where it would go along when the address is shared (Dec 30, Fable)
+    // half: the link some of whose leagues came into an empty list while the rest didn't load. On this tab's next load the rest aren't somebody else's. In the tab and not in the address, which can be passed on (Dec 30, Gemini)
+    const half = t => { try { if (t === undefined) return sessionStorage.getItem('dtc_my_half') || ''; if (t) sessionStorage.setItem('dtc_my_half', t); else sessionStorage.removeItem('dtc_my_half'); } catch (e) { /* storage off */ } return ''; };
+    async function leaguesFromLink() {
+      let q; try { q = new URLSearchParams(location.search); } catch (e) { return; }
+      if (half() && half() !== q.get('my')) half('');      // the page opened any other way: that link is one like any other again
+      const name = (q.get('me') || '').trim(), need = myLinkRead(q.get('my')).filter(x => !lgHave(x.id)), ask = !!name && !savedLeagues.some(l => String(l.me || '').toLowerCase() === name.toLowerCase()), had = savedLeagues.length > 0 && !(q.get('my') && half() === q.get('my'));
+      const bar = f => { f(); const r = q.toString(); try { history.replaceState(history.state, '', `${location.pathname}${r ? `?${r}` : ''}${location.hash}`); } catch (e) { /* it stays */ } }, drop = () => { half(''); if (q.get('my') && !window.dtcKept) bar(() => q.delete('my')); };   // dtcKept: nothing can be saved here, so a reload still needs it
+      if (q.get('my') && !need.length && savedLeagues.length) drop();
+      if (q.get('my') && !need.length && !savedLeagues.length) { LG_FIND = 'That link has no leagues in it'; recompute(); }
+      if (!need.length && !ask) return;
+      const say = t => { LG_FIND = t; if (!owners.length) recompute(); }; say('Finding your leagues…');
+      try {
+        const got = need.length ? (await Promise.all(need.map(x => fetchSleeperLeagueMeta(x.id).then(meta => ({ meta, me: x.me, set: x.set }), () => null)))) : [], F = ask ? await leaguesOfName(name) : { list: [] };
+        const mine = F ? F.list.filter((l, i, a) => l.kind > 0 || !a.some(z => z.kind > 0)).map(meta => ({ meta, me: F.me })) : [];   // by username: dynasty and keeper leagues; the rest only when there are none
+        const rows = lgNewest([...got.filter(Boolean), ...mine]), miss = got.length - got.filter(Boolean).length, isNew = r => !lgHave(r.meta.id); if (had && rows.some(isNew)) { const more = rows.filter(isNew); addLeagues(rows.filter(r => !isNew(r))); lgOffer(more); } else addLeagues(rows); if (!miss) drop(); else if (!had && q.get('my') && savedLeagues.length) half(q.get('my'));
+        say(miss ? `${miss} of the leagues in your link didn't load. Open it again to retry` : !rows.length ? (F ? `${name} is in no NFL league on Sleeper` : `Sleeper has nobody called ${name}`) : ''); if (LG_FIND) toast(`${LG_FIND}.`);
+      } catch (e) { say("Sleeper didn't answer, so your leagues aren't here yet. Load the page again to retry"); toast(`${LG_FIND}.`); }
+    }
+    // the settings the site uses, from Sleeper's own record of a league (its page, or a line in somebody's list)
+    function leagueMetaOf(d, leagueId) {
       const validSlots = ['QB', 'RB', 'WR', 'TE', 'FLEX', 'SUPER_FLEX', 'WRRB_FLEX', 'REC_FLEX'];
       const slots = (d.roster_positions || []).filter(s => validSlots.includes(s));
       const isSf = slots.includes('SUPER_FLEX') || slots.filter(s => s === 'QB').length >= 2;
@@ -3483,7 +3474,7 @@
     // one's, and the page could end up back on the first. TEAMS_LID: the league the teams on the page belong to, which isn't the one at the top while that one loads.
     let SYNC_FAILED = '', SYNC_RUN = 0, TEAMS_LID = null;
     // a line that says to sync a league: while the saved one is loading, or when it didn't load, that's what it says instead
-    const syncHint = how => { const nm = activeLeague.name || 'your league'; return owners.length || !activeLeague.id ? how : !SYNC_FAILED ? `Loading ${nm}…` : SYNC_FAILED === 'gone' ? `Sleeper can't find ${nm}.` : `${nm} didn't load. Try Sync in the top bar.`; };
+    const syncHint = how => { const nm = activeLeague.name || 'your league'; return owners.length ? how : !activeLeague.id ? how.replace(/\b([Ss])ync a (Sleeper )?league\b/, (m, s) => `${s === 'S' ? 'A' : 'a'}dd your league with + League`) : !SYNC_FAILED ? `Loading ${nm}…` : SYNC_FAILED === 'gone' ? `Sleeper can't find ${nm}.` : `${nm} didn't load. Try Sync in the top bar.`; };
     // the league at the top didn't load: the last one's teams don't stay up under its name
     function clearTeams() { DRAFT_DUE = null; T = {}; OWN = {}; SID_OWNER = {}; RID_TO_KEY = {}; SLOT_BY_RID = {}; owners = []; TEAMS_LID = null; TRADE_HISTORY = null; BRACKET_NOTE = ''; }
     // A trade, the Finder's player and an open card know a player by his place in P. A new P has him somewhere else: a trade built while the page was loading, or before a
@@ -3547,10 +3538,10 @@
       }
       try {
         // 1. Update league metadata from Sleeper
-        if (!lid) throw Object.assign(new Error('no league saved'), { why: 'gone' });
+        // (Dec 30) No league saved: the values come on the standard settings, and Sleeper isn't asked for one
         // (Dec 29, Gemini) a first load goes on without the league's own answer, on what was saved about it, so the player values come even with all of Sleeper down. With its teams already up nothing is touched
         let noMeta = '';
-        const meta = await fetchSleeperLeagueMeta(lid).catch(e => { if (e.why === 'gone' || TEAMS_LID === lid || !(activeLeague.slots || []).length) throw e; noMeta = /^HTTP/.test(e.message) ? e.message : 'no answer it could read'; return {}; });
+        const meta = !lid ? {} : await fetchSleeperLeagueMeta(lid).catch(e => { if (e.why === 'gone' || TEAMS_LID === lid || !(activeLeague.slots || []).length) throw e; noMeta = /^HTTP/.test(e.message) ? e.message : 'no answer it could read'; return {}; });
         if (run !== SYNC_RUN) return;
         const saved = () => savedLeagues.find(l => l.id === lid);
         activeLeague = { ...activeLeague, ...saved(), ...meta };
@@ -3579,11 +3570,12 @@
         const bracketP = tbLeague || poOn ? Promise.all(['losers_bracket', 'winners_bracket'].map(b => fetch(`https://api.sleeper.app/v1/league/${lastId}/${b}`).then(r => (r.ok ? r.json() : r.status === 404 ? [] : null)).catch(() => null)))
           : Promise.resolve([[], []]);
         const whole = async r => { if (!r.ok) return r; const d = await r.json(); return { ok: true, status: r.status, json: () => d }; };   // read here, so an answer that isn't JSON (a Wi-Fi's sign-in page) counts as none
+        const none = { ok: true, status: 200, json: () => [] };
         const [fcRes, uRes, rRes, tpRes] = await Promise.all([
           fetch(fcUrl, { cache: 'no-cache' }).catch(() => ({ ok: false })),
-          fetch(`https://api.sleeper.app/v1/league/${activeLeague.id}/users`).then(whole).catch(() => ({ ok: false, status: 'network' })),
-          fetch(`https://api.sleeper.app/v1/league/${activeLeague.id}/rosters`).then(whole).catch(() => ({ ok: false, status: 'network' })),
-          fetch(`https://api.sleeper.app/v1/league/${activeLeague.id}/traded_picks`).then(whole).catch(() => ({ ok: false, status: 'network' })),
+          !lid ? none : fetch(`https://api.sleeper.app/v1/league/${activeLeague.id}/users`).then(whole).catch(() => ({ ok: false, status: 'network' })),
+          !lid ? none : fetch(`https://api.sleeper.app/v1/league/${activeLeague.id}/rosters`).then(whole).catch(() => ({ ok: false, status: 'network' })),
+          !lid ? none : fetch(`https://api.sleeper.app/v1/league/${activeLeague.id}/traded_picks`).then(whole).catch(() => ({ ok: false, status: 'network' })),
           fetchHostedKtc(),
           fetchTrending()
         ]);
@@ -3700,7 +3692,7 @@
         const pickLookup = {};
         const maxRd = Math.min(5, Math.max(3, activeLeague.rounds || 4));
         const nTeams = Math.max(4, (rosters || []).length || activeLeague.numTeams || 12);
-        const y0 = (activeLeague.season || 2026) + (due ? 0 : 1);
+        const y0 = (activeLeague.season || scoutSeason()) + (due ? 0 : 1);
         DRAFT_YEARS = [y0, y0 + 1, y0 + 2];
         const ktcPickTable = buildPickTable(ktcIdx ? ktcIdx.picks : []);
         const fcPickTable = buildPickTable(fcPickEntries);
@@ -3964,7 +3956,7 @@
         loadAutoFit();
         applyAutoAdj();
         owners = Object.keys(T).sort((a, b) => T[a].n.localeCompare(T[b].n)); TEAMS_LID = owners.length ? lid : null;
-        if (!owners.length) SYNC_FAILED = rRes.ok ? 'other' : 'sleeper';   // the values came, the rosters didn't
+        if (!owners.length && lid) SYNC_FAILED = rRes.ok ? 'other' : 'sleeper';   // the values came, the rosters didn't
 
         // Match ME to actual key
         const meLower = (activeLeague.me || '').toLowerCase(); ME_STAND = false;
@@ -4017,11 +4009,11 @@
             ? (KTC_SOURCE === 'hosted' ? ` · Auto-loaded ktc.json (${ktcCount} players${ktcDateStr ? `, updated ${ktcDateStr}` : ''})` : KTC_SOURCE === 'local' ? ` · ktc.json didn't load: KTC values are the copy saved in this browser (${ktcCount} players), which may be old` : ` · Pasted KTC (${ktcCount} players)`)
             : ' · Using FC values (no ktc.json found)';
           status.textContent = (sleeperBad.length ? `Sleeper didn't answer (${sleeperBad.join(', ')}), so ${rRes.ok ? 'some league data is' : 'rosters are'} missing; try Sync again in a minute. ` : '')
-            + `Synced ${P.length} assets across ${owners.length} teams at ${timeStr}${ktcNote}.${FC_CAPPED ? ' FantasyCalc values are 16-team (its maximum).' : ''}`;
+            + `Synced ${P.length} assets${lid ? ` across ${owners.length} teams` : ''} at ${timeStr}${ktcNote}.${lid ? '' : ' No league added yet.'}${FC_CAPPED ? ' FantasyCalc values are 16-team (its maximum).' : ''}`;
         }
         if (lost.length) toast(`${lost.join(', ')} ${lost.length > 1 ? "aren't" : "isn't"} in this league's list, so ${lost.length > 1 ? 'they' : 'it'} left the trade. Add ${lost.length > 1 ? 'them' : 'it'} again.`);
-        else if (!isAuto || (kept && kept.say)) toast(owners.length ? `Synced ${activeLeague.name}!` : `${activeLeague.name} didn't load. Player values are up.`);
-        pageDay(); renewAsk(activeLeague, users);
+        else if (!isAuto || (kept && kept.say)) toast(!lid ? 'Player values are up to date.' : owners.length ? `Synced ${activeLeague.name}!` : `${activeLeague.name} didn't load. Player values are up.`);
+        pageDay(); if (lid) renewAsk(activeLeague, users);
         loadHistory().then(() => { if (HISTORY) all(); });
         if (st.adjAuto || st.tab === 'league') loadTradeHistory();   // (Dec 14) the League tab's list too, with Auto off
       } catch (err) {
@@ -4031,7 +4023,7 @@
           pill.textContent = 'Offline Snapshot';
           pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/25';
         }
-        SYNC_FAILED = err.why || why;
+        SYNC_FAILED = lid ? err.why || why : '';
         if (TEAMS_LID !== lid) try { clearTeams(); recompute(); } catch (e) { console.error(e); }   // every tab says so, open or not
         if (status) status.textContent = `Sync failed: ${err.message}`;
         if (!isAuto) toast(`Sync error: ${err.message}`);
@@ -5719,6 +5711,7 @@
 
       const cf = document.getElementById('chartOwnerFilter');
       if (cf) {
+        cf.hidden = !activeLeague.id; if (cf.hidden) st.ownerFilter = 'ALL';   // no league, no owners, and no filter left on out of sight
         cf.innerHTML = `<option value="ALL">All Owners</option>${T[ME] ? '<option value="__ME">My team</option>' : ''}<option value="FA">Free Agents Only</option>${owners.length >= 4 ? '<option value="__CONT">Contenders</option><option value="__REB">Rebuilders</option>' : ''}` +
           owners.map(o => `<option value="${esc(o)}">${esc(T[o].n)} (${esc(teamArchetype(o).label)})</option>`).join('');
         // (Dec 13, Gemini chart audit) a choice this league doesn't offer (the last league's team; My team, Contenders or
@@ -8057,7 +8050,7 @@
     const ALL_CHECK = 150, ALL_POOL = 20;   // per team: card checks and top assets per side (one-team mode: 400 and 30)
     function renderAllIdeas(listEl) {
       const tKey = document.getElementById('ideaTeamSel')?.value;
-      if (!tKey || !T[tKey]) { listEl.innerHTML = `<div class="text-xs text-[#5d6672] dark:text-[#98a2ae] py-3">${esc(syncHint('Sync league rosters to generate tailored trade ideas.'))}</div>`; return; }
+      if (!tKey || !T[tKey]) { listEl.innerHTML = `<div class="text-xs text-[#5d6672] dark:text-[#98a2ae] py-3">${esc(syncHint('Sync a league to generate tailored trade ideas.'))}</div>`; return; }
       const posF = document.getElementById('ideaPosSel')?.value || 'ALL', goal = document.getElementById('ideaGoalSel')?.value || 'closest';
       const key = [ideaRev(), tKey, posF, goal, ideaTol(), ideaArch(), ideaMeArch(tKey), owners.join(',')].join('|');
       if (!ALL_IDEAS || ALL_IDEAS.key !== key) {
@@ -8226,7 +8219,7 @@
       const posF = document.getElementById('ideaPosSel')?.value || 'ALL';
 
       if (!listEl || !tKey || !T[tKey] || !P[pId]) {
-        if (listEl) listEl.innerHTML = `<div class="text-xs text-[#5d6672] dark:text-[#98a2ae] py-3">${esc(syncHint('Sync league rosters to generate tailored trade ideas.'))}</div>`;
+        if (listEl) listEl.innerHTML = `<div class="text-xs text-[#5d6672] dark:text-[#98a2ae] py-3">${esc(syncHint('Sync a league to generate tailored trade ideas.'))}</div>`;
         return;
       }
 
@@ -8558,7 +8551,7 @@
 
       const tbody = document.getElementById('leagueBody');
       if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="17" class="py-6 text-center text-xs text-[#5d6672] dark:text-[#98a2ae]">No teams match this filter.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="17" class="py-6 text-center text-xs text-[#5d6672] dark:text-[#98a2ae]">${owners.length ? 'No teams match this filter.' : `<div class="space-y-1.5">${lgNoTeams()}</div>`}</td></tr>`;
         lgNlAfter({ rows, allRows, fit, posRanks, posHeat, nTeams, archStyles, pickPillOf, needPillOf, detailInner, hasRdv });
         return;
       }
@@ -8700,11 +8693,11 @@
     // the League tab while it has no teams: the saved league is loading, or didn't load and why. "No league synced yet" is only for when none is saved (Dec 21, Dec 22)
     function lgNoTeams() {
       const nm = esc(activeLeague.name || 'Your league');
-      const [t, p, again] = !activeLeague.id ? ['No league synced yet', 'Add your Sleeper league with + League at the top to see your matchups, playoff odds, value rankings, trade fits and pick ownership.']
+      const [t, p, again] = !activeLeague.id ? [esc(LG_FIND) || 'No league added yet', 'Add your Sleeper league to see your matchups, playoff odds, value rankings, trade fits and pick ownership.', 'add']
         : !SYNC_FAILED ? [`Loading ${nm}…`, 'Its teams are on the way from Sleeper. On a slow connection this can take a few seconds.']
         : SYNC_FAILED === 'gone' ? [`Sleeper can't find ${nm}`, 'No league has its ID any more. Pick another league in the top bar, or add the new one with + League (in the settings beside Search).']
         : [`${nm} didn't load`, `${{ sleeper: "Sleeper isn't answering right now.", values: "The site's player values didn't come through." }[SYNC_FAILED] || 'Something went wrong on the way.'} The league is still saved here.`, true];
-      return `<div class="text-sm font-extrabold">${t}</div><p class="text-xs ${MUTED}">${p}</p>${again ? '<button type="button" data-lgretry class="min-h-[44px] sm:min-h-0 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer">Try again</button>' : ''}`;
+      return `<div class="text-sm font-extrabold">${t}</div><p class="text-xs ${MUTED}">${p}</p>${again === 'add' ? '<button type="button" data-lgadd class="min-h-[44px] sm:min-h-0 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer">Add your league</button>' : again ? '<button type="button" data-lgretry class="min-h-[44px] sm:min-h-0 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer">Try again</button>' : ''}`;
     }
     function lgNlAfter(c) {
       if (!NLON()) { lgNlOff(); return; }
@@ -8777,6 +8770,7 @@
       if (!NLON()) return;
       const da = e.target.closest('[data-lgdraftall]');
       if (da) { LG_DRAFT_ALL = !LG_DRAFT_ALL; renderLeague(); return; }
+      if (e.target.closest('[data-lgadd]')) { document.getElementById('btnOpenLeagueModal')?.click(); return; }
       if (e.target.closest('[data-lgretry]')) { syncAll(false); document.getElementById('lgEmpty')?.focus({ preventScroll: true }); return; }   // the button is gone once it's loading
       const b = e.target.closest('[data-lgsub]');
       if (!b || !owners.length) return;
@@ -9540,7 +9534,8 @@
       if (!PROJ.doc && !PROJ.err) projLoad(); if (PROJ.doc) { rosLoad(); linesLoad(); if (SCHED.season !== Number(PROJ.doc.season) || !SCHED.data) loadSched(Number(PROJ.doc.season)); if (!STATS.index) statsLoad(); else statsLoad(STATS.index.current); }
       // your leagues, and any that has moved to its new year
       const ren = LG.filter(l => RENEW.by[l.id] && (l.id !== activeLeague.id || RENEW.no[l.id])).map(l => { const z = RENEW.by[l.id]; return `<p class="text-xs"><b>${esc(l.name || 'League')}</b> has renewed for ${z.season}${l.id === activeLeague.id ? ', so what\'s here is last season\'s roster' : ''}. ${link('renew', `Switch to ${z.season}`, l.id)}</p>`; }).join('');
-      const pick = LG.length < 2 ? '' : `<select data-myp="open" aria-label="League" class="${box} min-h-[44px] sm:min-h-0 w-full sm:w-auto max-w-full px-2 py-1.5 text-xs font-semibold cursor-pointer truncate">${LG.map(l => `<option value="${esc(l.id)}">${esc(l.name || 'League')}</option>`).join('')}</select>`;   // one list (owner, Dec 30 2026): a row of buttons takes too much room with many leagues
+      const opts = LG.some(l => l.id === activeLeague.id) ? LG : [{ id: activeLeague.id, name: `${lgN} · ${activeLeague.season || 'last season'}` }, ...LG];      // last season's copy, open beside its new year, is in the list too while it's open
+      const pick = opts.length < 2 ? '' : `<select data-myp="open" aria-label="League" class="${box} min-h-[44px] sm:min-h-0 w-full sm:w-auto max-w-full px-2 py-1.5 text-xs font-semibold cursor-pointer truncate">${opts.map(l => `<option value="${esc(l.id)}">${esc(l.name || 'League')}</option>`).join('')}</select>`;   // one list (owner, Dec 30 2026): a row of buttons takes too much room with many leagues
       const head = pick || ren ? `<div data-mypsec="leagues" class="space-y-2">${pick}${ren}</div>` : '';
       // the page draws again as each file arrives; the league list stays where it is unless it changed, or one opened on a phone would close by itself
       const put = h => { const bar = el.querySelector(':scope > [data-mypsec="leagues"]'); if (!head || !bar || MYP.head !== head) { el.innerHTML = head + h; MYP.head = head; } else { while (bar.nextSibling) bar.nextSibling.remove(); bar.insertAdjacentHTML('afterend', h); }
@@ -9988,7 +9983,7 @@
         const chip = ([t, c, tip]) => `<span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-semibold ${CHIP[c]}"${tip ? ` title="${esc(tip)}"` : ''}>${esc(t)}</span>`;
 
         if (!fas.length) {
-          wBody.innerHTML = `<tr><td colspan="5" class="py-5 text-center text-xs text-[#5d6672] dark:text-[#98a2ae]">No unrostered players match this filter.</td></tr>`;
+          wBody.innerHTML = `<tr><td colspan="5" class="py-5 text-center text-xs text-[#5d6672] dark:text-[#98a2ae]">${owners.length ? 'No unrostered players match this filter.' : esc(syncHint('Add your Sleeper league with + League to see who is free in it.'))}</td></tr>`;
         } else {
           const tierBreak = mode === 'compete' && HAS_RDV() && (st.waiverSort || 'value') === 'value' ? fas.slice(0, 50).findIndex(p => !(p.rdv > 0) && !estRdv.has(p.id)) : -1;
           const divider = `<tr><td colspan="5" class="py-1.5 px-2 text-[11px] font-semibold text-[#5d6672] dark:text-[#98a2ae] bg-[#f6f7f9] dark:bg-[#0f1216]">${tierBreak === 0 ? 'No free agent here has a FantasyCalc redraft value (common in deep leagues): ranked by dynasty value, your RB handcuffs first.' : 'No redraft value below: no active redraft market, so ranked by dynasty value, your RB handcuffs first.'}</td></tr>`;
@@ -10037,7 +10032,7 @@
       const rEl = document.getElementById('risersList'), fEl = document.getElementById('fallersList');
       if (!rEl || !fEl) return;
       const days = Number(st.moversDays || 7);
-      const who = st.moversWho || 'all';
+      const lone = !owners.length, who = lone ? 'all' : st.moversWho || 'all';   // no league in: nobody's team and nobody free, so everybody
       // players worth 1,000+ (now or at the start of the window), so cheap backups' jumps don't fill the list
       const pool0 = P.filter(p => !p.pick && (who === 'fa' ? isFree(p) : who === 'me' ? OWN[p.id] === ME : true));
       const lm = listMode();
@@ -10070,7 +10065,7 @@
       const empty = '<div class="text-xs text-[#5d6672] dark:text-[#98a2ae] py-2">None yet.</div>';
       rEl.innerHTML = ups.length ? ups.map(row).join('') : empty;
       fEl.innerHTML = downs.length ? downs.map(row).join('') : empty;
-      document.querySelectorAll('.movers-who').forEach(b => { const on = b.dataset.mwho === who; b.classList.toggle('bg-blue-600', on); b.classList.toggle('text-white', on); });
+      document.querySelectorAll('.movers-who').forEach(b => { const on = b.dataset.mwho === who; b.parentElement.style.display = lone ? 'none' : ''; b.classList.toggle('bg-blue-600', on); b.classList.toggle('text-white', on); });
       document.querySelectorAll('.movers-btn').forEach(b => {
         const act = Number(b.dataset.movers) === days;
         b.classList.toggle('bg-blue-600', act);
@@ -10082,6 +10077,8 @@
     function renderSavedLeaguesModal() {
       const box = document.getElementById('savedLeaguesList');
       if (!box) return;
+      const ln = document.getElementById('myLinkRow'); if (ln) ln.hidden = !savedLeagues.length;
+      if (!savedLeagues.length) { box.innerHTML = `<p class="text-xs ${MUTED}">None yet.</p>`; return; }
       box.innerHTML = savedLeagues.map(lg => {
         const qbTxt = lg.qbValMode === 'sf' ? 'QB: SF (Forced)' : lg.qbValMode === '1qb' ? 'QB: 1-QB (Forced)' : `QB: Auto (${useSfValues(lg) ? 'SF' : '1-QB'})`;
         return `<div class="p-2.5 rounded-xl bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039] flex items-center justify-between gap-2 text-xs">
@@ -10095,7 +10092,7 @@
           <div class="flex items-center gap-1.5 shrink-0">
             <button type="button" data-qbtoggle="${esc(lg.id)}" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-blue-600/12 text-blue-700 dark:text-blue-300 cursor-pointer">${qbTxt}</button>
             <button type="button" data-dordertoggle="${esc(lg.id)}" title="How this league sets rookie draft order" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-blue-600/12 text-blue-700 dark:text-blue-300 cursor-pointer">Draft: ${lg.draftOrder === 'maxpf' ? 'Max PF' : 'Standings'}</button>
-            ${savedLeagues.length > 1 ? `<button type="button" data-delleague="${esc(lg.id)}" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-rose-500/12 text-rose-600 dark:text-rose-400 cursor-pointer">✕</button>` : ''}
+            ${savedLeagues.length ? `<button type="button" data-delleague="${esc(lg.id)}" aria-label="Remove ${esc(lg.name)}" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-rose-500/12 text-rose-600 dark:text-rose-400 cursor-pointer">✕</button>` : ''}
           </div>
         </div>`;
       }).join('');
@@ -12394,6 +12391,7 @@
       ['Dec 30', 'Player card, Overview: a new block says where he ranks at his position this week, for the rest of the season and in dynasty value, then his game: opponent, kickoff, how easy the matchup is (1 of 32 = the easiest) and the forecast. The numbers are the ones already on Stats, the Cheat Sheet, Schedule Edge and Weather.'],
       ['Dec 30', 'My Players is a new page. It shows your whole roster in the open league with the best lineup for the week in that league\'s slots and scoring, who to start and sit against what you have set in Sleeper, and how sure each call is. Under it: the last 7 days of headlines about your players, and where your team ranks, overall, by position or starter by starter, for this week, the rest of the season (by points a game so far) or dynasty. It replaces the page that put all your leagues side by side; with more than one league saved, buttons at the top switch between them.'],
       ['Dec 30', 'League, Matchups: your lineup check could miss the best lineup in a league with both a W/R and a W/T slot, and could offer a player who is out or on a bye for an empty slot. Both fixed.'],
+      ['Dec 30', 'Leagues: no league comes with the site any more. Add yours with + League by your Sleeper username. Leagues already saved in your browser stay, and "Copy a link to my leagues" there opens them on another phone or computer.'],
       ['Dec 30', 'Scout & Waivers, Rebuild: the "30d riser" chip was tested and isn\'t a reason to add a player. Free players marked like that beat similar ones a year later 44% of the time. Its tooltip says so; the list and its order didn\'t change.'],
       ['Dec 30', 'Stats, Schedule Edge: a receiver, tight end or quarterback who is hurt or ruled out now shows it beside his name, as running backs did.'],
       ['Dec 29', 'When Sleeper is down as the page opens, it still loads player values and says your league didn\'t come. Until now it showed a dozen built-in players.'],
@@ -12707,7 +12705,7 @@
       if (glo) glo.innerHTML = abGlossHtml(AB_GLOSS);
       const lim = document.querySelector('#aboutLimits ul');   // (Dec 9 audit) Classic: the New look's lists, so the two can't drift
       if (lim) lim.innerHTML = [...AB_LIMITS, ...AB_NEXT.map(([d, t]) => `${d}: ${t}`)].map(t => `<li>${t}</li>`).join('');
-      const leaguesDraft = (savedLeagues.length ? savedLeagues : DEFAULT_LEAGUES).map(l => `${esc(l.name || l.id)}: ${draftRule(l)}`).join(' · ');
+      const leaguesDraft = savedLeagues.map(l => `${esc(l.name || l.id)}: ${draftRule(l)}`).join(' · ') || 'No league added yet. Each one goes by its own rule';
       const R = [
         ['Values', 'KTC from ktc.json (daily); FantasyCalc from a daily 12-team cache, rank-matched onto KTC\'s scale; FC TEs get FantasyCalc\'s own flat TE premium (×1.149 at 0.5 TEP, ×1.29 at 1.0)', 'Every tab'],
         ['SF values in 1-QB leagues', '20+ starting QBs league-wide', 'Every tab'],
@@ -12735,7 +12733,7 @@
         ['± xFP', 'Points per game minus xFP/G at every position, both in your league\'s reception, TE-premium, pass-TD and INT values (yardage / first-down bonuses left out of both). ▲ / ▼ at ±3 and 20%+; needs 4+ games (3 in Last 4), 40%+ snaps, 5+ expected PPG. A rest-of-season points read, not a dynasty buy / sell: in 2016–2025, ▲ WRs / TEs scored less the rest of the way than players with the same PPG and ▼ WRs / QBs more (RB flags didn\'t hold), while ▲ players\' dynasty values kept rising against similarly valued players and ▼ players\' kept falling (a count on those seasons; the check isn\'t in the repo yet)', 'Stats'],
         ['Tier Grid', '16 bands: 7,200 · 6,100 · 5,150 · 4,350 · 3,650 · 3,050 · 2,800 · 2,550 · 2,300 · 2,100 · 1,900 · 1,700 · 1,500 · 1,350 · 1,200 · 1,000 on KTC\'s scale; on FantasyCalc, players are placed by FantasyCalc\'s own value mapped onto that scale', 'Chart'],
         ['Picks', `${DRAFT_YEARS[0]} at its projected slot; later years at Mid; ${DRAFT_YEARS[1]}–${String(DRAFT_YEARS[2]).slice(2)} Early / Mid / Late chips in the calculator only; leagues over 12 teams price by overall pick`, 'Calculator, Chart, League'],
-        ['Draft order', leaguesDraft + ((savedLeagues.length ? savedLeagues : DEFAULT_LEAGUES).some(l => l.draftLottery) ? '. Lottery leagues value .01–.10 at the lottery average for the projected slot' : ''), 'League, pick values'],
+        ['Draft order', leaguesDraft + (savedLeagues.some(l => l.draftLottery) ? '. Lottery leagues value .01–.10 at the lottery average for the projected slot' : ''), 'League, pick values'],
         ['Trends', '7d from local snapshots ("since" the first snapshot date until 7 full days); FantasyCalc\'s published 30-day change shows until local history covers it', 'Chart, Scout, player popup'],
         ['Trade History', 'Every Sleeper trade this season and last, graded at today\'s values on KTC, FC and Blend; trades over 30 days old are tagged "today\'s values". A trade with a pick that has already been used, or a player no longer on the value list, is marked Not graded and left out of the manager totals', 'League'],
         ['Playoff paths', 'From the same 2,000 simulated seasons: playoff odds if a team wins or loses next week, and if it wins out (shown when 20+ seasons take that path, else "needs … + help"). The path line shows only for teams between 5% and 95%; above or below that, the odds column says it (with "In / Out in every simulation" at the very ends). Percents print <1% / >99% rather than 0 / 100 when a few seasons go the other way', 'League'],
@@ -14074,7 +14072,7 @@
         ${isDst ? `<div class="text-[11px] font-semibold text-blue-700 dark:text-blue-300">${SF.dsort === 'proj' ? `Sorted by projected D/ST points, a total for ${wksTxt(lo, hi)} (a bye counts 0): each game = the betting line (the opponent's implied team total, the strongest D/ST signal) plus the defense's own points a game (${formTxt}) and that opponent's effect, both pulled toward average. ${lnNote}` : 'Sorted by matchup only (how generous the opponents are), ignoring how good each defense is and the betting lines. "Projected pts" adds them in.'}</div>` : ''}
         ${isK ? `<div class="text-[11px] font-semibold text-blue-700 dark:text-blue-300">${SF.dsort === 'proj' ? `Sorted by projected kicker points, a total for ${wksTxt(lo, hi)} (a bye counts 0): each game = the betting line (how much his team is favored by and its implied points, the main kicker signals), a small dome bonus or late-season outdoor cut, and the team's kicking points a game (${formTxt}) pulled toward average${PROJ.doc && PROJ.doc.wx ? '; this week\'s has the weather in it' : ''}. ${lnNote}` : 'Sorted by matchup only (kicking points the opposing defenses allow), ignoring the team\'s own offense and the betting lines. "Projected pts" adds them in.'}</div>` : ''}
         ${futW.length ? '' : `<div class="rounded-lg border border-amber-500/50 bg-amber-500/5 p-2 text-[11px] font-semibold text-amber-800 dark:text-amber-200">The ${esc(cur)} regular season is over, so this looks back at its last weeks. A new season's schedule shows here once its first week of stats is in.</div>`}
-        <div class="text-[11px] ${MUTED}">${isK ? `${wksTxt(lo, hi)} · K · rows are kickers by team; ${byProj ? 'cells: opponent and projected points (~ = no line yet, estimated)' : `cells grade the defense they face: ${SF.metric === 'pae' ? 'K points above expectation that defense allows' : 'K points that defense allows per game'}, ${formTxt}; opponent, rank (1 toughest · ${nD} easiest)`}, ${esc(ksc.label)}. Data through Week ${M.weeks}.` : isDst ? `${wksTxt(lo, hi)} · D/ST · rows are defenses to stream; cells grade the offense they face: ${SF.metric === 'pae' ? 'D/ST points above expectation that offense gives up (what each defense scored against it, minus that defense\'s average in its other games)' : 'D/ST points that offense gives up per game'}, ${formTxt} offense, ${esc(dsc.label)}. Cells: opponent, offense rank (1 toughest · ${nD} easiest), ${SF.metric === 'pae' ? 'PAE' : 'points'}. Data through Week ${M.weeks}.` : byEdge ? `${wksTxt(lo, hi)} · ${pos} · <b>Edge</b> = points a game a team's ${pos}s together should score above or below their own average, in ${statsScoringNow().league ? 'your league\'s' : 'standard PPR'} scoring, from ${byLine ? 'the points the defense allows and the betting line (implied team total against its usual). Easy and hard matchups usually differ by a point or two for the whole group' : `${E2 ? 'what each defense allows (this season and last), how the betting market rates the matchup, home or away, and playing indoors, all against the games the team has already played. In past seasons the 8 easiest next-4-week schedules beat the 8 hardest by about ' + SE2_GAP[pos].toFixed(1) + ' points a game for the whole group' : `the points each defense allows this season alone (${F.weeks < 1 || thisW <= 1 ? 'no games to go on yet' : 'last season\'s ratings or the betting lines haven\'t loaded'}). Easy and hard schedules usually differ by a point or two for the whole group`}`}, less for one starter. Cells: opponent, defense rank (1 toughest · ${nD} easiest), edge. Data through Week ${M.weeks}.${small ? ' <b>Small sample:</b> only ' + M.weeks + ' week' + (M.weeks === 1 ? '' : 's') + ' played.' : ''}${po.start && !synced ? ' Playoffs = Weeks 15–17 (sync a league for its own).' : ''}` : `${wksTxt(lo, hi)} · ${pos} · ${SF.metric === 'pae' ? `points above expectation allowed (what an offense scores at ${pos} vs that defense, minus its average in its other games)` : `raw ${pos} points allowed per game`}, ${formTxt} defense, in ${statsScoringNow().league ? 'your league\'s' : 'standard PPR'} scoring. Cells: opponent, defense rank (1 toughest · ${nD} easiest), ${SF.metric === 'pae' ? 'PAE' : 'points allowed'}. The small number by each team is its Edge: about how many points a game its ${pos}s together should score above or below their own average. Data through Week ${M.weeks}.${small ? ' <b>Small sample:</b> only ' + M.weeks + ' week' + (M.weeks === 1 ? '' : 's') + ' played.' : ''}${po.start && !synced ? ' Playoffs = Weeks 15–17 (sync a league for its own).' : ''}`}</div>`;
+        <div class="text-[11px] ${MUTED}">${isK ? `${wksTxt(lo, hi)} · K · rows are kickers by team; ${byProj ? 'cells: opponent and projected points (~ = no line yet, estimated)' : `cells grade the defense they face: ${SF.metric === 'pae' ? 'K points above expectation that defense allows' : 'K points that defense allows per game'}, ${formTxt}; opponent, rank (1 toughest · ${nD} easiest)`}, ${esc(ksc.label)}. Data through Week ${M.weeks}.` : isDst ? `${wksTxt(lo, hi)} · D/ST · rows are defenses to stream; cells grade the offense they face: ${SF.metric === 'pae' ? 'D/ST points above expectation that offense gives up (what each defense scored against it, minus that defense\'s average in its other games)' : 'D/ST points that offense gives up per game'}, ${formTxt} offense, ${esc(dsc.label)}. Cells: opponent, offense rank (1 toughest · ${nD} easiest), ${SF.metric === 'pae' ? 'PAE' : 'points'}. Data through Week ${M.weeks}.` : byEdge ? `${wksTxt(lo, hi)} · ${pos} · <b>Edge</b> = points a game a team's ${pos}s together should score above or below their own average, in ${statsScoringNow().league ? 'your league\'s' : 'standard PPR'} scoring, from ${byLine ? 'the points the defense allows and the betting line (implied team total against its usual). Easy and hard matchups usually differ by a point or two for the whole group' : `${E2 ? 'what each defense allows (this season and last), how the betting market rates the matchup, home or away, and playing indoors, all against the games the team has already played. In past seasons the 8 easiest next-4-week schedules beat the 8 hardest by about ' + SE2_GAP[pos].toFixed(1) + ' points a game for the whole group' : `the points each defense allows this season alone (${F.weeks < 1 || thisW <= 1 ? 'no games to go on yet' : 'last season\'s ratings or the betting lines haven\'t loaded'}). Easy and hard schedules usually differ by a point or two for the whole group`}`}, less for one starter. Cells: opponent, defense rank (1 toughest · ${nD} easiest), edge. Data through Week ${M.weeks}.${small ? ' <b>Small sample:</b> only ' + M.weeks + ' week' + (M.weeks === 1 ? '' : 's') + ' played.' : ''}${po.start && !synced ? ` Playoffs = Weeks 15–17 (${syncHint('sync a league for its own')}).` : ''}` : `${wksTxt(lo, hi)} · ${pos} · ${SF.metric === 'pae' ? `points above expectation allowed (what an offense scores at ${pos} vs that defense, minus its average in its other games)` : `raw ${pos} points allowed per game`}, ${formTxt} defense, in ${statsScoringNow().league ? 'your league\'s' : 'standard PPR'} scoring. Cells: opponent, defense rank (1 toughest · ${nD} easiest), ${SF.metric === 'pae' ? 'PAE' : 'points allowed'}. The small number by each team is its Edge: about how many points a game its ${pos}s together should score above or below their own average. Data through Week ${M.weeks}.${small ? ' <b>Small sample:</b> only ' + M.weeks + ' week' + (M.weeks === 1 ? '' : 's') + ' played.' : ''}${po.start && !synced ? ` Playoffs = Weeks 15–17 (${syncHint('sync a league for its own')}).` : ''}`}</div>`;
       let body;
       if (phone) {
         body = `<div class="space-y-2">${show.map(r => `<div class="rounded-lg border border-[#e3e6eb] dark:border-[#2a3039] p-2">
@@ -14413,7 +14411,7 @@
         }).join('');
         const li = (t, v) => `<li class="flex items-baseline gap-1.5"><button type="button" data-uvteam="${esc(t.tm)}" class="font-semibold hover:underline cursor-pointer">${esc(t.tm)}</button><span class="${MUTED} text-[10px]">${t.plays.toFixed(0)} plays/G · WR ${t.split.WR.toFixed(0)}% / RB ${t.split.RB.toFixed(0)}% / TE ${t.split.TE.toFixed(0)}% of targets</span><span class="ml-auto tabular-nums font-bold">${v}</span></li>`;
         const topX = TM.slice().sort((p, q) => q.y - p.y).slice(0, 6), topP = TM.slice().sort((p, q) => q.x - p.x).slice(0, 6);
-        const note = `<div class="text-[11px] ${MUTED}">${TM.length} teams · Weeks ${lo}–${hi}${xLag ? ` (xFP through Week ${xLag})` : ''} · team xFP/G in your league's rec / TE / pass TD / INT values.</div>`;
+        const note = `<div class="text-[11px] ${MUTED}">${TM.length} teams · Weeks ${lo}–${hi}${xLag ? ` (xFP through Week ${xLag})` : ''} · team xFP/G in ${activeLeague.id ? 'your league\'s' : 'standard'} rec / TE / pass TD / INT values.</div>`;
         uvPut(viewNote + note + info + svgWrap(grid + cross + dots + lab, 'Team pass rate vs team xFP/G')
           + `<div class="grid sm:grid-cols-2 gap-2">${box('Most team xFP/G', '(expected points a game)', topX.map(t => li(t, t.y.toFixed(1))).join(''))}${box('Highest pass rate', '(pass attempts share of plays)', topP.map(t => li(t, `${t.x.toFixed(1)}%`)).join(''))}</div>`);
         return;
@@ -14780,7 +14778,7 @@
       if (KP) note(`Proj = our kicker model: the betting line (how much his team is favored by and its implied points), a small dome bonus or late-season outdoor cut, and the team's kicking pace${PROJ.doc.wx ? `, moved by the weather in his game from ${WX_PROJ_H} hours before kickoff` : ''}. Graded against Sleeper's own kicker projections on 2018–2025, each season by weights fit on earlier ones: the better of two kickers 56.0% vs 53.9%, better in 7 of 8 seasons; average miss 3.66 vs 3.72 points.`);
       return out;
     }
-    // (Dec 18; owner: "why isn't my lffl league showing dst projections?") Stats → Projections D/ST view: one row per team
+    // (Dec 18; owner: "why isn't my [League C] league showing dst projections?") Stats → Projections D/ST view: one row per team
     // with a game this week, the same number Schedule Edge and the Matchups card show (dstProjector: the team's own D/ST
     // points a game, season form, with the opponent's effect and the posted line), in the league's DEF scoring
     // (defScoringNow; standard keys where the league starts no D/ST). Floored at 0 like the Matchups card. Sleeper's own
@@ -14967,7 +14965,7 @@
       const projHeat = r => { const a = heatPool[r.pos]; if (!a || a.length < 5 || !(r.v > 0)) return ''; if (r.v < a[0]) return ` data-heat${heatStyle(0)}`; let i = 0; while (i < a.length && a[i] <= r.v) i++; return ` data-heat${heatStyle((i - 1) / (a.length - 1))}`; };
       if (PROJ.pos === 'FLEX') rows = rows.filter(r => r.pos !== 'QB');
       else if (PROJ.pos !== 'ALL' && !isDP) rows = rows.filter(r => r.pos === PROJ.pos);
-      if (PROJ.owner === 'mine') rows = rows.filter(r => r.own === ME);
+      if (!owners.length) { /* no league in: the filter isn't on the page, so it doesn't count */ } else if (PROJ.owner === 'mine') rows = rows.filter(r => r.own === ME);
       else if (PROJ.owner === 'fa') rows = rows.filter(r => r.own == null);
       else if (PROJ.owner !== 'all') rows = rows.filter(r => r.own === PROJ.owner);
       rows.sort((a, b) => b.v - a.v);
@@ -15142,7 +15140,7 @@
       const box = document.getElementById('statsBox');
       if (!box) return;
       // Players | Schedule Edge | Usage Chart
-      STV.sub = STV.sub || 'players';
+      STV.sub = STV.sub || 'players'; if (!activeLeague.id) STV.owner = 'all';      // no league: no My team or Free agents left on
       document.querySelectorAll('[data-statssub]').forEach(b => { const on = b.dataset.statssub === STV.sub; b.classList.toggle('bg-blue-600', on); b.classList.toggle('text-white', on); b.setAttribute('aria-pressed', on); });
       if (NLON() && window.innerWidth < 640) { const L = ST_SORTS(STV.pos, STV.view === 'week'), el = document.getElementById('statsSort');   // a sort the phone doesn't offer (a computer's column) goes back to the usual one
         if (!L.some(x => x[0] === STV.sort)) STV.sort = L[0][0];
@@ -15181,7 +15179,7 @@
       }
       document.querySelectorAll('[data-statsview]').forEach(b => { const on = b.dataset.statsview === STV.view; b.classList.toggle('bg-blue-600', on); b.classList.toggle('text-white', on); b.setAttribute('aria-pressed', on); });
       document.querySelectorAll('[data-statspos]').forEach(b => { const on = b.dataset.statspos === STV.pos; b.classList.toggle('bg-blue-600', on); b.classList.toggle('text-white', on); b.setAttribute('aria-pressed', on); });
-      const oSel = document.getElementById('statsOwner'); if (oSel) { oSel.value = STV.owner; oSel.disabled = !owners.length; }
+      const oSel = document.getElementById('statsOwner'); if (oSel) { oSel.value = STV.owner; oSel.disabled = !owners.length; oSel.hidden = !activeLeague.id; }
       const ouSel = document.getElementById('statsOU'); if (ouSel) { ouSel.value = STV.ou; ouSel.classList.toggle('hidden', STV.view === 'week'); ouSel.title = ST_DXP_TIP; }
       const mSel = document.getElementById('statsMinG'); if (mSel) { mSel.value = String(STV.minG); mSel.disabled = STV.view === 'week' || !!STV.q.trim(); mSel.title = STV.q.trim() ? 'Search shows every player with 1+ game' : ''; }
       const current = F.season === STATS.index.current && !F.final;
@@ -15928,6 +15926,18 @@
         toast(`${lg.name}: you are now ${next}.`);
         renderSavedLeaguesModal();
       });
+      // by username: a line per league, with a button for each and one for them all
+      let FOUND = null; const foundDraw = () => { const box = document.getElementById('foundLeagues'); if (!box) return; const X = FOUND; if (!X || !X.list) { box.textContent = (X && X.say) || ''; return; }
+        const left = X.list.filter(l => !lgHave(l.id)), dyn = left.filter(l => l.kind > 0), all = dyn.length ? dyn : left;
+        box.innerHTML = `${X.head ? `<p class="pb-1 font-semibold">${esc(X.head)}</p>` : ''}<ul class="divide-y divide-[#eef0f4] dark:divide-[#232933]">${X.list.map(l => `<li class="py-1.5 flex items-center justify-between gap-2"><div class="min-w-0"><div class="font-semibold truncate">${esc(l.name)}</div><div class="text-[11px] ${MUTED}">${l.season || ''} · ${l.numTeams} teams · ${l.kind == null ? '' : `${['redraft', 'keeper', 'dynasty'][l.kind] || 'other'} · `}${l.isSf ? 'superflex' : '1 QB'}</div></div>${lgHave(l.id) ? `<span class="shrink-0 text-[11px] font-semibold ${MUTED}">Added</span>` : `<button type="button" data-addfound="${esc(l.id)}" aria-label="Add ${esc(l.name)}" class="shrink-0 min-h-[44px] sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-bold text-blue-700 dark:text-blue-300 border border-blue-500/40 cursor-pointer">Add</button>`}</li>`).join('')}</ul>${all.length > 1 ? `<button type="button" data-addfound="all" class="w-full mt-2 min-h-[44px] sm:min-h-0 py-2 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer">Add all ${all.length}${dyn.length ? ' dynasty and keeper leagues' : ''}</button>` : ''}`; };
+      lgOffer = rows => { FOUND = { list: rows.map(r => r.meta), by: Object.fromEntries(rows.map(r => [r.meta.id, { me: r.me, set: r.set }])), head: `The link you opened has ${rows.length === 1 ? 'a league' : `${rows.length} leagues`} you don't have here. Add only what's yours.` }; document.getElementById('btnOpenLeagueModal')?.click(); foundDraw(); };
+      document.getElementById('findLeagues')?.addEventListener('submit', async e => { e.preventDefault(); const name = (document.getElementById('findName').value || '').trim(); if (!name) { FOUND = { say: 'Type your Sleeper username first.' }; foundDraw(); return; }
+        const my = FOUND = { say: 'Asking Sleeper…' }; foundDraw(); let r = null; try { const F = await leaguesOfName(name); r = !F ? { say: `Sleeper has nobody called ${name}. Check the spelling.` } : F.list.length ? F : { say: `${name} is in no NFL league on Sleeper this season.` }; } catch (x) { r = { say: "Sleeper isn't answering right now. Try again in a minute." }; }
+        if (FOUND === my) { FOUND = r; foundDraw(); } });
+      document.getElementById('foundLeagues')?.addEventListener('click', e => { const b = e.target.closest('[data-addfound]'); if (!b || !FOUND || !FOUND.list) return; const k = b.dataset.addfound, left = FOUND.list.filter(l => !lgHave(l.id)), dyn = left.filter(l => l.kind > 0);
+        const n = addLeagues((k === 'all' ? (dyn.length ? dyn : left) : left.filter(l => l.id === k)).map(meta => ({ meta, me: FOUND.me, ...(FOUND.by || {})[meta.id] }))); foundDraw(); if (n) toast(n > 1 ? `Added ${n} leagues.` : `Added ${k === 'all' ? 'your league' : (FOUND.list.find(l => l.id === k) || {}).name}.`); });
+      document.getElementById('btnMyLink')?.addEventListener('click', () => copyText(myLink()));
+      document.getElementById('btnMyMark')?.addEventListener('click', () => { if (myBar()) { const t = 'Your leagues are in the address bar now. Bookmark this page, or add it to your home screen.', p = document.getElementById('myLinkSay'); if (p) p.textContent = t; toast(t); } else copyText(myLink()); });   // leaguesFromLink takes it out again on the next load
       document.getElementById('btnAddLeague')?.addEventListener('click', async () => {
         const raw = (document.getElementById('newLeagueInput')?.value || '').trim();
         const user = (document.getElementById('newLeagueUser')?.value || '').trim();
@@ -15940,7 +15950,7 @@
           const old = savedLeagues.find(l => l.id !== meta.id && l.id === meta.prevId);   // (Dec 24) last season's league, renewed: this one takes its place, with your settings
           if (old && !savedLeagues.some(l => l.id === meta.id)) savedLeagues[savedLeagues.indexOf(old)] = renewed(old, meta.id, meta);
           const idx = savedLeagues.findIndex(l => l.id === meta.id), was = savedLeagues[idx] || {};
-          const entry = { ...was, ...meta, me: user || was.me || '', qbValMode: was.qbValMode || 'auto', ...(savedLeagues.some(l => l.id !== meta.id && (l.was || []).includes(meta.id)) ? { keep: true } : {}) };   // keep: last season's league, added back to look at. No username: the league is shown with no team as yours; one already here keeps its own, and its settings
+          const entry = { ...(idx < 0 ? lgNew(meta) : was), ...meta, me: user || was.me || '', qbValMode: was.qbValMode || 'auto', ...(savedLeagues.some(l => l.id !== meta.id && (l.was || []).includes(meta.id)) ? { keep: true } : {}) };   // keep: last season's league, added back to look at. No username: the league is shown with no team as yours; one already here keeps its own, and its settings
           if (idx >= 0) savedLeagues[idx] = entry;
           else savedLeagues.push(entry);
           activeLeague = { ...entry };
@@ -16247,7 +16257,7 @@
         if (delLeague) {
           savedLeagues = savedLeagues.filter(l => l.id !== delLeague.dataset.delleague);
           if (activeLeague.id === delLeague.dataset.delleague) {
-            activeLeague = { ...savedLeagues[0] };
+            activeLeague = { ...(savedLeagues[0] || NO_LEAGUE) };
             applyActiveLeagueConfig();
             syncLiveSleeperAndFC(false);
           }
@@ -16291,6 +16301,7 @@
         if (h !== st.tab) { if (pmIsOpen()) closePm(); switchTab(h); }
       });   // (Gemini) an open player card closes first
       syncLiveSleeperAndFC(true);
+      leaguesFromLink();
     });
   })();
   </script>

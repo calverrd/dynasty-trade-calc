@@ -2,7 +2,7 @@ name: Prediction log
 run-name: "${{ (github.event.schedule || inputs.slot) && format('Prediction log [{0}]', github.event.schedule || inputs.slot) || 'Prediction log' }}"
 
 # Freezes what the site says each week, before the games, so it can be graded later (scripts/log/page_log.mjs).
-# Opens the live page headless in each built-in league and writes data/pred-log/<date>.json:
+# Opens the live page headless in each of the owner's leagues (the secret MY_LEAGUES; none is built into the page any more, Dec 30) and writes data/pred-log/<date>.json:
 #   - the Contender / Rebuilder tags on every tagged player (and the rule behind each), plus the untagged players
 #   - the top 10 waiver adds in each mode (balanced, compete, rebuild; balanced by trend and by usage too), plus the
 #     league's free agents with a value
@@ -77,6 +77,8 @@ jobs:
       - name: Log the page
         id: log
         continue-on-error: true
+        env:
+          MY_LEAGUES: ${{ secrets.MY_LEAGUES }}   # the owner's leagues, as the link the site gives (scripts/my_leagues.mjs)
         run: |
           m=$(date -u +%-m)
           if [ "$m" -ge 2 ] && [ "$m" -le 8 ]; then export CARDS_ONLY=1; fi

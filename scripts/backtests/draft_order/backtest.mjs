@@ -2,13 +2,12 @@
 // Runs the page's own playoffRun (lifted from index.html) on last season's bracket, cut off after each round, and compares with the order the league really drafted in (the draft's
 // slot_to_roster_id). Beside it: worst record first for the whole playoff field, the rule the page had. Prints pooled numbers and League A-D only: no league id, league name or team name.
 // Usage: node scripts/backtests/draft_order/backtest.mjs [index.html]
-import fs from 'fs'; import path from 'path'; import { execFileSync } from 'child_process'; import { fileURLToPath } from 'url';
+import fs from 'fs'; import path from 'path'; import { execFileSync } from 'child_process'; import { fileURLToPath } from 'url'; import { needLeagues } from '../../my_leagues.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..'), HTML = fs.readFileSync(process.argv[2] || path.join(ROOT, 'index.html'), 'utf8');
 const fn = n => { const i = HTML.indexOf(`    function ${n}(`), j = HTML.indexOf('\n    }\n', i); if (i < 0 || j < 0) throw new Error(`no ${n} in the page`); return HTML.slice(i, j + 6); };
 const playoffRun = new Function(`${fn('brTitleGames')}\n${fn('playoffRun')}\nreturn playoffRun;`)();
 const get = p => { for (let a = 0; a < 3; a++) { try { return JSON.parse(execFileSync('curl', ['-sS', '-f', '-m', '40', `https://api.sleeper.app/v1/${p}`], { stdio: ['ignore', 'pipe', 'ignore'] }).toString()); } catch (e) { /* again */ } } throw new Error('Sleeper kept failing'); };   // no path printed: it carries a league id
-const L = HTML.slice(HTML.indexOf('const DEFAULT_LEAGUES = ['), HTML.indexOf('];', HTML.indexOf('const DEFAULT_LEAGUES = [')));
-const LEAGUES = [...L.matchAll(/id: '(\d+)'[\s\S]*?draftOrder: '(\w+)'/g)].map((m, i) => ({ k: 'ABCD'[i], id: m[1], maxpf: m[2] === 'maxpf' }));
+const LEAGUES = needLeagues().map((l, i) => ({ k: 'ABCD'[i], id: l.id, maxpf: l.maxpf }));   // (Dec 30 2026) the owner's own link; they were built into the page
 const pf = r => r.settings.fpts + (r.settings.fpts_decimal || 0) / 100, wins = r => r.settings.wins + 0.5 * (r.settings.ties || 0), mpf = r => (r.settings.ppts || 0) + (r.settings.ppts_decimal || 0) / 100;
 // the bracket as it stood once round r was settled: no later results, and only the teams known by then (round r + 1's, and before any game the ones with a bye)
 const cut = (B, r) => { const one = new Set(B.filter(e => Number(e.r) === 1).flatMap(e => [e.t1, e.t2])), t = (e, k) => (Number(e.r) <= r + 1 || (Number(e.r) === 2 && !one.has(e[k])) ? e[k] : null);

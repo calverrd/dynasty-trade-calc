@@ -59,7 +59,7 @@ async function open(net, o = {}) {
   S.saved = () => page.evaluate(() => ({ on: localStorage.getItem('dtv_hub_active_league_v2'), all: JSON.parse(localStorage.getItem('dtv_hub_leagues_v2')).map(l => [l.name, l.me, l.draftOrder, l.qbValMode].join(' ')).join(' | ') }));
   return S;
 }
-const SAVED = 'Alpha Team1 standings auto | Bravo Team2 maxpf sf', ASK = /no league synced|sync a (sleeper )?league|sync league rosters|add your sleeper league/i;
+const SAVED = 'Alpha Team1 standings auto | Bravo Team2 maxpf sf', ASK = /no league synced|sync a (sleeper )?league|sync league rosters|add your (sleeper )?league/i;
 const lines = (T, re) => Object.entries(T).flatMap(([t, x]) => x.split('\n').filter(l => re.test(l)).map(l => `${t}: ${l.trim().slice(0, 90)}`));
 const done = async (S, m) => { ok(`${m}: no page errors`, !S.errs.length, S.errs.slice(0, 2)); await S.ctx.close(); };
 
@@ -148,7 +148,7 @@ if (want('T')) {
 }
 // ---------------------------------------------------------------- N. none saved, a wrong ID, a phone
 if (want('N')) {
-  const S = await open({ A: 0, B: 0 }, { only: 1 }); await S.in('A'); await S.ev(`(savedLeagues = [], activeLeague = {}, applyActiveLeagueConfig(), syncLiveSleeperAndFC(false))`); await S.failed(); await sleep(500); ok('N. no league saved: that\'s when it says so', /^No league synced yet Add your Sleeper league/.test(await S.league()), await S.league()); await S.ctx.close();
+  const S = await open({ A: 0, B: 0 }, { only: 1 }); await S.in('A'); await S.ev(`(savedLeagues = [], activeLeague = {}, applyActiveLeagueConfig(), syncLiveSleeperAndFC(false))`); await S.failed(); await sleep(500); ok('N. no league saved: that\'s when it says so', /^No league added yet Add your Sleeper league/.test(await S.league()), await S.league()); await S.ctx.close();
 }
 if (want('N')) {
   const S = await open({ A: 0, B: 0 }); await S.in('A'); await S.page.evaluate(() => { document.getElementById('btnOpenLeagueModal').click(); document.getElementById('newLeagueInput').value = '900000000000000009'; document.getElementById('btnAddLeague').click(); }); await sleep(900); const x = await S.page.$eval('#leagueModalStatus', e => e.textContent);
