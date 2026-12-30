@@ -56,12 +56,12 @@ ok("6. a changed week file is refused", "aren't the ones" in R.passed(D["season"
 ok("6b. before the season is over his odds stop at game 15 (QB 16), however many games his teams have played", [R.shown(k, one) for k, one in ((3, False), (15, False), (16, False), (17, False), ("16", False), (15, True), (16, True), (17, True))] == [3, 15, 15, 15, 15, 15, 16, 16])
 bad = [r[0] for p, v in D["pos"].items() if not v["over"] for r in v["rows"] if r[1] == D["season"] and (len(r[v["fields"].index("v")]) != R.shown(r[v["fields"].index("k")], p == "QB") or None in r[v["fields"].index("v")])]; ok("6b. on the page: a number after every game that counts, none missing", not bad, bad[:5])
 
-def one_game_more(broken=False):
-    """the real builder on a copy of the site, with one more team game for a rookie whose odds after game 15 are in (this season's, not a QB); None when there's nobody (a season just started or over). broken: the builder as it was before Dec 29"""
+def one_game_more(broken=False, order=("wr", "rb", "te")):
+    """the real builder on a copy of the site, with one more team game for a rookie whose odds after game 15 are in (this season's, not a QB; the first position in order that has one); None when there's nobody (a season just started or over). broken: the builder as it was before Dec 29"""
     with tempfile.TemporaryDirectory() as d:
         shutil.copytree(os.path.join(ROOT, "scripts", "backtests"), os.path.join(d, "scripts", "backtests"), ignore=lambda at, names: [n for n in names if n.startswith("locked") or (at.endswith("backtests") and n not in ("rookies_v2", "prospects_v3", "refresh"))]); [os.symlink(os.path.join(ROOT, "scripts", n), os.path.join(d, "scripts", n)) for n in os.listdir(os.path.join(ROOT, "scripts")) if n != "backtests"]; os.makedirs(os.path.join(d, "data")); shutil.copy(os.path.join(ROOT, "data", "rookie-y2.json"), os.path.join(d, "data"))
         lab = os.path.join(d, "scripts", "backtests", "rookies_v2"); who = None
-        for p in ("wr", "rb", "te"):
+        for p in order:
             f = os.path.join(lab, f"{p}_current.csv"); T = list(csv.DictReader(open(f, encoding="utf-8"))); r = next((r for r in T if r["yr"] == str(D["season"]) and r["y1"] == "" and r.get("y24_g15")), None)
             if r and not who:
                 r["team_games"] = "16"; who = (p.upper(), r["name"])
@@ -71,10 +71,11 @@ def one_game_more(broken=False):
         q = subprocess.run([sys.executable, os.path.join(lab, "make_beta_json.py")], capture_output=True, text=True); f = os.path.join(d, "data", "rookies-beta.json"); row = None
         if q.returncode == 0: v = json.load(open(f, encoding="utf-8"))["pos"][who[0]]; row = next(dict(zip(v["fields"], r)) for r in v["rows"] if r[0] == who[1] and r[1] == D["season"])
         return q.returncode, who, row, q.stderr[-300:]
-lib = all(importlib.util.find_spec(m) for m in ("pandas", "sklearn")); a, b = (one_game_more(), one_game_more(True)) if lib else (None, None)
+lib = all(importlib.util.find_spec(m) for m in ("pandas", "sklearn")); a, b, te = (one_game_more(), one_game_more(True), one_game_more(order=("te",))) if lib else (None, None, None)
 if not lib: print("     6b. (pandas or scikit-learn isn't installed: the builder isn't run here)")
 elif a is None: print("     6b. (nobody this season has odds after game 15 yet, or the season is over: the builder isn't run on a 16-game rookie today)")
 else: ok("6b. the builder itself, on a rookie with 16 team games before the season is over: it finishes, says 16 games and shows 15 numbers", a[0] == 0 and a[2]["k"] == 16 and len(a[2]["v"]) == 15 and None not in a[2]["v"], a); ok("6b. (as it was before the fix, it stops there)", b[0] != 0 and "TypeError" in b[3], b)
+if te: ok("6b. a tight end whose teams have played 16 games before the season is over keeps his draft-day odds: his page numbers don't start moving until game 16 is counted", te[0] == 0 and te[2]["k"] == 16 and te[2]["h"] == te[2]["dd"], te)
 
 # ---------------------------------------------------------------- 7. what changed
 NOW, W = D["season"], D["through"]; text = open(os.path.join(LAB, "wr_weeks.csv"), encoding="utf-8").read(); H, *body = text.splitlines(); at = {c: i for i, c in enumerate(H.split(","))}; mine = [i for i, l in enumerate(body) if l.split(",")[at["yr"]] == str(NOW)]
