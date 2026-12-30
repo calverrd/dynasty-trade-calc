@@ -303,6 +303,7 @@ def main():
                 tm = r[5]
                 if tm and tm in ko and t < ko[tm]:
                     row, wxs, cut = (r, s["run"]), (s.get("wx") or {}).get(tm) or {}, sid in (s.get("missed") or [])
+                    size = s.get("missed_cut", MISSED_CUT)   # the size that run took off; logs before Dec 30 don't say, and took off 1
             first = next((s["p"][sid] for s, t in zip(snaps, runs) if sid in s["p"] and s["p"][sid][5] in ko and t < ko[s["p"][sid][5]]), None)
             if row is None or first is None:
                 continue
@@ -322,7 +323,7 @@ def main():
                 if rec["ranked"] and len(r) > 10 and r[10] is not None:
                     rec.update(no_ranks=float(r[10]))
                 if cut and float(r[8]) > 0:
-                    rec.update(no_cut=float(r[8]) + MISSED_CUT * (1 + float(wxs.get(pos) or 0) / 100))
+                    rec.update(no_cut=float(r[8]) + size * (1 + float(wxs.get(pos) or 0) / 100))
             f0 = list(first); f0[2] = sl_ppr(f0)
             if f0[0] is not None and f0[2] is not None:
                 rec.update(ours_first=f0[0], sleeper_first=f0[2], blend_first=f0[2] + wt * (f0[0] - f0[2]))

@@ -107,6 +107,8 @@ ok("missed practice: one man (not the one cut to 0, nor the old row without a sh
 ok("his point goes back on with the weather: 9.9 + 0.9 = 10.8, a miss of 1.2 for 2.1", abs(M["WR"]["no_cut"]["mae"] - 1.2) < 2e-3 and abs(M["WR"]["shown"]["mae"] - 2.1) < 2e-3, M.get("WR"))
 ok("the record's own numbers don't move with the new blocks", w3["final"]["QB"] == w["final"]["QB"], w3["final"]["QB"])
 ok("a week whose log has neither: no block", "ranks" not in w and "missed_practice" not in w, sorted(w))
+w5 = run(full, snaps=sn, extra={"missed": ["103"], "missed_cut": 2.0, "wx": {"AAA": {"WR": -10.0}}})
+ok("a run that took off 2 gets 2 back, whatever the size is now: 9.9 + 1.8 = 11.7, a miss of 0.3", abs(w5["missed_practice"]["WR"]["no_cut"]["mae"] - .3) < 2e-3, w5.get("missed_practice"))
 w4 = run(full, snaps=sn, extra={"wx": {"AAA": {"WR": -10.0}}})
 ok("injection: nobody named as missed, no block", "missed_practice" not in w4 and "ranks" in w4, sorted(w4))
 print("## Scorecard: QB interception rule and who counts as played\n" + "\n".join("- " + p for p in passes) + ("\n## FAIL\n" + "\n".join("- " + f for f in fails) if fails else ""))

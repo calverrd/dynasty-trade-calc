@@ -51,6 +51,9 @@ with tempfile.TemporaryDirectory() as t:      # J30: a team that has moved since
     pd.DataFrame([dict(season=2018, game_type="REG", week=w, home_team=h, away_team=a) for w in range(1, 11) for h, a in (("OAK", "KC"), ("SD", "STL"))]).to_csv(f"{t}/games.csv")
     df_, tg_ = M.load(t, [2018]); f_ = M.cutoff_frame(df_, tg_, 2018, 6).set_index("pid")
     ok("a team that has moved since keeps its schedule, and its players their rows", set(tg_.team) == set(tg_.opp) == {"LV", "KC", "LAC", "LA"} and sorted(f_.index) == ["a", "b"] and f_.ros_team_games["a"] == 4 == f_.ros_games["a"] and f_.team_games_to["a"] == 6, f_[["ros_team_games", "ros_games"]].to_dict())
+    pd.DataFrame([dict(season=2018, game_type="REG", week=w, home_team="XYZ", away_team="KC") for w in range(1, 11)]).to_csv(f"{t}/games.csv"); said = io.StringIO()
+    with redirect_stdout(said): M.load(t, [2018])
+    ok("a team with stat lines and no games on the schedule is named, not dropped without a word", "WARNING" in said.getvalue() and "(2018, 'LV')" in said.getvalue() and "'KC'" not in said.getvalue(), said.getvalue())
 # what happened, written here by hand from the counts read before the test (PLAN_2.md): ruled out, 33% / 51% / 67% played 1 / 2 / 3 games later; on IR, one game past the minimum about 1 in 7
 ok("ruled out: about a third are back for the next game, half for the one after, two thirds for the third", all(abs(one("WR", .95, "Out", 0, k) - v) < .06 for k, v in ((1, .33), (2, .51), (3, .67))), [one("WR", .95, "Out", 0, k) for k in (1, 2, 3)])
 ok("IR: put on it this week, nobody for four games, then about 1 in 7 or fewer", [one("RB", .9, "IR", 0, k) for k in range(4)] == [0] * 4 and .05 < one("RB", .9, "IR", 0, 4) < .15)
