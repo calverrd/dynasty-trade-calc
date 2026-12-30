@@ -36,9 +36,9 @@ def prospects(root=ROOT, data=None):
     """{position: one row a drafted prospect of a class that has finished Years 1-3}: a (2.0's sort, its odds at six marks added up in points), an (its odds at the mark), o (the original's odds). b3: best two of Years 1-3 (QB: best one); b4: Years 2-4, where finished; any: best season so far, what the original's odds are about at WR, RB and TE"""
     P, N = data or (load("prospects-beta.json", root), load("rookies-beta.json", root)); out, gone = {}, []
     for p in POS:
-        v = P["pos"][p]; R = [dict(zip(v["fields"], r)) for r in v["rows"]]; by = {(r["yr"], r["n"]) for r in R}; f = load(f"predraft-{p.lower()}.json", root); gone += [(p, r["yr"], r["n"]) for r in (dict(zip(f["fields"], x)) for x in f["rows"]) if (r["yr"], r["n"]) not in by]; w = N["pos"][p]; b4 = {(r["yr"], r["pk"]): r["b"] for r in (dict(zip(w["fields"], x)) for x in w["rows"])}
+        v = P["pos"][p]; R = [dict(zip(v["fields"], r)) for r in v["rows"]]; by = {(r["yr"], r["n"]) for r in R}; f = load(f"predraft-{p.lower()}.json", root); gone += [(p, r["yr"], r["n"]) for r in (dict(zip(f["fields"], x)) for x in f["rows"]) if (r["yr"], r["n"]) not in by and r["p14" if p == "WR" else "ph"] is not None]; w = N["pos"][p]; b4 = {(r["yr"], r["pk"]): r["b"] for r in (dict(zip(w["fields"], x)) for x in w["rows"])}
         out[p] = dict(rows=[dict(yr=r["yr"], pk=r["pk"], n=r["n"], a=r["x"], an=r["h"], o=r["now"], b3=r["b2s"], b4=b4.get((r["yr"], r["pk"])), any=r["bs"]) for r in R if r["yr"] <= P["done"] and r["b2s"] is not None], hn=v["head"])
-    return out, gone
+    return out, gone, P.get("held", [])
 
 
 def pairs(s, f, yr):
@@ -119,10 +119,10 @@ def missing(gone, held, page): return [f"4. {page}: on the original, not on 2.0:
 
 
 def main(out):
-    L = []; say = lambda s="": (print(s, flush=True), L.append(str(s))); mute = lambda *_: None; assert not os.path.exists(out), "OUT is there already"; R, g1, held = rookies(); P, g2 = prospects(); cl = lambda D: sorted({x["yr"] for p in POS for x in D[p]["rows"]}); a, b = cl(R), cl(P)
+    L = []; say = lambda s="": (print(s, flush=True), L.append(str(s))); mute = lambda *_: None; assert not os.path.exists(out), "OUT is there already"; R, g1, held = rookies(); P, g2, held2 = prospects(); cl = lambda D: sorted({x["yr"] for p in POS for x in D[p]["rows"]}); a, b = cl(R), cl(P)
     say(f"# J85, the 2.0 pages beside the originals. Rookies: classes {a[0]}-{a[-1]} ({len(a)}), " + ", ".join(f"{p} {len(R[p]['rows'])}" for p in POS) + f", men both pages have odds for. Prospects: classes {b[0]}-{b[-1]} ({len(b)}), " + ", ".join(f"{p} {len(P[p]['rows'])}" for p in POS) + ". Every class held out by both pages. 95% ranges by redrawing classes, for reading; the stops go by the luck number\n\n## Rookies: the order (odds at each page's own mark)")
-    stops, _ = grade_rookies(R, say); say("\n## Rookies: do the odds come in as said"); stops += honest(R, say); say("\n## Prospects: the order (2.0 by the sort the page opens on, the original by its odds)"); stops += grade_prospects(P, say); stops += missing(g1, held, "Rookies") + missing(g2, [], "Prospects")
-    say(f"\n## The stops: " + ("; ".join(stops) if stops else "none fired")); say(f"Left off Rookies 2.0 on purpose for now: classes {held}, {sum(y in held for _, y, _ in g1)} men")
+    stops, _ = grade_rookies(R, say); say("\n## Rookies: do the odds come in as said"); stops += honest(R, say); say("\n## Prospects: the order (2.0 by the sort the page opens on, the original by its odds)"); stops += grade_prospects(P, say); stops += missing(g1, held, "Rookies") + missing(g2, held2, "Prospects")
+    say(f"\n## The stops: " + ("; ".join(stops) if stops else "none fired")); say(f"Held back on purpose for now: Rookies 2.0 classes {held}, {sum(y in held for _, y, _ in g1)} men; Prospects 2.0 classes {held2}, {sum(y in held2 for _, y, _ in g2)} men. In January nobody may be")
     f = [bool(grade_rookies(R, mute, seed=s, flip=True)[0] + [x for x in grade_prospects(P, mute, flip=True, seed=s) if x[0] in "12"]) for s in range(200)]; say(f"\n## What this check can see\nIf neither page were better (each class's leads turned round at random, 200 times), stops 1 and 2 would still fire somewhere in {np.mean(f):.0%} of tries")
     for w in (.5, 1, 1.5, 2): z = [grade_rookies(R, mute, noise=w, seed=s) for s in range(20)]; say(f"Rookies 2.0 made worse on purpose (noise of {w} on its log-odds): order at the season's end {np.mean([q[1] for q in z]):+.1%} against the original's, averaged over positions; stops 1 or 2 fire in {sum(bool(q[0]) for q in z)} of 20")
     open(out, "w").write("\n".join(L) + "\n")

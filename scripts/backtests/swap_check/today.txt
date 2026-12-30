@@ -1,0 +1,56 @@
+# J85, the 2.0 pages beside the originals. Rookies: classes 2011-2022 (12), WR 284, RB 208, TE 106, QB 75, men both pages have odds for. Prospects: classes 2011-2023 (13), WR 414, RB 283, TE 183, QB 150. Every class held out by both pages. 95% ranges by redrawing classes, for reading; the stops go by the luck number
+
+## Rookies: the order (odds at each page's own mark)
+  WR, Games 4 to 15, 2.0's target, Years 2-4: 2.0 87.1%, original 86.3%, draft order 77.8%. 2.0 minus original +0.8% [+0.1%, +1.7%], better in 8 of 12; minus draft order +9.3% [+6.3%, +12.5%], better in 11 of 12
+  WR, Games 4 to 15, the original's, best season of Years 2-3: 2.0 86.5%, original 85.8%, draft order 76.6%. 2.0 minus original +0.8% [+0.0%, +1.6%], better in 7 of 12; minus draft order +9.9% [+6.6%, +13.0%], better in 11 of 12
+  WR, the season's end, 2.0's target, Years 2-4: 2.0 88.7%, original 88.2%, draft order 79.1%. 2.0 minus original +0.5% [-0.8%, +1.7%], better in 8 of 12; minus draft order +9.5% [+5.9%, +13.0%], better in 11 of 12
+  WR, the season's end, the original's, best season of Years 2-3: 2.0 87.8%, original 87.3%, draft order 77.9%. 2.0 minus original +0.6% [-0.6%, +1.9%], better in 8 of 12; minus draft order +9.9% [+6.0%, +13.4%], better in 11 of 12
+  RB, Games 4 to 15, 2.0's target, Years 2-4: 2.0 84.4%, original 83.4%, draft order 80.1%. 2.0 minus original +1.0% [-0.4%, +2.4%], better in 9 of 12; minus draft order +4.3% [+1.9%, +6.5%], better in 10 of 12
+  RB, Games 4 to 15, the original's, best season of Years 2-3: 2.0 84.4%, original 83.3%, draft order 79.8%. 2.0 minus original +1.1% [-0.3%, +2.4%], better in 8 of 12; minus draft order +4.6% [+2.0%, +7.1%], better in 10 of 12
+  RB, the season's end, 2.0's target, Years 2-4: 2.0 85.9%, original 83.6%, draft order 79.7%. 2.0 minus original +2.3% [+0.6%, +4.2%], better in 9 of 12; minus draft order +6.2% [+3.3%, +9.4%], better in 10 of 12
+  RB, the season's end, the original's, best season of Years 2-3: 2.0 85.7%, original 83.3%, draft order 79.1%. 2.0 minus original +2.5% [+0.5%, +4.4%], better in 10 of 12; minus draft order +6.6% [+3.4%, +10.1%], better in 11 of 12
+  TE, Games 4 to 15, 2.0's target, Years 2-4: 2.0 80.5%, original 79.2%, draft order 76.9%. 2.0 minus original +1.3% [-7.0%, +8.7%], better in 4 of 10; minus draft order +3.6% [+0.2%, +7.7%], better in 7 of 10
+  TE, Games 4 to 15, the original's, best season of Years 2-3: 2.0 79.1%, original 79.4%, draft order 74.6%. 2.0 minus original -0.3% [-7.4%, +8.1%], better in 4 of 10, as far behind by luck 0.473; minus draft order +4.4% [+0.1%, +9.7%], better in 6 of 10
+  TE, the season's end, 2.0's target, Years 2-4: 2.0 80.6%, original 79.7%, draft order 76.9%. 2.0 minus original +0.9% [-5.1%, +8.0%], better in 7 of 10; minus draft order +3.7% [-2.4%, +11.4%], better in 7 of 10
+  TE, the season's end, the original's, best season of Years 2-3: 2.0 80.4%, original 80.7%, draft order 74.9%. 2.0 minus original -0.3% [-7.6%, +7.7%], better in 6 of 10, as far behind by luck 0.459; minus draft order +5.5% [-1.4%, +13.9%], better in 7 of 10
+  QB, Games 4 to 15, 2.0's target, Years 2-4: 2.0 81.6%, original 84.0%, draft order 69.6%. 2.0 minus original -2.4% [-9.6%, +4.8%], better in 2 of 12, as far behind by luck 0.266; minus draft order +11.9% [+5.1%, +19.2%], better in 10 of 12
+  QB, Games 4 to 15, the original's, best season of Years 2-3: 2.0 82.4%, original 85.6%, draft order 71.3%. 2.0 minus original -3.2% [-10.2%, +4.4%], better in 4 of 12, as far behind by luck 0.206; minus draft order +11.1% [+4.7%, +18.6%], better in 11 of 12
+  QB, the season's end, 2.0's target, Years 2-4: 2.0 87.4%, original 87.4%, draft order 75.2%. 2.0 minus original -0.0% [-4.6%, +5.9%], better in 2 of 12, as far behind by luck 0.492; minus draft order +12.2% [+6.7%, +18.0%], better in 10 of 12
+  QB, the season's end, the original's, best season of Years 2-3: 2.0 89.5%, original 89.7%, draft order 77.4%. 2.0 minus original -0.2% [-4.4%, +5.1%], better in 2 of 12, as far behind by luck 0.477; minus draft order +12.1% [+7.3%, +17.5%], better in 10 of 12
+
+## Rookies: do the odds come in as said
+  WR, 2.0, 14+ on its own label: 284 rookies, said 41.7, did 44; takes 50% off the error of knowing only how often it happens
+  WR, original, 14+ on its own label: 284 rookies, said 46.7, did 49; takes 39% off the error of knowing only how often it happens
+  RB, 2.0, 14+ on its own label: 208 rookies, said 30.2, did 31; takes 22% off the error of knowing only how often it happens
+  RB, original, 15+ on its own label: 208 rookies, said 33.5, did 31; takes 20% off the error of knowing only how often it happens
+  TE, 2.0, 12+ on its own label: 106 rookies, said 15.9, did 16; takes 22% off the error of knowing only how often it happens
+  TE, original, 12+ on its own label: 106 rookies, said 16.5, did 18; takes 22% off the error of knowing only how often it happens
+  QB, 2.0, 20+ on its own label: 75 rookies, said 24.5, did 27; takes 19% off the error of knowing only how often it happens
+  QB, original, 20+ on its own label: 75 rookies, said 21.7, did 25; takes 23% off the error of knowing only how often it happens
+  all four, 2.0: 0-10% said 3% did 4% (17 of 401, luck 0.12); 10-25% said 16% did 12% (14 of 114, luck 0.30); 25-50% said 37% did 40% (34 of 86, luck 0.68); 50-70% said 59% did 70% (26 of 37, luck 0.21); 70-100% said 82% did 77% (27 of 35, luck 0.53)
+  all four, original: 0-10% said 3% did 4% (17 of 400, luck 0.30); 10-25% said 16% did 17% (18 of 103, luck 0.70); 25-50% said 37% did 37% (34 of 92, luck 1.00); 50-70% said 59% did 68% (27 of 40, luck 0.31); 70-100% said 85% did 71% (27 of 38, luck 0.04)
+
+## Prospects: the order (2.0 by the sort the page opens on, the original by its odds)
+  WR (414), Years 1-3, 2.0's target: 2.0 85.0%, original 83.5%, draft order 84.1%. 2.0 minus original +1.5% [+0.7%, +2.3%], better in 10 of 13; minus draft order +0.9% [+0.0%, +1.6%], better in 10 of 13
+  WR (414), best season so far, the original's: 2.0 83.2%, original 82.2%, draft order 82.0%. 2.0 minus original +1.0% [+0.2%, +1.8%], better in 9 of 13; minus draft order +1.2% [+0.2%, +2.0%], better in 11 of 13
+  WR (381), Years 2-4, Rookies 2.0's target: 2.0 82.8%, original 81.5%, draft order 81.5%. 2.0 minus original +1.3% [+0.6%, +2.2%], better in 9 of 12; minus draft order +1.3% [+0.1%, +2.3%], better in 9 of 12
+  RB (283), Years 1-3, 2.0's target: 2.0 84.7%, original 84.7%, draft order 83.0%. 2.0 minus original -0.1% [-0.1%, -0.0%], better in 1 of 13, as far behind by luck 0.062; minus draft order +1.7% [-0.6%, +3.7%], better in 10 of 13
+  RB (283), best season so far, the original's: 2.0 84.2%, original 84.3%, draft order 82.2%. 2.0 minus original -0.0% [-0.1%, -0.0%], better in 1 of 13, as far behind by luck 0.094; minus draft order +2.0% [+0.3%, +3.9%], better in 10 of 13
+  RB (265), Years 2-4, Rookies 2.0's target: 2.0 83.2%, original 83.2%, draft order 80.9%. 2.0 minus original -0.1% [-0.1%, -0.0%], better in 1 of 12, as far behind by luck 0.094; minus draft order +2.3% [+0.2%, +4.2%], better in 9 of 12
+  TE (183), Years 1-3, 2.0's target: 2.0 85.2%, original 85.0%, draft order 84.7%. 2.0 minus original +0.2% [-0.1%, +0.6%], better in 5 of 13; minus draft order +0.5% [-2.3%, +2.8%], better in 6 of 13
+  TE (183), best season so far, the original's: 2.0 85.1%, original 85.0%, draft order 85.3%. 2.0 minus original +0.1% [-0.2%, +0.4%], better in 3 of 13; minus draft order -0.2% [-2.4%, +1.6%], better in 5 of 13, as far behind by luck 0.408
+  TE (168), Years 2-4, Rookies 2.0's target: 2.0 83.4%, original 83.3%, draft order 82.9%. 2.0 minus original +0.1% [-0.2%, +0.4%], better in 3 of 12; minus draft order +0.4% [-1.9%, +2.3%], better in 7 of 12
+  QB (150), Years 1-3, 2.0's target: 2.0 88.8%, original 88.7%, draft order 87.8%. 2.0 minus original +0.1% [-0.2%, +0.5%], better in 2 of 13; minus draft order +1.0% [-4.2%, +5.4%], better in 7 of 13
+  QB (150), best season so far, the original's: 2.0 88.0%, original 87.8%, draft order 87.1%. 2.0 minus original +0.2% [-0.2%, +0.8%], better in 2 of 13; minus draft order +0.9% [-5.0%, +6.1%], better in 8 of 13
+  QB (136), Years 2-4, Rookies 2.0's target: 2.0 88.5%, original 88.4%, draft order 85.5%. 2.0 minus original +0.1% [-0.2%, +0.6%], better in 2 of 12; minus draft order +3.0% [-2.7%, +8.4%], better in 7 of 12
+  all four, 2.0's odds at the mark: 0-10% said 4% did 4% (28 of 705, luck 0.91); 10-25% said 16% did 14% (29 of 203, luck 0.63); 25-50% said 35% did 38% (30 of 79, luck 0.60); 50-70% said 57% did 75% (18 of 24, luck 0.11); 70-100% said 83% did 74% (14 of 19, luck 0.38)
+
+## The stops: none fired
+Held back on purpose for now: Rookies 2.0 classes [2024], 67 men; Prospects 2.0 classes [2024], 77 men. In January nobody may be
+
+## What this check can see
+If neither page were better (each class's leads turned round at random, 200 times), stops 1 and 2 would still fire somewhere in 16% of tries
+Rookies 2.0 made worse on purpose (noise of 0.5 on its log-odds): order at the season's end -0.4% against the original's, averaged over positions; stops 1 or 2 fire in 0 of 20
+Rookies 2.0 made worse on purpose (noise of 1 on its log-odds): order at the season's end -3.5% against the original's, averaged over positions; stops 1 or 2 fire in 20 of 20
+Rookies 2.0 made worse on purpose (noise of 1.5 on its log-odds): order at the season's end -7.1% against the original's, averaged over positions; stops 1 or 2 fire in 20 of 20
+Rookies 2.0 made worse on purpose (noise of 2 on its log-odds): order at the season's end -10.4% against the original's, averaged over positions; stops 1 or 2 fire in 20 of 20

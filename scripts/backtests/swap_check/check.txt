@@ -31,5 +31,8 @@ ok   the prospect pages line up
 ok   nobody after the last finished class is graded
 ok   one weekly number changed on the page is caught
 ok   a man taken off the page is reported
+ok   a prospect with odds taken off the page is reported
+ok   a prospect neither page has odds for isn't missing
+ok   today only the class held back is missing
 ok   it won't write over a result
-34 of 34 passed
+37 of 37 passed
