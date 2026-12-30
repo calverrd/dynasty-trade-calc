@@ -1,7 +1,14 @@
 #!/usr/bin/env python3
 """Rookie pick odds (Hit / Starter / Bust by rookie-draft slot) for superflex and 1QB leagues.
 
-Usage: python scripts/build_pick_odds.py RAW_DIR OUT_JSON [REPORT_TXT]
+Usage: python scripts/build_pick_odds.py RAW_DIR OUT_JSON [REPORT_TXT] [--two [--last-class Y]]
+
+--two (Dec 30 2026, for the switch to 2.0; the site and the workflow don't use it yet): the same table on Prospects 2.0's own label, so a
+pick and a prospect mean the same thing by a hit. Classes 2011 on (N236, R75) through the last one whose first three seasons are all
+finished (this settles NOTES F7: every class gets the same three years); --last-class Y stops earlier (the class of 2024 stays shut until the January exam: 2023
+is the default, and a later one has to be named). Outcome = the average of a man's best two of Years 1-3, Weeks 1-17, a season under 7
+games counting as 0; a quarterback's single best of them, 8+ games. Hit = QB 20+, WR 14+, RB 14+, TE 12+ (2.0's marks); Starter only = QB 16+,
+WR 12+, RB 12+, TE 10+ (2.0's second marks). The order of the picks, the groups and the pooling are the same as without it.
 
 RAW_DIR is the folder fetch_nflverse.py fills (draft_picks.csv, stats_player_week_YYYY.csv).
 
@@ -34,13 +41,21 @@ from datetime import datetime, timezone
 
 import pandas as pd
 
-RAW, OUT = sys.argv[1], sys.argv[2]
-REPORT = sys.argv[3] if len(sys.argv) > 3 else None
+_a = sys.argv[1:]
+TWO = "--two" in _a
+LAST_CLASS = 2023      # --two: the newest class counted; 2024's results stay shut until the January exam opens them once (prospects_v3)
+if "--last-class" in _a:
+    _i = _a.index("--last-class"); LAST_CLASS = int(_a[_i + 1]); del _a[_i:_i + 2]
+_a = [x for x in _a if x != "--two"]
+RAW, OUT = _a[0], _a[1]
+REPORT = _a[2] if len(_a) > 2 else None
 # classes (NUMBERS.md N69: the first class becomes 2011 at the January rebuild, the owner's floor, Dec 28 2026, R75; the last class is still open, F7), marks (N70: TE Starter 10 no source, R38), RB shift and groups (N71, R39)
-CLASSES = range(2015, 2024)
+CLASSES = range(2011, LAST_CLASS + 1) if TWO else range(2015, 2024)
 GROUPS = [(1, 4), (5, 8), (9, 12), (13, 18), (19, 24), (25, 36), (37, 48), (49, 9999)]
 HIT = {"QB": 20, "WR": 14, "RB": 15, "TE": 12}      # the site's Hit marks (TEs at 1.5 a catch, QBs at 6-point TDs)
 START = {"QB": 16, "WR": 12, "RB": 12, "TE": 10}    # the site's Starter marks
+if TWO:
+    HIT = {**HIT, "RB": 14}     # Prospects 2.0's marks (backs 14 with two seasons averaged: owner, Dec 28 2026); its second marks are START's
 TE_PREM = True      # TEs scored with +0.5 per catch, as the site's TE marks are
 RB_UP = 18
 SHIFTS = [0, 16, 24, 32, 40, 48, 64, 96]
@@ -79,6 +94,8 @@ except FileNotFoundError:
     if wk[wk.season == cur].week.max() < 17:
         done = [s for s in done if s != cur]
 wk = wk[wk.season.isin(done)]
+if TWO and max(CLASSES) + 2 > max(done):
+    sys.exit(f"the class of {max(CLASSES)} hasn't finished three seasons (finished through {max(done)})")
 ss = wk.assign(tep=lambda x: x.fantasy_points_ppr + 0.5 * x.receptions.fillna(0),
                qb6=lambda x: x.fantasy_points_ppr + 2 * x.passing_tds.fillna(0)).groupby(["player_id", "season"]).agg(
     gp=("week", "count"), ppr=("fantasy_points_ppr", "sum"), tep=("tep", "sum"), qb6=("qb6", "sum")).reset_index()
@@ -88,7 +105,23 @@ best_tep = (ss.tep / ss.gp).groupby(ss.player_id).max().to_dict()
 best_qb6 = (ss.qb6 / ss.gp).groupby(ss.player_id).max().to_dict()
 
 
+# --two: each man's average of his best two of Years 1-3 (a quarterback: his best one), as prospects_v3 counts them
+w17 = wk[wk.week <= 17].assign(tep=lambda x: x.fantasy_points_ppr + 0.5 * x.receptions.fillna(0)).groupby(["player_id", "season"]).agg(
+    gp=("week", "nunique"), ppr=("fantasy_points_ppr", "sum"), tep=("tep", "sum")).reset_index()
+B17 = {c: (w17[c] / w17.gp).where(w17.gp >= 7, 0.0).groupby([w17.player_id, w17.season]).first().to_dict() for c in ("ppr", "tep")}
+QBS = (ss.qb6 / ss.gp).groupby([ss.player_id, ss.season]).first().to_dict()
+
+
+def two_years(r, te_prem):
+    src = QBS if r.position == "QB" else B17["tep" if te_prem and r.position == "TE" else "ppr"]
+    v = sorted((src.get((r.gid, r.season + i), 0.0) for i in range(3)), reverse=True)
+    return v[0] if r.position == "QB" else (v[0] + v[1]) / 2
+
+
 def outcome(r, te_prem):
+    if TWO:
+        b = two_years(r, te_prem)
+        return "hit" if b >= HIT[r.position] else "starter" if b >= START[r.position] else "bust"
     src = best_tep if (te_prem and r.position == "TE") else best_qb6 if r.position == "QB" else best_ppr
     b = src.get(r.gid, 0) or 0
     st = START[r.position]   # one site-wide Starter mark (QB 16+ in 1QB too, Devon Dec 10)
@@ -199,7 +232,7 @@ data = {
     "built": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
     "classes": [min(CLASSES), max(CLASSES)], "seasonsThrough": int(max(done)),
     "definitions": {"hit": HIT, "starter": START, "minGames": 8,
-                    "scoring": "PPR" + (" (TE +0.5/catch)" if TE_PREM else "") + ", QBs 6 points a passing TD, best completed regular season",
+                    "scoring": "PPR" + (" (TE +0.5/catch)" if TE_PREM else "") + ", QBs 6 points a passing TD, " + ("best two of Years 1-3 averaged (QBs their best one)" if TWO else "best completed regular season"),
                     "rbUp": RB_UP, "qbDown1qb": QB_SHIFT},
     "columns": ["lo", "hi", "hit", "starter", "bust"],
     "sf": sf_sm,

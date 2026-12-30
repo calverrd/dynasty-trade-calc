@@ -131,7 +131,7 @@ Runs beside step 3; the two share nothing. **Order inside it** (Fable, Dec 30): 
 5. **Usage 2.0:** the owner decides whether it replaces Movers, after J84. What reads the Movers list moves with it.
 
 ## Step 7. Ages and next season
-`build_sell_table.py RAW --parity` (passed on real data Dec 30), then without `--parity`; `next_year_qb.py RAW --check` (J11); J2, J3 and J4 if the owner keeps them. The pick-odds table from the class of 2011 (R75),
+`build_sell_table.py RAW --parity` (passed on real data Dec 30), then without `--parity`; `next_year_qb.py RAW --check` (J11); J2, J3 and J4 if the owner keeps them. The pick-odds table from the class of 2011 on 2.0's label (R75, N297: `build_pick_odds.py --two`, built Dec 30),
 then J33 (`j33_rookie_order`). J50, `winter_types.py --jan`, one look.
 
 ## Step 8. Draft night (JANUARY_PROCESS section 17), live by April 10, practised by April 17
