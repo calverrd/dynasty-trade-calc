@@ -1,0 +1,24 @@
+ok   no chance of a blank: the ends as they were
+ok   a fifth of weeks blank: the low end is 0
+ok   half blank: the middle is 0
+ok   four fifths blank: all three are 0
+ok   never crossing, never up with more blanks
+ok   with 12% blanks a fifth of weeks end under the low end, half under the middle, four fifths under the high end
+ok   the factor that puts a fifth past the end
+ok   it's held between a half and double
+ok   a receiver's low end isn't moved, a quarterback's is
+ok   0-point weeks against an end shown as 0.0 are at it, not under it
+ok   an end is out when 24% are past it, or 16% at or past it
+ok   a league where men are blanked: the repair passes at RB, WR and TE
+ok   the season that sets the factors isn't scored
+ok   a later season's results change nothing before it
+ok   nor does a season's own
+ok   the unseen weeks going the other way stop it
+ok   so does being worse at 8 and up
+ok   and an end past the bar
+ok   before Week 18 it won't run for real
+ok   ['--real']: a mistyped word runs nothing
+ok   ['--trail', '/var/folders/lp/dw4pxndd6cvfjpsg38hn2nmh0000gn/T/tmpbbcp84xl/z.pkl']: a mistyped word runs nothing
+ok   ['--rows']: a mistyped word runs nothing
+ok   []: a mistyped word runs nothing
+23 of 23 passed

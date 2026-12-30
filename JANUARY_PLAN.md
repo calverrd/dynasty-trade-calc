@@ -37,9 +37,22 @@ A rule written after the answer is no test. These have a reason to run and no fi
 - [x] **Usage 2.0 against Movers on 2026**: J84, filed Dec 30 (`scripts/backtests/usage_moves/PLAN9.md`, `jan2026.py`). Two looks. Runs in step 4, before the stats files are rebuilt.
 - [x] **2.0 against the originals,** both pages, side by side (step 5), with what would stop the swap: J85, filed Dec 30 (`scripts/backtests/swap_check/`). A check, not a look: it picks nothing.
 - [x] **Old Out tags** on the Tuesday runs of Weeks 14-18: J29, filed Dec 30 (`scripts/backtests/ros_tags/PLAN_3.md`, `leftover_count.py --jan`). No look: it picks between two rules the site already has.
-- [ ] **The ranges repair** (J60 with the TE and WR floors); **the weather shares** on the number shown now (J45 a).
+- [x] **The ranges repair** (J60 with the TE and WR floors): J86, filed Dec 30 (`scripts/backtests/range_fix2/`). Two looks, step 4.
+- [x] **The weather shares** on the number shown now (J45 a): **moved to August.** Nothing reads them between Week 18 and September, the weather table has to be recounted from 2011 first (R79), and it needs a finished 2026 and the refit number, not an early start. File it with its code by August 1.
 - [x] **The rest-of-season model from 2011**: J83, filed Dec 30 (`scripts/backtests/ros_start/`). One look.
-- [ ] A count of the looks these use against the year's eight (REGISTER).
+- [x] A count of the looks against the year's eight a dataset (REGISTER):
+
+  | Dataset | Planned for 2027 | Of 8 |
+  |---|---|---|
+  | Weekly player projections | J67 one, ESPN one, J86 two, weather shares one (August); J34's part B only if its part A calls for it | 5, perhaps 6 |
+  | Usage 2.0 against Movers | J84 two | 2 |
+  | Rest of the season | J83 one | 1 |
+  | Waivers and injury fill-ins | the unseen look each is owed | 1 each |
+  | Contenders and rebuilders | J50 one | 1 |
+  | The class of 2024 | five questions in `open_2024.py`, three for the draft list, J81 if it passes, four v3 exams | 12 or 13 on **one** class |
+
+  No dataset is over. **The class of 2024 is the one to be careful with:** it isn't a dataset with eight looks but one class asked a dozen things, 77 drafted men. At that count one or two will come out well by luck. So each can only confirm or stop what was chosen before, as their plans say.
+  J85 and J29 pick between things already on the site or already decided; they are checks, not looks.
 
 **Two that January can't decide, whatever it shows,** so they get a running count and a verdict after the 2027 season:
 - **The experts' ranks in the projection** (S4-fresh). The number without the ranks is in the run logs only since Dec 28, so 2026 has two weeks of it (17 and 18, about 430 men each). On four seasons the gain was 0.137 with a range of 0.08 either way; on two weeks
@@ -76,7 +89,7 @@ After b, whatever it says: `draft_list/lab.py --build RAW data/draft-list.json`,
 Runs beside step 3; the two share nothing.
 1. **Bug fixes first, so that the refit learns from the right rows:** neutral fields and old team codes (J39, J30: `j39_neutral/lab.py --prep RAW`, `--check RAW`, `--score RAW OUT`; `--prep` practised), two-way
    players (J42), a traded player's new team (J68).
-2. **Tests that need the number as it was:** J67 (`j67_jan/j67.py selftest`, `ours`, `score`), the QB start / sit words on Weeks 16-18 (step 14 of the runbook), J29, J60, J45 (a), ESPN (J24).
+2. **Tests that need the number as it was:** J67 (`j67_jan/j67.py selftest`, `ours`, `score`), the QB start / sit words on Weeks 16-18 (step 14 of the runbook), J29 (`ros_tags/leftover_count.py --jan`), the ranges (J86: `range_fix2/lab.py --rows`, then `--real`), ESPN (J24).
    Also J34 part A, the betting lines on each build day (`j34_line_days`; `--step0` practised). J67, runbook step 4 and the QB words need stack_lab's working files: rebuild those first (its README).
 3. **The refit, once, with what passed:** stack_lab's README has the order (`fetch.py`, the build steps, `export_model.py`, `role_export.py`, `se_final.py`, `kdst_v2/forms.py fit`, then the three fixtures). By the floor,
    `se_final.py` and `forms.py fit` start in 2011. Then R67's leftover, the weather table from 2011 (R79), and the K and D/ST range constants from 2011 (R74).
@@ -145,4 +158,4 @@ step 4.3. The practice season was made up, so a surprise in the real files (a ne
 1. **What I'd take off.** I read each plan for what it feeds; a page I missed that still reads an old file would be left with a stale number. Step 5, item 5 is a search of the code for the file names, not a reading of every line.
 2. **The order in step 3.** I put the tests that can change a page first. If one of them prints something about the class as a whole, it is seen before the later ones run.
 3. **Thursday Jan 14** is my judgement for "final". The league's corrections usually come midweek; nothing in the repo records when nflverse has them.
-4. **Four different years' budgets of looks.** I haven't recounted them here; step 0's last item does.
+4. **The count of looks** in step 0 is mine, from each plan's own words. A plan that calls a question a "check" isn't in it.

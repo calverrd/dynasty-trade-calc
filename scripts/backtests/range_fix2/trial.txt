@@ -1,0 +1,40 @@
+
+==== made-up results: results drawn from today's ends: nothing should pass
+
+QB: 2029 weeks on the field, 2023-2026. Range error, new minus today's: +0.0120 [97.5% -0.0076, +0.0333] (today's 3.1484)
+  QB (2029): live low 20% to 20% ok, high 22% to 22% ok | new low 21% to 21% ok, high 19% to 20% ok; width 12.6 to 15.2; no touch 0%, said 0%
+  shown under 5 (3): live low 0% to 0% OUT, high 33% to 33% OUT | new low 0% to 0% OUT, high 33% to 33% OUT; range error -0.0243
+  shown 5 to 8 (16): live low 6% to 12% OUT, high 44% to 44% OUT | new low 0% to 0% OUT, high 38% to 38% OUT; range error -0.1080
+  shown 8 and up (2010): live low 20% to 20% ok, high 21% to 22% ok | new low 21% to 21% ok, high 19% to 19% ok; range error +0.0131
+  shown 8 and up, range error +0.0131 [-0.0068, +0.0346]; 2026 Weeks 13 on, unseen (89): +0.0143
+  range error lower: False; every end inside: True; no worse at 8 and up: True; the unseen weeks agree: printed only, too few => NO PASS
+
+RB, WR, TE: 19008 weeks on the field, 2023-2026. Range error, new minus today's: +0.0121 [97.5% +0.0094, +0.0148] (today's 1.8835)
+  RB (5143): live low 15% to 22% ok, high 20% to 20% ok | new low 14% to 21% ok, high 19% to 20% ok; width 9.7 to 10.2; no touch 3%, said 4%
+  WR (8860): live low 13% to 22% ok, high 19% to 20% ok | new low 11% to 20% ok, high 20% to 20% ok; width 8.6 to 8.9; no touch 8%, said 9%
+  TE (5005): live low 10% to 22% ok, high 20% to 21% ok | new low 7% to 19% ok, high 18% to 19% ok; width 5.9 to 6.7; no touch 17%, said 18%
+  shown under 5 (8093): live low 4% to 24% ok, high 19% to 21% ok | new low 2% to 22% ok, high 20% to 21% ok; range error +0.0198
+  shown 5 to 8 (3823): live low 18% to 19% ok, high 21% to 21% ok | new low 13% to 15% OUT, high 21% to 21% ok; range error +0.0085
+  shown 8 and up (7092): live low 20% to 21% ok, high 19% to 19% ok | new low 20% to 20% ok, high 18% to 18% ok; range error +0.0052
+  shown 8 and up, range error +0.0052 [+0.0002, +0.0102]; 2026 Weeks 13 on, unseen (890): +0.0136
+  range error lower: False; every end inside: True; no worse at 8 and up: False; the unseen weeks agree: False => NO PASS
+
+==== made-up results: results drawn with blank weeks as the model has them, and a third more spread above for quarterbacks: both should pass
+
+QB: 2029 weeks on the field, 2023-2026. Range error, new minus today's: -0.0388 [97.5% -0.0729, -0.0065] (today's 3.7305)
+  QB (2029): live low 19% to 20% ok, high 28% to 28% OUT | new low 17% to 18% ok, high 19% to 19% ok; width 12.6 to 17.5; no touch 0%, said 0%
+  shown under 5 (3): live low 33% to 67% OUT, high 33% to 33% OUT | new low 33% to 33% OUT, high 33% to 33% OUT; range error -0.1247
+  shown 5 to 8 (16): live low 31% to 31% OUT, high 31% to 31% OUT | new low 6% to 25% ok, high 31% to 31% OUT; range error -0.0957
+  shown 8 and up (2010): live low 19% to 20% ok, high 28% to 28% OUT | new low 18% to 18% ok, high 19% to 19% ok; range error -0.0382
+  shown 8 and up, range error -0.0382 [-0.0724, -0.0051]; 2026 Weeks 13 on, unseen (89): -0.0709
+  range error lower: True; every end inside: True; no worse at 8 and up: True; the unseen weeks agree: printed only, too few => PASS
+
+RB, WR, TE: 19008 weeks on the field, 2023-2026. Range error, new minus today's: -0.0072 [97.5% -0.0097, -0.0049] (today's 1.8650)
+  RB (5143): live low 16% to 25% ok, high 20% to 20% ok | new low 15% to 24% ok, high 20% to 21% ok; width 9.7 to 9.6; no touch 3%, said 4%
+  WR (8860): live low 16% to 29% ok, high 18% to 19% ok | new low 13% to 27% ok, high 20% to 21% ok; width 8.6 to 8.5; no touch 8%, said 9%
+  TE (5005): live low 14% to 36% ok, high 16% to 17% ok | new low 10% to 34% ok, high 19% to 20% ok; width 5.9 to 5.2; no touch 17%, said 18%
+  shown under 5 (8093): live low 6% to 39% ok, high 16% to 17% ok | new low 3% to 37% ok, high 19% to 20% ok; range error -0.0138
+  shown 5 to 8 (3823): live low 25% to 26% OUT, high 20% to 20% ok | new low 21% to 22% ok, high 21% to 22% ok; range error -0.0059
+  shown 8 and up (7092): live low 20% to 21% ok, high 19% to 20% ok | new low 20% to 20% ok, high 21% to 21% ok; range error -0.0005
+  shown 8 and up, range error -0.0005 [-0.0021, +0.0010]; 2026 Weeks 13 on, unseen (890): -0.0031
+  range error lower: True; every end inside: True; no worse at 8 and up: True; the unseen weeks agree: True => PASS
