@@ -12249,7 +12249,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
-      ['Dec 30', 'Stats: expected points (xFP) can come out after a week\'s box scores. When they do, the line over the list now names the last week xFP has, and on a phone a player\'s xFP number says how many of his games it covers, since PPG and total points count them all. Sort no longer offers xFP or Usage for 1999 to 2005, which have neither. No number changed.'],
+      ['Dec 30', 'Stats: expected points (xFP) can come out after a week\'s box scores. When they do, the line over the list now names the last week xFP has, and on a phone a player\'s xFP number says how many of his games it covers, since PPG and total points count them all. Sort offers only what a season has: no xFP before 2006, and no Usage or ± xFP before 2013, when snap counts start. No number changed.'],
       ['Dec 30', 'Scout & Waivers, Rebuild: the "30d riser" chip was tested and isn\'t a reason to add a player. Free players marked like that beat similar ones a year later 44% of the time. Its tooltip says so; the list and its order didn\'t change.'],
       ['Dec 30', 'Stats, Schedule Edge: a receiver, tight end or quarterback who is hurt or ruled out now shows it beside his name, as running backs did.'],
       ['Dec 29', 'When Sleeper is down as the page opens, it still loads player values and says your league didn\'t come. Until now it showed a dozen built-in players.'],
@@ -14926,11 +14926,12 @@
     const UV_NL = { list: 1 };
     // (Dec 29, the owner) the phone's Sort, in Filters: the computer sorts by a column's heading. A card shows the number the list is in order of. [key, the menu's words, the words under
     // the number, the key its color comes from]: totals have no color, as in the table. One week has no per-game or season numbers of its own, and a QB has no Role Forecast
-    // A finished season with no xFP on file (1999 to 2005) has no Role Forecast either, so neither is offered there (Dec 30, Fable: four choices that showed only dashes)
-    const ST_SORTS = (pos, w) => { const F = STATS.files[STV.season], none = !!F && F.final && !F.xfpThru, u = pos === 'QB' ? [] : [['usage', 'Usage (Role Forecast)', 'Usage', 'usage']];
+    // A finished season offers only what its file can order: no xFP before 2006, and no snap counts before 2013, which Usage and the ± xFP order need (Dec 30, Fable and Gemini: choices that showed only dashes, or ± xFP in points order). every: the words, whatever the season
+    const stHas = F => { if (F.snaps == null) F.snaps = F.players.some(pl => pl.rows.some(r => Number(r.snpp) > 0)); return { xfpg: !!F.xfpThru, xfpt: !!F.xfpThru, usage: F.snaps, dxp: F.snaps && !!F.xfpThru }; };
+    const ST_SORTS = (pos, w, every) => { const F = STATS.files[STV.season], has = F && F.final && !every ? stHas(F) : {}, u = pos === 'QB' ? [] : [['usage', 'Usage (Role Forecast)', 'Usage', 'usage']];
       const all = w ? [['pts', 'Points', 'Pts', 'ppg'], ...u, ['xfpg', 'xFP', 'xFP', 'xfpg']]
         : [['ppg', 'PPG', 'PPG', 'ppg'], ['pts', 'Total points', 'Total pts', null], ...u, ['xfpg', 'xFP per game', 'xFP/G', 'xfpg'], ['xfpt', 'Total xFP', 'Total xFP', null], ['dxp', '± xFP per game', '± xFP', null]];
-      return none ? all.filter(x => x[0] === 'ppg' || x[0] === 'pts') : all; };
+      return all.filter(x => has[x[0]] !== false); };
     { let stW = window.innerWidth; window.addEventListener('resize', () => { const was = stW < 640; stW = window.innerWidth;   // (Dec 8, Gemini) cards vs table switch at 640 px
       if (NLON() && st.tab === 'stats' && (stW < 640) !== was) { try { renderStats(); } catch (e) { console.error(e); } } }); }
     function stNl() {
@@ -15164,8 +15165,8 @@
       if (note && !NL) note.textContent = noteTxt + (behindTxt ? ' ' + behindTxt : '');
       // on screen, not only in the fold (Dec 30, Fable): the last week the xFP numbers have, and a sort the table has no heading for (a phone's Total xFP, turned sideways)
       const xLate = F.xfpThru ? (F.xfpThru < hi ? (STV.view === 'week' ? ` · no xFP yet for Week ${STV.week}` : ` · xFP through Wk ${F.xfpThru}`) : '') : F.final ? ' · no xFP this far back' : ' · no xFP yet';
-      const byWhat = phone || STV.sort === 'name' || STV.sort === 'g' || STV.sort === 'pts' || STV.sort === 'ppg' || STV.sort === 'val' || cols.some(c => c[0] === STV.sort) ? '' : (ST_SORTS('ALL', false).find(x => x[0] === STV.sort) || [])[1];
-      const xRule = ' xFP numbers, a game and in total, use your league\'s reception, TE-premium, pass-TD and INT values and leave out yardage and first-down bonuses, which PPG and Total points count.';
+      const byWhat = phone || STV.sort === 'name' || STV.sort === 'g' || STV.sort === 'pts' || STV.sort === 'ppg' || STV.sort === 'val' || cols.some(c => c[0] === STV.sort) ? '' : (ST_SORTS('ALL', false, true).find(x => x[0] === STV.sort) || [])[1];
+      const xRule = ' xFP numbers, per game and in total, use your league\'s reception, TE-premium, pass-TD and INT values and leave out yardage and first-down bonuses, which PPG and Total points count.';
       if (note && NL) note.innerHTML = `${behindTxt ? `<div class="mb-1 rounded-lg border border-amber-500/50 bg-amber-500/5 px-2 py-1 font-semibold text-amber-800 dark:text-amber-200">${behindTxt}</div>` : ''}<div class="flex flex-wrap items-center justify-between gap-x-3"><span class="font-medium tabular-nums">${STV.view === 'week' ? `Week ${STV.week}` : STV.view === 'last4' ? `Weeks ${lo}–${hi}` : `${F.season}${F.final ? '' : ` · Weeks 1–${F.weeks}`}`} · ${rowsOut.length} ${STV.pos === 'ALL' ? `player${rowsOut.length === 1 ? '' : 's'}` : `${STV.pos}${rowsOut.length === 1 ? '' : 's'}`}${q ? ' · search ignores min games' : STV.view !== 'week' ? ` · ${minG}+ G` : ''}${xLate}${byWhat ? ` · sorted by ${byWhat}` : ''}</span><details class="nl-fold"><summary class="cursor-pointer select-none font-semibold text-blue-700 dark:text-blue-300">How this works</summary><p class="mt-1 leading-relaxed">${esc(noteTxt + xRule)}</p></details></div>`;
       if (NL) stCardsRender({ shown: phone ? shown : [], heat, tagOwn, stCardAttr, logInner });   // cards only on phones
     }

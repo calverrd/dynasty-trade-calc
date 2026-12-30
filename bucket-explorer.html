@@ -2023,9 +2023,9 @@
           ${POS === 'WR' ? `<td class="py-1.5 px-1.5 text-right tabular-nums">${r.bsp != null ? Math.round(r.bsp) : '<span class="text-slate-400">—</span>'}</td>` : ''}</tr>`; }).join('');
       const repNote = ff && ff.hl ? (() => { const h = list.filter(r => cnt(r, ff) >= ff.hl).length; return `<span class="text-[11px] text-slate-500 dark:text-slate-400">Green = did it in 2+ seasons: ${h} of ${list.length}${list.length ? ` (${pctTxt(100 * h / list.length)})` : ''}</span>`; })() : '';
       const switcher = wrmTiers().map(t => { const x = wrmTierStats(t, lo, hi); const v = x.rates[1] == null ? 0 : x.rates[1] * 100; return `<button type="button" data-wrm-switch="${esc(t)}" class="w-full flex items-center gap-2 text-left text-xs px-2 py-1 rounded-lg cursor-pointer ${t === wm.tier ? 'bg-sky-100 dark:bg-sky-500/20 font-bold' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}">
-          <span class="flex-1 truncate">${esc(t)} <span class="text-slate-500 dark:text-slate-400 font-normal">${wrmRangeTxt(x.t)}</span></span>
+          <span class="flex-1 truncate">${esc(t)} <span class="text-slate-600 dark:text-slate-400 font-normal">${wrmRangeTxt(x.t)}</span></span>
           <span class="w-24 sm:w-40 h-2.5 rounded bg-slate-200 dark:bg-slate-800 overflow-hidden"><span class="block h-full bg-emerald-500" style="width:${v}%"></span></span>
-          <span class="w-14 text-right tabular-nums">${x.rates[1] == null ? '—' : v.toFixed(0) + '%'}</span><span class="w-12 text-right text-slate-500 dark:text-slate-400 tabular-nums">n = ${x.n}</span></button>`; }).join('');
+          <span class="w-14 text-right tabular-nums">${x.rates[1] == null ? '—' : v.toFixed(0) + '%'}</span><span class="w-12 text-right text-slate-600 dark:text-slate-400 tabular-nums">n = ${x.n}</span></button>`; }).join('');
       wrmModalBody.innerHTML = `
         ${typeBars}
         <section class="space-y-2"><h3 class="text-sm font-extrabold">What past ${esc(wm.tier)} ${POS}s did <span class="font-normal text-slate-500 dark:text-slate-400">· a player's own odds are on his row</span></h3><div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">${tiles}</div>
