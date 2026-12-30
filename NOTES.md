@@ -240,7 +240,7 @@ needs: its name in `JOBS` (scripts/clock/clock.py), or in the left-out list of `
 through). Gemini Neon: two; one doesn't hold (the commit step runs when the values read fails, so FantasyCalc's times are saved), the other is meant (a failed projections run gets a second try). Its small one, a person's three starts
 stopping the clock, is mended too. Their second look: Gemini found runs stopped by a time limit pressed again (mended in 3dfd52ab, which it confirmed); Fable, on 3dfd52ab, two more: an answer from GitHub cut off half way
 stopped the values job, and the report called work "done twice" when a run that saves and ends red was built again as meant. Both mended, with seven more planted breaks caught. Fable on those (45145fe4): **READY**; its four small points are done too (a strange list counted as no runs, one run read twice over two pages,
-one odd job ending a tick, part 3 failing for a gate that was right to let a job run): **Gemini CONFIRMED all of it** (2be38271). Waits for the owner's push. Not seen on GitHub yet: whether 48 lines of one file each get their own start.
+one odd job ending a tick, part 3 failing for a gate that was right to let a job run): **Gemini CONFIRMED all of it** (2be38271). **Live Dec 30** on the owner's "Push the clock". Not seen on GitHub yet: whether 48 lines of one file each get their own start.
 
 Every workflow (rebuilt from the yml files Dec 9, audit A-04; times are UTC, and GitHub's own starts are often hours late):
 
