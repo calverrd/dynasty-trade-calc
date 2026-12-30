@@ -1,8 +1,8 @@
 """J81. Buying and selling rookies off the Rookies 2.0 odds against their price, and the 30-day riser chip. Rules: PLAN.md.
 python3 -W ignore lab.py REPO PRICES [--counts | --dry SEED | --real]
 PRICES: one csv per saved version of dynastyprocess/data's files/values-players.csv, named <commit date>_<sha>.csv.
---counts prints who would be flagged and reads no later price. --dry deals the later prices to the wrong men. --real runs once."""
-import datetime as dt, glob, json, os, re, sys, unicodedata
+--counts prints who would be flagged and reads no later price. --dry deals the later prices to the wrong men. --real runs once, and only from committed code; nothing else is taken for a run."""
+import datetime as dt, glob, json, os, re, subprocess, sys, unicodedata
 import numpy as np, pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, "out")
@@ -15,11 +15,12 @@ CUT = 10                                          # points between his odds and 
 NEAR, DR, DA, LEAST = 8, 30, 3, 4                 # similar men: the 8 nearest at his position, within 30 places and 3 years; 4 at least
 AFTER = {"6 weeks": (42, 14), "6 months": (182, 28), "12 months": (364, 28)}   # days later, and how far off a saved file may be
 MAIN = "12 months"
+LATE = (42, 14); REST = (322, 28)                 # bought six weeks later instead: his price then, to the same day a year after the flag (364 - 42)
 LOOKS = 3; TAIL = 5 / LOOKS                       # one-sided 5% shared by the three looks
 DRAWS = 10000
 DEEP = {"QB": 53, "RB": 92, "WR": 118, "TE": 50}  # past these a man is free in the deep leagues (scout_lists/lab.py)
 RISE, FLOOR = 15, 300                             # the chip's own rule (index.html renderScout, NUMBERS N148)
-A, B = 9.26091069, -0.02351263                    # log value on 2QB rank, read off DynastyProcess's own files; for 2019, saved without values
+A, B = 9.26091069, -0.02351263                    # log value on 2QB rank, read off DynastyProcess's own files. Every year's values are this line of the rank (2019 was saved without values)
 
 
 def norm(s):
@@ -28,7 +29,7 @@ def norm(s):
 
 
 def load(folder):
-    """every saved file: {date: rows}. Two on one day: the later one counts. `id` is one man under every name he has been listed by (the source's own id)"""
+    """every saved file: {date: rows}. Two on one day (14 of 352): the one whose commit id sorts last, which needn't be the later one. `id` is one man under every name he has been listed by (the source's own id)"""
     raw = {}
     for f in sorted(glob.glob(os.path.join(folder, "*.csv"))):
         if os.path.getsize(f) < 5000: sys.exit(f"{os.path.basename(f)} came down empty or cut short: fetch it again")
@@ -66,13 +67,13 @@ class Book:
     def change(self, d, name):
         """log change of every man of file d by then; a man no longer listed ends at a value of 1"""
         if (d, name) not in self.memo:
-            days, off = AFTER[name]; l = self.near(d + dt.timedelta(days=days), off)
+            days, off = REST if name == "late" else AFTER[name]; l = self.near(d + dt.timedelta(days=days), off)
             if l is None: self.memo[(d, name)] = None
             else:
                 a = self.days[d].merge(self.days[l][["id", "lv"]].rename(columns={"lv": "lv1"}), on="id", how="left")
                 a["gone"] = a.lv1.isna(); a["ch"] = a.lv1.fillna(0).clip(lower=0) - a.lv
                 if self.seed is not None:   # dealt among the 12 men around him at his position
-                    g = np.random.default_rng([self.seed, d.toordinal(), len(name)])
+                    g = np.random.default_rng([self.seed, d.toordinal()])      # one deal a file, so six weeks, six months and twelve go together, as they do in life
                     a["band"] = a.groupby("pos")["rank"].rank(method="first").sub(1) // 12
                     ch, gone = a.ch.values.copy(), a.gone.values.copy()
                     for h in a.groupby(["pos", "band"]).indices.values(): j = g.permutation(h); ch[h], gone[h] = a.ch.values[j], a.gone.values[j]
@@ -104,6 +105,15 @@ def against(book, d, name, i, off, keep=None):
     if len(j) < LEAST: return None
     j = j[np.argsort(dr[j] / DR + da[j] / DA, kind="stable")[:NEAR]]
     return 0.0 if q["gone"][me] and q["gone"][j].mean() >= .5 else float(q["ch"][me] - np.median(q["ch"][j]))
+
+
+old = lambda y: ~(y >= 2024)      # nobody drafted in 2024 or later is read, beside a man either
+
+
+def later(book, x, i, flagged):
+    """the same call made six weeks after file x, at that day's prices, against the men like him then: a slow expert's price has caught up by then"""
+    l = book.near(x + dt.timedelta(days=LATE[0]), LATE[1])
+    return None if l is None or i not in set(book.days[l].id) else against(book, l, "late", i, flagged, old)
 
 
 def tuesday(y, week):
@@ -165,8 +175,9 @@ def graded(T, book, cut=CUT):
     T = T.copy(); T["side"] = np.where(T.gap >= cut, "BUY", np.where(T.gap <= -cut, "SELL", ""))
     off = {x: set(g.id) for x, g in T[T.side != ""].groupby("x")}
     for name in AFTER:
-        v = [against(book, x, name, i, off.get(x, set())) for x, i in zip(T.x, T.id)]
+        v = [against(book, x, name, i, off.get(x, set()), old) for x, i in zip(T.x, T.id)]
         T[name] = np.array([np.nan if z is None else z for z in v], float)
+    T["late"] = np.array([np.nan if z is None else z for z in (later(book, x, i, off.get(x, set())) if s else None for x, i, s in zip(T.x, T.id, T.side))], float)
     return T
 
 
@@ -181,16 +192,23 @@ def rate(v, who, draws=DRAWS, seed=1229):
     return h.sum() / n.sum(), np.percentile(s, TAIL), np.percentile(s, 100 - TAIL)
 
 
+NAMES = ("range clear of half", "4 of 5 classes", "beats the unflagged", "six months", "backs and receivers", "bought six weeks later")
+def points(q, rest, sg, draws=DRAWS):
+    """PLAN.md's six, for one side. sg: 1 for BUY, -1 for SELL, which is right when the share is under half"""
+    r, lo, hi = rate(q[MAIN], q.id, draws); per = q.groupby("yr")[MAIN].apply(half); pp = [half(g[MAIN]) for p, g in q.groupby("pos") if p in ("RB", "WR")]; six, late = half(q["6 months"].dropna()), half(q["late"].dropna())
+    return [bool(v) for v in (lo > .5 if sg > 0 else hi < .5, ((per - .5) * sg > 0).sum() >= 4, (r - half(rest[MAIN])) * sg > 0, (six - .5) * sg >= 0, all((v - .5) * sg >= 0 for v in pp), (late - .5) * sg >= 0)]
+
+
 def look(T, side, say):
     q = T[(T.side == side) & T[MAIN].notna()]; rest = T[(T.side == "") & T[MAIN].notna()]; sg = 1 if side == "BUY" else -1
-    r, lo, hi = rate(q[MAIN], q.id); r0 = half(rest[MAIN]); six = half(q["6 months"].dropna())
-    per = q.groupby("yr")[MAIN].apply(half); up = int(((per - .5) * sg > 0).sum()); pp = {p: half(g[MAIN]) for p, g in q.groupby("pos") if p in ("RB", "WR")}
-    pts = [lo > .5 if sg > 0 else hi < .5, up >= 4, (r - r0) * sg > 0, (six - .5) * sg >= 0, all((v - .5) * sg >= 0 for v in pp.values())]
+    r, lo, hi = rate(q[MAIN], q.id); r0 = half(rest[MAIN]); six = half(q["6 months"].dropna()); pts = points(q, rest, sg)
+    per = q.groupby("yr")[MAIN].apply(half); up = int(((per - .5) * sg > 0).sum())
     say(f"{side}: {r:.0%} of {len(q)} ({q.id.nunique()} rookies) beat similar men over {MAIN} [{lo:.0%}, {hi:.0%}]; the rookies not flagged {r0:.0%} of {len(rest)}; median against similar men {np.expm1(q[MAIN].median()):+.0%}")
     say(f"   classes the right way {up} of {len(per)} ({', '.join(f'{y} {v:.0%} of {int((q.yr == y).sum())}' for y, v in per.items())}); by position {', '.join(f'{p} {half(g[MAIN]):.0%} of {len(g)}' for p, g in q.groupby('pos'))}")
     say("   " + "; ".join(f"{n} {half(q[n].dropna()):.0%} of {q[n].notna().sum()}, median {np.expm1(q[n].median()):+.0%}" for n in AFTER if n != MAIN) + f"; no {LEAST} similar men or no later file: {int(((T.side == side) & T[MAIN].isna()).sum())}")
-    say(f"   points {''.join('x' if v else '-' for v in pts)}: {'PASS' if all(pts) else 'fail'}")
-    return dict(side=side, rate=r, lo=lo, hi=hi, rest=r0, n=len(q), players=int(q.id.nunique()), classes=up, six=six, points=[bool(v) for v in pts], ok=bool(all(pts)))
+    c = q.groupby("yr")[MAIN].agg([half, "size"]); w = rate(q[MAIN], q.yr); say(f"   bought six weeks later: {half(q['late'].dropna()):.0%} of {q['late'].notna().sum()}, median {np.expm1(q['late'].median()):+.0%}; whole classes drawn again instead of players [{w[1]:.0%}, {w[2]:.0%}]; without its biggest class ({c['size'].idxmax()}) {half(q[q.yr != c['size'].idxmax()][MAIN]):.0%}")
+    say(f"   {'PASS' if all(pts) else 'fail on: ' + ', '.join(n for n, v in zip(NAMES, pts) if not v)}")
+    return dict(side=side, rate=r, lo=lo, hi=hi, rest=r0, n=len(q), players=int(q.id.nunique()), classes=up, six=six, late=half(q["late"].dropna()), points=pts, ok=all(pts))
 
 
 def risers(book, repo, y_to=2024):
@@ -209,23 +227,32 @@ def risers(book, repo, y_to=2024):
     return pd.concat(R, ignore_index=True)
 
 
+def points3(q):
+    """the chip's three"""
+    per = q.groupby("y")[MAIN].apply(half); return [bool(v) for v in (rate(q[MAIN], q.id)[1] > .5, (per > .5).sum() >= int(np.ceil(.75 * len(per))), half(q["6 months"].dropna()) >= .5)]
+
+
 def look3(Q, book, say):
-    off = {x: set(g[g.up].id) for x, g in Q.groupby("x")}; old = lambda y: ~(y >= 2024)      # nobody drafted in 2024 or later is read, beside him either
+    off = {x: set(g[g.up].id) for x, g in Q.groupby("x")}
     for name in AFTER:
         v = [against(book, x, name, i, off[x], old) if u else None for x, i, u in zip(Q.x, Q.id, Q.up)]
         Q[name] = np.array([np.nan if z is None else z for z in v], float)
-    q = Q[Q.up & Q[MAIN].notna()]; r, lo, hi = rate(q[MAIN], q.id); per = q.groupby("y")[MAIN].apply(half); up = int((per > .5).sum()); need = int(np.ceil(.75 * len(per)))
-    pts = [lo > .5, up >= need, half(q["6 months"].dropna()) >= .5]
+    q = Q[Q.up & Q[MAIN].notna()]; r, lo, hi = rate(q[MAIN], q.id); per = q.groupby("y")[MAIN].apply(half); up = int((per > .5).sum()); pts = points3(q)
     say(f"RISER: {r:.0%} of {len(q)} ({q.id.nunique()} players) beat similar men over {MAIN} [{lo:.0%}, {hi:.0%}]; median {np.expm1(q[MAIN].median()):+.0%}; seasons above half {up} of {len(per)} ({', '.join(f'{y} {v:.0%} of {int((q.y == y).sum())}' for y, v in per.items())})")
     say("   " + "; ".join(f"{n} {half(q[n].dropna()):.0%} of {q[n].notna().sum()}, median {np.expm1(q[n].median()):+.0%}" for n in AFTER if n != MAIN) + "; by position " + ", ".join(f"{p} {half(g[MAIN]):.0%} of {len(g)}" for p, g in q.groupby("pos")))
-    say(f"   points {''.join('x' if v else '-' for v in pts)}: {'PASS' if all(pts) else 'fail'}")
-    return dict(side="RISER", rate=r, lo=lo, hi=hi, n=len(q), players=int(q.id.nunique()), seasons=up, points=[bool(v) for v in pts], ok=bool(all(pts)))
+    say(f"   {'PASS' if all(pts) else 'fail on: ' + ', '.join(n for n, v in zip(('range clear of half', 'three quarters of the seasons', 'six months'), pts) if not v)}")
+    return dict(side="RISER", rate=r, lo=lo, hi=hi, n=len(q), players=int(q.id.nunique()), seasons=up, points=pts, ok=all(pts))
 
 
 def main():
-    repo, folder, mode = sys.argv[1], sys.argv[2], sys.argv[3]; seed = int(sys.argv[4]) if mode == "--dry" else None
-    lines = []; say = lambda s: (print(s), lines.append(s))
-    if mode == "--real" and os.path.exists(os.path.join(OUT, "lab.txt")): sys.exit("out/lab.txt is there already: the real run is made once")
+    a = sys.argv[1:]; mode = a[2] if len(a) > 2 else ""
+    if not (len(a) == 3 and mode in ("--counts", "--real") or len(a) == 4 and mode == "--dry" and a[3].isdigit()): sys.exit(__doc__)
+    repo, folder = a[:2]; seed = int(a[3]) if mode == "--dry" else None; lines = []; say = lambda s: (print(s), lines.append(s)); git = lambda *q: subprocess.run(["git", "-C", HERE, *q], capture_output=True, text=True)
+    if mode == "--real":
+        if os.path.exists(os.path.join(OUT, "lab.txt")): sys.exit("out/lab.txt is there already: the real run is made once")
+        g = git("status", "--porcelain", "--", HERE)
+        if g.returncode or g.stdout.strip() or git("log", "-1", "--format=%h", "--", os.path.join(HERE, "lab.py")).stdout.strip() == "": sys.exit("commit the plan and the code first")
+        say(f"stamp: rookie_prices/lab.py, commit {git('log', '-1', '--format=%h at %cI').stdout.strip()}")
     book = Book(load(folder), seed); T = said(priced(odds(repo), book)); Q = risers(book, repo)
     say(f"{'SHUFFLED LATER PRICES, seed ' + str(seed) if mode == '--dry' else 'COUNTS ONLY' if mode == '--counts' else 'REAL'}: {len(book.dates)} price files {book.dates[0]} to {book.dates[-1]}; {len(T)} rookie moments, {T.id.nunique()} rookies of classes {T.yr.min()}-{T.yr.max()} priced in the first {TOP}; {len(Q)} free-man moments, {int(Q.up.sum())} of them risers ({Q[Q.up].id.nunique()} players), seasons {Q.y.min()}-{Q.y.max()}")
     if mode == "--counts":
