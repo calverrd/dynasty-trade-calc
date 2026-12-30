@@ -180,6 +180,8 @@ g, r = weeks("2026-12-24", "2026-12-31", fail=lambda job, slot, n: job == "wr-mo
 ok(f"3. one that always fails is tried twice a day, not every half hour ({n} tries in two days)", n in (3, 4, 5), n)
 g, r = weeks("2026-12-24", "2026-12-31", fail=lambda job, slot, n: job == "update-ktc"); v = [x["from_"] for x in g.all if x["job"] == "update-ktc" and x["did"] and at("2026-12-25") <= x["at"] < at("2026-12-31")]; near = min((b - a).total_seconds() / 3600 for a, b in zip(v, v[1:]))
 ok(f"3. KeepTradeCut failing all week: two tries a day, as before the clock ({len(v)} in six days, the nearest two {near:.1f} hours apart)", len(v) in (11, 12, 13) and near >= 3, [str(x) for x in v])
+g, r = weeks("2026-12-24", "2026-12-31", fail=lambda job, slot, n: job == "update-ktc" and "cancelled"); v = [x["from_"] for x in g.all if x["job"] == "update-ktc" and x["did"] and at("2026-12-25") <= x["at"] < at("2026-12-31")]; near = min((b - a).total_seconds() / 3600 for a, b in zip(v, v[1:]))
+ok(f"3. the values job hitting its time limit all week, so nothing is saved, FantasyCalc's times neither: two tries a day too, the nearest two {near:.1f} hours apart", len(v) in (11, 12, 13) and near >= 3, [str(x) for x in v])
 g, r = weeks("2026-12-24", "2026-12-31", fail=lambda job, slot, n: job == "update-ktc" and slot == "17 11 * * *"); v = [x for x in g.all if x["job"] == "update-ktc" and x["did"] and x["end"] == "success" and at("2026-12-25") <= x["at"] < at("2026-12-31")]
 ok(f"3. the morning line failing all week: the 15:43 one reads the values, once a day ({len(v)} in six days)", len(v) == 6 and {x["slot"] for x in v} == {"43 15 * * *"}, v)
 g, r = weeks("2026-12-24", "2026-12-31", down=lambda now: at("2026-12-26T06:00") <= now < at("2026-12-26T22:00")); d = [x for x in r if x[2].date() == D.date(2026, 12, 26)]
@@ -192,6 +194,7 @@ class Hub:
         self.asked.append((job, since))
         if ("runs", job) in self.no: raise self.no[("runs", job)]
         return [x for x in self.r.get(job, []) if x["at"] >= since]
+    def steps(self, id): return [("look", "success")] if id >= 50 else []      # 50 and up: began its work
     def start(self, job, slot):
         if ("start", job) in self.no: raise self.no[("start", job)]
         self.sent.append((job, slot))
@@ -204,6 +207,7 @@ s, no, _ = T(Hub(), WED); ok("4. nothing has begun: both due jobs start, the one
 s, *_ = T(Hub([R("trade-log", "2026-12-30T09:40", TL)]), WED); ok("4. one already begun by the clock is left alone", rest(s) == {("update-ktc", V)}, s)
 s, *_ = T(Hub([R("trade-log", "2026-12-30T09:40", TL, end="failure")]), WED); ok("4. also when it ended badly: its own late line is the second try", rest(s) == {("update-ktc", V)}, s)
 s, *_ = T(Hub([R("trade-log", "2026-12-30T09:40", TL, end="cancelled")]), WED); ok("4. one cancelled start gets one more", rest(s) == both, s)
+s, *_ = T(Hub([R("trade-log", "2026-12-30T09:40", TL, end="cancelled", id=50)]), WED); ok("4. one stopped at work, by its time limit or by hand, isn't started again", rest(s) == {("update-ktc", V)}, s)
 s, *_ = T(Hub([R("trade-log", "2026-12-30T09:40", TL, end="cancelled", id=1), R("trade-log", "2026-12-30T10:10", TL, end="cancelled", id=2)]), WED); ok("4. two cancelled are meant: no third", rest(s) == {("update-ktc", V)}, s)
 s, *_ = T(Hub([R("trade-log", "2026-12-30T09:20", TL)]), WED); ok("4. a run from before the planned time doesn't count for it", rest(s) == both, s)
 s, *_ = T(Hub([R("trade-log", "2026-12-30T10:00", event="schedule")]), WED); ok("4. an untitled scheduled run (from before the clock) counts", rest(s) == {("update-ktc", V)}, s)
@@ -237,6 +241,7 @@ ok("4. gate: no planned time in the last day: goes", G([], "2026-12-30T09:40", "
 # ---------------------------------------------------------------- 5. update-ktc's own gate, FantasyCalc's three hours
 Y = lambda runs, when, line=V, own=9: clock.tried(Hub(runs), "update-ktc", line, at(when), own)[0]
 ok("5. the morning line tried by the clock, badly or well: GitHub's own late start of it stops", all(Y([R("update-ktc", "2026-12-30T11:24", V, end=e, id=5)], "2026-12-30T17:40") for e in ("failure", "success", "timed_out")))
+ok("5. nor when it hit its time limit, which GitHub calls cancelled", Y([R("update-ktc", "2026-12-30T11:24", V, end="cancelled", id=50)], "2026-12-30T17:40"))
 ok("5. not tried: nothing began, only itself, a cancelled one, one still at work, the other line's, yesterday's", not any(Y(r, "2026-12-30T17:40") for r in ([], [R("update-ktc", "2026-12-30T17:40", V, id=9)], [R("update-ktc", "2026-12-30T11:24", V, end="cancelled", id=5)],
    [R("update-ktc", "2026-12-30T11:24", V, end=None, id=5)], [R("update-ktc", "2026-12-30T15:50", "43 15 * * *", id=5)], [R("update-ktc", "2026-12-29T17:36", V, id=5)])))
 tmp = tempfile.mkdtemp(); K = os.path.join(tmp, KTC)

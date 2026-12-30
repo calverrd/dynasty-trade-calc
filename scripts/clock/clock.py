@@ -36,7 +36,7 @@ JOBS = ["update-ktc", "trade-log", "wr-model", "stats-refresh", "proj-refresh", 
 LOOKBACK = D.timedelta(hours=6)
 BRAKE = 3                         # should GitHub ever stop showing our titles, a job is pressed three times at the most, not at every tick for six hours
 DAY = D.timedelta(hours=24)       # a late line's own planned time is looked for this far back (the latest so far was 10.8 hours late)
-WAIT = 10                         # seconds for one answer: 24 calls at the most in a tick, inside clock.yml's 5 minutes
+WAIT = 10                         # seconds for one answer: 24 calls at the most in a tick (one more for a cancelled run), inside clock.yml's 5 minutes
 # The steps whose success means a job's work was done (the start of their names; the first step that has it). Not the run's own colour: a run its gate ended is green too, and one
 # that ends red on purpose (stats-refresh with a game missing) has saved everything. The values job commits whatever it has, so there the read counts too.
 DONE = {"update-ktc": ("Scrape KeepTradeCut", "Commit"), "stats-refresh": ("Commit if anything changed",)}
@@ -145,11 +145,17 @@ def run(x):
 
 
 # ---- the two decisions
-def begun(rs, line, t):
+def dropped(gh, r):
+    """cancelled before it did anything: GitHub drops a waiting run when a third of the same job comes. A run that was stopped at work, by its time limit or by
+    hand, is "cancelled" too, but it has steps (Gemini Neon, Dec 30: taken for a dropped one, it was started again half an hour later)"""
+    return r["end"] == "cancelled" and not gh.steps(r["id"])
+
+
+def begun(gh, rs, line, t):
     """did a run for this line begin at or after its planned time t? A scheduled run without a title of ours is from before the clock: it
-    counts. One cancelled run doesn't: GitHub drops a waiting run when a third of the same job comes. A second one does (someone means it)"""
+    counts. One dropped run doesn't. A second one does (someone means it)"""
     mine = [r for r in rs if r["at"] >= t and (r["slot"] == line or (not r["slot"] and r["event"] == "schedule"))]
-    return any(r["end"] != "cancelled" for r in mine) or len(mine) > 1
+    return len(mine) > 1 or any(not dropped(gh, r) for r in mine)
 
 
 def tick(gh, now, dry=False, root=ROOT, say=print):
@@ -161,7 +167,7 @@ def tick(gh, now, dry=False, root=ROOT, say=print):
             if not due:
                 continue
             rs = gh.runs(job, due[0][0])
-            left = [(t, x) for t, x in due if not begun(rs, x, t)]
+            left = [(t, x) for t, x in due if not begun(gh, rs, x, t)]
             if not left:
                 continue
             if any(not r["over"] for r in rs):      # a second would only wait for it, and GitHub drops a waiting run when a third comes
@@ -210,7 +216,7 @@ def tried(gh, job, line, now, own):
     """(skip?, why): has another run for this line's last planned time already ended, well or badly? For the values: a day has two tries, one a line, not
     four (Fable, Dec 30: on a day KeepTradeCut fails, GitHub's own late start of each line came on top of the clock's)"""
     t = last(line, now, DAY)
-    mine = [r for r in gh.runs(job, t) if r["slot"] == line and r["id"] != own and r["at"] >= t and r["over"] and r["end"] != "cancelled"] if t else []
+    mine = [r for r in gh.runs(job, t) if r["slot"] == line and r["id"] != own and r["at"] >= t and r["over"] and not dropped(gh, r)] if t else []
     return bool(mine), f"[{line}], planned {t:%a %H:%M} UTC, was tried at {min(r['at'] for r in mine):%a %H:%M} ({mine[-1]['end']})" if mine else f"[{line}] hasn't been tried since its planned time"
 
 
@@ -231,14 +237,14 @@ def worked(job, steps):
     return all(any(name.startswith(x) and end == "success" for name, end in steps) for x in DONE.get(job, ("Commit",)))
 
 
-def lateness(rs, line, a, b, did):
+def lateness(rs, line, a, b, did, gone=lambda r: r["end"] == "cancelled"):
     """[(planned, minutes, times the work was done, note)] of one line, for planned times from a to b. Minutes: from the planned time to the start of the
     first run that did the work; when none did, of the first run (the note says whether it had nothing to do or failed); None when none came"""
     times = fires(line, a, b + DAY)
     out = []
     for t, nxt in zip(times, times[1:] + [b + 2 * DAY]):
         if t < b:
-            mine = sorted((r for r in rs if r["slot"] == line and t <= r["at"] < nxt and r["end"] != "cancelled"), key=lambda r: r["at"])
+            mine = sorted((r for r in rs if r["slot"] == line and t <= r["at"] < nxt and not gone(r)), key=lambda r: r["at"])
             done = [r for r in mine if r["over"] and did(r)]
             first = (done or mine or [None])[0]
             out.append((t, (first["at"] - t).total_seconds() / 60 if first else None, len(done), "" if done else "never started" if not mine else "nothing to do" if any(r["end"] == "success" for r in mine) else "tried, not done"))
@@ -280,7 +286,7 @@ def report(gh, now, days, root=ROOT, say=print, keep=None):
         for job in JOBS:
             if job != "news":            # several planned times an hour: not in the pass rule
                 rs = gh.runs(job, a)
-                rows += [(job, line, *x) for line in lines(job, root) for x in lateness(rs, line, a, b, lambda r: did(job, r))]
+                rows += [(job, line, *x) for line in lines(job, root) for x in lateness(rs, line, a, b, lambda r: did(job, r), lambda r: dropped(gh, r))]
     except Away as e:
         say(f"GitHub stopped answering ({e}). What was read is kept: run it again in an hour")
         return None

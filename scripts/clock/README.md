@@ -33,7 +33,8 @@ seconds) for each job whose planned time has passed and which hasn't begun since
 - A job that ends red after saving its work (stats-refresh with a game missing) is built once more by GitHub's late start: the same build a manual run makes, with the game perhaps there by then.
 - A planned time more than six hours old is left to the job's own line (picked by hand: well over the longest wait between two ticks below).
 - `fetch-fc-cache.mjs` now keeps a file asked for less than three hours ago (FantasyCalc's term), whatever starts the job. It knows that from what the earlier run saved. A run that hits its
-  15-minute limit, or whose three pushes all fail, saves nothing; the next try is then the other line's, planned 4 hours 26 minutes later.
+  15-minute limit, or whose three pushes all fail, saves nothing; the next try is then the other line's, planned 4 hours 26 minutes later. (GitHub calls a run stopped by its limit "cancelled", like
+  one it dropped from the queue; the clock tells them apart by whether any step ran.)
 - Left out, because a late start costs them nothing: site-checks, backup, snapshot-class, build-predraft-data.
 
 ## Tried on the measured delays, before the first run

@@ -69,6 +69,11 @@ class Made:
     def start(self, job, slot):
         self.create(job, slot, "workflow_dispatch")
 
+    def steps(self, id):
+        r = next(r for r in self.all if r["id"] == id)
+        end = r["end"] if r["did"] else "skipped"
+        return [("look", "success"), ("Scrape KeepTradeCut", end), ("Commit if anything changed", end)] if r["from_"] else []
+
     # one run at a time, one waiting
     def create(self, job, slot, event):
         self.n += 1
@@ -101,7 +106,8 @@ class Made:
                 go = True
         r["did"] = go
         tries = sum(x["did"] and x["slot"] == r["slot"] and x["job"] == r["job"] for x in self.all)
-        r["will"] = "failure" if go and self.fail(r["job"], r["slot"], tries) else "success"
+        bad = go and self.fail(r["job"], r["slot"], tries)      # True, or how GitHub calls the end ("cancelled": the time limit)
+        r["will"] = bad if isinstance(bad, str) else "failure" if bad else "success"
         self.put(self.now + (TAKES[r["job"]] * MIN if go else MIN / 4), "over", r)
 
     def play(self):
