@@ -266,6 +266,9 @@ ok("... and every code is one the page knows", not odd, odd)
 # men on the field without a stat line, 2016-2025: 723 to 1,040 weeks a season when this was built (nflverse's snap counts); each has a team and a share of 1 to 100
 M = {y: json.load(open(os.path.join(D, "missed", f"{y}.json")))["p"] for y in range(2013, 2026)}
 on = {y: [(g, r) for g, o in m.items() for r in o["r"] if len(r) > 3 and r[3] in ("np", "pk")] for y, m in M.items()}
+with tempfile.TemporaryDirectory() as t_:   # the snap counts spell three teams the old way (10,146 rows)
+    got_ = snap_files(t_, [(f"p{i}", 1, old, 30, .5, True) for i, old in enumerate(("STL", "SD", "OAK", "AA"))])
+ok("an old team code in the snap counts is read as today's", ([v[0] for v in got_[0].values()], got_[1]) == (["LA", "LAC", "LV", "AA"], {("LA", 1), ("LAC", 1), ("LV", 1), ("AA", 1)}), got_)
 ok("2016-2025: every season has hundreds of weeks played with no stats, 2013-2015 none (those files list every game he took a snap in)", all(len(v) > 500 if y > 2015 else not v for y, v in on.items()), {y: len(v) for y, v in on.items()})
 ok("... each with his team and a share from 1 to 100", all(r[2] and isinstance(r[4], int) and 1 <= r[4] <= 100 for v in on.values() for _, r in v))
 who = {p["n"]: g for g, p in json.load(open(os.path.join(D, "2025.json")))["players"].items()}

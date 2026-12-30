@@ -219,7 +219,11 @@ export function buildDepth(all) {
 // kept apart from depth.json, whose team lists the handcuff / stash / injury code reads as RBs only. Columns
 // [sleeperId, name, slot, order, injury, gsisId]; WRs keep Sleeper's LWR / RWR / SWR slot but share one order
 // (1, 2, 3 … across all three). Players without a depth-chart slot are left out. About 600 players.
+// off (Dec 29): the hurt among those left out, by team, in the same columns with their plain position as the slot. Sleeper keeps a receiver's place in
+// the order when he goes on injured reserve and mostly drops his side (Puka Nacua: 8th, no slot), so Depth Charts never had him. A list of its own, so
+// the readers of teams (projections, streamers, the report, the next man up) see what they always saw. Order 99 = Sleeper gives none.
 const CHART_SLOTS = new Set(["QB", "RB", "LWR", "RWR", "SWR", "TE"]);
+const CHART_OUT = /^(Out|IR|PUP|Sus|NFI|COV)/i;   // the page's own list of who is out (index.html renderDepthCharts, hurt)
 // Sleeper fills gsis_id for only ~1 in 5 depth-chart players (mostly veterans). The weekly stats files carry each
 // player's Sleeper id (sl), so the newest ones fill the rest: that's what lets an unranked backup open his stats card.
 function statsGidBySleeper() {
@@ -237,19 +241,22 @@ function statsGidBySleeper() {
   return m;
 }
 export function buildDepthChart(all, gidBySl = statsGidBySleeper()) {
-  const teams = {};
+  const teams = {}, off = {};
   let count = 0;
   for (const [id, p] of Object.entries(all || {})) {
     if (!["QB", "RB", "WR", "TE"].includes(p.position) || !p.team || !p.active) continue;
     const slot = p.depth_chart_position, order = Number(p.depth_chart_order);
-    if (!CHART_SLOTS.has(slot) || !Number.isFinite(order)) continue;
     const inj = p.injury_status || (/injured reserve|physically unable/i.test(p.status || "") ? "IR" : "");
-    const n = p.full_name || `${p.first_name || ""} ${p.last_name || ""}`.trim();
-    (teams[p.team] = teams[p.team] || []).push([id, n, slot, order, inj || "", p.gsis_id ? String(p.gsis_id).trim() : (gidBySl.get(String(id)) || "")]);
+    const row = (sl, o) => [id, p.full_name || `${p.first_name || ""} ${p.last_name || ""}`.trim(), sl, o, inj || "", p.gsis_id ? String(p.gsis_id).trim() : (gidBySl.get(String(id)) || "")];
+    if (!CHART_SLOTS.has(slot) || !Number.isFinite(order)) {
+      if (CHART_OUT.test(inj)) (off[p.team] = off[p.team] || []).push(row(p.position, p.depth_chart_order != null && Number.isFinite(order) ? order : 99));
+      continue;
+    }
+    (teams[p.team] = teams[p.team] || []).push(row(slot, order));
     count++;
   }
-  for (const t of Object.keys(teams)) teams[t].sort((a, b) => a[3] - b[3] || a[1].localeCompare(b[1]));
-  return { updatedAt: new Date().toISOString(), count, cols: ["sid", "n", "slot", "o", "inj", "gid"], teams };
+  for (const m of [teams, off]) for (const t of Object.keys(m)) m[t].sort((a, b) => a[3] - b[3] || a[1].localeCompare(b[1]));
+  return { updatedAt: new Date().toISOString(), count, cols: ["sid", "n", "slot", "o", "inj", "gid"], teams, off };
 }
 
 // data/sleeper-names.json: Sleeper id -> [name, position, team, yearsExp?, rookieYear?] for every fantasy-position player who is active, on a
