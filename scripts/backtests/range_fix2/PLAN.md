@@ -35,5 +35,8 @@ Two looks of the year they're scored in (2027's eight, weekly projections).
 1. **2023 to 2025 and 2026 to Week 15 have been read before** for these two faults, and form 1 was designed knowing them. Only Weeks 16 to 18 are fresh: about 900 weeks outside quarterback.
 2. **"On the field" is known after the game.** Right for scoring; the page must say "weeks he plays".
 3. **A straight line from 0 to the low end** inside the weeks he gets the ball is an assumption. A look at 1 to 3 points shows if it's wrong: the "under 5" row.
-4. **The lab's rows need the rebuilt lab of January** (`--rows`). `proj_dec28/cons.py` drops 2026 past Week 15; `rows()` hides the week from it and puts it back, and the shown numbers come out the same to the last digit on Weeks 1 to 15. Two files under it (`sk.py`, `ranges_cons.py`) also stop past Week 15: lift that line
-   in January, after Week 18.
+4. **The lab's rows need the rebuilt lab of January** (`--rows`). `proj_dec28/cons.py` drops 2026 past Week 15; `rows()` hides the week from it and puts it back, and the shown numbers come out the same to the last digit on Weeks 1 to 15. `sk.py` under it stopped past Week 15 too: since Dec 30 it reads to Week 18
+   by itself once `RAW_DIR` holds the whole final season (`season_final.last_week`), so nothing has to be edited after the results are in.
+5. **Rule 1 carries the test** (Fable, Dec 30). A low end shown as 0.0 can't fail rule 2, since weeks at 0 count as "at" it; rule 4 is a sign on about 900 weeks.
+
+**What stops a second or an early run (added Dec 30 after Fable's read, before any real result):** `--real ROWS RAW` needs every 2026 game scored and both teams of each in RAW's season files, committed code, and rows that reach Week 18; it stamps the printout and writes `real.txt`, once.

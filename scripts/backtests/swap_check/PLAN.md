@@ -17,7 +17,7 @@ Any one of these sends that position, or that page, to the owner with "keep the 
 1. **2.0's order is behind the original's** at a position: behind on both targets, and on one of them further than luck does 1 time in 200 (N285 `STOP`).
 2. **2.0's order is behind draft order,** the same way.
 3. **2.0's odds of 70% and more don't come in as said,** all four positions together: a count that right odds would miss by as much less than 1 time in 20.
-4. **Someone the original page shows isn't on 2.0,** other than a class held back on purpose (2024, today). In January nobody may be missing.
+4. **Someone the original page shows isn't on 2.0,** other than a class held back on purpose (2024, today). In January nobody may be missing: a run whose file is called `january...` stops on any class still held back.
 5. **The second build disagrees** (Fable, January step 5): any rookie or prospect more than 1 point apart at the main mark. Not in this file.
 
 A lead that isn't shown doesn't stop it, either way. **No refitting to make a stop go away and running again on the same classes.** A mend goes to the owner with the stop beside it.

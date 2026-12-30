@@ -3,12 +3,12 @@
 
     REPO=<checkout> RAW_DIR=.. LAB_DIR=.. SL=<stack_lab and role_v3 scripts> PYTHONPATH=$SL python3 lab.py --rows ROWS.pkl    # January, on the rebuilt lab: a row a player-week with the number the page would show. Prints counts only
     python3 lab.py --trial ROWS.pkl           # made-up results: once drawn from today's ends, once from the new ones. Never a real one
-    python3 lab.py --real ROWS.pkl OUT.txt    # once, after Week 18
+    python3 lab.py --real ROWS.pkl RAW        # once, after Week 18, from committed code: real.txt here. RAW: the folder the rows were built from
 
 live   scripts/proj/ranges.py as it is: three models taught on games with a touch, centred on the shown number
 new    RB, WR, TE: those same three models for the weeks he gets the ball, and one more model for the chance that he doesn't (put right by position from earlier seasons); the ends are read off the two together. Then the high end moved per position (move(), from earlier seasons)
        QB: the three models taught on every game he was on the field for, then both ends moved the same way (part Y's form C, which already fit)"""
-import os, sys
+import os, subprocess, sys
 import numpy as np, pandas as pd
 sys.dont_write_bytecode = True; HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, "..", "..", "..")); sys.path.insert(0, os.path.join(ROOT, "scripts", "proj"))
 import ranges as RG
@@ -20,6 +20,7 @@ LOOKS = {"QB": ["QB"], "RB, WR, TE": ["RB", "WR", "TE"]}; ALPHA = .05 / len(LOOK
 LOW, HIGH = .17, .23      # the range lab's bar for an end meant to catch 20% (N136)
 STEP, CLIP = .25, (.5, 2.0)      # part Y's: an end sits at least a quarter point from the shown number when its factor is learned; a factor never under half or over double
 FRESH = 16      # 2026 weeks nobody has scored
+TXT = os.path.join(HERE, "real.txt"); USED = ["PLAN.md", "lab.py", "../season_final.py", "../stamp.py", "../../proj/ranges.py", "../proj_dec28/sk.py", "../proj_dec28/cons.py"]
 DRAWS = 3000
 r1 = lambda v: np.round(np.asarray(v, float) + 1e-9, 1)
 pin = lambda y, P: np.mean([np.maximum(q * (y - P[:, j]), (q - 1) * (y - P[:, j])) for j, q in enumerate(RG.QS)], axis=0)
@@ -103,6 +104,17 @@ def drawn(which, seed):
     return f
 
 
+def ready():
+    git = lambda *q: subprocess.run(["git", "-C", HERE, *q], capture_output=True, text=True); s = git("status", "--porcelain", "--", *USED)
+    return "" if s.returncode == 0 and not s.stdout.strip() and all(git("ls-files", "--error-unmatch", "--", x).returncode == 0 for x in USED) else "commit the plan and the code first"
+
+
+def whole(Z):
+    """the rows themselves reach Week 18, with no week of 2026 thin"""
+    n = Z[Z.season == 2026].groupby("week").size().reindex(range(1, 19), fill_value=0); thin = n[n < n.median() / 2]
+    return "" if len(thin) == 0 and n.median() > 0 else "ROWS is short of players in 2026 Week " + ", ".join(map(str, thin.index)) + ": build it again (--rows)"
+
+
 def main():
     a = sys.argv[1:]
     if len(a) == 2 and a[0] == "--rows": return rows(a[1])
@@ -111,8 +123,11 @@ def main():
         for w, t in (("live", "results drawn from today's ends: nothing should pass"), ("new", "results drawn with blank weeks as the model has them, and a third more spread above for quarterbacks: both should pass")): print(f"\n==== made-up results: {t}"); score(ends(Z, draw=drawn(w, 1)), print, fresh=int(Z[Z.season == 2026].week.max()) - 2)
         return
     if len(a) == 3 and a[0] == "--real":
-        assert not os.path.exists(a[2]), "OUT is there already: one run"; Z = pd.read_pickle(a[1]); n = Z[Z.season == 2026].week.max(); assert n >= 18, f"2026 ends at Week {n}: once, after Week 18"
-        L = []; say = lambda s="": (print(s, flush=True), L.append(str(s))); say(f"# J86, {pd.Timestamp.now(tz='UTC'):%Y-%m-%d %H:%MZ}"); R = ends(Z); score(R, say); P = cal(R); say("\nfactors a live version would carry: " + ", ".join(f"{p} {'' if x[0] is None else f'low {x[0]:.3f}, '}high {x[1]:.3f}" for p, x in P.items())); open(a[2], "w").write("\n".join(L) + "\n"); return
+        sys.path.insert(0, os.path.join(HERE, "..")); from season_final import require_final; from stamp import stamp
+        if os.path.exists(TXT): sys.exit("real.txt is there already: this runs once")
+        require_final(os.path.join(a[2], "games.csv")); (ready() and sys.exit(ready())); Z = pd.read_pickle(a[1]); (whole(Z) and sys.exit(whole(Z)))
+        L = []; say = lambda s="": (print(s, flush=True), L.append(str(s))); say(stamp(os.path.join(HERE, "lab.py"))); R = ends(Z); score(R, say); P = cal(R)
+        say("\nfactors a live version would carry: " + ", ".join(f"{p} {'' if x[0] is None else f'low {x[0]:.3f}, '}high {x[1]:.3f}" for p, x in P.items())); open(TXT, "w").write("\n".join(L) + "\n"); return
     sys.exit(__doc__)
 
 

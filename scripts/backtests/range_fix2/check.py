@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """python3 check.py: lab.py's parts on made-up numbers. No real result is read."""
-import os, sys, tempfile
+import os, shutil, subprocess, sys, tempfile
 import numpy as np, pandas as pd
-sys.dont_write_bytecode = True; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import lab as B
+sys.dont_write_bytecode = True; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import lab as B
 n = bad = 0
 
 
@@ -27,9 +27,19 @@ R = B.ends(Z); q = []; o = B.score(R, q.append); t = "\n".join(q); ok("a league 
 W = Z.copy(); W.loc[W.season == 2026, "ppr"] = 99.; a, b = R[R.season <= 2025], B.ends(W); b = b[b.season <= 2025]; ok("a later season's results change nothing before it", np.allclose(a[["new_lo", "new_hi", "live_lo"]].fillna(-1), b[["new_lo", "new_hi", "live_lo"]].fillna(-1)))
 W = Z.copy(); i = (W.season == 2026) & (W.week == 18); W.loc[i, "ppr"] = 99.; a, b = R[R.season == 2026], B.ends(W); b = b[b.season == 2026]; ok("nor does a season's own", np.allclose(a[["new_lo", "new_hi"]], b[["new_lo", "new_hi"]]))
 V = R.copy(); V.loc[(V.season == 2026) & (V.week >= 16), "new_pin"] += 5; o2 = B.score(V, lambda *_: None); ok("the unseen weeks going the other way stop it", not o2["RB, WR, TE"][3], o2); V = R.copy(); V.loc[V.shown >= 8, "new_pin"] += .5; ok("so does being worse at 8 and up", not B.score(V, lambda *_: None)["RB, WR, TE"][2]); V = R.copy(); V["new_lo"] = V.new_lo + 3; ok("and an end past the bar", not B.score(V, lambda *_: None)["RB, WR, TE"][1])
-t = tempfile.mkdtemp(); p = os.path.join(t, "z.pkl"); Z[Z.season.lt(2026) | Z.week.le(15)].to_pickle(p); sys.argv = ["lab.py", "--real", p, os.path.join(t, "o.txt")]
-try: B.main(); ok("before Week 18 it won't run for real", False)
-except AssertionError as e: ok("before Week 18 it won't run for real", "Week 15" in str(e), e)
+t = tempfile.mkdtemp(); p, q = os.path.join(t, "z.pkl"), os.path.join(t, "cut.pkl"); Z.to_pickle(p); Z[Z.season.lt(2026) | Z.week.le(15)].to_pickle(q); g = pd.DataFrame([dict(game_type="REG", season=2026, week=w, home_team="AAA", away_team="BBB", home_score=20.) for w in range(1, 19)]); f = os.path.join(t, "games.csv")
+go = lambda *a, here=HERE: subprocess.run([sys.executable, "-W", "ignore", os.path.join(here, "lab.py"), *a], capture_output=True, text=True)
+g.assign(home_score=g.home_score.where(g.week < 18)).to_csv(f, index=False); r = go("--real", p, t); ok("a 2026 game without a score: it stops", r.returncode != 0 and "isn't final" in r.stderr, r.stderr[-300:]); g.to_csv(f, index=False)
+w = pd.DataFrame([dict(team=x, week=k) for x in ("AAA", "BBB") for k in range(1, 19)]); w[w.week < 16].to_csv(os.path.join(t, "stats_2026.csv"), index=False); r = go("--real", p, t); ok("the games are final and RAW stops at Week 15: it stops", r.returncode != 0 and "stats_2026.csv has nothing for 6 of 36 team games" in r.stderr, r.stderr[-300:]); w.to_csv(os.path.join(t, "stats_2026.csv"), index=False)
+sys.path.insert(0, os.path.join(HERE, "..")); import season_final as SF; ok("how far the December labs may read: 18 now, 15 with a hole in a file, a game to come or no folder", SF.last_week(t) == 18 and SF.last_week(None) == 15 and SF.last_week(os.path.join(t, "no")) == 15)
+w[w.week < 18].to_csv(os.path.join(t, "stats_2026.csv"), index=False); a = SF.last_week(t); w.to_csv(os.path.join(t, "stats_2026.csv"), index=False); g.assign(home_score=np.nan).to_csv(f, index=False); b = SF.last_week(t); g.to_csv(f, index=False); ok("... each of those said 15", (a, b) == (15, 15), (a, b))
+d = os.path.join(t, "r/scripts/backtests"); [os.makedirs(os.path.join(t, "r/scripts", x)) for x in ("backtests/range_fix2", "backtests/proj_dec28", "proj")]; BT = os.path.join(HERE, "..")
+for x in ("range_fix2/PLAN.md", "range_fix2/lab.py", "season_final.py", "stamp.py", "proj_dec28/sk.py", "proj_dec28/cons.py", "../proj/ranges.py"): shutil.copy(os.path.join(BT, x), os.path.join(d, x))
+h = os.path.join(d, "range_fix2"); r = go("--real", p, t, here=h); ok("not in git: it stops", r.returncode != 0 and "commit the plan" in r.stderr, r.stderr[-300:])
+git = lambda *a: subprocess.run(["git", "-C", os.path.join(t, "r"), "-c", "user.name=x", "-c", "user.email=x@x", *a], capture_output=True); git("init", "-q"); git("add", "."); git("commit", "-qm", "x")
+r = go("--real", q, t, here=h); ok("rows that stop at Week 15: it stops, and says which weeks", r.returncode != 0 and "2026 Week 16, 17, 18" in r.stderr and not os.path.exists(os.path.join(h, "real.txt")), r.stderr[-300:])
+r = go("--real", p, t, here=h); x = os.path.join(h, "real.txt"); T = open(x).read() if os.path.exists(x) else ""; ok("all of it there (made-up results): it runs, stamped, and writes real.txt", r.returncode == 0 and T.startswith("stamp: plan range_fix2/PLAN.md") and "NOT COMMITTED" not in T and "EDITED" not in T and "PASS" in T and "factors a live version would carry" in T, (r.stderr[-300:], T[:200]))
+r = go("--real", p, t, here=h); ok("a second time: it stops", r.returncode != 0 and "runs once" in r.stderr, r.stderr[-300:]); open(os.path.join(d, "../proj/ranges.py"), "a").write("\n#x\n"); os.remove(x); r = go("--real", p, t, here=h); ok("the range models changed since: it stops", r.returncode != 0 and "commit the plan" in r.stderr, r.stderr[-300:])
 for a in (["--real"], ["--trail", p], ["--rows"], []):
     sys.argv = ["lab.py", *a]
     try: B.main(); ok(f"{a}: a mistyped word runs nothing", False)

@@ -115,13 +115,16 @@ def grade_prospects(D, say, flip=False, seed=0):
     return stops
 
 
+def kept_back(out, held, page): return [f"4. {page}: 2.0 still holds back {', '.join(map(str, held))}"] if held and os.path.basename(out).startswith("january") else []      # the January run is after the refit: nobody may be missing, a class held back least of all (Fable, Dec 30)
+
+
 def missing(gone, held, page): return [f"4. {page}: on the original, not on 2.0: {n} ({p}, {y})" for p, y, n in gone if y not in held]
 
 
 def main(out):
     L = []; say = lambda s="": (print(s, flush=True), L.append(str(s))); mute = lambda *_: None; assert not os.path.exists(out), "OUT is there already"; R, g1, held = rookies(); P, g2, held2 = prospects(); cl = lambda D: sorted({x["yr"] for p in POS for x in D[p]["rows"]}); a, b = cl(R), cl(P)
     say(f"# J85, the 2.0 pages beside the originals. Rookies: classes {a[0]}-{a[-1]} ({len(a)}), " + ", ".join(f"{p} {len(R[p]['rows'])}" for p in POS) + f", men both pages have odds for. Prospects: classes {b[0]}-{b[-1]} ({len(b)}), " + ", ".join(f"{p} {len(P[p]['rows'])}" for p in POS) + ". Every class held out by both pages. 95% ranges by redrawing classes, for reading; the stops go by the luck number\n\n## Rookies: the order (odds at each page's own mark)")
-    stops, _ = grade_rookies(R, say); say("\n## Rookies: do the odds come in as said"); stops += honest(R, say); say("\n## Prospects: the order (2.0 by the sort the page opens on, the original by its odds)"); stops += grade_prospects(P, say); stops += missing(g1, held, "Rookies") + missing(g2, held2, "Prospects")
+    stops, _ = grade_rookies(R, say); say("\n## Rookies: do the odds come in as said"); stops += honest(R, say); say("\n## Prospects: the order (2.0 by the sort the page opens on, the original by its odds)"); stops += grade_prospects(P, say); stops += missing(g1, held, "Rookies") + missing(g2, held2, "Prospects") + kept_back(out, held, "Rookies") + kept_back(out, held2, "Prospects")
     say(f"\n## The stops: " + ("; ".join(stops) if stops else "none fired")); say(f"Held back on purpose for now: Rookies 2.0 classes {held}, {sum(y in held for _, y, _ in g1)} men; Prospects 2.0 classes {held2}, {sum(y in held2 for _, y, _ in g2)} men. In January nobody may be")
     f = [bool(grade_rookies(R, mute, seed=s, flip=True)[0] + [x for x in grade_prospects(P, mute, flip=True, seed=s) if x[0] in "12"]) for s in range(200)]; say(f"\n## What this check can see\nIf neither page were better (each class's leads turned round at random, 200 times), stops 1 and 2 would still fire somewhere in {np.mean(f):.0%} of tries")
     for w in (.5, 1, 1.5, 2): z = [grade_rookies(R, mute, noise=w, seed=s) for s in range(20)]; say(f"Rookies 2.0 made worse on purpose (noise of {w} on its log-odds): order at the season's end {np.mean([q[1] for q in z]):+.1%} against the original's, averaged over positions; stops 1 or 2 fire in {sum(bool(q[0]) for q in z)} of 20")

@@ -79,7 +79,6 @@ import pandas as pd
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "predraft"))
 from wr_model import norm  # noqa: E402  (the repo's one name key: case, punctuation and Jr. / III dropped)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from mix import MISSED_CUT  # noqa: E402  (NUMBERS N260: the point off a man who missed the last practice)
 
 RAW, DATA = sys.argv[1], sys.argv[2]
 TIERS = {"QB": (8, 16), "RB": (15, 36), "WR": (20, 48), "TE": (6, 16)}   # NUMBERS.md N14: no reason on record (R9)
@@ -303,7 +302,7 @@ def main():
                 tm = r[5]
                 if tm and tm in ko and t < ko[tm]:
                     row, wxs, cut = (r, s["run"]), (s.get("wx") or {}).get(tm) or {}, sid in (s.get("missed") or [])
-                    size = s.get("missed_cut", MISSED_CUT)   # the size that run took off; logs before Dec 30 don't say, and took off 1
+                    size = s.get("missed_cut", 1.0)   # the size that run took off; logs from before the size was written took off 1, whatever MISSED_CUT is now
             first = next((s["p"][sid] for s, t in zip(snaps, runs) if sid in s["p"] and s["p"][sid][5] in ko and t < ko[s["p"][sid][5]]), None)
             if row is None or first is None:
                 continue

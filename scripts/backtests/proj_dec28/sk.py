@@ -7,7 +7,7 @@ Rows, the live form, the measures and the ranges are stack_lab's, dec24_day's an
 usage: SL=<stack_lab + role_v3 scripts> REPO=<an export of main> RAW_DIR=... LAB_DIR=... python3 sk.py {check|score}
 check = rows and the live form against the Dec 25 printout only; no candidate is fit or scored. Never reads 2026 past Week 15."""
 import os, sys
-HERE = os.path.dirname(os.path.abspath(__file__)); MODE = sys.argv[1]; sys.argv = sys.argv[:1]; sys.path[:0] = [os.path.join(HERE, "..", "dec24_day"), os.path.join(HERE, "..", "weekly_dec25")]
+HERE = os.path.dirname(os.path.abspath(__file__)); MODE = sys.argv[1]; sys.argv = sys.argv[:1]; sys.path[:0] = [os.path.join(HERE, "..", "dec24_day"), os.path.join(HERE, "..", "weekly_dec25"), os.path.join(HERE, "..")]
 from wk_lib import *     # noqa: E402,F403  load, rep, ss, bmae, LINE, frame, POS, Fit, K3, LAB and the sklearn pieces
 import lab as W25        # noqa: E402  weekly_dec25/lab.py: rng_ (the wider of the player and season-week cluster ranges, 3,000 draws)
 sys.path.insert(0, os.path.join(os.environ["REPO"], "scripts/proj")); import team_context as TC   # noqa: E402
@@ -20,7 +20,8 @@ TIME = ["week_n", "wk_early"]; L = []; say = lambda t="": (print(t, flush=True),
 
 def rows():
     G = load(); G["player_id"] = G.player_id.astype(object); A = pd.read_pickle(LAB + "/tc_rows.pkl"); G = G.merge(A[K3 + TC.NEW], on=K3, how="left"); assert not G.duplicated(K3).any()
-    assert not ((G.season == 2026) & (G.week > 15)).any(), "a 2026 week past 15 is in the rows"
+    from season_final import last_week; cap = last_week(os.environ.get("RAW_DIR"))      # (Dec 30, for J86) 15, as filed; 18 once the season is final and whole in RAW_DIR
+    assert not ((G.season == 2026) & (G.week > cap)).any(), f"a 2026 week past {cap} is in the rows"
     G["week_n"] = G.week.astype(float); G["wk_early"] = (G.week <= EARLY).astype(float)
     G["pool"] = (G.groupby(["season", "week", "position"]).sl.rank(ascending=False, method="first") <= G.position.map(POOL)).astype(float)   # by Sleeper's number, among the players who took the field
     return G.reset_index(drop=True), [c for c in frame()["F"]]

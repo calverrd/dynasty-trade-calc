@@ -1,6 +1,6 @@
-# January plan (draft of Dec 30 2026, after a practice run; Fable reads it before anything runs)
+# January plan (Dec 30 2026, after a practice run; read by Fable that night, its points taken)
 
-This is meant to be the one current order for January. Once Fable has read it and the owner agrees, it replaces the "Go" checklist in CLAUDE.md, sections 1 to 3 of JANUARY_PROCESS.md and the order in scripts/backtests/JANUARY_RUNBOOK.md. All three
+This is meant to be the one current order for January. Once the owner agrees, it replaces the "Go" checklist in CLAUDE.md, sections 1 to 3 of JANUARY_PROCESS.md and the order in scripts/backtests/JANUARY_RUNBOOK.md. All three
 were written before the 2.0 pages became the ones that stay (owner, Dec 28). JANUARY_PROCESS sections 2 (the bar), 7, 12 to 18 still hold; where a rule there and this order differ, say so
 and stop. Every test keeps its own PLAN.md, and that file's rule decides the test.
 
@@ -11,7 +11,7 @@ and stop. Every test keeps its own PLAN.md, and that file's rule decides the tes
 | When | What happens | You |
 |---|---|---|
 | Before Jan 10 | The tests that read the end of 2026 are written down first, so nobody can fit a rule to the answer | Read the calls below |
-| Thu Jan 14 | Last week's stat corrections are in. Tests that can only be run once start here, not on Sunday night | |
+| Thu Jan 14 | Last week's stat corrections are in. Tests that can only be run once start here, not on Sunday night. (No script holds anyone to the Thursday: each one opens as soon as the last game has a score. It is on whoever runs them) | |
 | First | The two branches are joined. In practice nothing on the site changed | type `push` |
 | Second | The one-time tests on the class of 2024 and on Weeks 16-18 | read the results |
 | Third | Projections, usage and schedule are refit with 2026 in them | `push` |
@@ -25,12 +25,15 @@ and stop. Every test keeps its own PLAN.md, and that file's rule decides the tes
 1. **Strike the work on the old rookie and prospect models?** (list under "What I'd take off".) I say yes: those models are leaving.
 2. **The calculator:** J51 (flag thin lineups only), J53 (the offer check's line at 44% / 36%), J54 (KTC trades graded at KTC's own strength), J56 (the 1.01 at 1.30 times KTC's Early 1st, in January or
    after the spring's trades), J59 (stop naming a "best source for your league"). All built on `calc-january-3`.
-3. **Kickers, Schedule Edge, weather:** refit from 2011, or keep the older seasons as an exception. I say 2011.
-4. **R68**, kickers under a retractable roof: keep the frozen form, refit from 2011, or drop it.
-5. **R70**, D/ST points about an eighth too wide: fix or leave. The builder said leave, the checker said wait.
-6. **J62**, one plain weight in place of five for the usage forecast: as good on the average miss, a little behind on big misses. *Can wait.*
-7. **J69**, how far back the Cheat Sheet's rest-of-season model learns. It starts in 2016 and no reason is on file; the data goes back to 2011. J83 tests it: by your rule on seasons 2011 goes in unless it's shown worse. Tell me if you'd rather have it the other way round.
-8. **J3, J4 and half of J2** (age tests): results already on file say they will probably fail. Run them anyway, or drop them. I'd drop them.
+3. **R68**, kickers under a retractable roof: keep the frozen form, refit from 2011, or drop it.
+4. **R70**, D/ST points about an eighth too wide: fix or leave. The builder said leave, the checker said wait.
+5. **J62**, one plain weight in place of five for the usage forecast: as good on the average miss, a little behind on big misses. *Can wait.*
+6. **J69**, how far back the Cheat Sheet's rest-of-season model learns. It starts in 2016 and no reason is on file; the data goes back to 2011. J83 tests it: by your rule on seasons 2011 goes in unless it's shown worse. Tell me if you'd rather have it the other way round.
+7. **J3, J4 and half of J2** (age tests): results already on file say they will probably fail. Run them anyway, or drop them. I'd drop them.
+8. **171 prospects of 2027 on no mock board:** the original Prospects page lists them as Pending, 2.0 leaves them out. Add them, or let them go? I say let them go: 2.0 has no odds for a man nobody has mocked, and he comes in once a board lists him and the page's file is made again.
+9. **Usage 2.0 instead of Movers?** After J84 has graded it on 2026 (step 6.5).
+
+*Settled already, no call needed:* kickers, Schedule Edge and the weather table are refit from 2011 (your floor, Dec 28; step 4.3).
 
 ## Step 0. Before Jan 10: file what will be tested on the end of 2026
 A rule written after the answer is no test. These have a reason to run and no filed plan yet:
@@ -50,6 +53,7 @@ A rule written after the answer is no test. These have a reason to run and no fi
   | Waivers and injury fill-ins | the unseen look each is owed | 1 each |
   | Contenders and rebuilders | J50 one | 1 |
   | The class of 2024 | five questions in `open_2024.py`, three for the draft list, J81's buys (they passed Dec 30), four v3 exams | 12 or 13 on **one** class |
+  | The classes of 2025 and 2026 | the same four v3 exams, for the record | 4 on what little they have played |
 
   No dataset is over. **The class of 2024 is the one to be careful with:** it isn't a dataset with eight looks but one class asked a dozen things, 77 drafted men. At that count one or two will come out well by luck. So each can only confirm or stop what was chosen before, as their plans say.
   J85 and J29 pick between things already on the site or already decided; they are checks, not looks.
@@ -64,14 +68,14 @@ A rule written after the answer is no test. These have a reason to run and no fi
 | | Command | Practised |
 |---|---|---|
 | a | Get the season again, whole: the lab folders on this Mac were cut to Week 15 by hand. RAW is build_proj.py's folder plus `stats_1999..2026.csv`, `draft_picks.csv` (steps 3 and 7 need it; the old list left it out) | - |
-| b | Check the season is final: 18 weeks for every team in `data/stats/2026.json`, no game without a score in `games.csv` | - |
+| b | Check the season is final and **whole**: `python3 scripts/backtests/season_final.py RAW REPO`. Every game has its score, and every season file (stats, ep, snaps, the page's own `data/stats/2026.json`) has both teams of every game. The one-time labs ask the same themselves (Fable, Dec 30: a folder cut to Week 15 would have passed the old guard and spent the test's one run) | Yes, on 2011-2025: whole every season; on this Mac's cut files it stops |
 | c | `python3 -I tests/proj/check_asof_leakage.py RAW` | Yes. **It would have stopped here every time**: once the season is over the builder has nothing to project. Mended Dec 30 |
 | d | the unit suites in `tests/proj`, `tests/age`, `tests/refresh`, `tests/report` | Yes, 35 of 38; the other three need arguments or pytest |
 
 ## Step 2. Join the branches
 Practised on `january-merge`: ten files clashed and all are solved there. It adds the lab folders, the notes, the 2011 floor in three scripts, one college data job and a fix to the props log. **It changes no page.**
 Do it again on the day (main will have moved), with the same solutions; then the site suites; then the owner's `push`. Three one-time tests that sat on stray branches are now in it: `p2-average-january`,
-`year2-price-fresh`, `rk-v3-prior`. **The page branches after it, in this order** (practised Dec 30): `small-fixes`, `mine-new`, `scout-january` (it holds `scout-labs`), `trade-outlook`, `calc-january-3`. Only NUMBERS.md clashes: keep both sides' rows, and N281 from `mine-new`. The syntax
+`year2-price-fresh`, `rk-v3-prior`. **The page branches after it, in this order** (practised Dec 30): `small-fixes`, `mine-new`, `scout-january` (it holds `scout-labs`), `trade-outlook`, `calc-january-3`; and `draft-live` (odds at the pick for draft night; started Dec 30, off `small-fixes`). Only NUMBERS.md clashes: keep both sides' rows, and N281 from `mine-new`. The syntax
 and quick checks pass on the joined tree. What of these goes live when is steps 5 and 6. Take the unused `JAN` switches (J17) out of index.html here.
 
 ## Step 3. The class of 2024, once each, before any refit takes the class in
@@ -80,27 +84,28 @@ The odds and lists were locked in December. **Order matters:** what decides some
 |---|---|---|---|
 | a | Prospects 2.0 averaged with v3 (WR, RB); an August order for Year 2; Rookies 2.0 averaged against picked, and tight ends' one move | `python3 -I scripts/backtests/open_2024.py --check RAW`, then `open_2024.py RAW` | Yes. **Until Dec 30 none of the three could have run:** the lab's builder leaves the class of 2024 blank and is locked by its hash. This opens it in a scratch copy, checks itself on 2011-2023, runs all three graders once and brings back only their printouts |
 | b | The draft list, superflex and one QB (J65) | `python3 -I scripts/backtests/draft_list/lab.py --jan RAW` | It refuses on today's data, as it should; the scoring part has not been run |
-| c | One QB, half and half (J72) | `python3 -I scripts/backtests/draft_list_v2/jan_oneqb.py` | The same |
-| d | Rookies' **buys** off the 2.0 odds (J81, part 3). On 2019-2023 they passed: 83% of 81 beat similar men a year on when flagged after Games 4 to 10, 53% of 47 later. Sells and the 30-day chip didn't pass. The class of 2024 can only stop the card, which would start in the season of 2027 | on `scout-labs`: `rookie_prices/class2024.py REPO PRICES RAW --real`, after bringing the saved price files up to date (PLAN_2.md) | Its road was walked with the class of 2023: 12 checks pass |
-| e | Last: the v3 exams | `prospects_v3/january_exam.py grade RAW`, `january_exam_pos.py grade RAW` | Not run. Only RB can change anything, and only by going to the owner |
+| c | One QB, half and half (J72) | `python3 -I scripts/backtests/draft_list_v2/jan_oneqb.py RAW` | The same |
+| d | Rookies' **buys** off the 2.0 odds (J81, part 3). On 2019-2023 they passed: 83% of 81 beat similar men a year on when flagged after Games 4 to 10, 53% of 47 later. Sells and the 30-day chip didn't pass. The class of 2024 stops the card or lets it through, by moments and by rookies; it would start in the season of 2027 | on `scout-labs`: `rookie_prices/class2024.py REPO PRICES RAW --real`, after bringing the saved price files up to date (PLAN_2.md) | Its road was walked with the class of 2023: 14 checks pass |
+| e | Last: the v3 exams | `prospects_v3/january_exam.py grade RAW`, `january_exam_pos.py grade RAW` | Not run. Only RB can change anything, and only by going to the owner. **It also reads the classes of 2025 and 2026** (Years 1-2 and Year 1), the only thing in January that does; everything else keeps them shut, so it goes last and nothing after it may use what it prints |
 
-After b, whatever it says: `draft_list/lab.py --build RAW data/draft-list.json`, then `draft_list_v2/record.py`.
+After b, whatever it says: `draft_list/lab.py --build RAW data/draft-list.json`, then `draft_list_v2/record.py RAW`.
 
 ## Step 4. The weekly numbers, with 2026 in
-Runs beside step 3; the two share nothing.
-1. **Bug fixes first, so that the refit learns from the right rows:** neutral fields and old team codes (J39, J30: in `ros_model.py` since Dec 30, still to do in the projection's builders: `j39_neutral/lab.py --prep RAW`, `--check RAW`, `--score RAW OUT`; `--prep` practised), two-way
+Runs beside step 3; the two share nothing. **Order inside it** (Fable, Dec 30): item 2's tests score the number as it was, on lab files built by today's builders. So item 1 is scored on copies, item 2 is run and read, and only then do item 1's fixes go into the builders, in time for item 3's refit.
+1. **The bug fixes, tried on copies:** neutral fields and old team codes (J39, J30: in `ros_model.py` since Dec 30, still to do in the projection's builders: `j39_neutral/lab.py --prep RAW`, `--check RAW`, `--score RAW OUT`; `--prep` practised), two-way
    players (J42), a traded player's new team (J68).
-2. **Tests that need the number as it was:** J67 (`j67_jan/j67.py selftest`, `ours`, `score`), the QB start / sit words on Weeks 16-18 (step 14 of the runbook), J29 (`ros_tags/leftover_count.py --jan`), the ranges (J86: `range_fix2/lab.py --rows`, then `--real`), ESPN (J24).
+2. **Tests that need the number as it was:** J67 (`j67_jan/j67.py selftest`, `ours`, `score`), the QB start / sit words on Weeks 16-18 (step 14 of the runbook), J29 (`ros_tags/leftover_count.py --jan`), the ranges (J86: `range_fix2/lab.py --rows ROWS.pkl`, then `--real ROWS.pkl RAW`; the lab under it reads to Week 18 by itself once RAW is whole), ESPN (J24).
    Also J34 part A, the betting lines on each build day (`j34_line_days`; `--step0` practised). J67, runbook step 4 and the QB words need stack_lab's working files: rebuild those first (its README).
-3. **The refit, once, with what passed:** stack_lab's README has the order (`fetch.py`, the build steps, `export_model.py`, `role_export.py`, `se_final.py`, `kdst_v2/forms.py fit`, then the three fixtures). By the floor,
+3. **The refit, once, with what passed:** stack_lab's README has the order (`fetch.py`, the build steps, `export_model.py`, `role_v3/role_export.py`, `sched_edge_v2/se_final.py`, `kdst_v2/forms.py fit`, then the three fixtures). By the floor,
    `se_final.py` and `forms.py fit` start in 2011. Then R67's leftover, the weather table from 2011 (R79), and the K and D/ST range constants from 2011 (R74).
 4. **The rest-of-season model** from 2011 against 2016 (J83: `ros_start/lab.py RAW OUT --real`), then its refit with 2026 in it.
-5. J84 (`usage_moves/jan2026.py --real`), then **rebuild the stats files of 2016-2025** (`--rebuild`) and `finish-ranges.json`.
+5. J84 (`usage_moves/jan2026.py REPO --real RAW/games.csv`), then **rebuild the stats files of 2016-2025** (`scripts/build_stats.py RAW data/stats --rebuild`) and `finish-ranges.json`.
 6. **Reports, no pass or fail:** the injury rules (J5), the signal log (J14), the Strong role split (J10): runbook steps 12, 13 and 15, all practised. PropLine: step 2, practised.
 
 ## Step 5. The 2.0 pages replace the originals
-1. **Rebuild the lab on the finished season.** `rookies_v2/build.py` has three dates in it: `NOW` (the season), `done = NOW - 1` (the last finished season) and `SHUT = 2024` (the first class whose results stay blank). After
-   step 3 the last two move to 2026 and 2025. The classes of 2025 and 2026 stay shut. The file's hash changes, so every grader that checks it has to be finished first.
+1. **Rebuild the lab on the finished season.** `rookies_v2/build.py` has three dates in it: `NOW = 2026` (the season), `done`, worked out as `NOW - 1` (the last finished season), and `SHUT = 2024` (the first class whose results stay blank). After
+   step 3, `SHUT` becomes 2025, and the line that works out `done` has to change to say 2026 while `NOW` stays (a date, not a sum). Both `make_beta_json.py` files have 2024 written in as well: `held` and the Years 2-4 cut in `rookies_v2`'s, `DONE = 2023` and `HELD = [2024]` in
+   `prospects_v3`'s. The classes of 2025 and 2026 stay shut. The file's hash changes, so every grader that checks it has to be finished first.
 2. **Refit both 2.0 models** with the class of 2024 in, and with whatever step 3 settled. Mend the Combine forty flags in the same rebuild (section 16).
 3. **The side-by-side check for the owner** (J85: `python3 scripts/backtests/swap_check/lab.py --run january.txt`, once, after the refit; its PLAN.md says what would stop the swap): the same rookies, the same weeks, both pages graded on the label they claim, and both against
    draft order. Run on the finished classes Dec 30: **no stop.** Rookies 2.0 is level with the original or ahead of it (backs +2.3 pairs in 100 at the season's end, receivers +0.8 during it), except a lean the other way for quarterbacks during the season (-2.4, not shown), who are held
@@ -125,6 +130,7 @@ Runs beside step 3; the two share nothing.
 then J33 (`j33_rookie_order`). J50, `winter_types.py --jan`, one look.
 
 ## Step 8. Draft night (JANUARY_PROCESS section 17), live by April 10, practised by April 17
+Built so far, on `draft-live`: the page can work out Prospects 2.0's odds for any pick by itself (`beta-odds.js`, checked against the builder on 296 men). Run `prospects_v3/export_fit.py` after every `make_beta_json.py`, or it stops. Still to do: typing the picks in, live picks, and the practice.
 
 ## What I'd take off, for Fable's view and the owner's yes
 Each of these improves a model that step 5 retires. None is struck yet.

@@ -32,6 +32,27 @@ class Guard(unittest.TestCase):
         self.assertTrue(guard.is_final(self.games(17.0))); self.assertFalse(guard.is_final(self.games(np.nan)))
         self.assertFalse(guard.is_final(self.games(17.0).assign(season=2025)))   # last year's finished file isn't this season
 
+    def test_the_files_have_to_hold_every_game(self):   # (Dec 30, Fable) the lab folders on this Mac were cut to Week 15 by hand
+        g = pd.DataFrame(dict(game_type=["REG", "REG", "WC", "REG"], season=[2026, 2026, 2026, 2025], week=[1, 2, 19, 5], home_team=["LA", "BUF", "BUF", "NYJ"], away_team=["BUF", "NYJ", "LA", "BUF"], home_score=[20.0, 17.0, np.nan, 3.0]))
+        whole = pd.DataFrame(dict(team=["LA", "BUF", "BUF", "NYJ", None], week=[1, 1, 2, 2, 2]))
+        self.assertEqual(guard.played(g), {("LAR", 1), ("BUF", 1), ("BUF", 2), ("NYJ", 2)})
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "games.csv"); g.to_csv(p, index=False); go = lambda **k: guard.require_final(p, **k); go()   # no season files beside it: nothing to hold against them
+            for f, c in guard.FILES.items():
+                x = os.path.join(d, f"{f}_2026.csv"); whole.rename(columns=dict(team=c)).to_csv(x, index=False); go()
+                for cut, say in ((whole[whole.week < 2], "2 of 4 team games (BUF Week 2, NYJ Week 2)"), (whole[whole.team != "NYJ"], "1 of 4 team games (NYJ Week 2)"), (whole[:0], "4 of 4")):
+                    cut.rename(columns=dict(team=c)).to_csv(x, index=False)
+                    with self.assertRaises(SystemExit) as e: go()
+                    self.assertIn(f"{f}_2026.csv has nothing for {say}", str(e.exception))
+                whole.rename(columns=dict(team=c)).to_csv(x, index=False)
+            os.makedirs(os.path.join(d, "data", "stats")); s = os.path.join(d, "data", "stats", "2026.json")
+            for rows, bad in (([[1, "LAR"], [1, "BUF"], [2, "BUF"], [2, "NYJ"]], ""), ([[1, "LAR"], [1, "BUF"], [2, "BUF"]], "data/stats/2026.json has nothing for 1 of 4 team games (NYJ Week 2)")):
+                with open(s, "w") as h: json.dump(dict(cols=["w", "tm"], players=dict(a=dict(rows=rows[:2]), b=dict(rows=rows[2:]))), h)
+                if not bad: go(repo=d)
+                else:
+                    with self.assertRaises(SystemExit) as e: go(repo=d)
+                    self.assertIn(bad, str(e.exception)); go()
+
     def test_every_lab_stops_before_the_season_is_final(self):
         with tempfile.TemporaryDirectory() as d:
             p = os.path.join(d, "games.csv"); self.games(np.nan).to_csv(p, index=False)

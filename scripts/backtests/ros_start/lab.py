@@ -74,11 +74,12 @@ def ready():
 
 def main():
     if len(sys.argv) != 4 or sys.argv[3] not in ("--trial", "--real"): sys.exit(__doc__)
-    raw, out, trial = sys.argv[1], sys.argv[2], sys.argv[3] == "--trial"; t0 = time.time(); L = []; say = lambda s: (print(s, flush=True), L.append(s)); last = 2025 if trial else 2026
+    raw, out, trial = sys.argv[1], sys.argv[2], sys.argv[3] == "--trial"; t0 = time.time(); L = []; say = lambda s: (print(s, flush=True), L.append(s)); last = 2025 if trial else 2026; os.makedirs(out, exist_ok=True)     # it is written to after a quarter of an hour of fits
     if not trial:
         from season_final import require_final; from stamp import stamp
         if os.path.exists(TXT): sys.exit("out/run.txt is there already: this runs once")
-        require_final(f"{raw}/games.csv"); (ready() and sys.exit(ready())); say(stamp(os.path.join(HERE, "lab.py")))
+        require_final(f"{raw}/games.csv")      # every game has its score, and stats_2026.csv and ep_2026.csv have both teams of every one of them
+        (ready() and sys.exit(ready())); say(stamp(os.path.join(HERE, "lab.py")))
     else: say("TRIAL: 2 fits, results dealt among the men, 2026 left out. The numbers mean nothing")
     global GRADED, LATE
     if trial: GRADED, LATE = range(2019, 2026), range(2022, 2026)

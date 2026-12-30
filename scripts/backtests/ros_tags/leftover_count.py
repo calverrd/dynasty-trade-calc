@@ -30,9 +30,9 @@ for p in st["players"].values():
 done = max(st["weeks"]) if isinstance(st["weeks"], list) else int(st["weeks"])
 def verdict(q):
     """PLAN_3.md, filed Dec 30 2026 (NUMBERS N286): q = [(week, Sleeper's points that Tuesday, points scored)], old Out or Doubtful tags at MOST points and more. One rule for the Cheat Sheet and the other three places"""
-    MOST, FRESH, MEN, TURN = 3, 17, 30, .75                            # 3+ points; weeks nobody has read; fewest men in all; full from here up, half under it
+    MOST, FRESH, MEN, TURN, NEW = 3, 17, 30, .75, 10                   # 3+ points; weeks nobody has read; fewest men in all; full from here up, half under it; fewest men from the unread weeks (Fable, Dec 30)
     q = [r for r in q if r[1] >= MOST]; new = [r for r in q if r[0] >= FRESH]
-    if len(q) < MEN or not new:
+    if len(q) < MEN or len(new) < NEW:
         return f"{len(q)} men, {len(new)} of them in Weeks {FRESH} on: too few, both places stay as they are"
     a, b = (sum(r[2] for r in x) / sum(r[1] for r in x) for x in (q, new))
     say = f"{len(q)} men scored {a:.0%} of Sleeper's number; the {len(new)} of Weeks {FRESH} on {b:.0%}. "
@@ -61,8 +61,10 @@ for f in sorted(glob.glob(f"{ROOT}/data/projlog/{S}-w*.json")):
                 left += 1
 if JAN:
     assert done >= 18, f"stats end at Week {done}: once, after Week 18"
-    print(verdict([(r["w"], r["sl"], PTS[r["sid"]].get(r["w"], 0)) for r in rows if r["tag"] in ("Out", "Doubtful")]))
-    sys.exit()
+    TXT = f"{ROOT}/scripts/backtests/ros_tags/out/jan29.txt"
+    if os.path.exists(TXT): sys.exit("out/jan29.txt is there already: read once")
+    say = verdict([(r["w"], r["sl"], PTS[r["sid"]].get(r["w"], 0)) for r in rows if r["tag"] in ("Out", "Doubtful")]) + f"\n{left} tagged men with no stats all season are left out"
+    print(say); open(TXT, "w").write(say + "\n"); sys.exit()
 out, res = [r for r in rows if r["tag"] in ("Out", "Doubtful")], [r for r in rows if r["tag"] in ("IR", "PUP", "NFI", "Sus")]
 avg = lambda q: (sum(r["sl"] for r in q) / len(q), sum(PTS[r["sid"]].get(r["w"], 0) for r in q) / len(q)) if q else (0, 0)
 print(f"{S}. Sleeper's tags on the first Tuesday run of Weeks {sorted({r['w'] for r in rows})}: players with stats this season ({left} without any left out), whose team plays that week.")
