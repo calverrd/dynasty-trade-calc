@@ -219,6 +219,13 @@ jobs:
           OFFLINE: "1"
         run: node tests/site/prices.mjs run check_calc_picks.mjs
 
+      # what the Trade Calc says was tested (Dec 29): each figure in its three report-card lines, the Finder's note and the card's heading, against the labs' saved results
+      - name: Trade Calc test records
+        if: ${{ !cancelled() }}
+        env:
+          SELFTEST: "1"
+        run: node tests/site/prices.mjs run check_calc_tests.mjs
+
       # the Value chart's pick-odds table (Dec 21, Fable review 8): pooled rows say they're pooled, with each group's own
       # rate in the tooltip, and every row the build pooled sits in a run the page tags (a hit-only pool would fail)
       - name: Pick-odds pooled rows
