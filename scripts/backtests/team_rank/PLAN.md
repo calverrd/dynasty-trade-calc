@@ -1,4 +1,4 @@
-# J82. Ranking a league's teams for My Players (filed Dec 29 2026 with its code, mended Dec 30 after Fable's check, before any real result was read)
+# J82. Ranking a league's teams for My Players (filed Dec 29 2026 with its code, mended Dec 30 after each of Fable's two checks, before any real result was read)
 
 Owner, Dec 29, on a new My Players page: "A section that shows my starter rankings amongst my league mates for the week as well as a filter to adjust for rest of season and dynasty ... That might mean you have to do some backtesting on how to rank teams based on rest of season and dynasty ranking." And, for this work: the long run is two to three years.
 
@@ -12,7 +12,7 @@ Owner, Dec 29, on a new My Players page: "A section that shows my starter rankin
 - **What each team did:** its real points as it stood, week by week, an empty spot at replacement level (J74's scorer). No trades, no pickups.
 
 ## Rest of the season
-After Weeks 4, 6, 8, 10, 12 and 14 of 2019-2023, through Week 17. Five seasons: the model needs 2016-2018 to learn from, and the rosters can't hold a rookie of 2024 or later (shut until January). Each season's predictions come from earlier seasons only (pred.py), without the injury tags the page adds, so this can only understate the model.
+After Weeks 4, 6, 8, 10, 12 and 14 of 2015-2023, through Week 17: nine seasons, the same nine as the dynasty half. The rosters can't hold a rookie of 2024 or later (shut until January). Each season's predictions come from earlier seasons only, from 2011 on (pred.py; 2010 is read only as 2011's last season), without the injury tags the page adds, so this can only understate the model. 2013 and 2014 are predicted only so that 2015's two parts can be weighed on seasons they never saw. (The first version learned from 2016, as the live model does, and so had five seasons. No reason for 2016 is on file, the files go back to 2011, and the owner's rule is every season from there.)
 - **sofar** (what anyone can do by hand): the best lineup by points a game so far.
 - **model** (the page's Cheat Sheet numbers): each week's best lineup, points a game times the chance to play, byes out.
 - **bench**: the same and a quarter of the bench.
@@ -26,11 +26,22 @@ In September, for that season and the next two together.
 - **Looks (4):** each over total.
 
 ## The rule (N281)
-The figure is the rank match (Spearman) between a form's order of the teams and the order of their real points, a league at a time, averaged over a summer's leagues and the three 12-team types. A form **passes** over the one it has to beat with: (1) a low end above 0, one-sided, 5% shared by the looks of its half (98.75% over nine summers, 97.5% over five seasons), **and dynasty's range made twice as wide**; (2) better in 7 of 9 summers, 4 of 5 seasons; (3) better in each 12-team type; (4) not worse where teams are even.
+The figure is the rank match (Spearman) between a form's order of the teams and the order of their real points, a league at a time, averaged over a summer's leagues and the three 12-team types. A form **passes** over the one it has to beat with: (1) a low end above 0, one-sided, 5% shared by the looks of its half (98.75% for dynasty's four, 97.5% for the rest of the season's two, both over nine), **and dynasty's range made twice as wide**; (2) better in 7 of the 9 (three quarters, rounded up); (3) better in each 12-team type; (4) not worse where teams are even.
 
 **Why twice as wide.** Neighbouring summers share two of their three seasons, so nine summers aren't nine. Where all of a summer's luck is its seasons', the plain range would let luck through 10% of the time a look, not 1.25%. Twice as wide: 1.6% at worst, 0.3% when half is shared (check.py deals such summers). The three summers that share no season (2015, 2018, 2021) are printed; as a rule they changed nothing.
 
-**What it can and can't find.** A lead has to be this big to pass, in points of rank match, going by the trial: 0.026 for the best lineup, 0.010 with half the bench, 0.037 for the timeline, 0.028 for the mix; 0.010 for the rest-of-season model, 0.006 for its bench. (On dealt results; real ones may swing more from summer to summer, and then the bar is higher.) The real-league check above had best lineup over whole roster at +0.039 with wins and −0.008 with Max PF: a lead of that size is about the smallest this test can find. A fail beside a lead above 0 means "too few to tell", and will be written that way. The page then stays with the plain form, which is the safe way to be wrong.
+**What it can and can't find.** How big a lead has to be to pass, in points of rank match, is worked out Fable's way (`trial.py`): who is who is shuffled among the men, so no form knows anything, but a man's own seasons still sit in every league of a summer and in the summers beside it. (The first version dealt results inside each league, which treats 90 leagues of one summer as 90 draws, and made the bar look 1.5 to 3 times too low.)
+
+| Form | Over | Has to lead by (middle deal) | 10% to 90% of deals |
+|---|---|---|---|
+| best lineup | total | 0.038 | 0.027 to 0.053 |
+| ... with half the bench | total | 0.012 | 0.008 to 0.016 |
+| timeline | total | 0.089 | 0.061 to 0.123 |
+| lineup and timeline, half each | total | 0.055 | 0.038 to 0.076 |
+| the rest-of-season model | points a game so far | 0.021 | 0.014 to 0.029 |
+| the model with the bench | the model | 0.011 | 0.008 to 0.015 |
+
+Luck passes points 1 to 3 in 0 of 100 deals for each dynasty look, 0 of 200 when one shuffle holds for every summer (which lets a lucky one last from summer to summer), and 1 of 60 for each rest-of-season look (2.5% a look is what the rule allows them). The real-league check above had best lineup over whole roster at +0.039 with wins and -0.008 with Max PF, so a lead of that size is about the smallest this test can find. **The timeline's bar is almost out of reach:** its order is the least like total's, so luck moves it most. A fail beside a lead above 0 means "too few to tell", and will be written that way. The page then stays with the plain form, which is the safe way to be wrong.
 
 **What the page ranks by** (it is a new page, so this decides what it is built on, not a change to a live number):
 - Rest of the season: the model if it passes; with the bench if that passes over it too; points a game so far if the model fails.
@@ -43,13 +54,16 @@ The figure is the rank match (Spearman) between a form's order of the teams and 
 2. **How unequal the teams are is my judgement** (N281). The more unequal, the better `total` looks. Point (4) and the four kinds are there for that.
 3. **Three seasons of points favour the men who play now.** A roster of prospects can be worth more in a trade than it will ever score. That is what "dynasty" means here: points over three seasons, not price.
 4. The page's age curves were read off 2015-2024, seasons in this window; so `years` and `mix` are a little flattered.
-5. Nine summers with overlapping seasons; five seasons for the other half. A miss may mean too few to tell.
-6. **The rest-of-season model's own form and settings were chosen with 2018-2025 in view** (N195), so the model look is a little flattered; and 2019's weights rest on one earlier season.
+5. Nine summers with overlapping seasons. A miss may mean too few to tell.
+6. **The rest-of-season model's own form and settings were chosen with 2018-2025 in view** (N195), so the model look is a little flattered from 2018 on; 2015-2017 aren't touched by that and are printed season by season. Its weights for 2015 rest on two earlier seasons. **What is tested learns from 2011, what is live learns from 2016:** close, but not the same numbers. Moving the live one is January's (J83).
 7. Values are startup drafts' places turned into the page's scale, not KeepTradeCut's own.
 
 ## Seen before filing
-- 200 trials with each league's results dealt among its teams: average leads within 0.0005 of 0, passes 4 of 1,200. No real rank match was read.
-- How alike the forms are, from the values alone: total and half 0.98, total and start 0.90, total and mix 0.87, total and years 0.79; model and sofar 0.80, bench and model 0.93. So the most any look can gain is small.
-- `check.py`: 50 of 50 with the predictions folder given.
+- 200 trials with each league's results dealt among its teams (every lead within 0.0004 of 0 on average; passes: 0 of 200 for each dynasty look, 2 and 3 of 200 for the rest of the season's two), and the deals by man in the table. No real rank match was read.
+- How alike the forms are, from the values alone: total and half 0.98, total and start 0.90, total and mix 0.87, total and years 0.79; model and sofar 0.82, bench and model 0.93. So the most any look can gain is small.
+- `check.py`: 70 of 70 with the predictions folder given.
+- To run it: `python3 -W ignore rank.py TRADE_LAB RAW PRED --real`, once, from committed code. No other word, and no word at all, makes the real run.
 
 **Fable's check of the first version (Dec 29): fix first.** The dynasty range ignored that summers share seasons; the plan didn't say how big a lead it could find; the real lineups leaned to points so far; uneven leagues favour `total`; nothing tied the predictions to the code that made them (now `ros.json`, checked by `made_by`); seven planted faults got past the self-test. Mended above, and 30 leagues a type and summer instead of 10.
+
+**Fable's second check (Dec 30): fix first, four things.** (1) The table of leads was too kind (above). (2) The rest-of-season half learned from 2016 and had five seasons, with no reason written down: now 2011 and nine. (3) The commit check left out files the run reads (now on the list: the predictions' code, the model's, J72's lab and the stamp), and a slip of the hand could have made the real run. (4) 16 of 54 planted faults got past the self-test; all 54 are caught now, and 15 of my own.
