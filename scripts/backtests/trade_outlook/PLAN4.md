@@ -25,17 +25,22 @@ Pass, with J74: the long-run read goes to the page's January plan. Fail here but
 
 ## Where I'd look hardest for my own error
 1. **The price at the time.** A September trade is priced at the summer's start; an injury in Week 2 moves the real price, not ours. Real trades then look less even than they were, and a side can "win" on news both teams had.
-2. **Four summers,** and 2020-2023 are four of the nine J73 was chosen on (each man's number is from fits without the summer).
-3. **Which leagues.** Found by going from league to league; keen players, not a fair sample.
-4. **Left out:** trades with a man past the price list (634) and with later picks (4,276). Deep bench trades and sales for far-off picks aren't judged.
-5. **The people in a trade knew their teams.** A side may score less and still have been right to deal.
+2. **Estimated prices** (added after the result, Fable): 732 of 1,286 trades have a man past the first 136 to 190, whose price is our own estimate, and the reads do worst there.
+3. **Four summers,** and 2020-2023 are four of the nine J73 was chosen on (each man's number is from fits without the summer).
+4. **Which leagues.** Found by going from league to league; keen players, not a fair sample.
+5. **Left out:** trades with a man past the price list (634) and with later picks (4,276). Deep bench trades and sales for far-off picks aren't judged.
+6. **The people in a trade knew their teams.** A side may score less and still have been right to deal.
 
 ## Result (Dec 29 2026, each run once on commit f51b936f after Fable's RUN IT; `out/real.txt`, `out/stud.txt`)
 **Part R: FAILS, on point 1 alone.** 1,287 real trades of players only, 288 leagues, 2020-2023, points in seasons two and three. The side the new read favours led by 3.8% of a side's average points, today's 2-year read's by 0.5%, the market's winner by 1.2%. New over today's +3.3, one-sided 95% low end -3.1; better in 3 of 4 summers (2021 -5.9); superflex +3.6, one QB +1.5; as many pieces each +4.7; price by position alone +1.4. The sizes and signs are what a small real edge would look like, and so would luck. With picks (no rule) +3.8, low end -2.1.
-**What it says about any read on real trades.** The side that won by the summer's prices, by a middle gap of about 30%, scored more only 50% of the time (shuffled: 60%, +30.9). Real owners don't give away 30%: most of such a gap is what they knew and the summer's price list didn't (an injury, a new role, a changed price). So a lopsided number on the calculator, on prices some weeks old, is weak evidence that a real trade was a bad one.
+**What it says about any read on real trades.** On this lab's price list the side that won by the summer's prices, by a middle gap of about 30%, scored more only 50% of the time (shuffled: 60%, +30.9). Fable looked for a bad join and found none, and took the 50% apart (full-sample figures, one look each, no ranges):
+- It isn't old prices: the market's winner scored more in 48% of the trades of June 15 to July 31, 53% of August's and 49% of September 1 to October 15's.
+- The men the losing side got scored 22% more than men at their price and position do, the winning side's 7% less, most of all the cheap ones (under 2,500: 106% more). Owners knew something the list didn't.
+- Over half the trades (732 of 1,286) have a man whose price is this lab's own estimate: there the market's winner was 8.3% behind (48%). Where every man has a real price (554) he led by 13.9% (52%; shuffled +36.1, 59%).
+So a wide gap **on this lab's list** is weak evidence that a real trade was a bad one. It doesn't speak for the live calculator, which reads same-day prices.
 So by "What follows": the long-run read works on made-up even trades (J73) and hasn't been shown on real ones. If the page uses it, the page says so.
 
 **Part S: PASSES as written, and I don't propose the change.** On 521 trades of players only the smallest middle gap was at 0.4 [0.3, 0.6], and it was smaller than at 1.0 in all four seasons left out (34.0 against 35.6, 29.3 / 29.7, 26.3 / 28.1, 28.4 / 31.5). Two things say this is the measure, not the bonus:
-1. The rule reads the smallest middle gap, and that measure is known to read low (J54, Dec 24: made-up leagues that trade at exactly 1.0 come out at 0.25 to 0.40 on it). I should have seen that before filing.
+1. The rule reads the smallest middle gap, and that measure is known to read low (adj_year/PLAN.md and README.md, Dec 24: made-up leagues that trade at exactly 1.0 come out at 0.25 to 0.40 on it). That was on record before I filed this rule, and I missed it.
 2. The same trades say the opposite when the sign is kept: at 1.0 the side that got fewer pieces still got 24% less in the middle trade, and at 1.5 21% less. People paid at least the full bonus for the best man, not less. On 2026's trades at each day's own prices the same way of counting gave 1.60 and 2.20 (adj_year, Dec 24), also above 1.0 and too far apart to set a number by.
-With picks the smallest gap is at 1.3 [1.0, 1.5], all together 1.0 [0.7, 1.3], 8 or 10 teams 1.0, 12 teams 1.1, 14 and more 0.9: no sign that league size needs its own strength, and 24 teams can't be answered here. The owner's 1.0 (P15) stays unless they say otherwise.
+With picks the smallest gap is at 1.3 [1.0, 1.5], all together 1.0 [0.7, 1.3], 8 or 10 teams 1.0, 12 teams 1.1, 14 and more 0.9: no sign that league size needs its own strength, and 24 teams can't be answered here. The setting is the owner's (P15) and so is the decision: the rule as filed says 0.4, and the builder and the checker both advise leaving 1.0.
