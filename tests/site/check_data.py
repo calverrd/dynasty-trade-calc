@@ -614,7 +614,11 @@ try:
              "Prospect Models": "classes", "Projected best two seasons": "classes", "Weekly Report and Scout signals": "count",
              "Weekly Report top-24 / top-12 odds": "seasons", "Weekly Report: Streamers": "seasons",
              "League: Playoff odds": "seasons", "Trade card: the Hold read": "seasons", "Role Forecast": "seasons",
-             "Rest-of-season finish ranges": "seasons", "Schedule Edge": "seasons"}
+             "Rest-of-season finish ranges": "seasons", "Schedule Edge": "seasons",
+             # (Dec 29) J74, J75, J77, J78: made-up leagues played forward on real results
+             "Trade Finder: its suggestions": "replay", "Trade Finder: its goals": "replay",
+             "League: the Fit score": "replay", "Trade card: which parts held up": "replay",
+             "Players for picks": "replay"}
     got = dict(re.findall(r"\{ name: '([^']+)', test: '(\w+)'", src))
     badw = [f"{k}: {got.get(k)!r} (expected {v!r})" for k, v in WORDS.items() if got.get(k) != v]
     badw += [f"{k}: a line not in this table" for k in got if k not in WORDS]
@@ -627,7 +631,7 @@ try:
         n = len(re.findall(pat, open(os.path.join(ROOT, f), encoding="utf-8").read()))
         if n:
             badw.append(f"{f}: {n} prospect-model odds rounded, not floored ({pat})")
-    (fails.append(("report-card words and floored model odds (patch 125)", "; ".join(badw[:4]))) if badw
+    (fails.append(("report-card words and floored model odds (patch 125)", f"{len(badw)} off: " + "; ".join(badw))) if badw
      else passes.append(f"report-card test words match the table ({len(WORDS)} lines); prospect-model odds floored on every page (patch 125)"))
 except Exception as e:  # noqa: BLE001
     fails.append(("report-card words and floored model odds (patch 125)", str(e)[:160]))

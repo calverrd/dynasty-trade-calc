@@ -45,7 +45,7 @@ const { L, body: SL } = buildLeague(ROOT);
 // the rendered checks below can't see it: check the page source
 ok('page source: no doubled closing cell tags (</td></td>)', !/<\/td>\s*<\/td>/.test(fs.readFileSync(INDEX, 'utf8')));
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
-async function open(width) {
+async function open(width, before) {
   const page = await browser.newPage({ viewport: { width, height: 900 } });
   const errs = [];
   page.on('pageerror', e => errs.push(String(e.message || e).slice(0, 200)));
@@ -61,6 +61,7 @@ async function open(width) {
     if (/api\.sleeper\.app/.test(u.host)) { const b = SL[u.pathname.replace('/v1', '')]; return route.fulfill({ body: JSON.stringify(b !== undefined ? b : []), contentType: 'application/json' }); }
     return route.fulfill({ status: 500, body: 'x' });
   });
+  if (before) await before(page);
   await page.goto(`http://localhost:${PORT}/index.html`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof window.__ev === 'function', null, { timeout: 30000 });
   await page.waitForFunction(() => window.__ev('owners.length >= 12 && P.length > 100'), null, { timeout: 60000 });
@@ -77,6 +78,16 @@ const EXPECT = `(pos => { const F = STATS.files[STATS.index.current], nm = o => 
     out[tm] = c.map(q => (q.pid != null ? nm(OWN[q.pid] ?? null) : q.sid ? nm(SID_OWNER[q.sid] ?? null) : '—')).concat(mine.map(i => nm(ME))); });
   return out; })`;
 
+// (Dec 30, Gemini) opened straight on receivers or tight ends, no other position looked at first: the injury tags' file is asked for, and the list is drawn again once it's in. Everyone in it is made Out here, and it comes only when the list is up
+for (const pos of ['WR', 'TE']) {
+  let asked = 0, go; const up = new Promise(r => { go = r; }); const { page, errs } = await open(390, p => p.route('**/data/depth-chart.json*', async route => { asked++; const d = await (await route.fetch()).json(), k = d.cols.indexOf('inj');
+    Object.values(d.teams).flat().forEach(r => { r[k] = 'Out'; }); await up; await route.fulfill({ body: JSON.stringify(d), contentType: 'application/json' }).catch(() => {}); }));
+  const early = asked; await ev(page, `(() => { SF.pos = '${pos}'; STV.sub = 'stream'; SF.preset = 'next4'; SF.open = null; SF.all = true; switchTab('stats'); })()`);
+  const outs = `[...document.querySelectorAll('#streamPane [data-player]')].filter(b => /\\bOut\\b/i.test(b.closest('div').innerText)).length`, all = `document.querySelectorAll('#streamPane [data-player]').length`;
+  await page.waitForFunction(q => window.__ev(q) > 0, all, { timeout: 20000 }).catch(() => {}); const first = await ev(page, outs); go();
+  await page.waitForFunction(q => window.__ev(q) > 10, outs, { timeout: 8000 }).catch(() => {}); const then = await ev(page, outs), n = await ev(page, all);
+  ok(`390 ${pos}: opened first, its injury tags come in on their own`, !early && asked === 1 && first < 10 && then > 10, JSON.stringify({ early, asked, first, then, n })); ok(`390 ${pos}: opened first, no page errors`, !errs.length, errs.join(' | ')); await page.close();
+}
 for (const width of [1280, 390]) {
   const { page, errs } = await open(width);
   await ev(page, `(() => { activeLeague.startSlots = [...new Set([...(activeLeague.startSlots || []), 'K', 'DEF'])]; switchTab('stats'); STV.sub = 'stream'; SF.preset = 'next4'; SF.open = null; SF.all = true; })()`);
@@ -120,6 +131,13 @@ for (const width of [1280, 390]) {
   ok(`${width}: the D/ST drawer no longer says who rosters the D/ST, and still shows its range`, !/D\/ST is (on|available)/.test(D.DST) && /Floor · P20|No D\/ST range|Loading the range/i.test(D.DST), D.DST.slice(0, 200));
   ok(`${width}: the kicker drawer's roster line is gone`, !/\(\w{2,3} K\): /.test(D.K), D.K.slice(0, 200));
   ok(`${width}: some lines are owned and some FA (the comparison isn't empty)`, seenOwned.owned > 5 && seenOwned.fa > 5, JSON.stringify(seenOwned));
+  // (Dec 30) everyone named wears the tag the rest of the site has for him, at every position: a receiver or tight end ruled out had none
+  const I = await ev(page, `(() => { const F = STATS.files[STATS.index.current], out = {}, was = DC.data.updatedAt; for (const pos of ['QB', 'RB', 'WR', 'TE']) { SF.pos = pos; SF.open = null; renderStream();
+      const crew = sfCrew(F, pos), hit = Object.values(crew).map(c => c.find(q => q.pid != null && !q.inj)).find(Boolean), sid = String(P[hit.pid].sid || P[hit.pid].sleeperId), z = Object.values(DC.data.teams).flat().filter(x => x.sid === sid), keep = z.map(x => x.inj);
+      const d = DEPTH && Object.values(DEPTH.teams || {}).flat().filter(x => String(x.sid) === sid) || [], keepD = d.map(x => x.inj), row = () => { const b = document.querySelector('#streamPane [data-player="' + hit.pid + '"]'); return b ? b.closest('div').innerText.replace(/\\s+/g, ' ').trim() : 'not on the page'; };
+      const r0 = row(); z.forEach(x => { x.inj = 'Out'; }); d.forEach(x => { x.inj = 'Out'; }); DC.data.updatedAt = was + pos; renderStream(); out[pos] = [z.length, r0, row()]; z.forEach((x, i) => { x.inj = keep[i]; }); d.forEach((x, i) => { x.inj = keepD[i]; }); DC.data.updatedAt = was; }
+      const wrong = []; ['WR', 'TE'].forEach(pos => { SF.pos = pos; renderStream(); Object.values(sfCrew(F, pos)).flat().forEach(q => { if (q.pid != null && (q.inj || '') !== (injNow(P[q.pid]) || '')) wrong.push(q.name); }); }); out.wrong = wrong; return out; })()`);
+  ok(`${width}: a man ruled out wears it beside his name at QB, RB, WR and TE`, ['QB', 'RB', 'WR', 'TE'].every(p => I[p][0] > 0 && !/\bOut\b/i.test(I[p][1]) && /\bOut\b/i.test(I[p][2])) && !I.wrong.length, JSON.stringify(I));
   // 3. failure injection: no synced league
   const N = await ev(page, `(() => { const keep = owners.slice(); owners.length = 0; SF.pos = 'RB'; renderStream(); const pane = document.getElementById('streamPane');
     const r = { head: [...pane.querySelectorAll('thead th')].map(t => t.innerText.trim().toUpperCase()), lines: pane.querySelectorAll('.space-y-0\\\\.5').length, names: !!pane.querySelector('[data-player]') };

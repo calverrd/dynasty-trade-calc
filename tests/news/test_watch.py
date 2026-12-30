@@ -16,14 +16,14 @@ class Clock:
     def sleep(s, n): s.t += dt.timedelta(seconds=n)
 
 
-def run(feeds, out=None, send=None, busy=1, clock=None):
+def run(feeds, out=None, send=None, busy=1, clock=None, due=False):
     """one run over a list of feeds (an exception is raised), the last one repeated. busy=1: any new note makes it stay, so every feed is read"""
     out = out or tempfile.mkdtemp(); c = clock or Clock(); L = list(feeds); run.looks = 0
     def fetch():
         run.looks += 1; x = L.pop(0) if len(L) > 1 else L[0]
         if isinstance(x, Exception): raise x
         return x
-    with mock.patch("builtins.print"), mock.patch.object(W, "BUSY", busy): code = W.watch(out, IDS, fetch, c.now, c.sleep, send)
+    with mock.patch("builtins.print"), mock.patch.object(W, "BUSY", busy): code = W.watch(out, IDS, fetch, c.now, c.sleep, send, due)
     j = lambda f: json.load(open(os.path.join(out, f), encoding="utf-8")) if os.path.exists(os.path.join(out, f)) else None
     run.took = (c.now() - T0).total_seconds(); return code, j("news.json"), j("state.json"), out
 
@@ -103,6 +103,15 @@ class Watch(unittest.TestCase):
         a, b = item("1", "Nico Collins: Out"), item("2", "Nico Collins: In"); sent = []
         def send(n): sent.append(n); return len(sent) > 1
         run([feed(a), feed(a), feed(b, a)], send=send); self.assertEqual(sent[:3], [1, 0, 1])      # refused; tried again though nothing was new; then the next note
+
+    def test_a_new_days_list_is_saved_on_a_quiet_day(self):
+        """(Gemini, Dec 29) nothing new in the feed: the list went with the runner, and every look of a quiet day fetched all of Sleeper's players again"""
+        a = item("1", "Nico Collins: Out"); _, _, _, out = run([feed(a)], busy=W.BUSY); sent = []; run([feed(a)], out=out, busy=W.BUSY, send=lambda n: sent.append(n) or True); self.assertEqual(sent, [])
+        run([feed(a)], out=out, busy=W.BUSY, send=lambda n: sent.append(n) or True, due=True); self.assertEqual(sent, [0])
+        self.assertEqual(run([feed(a)], out=run([feed(a)], busy=W.BUSY)[3], busy=W.BUSY, due=True)[0], 0)   # (Dec 29, Fable) by hand, with nowhere to send it: not an error
+        d = tempfile.mkdtemp(); raw = {str(i): {"rotowire_id": 5000 + i} for i in range(1500)}; self.assertEqual(W.listed(d), "")
+        with mock.patch("builtins.print"): W.players(d, T0, lambda: raw); one = W.listed(d); W.players(d, T0, lambda: raw); self.assertEqual((one, W.listed(d)), (T0.strftime("%Y-%m-%d"),) * 2); W.players(d, T0 + dt.timedelta(days=1), lambda: raw); self.assertNotEqual(W.listed(d), one)
+        src = open(W.__file__, encoding="utf-8").read(); self.assertIn("due=listed(OUT) != was", src); self.assertLess(src.index("was = listed(OUT)"), src.index("IDS = json.load(open(f"))
 
     def test_push_to_a_real_repo_that_moved(self):
         for k in ("GIT_CONFIG_GLOBAL", "GIT_CONFIG_SYSTEM"): p = mock.patch.dict(os.environ, {k: os.devnull}); p.start(); self.addCleanup(p.stop)      # no name set, as on GitHub's machine: catching up failed there (Dec 25)
