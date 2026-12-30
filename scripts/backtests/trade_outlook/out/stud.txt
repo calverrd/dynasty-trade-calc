@@ -1,0 +1,13 @@
+THE BONUS FOR THE BEST MAN, prices only: 1661 real trades of unequal numbers, 2020-2023, 253 leagues. + = the side with fewer pieces got more. The page starts KeepTradeCut's adjustment at 1.0 (P15)
+  all: 1661 trades; middle gap (either way) at 0 / 0.5 / 1.0 / 1.5: 37.2% / 33.6% / 32.2% / 33.5%; who got more, middle trade: -37.2% / -33.4% / -29.5% / -26.0%; evenest at 1.0 [90% 0.7 to 1.3]
+  players only: 521 trades; middle gap (either way) at 0 / 0.5 / 1.0 / 1.5: 31.5% / 28.5% / 31.2% / 34.1%; who got more, middle trade: -31.5% / -26.8% / -24.2% / -20.7%; evenest at 0.4 [90% 0.3 to 0.6]
+  with picks: 1140 trades; middle gap (either way) at 0 / 0.5 / 1.0 / 1.5: 39.6% / 36.7% / 33.3% / 33.1%; who got more, middle trade: -39.6% / -36.7% / -32.0% / -28.1%; evenest at 1.3 [90% 1.0 to 1.5]
+  8 or 10 teams: 280 trades; middle gap (either way) at 0 / 0.5 / 1.0 / 1.5: 37.7% / 33.0% / 31.9% / 33.4%; who got more, middle trade: -37.7% / -32.6% / -28.9% / -26.4%; evenest at 1.0 [90% 0.6 to 1.4]
+  12 teams: 1283 trades; middle gap (either way) at 0 / 0.5 / 1.0 / 1.5: 37.2% / 33.6% / 32.5% / 33.4%; who got more, middle trade: -37.2% / -33.5% / -29.8% / -26.0%; evenest at 1.1 [90% 0.7 to 1.3]
+  14 teams and more: 98 trades; middle gap (either way) at 0 / 0.5 / 1.0 / 1.5: 36.6% / 33.9% / 30.1% / 34.5%; who got more, middle trade: -36.6% / -33.9% / -27.5% / -23.5%; evenest at 0.9 [90% 0.7 to 1.2]
+  superflex: 1293 trades; middle gap (either way) at 0 / 0.5 / 1.0 / 1.5: 35.8% / 31.8% / 31.4% / 33.2%; who got more, middle trade: -35.8% / -31.5% / -27.7% / -23.9%; evenest at 0.8 [90% 0.7 to 1.0]
+  one QB: 368 trades; middle gap (either way) at 0 / 0.5 / 1.0 / 1.5: 42.0% / 38.9% / 35.9% / 34.0%; who got more, middle trade: -42.0% / -38.9% / -35.7% / -32.3%; evenest at 1.5 [90% 1.1 to 1.5]
+  1 for 2: 835 trades; middle gap (either way) at 0 / 0.5 / 1.0 / 1.5: 38.8% / 38.0% / 39.3% / 42.5%; who got more, middle trade: -38.8% / -38.0% / -37.5% / -37.8%; evenest at 0.4 [90% 0.0 to 0.7]
+  1 for 3 or more: 263 trades; middle gap (either way) at 0 / 0.5 / 1.0 / 1.5: 54.2% / 45.0% / 35.4% / 29.7%; who got more, middle trade: -54.2% / -45.0% / -35.2% / -25.2%; evenest at 1.5 [90% 1.4 to 1.5]
+  others: 563 trades; middle gap (either way) at 0 / 0.5 / 1.0 / 1.5: 26.8% / 25.1% / 24.7% / 25.0%; who got more, middle trade: -26.8% / -24.7% / -22.9% / -19.6%; evenest at 1.3 [90% 0.6 to 1.4]
+  RULE, the 521 trades of players only: the strength that made the other three seasons' trades evenest against 1.0, middle gap in the season left out: 2020 0.4: 34.0% against 35.6%, 2021 0.4: 29.3% against 29.7%, 2022 0.4: 26.3% against 28.1%, 2023 0.6: 28.4% against 31.5% => PASSES
