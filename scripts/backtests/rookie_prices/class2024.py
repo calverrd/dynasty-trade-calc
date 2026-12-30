@@ -45,11 +45,17 @@ def line(q, say, nm):
     return g.id.nunique(), r, lo
 
 
+def each(q):
+    """the same share with every rookie counted once: his own moments' share, averaged over the men (a man flagged four times isn't four men)"""
+    g = q[q[L.MAIN].notna()]; v = g[L.MAIN].values; return float(pd.Series((v > 0) + .5 * (v == 0)).groupby(g.id.values).mean().mean()) if len(g) else np.nan
+
+
 def verdict(N, F, say):
     """PLAN_2.md's rule. N: the new class, F: 2019-2023, both graded"""
     buy = lambda T, early: T[(T.side == "BUY") & T.pos.isin(WHO) & (T.k.isin(EARLY) == early)]; A = pd.concat([F, N]); y = sorted(set(N.yr))[0]
-    say(f"BUYS, backs and receivers, after Games {', '.join(map(str, EARLY))}:"); n, r, _ = line(buy(N, True), say, f"class of {y}"); _, _, lo = line(buy(A, True), say, "all classes"); ask = n >= FEW
-    show = bool(lo > .5 and (not ask or r >= .5)); say(f"  => {'THE CARD IS SHOWN' if show else 'NO CARD'} in Games 4 to 10" + ("" if ask else f" (fewer than {FEW} rookies: the class can't say no; tell the owner)"))
+    say(f"BUYS, backs and receivers, after Games {', '.join(map(str, EARLY))}:"); n, r, _ = line(buy(N, True), say, f"class of {y}"); _, _, lo = line(buy(A, True), say, "all classes"); ask = n >= FEW; e = each(buy(N, True))
+    say(f"  each rookie counted once, class of {y}: {e:.0%}")
+    show = bool(lo > .5 and (not ask or (r >= .5 and e >= .5))); say(f"  => {'THE CARD IS SHOWN' if show else 'NO CARD'} in Games 4 to 10" + ("" if ask else f" (fewer than {FEW} rookies: the class can't say no; the card rests on 2019-2023 alone and has to say so)"))
     say("BUYS after Games 12, 14 and at the season's end:"); line(buy(N, False), say, f"class of {y}"); _, _, lo2 = line(buy(A, False), say, "all classes"); late = bool(show and lo2 > .5); say(f"  => {'SHOWN TOO' if late else 'NOT SHOWN: the card stops after Game 10'}")
     say("Printed, no verdict:"); [line(q, say, nm) for nm, q in ((f"sells, class of {y}", N[N.side == "SELL"]), ("sells, all classes", A[A.side == "SELL"]), (f"quarterbacks and tight ends to buy, class of {y}", N[(N.side == "BUY") & ~N.pos.isin(WHO)]), (f"not flagged, class of {y}", N[N.side == ""]))]
     return show, late
@@ -92,6 +98,9 @@ def main():
     ok("a good class: shown; late ones level: not shown", q(made(2024, [("WR", 4, [1, 1, 1, 1, -1])]), made(2020, [("WR", 6, good), ("RB", 12, even)])) == (True, False))
     ok("late ones good too: shown", q(made(2024, [("WR", 4, [1, 1, 1, 1, -1])]), made(2020, [("WR", 6, good), ("RB", "e", good)])) == (True, True)); ok("the class goes the other way: no card, and no late one either", q(made(2024, [("RB", 10, [1, 1, -1, -1, -1])]), made(2020, [("WR", 6, good), ("RB", "e", good)])) == (False, False))
     ok("just level is enough", q(made(2024, [("RB", 10, [1, 1, -1, -1])]), made(2020, [("WR", 6, good)]))[0]); ok("three rookies can't say no", q(made(2024, [("RB", 8, [-1, -1, -1])]), made(2020, [("WR", 6, good)]))[0]); ok("all classes level: no card, whatever 2024 says", not q(made(2024, [("RB", 8, [1, 1, 1, 1])]), made(2020, [("WR", 6, even)]))[0])
+    four = lambda pos, right: pd.concat([made(2024, [(pos, k, [1.0 if right else -1.0])]) for k in EARLY])      # one man flagged at all four moments
+    ok("one man flagged four times is one man: 4 of 7 moments right but 1 rookie in 4 is no card; 3 of 4 rookies right on 3 of 7 moments isn't one either", not q(pd.concat([four("WR", True), made(2024, [("RB", 8, [-1, -1, -1])])]), made(2020, [("WR", 6, good)]))[0] and not q(pd.concat([four("WR", False), made(2024, [("RB", 8, [1, 1, 1])])]), made(2020, [("WR", 6, good)]))[0])
+    ok("... and both ways right is", q(pd.concat([four("WR", True), made(2024, [("RB", 8, [1, -1, 1])])]), made(2020, [("WR", 6, good)]))[0])
     ok("a quarterback's or a tight end's miss doesn't count", q(made(2024, [("RB", 8, [1, 1, 1, 1]), ("QB", 8, [-1] * 9), ("TE", 8, [-1] * 9)]), made(2020, [("WR", 6, good)]))[0])
     go = lambda *s: subprocess.run([sys.executable, "-W", "ignore", os.path.abspath(__file__), *s], capture_output=True, text=True).stderr; ok("no word, or another one, runs nothing", all("One run, in January" in go(*s) for s in ((), (repo, folder), (repo, folder, "--real"), (repo, folder, "x", "--reel"))))
     with tempfile.TemporaryDirectory() as t: open(f"{t}/games.csv", "w").write("game_type,season,home_score\nREG,2026,20\nREG,2026,\n"); s = go(repo, folder, t, "--real"); ok("before the season is final, or before it is committed, the real run stops", "isn't final" in s or "commit the plan" in s, s[-200:])
