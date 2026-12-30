@@ -24,6 +24,7 @@
 
 ### Dec 29, evening: the Trade Calc, all of it (J73, J74) — Claude (Opus 5.6 builds; Fable 5.2 checks)
 - **Branch `trade-outlook` (off `draft-night`, local, not pushed), 0d4b7159:** plan, rule and code of J73, filed before any real result. Files: scripts/backtests/trade_outlook/ (PLAN.md, lab.py, check_lab.py, prices.py, even.mjs, fetch_trades.py, out/prices.txt). Nothing on the site changed; no metric yet. Fable is reading the plan before its one run.
+- **`trade-outlook` 2b575d83, cfe254ea:** Fable's reading answered; J73's one real run and its result. This season: today's page stays (ours -2.0, better in 2 of 9 summers). Seasons two and three: the new read passes (+17.6, 9 of 9). The 2.0 odds add nothing on top of price, age and last season. Files: scripts/backtests/trade_outlook/ (PLAN.md, lab.py, check_lab.py, prices.py, even.mjs, out/run.txt, out/run.json), NUMBERS.md N271. Nothing on the site changed. Next: J74, whole leagues and today's Finder.
 - **Where I'd look hardest for my own error:** the prices (one-QB drafts turned into superflex and 24-team prices), and that the shuffled runs showed part of what a price leads to.
 
 ### Dec 29, Usage 2.0 Beta for the Weekly Report, and a fix for the rookie page's Tuesday update — Claude (Opus 5.6 builds; Fable 5.2 checks)
