@@ -1274,7 +1274,7 @@
       const row = e => {
         const at = GH.at[e.k], mine = at && at.owner === me, gone = madeAt[e.k], on = STARS.has(e.k);
         const hitCls = e.hit == null ? 'text-slate-500 dark:text-slate-400' : e.hit >= 50 ? 'text-emerald-600 dark:text-emerald-400' : e.hit >= 25 ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400';
-        const tip = `${e.name} · ${e.pos}${e.lbl ? ' · ' + e.lbl : ''}${e.hit != null ? ` · hit ${e.hit}% (${e.src})` : e.src === 'Pending' ? '' : ' · no model odds'}${e.b2 != null ? ` · projected best ${e.pos === 'QB' ? 'season' : '2 yrs'} ${e.b2.toFixed(1)} PPG` : ''}${e.val ? ' · value ' + fmtV(e.val) : ''}${e.st && e.st.gone ? ' · went undrafted' : e.board ? ` · ${pkWord(e, 'big board')} #${e.board}` : ''}`;
+        const tip = `${e.name} · ${e.pos}${e.lbl ? ' · ' + e.lbl : ''}${e.hit != null ? ` · hit ${e.hit}% (${e.src})` : e.src === 'Pending' ? '' : ' · no model odds'}${e.b2 != null ? ` · projected best ${e.pos === 'QB' ? 'season' : '2 yrs'} ${e.b2.toFixed(1)} PPG` : ''}${e.val ? ' · value ' + fmtV(e.val) : ''}${e.st && e.st.gone ? (e.lbl === 'Went undrafted' ? '' : ' · went undrafted') : e.board ? ` · ${pkWord(e, 'big board')} #${e.board}` : ''}`;
         // (Dec 14) min-w-0: a grid item's automatic minimum width is its content's, so on a phone the one-column grid grew
         // to the longest name (names truncate only inside a row) and the value / hit column went past the edge, where
         // the page clips it (seen on the GitHub runner's fonts: 381 px of content in a 366 px frame)
