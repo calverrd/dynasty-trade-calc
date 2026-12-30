@@ -25,6 +25,8 @@
 <link rel="stylesheet" href="./newlook.css">
 <script src="./newlook.js"></script>
 <script src="./tidy-frames.js"></script>
+<script src="./draft-picks.js"></script>
+<script src="./beta-odds.js"></script>
   <style>
     body { font-family: 'Montserrat', system-ui, -apple-system, sans-serif; }
     button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
@@ -287,19 +289,11 @@
     // Tapping a projected pick on the Prospects tab writes an override here. Reading it means one edit moves both
     // tabs, so shuffling the board actually reorders Best available and the ghost picks. Its key is the Prospects
     // tab's own normalisation, which keeps digits and spaces, not keyName0 above.
-    // (Dec 14, Gemini's Draft Board audit) The Prospects page saves { season, picks } since Dec 14 (4546c68), so an edit
-    // belongs to one class; a flat object is from before then and counts as the 2027 class's. Read it the same way here,
-    // per the board's own class: the board read the wrapper as the edits and ignored every edit saved since.
-    const OV_KEY = 'dtc_pros_pick_v1', OV_LEGACY_SEASON = 2027;   // the Prospects page's own rule (NUMBERS.md N103)
-    const ovName = s => String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
-      .replace(/['\u2019.]/g, '').replace(/\b(jr|sr|ii|iii|iv|v)\b/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
-    let PICK_OV = {};   // as saved; ovFor(season) gives one class's edits
-    const readOV = () => { try { PICK_OV = JSON.parse(localStorage.getItem(OV_KEY) || '{}') || {}; } catch (e) { PICK_OV = {}; } };
-    const ovFor = season => { const o = PICK_OV || {}, flat = !('picks' in o) && !('season' in o);
-      return (flat ? OV_LEGACY_SEASON : Number(o.season)) === season ? ((flat ? o : o.picks) || {}) : {}; };
-    readOV();
+    // (Dec 30) What was typed there (what-ifs and, on draft night, the real picks), the draft file and the board are put in one order by draft-picks.js, the same for both pages. stands(season): where each man of that class is.
+    const DP = window.draftPicks, OV_KEY = DP.KEY, ovName = DP.nn;
+    const stands = season => DP.stand(DP.read(season), DRAFT_LATEST && Number(DRAFT_LATEST.season) === season ? DRAFT_LATEST : null, keyName);
     // the Prospects tab writes from a sibling iframe, so the edit arrives as a storage event rather than a reload
-    window.addEventListener('storage', e => { if (e.key === OV_KEY) { readOV(); try { render(); } catch (err) { /* not ready */ } } });
+    window.addEventListener('storage', e => { if (e.key === OV_KEY) { try { dlOdds(); render(); } catch (err) { /* not ready */ } } });
     const OPT = Object.assign({ ghost: true, sort: 'market', pos: 'ALL', who: 'ALL', more: false }, store.get('dtc_db_opts', {}));
     const saveOpt = () => store.set('dtc_db_opts', { ghost: OPT.ghost, sort: OPT.sort, pos: OPT.pos, who: OPT.who });
     // starred targets, per league; click-to-find target (a player key)
@@ -645,10 +639,20 @@
     // Beta's (data/prospects-beta.json), the ones the list was tested on, not the live board's. Rookies only.
     let DL = null; const DLO = {};   // the file; year|pos|keyName -> [star, hit, starter] odds
     fetch('./data/draft-list.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).then(d => { if (d && d.rows) { DL = d; try { render(); } catch (e) { /* not ready */ } } }).catch(() => {});
-    fetch('./data/prospects-beta.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).then(d => { if (!d || !d.pos) return;
-      keyed(() => { Object.keys(DLO).forEach(k => delete DLO[k]);
-        Object.entries(d.pos).forEach(([pos, v]) => { const ix = k => v.fields.indexOf(k), [n, yr, t, h, s] = ['n', 'yr', 't', 'h', 's'].map(ix); v.rows.forEach(a => { if (a[h] != null) DLO[`${a[yr]}|${pos}|${keyName(a[n])}`] = [a[t], a[h], a[s]]; }); }); });
-      try { render(); } catch (e) { /* not ready */ } }).catch(() => {});
+    let BETA = null, BFIT = null;      // the odds file; the weights behind it (beta-odds.js)
+    // the odds at each man's pick as it stands (stands): the file's own while nothing has moved, worked out again from the weights once a pick is typed on Prospects or the draft file is in, as Prospects 2.0 does. A man who
+    // went undrafted has none (the model has only seen drafted players), so he keeps his market place. Without the weights, or with another build's, the file's odds stay
+    function dlOdds() {
+      if (!BETA) return; Object.keys(DLO).forEach(k => delete DLO[k]); const ST = stands(BETA.season), ok = !!BFIT;
+      Object.entries(BETA.pos).forEach(([pos, v]) => {
+        let rows = v.rows.map(a => Object.fromEntries(v.fields.map((f, i) => [f, a[i]]))); const old = rows.filter(r => r.yr !== BETA.season), now = rows.filter(r => r.yr === BETA.season), P = ok && BFIT.pos[pos];
+        if (P) { const all = [...now, ...Object.keys(P.more || {}).map(n => ({ n, yr: BETA.season, pk: null, dk: 999 }))], at = r => ST.at(pos, r.n, r.pk), keys = new Set(all.map(r => `${pos}|${keyName(r.n)}`)), left = all.filter(r => { const a = at(r); return (r.pk != null || a) && !(a && a.gone); });
+          rows = [...old, ...window.betaOdds.move(P, left, at, pos === 'WR' ? ST.others('WR', k => keys.has(k)).map(o => o.pick) : [], left.length < now.length)]; }
+        rows.forEach(r => { if (r.h != null) DLO[`${r.yr}|${pos}|${keyName(r.n)}`] = [r.t, r.h, r.s]; });
+      });
+    }
+    Promise.all(['prospects-beta', 'prospects-beta-fit'].map(f => fetch(`./data/${f}.json`, { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null))).then(([d, w]) => { if (!d || !d.pos) return;
+      BETA = d; BFIT = window.betaOdds && window.betaOdds.fits(d, w) ? w : null; keyed(dlOdds); try { render(); } catch (e) { /* not ready */ } }).catch(() => {});
     // the league's row: its own lineup and scoring from Sleeper, each setting read at the file's nearest (N230). 24 teams with one QB each start
     // 24 QBs, so they use superflex prices (as the site does); the file's 24-team rows are built that way.
     function dlRow() {
@@ -684,21 +688,21 @@
     // the NFL draft is in, fewer than three real drafts are finished and the evening's file isn't here (it failed to load or was never built): the prices are from before the draft, and the note says so
     const nightLost = M => { const F = RADP && RADP[M.season] && RADP[M.season][dnFmt()]; return DN_TRIED && !(DN && Number(DN.season) === M.season) && inFile(M) && M.season >= nextSeason() && !(F && F.n - F.live >= 3); };
     const inFile = M => !!(DRAFT_LATEST && Number(DRAFT_LATEST.season) === M.season);
-    // The rookies of the class in the order the rooms should take them. His NFL pick: the one you typed, else the draft file's, else (no file yet) the big board's. A man the file
+    // The rookies of the class in the order the rooms should take them. His NFL pick (stands, draft-picks.js): the real one you typed, else the draft file's, else your what-if or the big board's. A man the file
     // doesn't have went undrafted: behind everyone who was drafted, in the experts' order. A file with no Round 7 pick yet was saved partway: a man it lacks keeps his big-board
     // pick, never ahead of the last pick in it.
     function nightOrder(M, rooks) {
-      const file = inFile(M) ? Object.fromEntries(Object.entries(DRAFT_LATEST.picks || {}).map(([k, v]) => { const i = k.lastIndexOf('|'); return [`${k.slice(i + 1)}|${keyName(k.slice(0, i))}`, v.pick]; })) : null, got = file ? Object.values(DRAFT_LATEST.picks || {}) : [], half = got.some(v => v.rd >= 7) ? 0 : Math.max(0, ...got.map(v => v.pick));
-      const f = DN.fit[dnFmt()], pk = new Map(rooks.map(e => { const bb = e.board || e.estPick || null; return [e, (e.ovPick ? e.board : file ? file[e.k] || (half && bb ? Math.max(bb, half + 1) : null) : bb) || null]; })), ks = new Set(rooks.filter(e => pk.get(e)).map(e => e.k)), ex = new Map(DNK[dnFmt()].filter(k => ks.has(k)).map((k, i) => [k, i + 1])), far = DNK[dnFmt()], lp = new Map();
+      const ST = stands(M.season);
+      const f = DN.fit[dnFmt()], pk = new Map(rooks.map(e => { const bb = e.st ? e.bb : e.bb || e.estPick || null, a = ST.at(e.pos, e.name, bb); return [e, (a ? a.pick : bb) || null]; })), ks = new Set(rooks.filter(e => pk.get(e)).map(e => e.k)), ex = new Map(DNK[dnFmt()].filter(k => ks.has(k)).map((k, i) => [k, i + 1])), far = DNK[dnFmt()], lp = new Map();
       rooks.forEach(e => { const p = pk.get(e); e.nk = !!p || far.includes(e.k); if (!p) { const i = far.indexOf(e.k); lp.set(e, 1e3 + (i < 0 ? 1e3 : i)); return; } const x = Math.log(p); lp.set(e, f.one + f.pick * x + f.ex * Math.log(ex.get(e.k) || ex.size + 1) + (f[e.pos] || 0) + (e.pos === 'QB' ? f.qbpick * x : 0)); });
       return rooks.slice().sort((a, b) => lp.get(a) - lp.get(b) || (pk.get(a) || 999) - (pk.get(b) || 999) || byMarket(a, b));
     }
+    const pkWord = (e, bb) => (!e.st ? bb : e.st.made ? 'NFL' : e.st.src === 'edit' ? 'Your' : 'Next');      // before a pick number: whose it is
     // what the evening's prices stand on, in words: how much of the NFL draft is in the file, what was typed, and who the file has no pick for
     function nightPicks(M, PL) {
-      const rk = [...PL.all.values()].filter(e => !e.vet && POS[e.pos]), typed = rk.filter(e => e.ovPick).length, rd = inFile(M) ? Math.max(0, ...Object.values(DRAFT_LATEST.picks || {}).map(v => v.rd || 0)) : 0, no = rd >= 7 ? rk.filter(e => e.board && !e.ovPick && e.dn === false && !nightHas(e)).length : 0;
-      return `<b>NFL picks:</b> ${!rd ? "the real ones aren't in yet, so these are the big board's" : rd < 7 ? `real through Round ${rd}, the big board's after that` : 'real, Round 7 included'}${typed ? `; ${typed} you typed, and ${typed === 1 ? 'it counts' : 'they count'} over the file's` : ''}${no ? `; ${no} on the big board ${no === 1 ? "isn't" : "aren't"} in the file and ${no === 1 ? 'counts' : 'count'} as undrafted (just picked? Type his pick on Prospects)` : ''}.`;
+      const rk = [...PL.all.values()].filter(e => !e.vet && POS[e.pos]), ST = stands(M.season), typed = ST.typed + ST.gone, rd = ST.rd, guess = rk.filter(e => e.st && e.st.src === 'edit').length, no = rd >= 7 ? rk.filter(e => e.bb && e.st && e.st.gone && e.st.src === 'file' && DLP.includes(e.pos)).length : 0;
+      return `<b>NFL picks:</b> ${!rd ? `the draft file doesn't have the real ones yet, so these are ${ST.typed ? 'the ones you entered, and after them ' : ''}the big board's` : rd < 7 ? `real through Round ${rd}, the big board's after that` : 'real, Round 7 included'}${typed ? `; ${typed} you entered, and ${typed === 1 ? 'it counts' : 'they count'} over the file's` : ''}${guess ? `; ${guess} ${guess === 1 ? 'is a what-if of yours' : 'are what-ifs of yours'}` : ''}${no ? `; ${no} on the big board ${no === 1 ? "isn't" : "aren't"} in the file and ${no === 1 ? 'counts' : 'count'} as undrafted (just picked? Enter it on Prospects)` : ''}.`;
     }
-    const nightHas = e => Object.keys(DRAFT_LATEST.picks || {}).some(k => { const i = k.lastIndexOf('|'); return `${k.slice(i + 1)}|${keyName(k.slice(0, i))}` === e.k; });
     // log(place) of a man still there after c picks, when our price is off by sp: the mean of a normal around it, cut off below log(c + 1)
     function slid(lp, c, sp) { if (!c || !sp) return lp; const lo = Math.log(c + 1), z = (lo - lp) / sp, q = 0.5 * erfc(z * Math.SQRT1_2); return q > 1e-6 ? lp + sp * Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI) / q : lo + sp / z; }
     const dlCurve = (row, place) => Math.max(1, Math.exp(row[16] + row[17] * Math.log(place) + row[18] * place));
@@ -803,16 +807,16 @@
         ent.set(k, Object.assign(ent.get(k) || { k, pos, name }, extra));
       };
       const lateN = {};
-      const OVS = ovFor(M.season);
+      const ST = stands(M.season);
       if (PROS) PROS.pros.forEach((p, i) => { if (p.yr === M.season) {
         // the rank the models were graded at: the one place a consensus rank lives, so this tab, Prospects
         // and Profile Buckets cannot disagree
         const mb = MODEL_DB[`${p.pos}|${keyName(p.n)}`];
-        const ov = OVS[`${p.pos}|${ovName(p.n)}`] || null;      // your own pick, set on the Prospects tab
-        const bb = ov || (mb && mb.yr === M.season && mb.bd != null ? mb.bd : null),
-          late = bb ? null : (lateN[p.pos] = (lateN[p.pos] || 0) + 1);
+        const own = mb && mb.yr === M.season && mb.bd != null ? mb.bd : null, a = ST.at(p.pos, p.n, own);      // where he stands (stands): his real pick once it's typed on Prospects or in the draft file, your what-if, else his big-board number; none when he went undrafted
+        const bb = a ? a.pick || null : own,
+          late = bb || (a && a.gone) ? null : (lateN[p.pos] = (lateN[p.pos] || 0) + 1);
         const pk = bb || (EST && EST.late && EST.late[p.pos] && EST.late[p.pos][late - 1]) || null;
-        add(p.pos, p.n, { tier: p.tier, board: bb, ovPick: !!ov, ord: i + 1, est: pk ? estFor(p.pos, pk) : null, estPick: pk, late });
+        add(p.pos, p.n, { tier: p.tier, board: bb, bb: own, st: a, ovPick: !!(a && !a.gone && (a.src === 'typed' || a.src === 'edit')), ord: i + 1, est: pk ? estFor(p.pos, pk) : null, estPick: pk, late });
       } });
       S.picks.forEach(p => add(p.metadata?.position, pickName(p), {}));
       // leagues whose draft also takes unrostered veterans (League C): every valued player not on a roster in this league
@@ -1246,7 +1250,7 @@
       const row = e => {
         const at = GH.at[e.k], mine = at && at.owner === me, gone = madeAt[e.k], on = STARS.has(e.k);
         const hitCls = e.hit == null ? 'text-slate-500 dark:text-slate-400' : e.hit >= 50 ? 'text-emerald-600 dark:text-emerald-400' : e.hit >= 25 ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400';
-        const tip = `${e.name} · ${e.pos}${e.lbl ? ' · ' + e.lbl : ''}${e.hit != null ? ` · hit ${e.hit}% (${e.src})` : e.src === 'Pending' ? ' · model odds pending (no board rank yet)' : ' · no model odds'}${e.b2 != null ? ` · projected best 2 yrs ${e.b2.toFixed(1)} PPG` : ''}${e.val ? ' · value ' + fmtV(e.val) : ''}${e.board ? ' · big board #' + e.board : ''}`;
+        const tip = `${e.name} · ${e.pos}${e.lbl ? ' · ' + e.lbl : ''}${e.hit != null ? ` · hit ${e.hit}% (${e.src})` : e.src === 'Pending' ? ' · model odds pending (no board rank yet)' : ' · no model odds'}${e.b2 != null ? ` · projected best 2 yrs ${e.b2.toFixed(1)} PPG` : ''}${e.val ? ' · value ' + fmtV(e.val) : ''}${e.st && e.st.gone ? ' · went undrafted' : e.board ? ` · ${pkWord(e, 'big board')} #${e.board}` : ''}`;
         // (Dec 14) min-w-0: a grid item's automatic minimum width is its content's, so on a phone the one-column grid grew
         // to the longest name (names truncate only inside a row) and the value / hit column went past the edge, where
         // the page clips it (seen on the GitHub runner's fonts: 381 px of content in a 366 px frame)
@@ -1256,7 +1260,7 @@
           <span class="shrink-0 w-7 text-center text-[10px] font-bold rounded px-0.5 ${POS[e.pos].cell.split(' ').filter(x => x.startsWith('bg-')).join(' ')} ${POS[e.pos].txt}">${e.pos}</span>
           <div class="min-w-0 flex-1"><div class="flex items-center gap-1 min-w-0"><span class="text-[12.5px] font-semibold truncate">${esc(e.name)}</span>${at ? `<span class="shrink-0 px-1 rounded text-[9px] font-bold num ${mine ? 'bg-violet-600 text-white' : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'}" title="Ghost pick: projected to go at ${at.label}${mine ? ' (your pick)' : ''}">${at.label}</span>` : ''}</div>
             <div class="text-[10px] text-slate-500 dark:text-slate-400 ${DLON && !gone && there && there.of(e) ? 'leading-snug' : 'truncate'}">${DLON && !gone && there && there.of(e) ? `<span data-there class="num font-semibold" title="The chance he's still there when ${esc(there.label)} comes up, from the Odds view">${there.of(e)}</span> · ` : ''}${DLON && !gone && e.dl && e.dn ? 'no 2.0 odds · ' : ''}${e.vet ? `<span class="font-bold text-slate-600 dark:text-slate-300">VET${e.age ? ' · ' + Math.floor(e.age) : ''}</span> · ` : ''}${gone ? `<b>Drafted at ${gone.label}</b> · ${esc(name(gone.owner))}` : NLON() && TIER_CLS[e.tier] ? `${tierChip(e.tier)} ${esc(String(e.lbl || '').replace(e.tier + ' · ', ''))}` : esc(e.lbl || 'no model odds')}${!gone && e.b2 != null ? ` · proj <span class="num">${e.b2.toFixed(1)}</span>` : ''}</div></div>
-          <div class="shrink-0 text-right"><div class="num text-[11px] font-semibold" title="${e.val ? 'Market value' : e.est ? `Estimate (${CTX.sf ? 'superflex' : '1QB'}) from his projected pick #${e.estPick}${e.board ? (e.ovPick ? ' (your pick, set on Prospects)' : ' (consensus big board)') : ` (no board slot: the ${EST.season} ${e.pos} no. ${e.late} after pick 100 went #${e.estPick})`}` : !e.board && e.late && EST && EST.late ? `No estimate: he is ${e.pos} no. ${e.late} with no slot on the consensus board, and ${EST.season} had ${(EST.late[e.pos] || []).length} ${e.pos}s drafted after pick 100` : ''}">${e.val ? fmtV(e.val) : e.est ? `<span class="text-slate-500 dark:text-slate-400 font-normal">~</span>${fmtV(e.est)}` : e.board ? 'BB #' + e.board : '—'}</div>${!e.val && e.board ? `<div class="text-[9px] text-slate-500 dark:text-slate-400 num">BB #${e.board}</div>` : ''}
+          <div class="shrink-0 text-right"><div class="num text-[11px] font-semibold" title="${e.val ? 'Market value' : e.est ? `Estimate (${CTX.sf ? 'superflex' : '1QB'}) from ${e.st && e.st.made ? '' : 'his projected '}pick #${e.estPick}${e.board ? (!e.st ? ' (consensus big board)' : e.st.made ? ` (his real pick${e.st.src === 'typed' ? ', entered on Prospects' : ''})` : e.st.src === 'edit' ? ' (your what-if, set on Prospects)' : ' (his big-board number has passed, so the next pick)') : ` (no board slot: the ${EST.season} ${e.pos} no. ${e.late} after pick 100 went #${e.estPick})`}` : !e.board && e.late && EST && EST.late ? `No estimate: he is ${e.pos} no. ${e.late} with no slot on the consensus board, and ${EST.season} had ${(EST.late[e.pos] || []).length} ${e.pos}s drafted after pick 100` : ''}">${e.val ? fmtV(e.val) : e.est ? `<span class="text-slate-500 dark:text-slate-400 font-normal">~</span>${fmtV(e.est)}` : e.board ? `${pkWord(e, 'BB')} #${e.board}` : '—'}</div>${!e.val && e.board ? `<div class="text-[9px] text-slate-500 dark:text-slate-400 num">${pkWord(e, 'BB')} #${e.board}</div>` : ''}
             <div class="num text-[10px] font-bold ${hitCls}">${e.hit != null ? `${e.hit}% hit <span class="font-semibold opacity-75">${HIT_MARK[e.pos] || ''}+</span>` : e.src === 'Pending' ? 'Pending' : '—'}</div></div></div>`;
       };
       rail.innerHTML = `<div class="flex items-baseline gap-2"><h2 class="text-sm font-extrabold">Best available</h2><span class="text-xs text-slate-500">${list.length}${OPT.pos !== 'ALL' ? ' ' + OPT.pos : ''}</span></div>
@@ -1423,7 +1427,7 @@
       }))).then(() => render());
     }).catch(() => {});
     Promise.all([fetch(`./draft_latest.json?t=${Date.now()}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)), fetch(`./ktc.json?t=${Date.now()}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null))])
-      .then(([dr, k]) => { DRAFT_LATEST = dr; KTC_RAW = k; refit(); render(); }).catch(() => {});
+      .then(([dr, k]) => { DRAFT_LATEST = dr; KTC_RAW = k; refit(); dlOdds(); render(); }).catch(() => {});
     function loadKtcStandalone() {
       fetch(`./ktc.json?t=${Date.now()}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(d => {
         if (!d || VALUES) return;

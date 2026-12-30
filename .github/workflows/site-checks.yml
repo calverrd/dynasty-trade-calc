@@ -11,7 +11,7 @@ name: Site checks
 on:
   push:
     branches: [main]
-    paths: ["*.html", "newlook.js", "newlook.css", "glass.css", "tidy.js", "tidy.css", "tidy-pc.css", "tidy-look.css", "tidy-frames.js", "tidy-frames.css", "beta-classes.js", "ktc.json", "data/**", "tests/site/**", "scripts/update-ktc.mjs", "scripts/log/card_log.mjs", "scripts/log/card_replay.mjs", "scripts/trades/crawl_trades.py", "scripts/predraft/sync_boards.py", "scripts/predraft/fetch_board.py", "tests/predraft/test_fetch_board.py", "scripts/snapshot_class.py", "scripts/requirements.txt", "scripts/refresh/check_games.py", "scripts/backtests/rookies_v2/**", "scripts/backtests/weather_report/out/**", "scripts/backtests/weather_proj/out/**", ".github/workflows/stats-refresh.yml", ".github/workflows/site-checks.yml", "scripts/drafts/**", "scripts/news/**", "tests/news/**", ".github/workflows/news.yml"]
+    paths: ["*.html", "newlook.js", "newlook.css", "glass.css", "tidy.js", "tidy.css", "tidy-pc.css", "tidy-look.css", "tidy-frames.js", "tidy-frames.css", "beta-classes.js", "draft-picks.js", "beta-odds.js", "ktc.json", "data/**", "tests/site/**", "scripts/update-ktc.mjs", "scripts/log/card_log.mjs", "scripts/log/card_replay.mjs", "scripts/trades/crawl_trades.py", "scripts/predraft/sync_boards.py", "scripts/predraft/fetch_board.py", "tests/predraft/test_fetch_board.py", "scripts/snapshot_class.py", "scripts/requirements.txt", "scripts/refresh/check_games.py", "scripts/backtests/rookies_v2/**", "scripts/backtests/weather_report/out/**", "scripts/backtests/weather_proj/out/**", ".github/workflows/stats-refresh.yml", ".github/workflows/site-checks.yml", "scripts/drafts/**", "scripts/news/**", "tests/news/**", ".github/workflows/news.yml"]
   schedule:
     - cron: "47 12 * * *"     # daily, 12:47 UTC (6:47am Central), after the 11:17 value update
   workflow_dispatch:
@@ -141,6 +141,12 @@ jobs:
         if: ${{ !cancelled() }}
         run: node tests/site/prices.mjs run check_prospects_beta.mjs   # Tailwind from its CDN, as the Prospects page step
 
+      # draft night (Dec 30, owner: "updating player draft picks as the draft goes on"): the real picks typed on the Prospects page:
+      # whose pick counts, the box and the rows, a draft file partway and whole, the Draft Board on the same picks and odds, phones, and what shows when the weights are missing or aren't this file's
+      - name: Draft night picks
+        if: ${{ !cancelled() }}
+        run: node tests/site/prices.mjs run check_draft_live.mjs   # Tailwind from its CDN, as the Prospects page step
+
       # the Rookies tab's Rookies 2.0 Beta view (Dec 22, owner): its own file against the lab's and every row it draws, no 2024
       # rookie, phones, a missing file, the switch in the hub, and the four Year 2-3 cards unchanged by it
       - name: Rookies 2.0 Beta
@@ -229,7 +235,7 @@ jobs:
       # the Prospects 2.0 odds at a moved pick (Dec 30): the page's sums against the model's own answers, and what moves when one pick does
       - name: Prospects 2.0 odds at a moved pick
         if: ${{ !cancelled() }}
-        run: node tests/site/check_beta_odds.mjs
+        run: node tests/site/prices.mjs run check_beta_odds.mjs
 
       # the Value chart's pick-odds table (Dec 21, Fable review 8): pooled rows say they're pooled, with each group's own
       # rate in the tooltip, and every row the build pooled sits in a run the page tags (a hit-only pool would fail)

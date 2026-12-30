@@ -79,6 +79,15 @@ def answers(P):
     return out
 
 
+def raw(pos, r):
+    """a live-file row's inputs that don't move with the pick, as live_on_b2s.frame builds them, and the facts his row on the page shows (make_beta_json.FACTS)"""
+    v = lambda k: None if r.get(k) is None else float(r[k]); pc = lambda k, by: None if v(k) is None else float(f"{v(k) / by:.10g}"); r1 = lambda x: None if x is None else round(x, 1)
+    if pos == "WR": return dict(ed=v("ed"), eb=v("eb"), bsp=v("bsp")), dict(ed=r["ed"], bo=r1(v("bo")))
+    if pos == "RB": return dict(rs=pc("rs", 100), rs100=v("rs"), nf=v("nf")), dict(rs=r1(v("rs")), nf=r["nf"])
+    if pos == "TE": wt, ms = v("wt"), v("ms"); return dict(heavy=None if wt is None else max(0.0, wt - L.RT.TE_HEAVY), ms=None if ms is None else min(L.RT.TE_CAP, ms), msfull=ms), dict(ms=None if ms is None else r1(100 * ms), wt=r["wt"])
+    return dict(cs=pc("cs", 100)), dict(ru=r1(v("cs")), ty=r["ty"])
+
+
 def position(pos):
     D, d = L.frame(pos); S = L.SPEC[pos]; h, marks = S["head"], [S["second"], S["head"], S["top"]]; A = D[D.yr.between(L.FIRST, L.LAST)].sort_values(["yr", "pick"], kind="stable").reset_index(drop=True); m = d["model"]; now = D.yr.max(); N = D[D.yr > L.LAST].reset_index(drop=True)      # every class the fit never saw: the ones drafted since (their odds are checked, at their real picks) and the one on the boards (the page gets those men)
     two = forms(pos, A, "two", sorted({*marks, *L.SIX[pos]})); one = lambda q: dict(marks={str(h): dict(cols=[dict(log_rank="lr", early_declare="ed", early_breakout="eb", log_pick="lp", lbs_over_258="heavy").get(c, c) for c in q["cols"]], fill=q["fill"], mu=q["mu"], sd=q["sd"], coef=q["coef"], int=q["intercept"])})
@@ -90,6 +99,13 @@ def position(pos):
         g = lambda *k: next((r[c] for c in k if c in r and not pd.isna(r[c])), None)
         who[(r["yr"], r["n"])] = {k: num(v) for k, v in dict(WR=lambda: dict(ed=r["X"][1], eb=r["X"][2], bsp=g("bsp")), RB=lambda: dict(rs=r["X"][1], rs100=g("rs_l", "rs"), nf=g("nf")), TE=lambda: dict(heavy=r["X"][1], ms=r["X"][2], msfull=g("ms_l", "ms")), QB=lambda: dict(cs=r["X"][1]))[pos]().items()}
     P = dict(marks=marks, six=L.SIX[pos], tiers=S["tiers"], bywr=pos == "WR", two=two, any=any_, b2=b2, slot=slots(pos, A), who={n: x for (y, n), x in who.items() if y == now})
+    # the class's players no board lists (171 of 2027 on Dec 28): the page's list leaves them out, but one can still be drafted, so his inputs and the facts his row shows are here, built from the live file as the listed ones' are
+    P["more"] = {}
+    for r in (dict(zip(d["fields"], x)) for x in d["rows"]):
+        if r["yr"] != now: continue
+        x, facts = raw(pos, r)
+        if r["n"] in P["who"]: old = P["who"][r["n"]]; assert x.keys() == old.keys() and all((x[k] is None) == (old[k] is None) and (x[k] is None or abs(x[k] - old[k]) < 1e-9) for k in x), (pos, r["n"], x, old); continue      # the listed ones come out the same both ways
+        assert r["pk"] is None and r["bd"] is None, (pos, r["n"]); P["who"][r["n"]], P["more"][r["n"]] = x, facts
     if pos == "RB": P["day3"] = dict(int=m["nf"]["intercept"], coef=m["nf"]["coef"], ramp=m["d3_ramp"], **{"from": m["d3_from"]})
     # the page's sums at the pick the file used have to give the file's numbers
     T = pd.read_csv(os.path.join(HERE, "live_on_b2s.csv")); T = T[T.pos == pos].set_index(["yr", "name"])[["pick", "p_head", "p_second", "p_top", "p_any", "points", "slot", "projected"]]; worst = {}      # odds only, no result columns

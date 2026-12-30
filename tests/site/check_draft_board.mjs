@@ -163,12 +163,12 @@ const BAD = /\$\{|\bNaN\b|\bundefined\b|\[object Object\]/;
 
   // 4. pick edits from the Prospects page
   const ed = await FJ(`(() => { const M = model(), p = PROS.pros.find(x => x.yr === M.season && x.n === ${JSON.stringify(P1.n)}), key = p.pos + '|' + ovName(p.n);
-    const look = () => { readOV(); const e = pool(model()).all.get(p.pos + '|' + keyName(p.n)); return { board: e.board, ov: e.ovPick }; };
+    const look = () => { const e = pool(model()).all.get(p.pos + '|' + keyName(p.n)); return { board: e.board, ov: e.ovPick }; };
     const out = { n: p.n, none: look() };
     localStorage.setItem(OV_KEY, JSON.stringify({ season: M.season, picks: { [key]: 7 } })); out.wrapped = look();
     localStorage.setItem(OV_KEY, JSON.stringify({ [key]: 7 })); out.flat = look();
     localStorage.setItem(OV_KEY, JSON.stringify({ season: M.season - 1, picks: { [key]: 7 } })); out.other = look();
-    localStorage.removeItem(OV_KEY); readOV(); return out; })()`);
+    localStorage.removeItem(OV_KEY); return out; })()`);
   ok(`pick edits: ${ed.n} edited to pick 7 on the Prospects page moves to 7 here, saved the new way ({ season, picks }) or the old flat way`,
     !ed.none.ov && ed.none.board !== 7 && ed.wrapped.ov && ed.wrapped.board === 7 && ed.flat.ov && ed.flat.board === 7, JSON.stringify(ed));
   ok(`pick edits: one saved for another class is ignored`, !ed.other.ov && ed.other.board === ed.none.board, JSON.stringify(ed));

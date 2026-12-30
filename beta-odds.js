@@ -17,18 +17,27 @@ window.betaOdds = (() => {
   const down = v => Math.floor((v + 1e-9) * 10) / 10;      // as make_beta_json.py writes them: odds rounded down, so a 34.96% isn't a 35% (Blue Chip)
   const order = (L, by) => new Map([...L].sort(by).map((r, i) => [r, i + 1]));
   // One class at one position with some picks moved. rows: as the page holds them ({ n, pk, h, ... }); at(row): { pick, made } where he goes now, or null for the pick in the file; others: picks of receivers taken who aren't on
-  // the list (each takes a place in the class). Back come new rows in the same order; the ones handed in aren't touched. mv: 'pick' his own pick moved, 'rank' only his place among the receivers did, null nothing did
-  function move(P, rows, at, others = []) {
-    const now = rows.map(r => { const a = at(r); return { r, pick: a ? a.pick : r.pk, made: !!(a && a.made), ed: a ? 1 : 0 }; }), any = now.some(q => q.ed) || others.length;
+  // the list (each takes a place in the class). fewer: someone has left the list, so the places move even if no pick did. Back come new rows in the same order; the ones handed in aren't touched. mv: 'pick' his own pick moved, 'rank' only his place among the receivers did, null nothing did
+  // A pick that isn't a whole number from 1 up (blank, 0, text) is no pick: worked out as one, 0 made a 100% hit (Fable, Dec 30)
+  const real = p => Number.isInteger(p) && p >= 1;
+  function move(P, rows, at, others = [], fewer = false) {
+    others = others.filter(real); const now = rows.map(r => { const a0 = at(r), a = a0 && real(a0.pick) ? a0 : null; return { r, pick: a ? a.pick : r.pk, made: !!(a && a.made), ed: !a || a.src === 'wait' ? 0 : a.made ? -1 : 1, a }; }), any = fewer || now.some(q => q.a) || others.length;      // ed: at one number, a real pick comes first, then the one already there, then a what-if
     if (!any) return rows.map(r => ({ ...r, mv: null }));
-    const place = P.bywr ? order([...now, ...others.map(p => ({ pick: p, ed: 0, r: { n: '', dk: 0 } }))], (a, b) => a.pick - b.pick || a.ed - b.ed || a.r.dk - b.r.dk || (a.r.n < b.r.n ? -1 : 1)) : null;      // a tie: the one already there keeps his place
+    const place = P.bywr ? order([...now, ...others.map(p => ({ pick: p, ed: -1, r: { n: '', dk: 0 } }))], (a, b) => a.pick - b.pick || a.ed - b.ed || a.r.dk - b.r.dk || (a.r.n < b.r.n ? -1 : 1)) : null;
     const out = now.map(q => {
-      const { r } = q, rk = place ? place.get(q) : null, who = P.who[r.n], same = q.pick === r.pk && !q.made && (!place || rk === r.rk); if (same || !who) return { ...r, mv: null, lost: !same };      // lost: no inputs for him in the weights file, so his old numbers stay and the page says so
+      const { r } = q, rk = place ? place.get(q) : null, who = P.who[r.n], same = q.pick === r.pk && !q.made && (!place || rk === r.rk); if (same || !who) return { ...r, ed: q.ed, mv: null, lost: !same };      // lost: no inputs for him in the weights file, so his old numbers stay and the page says so
       const o = work(P, who, q.pick, rk, q.made), tier = Object.keys(P.tiers).find(n => o.h >= P.tiers[n]);
-      return { ...r, pk: q.pick, was: r.pk, made: q.made, ...(place ? { rk } : {}), h: down(o.h), s: down(o.s), t: down(o.t), any: down(o.any), slot: down(o.slot), pb: Math.round(10 * o.pb) / 10, x: Math.round(100 * o.x) / 100, full: o.x, tier, mv: q.pick !== r.pk || q.made ? 'pick' : 'rank' };
+      return { ...r, ed: q.ed, pk: q.pick, was: r.pk, made: q.made, ...(place ? { rk } : {}), h: down(o.h), s: down(o.s), t: down(o.t), any: down(o.any), slot: down(o.slot), pb: Math.round(10 * o.pb) / 10, x: Math.round(100 * o.x) / 100, full: o.x, tier, mv: q.pick !== r.pk || q.made ? 'pick' : 'rank' };
     });
-    const us = order(out, (a, b) => (b.full ?? b.x) - (a.full ?? a.x) || b.h - a.h || a.pk - b.pk), dk = order(out, (a, b) => a.pk - b.pk || (a.mv === 'pick') - (b.mv === 'pick') || a.dk - b.dk);
-    return out.map(r => { const o = { ...r, us: us.get(r), dk: dk.get(r) }; o.up = o.dk - o.us; delete o.full; return o; });
+    const us = order(out, (a, b) => (b.full ?? b.x) - (a.full ?? a.x) || b.h - a.h || a.pk - b.pk), dk = order(out, (a, b) => a.pk - b.pk || a.ed - b.ed || a.dk - b.dk);
+    return out.map(r => { const o = { ...r, us: us.get(r), dk: dk.get(r) }; o.up = o.dk - o.us; delete o.full; delete o.ed; return o; });
   }
-  return { work, move, chances, LAST };
+  // Do these weights belong to this page file (both as saved)? The same build by name and board, and every man of the class, at the pick the file has him on, comes out at the file's own numbers. A file rebuilt on the
+  // same board kept its name, so the name alone let old weights through (Fable, Dec 30). The room is what export_fit.py allows (NUMBERS.md N289) and the file's rounding
+  function fits(d, w) {
+    if (!d || !d.pos || !w || !w.pos || w.of !== d.version || w.board !== d.board || w.season !== d.season) return false;
+    return Object.entries(d.pos).every(([p, v]) => { const P = w.pos[p], f = Object.fromEntries(v.fields.map((k, i) => [k, i])), room = { h: p === 'QB' ? 0.22 : 0.101, any: p === 'QB' ? 0.22 : 0.151, x: 0.0051, pb: 0.106, slot: 0.101 };
+      return !!P && !!P.who && v.rows.filter(r => r[f.yr] === d.season).every(r => { const who = P.who[r[f.n]]; return !!who && [false, true].some(made => { const o = work(P, who, r[f.pk], f.rk == null ? null : r[f.rk], made); return Object.keys(room).every(k => Math.abs(o[k] - r[f[k]]) <= room[k]); }); }); });
+  }
+  return { work, move, fits, chances, LAST };
 })();

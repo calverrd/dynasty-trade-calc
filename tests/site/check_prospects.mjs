@@ -367,7 +367,7 @@ let PROS = [], HIST = {};
   const nick = rows.find(r => r.n === 'Daylan Smothers');
   const pickList = rows.slice(0, 70).filter(r => r !== nick); if (nick) pickList.push(nick);
   pickList.splice(2, 0, { n: 'Made Up Receiver', pos: 'WR', offBoard: true });   // (Dec 14, Gemini) a real draft takes some players no board lists
-  const picks = {}; pickList.forEach((r, i) => { picks[`${nnDraft(r === nick ? 'Hollywood Smothers' : r.n)}|${r.pos}`] = { pick: i + 1, rd: Math.ceil((i + 1) / 32) }; });
+  const picks = {}; pickList.forEach((r, i) => { picks[`${nnDraft(r === nick ? 'Hollywood Smothers' : r.n)}|${r.pos}`] = { pick: i + 1, rd: Math.ceil((i + 1) / 11) }; });   // (Dec 30) rounds of 11, so the file has all seven: one without a Round 7 pick was saved partway, and nobody in it is "undrafted" yet (check_draft_live.mjs)
   const wrOrder = pickList.map((r, i) => [r, i + 1]).filter(([r]) => r.pos === 'WR'), wantRank = Object.fromEntries(wrOrder.filter(([r]) => !r.offBoard).map(([r], i) => [r.n, wrOrder.findIndex(([x]) => x === r) + 1]));
   const draft = { season: SEASON, updatedAt: 'test', picks };
   const dp = await openPage({ ovr: { '/draft_latest.json': JSON.stringify(draft) }, label: 'draft file' });
@@ -397,7 +397,8 @@ let PROS = [], HIST = {};
 {
   const FX = path.join(ROOT, 'tests/site/fixtures/postdraft'), fx = f => fs.readFileSync(path.join(FX, f), 'utf8'), fxDraft = JSON.parse(fx('draft_latest.json'));
   ok(`the post-draft fixture is for this class (${fxDraft.season}; when the class changes, rebuild it with tests/site/fixtures/make_postdraft.py)`, fxDraft.season === SEASON);
-  const ovr = { '/draft_latest.json': fx('draft_latest.json') };
+  for (const v of Object.values(fxDraft.picks)) v.rd = Math.ceil(v.pick / 10);   // (Dec 30) the made-up draft ends at pick 64: spread over all seven rounds, so the file reads as a finished one
+  const ovr = { '/draft_latest.json': JSON.stringify(fxDraft) };
   for (const k of ['wr', 'rb', 'te', 'qb', 'b2s']) ovr[`/data/predraft-${k}.json`] = fx(`predraft-${k}.json`);
   // the board-added players, from the repo's own board files and hand list (the page's two sources)
   const hand = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, 'prospects.html'), 'utf8').match(/const D = (\{.*?\});\n/s)[1]).pros.map(p => `${nnDraft(p.n)}|${p.pos}`));
@@ -657,7 +658,7 @@ for (const width of [1280, 390]) {
         if (p.b2 != null) n++; if (t !== (p.b2 != null ? p.b2.toFixed(1) + ' PPG' : '—')) bad.push(p.n + ': ' + t); }); return { n, bad }; })()`);
       ok(`board class: Proj best 2 column = each prospect's best-two number (${b2c.n} with one)`, b2c.n > 30 && !b2c.bad.length, b2c.bad.slice(0, 3).join(' | '));
       // after the draft: one locked odds column
-      const dr = await J(`(() => { DRAFT = { picks: {} }; render(); const o = { pre: document.getElementById('thPre').textContent, post: document.querySelector('th[data-k="post"]').hidden, cells: document.querySelectorAll('#rows [data-c="post"]').length, pick: document.getElementById('thPick').textContent }; DRAFT = null; render(); return o; })()`);
+      const dr = await J(`(() => { DRAFT = { picks: { 'nobody|WR': { pick: 250, rd: 7 } } }; render(); const o = { pre: document.getElementById('thPre').textContent, post: document.querySelector('th[data-k="post"]').hidden, cells: document.querySelectorAll('#rows [data-c="post"]').length, pick: document.getElementById('thPick').textContent }; DRAFT = null; render(); return o; })()`);
       ok('after the draft: the odds header reads Post-draft, the extra odds column and its cells go, the pick header reads Draft pick', dr.pre === 'Post-draft odds' && dr.post && dr.cells === 0 && dr.pick === 'Draft pick', JSON.stringify(dr));
     } else {
       const sw = await J(`({ sw: document.documentElement.scrollWidth, vw: window.innerWidth })`);
