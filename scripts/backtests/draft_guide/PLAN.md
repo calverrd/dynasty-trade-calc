@@ -47,3 +47,8 @@ Rookies 2.0 work, whose January exam those classes are.
 - **The lists were pulled out of the PDFs by their headings.** A player named only inside a paragraph isn't in them.
 - **Late targets.** A guide's target after pick 120 isn't in either grade. The count is printed.
 - **The guides aim at something else.** Guide B wants the few players who win leagues, not the most who beat their price. That is what "big hits" is for.
+
+## Runs
+
+- **First run, Dec 30.** Self-tests 16 of 16; our own record rebuilt entry for entry (66 of 66). Six headings of guide A name two players at once and were counted as not found. `find` splits
+  them now, and the count of names drafted after pick 200 (no grade there) is printed. Run again the same day. Nothing else changed. Results: with the owner.

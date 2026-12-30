@@ -10,6 +10,14 @@
 - [ ] **Shadow-score P-04 hit window:** Switch to Years 1–3 in shadow mode and compare drift on prospects/buckets before promoting.
 
 ## Handoff Log
+### Dec 30, 4:00 p.m.: one site's four calls answered; the draft guide started (J87) - Claude (Opus 5.6 builds)
+- **The owner's calls:** one site; redraft and keeper pages in Obsidian Glass with orange where dynasty has blue; start when ready; the lineup box waits. `ONE_SITE_PLAN.md` version 3 has them, a step 1b for the look, and a section on the draft guide.
+- **The look:** a first draft sheet tried on the redraft site's own pages, in scratch only. Nothing in either repo's pages changed.
+- **J87 part 1 (scripts/backtests/draft_guide):** plan and code filed adb122a8 before the run. The Pre-Season model's training files rebuilt on this Mac: 66 of 66 entries of the saved record come out the same. The paid guides' lists graded beside ours; the results are
+  the owner's. One change after the first run (a heading that names two players), noted in PLAN.md.
+- **Neon has a scout job:** public ideas for the guide, no paid sources.
+- **Not read by Fable yet:** version 3's new parts, bench.py.
+
 ### Dec 30, 3:35 p.m.: no league is built into the site any more, live as b428025d - Claude (Opus 5.6 builds; Fable 5.2 checks; Gemini Neon confirms)
 - **Pushed on the owner's "secret added, push the league names"** (main hadn't moved, 319ac318). Files: index.html, draft-board.html, scripts/my_leagues.mjs and .py, scripts/log/page_log.mjs, scripts/trades/crawl_trades.py, four workflows (pred-log, trade-log,
   lab-runs, playoff-backtest read the secret `MY_LEAGUES`), the labs that named leagues, tests, NOTES, NUMBERS (N293). No model, number or ranking changes. Both public pages are the tested files, byte for byte.

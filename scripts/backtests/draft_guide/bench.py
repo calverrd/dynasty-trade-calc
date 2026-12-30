@@ -37,6 +37,7 @@ def find(names, season_rows):
     ix = {}
     for r in season_rows: ix.setdefault((norm(r['name']), r['pos']), r)
     got, missing = [], []
+    names = [[x, p] for n, p in names for x in n.split(' and ')]   # (after the first run) one heading can name two players; they were counted as not found
     for n, p in names:
         r = ix.get((norm(n), p)) or next((ix[a, p] for a in history.ALIAS.get(norm(n), []) if (a, p) in ix), None)
         (got.append(r) if r else missing.append(n))
@@ -86,14 +87,14 @@ if __name__ == '__main__':
     for title, seasons, books in (('guide A, 2023-2025', (2023, 2024, 2025), ('guide A',)), ('guide B, 2026', (2026,), ('guide B',)), ('guide C, 2026 (its top five)', (2026,), ('guide C',))):
         print(f'\n== {title}'); T = [r for r in ok if r['season'] in seasons]
         for kind in ('target', 'avoid', 'dart'):
-            got, miss, out, wrong = [], [], 0, 0
+            got, miss, out, wrong, deep = [], [], 0, 0, 0
             for s in seasons:
                 for b in books:
                     g, m = find(L[s][b][kind], [r for r in rows if r['season'] == s]); miss += m
                     out += sum(id(r) not in usable and r['adp'] <= 200 for r in g)
-                    keep = [r for r in g if id(r) in usable and (r['adp'] > 120) == (kind == 'dart')]; wrong += sum(id(r) in usable for r in g) - len(keep); got += keep
+                    keep = [r for r in g if id(r) in usable and (r['adp'] > 120) == (kind == 'dart')]; wrong += sum(id(r) in usable for r in g) - len(keep); deep += sum(r['adp'] > F.MAXADP for r in g); got += keep
             if not got: continue
-            print(f' {kind}: named {sum(len(L[s][b][kind]) for s in seasons for b in books)}, not found {len(miss)}{" " + str(miss) if "--names" in sys.argv else ""}, out before Week 1 {out}, drafted in the other rounds {wrong}, graded {len(got)}')
+            print(f' {kind}: named {sum(len(L[s][b][kind]) for s in seasons for b in books)}, not found {len(miss)}{" " + str(miss) if "--names" in sys.argv else ""}, out before Week 1 {out}, drafted in the other rounds {wrong}, after pick {F.MAXADP} {deep}, graded {len(got)}')
             line('theirs', got, kind); O = [r for s in seasons for r in mine[s][kind]]; line('ours, same seasons', O, kind)
             pool = [r for r in T if (r['adp'] > 120) == (kind == 'dart')]; line('everyone in those rounds', pool, kind)
             if kind == 'dart': line('straight off draft position', [r for s in seasons for r in by_adp([x for x in ok if x['season'] == s], [g for g in got if g['season'] == s])], kind)
