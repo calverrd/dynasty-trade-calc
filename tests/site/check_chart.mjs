@@ -19,6 +19,8 @@
 //      good; the failed season on its own says so too; SELL flags show on the chart (badge or R: SELL tag) and on the card
 //   7. rows that ppg.json and bf.json file under the other spelling ("kenny gainwell") are found by KTC's (Kenneth Gainwell)
 //   8. phones (390): rows in the two-line list, the filter sheet opens and closes, nothing scrolls sideways
+//  10. (Dec 29, the owner) no count of hit seasons ("7× 20+") on any row, table or phone list, and nothing in its place on a phone; every other badge is
+//      still there, and the shared badge still has the count for the pages that keep it. Put back on purpose, it has to be found
 //   9. the chart writes nothing to localStorage but its list / grid choice; page state is put back after the test
 // Usage: PW_MODULE=<playwright> [CHROME_PATH=<chrome>] OFFLINE=1 node tests/site/check_chart.mjs [repo root]
 import http from 'http'; import fs from 'fs'; import path from 'path';
@@ -299,6 +301,15 @@ const sw = await J(`(() => { switchTab('chart'); renderChart(); return { of: st.
 ok('a league switch: a team from the last league goes back to All Owners, and the chart isn\'t empty', before5 > 0 && sw.of === 'ALL' && sw.cf === 'ALL' && sw.rows > 0 && !/Owner:/.test(sw.chip), `${of0} → ${JSON.stringify(sw)}`);
 
 // ---------------------------------------------------------------- 9. storage, state, errors
+// ---------------------------------------------------------------- 10. no count of hit seasons on the chart
+const hits = await J(`(() => { const RE = /\\d+× \\d+\\+/, tx = h => { const d = document.createElement('div'); d.innerHTML = h || ''; return d.textContent.replace(/\\s+/g, ' ').trim(); };
+  const read = () => { window.__set(${JSON.stringify({ ...BASE, chartShow: 99999 })}); const T = new Map(), M = new Map(); document.querySelectorAll('#chartBody > tr').forEach(r => { const b = r.querySelector('[data-player]'); if (b) T.set(Number(b.dataset.player), r); }); document.querySelectorAll('#chartMobList [data-cid]').forEach(r => M.set(Number(r.dataset.cid), r)); return { T, M }; };
+  const { T, M } = read(), on = [...T.keys()].map(id => P.find(p => p.id === id)), vets = on.filter(p => RE.test(tx(bucketBadge(p)))), rest = on.filter(p => !p.pick && !vets.includes(p) && tx(bucketBadge(p))), line2 = r => r.querySelector('[data-cexp] > :nth-child(2)').textContent;
+  const out = { rows: T.size, phone: M.size, vets: vets.length, rest: rest.length, left: [...T.values(), ...M.values()].filter(r => RE.test(r.textContent)).length, lost: rest.filter(p => !T.get(p.id).textContent.includes(tx(bucketBadge(p))) || !tx(M.get(p.id).innerHTML).includes(tx(bucketBadge(p)))).map(p => p.name), moves: vets.filter(p => / · (7d|30d|FC 30d|since )/.test(line2(M.get(p.id)))).map(p => p.name) };
+  const real = bucketBadge; bucketBadge = p => real(p); const x = read(); out.planted = [...x.T.values(), ...x.M.values()].filter(r => RE.test(r.textContent)).length; bucketBadge = real; window.__set(${JSON.stringify(BASE)}); return out; })()`);
+ok(`no count of hit seasons on the chart (${hits.vets} players have one, ${hits.rows} rows and ${hits.phone} on the phone's list), and nothing in its place on a phone`, hits.vets > 50 && hits.phone === hits.rows && !hits.left && !hits.moves.length, JSON.stringify([hits.left, hits.moves.slice(0, 4)]));
+ok(`every other badge is still on both (${hits.rest}), and the count put back on purpose is found (${hits.planted})`, hits.rest > 50 && !hits.lost.length && hits.planted === 2 * hits.vets, JSON.stringify([hits.lost.slice(0, 5), hits.planted]));
+
 const LS1 = await J('Object.keys(localStorage).sort()');
 const newKeys = LS1.filter(k => !LS0.includes(k));
 ok('the chart wrote nothing to localStorage but its list / grid choice (league-switch keys aside)', newKeys.every(k => k === 'dtc_chart_view' || /^dtv_hub_|^dtc_autoadj_|^dtc_wmode_/.test(k)), newKeys.join(', '));

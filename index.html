@@ -345,7 +345,7 @@
       html.nl #scMovBar { display: grid; }
       html.nl #scoutMovers[data-scmov="up"] .sc-fall, html.nl #scoutMovers[data-scmov="dn"] .sc-rise { display: none; }
     }
-    #stCards, #stColBar, #stFiltBtn, .uv-lbar, .pj-rows, .st-lbl-s { display: none; }   /* New look pieces; Classic never shows them */
+    #stCards, #stFiltBtn, .uv-lbar, .pj-rows, .st-lbl-s { display: none; }   /* New look pieces; Classic never shows them */
     /* ---- Stats tab, New look (Dec 8, Gemini's design): one header row with the scoring pill, four 44 px sub-tabs with short
        phone labels, phone player cards with a column-set switch, a Filters toggle on phones, folded notes, one-row
        schedule strips, a phone switch for the Usage Chart's lists and two-line projection rows. Built under html.nl only
@@ -369,7 +369,9 @@
       html.nl .st-lbl-s { display: inline; } html.nl .st-lbl-f { display: none; }
       html.nl #statsBox { border: 0; } html.nl #statsBox > table { display: none; }
       html.nl #stCards { display: block; }
-      html.nl #stColBar { display: grid; }
+      /* (Dec 29) twelve boxes a card, so their numbers are 13px (they were 15.2 with four): "293/455" fits at 360. The Role Fcst pair stays 11px */
+      html.nl #stCards .grid-cols-4 > div > :last-child { line-height: 17px; }
+      html.nl #stCards .grid-cols-4 > div > :last-child:not(:has(*)) { font-size: 13px; }
       html.nl #stFiltBtn { display: inline-flex; }
       html.nl #statsSearch { order: -2; flex: 1 1 0; width: auto; min-width: 0; }
       html.nl #stFiltBtn { order: -1; }
@@ -390,7 +392,8 @@
       html.nl #view-stats details > summary { padding-block: max(0px, calc((44px - 1lh) / 2)); }
       html.nl #view-stats :is([data-sfpos], [data-sfmetric], [data-sfform], [data-sfdir], [data-sfmine], [data-sfavail], [data-uvpos], [data-uvwin], [data-uvrook], [data-uvbo], [data-uvroster], [data-uvwb], [data-projpos]) { min-height: 44px; min-width: 44px; }
       html.nl #view-stats :is(#sfFrom, #sfTo, #uvView, #projOwner, #uvSearch, #projSearch, [data-statsmore], [data-sfall], [data-projmore], [data-sfteam]) { min-height: 44px; }
-      html.nl #view-stats button[data-player] { padding-block: max(0px, calc((44px - 1lh) / 2)); margin-block: min(0px, calc((1lh - 44px) / 2)); min-width: 44px; }
+      /* names in running rows; not the log's "Open ...'s card", a 44px button already: the margins pulled it into the boxes above and the table below (Dec 29, owner's picture) */
+      html.nl #view-stats button[data-player]:not([class~="min-h-[44px]"]) { padding-block: max(0px, calc((44px - 1lh) / 2)); margin-block: min(0px, calc((1lh - 44px) / 2)); min-width: 44px; }
       html.nl #view-mine :is(button[data-player], button[data-myp]:not([data-myp="open"]):not([data-myp="all"]), summary) { padding-block: max(0px, calc((44px - 1lh) / 2)); margin-block: min(0px, calc((1lh - 44px) / 2)); min-width: 44px; }
     }
     /* (Dec 9) How it works, New look: #abNl replaces the Classic blocks (they stay in the DOM, hidden) */
@@ -628,7 +631,7 @@
                 <th class="py-2 pr-2 w-10">#</th>
                 <th class="py-2 pr-2">Asset</th>
                 <th class="py-2 pr-2 hidden sm:table-cell">Owner</th>
-                <th class="py-2 pr-2 hidden md:table-cell" title="Prospect model before 2 NFL games · Year 2–3 odds in Years 1–3 · career hit seasons from Year 4">Model odds</th>
+                <th class="py-2 pr-2 hidden md:table-cell" title="Prospect model before 2 NFL games · Year 2–3 odds in Years 1–3 · blank from Year 4, or once he has a hit season">Model odds</th>
                 <th class="py-2 pr-2 text-right hidden lg:table-cell">KTC / FC</th>
                 <th class="py-2 pr-2 text-right hidden sm:table-cell" title="(KTC − FantasyCalc on KTC's scale) ÷ the larger. + = the crowd (KTC) values him more; − = completed trades (FantasyCalc) do. Assets under 1,000 or valued by one source only show —.">KTC vs FC</th>
                 <th class="py-2 pr-2 text-right">Value</th>
@@ -2151,7 +2154,7 @@
           return mb + extra + (pc ? `<div class="mt-1 text-[11px]">${pc}</div>` : '') + cl; } }
       return '';   // players the models don't cover show nothing here (the legacy bucket bar: retired Dec 4, code gone Dec 14)
     }
-    function bucketBadge(p) {
+    function bucketBadge(p, noCareer) {   // noCareer: the Trade Chart leaves the count of hit seasons ("7× 20+") out (Dec 29, the owner); the card, League and the trade cards keep it
       // New-model badge by NFL experience (Dec 4, replaces the legacy bucket badge and its age-25 rule): before 2 NFL
       // games the prospect model's tier + odds; Years 1-3 Year 2–3 odds (WR / RB / TE / QB); Year 4+ career hit seasons
       if (p && !p.pick) {
@@ -2159,7 +2162,7 @@
         if (!L) return '';
         if (L.stage === 'y2') return y2Badge(p, L.y);
         if (L.res && L.y) return y2Badge(p, L.y);   // (J27) his result: the career count takes that season in only with the March rebuild
-        if (L.stage === 'vet') return careerBadge(p, L.m);
+        if (L.stage === 'vet') return noCareer ? '' : careerBadge(p, L.m);
         return modelBadge(p) || `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-500/12 text-slate-600 dark:text-slate-300" title="${L.m.r.yr} ${esc(p.pos)} prospect model: odds once he has a big-board rank">Pre-draft: Pending</span>`;
       }
       if (p && (p.pick || p.pos === 'PICK')) {
@@ -6037,13 +6040,13 @@
                 ${tt ? `<div class="flex flex-wrap gap-x-2">${tt}</div>` : ''}
                 ${p.pick ? '' : (sp0 => sp0 ? `<div class="flex flex-wrap gap-1 mt-0.5">${sp0}</div>` : '')(stratPills(p))}
                 ${owners.length && ownerTag(p.id, whoOf, archFull) ? `<div class="sm:hidden text-[11px] mt-0.5 max-w-[220px]">${ownerCellHtml(p.id, whoOf, archFull)}</div>` : ''}
-                <div class="md:hidden">${bucketBadge(p)}${chartSell(p)}</div>
+                <div class="md:hidden">${bucketBadge(p, true)}${chartSell(p)}</div>
                 ${pickView && p.pick && !p.est && p.rd && p.rd <= 4 ? `<div class="mt-0.5">${pickOddsHtml(p, true)}</div>` : ''}
               </div>
             </div>
           </td>
           <td class="py-2 pr-2 hidden sm:table-cell text-xs text-[#5d6672] dark:text-[#98a2ae] truncate max-w-[140px]">${ownerCellHtml(p.id, whoOf, archFull)}</td>
-          <td class="py-2 pr-2 hidden md:table-cell">${bucketBadge(p)}${chartSell(p)}</td>
+          <td class="py-2 pr-2 hidden md:table-cell">${bucketBadge(p, true)}${chartSell(p)}</td>
           <td class="py-2 pr-2 text-right hidden lg:table-cell text-[11px] text-[#5d6672] dark:text-[#98a2ae]">${p.k ? fmt(p.k) : '—'} / ${p.fRaw ? fmt(p.fRaw) : '—'}</td>
           <td class="py-2 pr-2 text-right hidden sm:table-cell text-[11px]">${spreadTxt(p)}</td>
           <td class="py-2 pr-2 text-right font-extrabold">${fmt(V[p.id])}</td>
@@ -6064,8 +6067,9 @@
         const subTxt = p => p.pick ? `Draft Pick${p.lot ? ' · <span class="font-semibold text-sky-700 dark:text-sky-300" title="' + esc(lotteryText(p)) + '">~ lottery avg</span>' : ''}${viaOf[p.id] ? ` · via ${esc(viaOf[p.id])}` : ''}${p.est ? ' · estimate (no source prices it)' : ''}` : `${esc(p.team || 'FA')}${p.age ? ` · Age ${Number(p.age).toFixed(1)}` : ''}${p.ktcOnly ? ' · KTC only' : ''}`;
         const MUT = 'text-[#697480] dark:text-[#98a3af]';
         mob.innerHTML = list.length ? list.slice(0, showN).map((p, idx) => {
-          const own = owners.length ? ownerCellHtml(p.id, whoOf, archFull) : '', tt = chartTrendTags(p), pills = p.pick ? '' : stratPills(p), badge = bucketBadge(p) + chartSell(p);
-          const sig = pills || badge || tt, smart = smartable(p.id), open = st.chartExp === p.id;
+          const own = owners.length ? ownerCellHtml(p.id, whoOf, archFull) : '', tt = chartTrendTags(p), pills = p.pick ? '' : stratPills(p), badge = bucketBadge(p, true) + chartSell(p);
+          const sig = pills || badge || (bucketBadge(p) ? '' : tt),   // a veteran's count left out leaves the spot empty: his price moves stay in the details
+            smart = smartable(p.id), open = st.chartExp === p.id;
           const add = (attr, lbl, cls) => `<button type="button" ${attr} data-id="${p.id}" class="cm-add px-2.5 text-xs font-extrabold cursor-pointer ${cls}">${lbl}</button>`;
           return `<div class="cm-row${open ? ' cm-open' : ''}" data-cid="${p.id}">
             <div class="flex items-center justify-between gap-2">
@@ -12157,6 +12161,8 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 29', 'Stats on a phone: Forecast, Usage and Box are one card now, twelve numbers a player, so there is nothing to switch between. Market is gone; a player\'s value is on his card and on the Trade Chart. "Open his card" in the weekly log has room round it.'],
+      ['Dec 29', 'Trade Chart: the count of hit seasons beside a veteran ("7× 20+") is gone from the list. It\'s still on his player card.'],
       ['Dec 29', 'New layout, Compact: the buy and sell lists on Scout have less space between players now, like the other lists. Compact was coming out longer than the usual page there.'],
       ['Dec 29', 'Profile Buckets on a phone: tap a tier, and in the list of every tier at the bottom each row is now tall enough to tap and shows the tier\'s whole name and range. They were cut off.'],
       ['Dec 29', 'New layout: buttons, menus, search boxes, badges and tiles look the same on every page now, on the player card and in the windows too, as Trade Calc and the trade idea finder already did. Off unless you turn it on, and no number changed.'],
@@ -14796,18 +14802,17 @@
           <th class="${th}">#</th>${sortTh('nm', 'Player', th + ' sticky left-0 z-[1] bg-white dark:bg-[#171b21]')}${rngHead}${sortTh('v', 'Proj', th + ' text-right', 'The blend of Sleeper\'s projection and ours')}${sortTh('sl', 'Sleeper', th + ' text-right', 'Sleeper\'s projection in this scoring')}${sortTh('oursSc', 'Ours', th + ' text-right', isDP ? 'Our D/ST projection, in this scoring' : isKP ? 'Our kicker model, in this scoring' : 'Our model alone, in this scoring (league extras like a TE premium follow Sleeper\'s catch projection)')}${owners.length ? sortTh('own', 'Roster', th) : `<th class="${th}">Roster</th>`}
         </tr></thead><tbody>${body || `<tr><td colspan="7" class="p-4 ${MUTED}">No players match.</td></tr>`}</tbody></table></div>${more}`;
     }
-    // ---- Stats tab, New look (Dec 8, Gemini's design): short tab labels on phones, a Filters toggle, a column-set switch
+    // ---- Stats tab, New look (Dec 8, Gemini's design): short tab labels on phones, a Filters toggle
     // and player cards under 640 px (the table stays on desktop); the name opens his card, Log opens the weekly log.
     // Built under html.nl only; in Classic stNl() takes the pieces out and restores the tab labels.
-    const ST_NL = { col: (() => { try { return localStorage.getItem('dtc_stcol') || 'forecast'; } catch (e) { return 'forecast'; } })() };
     const UV_NL = { list: 1 };
-    const ST_SETS = {
-      forecast: (pos, w) => [pos === 'QB' ? 'epag' : 'usage', 'xfpg', w ? 'pts' : 'dxp', 'snpp'],
-      usage: (pos, w, rt) => pos === 'QB' ? ['snpp', 'cmpatt', 'py', 'ry'] : pos === 'RB' ? ['snpp', 'rshp', 'tsh', rt ? 'tprr' : 'tps'] : ['tsh', 'aysh', 'wopr', rt ? 'tprr' : 'tps'],
-      box: pos => pos === 'QB' ? ['py', 'ptd', 'int', 'pts'] : pos === 'RB' ? ['car', 'ry', 'td', 'pts'] : ['rec', 'cy', 'ctd', 'pts'],
-      market: () => ['val', 'split', 'g', 'ppg'],
-    };
-    const ST_LAB = { usage: 'Role Fcst', xfpg: 'xFP/G', dxp: '± xFP', pts: 'Pts', snpp: 'Snap%', epag: 'EPA/G', rshp: 'Rush%', tsh: 'Tgt%', tps: 'Tgt/Snap', tprr: 'TPRR', aysh: 'AY%', wopr: 'WOPR', cmpatt: 'Cmp/Att', py: 'Pa Yd', ry: 'Ru Yd', ptd: 'Pa TD', int: 'INT', car: 'Car', td: 'TD', rec: 'Rec', cy: 'Re Yd', ctd: 'Re TD', val: 'Value', split: 'KTC/FC', g: 'G', ppg: 'PPG' };
+    // (Dec 29, the owner) one card: the Forecast, Usage and Box switch is gone, and Market with it (value and KTC / FC are on his card and the Trade Chart; G and PPG
+    // are at the top of this one). Three rows of four: what's expected of him, his share of the work, his totals. One week has no ± xFP and its Pts is the PPG
+    // above, so Pts moves up there and targets (a QB: all his TDs) take the last box
+    const ST_BOXES = (pos, w, rt) => [pos === 'QB' ? 'epag' : 'usage', 'xfpg', w ? 'pts' : 'dxp', 'snpp',
+      ...(pos === 'QB' ? ['cmpatt', 'py', 'ptd', 'int', 'car', 'ry', 'rtd'] : pos === 'RB' ? ['rshp', 'tsh', rt ? 'tprr' : 'tps', 'rec', 'car', 'ry', 'td'] : ['tsh', 'aysh', 'wopr', rt ? 'tprr' : 'tps', 'rec', 'cy', 'ctd']),
+      w ? (pos === 'QB' ? 'td' : 'tgt') : 'pts'];
+    const ST_LAB = { usage: 'Role Fcst', xfpg: 'xFP/G', dxp: '± xFP', pts: 'Pts', snpp: 'Snap%', epag: 'EPA/G', rshp: 'Rush%', tsh: 'Tgt%', tps: 'Tgt/Snap', tprr: 'TPRR', aysh: 'AY%', wopr: 'WOPR', cmpatt: 'Cmp/Att', py: 'Pa Yd', ry: 'Ru Yd', ptd: 'Pa TD', int: 'INT', car: 'Car', td: 'TD', rec: 'Rec', cy: 'Re Yd', ctd: 'Re TD', tgt: 'Tgt', rtd: 'Ru TD' };
     { let stW = window.innerWidth; window.addEventListener('resize', () => { const was = stW < 640; stW = window.innerWidth;   // (Dec 8, Gemini) cards vs table switch at 640 px
       if (NLON() && st.tab === 'stats' && (stW < 640) !== was) { try { renderStats(); } catch (e) { console.error(e); } } }); }
     function stNl() {
@@ -14818,7 +14823,7 @@
       });
       const pane = document.getElementById('statsPlayersPane');
       if (!pane) return;
-      if (!NL) { ['stFiltBtn', 'stColBar', 'stCards'].forEach(id => document.getElementById(id)?.remove()); pane.removeAttribute('data-stf'); return; }
+      if (!NL) { ['stFiltBtn', 'stCards'].forEach(id => document.getElementById(id)?.remove()); pane.removeAttribute('data-stf'); return; }
       const ctl = pane.firstElementChild;
       let fb = document.getElementById('stFiltBtn');
       if (!fb) { fb = document.createElement('button'); fb.type = 'button'; fb.id = 'stFiltBtn'; fb.className = 'items-center justify-center gap-1.5 px-3 rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] bg-[#f6f7f9] dark:bg-[#0f1216] font-semibold cursor-pointer'; ctl.appendChild(fb); }
@@ -14826,28 +14831,19 @@
       const nAct = [s0 != null && STV.season != null && STV.season !== s0, STV.view !== 'season', STV.owner !== 'all', STV.ou !== 'all', STV.minG !== 4].filter(Boolean).length;
       fb.innerHTML = `Filters${nAct ? ` <span class="px-1.5 rounded-full bg-blue-600 text-white text-[10px] font-bold">${nAct}</span>` : ''} <span aria-hidden="true">${pane.dataset.stf ? '▴' : '▾'}</span>`;
       fb.setAttribute('aria-expanded', pane.dataset.stf ? 'true' : 'false');
-      if (!document.getElementById('stColBar')) { const cb = document.createElement('div'); cb.id = 'stColBar'; cb.setAttribute('role', 'group'); cb.setAttribute('aria-label', 'Stat columns'); cb.className = 'grid-cols-4 gap-1 p-1 rounded-xl bg-[#e9ecf0] dark:bg-[#171b21] text-[11px] font-semibold text-center'; ctl.after(cb); }
       if (!document.getElementById('stCards')) { const c = document.createElement('div'); c.id = 'stCards'; c.className = 'space-y-2'; document.getElementById('statsBox').before(c); }
     }
     function stCardsRender(c) {
-      const cards = document.getElementById('stCards'), bar = document.getElementById('stColBar');
-      if (!cards || !bar) return;
-      const sets = c.valCols ? ['forecast', 'usage', 'box', 'market'] : ['forecast', 'usage', 'box'];
-      if (!sets.includes(ST_NL.col)) ST_NL.col = 'forecast';
-      bar.style.gridTemplateColumns = `repeat(${sets.length}, minmax(0, 1fr))`;
-      bar.innerHTML = sets.map(k => `<button type="button" data-stcol="${k}" class="min-h-[44px] rounded-lg cursor-pointer ${ST_NL.col === k ? 'bg-white dark:bg-[#111418] text-[#14181d] dark:text-white shadow-sm' : 'text-[#5d6672] dark:text-[#98a2ae]'}">${k[0].toUpperCase() + k.slice(1)}</button>`).join('');
+      const cards = document.getElementById('stCards'); if (!cards) return;
       const wk = STV.view === 'week', cellBase = 'bg-white dark:bg-[#111418] border border-[#e3e6eb] dark:border-[#2a3039]';
       const val = (r, k) => { const a = r.a;
         if (k === 'usage') return a.usage == null ? '—' : `${statsFmt('usage', a.usage)} <span class="font-normal opacity-80">≈${a.usageProj.toFixed(1)}</span>`;
         if (k === 'dxp') return a.dxp == null ? '—' : `${a.ou === 'over' ? '▲' : a.ou === 'under' ? '▼' : ''}${statsFmt('dxp', a.dxp)}`;
-        if (k === 'val') return r.vp ? fmt(V[r.pid] || 0) : '—';
-        if (k === 'split') return c.spTag(r) || '—';
-        if (k === 'g') return String(a.g);
         return a[k] == null ? '—' : statsFmt(k, a[k]); };
       // Pts is colored by his points per game (the PPG box's color), like the other totals are by their per-game rate
-      const hot = (r, k) => (k === 'dxp' || k === 'split' || k === 'g' || k === 'val' ? '' : k === 'pts' ? c.heat(r, 'ppg') : c.heat(r, k) || c.heat(r, (k === 'cmpatt' ? 'att' : k) + '_pg'));
+      const hot = (r, k) => (k === 'dxp' ? '' : k === 'pts' ? c.heat(r, 'ppg') : c.heat(r, k) || c.heat(r, (k === 'cmpatt' ? 'att' : k) + '_pg'));
       cards.innerHTML = c.shown.map((r, i) => {
-        const open = STV.open === r.pl.gid, ks = ST_SETS[ST_NL.col](r.pos, wk, c.hasRoutes);
+        const open = STV.open === r.pl.gid, ks = ST_BOXES(r.pos, wk, c.hasRoutes);
         return `<div class="p-2.5 rounded-xl bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039]">
           <div class="flex items-center justify-between gap-2">
             <div class="min-w-0 flex-1">
@@ -14866,8 +14862,6 @@
     }
     document.addEventListener('click', e => {
       if (!NLON()) return;
-      const sc = e.target.closest('[data-stcol]');
-      if (sc) { ST_NL.col = sc.dataset.stcol; try { localStorage.setItem('dtc_stcol', ST_NL.col); } catch (err) { /* storage off */ } renderStats(); return; }
       const fb = e.target.closest('#stFiltBtn');
       if (fb) { const p = document.getElementById('statsPlayersPane'); if (p.dataset.stf) p.removeAttribute('data-stf'); else p.dataset.stf = '1'; stNl(); return; }
       const ul = e.target.closest('[data-uvlist]');
@@ -14959,8 +14953,8 @@
       const TOT = { car: 1, ry: 1, rtd: 1, tgt: 1, rec: 1, cy: 1, ctd: 1, td: 1, py: 1, ptd: 1, int: -1, cmpatt: 1 };
       // (Dec 13) the phone cards show each player's own position's boxes (QB passing, WR shares) whatever the position filter;
       // under "All" those weren't table columns, so they had no color scale and showed plain. Scale every card box too.
-      const cardKeys = Object.keys(ST_SETS).flatMap(s => ['QB', 'RB', 'WR', 'TE'].flatMap(ps => ST_SETS[s](ps, STV.view === 'week', hasRoutes)))
-        .map(k => TOT[k] ? (k === 'cmpatt' ? 'att' : k) + '_pg' : ['dxp', 'split', 'g', 'val', 'pts'].includes(k) ? null : k).filter(Boolean);
+      const cardKeys = ['QB', 'RB', 'WR', 'TE'].flatMap(ps => ST_BOXES(ps, STV.view === 'week', hasRoutes))
+        .map(k => TOT[k] ? (k === 'cmpatt' ? 'att' : k) + '_pg' : ['dxp', 'pts'].includes(k) ? null : k).filter(Boolean);
       const heatKeys = [...new Set(['ppg', ...cols.filter(c => c[3]).map(c => c[0]), ...(STATS_HEAT_TOTALS ? cols.filter(c => TOT[c[0]]).map(c => (c[0] === 'cmpatt' ? 'att' : c[0]) + '_pg') : []), ...cardKeys])];
       const qual = r => STV.view === 'week' ? r.a.snpp >= 20 : r.a.g >= 3;
       // which values get a color: EPA/G can be negative; 0 INTs is the best INT rate (for QBs who threw); else 0 = blank
@@ -15047,7 +15041,7 @@
       const behindTxt = behindWk ? `Week ${behindWk}'s stats aren't in yet (the Tuesday refresh hasn't run), so this stops at Week ${F.weeks}.` : '';
       if (note && !NL) note.textContent = noteTxt + (behindTxt ? ' ' + behindTxt : '');
       if (note && NL) note.innerHTML = `${behindTxt ? `<div class="mb-1 rounded-lg border border-amber-500/50 bg-amber-500/5 px-2 py-1 font-semibold text-amber-800 dark:text-amber-200">${behindTxt}</div>` : ''}<div class="flex flex-wrap items-center justify-between gap-x-3"><span class="font-medium tabular-nums">${STV.view === 'week' ? `Week ${STV.week}` : STV.view === 'last4' ? `Weeks ${lo}–${hi}` : `${F.season}${F.final ? '' : ` · Weeks 1–${F.weeks}`}`} · ${rowsOut.length} ${STV.pos === 'ALL' ? `player${rowsOut.length === 1 ? '' : 's'}` : `${STV.pos}${rowsOut.length === 1 ? '' : 's'}`}${q ? ' · search ignores min games' : STV.view !== 'week' ? ` · ${minG}+ G` : ''}</span><details class="nl-fold"><summary class="cursor-pointer select-none font-semibold text-blue-700 dark:text-blue-300">How this works</summary><p class="mt-1 leading-relaxed">${esc(noteTxt)}</p></details></div>`;
-      if (NL) stCardsRender({ shown: phone ? shown : [], rowsOut, cols, heat, valCols, spTag, tagOwn, stCardAttr, logInner, hasRoutes, current });   // cards only on phones
+      if (NL) stCardsRender({ shown: phone ? shown : [], heat, tagOwn, stCardAttr, logInner, hasRoutes });   // cards only on phones
     }
     function wireStats() {
       document.getElementById('statsSeason')?.addEventListener('change', e => { STV.season = Number(e.target.value); STV.open = null; STV.show = 50; renderStats(); });
