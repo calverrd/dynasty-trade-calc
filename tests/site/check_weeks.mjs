@@ -81,7 +81,7 @@ try {
     const jm = await S.card('00-0033897', 'Joe Mixon', 'RB', 2025);
     ok(`${t} Mixon 2025, no stat line all season: every week, no totals`, /No 2025 regular-season stats/.test(jm.text) && jm.rows.length === 19 && at(jm, 1) === 'LAR — Non-football injury list' && !/Total/.test(jm.text), jm.rows.map(r => r.join(' ')));
     const bc = await S.card(gid('Brandin Cooks', 2025), 'Brandin Cooks', 'WR', 2025), up = b => b.rows.find(x => x[0] === 'Total')[1], gms = J('data/stats/2025.json').players[gid('Brandin Cooks', 2025)].rows.length;
-    ok(`${t} Cooks 2025: two games on the field with no stats say so, the week he was cut has no opponent, and his games don't count them`, at(bc, 10) === 'CAR — Played 50% of snaps, no stats' && at(bc, 12) === '— — Not on a roster' && /^\w+ — Played 36% of snaps, no stats$/.test(at(bc, 14)) && up(bc) === `${gms} G`, bc.rows.map(r => r.slice(0, 4).join(' ')));
+    ok(`${t} Cooks 2025: two games on the field with no stats say so, the week he was cut has no opponent, and his games don't count them`, at(bc, 10) === 'CAR — Played 50% of snaps, no stats' && at(bc, 12) === '— — Not on a roster' && /^\w+ — Played 36% of snaps, no stats$/.test(at(bc, 14)) && up(bc) === `${gms} G` && bc.tips.some(x => /His games and PPG here leave this game out/.test(x)), bc.rows.map(r => r.slice(0, 4).join(' ')));
     const ro = await S.card(gid('Odell Beckham Jr.', 2014), 'Odell Beckham Jr.', 'WR', 2014);
     ok(`${t} Beckham 2014: inactive with the injury, before 2016`, /^\w+ — (Out|Inactive) · hamstring/.test(at(ro, 1)) && /Through 2016/.test(ro.text), [at(ro, 1), at(ro, 8)]);
     ok(`${t} the reason runs across the other columns`, cmc.span.every(n => n === cmc.rows[0].length - 3), cmc.span); ok(`${t} the tip says which report an injury came from`, cmc.tips.some(x => /Injury report, Week 2: calf, Achilles/.test(x)), cmc.tips.slice(0, 4));
@@ -103,8 +103,11 @@ try {
   }
   if (want(4)) for (const w of [390, 1280]) {
     const S = await open(w), t = `4. ${w}:`; await S.files([2024]); const g = gid('Christian McCaffrey', 2024);
-    const log = async (view, wk) => { await ev4(S, view, wk, g); return S.page.evaluate(() => { const T = [...document.querySelectorAll('#stCards table, .st-log table')].find(x => x.offsetWidth); return T ? [...T.querySelectorAll('tr')].map(r => [...r.children].map(c => c.textContent)) : null; }); };
+    const log = async (view, wk, who = g) => { await ev4(S, view, wk, who); return S.page.evaluate(() => { const T = [...document.querySelectorAll('#stCards table, .st-log table')].find(x => x.offsetWidth); return T ? [...T.querySelectorAll('tr')].map(r => [...r.children].map(c => c.textContent)) : null; }); };
     const all = await log('season'); ok(`${t} the log lists all 18 weeks, Snap% after Pts`, all && all.length === 20 && same(all[0].slice(0, 4), ['Wk', 'Opp', 'Pts', 'Snap%']) && all[2].slice(1, 4).join(' ') === 'MIN — IR · calf, Achilles' && all[9][1] === 'BYE', all && all.map(r => r.slice(0, 4).join(' ')));
+    const bp = gid("De'Von Achane", 2024); await log('season', undefined, bp); const opp = await S.page.evaluate(() => { const T = [...document.querySelectorAll('#stCards table, .st-log table')].find(x => x.offsetWidth); return [...T.querySelectorAll('tr')].filter(r => /^\d+$/.test(r.children[0].textContent)).map(r => [r.children[1].textContent, getComputedStyle(r.children[1]).textAlign]); }), card = await S.card(bp, "De'Von Achane", 'RB', 2024);
+    ok(`${t} the log's opponents are spelled as the card's (the Rams, a game he played: ${opp[9][0]}) and lined up on one side`, same(opp.map(x => x[0]), card.rows.slice(1, 19).map(r => r[1])) && opp[9][0] === 'LAR' && opp.every(x => x[1] === 'right'), [opp, card.rows.slice(1, 19).map(r => r[1])]);
+    await S.page.evaluate(() => window.__ev('closePm()')).catch(() => {});
     const l4 = await log('week', 11); ok(`${t} one week: his line and nothing else`, l4 && l4.length === 3 && l4[1][0] === '11', l4);
     ok(`${t} no page error`, !S.errs.length, S.errs.join(' | ')); await S.page.close();
   }

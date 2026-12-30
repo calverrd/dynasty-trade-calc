@@ -9,6 +9,7 @@
 //   SC-C1 to SC-C7 (Dec 23) "Starts for you" needs this week's projections to agree (it went by redraft value alone); C1, C2, C4, C5 and C7 fail before the fix
 //   SC-D1 to SC-D4 (Dec 23) a riser the Weekly Report wrote no note for: WATCH when he's expected under 8 points, on Scout and on the player card; D1 and D4 fail before the fix
 //   SC-E1 (Dec 29) Depth Charts: a hurt player with a trade value or an owner is listed past the fourth name ("also out"); fails before the fix
+//   SC-E2 (Dec 29, Gemini) ... and the hurt receivers Sleeper lists without a side (LWR / RWR / SWR), whom data/depth-chart.json left out: the builder's list `off`, and the page
 // The server / league harness is check_se_roster.mjs's. Tailwind: live from the CDN in Actions; offline, OFFLINE=1 (and
 // optionally TW_JS=<a Tailwind browser build>).
 // Usage: PW_MODULE=<playwright> [CHROME_PATH=<chrome>] [OFFLINE=1 TW_JS=<file>] node tests/site/check_scout_audit.mjs [repo root] [--index <page>]
@@ -23,6 +24,14 @@ const LAYOUT = !OFFLINE || !!TW;
 const { chromium } = await import(process.env.PW_MODULE || 'playwright');
 const fails = [], passes = [], notes = [];
 const ok = (name, cond, detail = '') => (cond ? passes.push(name) : fails.push(`${name}${detail ? `  [${detail}]` : ''}`));
+
+// SC-E2, the file: made-up men through the real builder (scripts/update-ktc.mjs; importing it runs nothing)
+{ const { buildDepthChart } = await import('file://' + path.join(ROOT, 'scripts/update-ktc.mjs'));
+  const m = (n, pos, slot, o, inj, more = {}) => ({ full_name: n, position: pos, team: 'AAA', active: true, depth_chart_position: slot, depth_chart_order: o, injury_status: inj, ...more });
+  const c = buildDepthChart({ 1: m('On The Chart', 'WR', 'LWR', 1, null), 2: m('Hurt On It', 'WR', 'SWR', 5, 'IR'), 3: m('No Side', 'WR', null, 8, 'IR', { gsis_id: ' 00-1 ' }), 4: m('Returner', 'WR', 'KR', 9, 'Out'), 5: m('No Order', 'WR', null, null, 'Out'), 6: m('Healthy No Side', 'WR', null, 7, null), 7: m('Questionable', 'WR', null, 6, 'Questionable'),
+    8: m('Listed IR', 'TE', null, 4, null, { status: 'Injured Reserve' }), 9: m('No Team', 'WR', null, 3, 'IR', { team: null }), 10: m('Not Active', 'WR', null, 3, 'IR', { active: false }), 11: m('A Kicker', 'K', null, 1, 'IR') }, new Map([['4', '00-4']]));
+  ok('SC-E2 the file: the hurt men without a spot are in a list of their own, in order, with their position', JSON.stringify(c.off) === JSON.stringify({ AAA: [['8', 'Listed IR', 'TE', 4, 'IR', ''], ['3', 'No Side', 'WR', 8, 'IR', '00-1'], ['4', 'Returner', 'WR', 9, 'Out', '00-4'], ['5', 'No Order', 'WR', 99, 'Out', '']] }), JSON.stringify(c.off));
+  ok('SC-E2 the file: the charts themselves are what they were', JSON.stringify(c.teams) === JSON.stringify({ AAA: [['1', 'On The Chart', 'LWR', 1, '', ''], ['2', 'Hurt On It', 'SWR', 5, 'IR', '']] }) && c.count === 2, JSON.stringify(c.teams)); }
 
 const HOOK_AT = '    function all() {';
 const srv = http.createServer((q, r) => {
@@ -115,7 +124,7 @@ for (const width of [1280, 390]) {
   // BBB one back; CCC a starter past 26.5, a hurt backup, then a free healthy one (the handcuff); DDD four healthy backs of other teams' and a hurt free agent; EEE the same four and a hurt one of mine,
   // so each of the two filters has a team it can only find by the men also out
   const e1 = await ev(page, `(() => { const C0 = DC.data, F0 = { ...DC }, tab = st.tab; const rb = P.filter(p => p && !p.pick && p.pos === 'RB' && sidOf(p) && V[p.id] > 0).sort((a, b) => V[b.id] - V[a.id]);
-    const free = rb.filter(p => !OWN[p.id] && !SID_OWNER[sidOf(p)]), mine = rb.filter(p => OWN[p.id] === ME), theirs = rb.filter(p => OWN[p.id] && OWN[p.id] !== ME).slice(0, 4), top = free[0], low = free[free.length - 1], held = mine[mine.length - 1];
+    const free = rb.filter(p => !OWN[p.id] && !SID_OWNER[sidOf(p)]), mine = rb.filter(p => OWN[p.id] === ME), theirs = rb.filter(p => OWN[p.id] && OWN[p.id] !== ME).slice(0, 4), top = free[0], low = free[free.length - 1], held = mine.filter(p => top && V[p.id] !== V[top.id] && V[p.id] !== V[low.id]).pop();   // three different values: two men on the same one have no order
     if (!top || !low || !held || theirs.length < 4 || top === low) return { skip: 'players' };
     const row = (sid, n, o, inj) => ({ sid: String(sid), n, slot: 'RB', o, inj: inj || '', gid: 'g' + sid }), own0 = SID_OWNER.zz7, own8 = SID_OWNER.zz8;
     const old = P.find(p => p && !p.pick && p.pos === 'RB' && Number(p.age) >= 26.5 && sidOf(p)); if (!old) return { skip: 'an older back' };
@@ -137,6 +146,23 @@ for (const width of [1280, 390]) {
     ok(`${width}: SC-E1 the magnet is on the first healthy back behind the starter, not on the hurt one between them`, JSON.stringify(e1.cuff.mag) === '["The Handcuff"]' && JSON.stringify(e1.pos.mag) === '["The Handcuff"]', JSON.stringify([e1.cuff.mag, e1.pos.mag]));
     ok(`${width}: SC-E1 on screen, and nothing runs off the side`, [e1.pos, e1.team].every(x => x.w > 200 && x.wide <= 0), JSON.stringify([e1.pos.w, e1.pos.wide, e1.team.w, e1.team.wide]));
     ok(`${width}: SC-E1 the footnote speaks of your league only when there is one`, /has a trade value or is on a roster in your league/.test(e1.pos.t) && /has a trade value\./.test(e1.none) && !/roster in your league/.test(e1.none), e1.none.slice(-420)); }
+  // SC-E2, the page: the file is served with made-up rooms and read by the page's own loader. AAA has four healthy receivers, one hurt on the chart and four hurt men without a side (one worth the most, one on
+  // my roster, one worth nothing, and a tight end); BBB one healthy receiver and one such man of mine
+  const e2 = await ev(page, `(async () => { const F0 = { ...DC }, tab = st.tab, of = window.fetch; const wr = P.filter(p => p && !p.pick && p.pos === 'WR' && sidOf(p) && V[p.id] > 0).sort((a, b) => V[b.id] - V[a.id]), theirs = wr.filter(p => OWN[p.id] && OWN[p.id] !== ME), free = wr.filter(p => !OWN[p.id] && !SID_OWNER[sidOf(p)]);
+    if (theirs.length < 6 || !free.length) return { skip: 'receivers' }; const own0 = SID_OWNER.zz7; SID_OWNER.zz7 = ME; const s = i => sidOf(theirs[i]);
+    const file = { updatedAt: '2026-12-29T00:00:00Z', cols: ['sid', 'n', 'slot', 'o', 'inj', 'gid'], teams: { AAA: [[s(2), 'Left One', 'LWR', 1, '', 'g1'], [s(3), 'Right One', 'RWR', 2, '', 'g2'], [s(4), 'Slot One', 'SWR', 3, '', 'g3'], [s(5), 'Left Two', 'LWR', 4, '', 'g4'], [s(1), 'Hurt On The Chart', 'LWR', 7, 'IR', 'g5'], ['zzt', 'The Tight End', 'TE', 1, '', 'g6']], BBB: [['zz1', 'Only Receiver', 'LWR', 1, '', 'g7']], CCC: [['zz2', 'Another', 'SWR', 1, '', 'g8']] },
+      off: { AAA: [['zz9', 'Worth Nothing', 'WR', 6, 'IR', 'g9'], [s(0), 'Worth The Most', 'WR', 8, 'IR', 'g10'], ['zzu', 'Hurt Tight End', 'TE', 9, 'Out', 'g12']], BBB: [['zz7', 'Mine No Side', 'WR', 9, 'IR', 'g11']] } };
+    window.fetch = (u, o) => (/depth-chart\.json/.test(String(u)) ? Promise.resolve(new Response(JSON.stringify(file))) : of(u, o)); DC.data = null; DC.loading = false; DC.err = ''; switchTab('scout'); scApply('depth'); dcLoad(); for (let i = 0; i < 40 && !DC.data; i++) await new Promise(r => setTimeout(r, 50)); window.fetch = of;
+    DC.nlInit = true; DC.pos = 'WR'; const el = document.getElementById('stashList'), read = (view, f) => { DC.view = view; DC.team = 'ALL'; DC.f = f; renderDepthCharts(); return { t: el.innerText.replace(/\\s+/g, ' '), ns: [...el.querySelectorAll('button[title]')].map(b => b.textContent), wr: [...el.querySelectorAll('td, span')].filter(x => x.textContent.trim() === 'WR').length, wide: Math.max(document.documentElement.scrollWidth - innerWidth, el.scrollWidth - el.clientWidth) }; };
+    const r = { pos: read('pos', 'all'), team: read('team', 'all'), mine: read('pos', 'mine'), mineTeam: read('team', 'mine') }; DC.pos = 'TE'; r.te = read('pos', 'all'); DC.pos = 'WR'; read('team', 'all');
+    let card = null; const keep = openStatsCard; openStatsCard = a => { card = a; }; const b = el.querySelector('[data-dcgid="g11"]'); if (b) b.click(); openStatsCard = keep; r.card = card; r.teams = JSON.stringify(Object.keys(DC.data.teams).map(t => DC.data.teams[t].length));
+    if (own0 === undefined) delete SID_OWNER.zz7; else SID_OWNER.zz7 = own0; Object.assign(DC, F0); renderDepthCharts(); switchTab(tab); return r; })()`);
+  if (e2.skip) notes.push(`${width}: SC-E2 skipped (${e2.skip})`);
+  else {
+    ok(`${width}: SC-E2 by position: the healthy four, then the hurt by trade value, with and without a side; one worth nothing stays off`, JSON.stringify(e2.pos.ns) === JSON.stringify(['Left One', 'Right One', 'Slot One', 'Left Two', 'Worth The Most', 'Hurt On The Chart', 'Only Receiver', 'Mine No Side', 'Another']), JSON.stringify(e2.pos.ns));
+    ok(`${width}: SC-E2 by team: receivers without a side get a line of their own, a tight end his position's, and a team without any has no such line`, JSON.stringify(e2.team.ns) === JSON.stringify(['Left One', 'Left Two', 'Hurt On The Chart', 'Right One', 'Slot One', 'The Tight End', 'Hurt Tight End', 'Worth The Most', 'Only Receiver', 'Mine No Side', 'Another']) && e2.team.wr === 2, JSON.stringify([e2.team.ns, e2.team.t]));
+    ok(`${width}: SC-E2 My teams finds a team by such a man, both ways`, [e2.mine, e2.mineTeam].every(x => x.ns.includes('Mine No Side') && !x.ns.includes('Left One') && !x.ns.includes('Another')), JSON.stringify([e2.mine.ns, e2.mineTeam.ns]));
+    ok(`${width}: SC-E2 other positions keep their own (the hurt tight end behind the healthy one), his name opens his card, nothing runs off the side`, JSON.stringify(e2.te.ns) === '["The Tight End","Hurt Tight End"]' && e2.card && e2.card.gid === 'g11' && e2.card.pos === 'WR' && e2.card.team === 'BBB' && [e2.pos, e2.team].every(x => x.wide <= 0), JSON.stringify([e2.te.ns, e2.card, e2.pos.wide, e2.team.wide])); }
   // SC-B1 to SC-B6 (Dec 21): injuries and notes. Players come from the made-up league; statuses are set here
   const b1 = await ev(page, `(() => { const D0 = DEPTH, V0 = {}; DEPTH = { updatedAt: '', teams: {}, out: {}, inj: { 'w1': ['Out', '', ''], 'w2': ['Doubtful', '', ''], 'w3': 'Out' } };
     const r = ['w1', 'w2', 'w3', 'w4'].map(s => weeklyInj({ sid: s })); DEPTH = D0; return r; })()`);
