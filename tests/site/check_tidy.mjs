@@ -485,21 +485,27 @@ async function frameOf(page, ev, t) {
   if (t === 'rookbeta') { await ev("(switchTab('rookies'), 1)"); await settle(page, 300); await page.evaluate(() => document.querySelector('[data-rookview="beta"]').click()); } else await ev(`(switchTab('${t}'), 1)`);
   for (let i = 0; i < 60; i++) { const f = page.frames().find(x => x !== page.mainFrame() && x.url().includes('/' + FRAMES[t])); if (f && await f.evaluate(() => document.readyState === 'complete' && document.body.innerText.length > 300).catch(() => false)) { await frameCss(f); await settle(page, 1200); return f; } await sleep(250); } return null;
 }
-// (Dec 29, the owner) Buckets' tier window on a phone: its list of every tier, for each position, with the longest name the one picked (it's bold). A row is 44px, its name, range and count
-// are whole and on one line each, and the bar is still a bar
-async function tierRows(page, f) {
+// (Dec 29, the owner) Buckets' tier window on a phone: its list of every tier, for each position, with the longest name picked and then the longest count (the one picked is bold). The window is
+// open, a row is 44px, its name, range, rate and count are each on one line and inside their own column, and the bar is still a bar
+async function tierRows(page, f, spots = ['WR', 'RB', 'QB', 'TE'], picks = ['Cornerstone', 'Longshot']) {
   const bad = []; let n = 0;
-  for (const pos of ['WR', 'RB', 'QB', 'TE']) {
+  for (const pos of spots) {
     if (!await f.evaluate(p => { const b = [...document.querySelectorAll('.wrm-pos')].find(e => e.textContent.trim() === p); if (b) b.click(); return !!b; }, pos)) { bad.push(`${pos}: no button`); continue; } await settle(page, 700);
-    if (!await f.evaluate(() => { const b = document.querySelector('#wrmOut [data-wrm-tier="Cornerstone"]'); if (b) b.click(); return !!b; })) { bad.push(`${pos}: no Cornerstone`); continue; } await settle(page, 400);
-    const x = await f.evaluate(() => { const wide = e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); }, rows = [...document.querySelectorAll('#wrmModal [data-wrm-switch]')].filter(e => e.offsetHeight);
-      return { n: rows.length, picked: rows.filter(e => getComputedStyle(e).fontWeight >= 700).map(e => e.dataset.wrmSwitch).join(), bad: rows.flatMap(e => { const [name, bar, rate, count] = e.children, out = [], N = name.getBoundingClientRect(), one = q => q.getClientRects().length && wide(q).height < 1.9 * parseFloat(getComputedStyle(q).fontSize);
-        if (e.offsetHeight < 44) out.push(`${e.offsetHeight}px tall`); if (name.scrollWidth > name.clientWidth || wide(name).right > N.right + .6) out.push(`name cut (${name.scrollWidth} in ${name.clientWidth})`); if (bar.offsetWidth < 40) out.push(`bar ${bar.offsetWidth}px`);
-        for (const q of [rate, count]) if (!one(q)) out.push(`"${q.textContent}" on two lines`); if (wide(count).right > e.getBoundingClientRect().right) out.push('count past the row'); return out.map(o => `${e.dataset.wrmSwitch}: ${o}`); }) }; });
-    n += x.n; if (x.picked !== 'Cornerstone') bad.push(`${pos}: ${x.picked || 'none'} is picked`); bad.push(...x.bad.map(b => `${pos} ${b}`)); await f.evaluate(() => document.getElementById('wrmModalClose').click()); await settle(page, 300);
+    for (const pick of picks) {
+      if (!await f.evaluate(t => { const b = document.querySelector(`#wrmOut [data-wrm-tier="${t}"]`); if (b) b.click(); return !!b; }, pick)) { bad.push(`${pos}: no ${pick}`); continue; } await settle(page, 400);
+      const x = await f.evaluate(() => { const rows = [...document.querySelectorAll('#wrmModal [data-wrm-switch]')].filter(e => e.offsetHeight && e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && !e.closest('.modal-closed'));
+        return { n: rows.length, picked: rows.filter(e => getComputedStyle(e).fontWeight >= 700).map(e => e.dataset.wrmSwitch).join(), bad: rows.flatMap(e => { const [name, bar, rate, count] = e.children, out = []; if (e.offsetHeight < 44) out.push(`${e.offsetHeight}px tall`); if (bar.offsetWidth < 40) out.push(`bar ${bar.offsetWidth}px`);
+          for (const [l, node, box] of [['name', name.firstChild, name], ['range', name.firstElementChild, name], ['rate', rate, rate], ['count', count, count]]) { const r = document.createRange(); r.selectNodeContents(node); const t = r.getBoundingClientRect(), b = box.getBoundingClientRect(); if (!(t.width > 4)) out.push(`no ${l}`); if (t.height > 1.9 * parseFloat(getComputedStyle(box).fontSize)) out.push(`${l} on two lines`); if (t.left < b.left - .3 || t.right > b.right + .3) out.push(`${l} past its column (${Math.round(t.width * 10) / 10} in ${Math.round(b.width * 10) / 10})`); }
+          return out.map(o => `${e.dataset.wrmSwitch}: ${o}`); }) }; });
+      n += x.n; if (x.picked !== pick) bad.push(`${pos}: ${x.picked || 'none'} is picked, not ${pick}`); bad.push(...x.bad.map(b => `${pos}, ${pick} picked, ${b}`)); await f.evaluate(() => document.getElementById('wrmModalClose').click()); await settle(page, 300);
+    }
   }
   return { n, bad };
 }
+// faults put in on purpose: each has to be found, by the words it should bring out
+const ROWQ = 'html.nl #wrmModal#wrmModal [data-wrm-switch]', ROWFAULTS = [['24px tall', `${ROWQ} { min-height: 0; } ${ROWQ} > :first-child > span { display: inline; }`], ['bar 20px', `${ROWQ} > :nth-child(2) { width: 20px; }`], ['range past its column', `${ROWQ} > :first-child > span { display: inline; }`], ['name on two lines', `${ROWQ} > :first-child { white-space: normal; flex: 0 0 40px; }`],
+  ['rate past its column', `${ROWQ} > :nth-child(3) { width: 8px; }`], ['count past its column', `${ROWQ} > :last-child { width: 2.5rem; }`], ['count on two lines', `${ROWQ} > :last-child { width: 2.5rem; white-space: normal; }`], ['none is picked', '#wrmModal#wrmModal { visibility: hidden; }']];
+async function rowFaults(page, f) { const missed = []; for (const [say, css] of ROWFAULTS) { const h = await f.addStyleTag({ content: css }), x = await tierRows(page, f, ['WR'], ['Longshot']); await h.evaluate(e => e.remove()); if (!x.bad.some(b => b.includes(say))) missed.push([say, x.bad.slice(0, 2)]); } return missed; }
 // every tab, a row open, folds open, the windows
 async function frameTour(page, t, f, fn) {
   const phone = (await page.evaluate(() => innerWidth)) < 768, C = (q, i = 0) => f.evaluate(([q, i]) => { const b = document.querySelectorAll(q)[i]; if (b) b.click(); return !!b; }, [q, i]), folds = on => f.evaluate(on => document.querySelectorAll('main details, body > header details').forEach(d => { d.open = on; }), on), went = [], look = async (n, ms = 900) => { await settle(page, ms); await folds(true); await settle(page, 300); await fn(f, n); await folds(false); };
@@ -555,7 +561,7 @@ async function looks4(sizes, alone) {
     const less = Object.keys(tall.comfortable).filter(k => !/open|filters/.test(k) && tall.compact[k] > tall.comfortable[k] + 2); ok(`${at}: no page is longer in Compact`, Object.keys(tall.comfortable).length >= 14 && !less.length, less.map(k => [k, tall.comfortable[k], tall.compact[k]]));
     const inNew = w < 768 && await tierRows(page, await frameOf(page, ev, 'buckets'));
     await page.evaluate(() => window.dtcTidy.set(false)); await settle(page, 700); const left = []; for (const f of page.frames()) if (Object.values(FRAMES).some(x => f.url().includes('/' + x))) { const z = await f.evaluate(() => [/tidy/.test(document.documentElement.className), !!document.querySelector('#tidy-look-css, #tidy-frames-css, [data-obpill]'), document.documentElement.hasAttribute('data-density')]); if (z.some(Boolean)) left.push([f.url().slice(-40), z]); } ok(`${at}: switched off in the hub, nothing of it is left in any of the six`, !left.length && !errs.length, [left, errs]);
-    if (w < 768) { const usual = await tierRows(page, await frameOf(page, ev, 'buckets')); for (const [l, x] of [['New layout', inNew], ['the usual layout', usual]]) ok(`${at}: Buckets' tier window, ${l}: every tier's row is 44px, with its name, range and count whole (${x.n})`, x.n === 18 && !x.bad.length, x.bad.slice(0, 6)); }
+    if (w < 768) { const usual = await tierRows(page, await frameOf(page, ev, 'buckets')); for (const [l, x] of [['New layout', inNew], ['the usual layout', usual]]) ok(`${at}: Buckets' tier window, ${l}: every tier's row is 44px, with its name, range and count whole (${x.n})`, x.n === 36 && !x.bad.length, [x.n, x.bad.slice(0, 6)]); const missed = await rowFaults(page, await frameOf(page, ev, 'buckets')); ok(`${at}: Buckets' tier window: ${ROWFAULTS.length} faults put in on purpose, each one found`, !missed.length, missed); }
     await ctx.close(); }
 }
 // Trade Calc on a phone (approved Dec 27): plain words, calm rows, the verdict's order, the slim Early / Mid / Late
