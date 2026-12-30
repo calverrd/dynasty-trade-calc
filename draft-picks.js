@@ -39,9 +39,9 @@ window.draftPicks = (() => {
       return e ? { pick: e, made: false, src: 'edit' } : null;
     }
     // real picks at a position of men who aren't on the page's list (`has`: his key, the name as `as` has it -> is he): each still takes a place among the receivers. Not one of the file's at a number you typed for a man the
-    // file doesn't have: that's him, under another spelling. Nor, once the draft is over, one of the file's at the number and position where the live list has a man of ours the file lacks (twice)
+    // file doesn't have: that's him, under another spelling. Nor, once the draft is over, one of the file's at the number and position where the live list has a man of ours the file lacks (twice), unless you moved him from there yourself
     const spelled = k => typed.some(t => E.picks[t] === F[k].pick && asKey(t) !== k && !F[asKey(t)]);
-    const twice = (k, has) => done && F[k] && !F[k].live && Object.keys(off).some(q => off[q].pick === F[k].pick && q.split('|')[0] === k.split('|')[0] && has(q));
+    const twice = (k, has) => done && F[k] && !F[k].live && Object.keys(off).some(q => off[q].pick === F[k].pick && q.split('|')[0] === k.split('|')[0] && has(q) && !Object.keys(E.made).some(m => asKey(m) === q));
     const others = (pos, has) => [...new Map([...Object.keys(F).filter(k => k.startsWith(`${pos}|`) && !spelled(k)).map(k => [k, F[k].pick]), ...typed.filter(k => k.startsWith(`${pos}|`)).map(k => [`${pos}|${as(k.slice(pos.length + 1))}`, E.picks[k]])]).entries()].filter(([k]) => !has(k) && !twice(k, has)).map(([k, pick]) => ({ k, pick }));
     // who else really went at a number: { k, live } or null. A man typed at another number, or as undrafted, no longer holds the file's or the list's
     function holder(k, n) { const t = typed.find(x => x !== k && E.picks[x] === n); if (t) return { k: t }; const f = Object.keys(F).find(x => F[x].pick === n); if (!f) return null; const [pos, name] = [f.slice(0, f.indexOf('|')), f.slice(f.indexOf('|') + 1)], me = Object.keys(E.made).some(x => x.startsWith(`${pos}|`) && as(x.slice(pos.length + 1)) === name) || (k.startsWith(`${pos}|`) && as(k.slice(pos.length + 1)) === name); return me ? null : { k: f, file: !F[f].live, live: !!F[f].live }; }
