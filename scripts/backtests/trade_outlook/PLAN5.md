@@ -80,7 +80,7 @@ Taken with it: the real run writes its files before it checks today's averages a
 | Rebuilders, seasons two and three | +0.54 | +0.54 | −0.00 [−0.19, +0.19] | 5 of 9 | +0.25 → +0.14 | **fails** on 1 to 4 |
 | the same, shuffled | +0.13 | +0.42 | +0.29 [+0.16, +0.42] | 9 of 9 | +0.50 → +0.26 | passes |
 
-Contenders: what our reading adds comes out of the partner, so he'd have less reason to say yes. Rebuilders: the Finder already has it. The shuffled lead is there because the shuffle takes away what the Finder reads (age, last season); on real results there is nothing left to add. **Today's Finder stays, and its order isn't worked on again until 2026 can be scored.**
+Contenders: what our reading adds comes out of the partner, so he'd have less reason to say yes. Rebuilders: nothing shown to add on top of what the Finder reads (−0.00 [−0.19, +0.19]). The shuffled lead is there because the shuffle takes away what the Finder reads (age, last season); on real results nothing was left to see. **Today's Finder stays, and its order isn't worked on again until 2026 can be scored.**
 
 | Part B | This goal | Closest Value Swaps | Lead | Summers | Partner, Closest → this | Verdict |
 |---|---|---|---|---|---|---|
@@ -89,6 +89,8 @@ Contenders: what our reading adds comes out of the partner, so he'd have less re
 | Chance at a Hit (2.0 odds), contenders | +0.82 | +0.85 | −0.03 [−0.15, +0.08] | 4 of 9 | −0.20 → −0.40 | **fails** |
 | Chance at a Hit (2.0 odds), rebuilders | +0.94 | +0.48 | +0.45 [+0.23, +0.68] | 8 of 9 | +0.22 → −0.06 | **fails** on 5, the partner |
 
+Ranges: 97.5% each way for the first two rows (question 1's bar), 95% for the Hit rows (question 2's); at 97.5% the last row reads [+0.17, +0.73].
+
 - Question 1: Closest Value Swaps stays the goal the Finder opens on. The goal that fits the team does as well, no better.
-- Question 2: no pass. For a rebuilder Chance at a Hit on the 2.0 odds has the largest gain of any list here, twice Closest's, +27.8% at the market two summers later against +13.5% (2015-2021). It misses the rule filed for it on one point: the partner ends 0.06% down where Closest leaves him 0.22% up. 2022 and 2023 were even (−0.04, +0.02). On shuffled results its lead was +0.16 and failed on more points. The rule stands: it isn't a pass. It is the first thing to look at when the summer of 2024 can be graded, with the same rule, and the owner hears both sides of it.
+- Question 2: no pass. For a rebuilder Chance at a Hit on the 2.0 odds has the largest gain of any rebuilder's list here, twice Closest's, +27.8% at the market two summers later against +13.5% (2015-2021). It misses the rule filed for it on one point: the partner ends 0.06% down where Closest leaves him 0.22% up, a swing of −0.28 against my +0.45 (his figures have no range). 2022 and 2023 were even (−0.04, +0.02). On shuffled results its lead was +0.16 and failed on more points. The rule stands: it isn't a pass. It is the first thing to look at when the summer of 2024 can be graded, with the same rule, and the owner hears both sides of it.
 - I had expected little from the odds (J73 found they add nothing to a price once age and last season are read). In a list of trades they did more than that. Why isn't tested.
