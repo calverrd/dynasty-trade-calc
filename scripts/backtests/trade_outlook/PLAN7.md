@@ -16,7 +16,7 @@ Owner, Dec 29: "Double check its contender and rebuilder buy and sell tags." And
 
 ## The rules (N278)
 **1. Each of today's six tags,** at its own horizon, over nine summers:
-- **HOLDS**: on its right side (a BUY above, a SELL below) with a one-sided 95% range that doesn't reach 0, and right in 7 of 9 summers. A rebuilder's tag must also be on its right side over 2015, 2017, 2019, 2021 and 2023 together, the five summers whose seasons don't overlap (J73's bar; the same man carries the age SELL into the next summer 36% of the time, the young BUY 24%).
+- **HOLDS**: on its right side (a BUY above, a SELL below) with a one-sided 95% range that doesn't reach 0, and right in 7 of 9 summers. A rebuilder's tag must also be on its right side over 2015, 2017, 2019, 2021 and 2023 together, the five summers whose seasons don't overlap (J73's bar; the same man carries the age SELL into the next summer 40% of the time, the young BUY 22%, Fable's count).
 - **WRONG WAY**: the same range lies on the other side of 0 (a rebuilder's, over those five summers too).
 - **NOT SHOWN**: neither.
 
@@ -33,7 +33,7 @@ Owner, Dec 29: "Double check its contender and rebuilder buy and sell tags." And
 | Rebuilder SELL, WR / TE 28+ dearer this season | 50% | 4 of 40 | 5 | 7 |
 | Rebuilder SELL, price ahead of the production | 25% | 5 of 40 | 7 | 19 |
 
-So a tag that is really worth 20% holds half the time for a contender and a fifth to a third of the time for a rebuilder, and the age-28 SELL can't be shown either way. A SELL has a floor besides: a man who was going to score nothing can't score less. A new list has to lead today's by about 18 points of % (contender BUY), 15 (contender SELL), 50 (rebuilder BUY) and 22 (rebuilder SELL) to clear its low end; the rebuilder BUY list can't pass in practice. **NOT SHOWN and FAILS read "too few to tell", not "wrong".**
+So a tag that is really worth 20% holds half the time for a contender, 12, 9 and 5 times in 40 for a rebuilder's young BUY, age SELL and price-ahead SELL, and the age-28 SELL can't be shown either way. A SELL has a floor besides: a man who was going to score nothing can't score less. A new list has to lead today's by about 18 points of % (contender BUY), 15 (contender SELL), 50 (rebuilder BUY) and 22 (rebuilder SELL) to clear its low end; the rebuilder BUY list can't pass in practice. **NOT SHOWN and FAILS read "too few to tell", not "wrong".**
 
 **What follows.** Nothing on the live page changes from this before Week 18: a tag is a recommendation. HOLDS: the page may say so, with its size. NOT SHOWN: the tag's own tooltip says it hasn't been shown at that horizon, and whether it stays goes on the January list for the owner. WRONG WAY: on the January list to go. A new list that passes goes on the January list as the replacement, to be graded once more on 2024-2026 before it's shown.
 
@@ -49,12 +49,14 @@ Trials on dealt results only, while the code was written.
 6. **The code as filed now, forty deals:** each tag's average within 4% of 0; HOLDS 10 and WRONG WAY 12 of 240; the new lists pass 4 of 160. The deal gives a man new results each summer, so it can't show the overlap; the five summers are there for that.
 7. A deal among eight leaves a man his own result one time in eight, so a trial's average leans a little towards the real answer. None of the six leans by two of its own standard errors (the young BUY most, +3.9%, 1.6 of them).
 
+8. **Fable's second reading (Dec 30, on 1531a1f2): run it.** Its own rebuild of the page's file from the weekly stats agrees with the age flag on all 2,823 man-summers; the forty deals come out the same line for line. Added here from it, before the run, with no change to the code or a rule: the two carry-over figures and the wording above; and that **the five summers apart do almost nothing against the overlap** (0.0 points of the luck rate at every overlap it tried). The overlap is small: it puts a tag's luck rate near 6% instead of 4%. Twelve of its 58 planted breaks got past the test (the filed code is right in each); the test takes them up after the run.
+
 ## Where I'd look hardest for my own error
 1. **Summer only.** Tags show all year. In the season a gap between the two prices means something else (an injury, a new role); the 2020-2025 record on the page is the only look at that.
 2. **Partly in-sample:** the age table behind the age SELL and the age-28 cut were read off seasons in this window, and J73's reading was picked on these same summers (its fits leave the summer out, the choice of it didn't).
 3. **Few men.** Some tags have two or three a summer. NOT SHOWN then means too few to tell, not wrong; the count is printed beside each.
 4. The neighbours include other tagged men, which pulls a real difference toward 0.
-5. A rebuilder's seasons two and three overlap from one summer to the next, so nine summers are fewer than nine for him. The five summers apart are asked for; the range itself still counts nine.
+5. A rebuilder's seasons two and three overlap from one summer to the next, so nine summers are fewer than nine for him. The five summers apart are asked for, which hardly helps (point 8 above); the range itself still counts nine.
 6. The dynasty prices are startup drafts' places turned into the page's values (one QB; superflex places from the experts' lists), not KeepTradeCut's own. A gap on the live page mixes two sites' opinions; here it mixes two kinds of draft.
 7. Six tags: by luck alone about one run in four has a tag that HOLDS, and about as many one that goes the WRONG WAY (10 and 12 in 40 deals).
 8. **The contender's tags are close to a foregone HOLDS.** They say this season's price knows more about this season than the dynasty price does, which J73 already showed. Their size, and the new list, are the news.
