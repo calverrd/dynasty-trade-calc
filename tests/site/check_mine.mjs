@@ -117,6 +117,8 @@ if (part('A') || part('B')) {
     }
     ok('B. the three orders aren\'t the same one', new Set(['week', 'ros', 'dyn'].map(tf => Object.entries(WANT).sort((a, b) => b[1][tf].v - a[1][tf].v).map(x => x[0]).join())).size === 3);
     ok('B. the pressed button keeps the focus after a redraw', await S.page.evaluate(() => document.activeElement && document.activeElement.dataset.myp === 'who'));
+    { const g = {}; for (const tf of ['week', 'ros', 'dyn']) for (const by of ['all', 'pos', 'start']) { await S.tap('tf', tf); await S.tap('by', by); g[tf + by] = await S.page.evaluate(() => (document.querySelector('#mypRoot [data-mypgood]') || {}).textContent || ''); }
+      ok('B. how good the order is: said under the overall order of the rest of the season and of dynasty, nowhere else', /Weeks 4 to 14/.test(g.rosall) && /next three seasons/.test(g.dynall) && Object.entries(g).every(([k, v]) => /^(ros|dyn)all$/.test(k) || !v), g); }
   }
   ok('A, B. no page errors', !S.errs.length, S.errs); await S.ctx.close();
 }
