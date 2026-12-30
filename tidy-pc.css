@@ -1,4 +1,4 @@
-/* tidy-pc.css: the opt-in "New layout" on a computer, 768px and up (Dec 26 2026, DESIGN.md stage 2). tidy.js links this file and sets html.tidy-pc only while
+/* tidy-pc.css: the "New layout" on a computer, 768px and up (Dec 26 2026, DESIGN.md stage 2). tidy.js links this file and sets html.tidy-pc only while
    the switch is on (the header's settings button -> New layout). Phones have their own file, tidy.css, under html.tidy; no rule here reaches them.
    Off = the usual page, untouched. It lays out what's already on the page, and works nothing out. What it leaves out is one click away ("what each page leaves out", below). Works with Glass on or off, light or dark; no blur of its own. */
 

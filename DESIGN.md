@@ -4,7 +4,7 @@
 
 Corrected by Claude, Dec 26 2026, after measuring the live site (main at 739fc86). Lines marked **[changed]** differ from the first draft; the reason is in section 8.
 
-**On by default since Dec 30 2026** (owner: "make New layout the default for everyone"); before that it was opt-in. Only a saved off (`dtc_tidy` = '0', which its switch writes) turns it off. Phones get `html.nl.tidy` and `tidy.css`, computers (768px and up) `html.nl.tidy-pc` and `tidy-pc.css`. The two never meet. **Off means no class, no extra bar, no style sheet, and the same page mark for mark.** No model or calculator number changes.
+**On by default since Dec 30 2026** (owner: "make New layout the default for everyone"); before that it was opt-in. Only a saved off (`dtc_tidy` = '0', which its switch writes) turns it off; `?layout=0` in the address does so for one visit. Phones get `html.nl.tidy` and `tidy.css`, computers (768px and up) `html.nl.tidy-pc` and `tidy-pc.css`. The two never meet. **Off means no class, no extra bar, no style sheet, and the same page mark for mark.** No model or calculator number changes.
 
 ## 1. Spacing
 - **(Stage 3A)** Two sizes, the reader's choice, beside New layout in settings (`dtc_density`; Compact sets `data-density="compact"` on `<html>`, Comfortable sets nothing). Changing it eases over 260ms.
@@ -97,6 +97,7 @@ Not badges, and left as they are: heat colours, one-letter grades, the points a 
 - Five buttons at the bottom: My Team, Trade, Players, Models, More.
 - The tabs under them (owner, Dec 26): Trade has Calculator, Trade Chart, Real trades; Players has Stats, Projections, Scout. Projections is still a view of Stats underneath, so its address is `#stats`.
 - **[changed]** Top bar as live: the title and three buttons, then the league and the two source links, then the tabs. Not one line.
+- **(Dec 30)** A first visit, or a league with nobody marked as you: + League stands under the league's name, a blue button across the bar, until a team is yours. A computer keeps + League in its header's row then.
 - Tap targets 44 by 44px. **[changed]** Exempt: links inside a sentence, the Weather page's names in running text, and the two source links in the top bar (38px tall; taller would cover the round buttons). Rank cells and chips aren't taps; the row is.
 - League rows 72px at most, Trade Chart rows 66px at most (54 in Compact), rank cells `minmax(45px, auto)`.
 - Trade Calc, both widths (owner's pictures, Dec 28). **Each side is its own card:** a quiet label ("You send", "You get from") over the team, no A or B beside it; the total, and under it only what the adjustment adds ("+2,445 adj"), nothing when there's none; a phone's + level with the total. A player's row is his mark, name, age, value and ×; his position is on the mark alone, an injury stays beside his name, and on a phone the other marks wait for See why. **The swap button sits on the seam** (beside each other from 1024px, one over the other below it) and stands in for the page's own.

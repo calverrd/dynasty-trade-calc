@@ -1,4 +1,4 @@
-/* tidy-frames.css: how the opt-in "New layout" looks on the pages the hub shows in a frame (Dec 27 2026, DESIGN.md stage 4, "Obsidian Glass"):
+/* tidy-frames.css: how the "New layout" looks on the pages the hub shows in a frame (Dec 27 2026, DESIGN.md stage 4, "Obsidian Glass"):
    Draft Board, Prospects, Profile Buckets, Real trades, Rookies 2.0 and the Weekly Report. tidy-frames.js links it, after tidy-look.css (where the
    colours and the room come from), only while the New layout is on. Colours, room and motion only: nothing is added, hidden or worked out here.
    A white bordered box is a card, one inside another a tile, as on the hub. No blur on a row or a card. */

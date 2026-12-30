@@ -69,6 +69,7 @@
       '<div class="td-row"><div class="td-title" role="heading" aria-level="1"></div>'
       + BTNS + '</div><div class="td-sub"><label class="td-lg"><span></span><i hidden>Syncing…</i>' + svg(I.down, 2.4) + '<select aria-label="League"></select></label>'
       + '<span class="td-src"><a href="https://keeptradecut.com" target="_blank" rel="noopener">KeepTradeCut</a> + <a href="https://fantasycalc.com" target="_blank" rel="noopener">FantasyCalc</a></span></div>'
+      + '<button type="button" class="td-new" data-td="league" hidden><b>+ League</b> to see your own team</button>'   // (Dec 30) a first visit, or a league with nobody marked as you: on the page itself, as the old header and a computer's have it, not behind the settings button
       + '<button type="button" class="td-warn" data-td="sync" hidden></button><nav class="td-tabs" aria-label="Pages in this section"></nav>');
     inner.insertBefore(top, inner.firstChild);
     var bar = el('nav', { id: 'tidyBar', 'aria-label': 'Sections' }, [['team', 'My Team'], ['trade', 'Trade'], ['players', 'Players'], ['models', 'Models'], ['more', 'More']].map(function (b) {
@@ -115,6 +116,7 @@
       if (!b) return; var k = b.getAttribute('data-td');
       if (k === 'search') { var s = $('#nlSheet [data-nlsearch]'); if (s) s.click(); }
       if (k === 'set') { settings(!H.classList.contains('tidy-set')); window.scrollTo(0, 0); }
+      if (k === 'league') { var lm = $('#btnOpenLeagueModal'); if (lm) lm.click(); }
       if (k === 'sync') { var y = $('#btnOpenSync'); if (y) y.click(); }
       if (k === 'help') { var d = help(), o = d && !d.classList.contains('tidy-shown'); if (d) { d.classList.toggle('tidy-shown', o); H.classList.toggle('tidy-help', o); d.open = o; b.setAttribute('aria-expanded', String(o)); window.scrollTo(0, 0); } }
     });
@@ -146,10 +148,11 @@
       if (cur && cur !== t) { all('.tidy-shown').forEach(function (x) { x.classList.remove('tidy-shown'); }); H.classList.remove('tidy-help'); hb.setAttribute('aria-expanded', 'false'); if (H.classList.contains('tidy-set')) settings(false); if (adding) add(''); } cur = t; trade();
       var s = $('#leagueSel'), m = top.querySelector('.td-lg select'); if (m.innerHTML !== s.innerHTML) m.innerHTML = s.innerHTML; m.value = s.value;
       var nm = $('#headerTitle'), lb = top.querySelector('.td-lg span'), tx = nm ? nm.textContent.trim() : ''; if (lb.textContent !== tx) lb.textContent = tx;
+      top.querySelector('.td-new').hidden = !head.classList.contains('hdr-new');
       var p = $('#syncPill'), w = top.querySelector('.td-warn'), pt = p ? p.textContent.trim() : '', busy = /^Syncing/.test(pt), good = /^(Live|Ready)\b/.test(pt) && !/amber|rose/.test(p.className), bad = pt && !busy && !good;   // good: the words and the page's own color ("Live + Auto KTC (Dec 24)" in green); a "Live" in amber still shows
       top.querySelector('.td-lg i').hidden = !busy; w.hidden = !bad; if (w.textContent !== (bad ? pt : '')) w.textContent = bad ? pt : '';
     }
-    [[$('[data-statssub="proj"]'), { attributes: true, attributeFilter: ['aria-pressed'] }], [main, { attributes: true, attributeFilter: ['class', 'data-lgsub'], subtree: true }, function (r) { return r.some(function (x) { return x.target.parentNode === main; }); }], [$('#leagueSel'), { childList: true, attributes: true }], [$('#headerTitle'), { childList: true, characterData: true, subtree: true }], [$('#syncPill'), { childList: true, characterData: true, subtree: true }]].forEach(function (z) {
+    [[$('[data-statssub="proj"]'), { attributes: true, attributeFilter: ['aria-pressed'] }], [main, { attributes: true, attributeFilter: ['class', 'data-lgsub'], subtree: true }, function (r) { return r.some(function (x) { return x.target.parentNode === main; }); }], [$('#leagueSel'), { childList: true, attributes: true }], [$('#headerTitle'), { childList: true, characterData: true, subtree: true }], [$('#syncPill'), { childList: true, characterData: true, subtree: true }], [head, { attributes: true, attributeFilter: ['class'] }, function () { return top.querySelector('.td-new').hidden === head.classList.contains('hdr-new'); }]].forEach(function (z) {
       if (!z[0]) return; var o = new MutationObserver(function (r) { if (!z[2] || z[2](r)) sync(); }); o.observe(z[0], z[1]); watch.push(o);
     });
     $('#leagueSel').addEventListener('change', function () { setTimeout(sync, 0); });

@@ -1,4 +1,4 @@
-/* tidy.css: the opt-in "New layout" for phones (Dec 24 2026). tidy.js links this file only while the switch is on
+/* tidy.css: the "New layout" for phones (Dec 24 2026). tidy.js links this file only while the switch is on
    (More -> New layout), and only under 768px wide; every rule is also under html.nl.tidy (nl is always on; it's there so these rules win over the page's own html.nl ones whichever loads first). Off = the usual page, untouched.
    It hides and lays out what's already on the page. No number is drawn here. Works with Glass on or off, light or dark. */
 
@@ -36,7 +36,9 @@ html.nl.tidy #tidyTop .td-round[aria-expanded="true"] { background: var(--td-acc
 html.nl.tidy.dark #tidyTop .td-round[aria-expanded="true"] { color: #0b0e13; }
 html.nl.tidy #tidyTop .td-round svg { width: 20px; height: 20px; }
 html.nl.tidy #tidyTop .td-warn { display: block; width: 100%; min-height: 44px; margin: 0 0 -6px; padding: 0; border: 0; background: none; text-align: left; font-size: 12px; font-weight: 600; color: #a34a06; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
-html.nl.tidy #tidyTop :is(.td-warn, .td-lg i)[hidden] { display: none; }
+html.nl.tidy #tidyTop :is(.td-warn, .td-new, .td-lg i)[hidden] { display: none; }
+html.nl.tidy #tidyTop .td-new { display: block; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: #2563eb; color: #fff; font-size: 14px; font-weight: 500; text-align: center; cursor: pointer; }
+html.nl.tidy #tidyTop .td-new b { font-weight: 700; }
 html.nl.tidy #tidyTop .td-lg i { flex: none; font-style: normal; font-size: 11px; font-weight: 600; color: #a34a06; }
 html.nl.tidy.dark #tidyTop .td-lg i { color: #f3c04b; }
 html.nl.tidy.dark #tidyTop .td-warn { color: #f3c04b; }
@@ -45,7 +47,7 @@ html.nl.tidy #tidyTop .td-tabs::-webkit-scrollbar { display: none; }
 html.nl.tidy #tidyTop .td-tabs[hidden] { display: none; }
 html.nl.tidy #tidyTop .td-tabs a { flex: none; height: 44px; display: flex; align-items: center; font-size: 16px; font-weight: 500; color: var(--td-mut); }
 html.nl.tidy #tidyTop .td-tabs a[aria-current] { color: var(--td-ink); font-weight: 600; box-shadow: inset 0 -3px 0 #3f8cff; }
-html.nl.tidy body > header.hdr-compact #tidyTop :is(.td-row, .td-sub, .td-warn) { display: none; }   /* scrolled down: the tabs stay, the title row comes back at the top */
+html.nl.tidy body > header.hdr-compact #tidyTop :is(.td-row, .td-sub, .td-new, .td-warn) { display: none; }   /* scrolled down: the tabs stay, the title row comes back at the top */
 
 /* Glass: at the top of the page the position bar has nothing to frost, and showed as a pale box (the owner's screenshot, Dec 26) */
 html.nl.tidy.glass:not(.glass-edge) #rookiePosBar { background-color: transparent !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
@@ -278,8 +280,9 @@ html.nl.tidy #chartMobList .cm-val { font-size: 15px; }
 html.nl.tidy #view-stats [data-statssub="proj"], html.nl.tidy #view-stats > div:first-child > div:first-child:has([data-statssub="proj"][aria-pressed="true"]) :is(h2, [role="group"]) { display: none; }
 html.nl.tidy #view-stats > div:first-child > div:first-child [role="group"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
-/* ---- Weather, a screen under 360px: the page's font is wider than the typewriter one its table had, so the table ran 22px past its box and had to be slid (Dec 30) ---- */
-@media (max-width: 359.98px) { html.nl.tidy #wxRoot .overflow-x-auto { margin-inline: -8px; } html.nl.tidy #wxRoot .overflow-x-auto :is(th, td) { padding-inline: 1px; } }
+/* ---- Weather: the page's font is wider than the typewriter one its table had, so on a screen under 360px it ran 22px past its box and had to be slid; in the wide font a machine without Inter uses, at 390 too (Dec 30) ---- */
+@media (max-width: 429.98px) { html.nl.tidy #wxRoot .overflow-x-auto { margin-inline: -8px; } html.nl.tidy #wxRoot .overflow-x-auto :is(th, td) { padding-inline: 1px; } }
+@media (max-width: 359.98px) { html.nl.tidy #wxRoot .overflow-x-auto td { font-size: 10px; letter-spacing: -.02em; } }
 
 /* ---- More: the pages with a button or a tab of their own aren't listed twice; the link to the other site stays ---- */
 html.nl.tidy #nlSheet [data-nlsheetgroup="weekly"] :is(a[data-tab="scout"], a[data-tab="stats"]) { display: none; }

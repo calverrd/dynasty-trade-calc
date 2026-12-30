@@ -564,7 +564,7 @@
     <section id="view-chart" class="hidden space-y-3">
       <details class="bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl px-4 py-3 text-xs sm:text-sm">
         <summary class="cursor-pointer font-bold">How to use this tab</summary>
-        <ul class="list-disc pl-5 mt-2 space-y-1.5 text-[#3d4652] dark:text-[#c3cad3] leading-relaxed"><li><strong>Values:</strong> each player's value blends KeepTradeCut and FantasyCalc. Use Blend / KTC / FC and the KTC % slider in the value settings at the top (on a computer, the settings button beside Search) to change the mix; it updates every tab.</li><li><strong>Find a player:</strong> search, filter by position or Pick, or set the owner menu to one team to see just their roster.</li><li><strong>Badges:</strong> the bucket badge shows that player's profile bucket with its hit % and repeat %. A <strong>SELL WINDOW</strong> or <strong>SELL NOW</strong> tag means he's at the age where players like him usually decline, with his odds to post 12+ PPG again next season. Once the strategy tags load, his <strong>R: SELL</strong> tag takes its place on the chart (tap or hover it for SELL NOW / WINDOW and the odds); the player card shows both.</li><li><strong>Build a trade:</strong> tap +A or +B to drop a player or pick into the trade calculator. Tap a name for his value history and next-year odds.</li><li><strong>Rookie picks:</strong> open “What a rookie pick usually becomes” above the list for elite / starter / bust odds by draft slot.</li></ul>
+        <ul class="list-disc pl-5 mt-2 space-y-1.5 text-[#3d4652] dark:text-[#c3cad3] leading-relaxed"><li><strong>Values:</strong> each player's value blends KeepTradeCut and FantasyCalc. Use Blend / KTC / FC and the KTC % slider in the value settings at the top (the settings button beside Search) to change the mix; it updates every tab.</li><li><strong>Find a player:</strong> search, filter by position or Pick, or set the owner menu to one team to see just their roster.</li><li><strong>Badges:</strong> the bucket badge shows that player's profile bucket with its hit % and repeat %. A <strong>SELL WINDOW</strong> or <strong>SELL NOW</strong> tag means he's at the age where players like him usually decline, with his odds to post 12+ PPG again next season. Once the strategy tags load, his <strong>R: SELL</strong> tag takes its place on the chart (tap or hover it for SELL NOW / WINDOW and the odds); the player card shows both.</li><li><strong>Build a trade:</strong> tap +A or +B to drop a player or pick into the trade calculator. Tap a name for his value history and next-year odds.</li><li><strong>Rookie picks:</strong> open “What a rookie pick usually becomes” above the list for elite / starter / bust odds by draft slot.</li></ul>
       </details>
       <details class="bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-4">
         <summary class="cursor-pointer text-sm font-extrabold">What a rookie pick usually becomes <span id="pickOddsFmt" class="ml-1 align-middle text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#eef0f3] dark:bg-[#232933] text-[#5d6672] dark:text-[#98a2ae]">Superflex order</span></summary>
@@ -3977,7 +3977,7 @@
           // falling back silently showed someone else's roster as yours, which is worse than showing nothing:
           // when + League prefills your usual username and you are not in that league, nothing said so
           if (!foundMe && ME) {
-            toast(`"${activeLeague.me}" is not a team in ${activeLeague.name}; showing ${(T[ME] || {}).n || ME} as yours. Set your username under + League (on a computer, in the settings beside Search).`);
+            toast(`"${activeLeague.me}" is not a team in ${activeLeague.name}; showing ${(T[ME] || {}).n || ME} as yours. Set your username under + League (in the settings beside Search).`);
           }
         }
 
@@ -8700,9 +8700,9 @@
     // the League tab while it has no teams: the saved league is loading, or didn't load and why. "No league synced yet" is only for when none is saved (Dec 21, Dec 22)
     function lgNoTeams() {
       const nm = esc(activeLeague.name || 'Your league');
-      const [t, p, again] = !activeLeague.id ? ['No league synced yet', 'Add your Sleeper league from the top bar (+ League) to see your matchups, playoff odds, value rankings, trade fits and pick ownership.']
+      const [t, p, again] = !activeLeague.id ? ['No league synced yet', 'Add your Sleeper league with + League at the top to see your matchups, playoff odds, value rankings, trade fits and pick ownership.']
         : !SYNC_FAILED ? [`Loading ${nm}…`, 'Its teams are on the way from Sleeper. On a slow connection this can take a few seconds.']
-        : SYNC_FAILED === 'gone' ? [`Sleeper can't find ${nm}`, 'No league has its ID any more. Pick another league in the top bar, or add the new one with + League (on a computer, in the settings beside Search).']
+        : SYNC_FAILED === 'gone' ? [`Sleeper can't find ${nm}`, 'No league has its ID any more. Pick another league in the top bar, or add the new one with + League (in the settings beside Search).']
         : [`${nm} didn't load`, `${{ sleeper: "Sleeper isn't answering right now.", values: "The site's player values didn't come through." }[SYNC_FAILED] || 'Something went wrong on the way.'} The league is still saved here.`, true];
       return `<div class="text-sm font-extrabold">${t}</div><p class="text-xs ${MUTED}">${p}</p>${again ? '<button type="button" data-lgretry class="min-h-[44px] sm:min-h-0 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer">Try again</button>' : ''}`;
     }
