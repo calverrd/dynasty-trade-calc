@@ -37,7 +37,9 @@ const [REPO, OUT] = [process.argv[2] || '.', process.argv[3] || 'data/pred-log']
 const { chromium } = await import(process.env.PW_MODULE || 'playwright');
 const setup = process.env.PL_SETUP ? (await import(path.resolve(process.env.PL_SETUP))).setup : null;
 const CARDS_ONLY = process.env.CARDS_ONLY === '1';
-const MY = linkPart(linkText()), WANT = myLeagues().length, noId = t => String(t).replace(/\d{12,}/g, '#').replace(/my=[\w-]+/g, 'my=#');
+const MY = linkPart(linkText()), WANT = myLeagues().length, noId = t => (MY ? String(t).split(MY).join('#') : String(t)).replace(/\d{12,}/g, '#').replace(/my=[\w-]+/g, 'my=#');
+// GitHub hides only the secret's own text, and an error of Playwright's quotes the address it was opening, link and all: whatever ends this run goes through noId first (Dec 30, Fable)
+for (const k of ['uncaughtException', 'unhandledRejection']) process.on(k, e => { console.error(`page_log: stopped: ${noId((e && e.stack) || e)}`); process.exit(1); });
 
 // 1. a copy of the site with one hook added: the page's functions live inside one script scope, so the hook lets
 //    this script call them (the same hook the local test harness uses)
@@ -155,7 +157,7 @@ console.log(`page_log: wrote ${file} (${doc.leagues.map(l => `${l.key}: ${l.tags
 // 2. page check: every tab, first league; visible text only (the main page and its frames)
 const BAD = /\$\{|\bNaN\b|\bundefined\b|\[object Object\]/g;
 const TABS = ['calc', 'chart', 'trades', 'league', 'mine', 'stats', 'report', 'weather', 'scout', 'buckets', 'qbs', 'rookies', 'rbs', 'tes', 'pros', 'draft', 'about'];
-const hits = [], detail = [];   // hits: committed (where + what); detail: console only (with the text around it)
+const hits = [], detail = [], told = [];   // hits: committed (where + what); detail: the console of a run at home only (with the text around it); told: a page error's own words, through noId
 for (const look of ['new']) {   // (Dec 10, patch 107) Classic is retired: one look to check
   errs.length = 0;
   await open(DL, leagues[0] && leagues[0].id, look);
@@ -177,17 +179,17 @@ for (const look of ['new']) {   // (Dec 10, patch 107) Classic is retired: one l
       } catch (e) { continue; }
       let m; BAD.lastIndex = 0;
       // (Gemini, Patch 101) the committed log keeps only where and what (a manager's team name could sit next to a bad
-      // value on League or Draft Board); the text around it goes to the run's console output only
+      // value on League or Draft Board); the text around it goes to the console, and only of a run at home
       const where = `${look} ${t}${main ? '' : ' frame ' + f.url().split('/').pop().split('?')[0]}`;
       while ((m = BAD.exec(txt)) && hits.length < 50) { hits.push(`${where}: ${m[0]}`); detail.push(`${where}: …${txt.slice(Math.max(0, m.index - 50), m.index + 30).replace(/\s+/g, ' ')}…`); }
     }
   }
-  errs.forEach(e => { hits.push(`${look}: page error`); detail.push(`${look}: ${e}`); });
+  errs.forEach(e => { hits.push(`${look}: page error`); told.push(`${look}: ${e}`); });
 }
 doc.smoke = { checked: new Date().toISOString().slice(0, 16) + 'Z', looks: ['new'], tabs: TABS, issues: [...new Set(hits)] };
 fs.writeFileSync(file, JSON.stringify(doc));
 await br.close(); srv.close();
 fs.rmSync(root, { recursive: true, force: true });
 if (short) { console.log(`page_log: ${WANT ? `${leagues.length} of ${WANT} leagues loaded` : MISSING}`); if (!doc.smoke.issues.length) process.exit(2); }
-if (doc.smoke.issues.length) { console.log('page_log: page check found:\n' + [...new Set(detail)].join('\n')); process.exit(2); }
+if (doc.smoke.issues.length) { console.log('page_log: page check found:\n' + [...new Set([...hits, ...told, ...(process.env.GITHUB_ACTIONS ? [] : detail)])].join('\n')); process.exit(2); }   // on GitHub, whose logs are public, without the words around it: they can name a league or a team
 console.log('page_log: page check clean (every tab)');

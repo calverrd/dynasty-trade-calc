@@ -22,8 +22,8 @@ ALREADY SEEN:
 
 PART A: GRADE THE PAGE'S OWN MODEL (a measurement, not a change).
   DATA. Every finished season ("complete" status, with a winners bracket) reached by following each built-in
-  league's previous_league_id chain (house rule 5; the workflow reads the ids from index.html's DEFAULT_LEAGUES, as
-  the Dec 10 workflow does). For each season, from Sleeper's API: league settings, rosters (settings.division), every
+  league's previous_league_id chain (house rule 5; the workflow read the ids from index.html's DEFAULT_LEAGUES, as
+  the Dec 10 workflow did; since Dec 30 both read them from the secret MY_LEAGUES). For each season, from Sleeper's API: league settings, rosters (settings.division), every
   regular-season week's matchups, and the winners bracket.
   NETWORK AND PRIVACY. The workspace can't reach Sleeper, so this runs in GitHub Actions ("Backtest playoff odds",
   lab59 option). The log is public, so it prints pooled numbers only: no league id, name, team, season-by-league row,

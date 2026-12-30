@@ -4,7 +4,7 @@
 //   on a computer   in the file ~/.dtc_my_leagues, or as MY_LEAGUES in front of the command
 // The order in the link is the order everywhere: League A, B, C, D. Nothing here prints an ID except `ids`, which is for a script's own use.
 //   node scripts/my_leagues.mjs ids          the IDs, with spaces between, for a workflow step to pass on; stops with 1 when there are none
-//   node scripts/my_leagues.mjs code <ID>    the page's one-way code of a league ID, to give a league house rules (HOUSE in index.html)
+//   node scripts/my_leagues.mjs code <ID>    the page's code of a league ID (HOUSE in index.html). It's no lock, so no new ones go into the page: see lgCode there
 import fs from 'fs'; import os from 'os'; import path from 'path'; import { fileURLToPath } from 'url';
 
 export const MISSING = 'MY_LEAGUES is empty: open the site, + League, "Copy a link to my leagues", and save that link as the GitHub Actions secret MY_LEAGUES (on a computer: in ~/.dtc_my_leagues)';
