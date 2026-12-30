@@ -10,6 +10,12 @@
 - [ ] **Shadow-score P-04 hit window:** Switch to Years 1–3 in shadow mode and compare drift on prospects/buckets before promoting.
 
 ## Handoff Log
+### Dec 30, 1:50 p.m.: the league list on My Players is live as 14d4e467 - Claude (Opus 5.6 builds; Fable 5.2 checks; Gemini Neon confirms)
+- **Pushed on the owner's "push the league drop-down"** (main hadn't moved, fe0a5eb8). Files: index.html (the league list, `renderMyPlayers`), check_mine.mjs, check_new_year.mjs, check_weather.mjs, tests/site/README.md, NOTES. No model, number or ranking changes. The public page is the tested file, byte for byte.
+- **Tests:** on this page check_mine 191, new year 124 (after the day's main went in); after the clock went in, check_mine parts G and H again (27), quick 13 of 13. Gemini and Fable CONFIRMED ece61d84.
+- **NOTES' audit row says "waits for the push" on main;** the right words are on `own-leagues-out` and go in with it.
+- **Next, on the owner's words:** `own-leagues-out` (needs the secret `MY_LEAGUES` first), then `lineups-all`.
+
 ### Dec 30, 1:40 p.m.: the clock is live as fe0a5eb8 - Claude (Opus 5.6 builds; Fable 5.2 checks; Gemini Neon confirms)
 - **Pushed on the owner's "Push the clock"** (main hadn't moved, 9680b4dd). Files: `.github/workflows/clock.yml` (new), twelve job files, site-checks.yml, `scripts/clock/` (new), scripts/fetch-fc-cache.mjs, tests/site/check_clock.py (new) and three
   checks that read the job files, NOTES, tests/site/README. No page, model, number or ranking changes.
