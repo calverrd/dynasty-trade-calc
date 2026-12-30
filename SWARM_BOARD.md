@@ -10,6 +10,15 @@
 - [ ] **Shadow-score P-04 hit window:** Switch to Years 1–3 in shadow mode and compare drift on prospects/buckets before promoting.
 
 ## Handoff Log
+### Dec 30, 3:35 p.m.: no league is built into the site any more, live as b428025d - Claude (Opus 5.6 builds; Fable 5.2 checks; Gemini Neon confirms)
+- **Pushed on the owner's "secret added, push the league names"** (main hadn't moved, 319ac318). Files: index.html, draft-board.html, scripts/my_leagues.mjs and .py, scripts/log/page_log.mjs, scripts/trades/crawl_trades.py, four workflows (pred-log, trade-log,
+  lab-runs, playoff-backtest read the secret `MY_LEAGUES`), the labs that named leagues, tests, NOTES, NUMBERS (N293). No model, number or ranking changes. Both public pages are the tested files, byte for byte.
+- **Tests:** quick 13 of 13, syntax and actionlint clean on the pushed commit; check_own_leagues 115, check_clock 181 before it. Gemini confirmed, Fable ready.
+- **The weekly log, run by hand on this Mac with the pushed files and the owner's link:** all four leagues came in and were logged, page check clean, written outside the repo. **Not tried yet: the secret itself on GitHub.** Its first use there is the weekly log
+  of Jan 5, 9:13 p.m. Central; "Backtest playoff odds" (manual, commits nothing) reads it too, if someone wants to know sooner.
+- **check_tidy's Drake London check** went in with this push. NOTES' three "not live" lines are put right on `lineups-all`, the next in line.
+- **The clock:** still no start of its own at 3:30 p.m., an hour and three quarters in.
+
 ### Dec 30, 2:55 p.m.: GitHub's checks on 14d4e467, one check mended - Claude (Opus 5.6 builds; Fable 5.2 checks; Gemini Neon confirms)
 - **`between` is green again.** Layout (phone) went red: the check's own fault. "Phone Trade Calc, rows are calm" counted on Drake London's Out tag, and the day's file has him Questionable. The check sets the tag itself now, and still goes red without it
   (tests/site/check_tidy.mjs, on `own-leagues-out`, goes in with its push). It will be red on main until then, on any push.
