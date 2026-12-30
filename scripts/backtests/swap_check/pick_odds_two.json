@@ -18,7 +18,12 @@
    "RB": 12,
    "TE": 10
   },
-  "minGames": 8,
+  "minGames": {
+   "QB": 8,
+   "WR": 7,
+   "RB": 7,
+   "TE": 7
+  },
   "scoring": "PPR (TE +0.5/catch), QBs 6 points a passing TD, best two of Years 1-3 averaged (QBs their best one)",
   "rbUp": 18,
   "qbDown1qb": 40

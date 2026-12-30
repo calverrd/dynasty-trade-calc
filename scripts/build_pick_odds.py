@@ -231,7 +231,7 @@ sf_t, sf_sm, sf_q = res[("sf", TE_PREM)]
 data = {
     "built": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
     "classes": [min(CLASSES), max(CLASSES)], "seasonsThrough": int(max(done)),
-    "definitions": {"hit": HIT, "starter": START, "minGames": 8,
+    "definitions": {"hit": HIT, "starter": START, "minGames": {"QB": 8, "WR": 7, "RB": 7, "TE": 7} if TWO else 8,
                     "scoring": "PPR" + (" (TE +0.5/catch)" if TE_PREM else "") + ", QBs 6 points a passing TD, " + ("best two of Years 1-3 averaged (QBs their best one)" if TWO else "best completed regular season"),
                     "rbUp": RB_UP, "qbDown1qb": QB_SHIFT},
     "columns": ["lo", "hi", "hit", "starter", "bust"],

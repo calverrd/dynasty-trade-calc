@@ -27,7 +27,11 @@ jobs:
         run: pip install -r scripts/requirements.txt
 
       - name: Download nflverse data
-        run: python scripts/refresh/fetch_nflverse.py nflverse_raw
+        # from 2011: the table on 2.0's label (--two, from the switch on) counts classes from 2011; today's table reads 2015 on from the same files
+        run: python scripts/refresh/fetch_nflverse.py nflverse_raw --from 2011
+
+      - name: Test the builder on made-up players
+        run: python tests/proj/test_pick_two.py
 
       - name: Build data/pick-odds.json
         run: python scripts/build_pick_odds.py nflverse_raw data/pick-odds.json data/pick-odds-report.txt
