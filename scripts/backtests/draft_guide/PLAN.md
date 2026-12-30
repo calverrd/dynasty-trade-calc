@@ -1,0 +1,49 @@
+# J87: the draft guide, part 1: how good are the guides we're trying to beat?
+
+Filed Dec 30 2026, before any run. The owner: "Particularly the pre-season draft guide? … We used these draft guides as inspiration but I bet we can do better." and "the goal is an evolving
+draft guide over the summer as adp and things change with players."
+
+This part picks nothing and changes no number. It puts the guides' own lists and the Pre-Season tab's lists on the same players' results, so "better" means something.
+
+## What is graded
+
+- **The guides' lists:** targets, avoids and dart throws, as each guide's last version in our hands had them (August of 2023, 2024 and 2025 for guide A; July and September 2026 for guides B and
+  C). Two players guide A itself took off its dart list are left out. The guides are paid: the names stay on the owner's Mac (`~/guide_lab/private/lists.json`), and so do the results. This
+  folder gets the plan and the code.
+- **Our lists for the same seasons:** the Pre-Season tab's, each season called from earlier seasons only (2012 on), by the redraft site's own code (`scripts/preseason`: `history.build`,
+  `fit_model.set_calls`, `past_odds`, `grade_lists`' rules). Nothing is refitted by hand.
+
+## How
+
+- **Price:** Sleeper's PPR draft position, frozen at kickoff. The guides were written weeks earlier; a player who rose after they named him counts at the later, dearer price. That is a point
+  against them, and it is said with the result.
+- **Result:** roster-spot points a week, Weeks 1-15, against the price (`vs_price_ppr`), as the tab grades itself.
+- **Targets and avoids:** drafted in the first 10 rounds (pick 120). Share that beat (fell short of) the price, and the average against it.
+- **Dart throws:** pick 121 on, 200 at the latest. Share that gave a weekly starter's points (`starter`), beside the same number of picks per position straight off draft position.
+- **Big hits (report only):** 4 or more points a week over the price. Printed with how often any pick in those rounds did it.
+- Players out before Week 1 are left out for everybody, as on the tab.
+- **Ranges:** 90%, players drawn 5,000 times. Three seasons of one guide are too few to call a winner unless the range of the difference leaves out zero; otherwise the words are "can't tell".
+
+## Window
+
+Guide A: 2023-2025, three seasons, the ones we hold. Guides B and C: 2026, one season, about 20 names: a look, not a grade. Our own record next to them on the same seasons, and 2016-2026 for scale.
+2026 is Weeks 1-15 only; Weeks 16-18 stay shut.
+
+## The closed classes
+
+Lists name first- to third-year players of the 2024 to 2026 draft classes. Only the lists' totals are printed, no player's or class's result, and nothing here goes to the Prospects or
+Rookies 2.0 work, whose January exam those classes are.
+
+## Self-tests (in the script, before the grade)
+
+1. The five best results of each season as a list must beat the price every time; the five worst, never.
+2. Lists drawn at random from the same rounds must land on "everyone" within 3 points over 400 draws.
+3. A made-up name must be reported as not found, not dropped in silence.
+4. Our own lists must come out with the counts and averages in the redraft site's saved record (`data/preseason_model.json`), season by season. If they don't, the training files aren't the ones
+   that record was made from, and the run says by how much.
+
+## Where I'd look hardest for my own error
+
+- **The lists were pulled out of the PDFs by their headings.** A player named only inside a paragraph isn't in them.
+- **Late targets.** A guide's target after pick 120 isn't in either grade. The count is printed.
+- **The guides aim at something else.** Guide B wants the few players who win leagues, not the most who beat their price. That is what "big hits" is for.
