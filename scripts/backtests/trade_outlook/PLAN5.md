@@ -9,7 +9,7 @@ Owner, Dec 29: "really improving the trade idea and partner finder. I want to ma
 Part A is that question. Part B asks about the goals J74 didn't run.
 
 ## Part A. What is added
-In `partnerIdeas`, right after the page's own Hit and Hold bonuses, each trade's score gets **2 points for every 1% it adds to my lineup by our reading**. Contender: the lineup in this season's market values (the page's own "This season" number). Rebuilder: the lineup in the points a dynasty price at that position has led to in seasons two and three, fitted without any summer within two years. Everything after that is the page's own: warnings first, the card on each partner's 150 best, yes from me and coin flip or better from the partner, each man at most twice, 12 shown (`finder_add.mjs` runs index.html itself with that one line changed; with nothing added it must give today's list, or it stops).
+In `partnerIdeas`, right after the page's own Hit and Hold bonuses, each trade's score gets **2 points for every 1% it adds to my lineup by our reading**. Contender: the lineup in this season's market values (the page's own "This season" number). Rebuilder: the lineup in the points a dynasty price at that position has led to in seasons two and three, fitted without any summer within two years. That is price alone, read through a lineup: a pass says the Finder makes too little of what a price says about a lineup, not that we know more than the price does. Everything after that is the page's own: warnings first, the card on each partner's 150 best, yes from me and coin flip or better from the partner, each man at most twice, 12 shown (`finder_add.mjs` runs index.html itself with that one line changed; run `s0` first, in all 108 leagues: with nothing added it must give today's list trade for trade, or it stops, and a real score stops on a league without it).
 **Why 2** (N275): among a partner's 150 best trades the page's score spreads about 1 to 1.4 points for a contender and 1.8 to 2.8 for a rebuilder for each 1% of our reading. So 2 gives a rebuilder's two readings an equal say, and a contender's lineup somewhat more than that. Taken from the spreads alone, no result.
 
 ## Part A's rule (each horizon by itself, the three 12-team types; `mix.py score`)
@@ -21,7 +21,7 @@ Graded as in J74: my team's gain in league points in % of what it scored without
 5. The partner no worse off than under today's list, or not under 0.
 6. Rebuilders: what the list gains at the market two summers later is at least two thirds of what today's gains, and not under 0. (Judgement: a rebuilder can also sell, so points may not be bought with the 18% J74 found.)
 
-**Pass:** goes on the January list as a change to the Finder, for the owner's yes. **Fail:** today's Finder stays as it is and I stop working on its order until 2026 can be scored. No other weight is tried on these summers.
+**Pass:** goes on the January list as a change to the Finder. It goes live only if it is also no worse than today's list on the summer of 2024, which nobody has looked at (gradable once 2026 is final), and with the owner's yes. **Fail:** today's Finder stays as it is and I stop working on its order until 2026 can be scored. No other weight is tried on these summers.
 
 ## Part B. The Finder's goals
 The Finder opens on "Closest Value Swaps" for everyone. J74 ran "Rebuild" for rebuilding teams and "Win-Now Production" for contenders, so the list most people see first has never been graded. Same leagues, same four teams each, the page as it is, only the goal set (`finder_add.mjs`, runs `closest` and `hit`).
@@ -29,8 +29,14 @@ The Finder opens on "Closest Value Swaps" for everyone. J74 ran "Rebuild" for re
 2. **Does "Chance at a Hit" beat Closest,** when it reads our 2.0 odds (the owner asked for the 2.0 models)? The odds: a rookie's from Prospects 2.0 on draft day, a second- or third-year man's from Rookies 2.0 at the end of his rookie season, at the pages' own marks (QB 20, RB 14, WR 14, TE 12), each from fits that never saw his class; classes through 2023 (`mix.py odds`). Everyone else has none, as on the page. J73 found these odds add nothing to a price once age and last season are read, so I expect little.
 "Upgrade Young-Core Hit Odds" isn't run: it needs the page's own list of young players for each past summer.
 
-**Rule, each of the four by itself (the three 12-team types, average gain a trade as in J74, `mix.py score ... closest,hit`):** (1) one-sided 95% low end above 0 over nine summers; (2) better in 7 of 9; (3) not under 0 over 2021-2023; (4) not under 0 in any 12-team type. 24 teams are printed beside it. First look at these two goals, so 95% as in J74; the lists they're held against have been seen.
-**Pass for 1:** on the January list, for the owner's yes: the Finder opens on the goal that fits the team, and the other goals stay one click away. **Fail:** Closest stays the first goal. **2:** pass or fail, the page says so under that goal; no goal is taken away without the owner.
+The odds are the models' own, before the page's holds, and a man who already had a hit season keeps his end-of-rookie-year odds (the page gives him 100%). So this grades the goal on plain 2.0 odds, close to but not the same as the page's goal today.
+
+**Rule, each of the four by itself (the three 12-team types, average gain a trade as in J74, `mix.py score`):** (1) low end above 0 over nine summers, one-sided 97.5% for question 1 (it changes what the page opens on, and today's lists have been seen on real results), 95% for question 2 (it changes words); (2) better in 7 of 9; (3) not under 0 over 2021-2023; (4) not under 0 in any 12-team type; (5) the partner no worse off than under Closest, or not under 0; (6) rebuilders: the market two summers later gains at least two thirds of what Closest's list gains, and not under 0. 24 teams are printed beside it.
+**Worse:** the high end under 0 (the same 97.5% or 95%) and down in 7 of 9.
+**Question 1.** Pass: on the January list, for the owner's yes: the Finder opens on the goal that fits the team, and the other goals stay one click away. Fail: Closest stays the first goal. Worse: the owner is told in plain words that this goal did worse than Closest for that kind of team, and the page says it under the goal.
+**Question 2.** Pass, fail or worse, the page says so under that goal. No goal is taken away without the owner.
+
+**One look.** The real run is one command (`score ... r2,closest,hit`), and it stops if its answer is already there.
 
 ## Where I'd look hardest for my own error
 1. A second look at the same nine summers, with an idea that came from the first one.
@@ -39,6 +45,11 @@ The Finder opens on "Closest Value Swaps" for everyone. J74 ran "Rebuild" for re
 4. Made-up leagues, players only, no picks; the partner says yes when the card says so, not when a person does.
 5. Part B's teams are ones the page itself calls Rebuild and Contender. A team in between isn't in it.
 6. The table that joins our readings to the page's trades (partner and the men on each side): a trade without a reading stops the run.
+
+7. Six comparisons are filed here (two in part A, four in part B). On noise alone, about one time in seven at least one of them would pass, so a lone pass is weak.
+
+## Fable's check before the real run (Dec 29): fix first
+The guard was checked for only one of the two run names and had been run in one league of 108; part B had no point about the partner and no word for a goal that does worse; question 1's bar is now part A's. All taken above, with the tests Fable found missing (check_mix.py; a whole made-up league, fakelab.py). No real result had been read.
 
 ## Trial runs before filing
 All on shuffled results (this season's dealt among men of one position and nearly one redraft price, later ones by dynasty price).

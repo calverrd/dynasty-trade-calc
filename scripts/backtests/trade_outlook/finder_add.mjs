@@ -37,6 +37,6 @@ for (const file of fs.readdirSync(path.join(LAB, 'finds')).filter(f => f.endsWit
         if (miss) throw new Error(`${miss} trades without a reading`); lists[run].push(el._ideas.top.map(x => [own.indexOf(x.partner), x.send.map(y => S[y.id]), x.recv.map(y => S[y.id])])); } }
     return lists; }, [table, runs, young]);
   if (errs.length) throw new Error(`${file}: ${errs[0]}`);
-  if (got.s0 && JSON.stringify(got.s0) !== JSON.stringify(D.teams.map(t => t.shown.map(x => [x.them, x.send, x.get])))) throw new Error(`${file}: with nothing added the list isn't today's`);
+  const plain0 = got.s0 || got.r0; if (plain0 && JSON.stringify(plain0) !== JSON.stringify(D.teams.map(t => t.shown.map(x => [x.them, x.send, x.get])))) throw new Error(`${file}: with nothing added the list isn't today's`);
   fs.writeFileSync(to, JSON.stringify({ ...have, ...got })); await ctx.close(); console.log(`${file} ${((Date.now() - t0) / 1000).toFixed(0)} s: ${runs.map(r => `${r} ${got[r].map(l => l.length)}`).join('; ')}`); }
 await browser.close(); srv.close();

@@ -3,7 +3,8 @@
   finder_add.mjs                                                       -> TRADE_LAB/added/NAME.json: the page's lists with that added
   python mix.py odds RAW TRADE_LAB                                    -> TRADE_LAB/odds/NAME.json: each young man's 2.0 odds that summer, from fits that never saw his class
   finder_add.mjs, runs closest and hit                                 -> the page's lists with its other two kinds of goal
-  python mix.py score RAW TRADE_LAB RUN[,RUN] [--shuffle] [--procs N]  -> the lists graded (s2 or r2 by the first rule, "closest,hit" by the second); a real run writes out/mix.txt, out/mix.json"""
+  python mix.py score RAW TRADE_LAB RUN[,RUN] [--shuffle] [--procs N]  -> the lists graded (s2 or r2 by the first rule, "closest,hit" by the second)
+The real run is one command, once: score ... r2,closest,hit. It writes out/mix.txt and out/mix.json, and stops if they're there. Every league needs its guard run first (finder_add.mjs, run s0: with nothing added, today's list)"""
 import json, os, subprocess, sys, time
 from concurrent.futures import ProcessPoolExecutor
 
@@ -15,7 +16,7 @@ import whole as H  # noqa: E402
 from pageval import edge  # noqa: E402
 
 J, M, YEARS = H.J, H.M, H.YEARS; HEAD = dict(QB=20, RB=14, WR=14, TE=12)      # the 2.0 pages' own marks (data/rookies-beta.json, pos.*.head)
-T975 = 2.306; WORTH = 2 / 3      # N275. Student's t, 8 degrees of freedom, one-sided 97.5%: a second look at the same leagues; the share of today's edge at the market two summers later a rebuilder's list has to keep
+T975 = 2.306; WORTH = 2 / 3      # N275. Student's t, 8 degrees of freedom, one-sided 97.5%: a second look at the same leagues, and the goal the Finder opens on; the share of today's edge at the market two summers later a rebuilder's list has to keep
 out_ = []
 def say(s=""): print(s, flush=True); out_.append(s)
 
@@ -51,23 +52,31 @@ def one(a):
     raw, lab, k, shuffle, runs = a; l, d, _, m = H.expected(k, raw, lab, shuffle); W = M.Weekly(J.Seasons(raw), l); pn = np.array([J.POS.index(p) for p in d.pos], np.int32); V2 = {(i, z): v for i, z, v in zip(d.id, d.yr, d.v)}; TOP = d.groupby("yr").v.max(); who = H.dealt(d, m, shuffle); res = []
     for f in files(lab, k):
         if not os.path.exists(f"{lab}/added/{f}"): continue
-        L, F, X = (json.load(open(f"{lab}/{q}/{f}")) for q in ("leagues", "finds", "added")); y = L["yr"]; row, teams, free, val = H.league(L, F); pos = pn[row]
+        L, F, X = (json.load(open(f"{lab}/{q}/{f}")) for q in ("leagues", "finds", "added")); y = L["yr"]
+        if not shuffle and not ("s0" in X or "r0" in X): raise ValueError(f"{f}: no guard run (finder_add.mjs, s0)")
+        row, teams, free, val = H.league(L, F); pos = pn[row]
         def points(t): p = [W.points([(who(row[i], int(z > y)), int(pos[i])) for i in t], z) for z in (y, y + 1, y + 2)]; return p[0], p[1] + p[2]
         def later(a_, b_): return edge([V2.get((who(row[i], 1), y + 2), 0.) for i in b_], [V2.get((who(row[i], 1), y + 2), 0.) for i in a_], TOP[y + 2]) if y + 2 <= YEARS[-1] else 0.
         res += [dict(r, k=k, y=y) for r in grade(F, {q: X[q] for q in runs}, teams, free, val, points, later)]
     return res
 
 
+def both(real, F, teams, free, val, j, me, o, a, b):
+    """what a trade did to my team and to the partner's, %: mine by horizon, and his in his own (a team in between: the mean of the two)"""
+    z = [100 * (real(M.settle(teams[q], s_, g_, len(teams[0]), val, free)) / real(teams[q]) - 1) for q, s_, g_ in ((me, a, b), (o, b, a))]
+    return z[0][j], z[1][dict(contender=[0], rebuild=[1]).get(F["kinds"][o], [0, 1])].mean(), z[0][1 - j]
+
+
 def grade(F, X, teams, free, val, points, later):
     """every list of the four teams, graded as J74 graded them: my gain in my horizon, the partner's in his, my other horizon, men got less sent, my edge at the market two summers on, how many trades, and my gain from as many of today's list"""
-    size = len(teams[0]); memo = {}; res = []; kinds = F["kinds"]
+    memo = {}; res = []
     def real(t):
         q = tuple(sorted(t))
         if q not in memo: memo[q] = np.array(points(q))
         return memo[q]
     for n, t in enumerate(F["teams"]):
         me, h = t["me"], H.KIND[t["kind"]]; j = J.HOR.index(h); D = {"now": [(q["them"], tuple(q["send"]), tuple(q["get"])) for q in t["shown"]], **{q: [(o, tuple(a), tuple(b)) for o, a, b in v[n]] for q, v in X.items()}}
-        def did(o, a, b): z = [100 * (real(M.settle(teams[q], s_, g_, size, val, free)) / real(teams[q]) - 1) for q, s_, g_ in ((me, a, b), (o, b, a))]; return [z[0][j], z[1][dict(contender=[0], rebuild=[1]).get(kinds[o], [0, 1])].mean(), z[0][1 - j], len(b) - len(a), later(a, b)]
+        def did(o, a, b): return [*both(real, F, teams, free, val, j, me, o, a, b), len(b) - len(a), later(a, b)]
         g = {i: did(*i) for v in D.values() for i in v}; res.append(dict(me=me, h=h, lists={q: ([float(x) for x in np.mean([g[i] for i in v], axis=0)] if v else [0.] * 5) + [len(v), float(np.mean([g[i][0] for i in (D["now"][:len(v)] or D["now"])]))] for q, v in D.items()}))
     return res
 
@@ -87,21 +96,27 @@ def judge(R, h, run):
     ok = all(rule.values()); say("  => " + ("PASSES" if ok else "FAILS on " + ", ".join(q for q, v in rule.items() if not v))); return dict(passes=bool(ok), rule={q: bool(v) for q, v in rule.items()}, lead=lead, by_type=kd, today=[g("now", z) for z in ys], new=[N(z) for z in ys], partner=[av("now", 1), av(run, 1)], later=[m2("now"), m2(run)])
 
 
-def versus(R, h, new, base, names):
-    """PLAN5's second rule: one goal of the Finder against another for one kind of team"""
+def versus(R, h, new, base, names, t):
+    """PLAN5's second rule: one goal of the Finder against another for one kind of team, and its mirror: is it worse?"""
     Q = [r for r in R if r["h"] == h]; ks = sorted({r["k"] for r in Q}); main = [k for k in ks if J.LG[k]["teams"] < 20]; ys = sorted({r["y"] for r in Q}); G = {}
     for r in Q:
         for q in (new, base): G.setdefault((q, r["y"], r["k"]), []).append(r["lists"][q])
     G = {q: np.mean(v, axis=0) for q, v in G.items()}; g = lambda q, y, i=0, K=None: float(np.mean([G[(q, y, k)][i] for k in (K or main)])); lead = [g(new, z) - g(base, z) for z in ys]; kd = {k: float(np.mean([g(new, z, 0, [k]) - g(base, z, 0, [k]) for z in ys])) for k in ks}
     for q in (new, base): say(f"  {names[q]}: my team {H.fmt([g(q, z) for z in ys])} summers up; the partner {np.mean([g(q, z, 1) for z in ys]):+.2f}; my other horizon {np.mean([g(q, z, 2) for z in ys]):+.2f}; men got less sent {np.mean([g(q, z, 3) for z in ys]):+.2f}; {np.mean([g(q, z, 5) for z in ys]):.1f} trades; the market two summers later (2015-2021) {np.mean([g(q, z, 4) for z in ys if z <= YEARS[-3]]):+.1f}%")
-    m, lo, hi = H.stat(lead); rule = {"1 low end above 0 (95%)": lo > 0, "2 better in 7 of 9": H.up(lead) >= 7, "3 2021-2023": np.mean(lead[-3:]) >= 0, "4 every 12-team type": min(kd[k] for k in main) >= 0}
-    say(f"  {names[new]} over {names[base]}: {m:+.2f} [{lo:+.2f}, {hi:+.2f}] (95% each way), {H.up(lead)} of {len(ys)} (" + ", ".join(f"{z} {x:+.2f}" for z, x in zip(ys, lead)) + f"); 2021-2023 {np.mean(lead[-3:]):+.2f}; " + "; ".join(f"league {k} {x:+.2f}" for k, x in kd.items()))
-    ok = all(rule.values()); say("  => " + ("PASSES" if ok else "FAILS on " + ", ".join(q for q, v in rule.items() if not v))); return dict(passes=bool(ok), rule={q: bool(v) for q, v in rule.items()}, lead=lead, by_type=kd)
+    m, lo, hi = H.stat(lead, t); av = lambda q, i: float(np.mean([g(q, z, i) for z in ys])); m2 = lambda q: float(np.mean([g(q, z, 4) for z in ys if z <= YEARS[-3]]))
+    rule = {"1 low end above 0": lo > 0, "2 better in 7 of 9": H.up(lead) >= 7, "3 2021-2023": np.mean(lead[-3:]) >= 0, "4 every 12-team type": min(kd[k] for k in main) >= 0, "5 the partner": av(new, 1) >= min(0., av(base, 1))}
+    if h == "long": rule["6 still worth it"] = m2(new) >= max(0., WORTH * m2(base))
+    worse = bool(hi < 0 and H.up([-x for x in lead]) >= 7)
+    say(f"  {names[new]} over {names[base]}: {m:+.2f} [{lo:+.2f}, {hi:+.2f}] ({97.5 if t == T975 else 95}% each way), {H.up(lead)} of {len(ys)} (" + ", ".join(f"{z} {x:+.2f}" for z, x in zip(ys, lead)) + f"); 2021-2023 {np.mean(lead[-3:]):+.2f}; " + "; ".join(f"league {k} {x:+.2f}" for k, x in kd.items()))
+    ok = all(rule.values()); say("  => " + ("PASSES" if ok else "FAILS on " + ", ".join(q for q, v in rule.items() if not v)) + ("; and it does WORSE" if worse else "")); return dict(passes=bool(ok), worse=worse, rule={q: bool(v) for q, v in rule.items()}, lead=lead, by_type=kd, partner=[av(base, 1), av(new, 1)], later=[m2(base), m2(new)])
 
 
 def main(what, raw, lab, runs, shuffle, procs):
     git = lambda *a: subprocess.run(["git", "-C", HERE, *a], capture_output=True, text=True).stdout.strip(); t0 = time.time()
     if not shuffle and what != "odds" and git("status", "--porcelain", "--", *[os.path.join(HERE, f) for f in ("PLAN5.md", "mix.py", "finder_add.mjs", "whole.py", "team.py", "lineup.c", "leagues.py", "finder.mjs", "lab.py", "pageval.py")]): sys.exit("the plan and the code must be committed before a real run")
+    if what == "score" and not shuffle:
+        if runs != ["r2", "closest", "hit"]: sys.exit("a real run is r2,closest,hit, all at once and once")
+        if os.path.exists(os.path.join(HERE, "out", "mix.json")): sys.exit("out/mix.json is there: this was run")
     with ProcessPoolExecutor(procs) as ex:
         if what == "adds":
             q = list(ex.map(adds, [(raw, lab, k, shuffle) for k in J.LG])); print(f"{sum(n for n, _ in q)} trades read, {time.time() - t0:.0f} seconds")
@@ -113,7 +128,7 @@ def main(what, raw, lab, runs, shuffle, procs):
     o = {q: {h: judge(R, h, q) for h in J.HOR} for q in runs if q[0] in "sr"}
     if "closest" in runs:
         say("\nTHE FINDER'S GOALS"); N = dict(now="the goal that fits the team", closest="Closest Value Swaps", hit="Chance at a Hit, on the 2.0 odds")
-        for h in J.HOR: say(f"\n{H.NAME[h]}"); o[f"fits/{h}"] = versus(R, h, "now", "closest", dict(N, now="Rebuild" if h == "long" else "Win now")); o[f"hit/{h}"] = versus(R, h, "hit", "closest", N) if "hit" in runs else None
+        for h in J.HOR: say(f"\n{H.NAME[h]}"); o[f"fits/{h}"] = versus(R, h, "now", "closest", dict(N, now="Rebuild" if h == "long" else "Win now"), T975); o[f"hit/{h}"] = versus(R, h, "hit", "closest", N, H.T90) if "hit" in runs else None
     if not shuffle:      # the same leagues and today's own lists, so today's averages have to be J74's
         w = json.load(open(os.path.join(HERE, "out", "whole.json")))["lists"]; assert all(np.allclose(v[h]["today"], w[h]["today"]) for q, v in o.items() if q[0] == "r" and "/" not in q for h in J.HOR), "today's list isn't J74's"
         open(os.path.join(HERE, "out", "mix.txt"), "w").write("\n".join(out_) + "\n"); json.dump(o, open(os.path.join(HERE, "out", "mix.json"), "w"))
