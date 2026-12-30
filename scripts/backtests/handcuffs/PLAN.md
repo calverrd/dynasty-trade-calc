@@ -64,7 +64,7 @@ So looks 1 and 2 can only show an edge of about two points a game; "not shown" t
 | 4. The x1.15, order of the whole list (rank match) | +0.0078 | +0.0008 | 8 of 10 | **passes**; the top three +0.06 points |
 
 - **A free back behind a starter who is out is the real find:** 6.5 points a game over the next four against 4.3 by his usage, 24% of them had a starter's month (10+), against 3% of the backs further down. 51 player-weeks of 40 backs.
-- **First on the chart himself:** 6.6 a game against 5.1 by usage, 27% a starter's month. Likely right and not shown: the rule wanted 8 of 8 seasons' worth of luck out of the way and these ranges are wide. The page has no mark for him at all.
+- **First on the chart himself:** 6.6 a game against 5.1 by usage, 27% a starter's month. It may well be real, but 131 player-weeks can't clear the bar set beforehand, so it isn't shown. The page has no mark for him at all.
 - **The starter's age isn't a reason** that shows. Backs behind an older starter did 0.4 a game better over the rest of the season than those behind a younger one, too close to call. Both kinds did a little better than their usage said (x1.20, x1.11), which is what the x1.15 picks up.
 - **The x1.15 earns its place, barely:** the order of the list is a little better in 8 of 10 seasons. By place: behind an out starter x1.53, first on the chart x1.28, behind an old one x1.20, a young one x1.11, a Questionable one x1.08, everyone else x0.88. One number for all of them leaves most of it on the table; giving each place its own would be a new look.
 - Builder and checker half knew looks 1 and 2 before the run (points 3 and 5 above). Look 2's size is against `young` and `rest` backs, uses Friday's report, and is flattered by about 0.2 to 0.3.
