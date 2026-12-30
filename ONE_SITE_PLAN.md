@@ -1,6 +1,7 @@
 # One site: folding the redraft / keeper site into this one
 
-**Status:** plan only, version 1, Dec 30 2026. No code is built. Needs Fable's read and the owner's four calls (at the end). Nothing starts before Week 18 ends (Jan 10 2027).
+**Status:** plan only, version 2, Dec 30 2026, with Fable's ten points on version 1 worked in (last section). No code is built. Needs the owner's four calls (at the end). Nothing starts before Week 18 ends
+(Jan 10 2027), on either site.
 **Read from:** this repo's `lineups-all` branch (off main d8cecb12) and `redraft-trade-calc` main of Dec 30 2026. It builds on that repo's `docs/one-engine-plan.md` (Dec 24, confirmed by Gemini, three calls
 made by the owner), called "the Dec 24 plan" here.
 
@@ -38,17 +39,30 @@ starter's points 24% of the time; the next players by draft position did so 25% 
 
 ## Steps
 
-Each step: a change report, Fable, Gemini, the owner's `push`. Steps 0 to 4 move code and change no number; new numbers come one at a time, each with its own filed test.
+Each step: a change report, Fable, Gemini, the owner's `push`. Steps 1 to 4 move code and change no number. Step 0 does change the redraft site's numbers, to ours. New numbers come one at a time, each with its own
+filed test.
 
 | # | What | Done when | Size |
 | --- | --- | --- | --- |
-| 0 | **The redraft site catches up** with our models (its branch `dec24-same-numbers`, or our files fresh). Its January list first: what is dropped, what waits | On the same data files, 0 differences in projections, role forecast and score | Medium |
-| 1 | **It moves in.** Its pages, code, tests and jobs come here. The nine data files both have (projections, lines, stadiums, weather effects, names, depth chart, two seasons of box scores and their list) are read from ours; its own stay beside its pages. Its three timed jobs join the clock | Every number on every tab is the same as at the old address, on one frozen set of files; its own 24 check steps, season moments included, pass here | Large |
+| 0 | **The redraft site catches up** with our models (its branch `dec24-same-numbers`, or our files fresh), after Week 18. Its January list first: what is dropped, what waits | 0 differences in projections, role forecast and score on one frozen set of files, and on a second set from another week | Medium |
+| 1 | **It moves in.** Its pages, code, tests and jobs come here. The nine data files both have (projections, lines, stadiums, weather effects, names, depth chart, two seasons of box scores and their list) are read from ours; its own stay beside its pages. Its three timed jobs join the clock. See "What step 1 has to bring along" | Every number on every tab is the same as at the old address, on one frozen set of files; its own 24 check steps, season moments included, pass here; the list below is done; Gemini has confirmed the pages here | Large |
 | 2 | **One menu and one league list.** + League takes every kind of league, and Sleeper's type picks the tabs. ESPN leagues stay possible on the redraft side. Leagues saved on either site carry over by themselves: both live at the same web address, so they already share the browser's storage | Add, open, renew and remove one league of each kind, at 1280, 390 and 360 wide, with storage on and off | Medium |
-| 3 | **The old address sends people on**, to the same tab. The old repo stays as it is, as the archive: it holds the daily copies of the values that its tests are graded on | Every old link lands on its new page | Small |
-| 4 | **One copy of the page formulas** (the Dec 24 plan's step 3) | 0 differences, counted as that plan says | Large. Worth it only if the copies in the two sets of pages drift again; question 4 of that plan is still open |
-| 5 | **My Players and the all-leagues box for every kind of league**, with redraft values in place of dynasty ones | Each number worked out a second way, as `check_mine.mjs` does now | Medium |
+| 3 | **The old address sends people on**, to the same tab. The old repo's pages become one that sends you on, and its three timed jobs are switched off, once the copies they keep (below) have been made here for two weeks. The rest of it stays as the archive | Every old link lands on its new page; no job runs there; no week is missing from the copies | Small |
+| 4 | **One copy of the page formulas** (the Dec 24 plan's step 3), in files that both sets of pages load. This is the "same engine" the owner asked for: the copies have drifted already (6 of 22 files), so it isn't optional | 0 differences, counted as that plan says | Large |
+| 5 | **My Players and the all-leagues box for every kind of league**, with redraft values in place of dynasty ones. Written once, in a file of its own that both sets of pages load, so it comes after step 4 | Each number worked out a second way, as `check_mine.mjs` does now | Medium |
 | 6 | **The new things**, one at a time with a filed test: strategy on the draft board, this year's picks in the Trade Calc, dart throws | Its own pass rule | Each on its own |
+
+**What step 1 has to bring along**
+
+- **Hand-set numbers.** The redraft repo has no NUMBERS.md. Every number someone chose there gets its comment and a row in ours, or a place on the rework list.
+- **The 2011 floor.** Its tests name windows that start before it: the pre-season page's 2009-2025 seasons, the kicker fit on 2000-2025 (graded on 2004-2025), the late-news line for kickers from 2004. Each is run again
+  from 2011, or keeps an earlier season for a written reason.
+- **What its jobs keep.** Once a week they save Sleeper's projections for the weeks ahead and FantasyCalc's redraft values, which its tests are graded on. The old copies come along and the jobs here go on with them.
+- **The jobs.** Each needs what every job here needs for the clock (`check_clock.py` fails without it), its calls counted against its time limit, and the same three tries at saving when two jobs finish at once.
+  Its in-season refresh has eleven cron lines, on top of our own.
+- **What comes in** is scanned for league IDs, trade IDs, names and e-mail addresses first, history included if the history comes along.
+- **Audit status.** Its pages get rows in ours. Moved isn't confirmed: Gemini reads each here once, as for any other page.
+- **ESPN leagues** come through a small go-between of ours that answers only to the site's address. The address stays the same, so it should go on working; one league opened after the move shows it.
 
 **When.** After the January model work here (the 2.0 pages, the refits, the Trade Calc) and once no other branch is open on `index.html`. Two dates matter: May 1 2027, the owner's rookie draft night, which
 nothing here may touch (no merge of steps 1 to 3 from April 10 until May 3); and July, when the pre-season and draft tabs start to be used. So steps 0 to 3 in February and March, or from May 3 on; 5 and 6 by July 1.
@@ -75,5 +89,10 @@ nothing here may touch (no merge of steps 1 to 3 from April 10 until May 3); and
 1. **One site as above, or two sites with a switch** (the Dec 24 plan)? Recommended: one site. It is what you asked for on Dec 29, and one repo removes the hardest step.
 2. **Orange stays for redraft and keeper leagues?** Recommended: yes, with the word in the menu.
 3. **February and March, or after your rookie draft?** Recommended: February and March, if the January work is done by then; otherwise from May 3.
-4. **Until then,** should the new all-leagues lineup box take your redraft leagues too? It reads only slots and scoring, so it can. The + League window offers redraft leagues only when you have no others, so that
-   would need a small change. Keeper leagues can be added already.
+4. **Until then,** should the new all-leagues lineup box take your redraft leagues too? Recommended: not before step 2. The box itself could (it reads only slots and scoring), but a redraft league in the dynasty
+   site's list would open every tab at dynasty prices. It would need a guard that sends it to the redraft site instead: a small job, if you want it for the last week or two of this season.
+
+## Fable's read of version 1 (Dec 30)
+
+Ten points, each checked against both repos, all taken: where My Players lives (step 5); a redraft league opening at dynasty prices (call 4, and the recommendation turned round); step 4 isn't optional and comes before
+5; the 2011 floor; hand-set numbers; step 3 contradicted itself; audit status; the jobs and a scan of what comes in; step 0 waits for Week 18 and needs more than one set of files; the ESPN go-between.
