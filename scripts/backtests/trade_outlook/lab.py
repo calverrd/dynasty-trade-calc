@@ -14,9 +14,9 @@ from stamp import stamp  # noqa: E402
 
 POS = J65.POS; YEARS = list(range(2015, 2024)); EARLY = list(range(2011, 2015)); LG = {k: v[0] for k, v in J65.LEAGUES.items()}; KIND = dict(superflex="AB", oneqb="CD")
 FMT = dict(A="2t", B="2tx", C="1", D="1", E="2", F="1T", G="2t", H="1t")      # the prices a league trades at: even.mjs's KIND. B, 24 teams with one QB, trades at superflex prices, as the page has it (useSfValues)
-MORE = dict(E=J65.L(12, 2, 2, 2, 1), F=J65.L(12, 2, 3, 2, 0, tep=1.), G=J65.L(10, 2, 2, 2, 1, rec=.5, tep=.5), H=J65.L(14, 2, 2, 2, 0, tep=.5)); ALL8 = {**LG, **MORE}      # other settings a visitor may bring: no part in the rule
+MORE = dict(E=J65.L(12, 2, 3, 2, 1, rec=.5), F=J65.L(12, 2, 3, 2, 0, tep=1.), G=J65.L(10, 2, 2, 2, 1, rec=.5, tep=.5), H=J65.L(14, 2, 2, 2, 0, tep=.5)); ALL8 = {**LG, **MORE}      # other settings a visitor may bring: no part in the rule
 PLAIN = {q: J65.L(12, 2, 2, 2, q) for q in (0, 1)}      # the plain league with as many QB spots: 12 teams, a point a catch, no premium. What reading the league's own settings adds is measured against it
-FORMS = ["F1", "F2", "F3", "F4", "F5"]; NAMES = dict(T="today's page", F1="price by position", F2="+ age", F3="+ his last season", F4="+ this season's price", F5="+ the 2.0 odds"); HOR = ["now", "long"]; PEN = (3., 30., 300.); PRICE = .3; SPOT = (20, 25); TENTH = .10; out_ = []
+FORMS = ["F1", "F2", "F3", "F4", "F5"]; SUBS = [("F1", *q) for r in range(5) for q in itertools.combinations(FORMS[1:], r)]; APART = (2015, 2017, 2019, 2021, 2023); NAMES = dict(T="today's page", F1="price by position", F2="+ age", F3="+ his last season", F4="+ this season's price", F5="+ the 2.0 odds"); HOR = ["now", "long"]; PEN = (3., 30., 300.); PRICE = .3; SPOT = (20, 25); TENTH = .10; out_ = []
 # PEN: the pull on every input but the price, chosen inside the training summers; PRICE: the light pull on the price itself. Both judgement, set on shuffled results
 # SPOT: an open roster spot is worth what the men just past the rosters turned out to score (20 to 25 men a team; 12 teams: places 241-300): the side that gets fewer men fills it with one. 24 teams leave nobody the price list reaches: 0
 MARKS = dict(QB=(16, 18, 20, 22, 24, 26), RB=(10, 12, 14, 16, 18, 20), WR=(10, 12, 14, 16, 18, 20), TE=(8, 10, 12, 14, 16, 18))
@@ -95,11 +95,12 @@ def fitted(X, y, yr, pos, train, test):
 
 
 EQ = np.concatenate([np.arange(1000 * j, 1000 * (j + 1)) for j in (0, 2, 5)])      # even.mjs writes 1,000 of each shape in order: 1-for-1, 1-for-2, 2-for-2, 1-for-3, 2-for-3, 3-for-3
-def score(v, act, tr):
-    """v: what a form says each man is worth later; act: what he was. tr: (A matrix rows, B rows, edges). The gain is the favoured side's points less the other's, in per cent of a side's average"""
-    A, B, _ = tr; g = lambda x: x[B].sum(1) - x[A].sum(1); d, z = g(v), g(act); base = act[A].sum(1).mean() / 2 + act[B].sum(1).mean() / 2; s = np.sign(d) * z; q = np.argsort(-np.abs(d), kind="stable")[:int(TENTH * len(d))]
-    return 100 * s.mean() / base, 100 * s[q].mean() / base, 100 * np.mean(s[z != 0] > 0), 100 * s[EQ].mean() / base
-def score_t(edge, act, tr): A, B, _ = tr; z = act[B].sum(1) - act[A].sum(1); base = act[A].sum(1).mean() / 2 + act[B].sum(1).mean() / 2; s = np.sign(edge) * z; q = np.argsort(-np.abs(edge), kind="stable")[:int(TENTH * len(z))]; return 100 * s.mean() / base, 100 * s[q].mean() / base, 100 * np.mean(s[z != 0] > 0), 100 * s[EQ].mean() / base
+PARTS = ["lead", "tenth", "ahead", "eq", "real", "same"]
+def score(v, act, tr, line=None):
+    """v: what a form says each man is worth later (line: today's Hold line instead, one number a trade); act: what he was. tr: side A's men, side B's, today's line, the parts. The gain is the favoured side's points less the other's, in per cent of a side's average:
+    in all trades, in the tenth it is surest of, how often the favoured side was ahead, in trades of equal numbers, in trades where every man has a real price, in 1-for-1 trades of one position"""
+    A, B, _, M = tr; g = lambda x: x[B].sum(1) - x[A].sum(1); d, z = g(v) if line is None else line, g(act); base = act[A].sum(1).mean() / 2 + act[B].sum(1).mean() / 2; s = np.sign(d) * z; q = np.argsort(-np.abs(d), kind="stable")[:int(TENTH * len(d))]; c = 100 / base; part = lambda h: c * s[h].mean() if len(s[h]) else np.nan
+    return c * s.mean(), c * s[q].mean(), 100 * np.mean(s[z != 0] > 0), part(M["eq"]), part(M["real"]), part(M["same"])
 
 
 def money(d, l, k):
@@ -118,28 +119,31 @@ def load(raw, lab, k, shuffle, l=None):
     if shuffle:      # always by the one-QB place, so that every league deals the same men the same way
         for y in np.unique(yr):
             for p in POS: h = np.flatnonzero((yr == y) & (pos == p)); h = h[np.argsort(d.p1.values[h])]; q = np.concatenate([rng.permutation(h[i:i + 8]) for i in range(0, len(h), 8)]); Y = {f: (lambda w: (w.__setitem__(h, v[q]), w)[1])(v.copy()) for f, v in Y.items()}
-    n1 = len(d); E = json.load(open(f"{lab}/even_{kind}.json")); TR = {}
+    n1 = len(d); real = d.f.notna().values; E = json.load(open(f"{lab}/even_{kind}.json")); TR = {}
     for y in YEARS + EARLY:
-        t = E[str(y)]; pad = lambda j: np.array([(r[j] + [n1] * 3)[:3] for r in t]); assert all(len(t[i][0]) == len(t[i][1]) for i in EQ) and len(t) == 6000 and all(yr[i] == y for r in t[::50] for i in r[0] + r[1]); TR[y] = (pad(0), pad(1), (np.array([r[2] for r in t]), np.array([r[3] for r in t])))
+        t = E[str(y)]; pad = lambda j: np.array([(r[j] + [n1] * 3)[:3] for r in t]); assert all(len(t[i][0]) == len(t[i][1]) for i in EQ) and len(t) == 6000 and all(yr[i] == y for r in t[::50] for i in r[0] + r[1]); TR[y] = (pad(0), pad(1), np.array([r[3] - r[2] for r in t]), dict(eq=EQ, real=np.array([all(real[i] for i in r[0] + r[1]) for r in t]), same=np.array([len(r[0]) == len(r[1]) == 1 and pos[r[0][0]] == pos[r[1][0]] for r in t])))      # men a side, today's Hold line (the edge after the age table less the edge now), and the trades each part of the rule is about
     at = ((d.p > SPOT[0] * l["teams"]) & (d.p <= SPOT[1] * l["teams"])).values; spot = {f: {y: float(Y[f][at & (yr == y)].mean()) if l["teams"] < 20 else 0. for y in YEARS + EARLY} for f in HOR}      # row n1, the padding, is the man who fills an open spot
-    return l, d, Y, rate, gm, yr, pos, TR, spot
+    m = money(d, l, k); cash = {y: float(m[at & (yr == y)].mean()) if l["teams"] < 20 else 0. for y in YEARS + EARLY}; return l, d, Y, rate, gm, yr, pos, TR, spot, m, cash      # cash: the same filler in today's redraft money, for today's page
 
 
 z1 = lambda v, x=0.: np.append(np.nan_to_num(v), x)
-def fill(spot, f, y): return float(np.mean([v for z, v in spot[f].items() if z in YEARS and z != y]))
+def fill(spot, f, *out): return float(np.mean([v for z, v in spot[f].items() if z in YEARS and z not in out]))
+
+
+def today(f, tr, act, m, cash): return score(z1(m, cash), act, tr) if f == "now" else score(None, act, tr, tr[2])      # today's page: this season's market values for now, the Hold line for later
 
 
 def other(a):
-    """the ladder's form in one league: its own points, the plain league's points read into it, today's page; every summer held out"""
-    raw, lab, k, shuffle, forms = a; l, d, Y, rate, gm, yr, pos, TR, spot = load(raw, lab, k, shuffle); q = l["sf"]; PY, pr, pg = outcomes(Seasons(raw), d, PLAIN[q]) if not shuffle else (lambda r: (r[2], r[3], r[4]))(load(raw, lab, k, shuffle, PLAIN[q])); dp = d.assign(v=d[f"v{2 if q else 1}"], p=d[f"p{2 if q else 1}"]); red = z1(money(d, l, k)); r = {}
+    """the ladder's form in one league: its own points, the plain league's points at the same prices, today's page; every summer held out. In the four leagues of the rule also the checks"""
+    raw, lab, k, shuffle, forms = a; l, d, Y, rate, gm, yr, pos, TR, spot, m, cash = load(raw, lab, k, shuffle); q = l["sf"]; PY, pr, pg = outcomes(Seasons(raw), d, PLAIN[q]) if not shuffle else (lambda r: (r[2], r[3], r[4]))(load(raw, lab, k, shuffle, PLAIN[q])); r = {}
     for f in HOR:
-        X, XP = design(d, forms[f], rate, gm), design(dp, forms[f], pr, pg)
-        for y in YEARS:
-            act = z1(Y[f], spot[f][y]); tr_ = [z for z in YEARS if z != y]; sc = lambda X_, Y_, sp: score(z1(fitted(X_, Y_, yr, pos, tr_, [y]), sp), act, TR[y])[0]
-            r[(f, y)] = (score_t(TR[y][2][1], act, TR[y])[0] if f == "long" else score(red, act, TR[y])[0], sc(X, Y[f], fill(spot, f, y)), sc(XP, PY[f], fill(spot, f, y)))
+        X, XP = design(d, forms[f], rate, gm), design(d, forms[f], pr, pg); act = {y: z1(Y[f], spot[f][y]) for y in YEARS + EARLY}; sc = lambda X_, Y_, train, y: score(z1(fitted(X_, Y_, yr, pos, train, [y]), fill(spot, f, y)), act[y], TR[y])[0]; t = {y: today(f, TR[y], act[y], m, cash[y])[0] for y in YEARS + EARLY}
+        for y in YEARS: tr_ = [z for z in YEARS if z != y]; r[(f, y)] = (t[y], sc(X, Y[f], tr_, y), sc(XP, PY[f], tr_, y))
+        if k in LG: r[(f, "checks")] = dict(early=[sc(X, Y[f], YEARS, y) - t[y] for y in EARLY], purged=[sc(X, Y[f], [z for z in YEARS if abs(z - y) > 2], y) - t[y] for y in YEARS], walk=[sc(X, Y[f], [z for z in YEARS if z <= y - 3], y) - t[y] for y in WALK])
     show = {f: {(p, n): float(v) for p in POS for n, v in zip(SHOW, curve_at(design(d, ["F1"], rate, gm), Y[f], d, pos, yr, p))} for f in HOR}; return k, r, show
 
 
+WALK = (2020, 2021, 2022, 2023)      # the first with three earlier summers whose seasons are over
 SHOW = (1, 12, 24, 48, 96, 150)
 def curve_at(X, y, d, pos, yr, p):
     """what a price at a position led to, all nine summers (price alone)"""
@@ -147,36 +151,31 @@ def curve_at(X, y, d, pos, yr, p):
 
 
 def one(a):
-    """one league: every form, every summer held out, and the ladder walked again without each summer"""
-    raw, lab, k, shuffle = a; l, d, Y, rate, gm, yr, pos, TR, spot = load(raw, lab, k, shuffle); red = z1(money(d, l, k)); res = {}; steps = [FORMS[:j + 1] for j in range(5)]
+    """one league: all 16 sets of steps, each summer held out alone and together with each other summer, so that the ladder can be walked again without the summer it is scored on"""
+    raw, lab, k, shuffle = a; l, d, Y, rate, gm, yr, pos, TR, spot, m, cash = load(raw, lab, k, shuffle); res = {}
     for f in HOR:
-        acts = {y: z1(Y[f], spot[f][y]) for y in YEARS + EARLY}; pv = lambda v, y: z1(v, fill(spot, f, y)); G = {}
-        for y in YEARS: G[("T", y)] = score_t(TR[y][2][1], acts[y], TR[y]) if f == "long" else score(red, acts[y], TR[y])      # today's page: the Hold line for later, this season's market values for now
-        def held(fd, skip, y): X = design(d, fd, rate, gm); return fitted(X, Y[f], yr, pos, [z for z in YEARS if z not in (skip, y)], [y])
-        memo = {}
-        def gain(fd, y, skip=None):
-            key = (tuple(fd), y, skip)
-            if key not in memo: memo[key] = score(pv(held(fd, skip, y), y), acts[y], TR[y])
-            return memo[key]
-        res[f] = dict(G=G, gain={}); need = [tuple(FORMS[:j]) for j in range(1, 6)]
-        for skip in [None] + YEARS:
-            for y in YEARS:
-                if y == skip: continue
-                for fd in need: res[f]["gain"][(fd, y, skip)] = gain(fd, y, skip)
-        # a step that is dropped changes the inputs of the later ones; those forms are worked out only when the ladder asks (walk, below), so the function goes along as numbers for every subset it can ask for
-        for r in range(1, 5):
-            for q in itertools.combinations(FORMS[1:], r):
-                fd = ("F1", *q)
-                if fd in need: continue
-                for y in YEARS: res[f]["gain"][(fd, y, None)] = gain(fd, y)
-        for y in EARLY: res[f]["gain"][("early", y)] = {fd: score(pv(fitted(design(d, fd, rate, gm), Y[f], yr, pos, YEARS, [y]), y), acts[y], TR[y]) for fd in need}; res[f]["G"][("T", y)] = score_t(TR[y][2][1], acts[y], TR[y]) if f == "long" else score(red, acts[y], TR[y])
-        for y in YEARS: res[f]["gain"][("purged", y)] = {fd: score(pv(fitted(design(d, fd, rate, gm), Y[f], yr, pos, [z for z in YEARS if abs(z - y) > 2], [y]), y), acts[y], TR[y]) for fd in need}
-        for y in (2020, 2021, 2022, 2023): res[f]["gain"][("walk", y)] = {fd: score(pv(fitted(design(d, fd, rate, gm), Y[f], yr, pos, [z for z in YEARS + EARLY if z <= y - 3], [y]), y), acts[y], TR[y]) for fd in need}
+        acts = {y: z1(Y[f], spot[f][y]) for y in YEARS}; G = {y: today(f, TR[y], acts[y], m, cash[y]) for y in YEARS}; gain = {}
+        for fd in SUBS:
+            X = design(d, fd, rate, gm)
+            for y in YEARS: gain[(fd, y, None)] = score(z1(fitted(X, Y[f], yr, pos, [z for z in YEARS if z != y], [y]), fill(spot, f, y)), acts[y], TR[y])
+            for a_, b_ in itertools.combinations(YEARS, 2):      # one fit without both: b_ scored in the walk that leaves a_ out, and the other way round
+                r = fitted(X, Y[f], yr, pos, [z for z in YEARS if z not in (a_, b_)], [a_, b_])
+                for y, skip in ((a_, b_), (b_, a_)): gain[(fd, y, skip)] = score(z1(np.where(yr == y, r, np.nan), fill(spot, f, y, skip)), acts[y], TR[y])
+        res[f] = dict(G=G, gain=gain)
     # value kept: what the men cost in real dynasty drafts two summers later (2015-2021 starts)
     V = {(i, y): x for i, y, x in zip(d.id, d.yr, d.v)}; res["kept"] = {}
     for y in range(2015, 2022):
-        a2 = z1([V.get((i, y + 2), 0.) if q == y else 0. for i, q in zip(d.id, yr)]); res["kept"][y] = {"T": score_t(TR[y][2][1], a2, TR[y])[0], **{fd: score(z1(fitted(design(d, fd, rate, gm), Y["long"], yr, pos, [z for z in YEARS if z != y], [y])), a2, TR[y])[0] for fd in [tuple(FORMS[:j]) for j in range(1, 6)]}}
-    res["rows"] = {int(y): int((yr == y).sum()) for y in np.unique(yr)}; res["odds"] = int(d.odds.notna().sum()); res["spot"] = {f: float(np.mean([spot[f][y] for y in YEARS])) for f in HOR}; return k, res
+        a2 = z1([V.get((i, y + 2), 0.) if q == y else 0. for i, q in zip(d.id, yr)]); res["kept"][y] = {"T": score(None, a2, TR[y], TR[y][2])[0], **{fd: score(z1(fitted(design(d, fd, rate, gm), Y["long"], yr, pos, [z for z in YEARS if z != y], [y])), a2, TR[y])[0] for fd in [tuple(FORMS[:j]) for j in range(1, 6)]}}
+    res["rows"] = {int(y): int((yr == y).sum()) for y in np.unique(yr)}; res["odds"] = int(d.odds.notna().sum()); res["spot"] = {f: float(np.mean([spot[f][y] for y in YEARS])) for f in HOR}; res["share"] = {q: float(np.mean([TR[y][3][q].mean() for y in YEARS])) for q in ("real", "same")}; return k, res
+
+
+def ladder(g, years):
+    """PLAN's ladder: start at F1; each step stays if it is better on average and in two thirds of the summers (6 of 9; 6 of the 8 left when one is held out), else it is left out and the next is tried on what's left. g(form, summer) -> its lead"""
+    fd = ("F1",)
+    for s in FORMS[1:]:
+        new = fd + (s,); q = [g(new, y) - g(fd, y) for y in years]
+        if np.mean(q) > 0 and sum(x > 0 for x in q) >= 2 * len(years) / 3 - 1e-9: fd = new
+    return fd
 
 
 def tr(v): v = np.asarray(v, float); h = T_.ppf(.95, len(v) - 1) * v.std(ddof=1) / len(v) ** .5; return v.mean(), v.mean() - h, v.mean() + h
@@ -185,33 +184,28 @@ def tr(v): v = np.asarray(v, float); h = T_.ppf(.95, len(v) - 1) * v.std(ddof=1)
 def main(raw, lab, shuffle):
     t0 = time.time(); say(stamp(__file__)); say(f"{'SHUFFLED RESULTS: means nothing. ' if shuffle else ''}Summers {YEARS[0]}-{YEARS[-1]} at real dynasty prices ({len(YEARS)}), 2011-2014 at estimated ones (a side check); results: league points over a replacement in this season and in seasons two and three, through 2025; leagues A, B (superflex prices, tight end premium 0.5; B has 24 teams), C, D (one QB)")
     with ProcessPoolExecutor(4) as ex: R = dict(ex.map(one, [(raw, lab, k, shuffle) for k in LG]))
-    say(f"men a summer: " + ", ".join(f"{y} {n}" for y, n in R["A"]["rows"].items()) + f"; with 2.0 odds {R['A']['odds']}; even trades a summer and format: 6,000"); say("an open roster spot counts for (points, now / long run): " + ", ".join(f"{k} {R[k]['spot']['now']:.0f} / {R[k]['spot']['long']:.0f}" for k in LG)); J = {}
+    say(f"men a summer: " + ", ".join(f"{y} {n}" for y, n in R["A"]["rows"].items()) + f"; with 2.0 odds {R['A']['odds']}; even trades a summer and kind of price: 6,000, of which every man has a real price in " + ", ".join(f"{k} {100 * R[k]['share']['real']:.0f}%" for k in LG) + "; 1-for-1 of one position " + ", ".join(f"{100 * R[k]['share']['same']:.1f}%" for k in LG)); say("an open roster spot counts for (points, now / long run): " + ", ".join(f"{k} {R[k]['spot']['now']:.0f} / {R[k]['spot']['long']:.0f}" for k in LG)); J = {}
     for f in HOR:
-        g = lambda fd, y, skip=None, i=0: np.mean([R[k][f]["gain"][(tuple(fd), y, skip)][i] for k in LG]); t = lambda y, i=0: np.mean([R[k][f]["G"][("T", y)][i] for k in LG])
+        g = lambda fd, y, skip=None, i=0: np.mean([R[k][f]["gain"][(tuple(fd), y, skip)][i] for k in LG]); t = lambda y, i=0: np.mean([R[k][f]["G"][y][i] for k in LG])
         say(f"\n{'THIS SEASON (what a contender buys)' if f == 'now' else 'SEASONS TWO AND THREE (what a rebuilder buys)'}: the favoured side's lead in even trades, % of a side's average points; in the tenth of trades it is surest of; how often it was ahead; in trades of equal numbers of men")
         say(f"  T  {NAMES['T']}: {np.mean([t(y) for y in YEARS]):+.1f}; {np.mean([t(y, 1) for y in YEARS]):+.1f}; {np.mean([t(y, 2) for y in YEARS]):.1f}%; {np.mean([t(y, 3) for y in YEARS]):+.1f}")
         for j, n in enumerate(FORMS): fd = FORMS[:j + 1]; v = [g(fd, y) for y in YEARS]; p = v if j == 0 else [g(fd, y) - g(FORMS[:j], y) for y in YEARS]; say(f"  {n} {NAMES[n]}: {np.mean(v):+.1f}; {np.mean([g(fd, y, None, 1) for y in YEARS]):+.1f}; {np.mean([g(fd, y, None, 2) for y in YEARS]):.1f}%; {np.mean([g(fd, y, None, 3) for y in YEARS]):+.1f}" + ("" if j == 0 else f"   over the form before {np.mean(p):+.2f}, better in {sum(x > 0 for x in p)} of 9"))
 
-        def walk(years, skip=None):
-            """PLAN's ladder: start at F1; each step stays if it is better on average and in two thirds of the summers, else it is left out and the next is tried on what's left"""
-            fd = ["F1"]
-            for s in FORMS[1:]:
-                new = fd + [s]
-                if skip is not None and (tuple(new), years[0], skip) not in R["A"][f]["gain"]: q = [g(new, y) - g(fd, y) for y in years]      # an odd combination, without the held-out summer's own refit: said in the printout
-                else: q = [g(new, y, skip if tuple(fd) == tuple(FORMS[:len(fd)]) else None) - g(fd, y, skip if tuple(fd) == tuple(FORMS[:len(fd)]) else None) for y in years]
-                if np.mean(q) > 0 and sum(x > 0 for x in q) >= 2 * len(years) / 3 - 1e-9: fd = new
-            return fd
-        nest = {y: walk([z for z in YEARS if z != y], y) for y in YEARS}; full = walk(YEARS); lead = [g(nest[y], y) - t(y) for y in YEARS]; m, lo, hi = tr(lead); kd = {kk: np.mean([np.mean([R[k][f]["gain"][(tuple(nest[y]), y, None)][0] - R[k][f]["G"][("T", y)][0] for k in ls]) for y in YEARS]) for kk, ls in KIND.items()}; l3 = np.mean(lead[-3:]); eq = [g(nest[y], y, None, 3) - t(y, 3) for y in YEARS]
-        ok = lo > 0 and sum(x > 0 for x in lead) >= 7 and l3 >= 0 and min(kd.values()) >= 0 and np.mean(eq) > 0 and sum(x > 0 for x in eq) >= 6
-        say(f"  The ladder on all nine keeps: {', '.join(full)}. Walked without each summer: " + "; ".join(f"{y} {'+'.join(x[1:] for x in fd)}" for y, fd in nest.items()))
-        say(f"  RULE, the ladder's form (chosen without the summer it is scored on) over today's page: {m:+.1f} [{lo:+.1f}, {hi:+.1f}], better in {sum(x > 0 for x in lead)} of 9 (" + ", ".join(f"{y} {x:+.1f}" for y, x in zip(YEARS, lead)) + f"), 2021-2023 {l3:+.1f}, " + ", ".join(f"{a} {b:+.1f}" for a, b in kd.items()) + f"; equal numbers of men {np.mean(eq):+.1f}, better in {sum(x > 0 for x in eq)} of 9: {'PASSES' if ok else 'fails'}")
-        fx = tuple(full) if tuple(full) in R["A"][f]["gain"][("early", 2011)] else tuple(FORMS[:len(full)])
-        for lab_, key, ys in (("Checks, no rule: 2011-2014 at estimated prices", "early", EARLY), ("no summer within two years of the one scored", "purged", YEARS), ("earlier summers only", "walk", (2020, 2021, 2022, 2023))): v = [np.mean([R[k][f]["gain"][(key, y)][fx][0] - R[k][f]["G"][("T", y)][0] for k in LG]) for y in ys]; say(f"  {lab_}, {'+'.join(x[1:] for x in fx)} over today's page: {np.mean(v):+.1f} ({', '.join(f'{x:+.1f}' for x in v)})")
-        J[f] = dict(keeps=full, passes=bool(ok), lead=m, low=lo, by_year=dict(zip(map(str, YEARS), map(float, lead))), today=[float(t(y)) for y in YEARS], form=[float(g(full, y)) for y in YEARS], tenth=float(np.mean([g(full, y, None, 1) for y in YEARS])), ahead=float(np.mean([g(full, y, None, 2) for y in YEARS])), today_ahead=float(np.mean([t(y, 2) for y in YEARS])))
+        walk = lambda years, skip=None: ladder(lambda fd, y: g(fd, y, skip), years)
+        nest = {y: walk([z for z in YEARS if z != y], y) for y in YEARS}; full = walk(YEARS); lead = [g(nest[y], y) - t(y) for y in YEARS]; m, lo, hi = tr(lead); kd = {kk: np.mean([np.mean([R[k][f]["gain"][(nest[y], y, None)][0] - R[k][f]["G"][y][0] for k in ls]) for y in YEARS]) for kk, ls in KIND.items()}; l3 = np.mean(lead[-3:]); part = {q: [g(nest[y], y, None, PARTS.index(q)) - t(y, PARTS.index(q)) for y in YEARS] for q in ("eq", "real", "same")}; ap = tr([x for y, x in zip(YEARS, lead) if y in APART]); up = lambda v: sum(x > 0 for x in v)
+        rule = {"low end above 0": lo > 0, "7 of 9 summers": up(lead) >= 7, "2021-2023": l3 >= 0, "both kinds of league": min(kd.values()) >= 0, "equal numbers": np.mean(part["eq"]) > 0 and up(part["eq"]) >= 6, "real prices only": np.mean(part["real"]) > 0 and up(part["real"]) >= 6, "one position, 1-for-1": np.mean(part["same"]) >= 0}
+        if f == "long": rule["summers that share no season"] = ap[1] > 0
+        ok = all(rule.values()); say(f"  The ladder on all nine keeps: {', '.join(full)}. Walked without each summer: " + "; ".join(f"{y} {'+'.join(x[1:] for x in fd)}" for y, fd in nest.items()))
+        say(f"  RULE, the ladder's form (chosen without the summer it is scored on) over today's page: {m:+.1f} [{lo:+.1f}, {hi:+.1f}], better in {up(lead)} of 9 (" + ", ".join(f"{y} {x:+.1f}" for y, x in zip(YEARS, lead)) + f"), 2021-2023 {l3:+.1f}, " + ", ".join(f"{a} {b:+.1f}" for a, b in kd.items()) + "; " + "; ".join(f"{n} {np.mean(part[q]):+.1f}, better in {up(part[q])}" for q, n in (("eq", "equal numbers of men"), ("real", "every man at a real price"), ("same", "one position, 1-for-1"))) + f"; the five summers that share no season {ap[0]:+.1f} [{ap[1]:+.1f}, {ap[2]:+.1f}]")
+        say(f"  => {'PASSES' if ok else 'FAILS on ' + ', '.join(a for a, b in rule.items() if not b)}")
+        p = lambda fd, i: f"{np.mean([g(fd, y, None, i) for y in YEARS]):+.1f}"; say("  each form in trades of equal numbers / every man at a real price / one position, 1-for-1: T " + " / ".join(f"{np.mean([t(y, i) for y in YEARS]):+.1f}" for i in (3, 4, 5)) + "; " + "; ".join(f"to {fd[-1]} " + " / ".join(p(fd, i) for i in (3, 4, 5)) for fd in (tuple(FORMS[:j]) for j in range(1, 6))))
+        J[f] = dict(keeps=list(full), passes=bool(ok), rule={a: bool(b) for a, b in rule.items()}, lead=m, low=lo, by_year=dict(zip(map(str, YEARS), map(float, lead))), today=[float(t(y)) for y in YEARS], form=[float(g(full, y)) for y in YEARS], parts={q: list(map(float, v)) for q, v in part.items()}, tenth=float(np.mean([g(full, y, None, 1) for y in YEARS])), ahead=float(np.mean([g(full, y, None, 2) for y in YEARS])), today_ahead=float(np.mean([t(y, 2) for y in YEARS])))
     K = {a: np.array([np.mean([R[k]["kept"][y][a] for k in LG]) for y in range(2015, 2022)]) for a in ["T"] + [tuple(FORMS[:j]) for j in range(1, 6)]}; say("\nWhat the men still cost two summers later (real dynasty prices, summers 2015-2021): the favoured side's lead, % of a side's value: today's Hold " + f"{K['T'].mean():+.1f}; " + ", ".join(f"to {a[-1]} {v.mean():+.1f}" for a, v in K.items() if a != "T"))
     forms = {f: J[f]["keeps"] for f in HOR}
     with ProcessPoolExecutor(4) as ex: Z = {k: (r, sh) for k, r, sh in ex.map(other, [(raw, lab, k, shuffle, forms) for k in ALL8])}
-    say("\nLEAGUE SETTINGS. The ladder's form in eight leagues: its lead over today's page; and what reading the league's own settings adds over the plain league's points (12 teams, a point a catch, no premium, as many QB spots), % of a side's average points, nine summers")
+    say("\nLEAGUE SETTINGS. The ladder's form in eight leagues: its lead over today's page; and what reading the league's own points adds over the plain league's at the same prices (12 teams, a point a catch, no premium, as many QB spots), % of a side's average points, nine summers")
+    for f in HOR:
+        v = {c: np.mean([Z[k][0][(f, "checks")][c] for k in LG], axis=0) for c in ("early", "purged", "walk")}; say(f"  Checks of {'+'.join(x[1:] for x in forms[f])} over today's page, no rule, {'this season' if f == 'now' else 'seasons 2-3'}: " + "; ".join(f"{n} {v[c].mean():+.1f} ({', '.join(f'{x:+.1f}' for x in v[c])})" for c, n in (("early", "2011-2014 at estimated prices"), ("purged", "no summer within two years of the one scored"), ("walk", "earlier summers only, 2020-2023"))))
     names = {k: f"{l['teams']} teams, {'superflex' if l['sf'] else 'one QB'}, TE +{l['tep']:g}, {l['rec']:g} a catch, {l['RB']} RB {l['WR']} WR {l['fx']} flex" for k, l in ALL8.items()}
     for f in HOR:
         q = {k: np.array([[Z[k][0][(f, y)][1] - Z[k][0][(f, y)][0], Z[k][0][(f, y)][1] - Z[k][0][(f, y)][2]] for y in YEARS]) for k in ALL8}

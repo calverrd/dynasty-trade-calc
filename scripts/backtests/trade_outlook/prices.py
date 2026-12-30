@@ -70,6 +70,8 @@ def design(f):
 
 def main(raw, md, fd, fp, ktc, lab):
     P, by = people(raw); q = pd.read_csv(f"{raw}/db_playerids.csv", low_memory=False); ids = {str(m).split(".")[0].zfill(4): g for m, g in zip(q.mfl_id, q.gsis_id) if m == m and isinstance(g, str) and g in P.index}; rows = []
+    M = {y: json.load(open(f"{fd}/dynasty_{y}.json"))["meta"] for y in REAL}; opener = {2015: "09-10", 2016: "09-08", 2017: "09-07", 2018: "09-06", 2019: "09-05", 2020: "09-10", 2021: "09-09", 2022: "09-08", 2023: "09-07"}; assert all(M[y]["end_date"] < f"{y}-{opener[y]}" for y in REAL)      # every average closes before the season's first game
+    say("Drafts behind each summer's average, and their days: " + "; ".join(f"{y} {M[y]['total_drafts']}, {M[y]['start_date'][5:]} to {M[y]['end_date'][5:]}" for y in REAL))
     say("Real dynasty startup drafts (one QB, 12 teams), men matched / not matched: " + "; ".join(f"{y} {len(ffc(fd, by, y)[0])}" + (f" / {', '.join(ffc(fd, by, y)[1])}" if ffc(fd, by, y)[1] else "") for y in REAL))
     for y in YEARS:
         N, K = mfl(md, y, "N", ids), mfl(md, y, "K", ids); F = ffc(fd, by, y)[0] if y in REAL else {}
