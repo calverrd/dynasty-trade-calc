@@ -10,6 +10,15 @@
 - [ ] **Shadow-score P-04 hit window:** Switch to Years 1–3 in shadow mode and compare drift on prospects/buckets before promoting.
 
 ## Handoff Log
+### Dec 30, 5:00 p.m.: everything goes to 2.0 together after Week 18; the Draft Board's part built; J88 and J89 filed - Claude (Opus 5.6 builds)
+- **Owner:** the Draft Board should show the 2.0 prospect model; can't everything be switched once Week 18 is over? Answered: yes, together. "sounds good. there will be a lot of things that need to be switched over".
+- **The list:** `scripts/backtests/swap_check/SWITCH_LIST.md` and `readers.py` on `january-merge` (76e998e0, 31b25c25): 113 places, six of them need work first.
+- **Draft Board on Prospects 2.0 all year:** branch `board-two` 8236b8be (off `draft-live` f0190e32): draft-board.html, check_draft_night.mjs, check_draft_board.mjs, NOTES, NUMBERS N47 and N111. Tests: 60, 46, draft live 195, draft list 21, its maths 43, quick 13 of 13. Not for main before Jan 10.
+- **J88** (`january-merge` 88809e06, 6e8d24c1): odds that keep moving in Years 2 and 3, on 2.0's question. The biggest of the six gaps: Rookies 2.0 stops after the rookie year. Self-test 27. Not run.
+- **J89** (`scripts/backtests/draft_darts/`, this commit): dart throws for the draft guide. Self-test 8. Not run.
+- **Fable (high)** is reading J88 before its run, and the Draft Board.
+- `draft-live`, `board-two` and `january-merge` are backed up on GitHub.
+
 ### Dec 30, 4:00 p.m.: one site's four calls answered; the draft guide started (J87) - Claude (Opus 5.6 builds)
 - **The owner's calls:** one site; redraft and keeper pages in Obsidian Glass with orange where dynasty has blue; start when ready; the lineup box waits. `ONE_SITE_PLAN.md` version 3 has them, a step 1b for the look, and a section on the draft guide.
 - **The look:** a first draft sheet tried on the redraft site's own pages, in scratch only. Nothing in either repo's pages changed.
