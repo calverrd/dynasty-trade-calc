@@ -43,7 +43,7 @@ A rule written after the answer is no test. These have a reason to run and no fi
 - [x] **The ranges repair** (J60 with the TE and WR floors): J86, filed Dec 30 (`scripts/backtests/range_fix2/`). Two looks, step 4.
 - [x] **The weather shares** on the number shown now (J45 a): **moved to August.** Nothing reads them between Week 18 and September, the weather table has to be recounted from 2011 first (R79), and it needs a finished 2026 and the refit number, not an early start. File it with its code by August 1.
 - [x] **The rest-of-season model from 2011**: J83, filed Dec 30 (`scripts/backtests/ros_start/`). One look.
-- [x] **Second- and third-year players on 2.0's question**: J88, filed Dec 30 (`scripts/backtests/y24_update/`). One look on the classes 2011-2022 now, after Fable's read; if it passes, one on the class of 2023 in January, step 5, before that class goes into any fit (`build.py RAW OUT --jan`, `lab.py --jan OUT/rows.csv RAW`), and before the refit rewrites `rookies_v2/<pos>_ahead.csv`, which it reads.
+- [x] **Second- and third-year players on 2.0's question**: J88, filed Dec 30 (`scripts/backtests/y24_update/`). **Run once, Dec 30: doesn't pass** (better odds than today's update, a worse order of receivers). Today's Year 2-3 update stays for those men, labeled as the old question; nothing is run for this in January.
 - [x] A count of the looks against the year's eight a dataset (REGISTER):
 
   | Dataset | Planned for 2027 | Of 8 |
@@ -54,7 +54,7 @@ A rule written after the answer is no test. These have a reason to run and no fi
   | Waivers and injury fill-ins | the unseen look each is owed | 1 each |
   | Contenders and rebuilders | J50 one | 1 |
   | The class of 2024 | five questions in `open_2024.py`, three for the draft list, J81's buys (they passed Dec 30), four v3 exams | 12 or 13 on **one** class |
-  | The class of 2023, Years 2-4 | J88's stop, if it passes now. (Amendments 12 and 14 of Rookies 2.0 read its Years 2 and 3) | 1 |
+  | The class of 2023, Years 2-4 | ~~J88's stop~~ not needed, J88 didn't pass. (Amendments 12 and 14 of Rookies 2.0 read its Years 2 and 3) | 0 |
   | The classes of 2025 and 2026 | the same four v3 exams, for the record | 4 on what little they have played |
 
   No dataset is over. **The class of 2024 is the one to be careful with:** it isn't a dataset with eight looks but one class asked a dozen things, 77 drafted men. At that count one or two will come out well by luck. So each can only confirm or stop what was chosen before, as their plans say.
@@ -144,7 +144,7 @@ Each of these improves a model that step 5 retires. None is struck yet.
 | The switch of the old models to Years 1-3, and `labels.py` (section 1) | 2.0 has its own label on both pages. `labels.py`, `p04_lab.py` and their checks were never written |
 | R30's tiers, the 15+ cap for backs, R64's check by era, the move to best two seasons (runbook 16) | For the old odds. 2.0 already is best two, with tiers of its own |
 | Challenger M, its gate and its 2024 tripwire | It replaces the old rookie-year odds, which 2.0 replaces. **Unless** the Hold card stays on Years 2-3 |
-| ~~The shared Year 2-3 update (`y2_shared`)~~ | **Not off the list** (corrected Dec 30). It was here as "replaced by 2.0", but 2.0 has nothing for a man's second and third seasons. Either it runs as drafted, or lab J88 (filed Dec 30, `y24_update/`) builds the same thing for Years 2-4; one of the two, not both |
+| ~~The shared Year 2-3 update (`y2_shared`)~~ | **Not off the list** (corrected Dec 30). It was here as "replaced by 2.0", but 2.0 has nothing for a man's second and third seasons. Lab J88 built the same thing for Years 2-4 and didn't pass (Dec 30), so this row is open again as drafted: it answers the old question, on the update that stays. The owner's call whether it's worth a run |
 | The Hold card's rookie-odds test (`hold_read/ROOKIE_PLAN.md`) | Written for M's odds. The question is still good on the 2.0 odds: it needs a new plan |
 | WR EPA (JANUARY_SPEC) | **Not mine to strike:** it is frozen and filed to run. It challenges the old receiver odds. Two ways: run it as filed, for the record; or ask the same of Prospects 2.0 as a new look. Fable's view, then the owner's |
 | J17, J13, J7's old rule, the garbage-free shares, P1 / R4 / R2, J64 | Closed or recommended closed already (section 14) |

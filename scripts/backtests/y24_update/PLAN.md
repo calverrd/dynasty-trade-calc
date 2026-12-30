@@ -44,6 +44,15 @@ without each class is printed beside it: if it jumps about, that is told.
 Fable's second build, Gemini, and the owner's `push`, with the rest of the switch.
 **If it doesn't:** today's update stays for second- and third-year players, labeled as the old question, and the owner is told which part failed. No second form is tried on these classes.
 
+## Result (Dec 30 2026, the one run at 340bf33e; `lab.txt`, `lab.json`): DOES NOT PASS, on rule 4 alone
+950 drafted rookies of classes 2011-2022, 125 hits, each class by fits that never saw it.
+- **Rule 4 fails on the order of players.** Against today's update, on the men both have at the hit mark, the error is lower (-0.0228 [90% -0.0298, -0.0155]) and the order is worse: 94.6% of pairs right to 93.7% (-0.9 points [-1.3, -0.5]). It is the receivers: 95.4% to 92.8% [-3.0, -2.0]. Backs are level (94.2 to 94.3), tight ends (89.2 to 90.4 [-0.6, +3.2]) and quarterbacks (95.1 to 96.6 [+0.1, +3.1]) are not worse.
+- **The other seven parts hold.** Lower error than the number left standing in all four spans (-0.0528, -0.0675, -0.1144, -0.0706, every 97.5% range under 0), at every position, in 12 of 12 classes; said and did within 6 points in every band; the 70-90% band said 80.4% and did 80.5%; slopes 0.96 to 1.02; dealt careers +0.0144 [+0.0033, +0.0251].
+- **It would have moved from Game 1** at every position, with or without each class. Read nothing into it: the form didn't pass.
+- A pass of rule 5 was to be read as weak ("What I had seen before filing").
+
+**What follows, as filed:** today's update stays for second- and third-year players and is labeled as the old question; no second form is tried on these classes; the class of 2023 isn't read for this in January. Today's update against the number left standing, on its 732 men: error -0.0833 [-0.1165, -0.0528], pairs in order 88.2% to 94.6%: it earns its place.
+
 ## Mended before the run (Dec 30, after Fable's read: FIX FIRST)
 Fable built the chain and the levels a second time by brute force, matched the rows, and found no leak. The form is as filed; a dry run gives the same errors to the last digit before and after these mends.
 - **Rule 5 wasn't what it said it was.** It claimed Amendment 6's rule word for word and read only the hit mark, one weight a moment, with Year 4's games in. Now it is that rule.
