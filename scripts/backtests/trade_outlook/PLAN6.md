@@ -40,3 +40,14 @@ Shuffled results (this season's dealt among men of one position and nearly one r
 After Fable's points (Dec 29, code d90d0b67), the same trial once more: the order figures don't move (fit +0.046 and +0.058, ours +0.254 and +0.099), and ours now fails for both kinds of team on "not at the partner's cost". The fit score passes for rebuilders and fails for contenders.
 
 **Fable's second check (Dec 29):** nothing to fix here. A note it asked for: the fit score passes for rebuilders on shuffled results too, so the shuffle is no null for it either (a price at a position still leads to what it led to). Nothing is subtracted from a real figure; the rule on the real results decides alone, and the report prints both.
+
+## Result (Dec 29 2026, once, code 3715181f; out/partner.txt)
+432 teams, summers 2015-2023, 11 partners each in 12-team leagues. The figure is the rank correlation between the read and what a partner's five trades did for my team.
+
+| Read | Contenders, this season | Shuffled | Rebuilders, seasons two and three | Shuffled |
+|---|---|---|---|---|
+| The page's fit score | +0.016 [−0.030, +0.062], 5 of 9: **fails** | +0.046, 7 of 9 | +0.078 [+0.014, +0.142], 6 of 9: **fails** on 7 of 9 | +0.058, 7 of 9 |
+| The Finder's own score | +0.032 [−0.008, +0.072], 5 of 9: **fails** | +0.008, 2 of 9 | +0.031 [−0.020, +0.082], 6 of 9: **fails** | −0.068, 1 of 9 |
+| Our lineup reading | +0.237 [+0.175, +0.298], 9 of 9: **fails** on the partner's cost (−0.106) | +0.254, 9 of 9 | +0.053 [−0.022, +0.129], 7 of 9: **fails** | +0.099, 8 of 9 |
+
+Nothing passes, so nothing replaces the fit score, and it wasn't shown to pick the right partner for either kind of team. For rebuilders it leans the right way (its top third of partners did 0.19 points of % better than all of them) without getting to 7 of 9 summers. Ours finds the partners a contender gains most from, and they are the ones who lose. **What follows, as filed:** the page says the fit score wasn't shown to pick the right partner; its reasons ("you need RB, they have RB") stay.

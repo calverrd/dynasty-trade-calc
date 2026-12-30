@@ -69,3 +69,26 @@ I had written that a real pass "has to be read against" the shuffled +0.29. That
 > The shuffled +0.29 is not a bar, and nothing is subtracted from the real figure. The shuffle takes away what today's Finder itself reads (age, last season): today's list gains +0.13 for a rebuilder on shuffled results and +0.54 on real ones (J74). So +0.29 is a lead over a Finder without its own reading, and a real lead can be smaller and still be a gain. The six points on the real results decide, alone. The shuffled run shows two things only: the rule can be passed, and a price at a position is enough to pass it. A pass is reported as "the Finder makes too little of a price at a position", never as "our reading knows more than the price". The report prints the real and the shuffled lead side by side, each with today's list's own gain.
 
 Taken with it: the real run writes its files before it checks today's averages against J74's (a mismatch there would have left results on screen and no lock); the page itself is among the files that must be committed; five breaks its checker got past check_mix.py are caught now. Plain about the seasons: the classes of 2024 and 2025 are in the season files of 2024 and 2025, so they can move the replacement level; no man of theirs is priced, traded or graded. No real result had been read.
+
+## Result (Dec 29 2026, once, code 3715181f; out/mix.txt)
+108 leagues, summers 2015-2023, 216 contending and 216 rebuilding teams, results through 2025. A gain is in % of what my team scored without the trade, 12 trades a team.
+
+| Part A | Today's list | With our reading | Lead (97.5% each way) | Summers | Partner, today → new | Verdict |
+|---|---|---|---|---|---|---|
+| Contenders, this season | +0.84 | +1.06 | +0.22 [+0.02, +0.41] | 7 of 9 | −0.20 → −0.37 | **fails** on 5, the partner |
+| the same, shuffled | +1.02 | +1.22 | +0.20 [−0.01, +0.40] | 7 of 9 | −0.23 → −0.42 | fails |
+| Rebuilders, seasons two and three | +0.54 | +0.54 | −0.00 [−0.19, +0.19] | 5 of 9 | +0.25 → +0.14 | **fails** on 1 to 4 |
+| the same, shuffled | +0.13 | +0.42 | +0.29 [+0.16, +0.42] | 9 of 9 | +0.50 → +0.26 | passes |
+
+Contenders: what our reading adds comes out of the partner, so he'd have less reason to say yes. Rebuilders: the Finder already has it. The shuffled lead is there because the shuffle takes away what the Finder reads (age, last season); on real results there is nothing left to add. **Today's Finder stays, and its order isn't worked on again until 2026 can be scored.**
+
+| Part B | This goal | Closest Value Swaps | Lead | Summers | Partner, Closest → this | Verdict |
+|---|---|---|---|---|---|---|
+| Win now, contenders | +0.84 | +0.85 | −0.01 [−0.10, +0.09] | 5 of 9 | −0.20 → −0.20 | **fails** |
+| Rebuild, rebuilders | +0.54 | +0.48 | +0.05 [−0.12, +0.23] | 5 of 9 | +0.22 → +0.25 | **fails** |
+| Chance at a Hit (2.0 odds), contenders | +0.82 | +0.85 | −0.03 [−0.15, +0.08] | 4 of 9 | −0.20 → −0.40 | **fails** |
+| Chance at a Hit (2.0 odds), rebuilders | +0.94 | +0.48 | +0.45 [+0.23, +0.68] | 8 of 9 | +0.22 → −0.06 | **fails** on 5, the partner |
+
+- Question 1: Closest Value Swaps stays the goal the Finder opens on. The goal that fits the team does as well, no better.
+- Question 2: no pass. For a rebuilder Chance at a Hit on the 2.0 odds has the largest gain of any list here, twice Closest's, +27.8% at the market two summers later against +13.5% (2015-2021). It misses the rule filed for it on one point: the partner ends 0.06% down where Closest leaves him 0.22% up. 2022 and 2023 were even (−0.04, +0.02). On shuffled results its lead was +0.16 and failed on more points. The rule stands: it isn't a pass. It is the first thing to look at when the summer of 2024 can be graded, with the same rule, and the owner hears both sides of it.
+- I had expected little from the odds (J73 found they add nothing to a price once age and last season are read). In a list of trades they did more than that. Why isn't tested.
