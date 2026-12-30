@@ -1,4 +1,5 @@
 name: Weekly projections
+run-name: "${{ (github.event.schedule || inputs.slot) && format('Weekly projections [{0}]', github.event.schedule || inputs.slot) || 'Weekly projections' }}"
 
 # Builds data/proj.json (scripts/proj/build_proj.py): our projection for every active QB / RB / WR / TE for the next
 # unplayed week, from nflverse box scores, snaps, xFP, injury reports and Vegas lines. The page blends it with
@@ -29,20 +30,48 @@ on:
     - cron: "5 19 * 1,9-12 0"
     - cron: "5 20 * 1,9-12 0"
   workflow_dispatch:
+    inputs:
+      slot:
+        description: "Leave empty (the clock fills in the cron line it starts)"
+        default: ""
 
 permissions:
   contents: write
+  actions: read      # the slot job reads this job's own runs
 
 concurrency:
   group: proj-refresh
   cancel-in-progress: false
 
 jobs:
+  # (Dec 30) the clock (scripts/clock) starts this job on time; GitHub's own start for the same cron line comes hours later. Is that work done already?
+  slot:
+    if: github.event.schedule || inputs.slot
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      go: ${{ steps.look.outputs.go }}
+    steps:
+      - uses: actions/checkout@v6
+        continue-on-error: true
+        with:
+          ref: main
+          sparse-checkout: scripts/clock
+          sparse-checkout-cone-mode: false
+      - id: look
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SLOT: ${{ github.event.schedule || inputs.slot }}
+        run: python3 scripts/clock/clock.py gate
+
   # (patch 106) the Sunday inactives runs: each window has a daylight-time cron (15:41 / 19:05 UTC = 11:41am / 3:05pm
   # EDT) and a standard-time cron (16:41 / 20:05 UTC = 11:41am / 3:05pm EST); go only on the one that matches today's
   # Eastern offset. Decided by the cron's name, not the clock, so a late start from GitHub's queue still runs.
   # Every other trigger always goes.
   gate:
+    needs: slot
+    if: ${{ !cancelled() && needs.slot.outputs.go != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -51,23 +80,20 @@ jobs:
       - name: Inactives window
         id: win
         env:
-          EVENT: ${{ github.event_name }}
-          CRON: ${{ github.event.schedule }}
+          CRON: ${{ github.event.schedule || inputs.slot }}
         run: |
           go=true
           off=$(TZ=America/New_York date +%z)
-          if [ "$EVENT" = "schedule" ]; then
-            case "$CRON" in
-              "41 15 * 1,9-12 0"|"5 19 * 1,9-12 0") [ "$off" = "-0400" ] || go=false ;;
-              "41 16 * 1,9-12 0"|"5 20 * 1,9-12 0") [ "$off" = "-0500" ] || go=false ;;
-            esac
-          fi
-          echo "event $EVENT, cron '$CRON', Eastern $(TZ=America/New_York date '+%a %H:%M %z'): go=$go"
+          case "$CRON" in
+            "41 15 * 1,9-12 0"|"5 19 * 1,9-12 0") [ "$off" = "-0400" ] || go=false ;;
+            "41 16 * 1,9-12 0"|"5 20 * 1,9-12 0") [ "$off" = "-0500" ] || go=false ;;
+          esac
+          echo "cron '$CRON', Eastern $(TZ=America/New_York date '+%a %H:%M %z'): go=$go"
           echo "go=$go" >> "$GITHUB_OUTPUT"
 
   proj:
     needs: gate
-    if: needs.gate.outputs.go == 'true'
+    if: ${{ !cancelled() && needs.gate.outputs.go == 'true' }}      # !cancelled(): without it a skipped slot job (a manual run) would skip this one too
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:

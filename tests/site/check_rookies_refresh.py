@@ -56,12 +56,12 @@ ok("6. a changed week file is refused", "aren't the ones" in R.passed(D["season"
 ok("6b. before the season is over his odds stop at game 15 (QB 16), however many games his teams have played", [R.shown(k, one) for k, one in ((3, False), (15, False), (16, False), (17, False), ("16", False), (15, True), (16, True), (17, True))] == [3, 15, 15, 15, 15, 15, 16, 16])
 bad = [r[0] for p, v in D["pos"].items() if not v["over"] for r in v["rows"] if r[1] == D["season"] and (len(r[v["fields"].index("v")]) != R.shown(r[v["fields"].index("k")], p == "QB") or None in r[v["fields"].index("v")])]; ok("6b. on the page: a number after every game that counts, none missing", not bad, bad[:5])
 
-def one_game_more(broken=False):
-    """the real builder on a copy of the site, with one more team game for a rookie whose odds after game 15 are in (this season's, not a QB); None when there's nobody (a season just started or over). broken: the builder as it was before Dec 29"""
+def one_game_more(broken=False, order=("wr", "rb", "te")):
+    """the real builder on a copy of the site, with one more team game for a rookie whose odds after game 15 are in (this season's, not a QB; the first position in order that has one); None when there's nobody (a season just started or over). broken: the builder as it was before Dec 29"""
     with tempfile.TemporaryDirectory() as d:
         shutil.copytree(os.path.join(ROOT, "scripts", "backtests"), os.path.join(d, "scripts", "backtests"), ignore=lambda at, names: [n for n in names if n.startswith("locked") or (at.endswith("backtests") and n not in ("rookies_v2", "prospects_v3", "refresh"))]); [os.symlink(os.path.join(ROOT, "scripts", n), os.path.join(d, "scripts", n)) for n in os.listdir(os.path.join(ROOT, "scripts")) if n != "backtests"]; os.makedirs(os.path.join(d, "data")); shutil.copy(os.path.join(ROOT, "data", "rookie-y2.json"), os.path.join(d, "data"))
         lab = os.path.join(d, "scripts", "backtests", "rookies_v2"); who = None
-        for p in ("wr", "rb", "te"):
+        for p in order:
             f = os.path.join(lab, f"{p}_current.csv"); T = list(csv.DictReader(open(f, encoding="utf-8"))); r = next((r for r in T if r["yr"] == str(D["season"]) and r["y1"] == "" and r.get("y24_g15")), None)
             if r and not who:
                 r["team_games"] = "16"; who = (p.upper(), r["name"])
@@ -71,10 +71,11 @@ def one_game_more(broken=False):
         q = subprocess.run([sys.executable, os.path.join(lab, "make_beta_json.py")], capture_output=True, text=True); f = os.path.join(d, "data", "rookies-beta.json"); row = None
         if q.returncode == 0: v = json.load(open(f, encoding="utf-8"))["pos"][who[0]]; row = next(dict(zip(v["fields"], r)) for r in v["rows"] if r[0] == who[1] and r[1] == D["season"])
         return q.returncode, who, row, q.stderr[-300:]
-lib = all(importlib.util.find_spec(m) for m in ("pandas", "sklearn")); a, b = (one_game_more(), one_game_more(True)) if lib else (None, None)
+lib = all(importlib.util.find_spec(m) for m in ("pandas", "sklearn")); a, b, te = (one_game_more(), one_game_more(True), one_game_more(order=("te",))) if lib else (None, None, None)
 if not lib: print("     6b. (pandas or scikit-learn isn't installed: the builder isn't run here)")
 elif a is None: print("     6b. (nobody this season has odds after game 15 yet, or the season is over: the builder isn't run on a 16-game rookie today)")
 else: ok("6b. the builder itself, on a rookie with 16 team games before the season is over: it finishes, says 16 games and shows 15 numbers", a[0] == 0 and a[2]["k"] == 16 and len(a[2]["v"]) == 15 and None not in a[2]["v"], a); ok("6b. (as it was before the fix, it stops there)", b[0] != 0 and "TypeError" in b[3], b)
+if te: ok("6b. a tight end whose teams have played 16 games before the season is over keeps his draft-day odds: his page numbers don't start moving until game 16 is counted", te[0] == 0 and te[2]["k"] == 16 and te[2]["h"] == te[2]["dd"], te)
 
 # ---------------------------------------------------------------- 7. what changed
 NOW, W = D["season"], D["through"]; text = open(os.path.join(LAB, "wr_weeks.csv"), encoding="utf-8").read(); H, *body = text.splitlines(); at = {c: i for i, c in enumerate(H.split(","))}; mine = [i for i, l in enumerate(body) if l.split(",")[at["yr"]] == str(NOW)]
@@ -140,9 +141,9 @@ for name, b in {"the fits stop with an error": {**good, "current.py": fail}, "se
 
 # ---------------------------------------------------------------- 9. its job in the workflow
 flow = open(os.path.join(ROOT, ".github", "workflows", "stats-refresh.yml"), encoding="utf-8").read(); jobs = dict(re.findall(r"^  (\w+):\n((?:(?:    .*|\s*|  #.*)\n)+)", flow[flow.index("\njobs:"):] + "\n", re.M)); beta, live = jobs.get("beta", ""), jobs.get("stats", ""); code = lambda t: "\n".join(l for l in t.splitlines() if not l.strip().startswith("#"))
-ok("9. two jobs: the live refresh, then the beta once it is over, whichever way it ended", list(jobs) == ["stats", "beta"] and re.search(r"^    needs: stats$", beta, re.M) and re.search(r"^    if: \$\{\{ !cancelled\(\) \}\}$", beta, re.M) and "needs" not in code(live) and "timeout-minutes" in beta, list(jobs))
+ok("9. two jobs: the live refresh, then the beta once it is over, whichever way it ended", list(jobs) == ["slot", "stats", "beta"] and re.search(r"^    needs: \[slot, stats\]$", beta, re.M) and re.search(r"^    if: \$\{\{ !cancelled\(\) && needs\.slot\.outputs\.go != 'false' \}\}$", beta, re.M) and re.search(r"^    needs: slot$", live, re.M) and "timeout-minutes" in beta, list(jobs))
 ok("9. it starts from main as it is by then", re.search(r"uses: actions/checkout@v\d+\n        with:\n          ref: main\n", beta)); ok("9. the live job never touches the beta's files or scripts", not re.search(r"rookies-beta|rookies_v2", code(live)))
-cmd = re.search(r"run: (python scripts/backtests/rookies_v2/refresh\.py .*)", beta); slots = re.findall(r'^    - cron: "(.+)"', flow, re.M); ok("9. it runs refresh.py --weekly, with --last-slot on Wednesday's slot alone", bool(cmd) and " --weekly " in cmd[1] and f"github.event.schedule == '{slots[-1]}' && '--last-slot'" in cmd[1] and slots[-1].endswith(" 3"), cmd and cmd[1])
+cmd = re.search(r"run: (python scripts/backtests/rookies_v2/refresh\.py .*)", beta); slots = re.findall(r'^    - cron: "(.+)"', flow, re.M); ok("9. it runs refresh.py --weekly, with --last-slot on Wednesday's slot alone", bool(cmd) and " --weekly " in cmd[1] and f"(github.event.schedule || inputs.slot) == '{slots[-1]}' && '--last-slot'" in cmd[1] and slots[-1].endswith(" 3"), cmd and cmd[1])
 add = re.search(r"git add (.*)", beta)[1].split(); names = [x for a in add for x in (lambda m: [f"{m[1]}{p}_{k}.csv" for k in m[3].split(",") for p in m[2].split(",")] if m else [a])(re.match(r"(.*/)\{(.+?)\}_\{(.+?)\}\.csv$", a))]; want = {"data/rookies-beta.json"} | {f"scripts/backtests/rookies_v2/{f}" for f in FILES}
 ok(f"9. it commits the {len(want)} files the run writes and no others", set(names) == want and all(os.path.exists(os.path.join(ROOT, f)) for f in names), (sorted(set(names) ^ want)))
 pins = dict(re.findall(r"(numpy|pandas|scikit-learn)==([\d.]+)", beta)); ok(f"9. with the libraries pinned: {pins}", len(pins) == 3)

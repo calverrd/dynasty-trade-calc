@@ -14,7 +14,8 @@
 //   moments  game time, after the season, May, Week 1 of the next season, after the draft
 //   phone    Back, and no sideways scroll on any of the five kinds of card
 //   settled  a class's third season is over (J27): its Year 2-3 odds end with it, and what each man did counts
-//   nosync   Sleeper doesn't answer: the built-in players, who carry no Sleeper ID and no KTC key, still get their own stats and true words
+//   nosync   Sleeper doesn't answer and there's no price list either: the built-in players, who carry no Sleeper ID and no KTC key, still get their own stats and true words;
+//            Sleeper down by itself (Dec 29: the price list still loads): everyone on it, with his own stats and KTC's words
 //   resync   a load builds a new list of players: a card opened before anyone's value was in and an open search end up on their own man, and with the
 //            values in another order the trade, the Finder's player and every name and + button on 11 screens stay on theirs (check_sync.mjs has the rest)
 // Usage: PW_MODULE=<playwright> [CHROME_PATH=] OFFLINE=1 [TW_CSS=] [ONLY=ids,odds,..] [V=1: list passes too] node tests/site/check_card.mjs [root]
@@ -36,7 +37,7 @@ const want = s => !ONLY.length || ONLY.includes(s);
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 const disk = f => JSON.parse(fs.readFileSync(path.join(FIX, f), 'utf8'));
 // files: { path: json => json } on top of the moment's own; gate: { path: promise } answers once the promise resolves; down: hosts that don't answer; early: don't wait for the league; league: false = nobody has saved one here
-async function open(M, { width = 1280, files = {}, gate = {}, down = null, early = false, league = true } = {}) {
+async function open(M, { width = 1280, files = {}, gate = {}, down = null, gone = null, early = false, league = true } = {}) {
   const B = buildMoment(FIX, M), ctx = await browser.newContext({ viewport: { width, height: 900 }, timezoneId: 'America/Chicago', hasTouch: width < 640, isMobile: width < 640 }), page = await ctx.newPage(), errs = [], n = {};
   await page.clock.setFixedTime(new Date(M.now));
   page.on('pageerror', e => errs.push(String(e.message || e).slice(0, 220)));
@@ -47,6 +48,7 @@ async function open(M, { width = 1280, files = {}, gate = {}, down = null, early
     const url = route.request().url(), u = new URL(url), f = u.pathname.slice(1); n[u.host.startsWith('localhost') ? f : u.host + u.pathname] = (n[u.host.startsWith('localhost') ? f : u.host + u.pathname] || 0) + 1;
     if (gate[f]) await gate[f];
     if (down && down.test(u.host)) return route.abort();
+    if (gone && u.host.startsWith('localhost') && gone.test(f)) return route.fulfill({ status: 404, body: '' });
     if (u.host.startsWith('localhost')) {
       const fp = path.join(ROOT, f); let o = null;
       if (B.files[f] && fs.existsSync(fp)) o = B.files[f](JSON.parse(fs.readFileSync(fp, 'utf8')));
@@ -274,7 +276,7 @@ try {
     let who = null, freeL, freeD; const gate = { 'data/lines.json': new Promise(r => { freeL = r; }), 'data/depth-chart.json': new Promise(r => { freeD = r; }) };
     // a starting WR the daily file has healthy, made Questionable in the depth-chart file (the only one that carries it at his position)
     const files = { 'data/depth-chart.json': d => { const ci = Object.fromEntries(d.cols.map((c, i) => [c, i])), day = disk('depth.json'), kt = new Set(disk('ktc.json').players.map(p => String(p.sleeperId))); outer: for (const L of Object.values(d.teams)) for (const r of L) { const id = String(r[ci.sid]); if (['LWR', 'RWR'].includes(r[ci.slot]) && Number(r[ci.o]) === 1 && kt.has(id) && !(day.inj || {})[id] && !(day.out || {})[id]) { r[ci.inj] = 'Questionable'; who = id; break outer; } } return d; } };
-    const S = await open(NOW, { files, gate }), { ev } = S, head = () => ev(`document.getElementById('pmnHeader').innerText.replace(/\\s+/g, ' ')`), rank = async () => ((await ev(`document.getElementById('pmnOverview').innerText.replace(/\\s+/g, ' ')`)).match(/Sched #(\d+)/) || [])[1] || '';
+    const S = await open(NOW, { files, gate }), { ev } = S, head = () => ev(`document.getElementById('pmnHeader').innerText.replace(/\\s+/g, ' ')`), rank = async () => ((await ev(`document.getElementById('pmnOverview').innerText.replace(/\\s+/g, ' ')`)).match(/(?:together: \w+, |Sched )#(\d+)/) || [])[1] || '';   // (Dec 30) "Weeks 15–17 together: average, #20 of 32" since the block with his ranks and his game
     await ev(`(async () => { await statsLoad(); await statsLoad(STATS.index.current); await loadHistory(); projLoad(); frLoad(); scoutReportLoad(); tradeCountsLoad(); await loadSched(STATS.index.current); return 1; })()`); for (let i = 0; i < 40 && !(await ev(`!!(PROJ.doc && SCHED.data && FR && SCOUT_RPT)`)); i++) await sleep(150);
     const ids = await ev(`P.filter(p => p && !p.pick && (V[p.id] || 0) > 0 && ['RB', 'WR', 'TE'].includes(p.pos) && p.team && p.team !== 'FA').slice(0, 25).map(p => p.id)`), early = [];
     for (const id of ids) { await S.card(id, 'overview'); early.push(await rank()); }
@@ -341,7 +343,7 @@ try {
   });
   await part('nosync', async () => {
     // (Dec 22) with no sync the pool is the site's built-in list. Its cards said "No 2026 regular-season games." and "not on KeepTradeCut"
-    const S = await open(NOW, { down: /sleeper/ }), { ev } = S; await S.warm();
+    const S = await open(NOW, { down: /sleeper/, gone: /^(ktc\.json|data\/fc)/ }), { ev } = S; await S.warm();
     const L = await ev(`P.filter(p => p && !p.pick).map(p => [p.id, p.name, p.pos, String(p.sleeperId || p.sid || ''), p.k])`), pk = await ev(`P.find(p => p && p.pick).id`);
     ok(`nosync: this is the built-in list (${L.length} players, no Sleeper IDs)`, !!(await ev('SYNC_FAILED')) && L.length > 5 && L.every(x => !x[3] && x[4] > 0), L.slice(0, 2));
     // the truth, from the file on disk: how many games he has through the last finished week
@@ -351,10 +353,14 @@ try {
     ok(`nosync: "this season" and the Stats tab have his games, as in the stats file (${L.length} players)`, !bad.length, `${bad.length}: ${bad.slice(0, 3).join('; ')}`); ok('nosync: nobody who has played reads "No 2026 regular-season games"', !words.length, words.join(', '));
     val.push(['a pick', await S.card(pk, 'value')]); const no = val.filter(([, t]) => /is not on KeepTradeCut|fewer than 2 days|not enough FantasyCalc history/.test(t) || !/KeepTradeCut's values haven't loaded/.test(t));
     ok(`nosync: the Value tab says the values haven't loaded, not that he "is not on KeepTradeCut" (${val.length} cards)`, !no.length, `${no.length}: ${no.slice(0, 1).map(x => `${x[0]}: ${x[1].slice(-260)}`)}`);
-    const er = S.errs.filter(e => !/^console: Sync error: TypeError: Failed to fetch/.test(e)); ok('nosync: no page errors but the failed sync itself', !er.length, er.slice(0, 2).join(' | ')); await S.ctx.close();
+    const er = S.errs.filter(e => !/^console: Sync error: (TypeError: Failed to fetch|Error: FantasyCalc values unavailable)/.test(e)); ok('nosync: no page errors but the failed sync itself', !er.length, er.slice(0, 2).join(' | ')); await S.ctx.close();
+    // (Dec 29) Sleeper down by itself: the price list is loaded all the same, so nobody reads "haven't loaded", and a man's games are his own (by Sleeper ID)
+    { const D = await open(NOW, { down: /sleeper/ }); await D.warm(); const Z = (await D.ev(`P.filter(p => p && !p.pick && p.ktcKey && p.sleeperId).map(p => [p.id, p.name, String(p.sleeperId)])`)), at = {}; Object.values(disk('data/stats/2026.json').players).forEach(x => { if (x.sl) at[String(x.sl)] = x.rows.filter(r => r[0] < NOW.week).length; });
+      const some = Z.filter((x, i) => i % 8 === 0 && at[x[2]]), wrong = []; for (const [id, n, sl] of some) { const o = await D.card(id, 'overview'), v = await D.card(id, 'value'); if ((o.match(/(\d+) G · /) || [])[1] !== String(at[sl]) || /haven't loaded|is not on KeepTradeCut/.test(v)) wrong.push([n, at[sl], (o.match(/(\d+) G · |No 2026[^.]*/) || [])[0], v.slice(-120)]); }
+      ok(`nosync: Sleeper down by itself: the price list's players (${Z.length}), each with his own games and KTC's own words (${some.length} looked at)`, !!(await D.ev('SYNC_FAILED')) && Z.length > 300 && some.length > 25 && !wrong.length, wrong.slice(0, 3)); await D.ctx.close(); }
     // (Dec 29, Fable) nothing warmed: with no league the card itself has to ask for the projections, also for a man with no game yet
     { const C = await open(NOW, { league: false, early: true }), cold = await C.ev('!PROJ.doc && !PROJ.loading'); await C.ev(`(async () => { await statsLoad(); await statsLoad(STATS.index.current); statsPlFor = () => null; return 1; })()`); const id = await C.ev(`P.filter(p => p && !p.pick && p.pos === 'QB').sort((a, b) => (V[b.id] || 0) - (V[a.id] || 0))[0].id`), asked = C.n['data/proj.json'] || 0; await C.ev(`(openPlayerModal(${id}), 1)`); let t = ''; for (let i = 0; i < 40 && !/Week \d+ proj/.test(t); i++) { await sleep(250); t = await C.page.evaluate(() => document.getElementById('pmnOverview').innerText.replace(/\s+/g, ' ')); }
-      ok('nosync: no league saved, and a card opened first, on a man with no game yet, loads his projection by itself', cold && !asked && /No \d{4} regular-season games\./.test(t) && /Week \d+ proj [\d.]+/.test(t), [cold, asked, t.slice(0, 200)]); await C.ctx.close(); }
+      ok('nosync: no league saved, and a card opened first, on a man with no game yet, loads his projection by itself', cold && !asked && /No \d{4} regular-season games\./.test(t) && /Where he ranks\s*Week \d+\s*(QB|RB|WR|TE)\d+\s*[\d.]+ pts/i.test(t), [cold, asked, t.slice(0, 200)]); await C.ctx.close(); }
     // and once a sync is in, both go back to the strict rule: an ID that isn't in the pool opens nobody's card, and "not on KeepTradeCut" is said of the players it lacks
     const T = await open(NOW), e2 = T.ev; await T.warm(); const own = await e2(`(p => [p.name, statsPid('999999999', { n: p.name, pos: p.pos, ssn: 2026 }), statsPid(String(p.sleeperId), { n: p.name, pos: p.pos, ssn: 2026 }) === p.id])(P.find(p => p && !p.pick && p.sleeperId && (V[p.id] || 0) > 0))`);
     ok("nosync: after a sync, another man's Sleeper ID never opens a namesake's card", own[1] == null && own[2] === true, own); const off = await e2(`P.filter(p => p && !p.pick && (V[p.id] || 0) > 0).map(p => [p.name, !!p.ktcKey, pmNoteTxt(p, 'ktc', 'KTC')])`), none = off.filter(x => !x[1]);

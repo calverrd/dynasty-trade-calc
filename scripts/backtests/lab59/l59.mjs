@@ -5,16 +5,16 @@
 //        node scripts/backtests/lab59/l59.mjs --selftest                     (made-up seasons from tests/site/fixture.mjs;
 //                                                                              an end-to-end check of the code only)
 import fs from 'fs'; import path from 'path'; import crypto from 'crypto'; import { fileURLToPath } from 'url';
-import { loadCore, builtInRules, coreSource } from '../playoff_odds/po_core.mjs';
+import { loadCore, builtInRules, coreSource } from '../playoff_odds/po_core.mjs'; import { lgCode } from '../../my_leagues.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(HERE, '../../..');
 const HTML = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const SHA = crypto.createHash('sha256').update(HTML).digest('hex').slice(0, 16);
 const playoffOdds = loadCore(HTML), BUILT = builtInRules(HTML);
 const playoffSeeds = new Function(`${coreSource(HTML).fns.find(f => f.startsWith('function playoffSeeds('))}; return playoffSeeds;`)();
-const LR = {};   // LEAGUE_RULES: season id -> rule object
-{ const i = HTML.indexOf('const LEAGUE_RULES = {'), blk = HTML.slice(i, HTML.indexOf('};', i));
-  for (const [, id, name] of blk.matchAll(/'(\d+)':\s*([A-Z_]+)/g)) { if (!BUILT[name]) throw new Error(`unknown rule ${name}`); LR[id] = BUILT[name]; } }
+const LR = {}, ruleOf = lid => LR[lid] || HOUSE[lgCode(lid, HTML)] || null;   // season id -> rule object: by the page's one-way code of the ID (HOUSE; Dec 30 2026, was LEAGUE_RULES by the ID itself). LR: the self-test's
+const HOUSE = Object.fromEntries(['B', 'C'].flatMap(k => { const name = (HTML.match(new RegExp(`HOUSE_${k} = \\{ rules: ([A-Z_]+)`)) || [])[1]; if (!BUILT[name]) throw new Error(`no rules for HOUSE_${k}`);
+  return [...HTML.slice(HTML.indexOf('const HOUSE = {')).split('\n')[0].matchAll(new RegExp(`'(\\w+)': HOUSE_${k}`, 'g'))].map(m => [m[1], BUILT[name]]); }));
 const N_SIM = 3000, SELFTEST = process.argv.includes('--selftest');
 
 // ---------------------------------------------------------------- data
@@ -40,7 +40,7 @@ const seasons = [], taken = new Set();   // a season reached from two starting i
 for (const s0 of starts) {
   const chain = []; let id = s0; const seen = new Set();
   while (id && !seen.has(String(id))) { seen.add(String(id)); const S = await loadSeason(id); if (!S) break; chain.push(S); id = S.lg.previous_league_id; }
-  const rule = chain.map(S => LR[S.lid]).find(Boolean) || null;   // a league's custom rule covers its whole chain
+  const rule = chain.map(S => ruleOf(S.lid)).find(Boolean) || null;   // a league's custom rule covers its whole chain
   chain.forEach(S => { S.rule = rule; if (S.lg.status === 'complete' && S.wb.length && !taken.has(S.lid)) { taken.add(S.lid); seasons.push(S); } });
 }
 

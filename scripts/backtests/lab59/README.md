@@ -19,7 +19,7 @@ The log prints pooled numbers only, and nothing is committed. In order, it print
 
 **Files:**
 - `l59.mjs`: the runner. `node scripts/backtests/lab59/l59.mjs LEAGUE_ID ...`; the workflow passes the
-  DEFAULT_LEAGUES ids. `--selftest` runs it on made-up seasons from tests/site/fixture.mjs.
+  owner's league ids (the secret MY_LEAGUES; scripts/my_leagues.mjs). `--selftest` runs it on made-up seasons from tests/site/fixture.mjs.
 - `l59_selftest_out.txt`: the self-test printout. It's an end-to-end check of the code, not evidence: the made-up
   brackets are built from the same seeding logic, so step 0 (b) and Part B must pass on them.
   - With `L59_BREAK=1`, one made-up bracket gets a team that missed the playoffs. Step 0 (b) then reports 0 of 1, and

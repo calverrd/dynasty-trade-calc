@@ -901,7 +901,7 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   reads by name, check_data.py only reads the newest file's date). `tests/site/check_chart.mjs`: new J5 check fails on the
   old page and passes on the new one; its other 3 failures (Tier Grid, phone list, "tailwind is not defined") fail the same
   way on the old page (this sandbox blocks the Tailwind CDN).
-- Projections D/ST (owner's LFFL question): a D/ST pill on Stats → Projections; `projDstRows` uses `dstProjector` in
+- Projections D/ST (owner's question on League C): a D/ST pill on Stats → Projections; `projDstRows` uses `dstProjector` in
   `defScoringNow()` scoring (one row per team playing the week, floored at 0 like Matchups); the row toggle opens Schedule
   Edge's `dstRangeHtml`; roster tags only where the league starts a D/ST; away games read "@"; the stale "D/ST projections
   are on Schedule Edge" line is gone in the D/ST view; on a phone the 8 pills sit in 2 rows of 4 (44 px taps). `loadSched`

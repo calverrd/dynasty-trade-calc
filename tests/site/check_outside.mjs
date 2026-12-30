@@ -74,7 +74,7 @@ await part('B', async () => { const good = JSON.parse(JSON.stringify(LG)); const
 
 // a saved copy of KeepTradeCut's list, used when ktc.json doesn't come, with code in names, positions and teams
 await part('B', async () => { const K = JSON.parse(fs.readFileSync(path.join(ROOT, 'ktc.json'), 'utf8')), players = K.players.map((x, i) => (i % 3 ? x : { ...x, position: `${x.position}${PWN_UP}`, playerName: `${x.playerName}${PWN}`, team: PWN })); DEAD.add('/ktc.json');
-  const c = await ctx(), p = await c.newPage(); await p.addInitScript(([a1, b1, k]) => { localStorage.setItem(a1, b1); localStorage.setItem('dtv_apes_ktc_v1', k); }, [KEY, JSON.stringify([LG]), JSON.stringify(players)]); await p.goto(`${HERE}/index.html`);
+  const c = await ctx(), p = await c.newPage(); await p.addInitScript(([a1, b1, k]) => { localStorage.setItem(a1, b1); localStorage.setItem('dtv_ktc_paste_v1', k); }, [KEY, JSON.stringify([LG]), JSON.stringify(players)]); await p.goto(`${HERE}/index.html`);
   const in1 = await until(p, 'owners.length === 12 && P.some(x => /onerror/.test(x.name))', 60), seen = []; for (const t of ['calc', 'chart', 'league', 'scout', 'stats', 'mine']) { await ev(p, `(switchTab('${t}'), 1)`).catch(() => {}); await sleep(500); if (await ran(p)) { seen.push(t); await p.evaluate(() => { window.__ran = 0; }); } }
   ok('B. code in a saved price list: the list is read and none of it runs', in1 && !seen.length, [in1, seen]); DEAD.clear(); await c.close(); });
 

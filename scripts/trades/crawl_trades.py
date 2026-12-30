@@ -42,7 +42,8 @@ NEW_PER_RUN = int(os.environ.get("TRADE_NEW_PER_RUN", 300))
 SAMPLE = int(os.environ.get("TRADE_SAMPLE", 30))
 RATE = float(os.environ.get("TRADE_RATE", 5))          # Sleeper asks for under 1,000 calls a minute; this is 300
 MINUTES = float(os.environ.get("TRADE_MINUTES", 25))
-SEEDS = ["1334642025076621312", "1312492943805779968", "1312070951269076992"]
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")); import my_leagues
+SEEDS = my_leagues.ids()   # (Dec 30 2026) from the secret MY_LEAGUES, not in this file. The league list in the Actions cache is enough by itself; they matter when that is lost
 OUT = os.path.join(ROOT, "data", "trades")
 STATE = os.environ.get("TRADE_STATE") or os.path.join(ROOT, ".trade-state", "leagues.json")
 OLD_LEAGUES = os.path.join(OUT, "leagues.json")   # where the league list used to be published (moved, then deleted)
@@ -162,6 +163,7 @@ def main():
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     budget_ok = lambda: time.time() - T0 < MINUTES * 60
 
+    if not leagues and not SEEDS: sys.exit(f"No league list and no seeds to find one from. {my_leagues.MISSING}")
     # 1. seeds
     for lid in SEEDS:
         if lid not in leagues:

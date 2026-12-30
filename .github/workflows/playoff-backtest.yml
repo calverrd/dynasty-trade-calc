@@ -35,15 +35,9 @@ jobs:
       - name: Run the backtest
         env:
           LAB: ${{ inputs.lab }}
+          MY_LEAGUES: ${{ secrets.MY_LEAGUES }}   # the owner's leagues, as the link the site gives (scripts/my_leagues.mjs)
         run: |
-          IDS=$(python3 - <<'PY'
-          import re
-          s = open("index.html", encoding="utf-8").read()
-          block = s[s.index("const DEFAULT_LEAGUES"):]
-          block = block[:block.index("];")]
-          print(" ".join(re.findall(r"id: '(\d{10,})'", block)))
-          PY
-          )
+          IDS=$(node scripts/my_leagues.mjs ids)   # the secret MY_LEAGUES; no league ID is in the repo
           if [ "$LAB" = "dec10" ]; then
             python3 scripts/backtests/playoff_odds/playoff_odds_backtest.py $IDS
           else
