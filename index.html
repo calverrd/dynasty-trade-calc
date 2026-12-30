@@ -4406,13 +4406,12 @@
       const line = (a, c) => (c[3] ? heat(a, c[0]) : PMN_TOT[c[0]] ? heat(a, pmnTotKey(c)) + (a.g ? ` title="${(a[pmnTotKey(c)] || 0).toFixed(1)} per game"` : '') : '');
       return { heat, game, line };
     }
-    // (Dec 29, owner) next to points on the card and in the Stats tab's game log: Snap% (did he get on the field) and all his touchdowns.
-    // A season with no snap counts (before 2012) keeps Snap% where it was.
-    const ST_TD = ['td', 'TD', 'Touchdowns: passing, rushing and receiving'];
+    // (Dec 29, owner) next to points on the card and in the Stats tab's game log: Snap% (did he get on the field). A season with no
+    // snap counts (before 2012) keeps it where it was.
     const statsHasSnaps = F => (F._sn ??= F.players.some(pl => pl.rows.some(r => Number(r.snpp) > 0)));
-    const statsLead = (cols, F) => { const lead = [...(statsHasSnaps(F) ? cols.filter(c => c[0] === 'snpp') : []), ST_TD]; return [...lead, ...cols.filter(c => !lead.some(l => l[0] === c[0]))]; };
-    // the card's columns after those two: Role Forecast (RB / WR / TE) and xFP/G, as on the Stats tab
-    const pmnStatsCols = (cols, pos, F) => { const L = statsLead(cols, F), i = L.findIndex(c => c[0] === 'td') + 1, rest = L.slice(i); return [...L.slice(0, i), ...(['RB', 'WR', 'TE'].includes(pos) ? [['usage', 'Role Fcst · PPG', USAGE_TIP, 1]] : []), ...rest.filter(c => c[0] === 'xfpg'), ...rest.filter(c => c[0] !== 'xfpg')]; };
+    const statsLead = (cols, F) => (statsHasSnaps(F) ? [...cols.filter(c => c[0] === 'snpp'), ...cols.filter(c => c[0] !== 'snpp')] : cols);
+    // the card's columns after it: Role Forecast (RB / WR / TE) and xFP/G, as on the Stats tab
+    const pmnStatsCols = (cols, pos, F) => { const L = statsLead(cols, F), i = L[0][0] === 'snpp' ? 1 : 0, rest = L.slice(i); return [...L.slice(0, i), ...(['RB', 'WR', 'TE'].includes(pos) ? [['usage', 'Role Fcst · PPG', USAGE_TIP, 1]] : []), ...rest.filter(c => c[0] === 'xfpg'), ...rest.filter(c => c[0] !== 'xfpg')]; };
     // (Dec 29, owner) every week of his season: the games he played, his bye and the games he missed. Which weeks his team played is in the
     // season's file; why he missed one is in data/stats/missed (scripts/refresh/build_missed.py, 2002 on). Display only: totals, PPG, games
     // and colors read his stat lines alone.
@@ -12227,7 +12226,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
-      ['Dec 29', 'Player card, Stats: every week of the season is listed now. A bye says BYE, and a game he missed says why when the files know: injured reserve, ruled out (with the injury), inactive, suspended, practice squad. Snap% moved next to his points, and there is a TD column with all his touchdowns. The game log on the Stats page does the same. No total, average or color changed.'],
+      ['Dec 29', 'Player card, Stats: every week of the season is listed now. A bye says BYE, and a game he missed says why when the files know: injured reserve, ruled out (with the injury), inactive, suspended, practice squad. Snap% moved next to his points. The game log on the Stats page does the same. No total, average or color changed.'],
       ['Dec 29', 'Draft Board, the Draft list: each player now says how likely he is to still be there at your next pick, and so does "Take next". New for the night the NFL draft ends: before real rookie drafts are in, the list estimates each rookie\'s price from his NFL pick and the experts\' last order. Half of his place is that price and half is our value for your league. In one-QB leagues a player also slides as the room passes him. Real drafts are mixed in as they come, and once three are finished the usual list takes over. The usual list was tested again on real past rookie draft prices, and its note shows that record. Still in testing.'],
       ['Dec 29', 'Weather: two small display fixes. An hour\'s top gust is never shown lower than that hour\'s wind, and a week whose kickoff times the league hasn\'t set yet (Week 18) says so instead of showing the same Sunday time for every game. No forecast, percent or projection changes.'],
       ['Dec 29', 'Player card: a player with no game yet this season shows his projection for the week too. His card used to stop at "No 2026 regular-season games".'],

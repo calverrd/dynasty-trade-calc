@@ -1,8 +1,8 @@
-// Every week of a season on the player card's Stats tab and in the Stats tab's game log (Dec 29 2026, owner): byes, the games he missed and why, Snap% and TD beside
+// Every week of a season on the player card's Stats tab and in the Stats tab's game log (Dec 29 2026, owner): byes, the games he missed and why, Snap% beside
 // points (index.html statsWeeks, statsLead; data/stats/missed from scripts/refresh/build_missed.py, itself tested by check_missed.py).
 //   1. the lists, for every player in eight seasons: each week once, his stat lines untouched, one bye a team, an opponent for every game his team played;
 //   2. the card at 390 and 1280, on seasons that are over (they don't change): injured reserve, ruled out, a trade across two byes, a game never played, a whole season missed;
-//   3. Snap% then TD right after points, on screen at 390 without a swipe; a season with no snap counts keeps Snap% where it was; the Career table too;
+//   3. Snap% right after points, on screen at 390 without a swipe, every touchdown column still there and no new one; a season with no snap counts keeps Snap% where it was; the Career table too;
 //   4. the Stats tab's log: the whole season, the last four weeks, one week;
 //   5. made up: no file for a season, a file that fails, one a week behind, the newest week half played, words with markup in them;
 //   6. the Total row, games, PPG and points come from his stat lines alone.
@@ -86,20 +86,20 @@ try {
   if (want(3)) for (const w of [390, 1280]) {
     const S = await open(w), t = `3. ${w}:`; await S.files([2005, 2024]);
     for (const [n, pos] of [['A.J. Brown', 'WR'], ['Josh Jacobs', 'RB'], ['Travis Kelce', 'TE'], ['Josh Allen', 'QB']]) {
-      const c = await S.card(gid(n, 2024), n, pos, 2024); ok(`${t} ${pos}: Wk, Opp, Pts, Snap%, TD`, same(c.rows[0].slice(0, 5), ['Wk', 'Opp', 'Pts', 'Snap%', 'TD']) && c.rows[0].filter(h => h === 'Snap%').length === 1 && c.rows[0].filter(h => h === 'TD').length === 1, c.rows[0]);
-      const F = J('data/stats/2024.json'), i = k => F.cols.indexOf(k), rows = F.players[gid(n, 2024)].rows, td = rows.reduce((s, r) => s + r[i('ptd')] + r[i('rtd')] + r[i('ctd')], 0), tot = c.rows.at(-1);
-      ok(`${t} ${pos}: TD is all his touchdowns (${td}), and Snap% each game's`, tot[4] === String(td) && rows.every(r => c.rows.find(x => x[0] === String(r[i('w')]))[3] === `${Math.round(r[i('snpp')])}%`), tot);
-      if (w === 390) { const v = await S.page.evaluate(() => { const b = document.querySelector('#pmnStatsWrap table').parentElement.getBoundingClientRect(); return [...document.querySelectorAll('#pmnStatsWrap thead th')].slice(3, 5).map(x => x.getBoundingClientRect().right <= b.right + 0.5); }); ok(`${t} ${pos}: both on screen without a swipe`, v.every(Boolean), v); }
+      const c = await S.card(gid(n, 2024), n, pos, 2024); const tds = { QB: ['Pa TD', 'Ru TD'], RB: ['Ru TD', 'Re TD'], WR: ['Re TD'], TE: ['Re TD'] }[pos]; ok(`${t} ${pos}: Wk, Opp, Pts, Snap%, and touchdowns once each (${tds.join(', ')})`, same(c.rows[0].slice(0, 4), ['Wk', 'Opp', 'Pts', 'Snap%']) && c.rows[0].filter(h => h === 'Snap%').length === 1 && same(c.rows[0].filter(h => /TD$/.test(h)), tds), c.rows[0]);
+      const F = J('data/stats/2024.json'), i = k => F.cols.indexOf(k), rows = F.players[gid(n, 2024)].rows, tot = c.rows.at(-1), sum = tds.map(h => String(rows.reduce((s, r) => s + r[i({ 'Pa TD': 'ptd', 'Ru TD': 'rtd', 'Re TD': 'ctd' }[h])], 0)));
+      ok(`${t} ${pos}: his touchdowns add up (${sum.join(', ')}), and Snap% is each game's`, same(tds.map(h => tot[c.rows[0].indexOf(h)]), sum) && rows.every(r => c.rows.find(x => x[0] === String(r[i('w')]))[3] === `${Math.round(r[i('snpp')])}%`), tot);
+      if (w === 390) { const v = await S.page.evaluate(() => { const b = document.querySelector('#pmnStatsWrap table').parentElement.getBoundingClientRect(); return [...document.querySelectorAll('#pmnStatsWrap thead th')].slice(3, 4).map(x => x.getBoundingClientRect().right <= b.right + 0.5); }); ok(`${t} ${pos}: on screen without a swipe`, v.every(Boolean), v); }
     }
-    const old = await S.card(gid('Edgerrin James', 2005), 'Edgerrin James', 'RB', 2005); ok(`${t} 2005, no snap counts: TD is next to points and Snap% stays back`, old.rows[0][3] === 'TD' && old.rows[0].indexOf('Snap%') > 6, old.rows[0]);
+    const old = await S.card(gid('Edgerrin James', 2005), 'Edgerrin James', 'RB', 2005); ok(`${t} 2005, no snap counts: Snap% stays back`, old.rows[0].indexOf('Snap%') > 6, old.rows[0]);
     await S.card(gid('Ja\'Marr Chase', 2022), "Ja'Marr Chase", 'WR', 'career'); await S.page.waitForFunction(() => !/Loading/.test(document.getElementById('pmnStatsWrap').innerText), null, { timeout: 30000 });
-    const car = await S.page.evaluate(() => [...document.querySelectorAll('#pmnStatsWrap thead th')].map(x => x.textContent)); ok(`${t} Career: Season, Tm, G, Pts, PPG, Snap%, TD`, same(car.slice(0, 7), ['Season', 'Tm', 'G', 'Pts', 'PPG', 'Snap%', 'TD']), car);
+    const car = await S.page.evaluate(() => [...document.querySelectorAll('#pmnStatsWrap thead th')].map(x => x.textContent)); ok(`${t} Career: Season, Tm, G, Pts, PPG, Snap%`, same(car.slice(0, 6), ['Season', 'Tm', 'G', 'Pts', 'PPG', 'Snap%']), car);
     ok(`${t} no page error`, !S.errs.length, S.errs.join(' | ')); await S.page.close();
   }
   if (want(4)) for (const w of [390, 1280]) {
     const S = await open(w), t = `4. ${w}:`; await S.files([2024]); const g = gid('Christian McCaffrey', 2024);
     const log = async (view, wk) => { await ev4(S, view, wk, g); return S.page.evaluate(() => { const T = [...document.querySelectorAll('#stCards table, .st-log table')].find(x => x.offsetWidth); return T ? [...T.querySelectorAll('tr')].map(r => [...r.children].map(c => c.textContent)) : null; }); };
-    const all = await log('season'); ok(`${t} the log lists all 18 weeks, Snap% and TD after Pts`, all && all.length === 20 && same(all[0].slice(0, 5), ['Wk', 'Opp', 'Pts', 'Snap%', 'TD']) && all[2].slice(1, 4).join(' ') === 'MIN — IR · calf, Achilles' && all[9][1] === 'BYE', all && all.map(r => r.slice(0, 4).join(' ')));
+    const all = await log('season'); ok(`${t} the log lists all 18 weeks, Snap% after Pts`, all && all.length === 20 && same(all[0].slice(0, 4), ['Wk', 'Opp', 'Pts', 'Snap%']) && all[2].slice(1, 4).join(' ') === 'MIN — IR · calf, Achilles' && all[9][1] === 'BYE', all && all.map(r => r.slice(0, 4).join(' ')));
     const l4 = await log('week', 11); ok(`${t} one week: his line and nothing else`, l4 && l4.length === 3 && l4[1][0] === '11', l4);
     ok(`${t} no page error`, !S.errs.length, S.errs.join(' | ')); await S.page.close();
   }
@@ -127,8 +127,8 @@ try {
   if (want(6)) {
     const S = await open(1280); await S.files([2024]);
     const r = await S.ev(`(() => { const F = STATS.files[2024], { sc } = statsScoringNow(), bad = []; let n = 0; F.players.filter((p, i) => i % 9 === 0).forEach(pl => { openStatsCard({ gid: pl.gid, name: pl.n, pos: pl.pos, team: '', season: 2024 }); const b = document.getElementById('pmnStatsWrap'), t = [...b.querySelectorAll('tbody tr')].at(-1), a = statsAgg(pl, pl.rows, sc, pl.pos); n++;
-      const got = [...t.children].slice(1, 5).map(x => x.textContent), exp = [pl.rows.length + ' G', statsFmt('pts', a.pts), statsFmt('snpp', a.snpp), statsFmt('td', a.td)]; if (JSON.stringify(got) !== JSON.stringify(exp) || b.querySelectorAll('tbody tr').length !== 19) bad.push([pl.n, got, exp]); }); closePm(); return { n, bad: bad.slice(0, 3) }; })()`);
-    ok(`6. ${r.n} cards: games, points, Snap% and TD in the Total row are his stat lines' alone`, r.n > 50 && !r.bad.length, r.bad); ok('6. no page error', !S.errs.length, S.errs.join(' | ')); await S.page.close();
+      const got = [...t.children].slice(1, 4).map(x => x.textContent), exp = [pl.rows.length + ' G', statsFmt('pts', a.pts), statsFmt('snpp', a.snpp)]; if (JSON.stringify(got) !== JSON.stringify(exp) || b.querySelectorAll('tbody tr').length !== 19) bad.push([pl.n, got, exp]); }); closePm(); return { n, bad: bad.slice(0, 3) }; })()`);
+    ok(`6. ${r.n} cards: games, points and Snap% in the Total row are his stat lines' alone`, r.n > 50 && !r.bad.length, r.bad); ok('6. no page error', !S.errs.length, S.errs.join(' | ')); await S.page.close();
   }
 } catch (e) { ok('runs to the end', false, e.stack || e.message); }
 async function ev4(S, view, wk, g) { await S.ev(`(switchTab('stats'), STV.sub = 'players', STV.season = 2024, STV.view = '${view}', STV.week = ${wk || 1}, STV.pos = 'RB', STV.minG = 1, STV.owner = 'all', STV.ou = 'all', STV.open = '${g}', STV.team = null, STV.n = 400, renderStats(), 1)`); await S.page.waitForTimeout(400);
