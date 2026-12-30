@@ -10,6 +10,11 @@
 - [ ] **Shadow-score P-04 hit window:** Switch to Years 1–3 in shadow mode and compare drift on prospects/buckets before promoting.
 
 ## Handoff Log
+### Dec 30, 5:15 p.m.: the rookie pick odds on 2.0's label, ready for the switch - Claude (Opus 5.6 builds)
+- **`january-merge` 21995273:** `scripts/build_pick_odds.py --two`, `tests/proj/test_pick_two.py`, NUMBERS N297, `swap_check/SWITCH_LIST.md` gap 3, `pick_odds_two.txt/.json`, JANUARY_PLAN. Classes 2011-2023 (1,030 men), best two of Years 1-3 averaged. Superflex Hit, today's live table and this one: picks 1-4 83% and 67%, 5-8 54% and 33%, 9-12 54% and 29%, 13-18 33% and 17%, 19-24 28% and 17%. Without the flag the script still writes today's table. Tests: 2 new, January labs 28, quick 13 of 13.
+- **`lineups-all` 381f6bcd:** `mine-check-ties` merged in (B 22, K 6 pass).
+- **With Fable (medium, one bundle):** both of these. J88 with the Draft Board, and J89 with the guide, are still being read (high). Nothing has been run.
+
 ### Dec 30, 4:45 p.m.: GitHub's red check on My Players was the test, not the page - Claude (Opus 5.6 builds)
 - **What:** Site checks on b428025d: everything passes but My Players. After the day's refresh two made-up teams come to 126.9 each (check_mine wanted one order and two ranks; the page gives both #9), and part K's bench receiver is hurt and has no projection to move.
 - **Fix:** branch `mine-check-ties` d825db35 (off main b428025d): `tests/site/check_mine.mjs` only. Parts A 27, B 22, C 7, K 6, L 16 pass; with the page's ranks or order broken on purpose B fails 6 times each. Quick 13 of 13. Not on main: waits for Fable's read and the owner's `push`.
