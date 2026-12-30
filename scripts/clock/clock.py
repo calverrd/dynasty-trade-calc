@@ -15,6 +15,7 @@ a late start comes for work already done, `gate` ends it in seconds.
 A job started for a cron line has that line in its run's title, in [brackets]: that is how a start is matched to a planned time.
 """
 import datetime as D
+import http.client
 import json
 import os
 import re
@@ -108,20 +109,33 @@ class GitHub:
         try:
             with urllib.request.urlopen(req, timeout=WAIT) as r:
                 text = r.read().decode("utf-8")
-            return json.loads(text, strict=False) if text.strip() else {}
+            got = json.loads(text, strict=False) if text.strip() else {}
         except urllib.error.HTTPError as e:
-            said = e.read().decode("utf-8", "replace")[:300]
+            try:
+                said = e.read().decode("utf-8", "replace")[:300]
+            except (OSError, http.client.HTTPException):
+                said = "(cut off)"
             away = e.code >= 500 or e.code == 429 or "rate limit" in said.lower()
             raise (Away if away else Off if "disabled" in said.lower() else Refused)(f"HTTP {e.code} {said}") from None
-        except (OSError, ValueError) as e:       # URLError and timeouts are OSErrors; ValueError: an answer that isn't JSON
+        except (OSError, ValueError, http.client.HTTPException) as e:       # URLError and timeouts are OSErrors; ValueError: an answer that isn't JSON; HTTPException: one cut off half way
             raise Away(f"{type(e).__name__}: {e}") from None
+        if not isinstance(got, dict):
+            raise Away("an answer of another shape")
+        return got
 
     def runs(self, job, since):
-        q = urllib.parse.urlencode({"per_page": 100, "created": ">=" + since.strftime("%Y-%m-%dT%H:%M:%SZ")})
-        got = self._call(f"/workflows/{job}.yml/runs?{q}").get("workflow_runs")
-        if not isinstance(got, list):
-            raise Away("an answer without a list of runs")
-        return [run(x) for x in got]
+        """the job's runs since then, newest first; GitHub gives 100 a page, 1,000 at the most (rookie-adp on draft days makes over 100 in the report's three)"""
+        out = []
+        for page in range(1, 11):
+            q = urllib.parse.urlencode({"per_page": 100, "created": ">=" + since.strftime("%Y-%m-%dT%H:%M:%SZ"), **({"page": page} if page > 1 else {})})
+            got = self._call(f"/workflows/{job}.yml/runs?{q}").get("workflow_runs")
+            try:
+                out += [run(x) for x in got]
+            except (KeyError, TypeError, AttributeError, ValueError):
+                raise Away("an answer without a list of runs") from None
+            if len(got) < 100:
+                break
+        return out
 
     def start(self, job, slot):
         self._call(f"/workflows/{job}.yml/dispatches", {"ref": "main", "inputs": {"slot": slot}})
@@ -133,15 +147,16 @@ class GitHub:
     def steps(self, id):
         """[(step, how it ended)] of one run, over all its jobs"""
         got = self._call(f"/runs/{id}/jobs?per_page=100").get("jobs")
-        if not isinstance(got, list):
-            raise Away("an answer without a list of jobs")
-        return [(s.get("name") or "", s.get("conclusion")) for j in got for s in j.get("steps") or []]
+        try:
+            return [(s.get("name") or "", s.get("conclusion")) for j in got for s in j.get("steps") or []]
+        except (TypeError, AttributeError):
+            raise Away("an answer without a list of jobs") from None
 
 
 def run(x):
     m = re.search(r"\[([^\]]+)\]$", x.get("display_title") or "")
     return dict(id=x["id"], at=D.datetime.fromisoformat(x["created_at"].replace("Z", "+00:00")), slot=m[1] if m else "",
-                event=x.get("event"), over=x.get("status") == "completed", end=x.get("conclusion"), person=(x.get("actor") or {}).get("type") == "User")
+                event=x.get("event"), over=x.get("status") == "completed", end=x.get("conclusion"), go=x.get("run_attempt") or 1, person=(x.get("actor") or {}).get("type") == "User")
 
 
 # ---- the two decisions
@@ -239,7 +254,9 @@ def worked(job, steps):
 
 def lateness(rs, line, a, b, did, gone=lambda r: r["end"] == "cancelled"):
     """[(planned, minutes, times the work was done, note)] of one line, for planned times from a to b. Minutes: from the planned time to the start of the
-    first run that did the work; when none did, of the first run (the note says whether it had nothing to do or failed); None when none came"""
+    first run that did the work; when none did, of the first run (the note says whether it had nothing to do or failed); None when none came. The work
+    counts again only when a run did it after another had ended well: that one the gate should have stopped. A run that saves its work and ends red is
+    built once more by GitHub's late start on purpose (Fable, Dec 30: 4 of stats-refresh's last 18 ended red); the note says so"""
     times = fires(line, a, b + DAY)
     out = []
     for t, nxt in zip(times, times[1:] + [b + 2 * DAY]):
@@ -247,7 +264,10 @@ def lateness(rs, line, a, b, did, gone=lambda r: r["end"] == "cancelled"):
             mine = sorted((r for r in rs if r["slot"] == line and t <= r["at"] < nxt and not gone(r)), key=lambda r: r["at"])
             done = [r for r in mine if r["over"] and did(r)]
             first = (done or mine or [None])[0]
-            out.append((t, (first["at"] - t).total_seconds() / 60 if first else None, len(done), "" if done else "never started" if not mine else "nothing to do" if any(r["end"] == "success" for r in mine) else "tried, not done"))
+            well = next((i for i, r in enumerate(mine) if r["end"] == "success"), len(mine))
+            again = sum(r in done for r in mine[well + 1:])
+            note = "never started" if not first else ("" if first["end"] == "success" else "saved, but ended red") if done else "nothing to do" if first["end"] == "success" else "tried, not done"
+            out.append((t, (first["at"] - t).total_seconds() / 60 if first else None, 1 + again if done else 0, note))
     return out
 
 
@@ -273,7 +293,7 @@ def report(gh, now, days, root=ROOT, say=print, keep=None):
         seen = {}
 
     def did(job, r):
-        k = str(r["id"])
+        k = f"{r['id']}/{r.get('go', 1)}"          # a run pressed again by "Re-run jobs" keeps its number and gets a new try
         if k not in seen:
             seen[k] = worked(job, gh.steps(r["id"]))
             with open(keep, "w", encoding="utf-8") as fh:
@@ -291,7 +311,7 @@ def report(gh, now, days, root=ROOT, say=print, keep=None):
         say(f"GitHub stopped answering ({e}). What was read is kept: run it again in an hour")
         return None
     for job, line, t, m, n, note in rows:
-        say(f"  {job:15} {t:%a %d %H:%M}  {'-' if m is None else f'{m:.0f}':>4}  {note or ('done' if n == 1 else f'DONE {n} TIMES')}")
+        say(f"  {job:15} {t:%a %d %H:%M}  {'-' if m is None else f'{m:.0f}':>4}  {f'DONE {n} TIMES' if n > 1 else note or 'done'}")
     got = [r[3] for r in rows if r[3] is not None]
     if not got:
         say("no starts to count")
@@ -302,6 +322,9 @@ def report(gh, now, days, root=ROOT, say=print, keep=None):
              (not twice, f"3. planned times whose work was done twice: {twice}; none wanted")]
     for good, text in parts:
         say(f"{'PASS' if good else 'FAIL'} {text}")
+    red = sum(r[5] == "saved, but ended red" for r in rows)
+    if red:
+        say(f"Not part of the rule: {red} counted by a run that saved its files but ended red. Look at what failed in it: that work may have come later, or not at all")
     return all(good for good, _ in parts)
 
 
@@ -319,8 +342,8 @@ def main(argv):
             job = re.search(r"/([\w-]+)\.yml@", env["GITHUB_WORKFLOW_REF"])[1]
             gh = GitHub(env["GITHUB_REPOSITORY"], env["GITHUB_TOKEN"], env.get("GITHUB_API_URL", ""))
             go, why = gate(gh, job, env["SLOT"], now, int(env["GITHUB_RUN_ID"]))
-        except (Away, Off, Refused, KeyError, TypeError, ValueError) as e:     # never the reason a job doesn't run
-            go, why = True, f"couldn't look: {e}"
+        except Exception as e:     # whatever it is: never the reason a job doesn't run
+            go, why = True, f"couldn't look: {type(e).__name__} {e}"
         return out("go", go, why)
     if what == "values":
         skip, why = saved_since(argv[2], argv[3], now)
@@ -328,8 +351,8 @@ def main(argv):
             try:
                 gh = GitHub(env["GITHUB_REPOSITORY"], env["GITHUB_TOKEN"], env.get("GITHUB_API_URL", ""))
                 skip, more = tried(gh, "update-ktc", env["SLOT"], now, int(env["GITHUB_RUN_ID"]))
-            except (Away, Off, Refused, KeyError, TypeError, ValueError) as e:     # as in the gate: no reason not to run
-                more = f"couldn't look at the earlier tries: {e}"
+            except Exception as e:     # as in the gate: no reason not to run (Fable, Dec 30: an answer cut off half way stopped the values job)
+                more = f"couldn't look at the earlier tries: {type(e).__name__} {e}"
             why = f"{why}; {more}"
         return out("skip", skip, why)
     if what == "report":

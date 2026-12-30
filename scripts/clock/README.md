@@ -23,13 +23,14 @@ seconds) for each job whose planned time has passed and which hasn't begun since
   step (`clock.py gate`) ends it in seconds. When the first try failed, that late start does the work again: a free second try.
 - `update-ktc.yml` has its own gate instead: it skips when the values were saved since the last 11:17, and when the same cron line has been tried since its planned time, however that ended.
   So a day has two tries at the values, as before the clock, also when KeepTradeCut fails (Fable: without the second part it was four). `news.yml` has none: a second look costs a few seconds.
-- A gate that can't get an answer lets the job run. A tick that can't get an answer about one job goes on with the next, and the next tick tries again.
+- A gate that can't get an answer, or gets half of one or a strange one, lets the job run. A tick that can't get an answer about one job goes on with the next, and the next tick tries again.
 - If GitHub ever stopped showing the titles, a job would be pressed three times at the most, and the clock's run would go red. A person's
   own starts of a job don't count towards the three.
 - One start a job and tick, the oldest planned time first, and none while that job is at work. Known: on a winter Sunday the 15:41 projections line has nothing to do and the 16:41 one is real;
   should both be due at one tick (over an hour between two ticks), the real one waits for the next.
 - Known: GitHub keeps one run at work and one waiting, and drops the waiting one when a third comes. Each line makes two runs now, so a manual or push run that waits behind the clock's own
   can be dropped by GitHub's late start of the same job. It needs all three within minutes; press it again then.
+- Known: "Re-run jobs" on a failed run of the values job is stopped by its gate once GitHub's late start of the same line has come and gone. "Run workflow" always goes.
 - A job that ends red after saving its work (stats-refresh with a game missing) is built once more by GitHub's late start: the same build a manual run makes, with the game perhaps there by then.
 - A planned time more than six hours old is left to the job's own line (picked by hand: well over the longest wait between two ticks below).
 - `fetch-fc-cache.mjs` now keeps a file asked for less than three hours ago (FantasyCalc's term), whatever starts the job. It knows that from what the earlier run saved. A run that hits its
@@ -57,12 +58,15 @@ each part. Every planned time of the jobs in `JOBS` except the news counts, by t
 clock start that fails and is made good hours later counts as hours late. Where no run did the work, because there was nothing to do or the job itself failed, the first start counts. It passes when
 1. at least 90% started within 45 minutes of the planned time, and
 2. none started more than 90 minutes late or never, and
-3. no planned time's work was done twice.
+3. no planned time's work was done again after a run had already done it and ended well.
+
+A run that saves its files but ends red (stats-refresh with a game missing, or the page's log failing before its commit) counts as a start on time, since a clock can only start things, and its second
+build by GitHub's late start isn't a fail of part 3: that is meant. The report counts such runs on a line of its own, so a pass can't hide them.
 
 45 minutes: the tightest job that matters is Sunday's 11:41 am Eastern projections run, which takes about ten minutes and has to be in before the 1 pm games.
 
 **If 1 or 2 fails** the clock stays, unless the jobs' own starts have become later or fewer than before it (whether 48 more lines slow the others isn't known), and an outside timer presses the clock's own button every 15 minutes: one key that can only start this repo's jobs, made by the
-owner. The table of what to start stays here. **If 3 fails** it is a bug in the gate: fix it, and count three new days.
+owner. The table of what to start stays here. **If 3 fails** it is a bug in the gate, which had to stop the second one: fix it, and count three new days.
 
 ## Results
 None yet.

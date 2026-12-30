@@ -238,7 +238,8 @@ needs: its name in `JOBS` (scripts/clock/clock.py), or in the left-out list of `
 `(github.event.schedule || inputs.slot)` wherever it asks which line started it. check_clock.py fails until it has them. To stop the clock: Actions → Clock → Disable workflow.
 **Reviews (Dec 30, on 48f61ff6):** Fable: three to fix first (the values job tried four times on a day KeepTradeCut fails; the pass rule had no code for its third part and counted a start as work done; ten planted breaks the check let
 through). Gemini Neon: two; one doesn't hold (the commit step runs when the values read fails, so FantasyCalc's times are saved), the other is meant (a failed projections run gets a second try). Its small one, a person's three starts
-stopping the clock, is mended too. All fixed the same day; needs both to confirm. Not seen on GitHub yet: whether 48 lines of one file each get their own start.
+stopping the clock, is mended too. Their second look: Gemini found runs stopped by a time limit pressed again (mended in 3dfd52ab, which it confirmed); Fable, on 3dfd52ab, two more: an answer from GitHub cut off half way
+stopped the values job, and the report called work "done twice" when a run that saves and ends red was built again as meant. Both mended, with seven more planted breaks caught; needs Fable to confirm those. Not seen on GitHub yet: whether 48 lines of one file each get their own start.
 
 Every workflow (rebuilt from the yml files Dec 9, audit A-04; times are UTC, and GitHub's own starts are often hours late):
 

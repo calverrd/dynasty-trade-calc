@@ -122,8 +122,8 @@ def clock_faults(C):
 ok("1. the clock may start jobs, and gets what it reads: its code and the workflow files", not clock_faults(C), clock_faults(C))
 for a, b in (("  actions: write", "  actions: read"), ("          GITHUB_TOKEN: ${{ github.token }}\n", ""), ("cancel-in-progress: false", "cancel-in-progress: true"), ("          ref: main\n", ""), ("            .github/workflows\n", "")):
     ok(f"1. the clock without “{a.strip()}” is caught", a in C and clock_faults(C.replace(a, b)))
-calls = 2 * len(clock.JOBS); cap = int(re.search(r"timeout-minutes: (\d+)", C)[1]) * 60
-ok(f"1. at worst {calls} calls of {clock.WAIT} s each stay inside the job's {cap} s, and two ticks an hour inside GitHub's 1,000 calls", calls * clock.WAIT < cap and calls * 2 < 100)
+calls = 2 * len(clock.JOBS) + 5; cap = int(re.search(r"timeout-minutes: (\d+)", C)[1]) * 60
+ok(f"1. at worst {calls} calls (five for cancelled runs) of {clock.WAIT} s each stay inside the job's {cap} s, and two ticks an hour inside GitHub's 1,000 calls", calls * clock.WAIT < cap and calls * 2 < 100)
 
 # ---------------------------------------------------------------- 2. cron lines
 def slow(line, t):          # the same rule written another way
@@ -283,7 +283,7 @@ class Web(http.server.BaseHTTPRequestHandler):
     def answer(self, body=None):
         Web.log.append((self.command, self.path, self.headers.get("Authorization"), body)); job = (re.search(r"/workflows/([\w-]+)\.yml/", self.path) or [0, "steps"])[1]
         c, text = Web.code.get((self.command, job), (204, "") if body else (200, json.dumps(dict(workflow_runs=Web.state.get(job, [])))))
-        self.send_response(c); self.end_headers(); c != 204 and self.wfile.write(text.encode())
+        self.send_response(c); cut = text.startswith("CUT"); cut and self.send_header("Content-Length", str(len(text) + 500)); self.end_headers(); c != 204 and self.wfile.write(text.removeprefix("CUT").encode())
     def do_GET(self): self.answer()
     def do_POST(self): self.answer(json.loads(self.rfile.read(int(self.headers["Content-Length"]))))
 srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Web); threading.Thread(target=srv.serve_forever, daemon=True).start(); base = f"http://127.0.0.1:{srv.server_port}"
@@ -329,6 +329,14 @@ c, o, said = cli("gate", {"trade-log": [web(5, 10, f"Trade log [{line}]"), web(9
 c, o, said = cli("gate", {"trade-log": [web(5, 10, f"Trade log [{line}]", end="failure"), web(9, 1, f"Trade log [{line}]", "schedule", "in_progress", None)]}); ok("6. gate: the first try failed, go=true", (c, o) == (0, "go=true\n"), (c, o, said))
 for name, code, env in (("no answer", {("GET", "trade-log"): (500, "")}, {}), ("refused", {("GET", "trade-log"): (403, "no")}, {}), ("nobody there", {}, {"GITHUB_API_URL": "http://127.0.0.1:9"}), ("a cron line that isn't one", {}, {"SLOT": "soon"}), ("no name", {}, {"GITHUB_WORKFLOW_REF": "?"})):
     c, o, said = cli("gate", code=code, **env); ok(f"6. gate, {name}: go=true, the job runs", (c, o) == (0, "go=true\n"), (c, o, said))
+nodate = json.dumps(dict(workflow_runs=[dict(id=5, display_title=f"Trade log [{line}]", status="completed", conclusion="success")]))
+for name, status, body in (("cut off half way", 200, 'CUT{"workflow_runs": ['), ("an error cut off half way", 502, "CUTbad gate"), ("a bare list", 200, "[]"), ("null", 200, "null"), ("a run without a date", 200, nodate), ("runs that aren't", 200, '{"workflow_runs": [7]}'), ("no runs at all", 200, "{}")):
+    c, o, said = cli("gate", code={("GET", "trade-log"): (status, body)}); c2, o2, said2 = vals(old, code={("GET", "update-ktc"): (status, body)}, SLOT=cron); c3, _, said3 = cli("tick", code={("GET", "trade-log"): (status, body)})
+    ok(f"6. an answer {name}: the gate and the values job run, the tick is yellow, not red", (c, o, c2, o2, c3) == (0, "go=true\n", 0, "skip=false\n", 0) and "::warning::trade-log" in said3, (c, o, said, c2, o2, said2, c3, said3))
+c, _, said = cli("tick", {"trade-log": [web(5, 10, f"Trade log [{line}]", end="cancelled")]}, {("GET", "steps"): (200, '{"jobs": [7]}')}); ok("6. a cancelled run whose steps can't be read: a yellow note, not pressed", c == 0 and "::warning::trade-log" in said and not [x for x in Web.log if x[0] == "POST"], (c, said))
+class Pages(clock.GitHub):
+    def _call(self, url, body=None): self.urls = [*getattr(self, "urls", []), url]; k = len(self.urls); return dict(workflow_runs=[web(1000 * k + i, 5, "x") for i in range(100 if k < 3 else 7)])
+gh = Pages("someone/a-site"); got = gh.runs("rookie-adp", now); ok("6. more than 100 runs: read page by page", len({x["id"] for x in got}) == 207 and ["page=2" in gh.urls[1], "page=3" in gh.urls[2], "&page=" in gh.urls[0], len(gh.urls)] == [True, True, False, 3], gh.urls)
 srv.shutdown(); shutil.rmtree(root)
 
 # ---------------------------------------------------------------- 7. the Sunday windows, and the report's own arithmetic
@@ -345,17 +353,25 @@ a, b = at("2026-12-28"), at("2026-12-30"); good = lambda r: r["end"] == "success
 rs = [R("t", "2026-12-28T09:43", TL, end="failure"), R("t", "2026-12-28T17:00", TL), R("t", "2026-12-29T11:03", TL, end="failure")]
 ok("7. the report counts to the start of the run that did the work, not to one that failed", clock.lateness(rs, TL, a, b, good) == [(at("2026-12-28T09:23"), 457, 1, ""), (at("2026-12-29T09:23"), 100, 0, "tried, not done")], clock.lateness(rs, TL, a, b, good))
 ok("7. a run its gate ended isn't work done, a line with nothing to do counts its start, no start at all is said", clock.lateness([R("t", "2026-12-28T09:43", TL)], TL, a, b, lambda r: False) == [(at("2026-12-28T09:23"), 20, 0, "nothing to do"), (at("2026-12-29T09:23"), None, 0, "never started")])
+LT = lambda rs, did=good, **k: clock.lateness(rs, TL, a, at("2026-12-29"), did, **k)[0][1:]; yes = lambda r: True
+ok("7. work saved by a run that ended red, then built again by the late start: once, on time, and said", LT([R("t", "2026-12-28T09:43", TL, end="failure"), R("t", "2026-12-28T17:00", TL)], yes) == (20, 1, "saved, but ended red"))
+ok("7. work done again after a run that ended well: twice, whatever the first one did", LT([R("t", "2026-12-28T09:43", TL), R("t", "2026-12-28T17:00", TL)], yes) == (20, 2, "") and LT([R("t", "2026-12-28T09:43", TL, end="failure"), R("t", "2026-12-28T12:00", TL), R("t", "2026-12-28T17:00", TL)], yes) == (20, 2, "saved, but ended red"))
+ok("7. a run still at work hasn't done it", LT([R("t", "2026-12-28T09:43", TL, end=None)], yes) == (20, 0, "tried, not done"))
+ok("7. one that failed, then a late start that stopped: tried, not done", LT([R("t", "2026-12-28T09:43", TL, end="failure"), R("t", "2026-12-28T17:00", TL)], lambda r: False) == (20, 0, "tried, not done"))
+ok("7. a run GitHub dropped is no start; one stopped at work is", LT([R("t", "2026-12-28T09:43", TL, end="cancelled")]) == (None, 0, "never started") and LT([R("t", "2026-12-28T09:43", TL, end="cancelled")], gone=lambda r: False) == (20, 0, "tried, not done"))
 ok("7. what counts as done: the commit step, however the run ended; for the values the read too; a skipped or failed commit doesn't", clock.worked("trade-log", [("Commit if anything changed", "success"), ("Report", "failure")]) and not clock.worked("trade-log", [("look", "success")])
    and not clock.worked("trade-log", [("Commit if anything changed", "skipped")]) and clock.worked("update-ktc", [("Scrape KeepTradeCut into", "success"), ("Commit and push", "success")]) and not clock.worked("update-ktc", [("Scrape KeepTradeCut into", "failure"), ("Commit and push", "success")])
    and not clock.worked("stats-refresh", [("Commit if anything changed", "skipped"), ("Commit the beta if it changed", "success")]))
 class Rep:           # the made-up GitHub as the report reads it
-    def __init__(self, g, first="2026-12-01", limit=10 ** 6): self.g, self.first, self.left, self.asked = g, at(first), limit, 0; self.by = {r["id"]: r for r in g.all}
-    def before(self, job, t): return t >= self.first
+    def __init__(self, g, first="2026-12-01", limit=10 ** 6, saves=False): self.saves = saves; self.g, self.first, self.left, self.asked = g, first and at(first), limit, 0; self.by = {r["id"]: r for r in g.all}
+    def before(self, job, t):
+        if self.first is None: raise clock.Refused("HTTP 404 Not Found")
+        return t >= self.first
     def runs(self, job, since): return [r for r in self.g.all if r["job"] == job and r["at"] >= since]
     def steps(self, id):
         self.left -= 1; self.asked += 1
         if self.left < 0: raise clock.Away("HTTP 403 rate limit")
-        r = self.by[id]; end = "skipped" if not r["did"] else r["end"]; return [("look", "success"), ("Scrape KeepTradeCut", end), ("Commit if anything changed", end)]
+        r = self.by[id]; end = "skipped" if not r["did"] else "success" if self.saves else r["end"]; return [("look", "success"), ("Scrape KeepTradeCut", end), ("Commit if anything changed", end)]
 tmp = tempfile.mkdtemp(); n = [0]
 def rep(g, when="2026-12-30T13:00", days=3, keep=None, **k):
     n[0] += 1; said = []; h = Rep(g, **k); return clock.report(h, at(when), days, root=ROOT, say=said.append, keep=keep or os.path.join(tmp, f"{n[0]}.json")), "\n".join(said), h
@@ -367,6 +383,22 @@ gf, _ = weeks("2026-12-24", "2026-12-31", fail=lambda job, slot, k: k == 1 and j
 real = clock.gate; clock.gate = lambda *a: (True, ""); gt, _ = weeks("2026-12-24", "2026-12-31"); clock.gate = real; v, said, _ = rep(gt); ok("7. a gate that lets everything through: the third part fails, and says which", v is False and marks(said) == "PPF" and "DONE 2 TIMES" in said, said[-300:])
 v, said, h = rep(g, first="2026-12-28"); ok("7. days before the clock's first start: refused", v is None and not marks(said) and "too early" in said and not h.asked, said)
 v, said, _ = rep(g, when="2026-12-30T11:00"); ok("7. before noon UTC yesterday isn't counted yet: its late starts are still to come", said.startswith("Planned times from Sat Dec 26 to Tue Dec 29"), said[:80])
+v, said, h = rep(g, first=None); ok("7. no clock file on main yet: refused", v is None and not marks(said) and "too early" in said and not h.asked, said)
+def but(g, change):          # the same weeks with some runs changed; change gives None for a run that never came
+    n = trial.Made.__new__(trial.Made); n.__dict__.update(g.__dict__); n.all = [y for x in g.all for y in [change(dict(x))] if y]; return n
+days3 = [x for x in r if at("2026-12-27") <= x[2] < at("2026-12-30")]; line1 = lambda x, day: x["job"] == "trade-log" and x["slot"] == TL and at(f"2026-12-{day}T09:23") <= x["at"] < at(f"2026-12-{day + 1}T09:23")
+v, said, _ = rep(but(g, lambda x: None if line1(x, 28) else x)); ok("7. one planned time that nobody started: the second part fails, the first still passes", v is False and marks(said) == "PFP" and "never started: 1;" in said, said[-300:])
+few = {x[2] for x in days3 if x[0] in ("trade-log", "wr-model", "injury-daily")}; v, said, _ = rep(but(g, lambda x: None if x["job"] in ("trade-log", "wr-model", "injury-daily") else x)); ok(f"7. {len(few)} planned times nobody started: they count in the first part's share too", len(few) > .1 * len(days3) and v is False and marks(said) == "FFP", said[-300:])
+v, said, _ = rep(but(g, lambda x: {**x, "end": "failure", "did": True} if line1(x, 28) and x["event"] == "workflow_dispatch" else {**x, "did": True} if line1(x, 28) else x), saves=True); ok("7. a run that saved and ended red, built again: all three pass, and the red one is pointed out", v is True and marks(said) == "PPP" and "saved, but ended red" in said and "Not part of the rule: 1 " in said, said[-500:])
+cut = but(g, lambda x: {**x, "end": "cancelled", "did": True} if x["job"] == "update-ktc" and x["slot"] == V and x["event"] == "workflow_dispatch" and x["at"].day == 28 else x); v, said, _ = rep(cut); row = next(x for x in said.split("\n") if "update-ktc" in x and "Mon 28 11:17" in x); ok("7. the values run stopped by its time limit: its own start counts, not the late one's that found it tried", row.endswith("tried, not done") and int(row.split()[4]) < 60, row)
+def odd(*a): raise RuntimeError("something nobody thought of")
+two = clock.gate, clock.tried; clock.gate = clock.tried = odd; f = os.path.join(tmp, "out.txt"); had = dict(os.environ); vf = os.path.join(tmp, "v.json"); open(vf, "w").write("{}")
+os.environ.update(GITHUB_OUTPUT=f, GITHUB_WORKFLOW_REF="x/y/.github/workflows/trade-log.yml@main", GITHUB_REPOSITORY="x/y", GITHUB_TOKEN="", GITHUB_RUN_ID="9", SLOT=TL); codes = [clock.main(["clock.py", "gate"]), clock.main(["clock.py", "values", vf, V])]; os.environ.clear(); os.environ.update(had); clock.gate, clock.tried = two
+got = open(f).read(); ok("7. an error nobody thought of in either gate: the job runs", codes == [0, 0] and got == "go=true\nskip=false\n", (codes, got))
+kept = clock.report; seen = []
+for x in (True, False, None): clock.report = lambda *a, **k: x; seen.append(clock.main(["clock.py", "report"]))
+clock.report = kept; ok("7. the report's exit: 0 when it passes, 1 when not, 2 when it can't say", seen == [0, 1, 2], seen)
+g2 = but(g, lambda x: x); K3 = os.path.join(tmp, "again.json"); rep(g2, keep=K3); g3 = but(g, lambda x: {**x, "go": 2} if line1(x, 28) else x); _, _, h3 = rep(g3, keep=K3); ok("7. a run pressed again by “Re-run jobs” is read again, the others aren't", h3.asked == sum(line1(x, 28) for x in g.all), h3.asked)
 K2 = os.path.join(tmp, "keep.json"); v, said, h = rep(g, keep=K2, limit=30); v2, said2, h2 = rep(g, keep=K2); ok("7. out of answers half way: no verdict; an hour later it goes on where it stopped", v is None and not marks(said) and "again in an hour" in said and v2 is True and 0 < h2.asked < 45, (v, v2, h.asked, h2.asked))
 shutil.rmtree(tmp)
 
