@@ -251,8 +251,8 @@ html.nl[class]:is(.tidy, .tidy-pc) #view-calc #ideaList [class~="text-[10px]"][c
 html.nl[class]:is(.tidy, .tidy-pc) #view-calc #ideaList [class~="text-[10px]"][class~="flex-wrap"] > [class~="text-emerald-700"]:nth-child(n+3) { color: var(--up); }
 html.nl[class]:is(.tidy, .tidy-pc) #view-calc #ideaList [class~="text-[10px]"][class~="flex-wrap"] > [class~="text-rose-700"]:nth-child(n+3) { color: var(--down); }
 /* a first visit on a phone: + League under the league's name (tidy.js, Dec 30), in the finish of the blue buttons below */
-html.nl.tidy #tidyTop .td-new { background: var(--ob-act) border-box #2563eb; box-shadow: var(--ob-act-shadow); }
-html.nl.tidy #tidyTop .td-new:active { background: var(--ob-act-on) border-box #1d4ed8; }
+html.nl[class].tidy #tidyTop .td-new { background: var(--ob-act) border-box #2563eb; box-shadow: var(--ob-act-shadow); }
+html.nl[class].tidy #tidyTop .td-new:active { background: var(--ob-act-on) border-box #1d4ed8; }
 /* the two blue buttons that do the thing, one finish: See why, and Load in calculator */
 html.nl[class]:is(.tidy, .tidy-pc) #view-calc :is(#tidyTrade button:first-child, #ideaList [data-loadidea]) { border-radius: 12px; background: var(--ob-act) border-box #2563eb; box-shadow: var(--ob-act-shadow); color: #ffffff; }
 html.nl[class]:is(.tidy, .tidy-pc) #view-calc :is(#tidyTrade button:first-child, #ideaList [data-loadidea]):active { background: var(--ob-act-on) border-box #1d4ed8; }
