@@ -16,11 +16,11 @@
   NOTES, site-checks.yml. Since Dec 24 most cron lines start 4 to 11 hours late, across GitHub. 48 single cron lines wake a small job that starts what is due; the jobs keep their own lines as a backup. On a made-up GitHub as
   late as ours: 14 minutes late in the middle (364 without), 47 at most (646). Not seen on GitHub yet. Fable on 48f61ff6: three to fix first, all fixed (8ee74a9a). Gemini: a run stopped by its time limit was taken for one that never
   began, fixed (3dfd52ab), CONFIRMED by it. Fable on 3dfd52ab: two more (an answer from GitHub cut off half way stopped the values job; the report's "done twice" counted a build that is meant), fixed (45145fe4). check_clock
-  178 of 178, fourteen planted breaks caught, quick 13 of 13. Fable has those two to confirm.
+  178 of 178, fourteen planted breaks caught, quick 13 of 13. Fable: READY; its four small points done (2be38271, check_clock 181, five more planted breaks caught), Gemini has those to confirm.
 - **Lineups in all my leagues** (branch `lineups-all`, d0e145ae, on top of `own-leagues-out`): a box on My Players with two or more leagues saved; lists only the leagues that need a change. index.html, NOTES, check_mine part M (40 checks; 20 of 21 planted
   faults caught, the other changes nothing visible). check_mine 231, new year 123, Matchups 195, card 147, sync 223, own leagues 115, outside 46, weather 223; with one league saved no other page changes. Fable (three) and Gemini (five): not yet; the first was the same, the box
-  gone with last season's league open. All fixed (0ac36364), check_mine part N added (23 checks), every fix taken out again to see it caught; only How it works differs with one league saved, at 1280 and 390. Both have the fixes to confirm.
-- **ONE_SITE_PLAN.md** (new, here): folding the redraft / keeper site into this one. Plan only; version 2 has Fable's ten points in it (fee0558d). Four calls for the owner at its end.
+  gone with last season's league open. All fixed (0ac36364), check_mine part N added (23 checks), every fix taken out again to see it caught; only How it works differs with one league saved, at 1280 and 390. Gemini CONFIRMED, Fable READY; two small points done after that (c307039e), Gemini has those to confirm.
+- **ONE_SITE_PLAN.md** (new, here): folding the redraft / keeper site into this one. Plan only; version 2 has Fable's ten points in it and is confirmed. Four calls for the owner at its end.
 - **The day's main (fc912dd0) is merged into** `mine-new`, `own-leagues-out`, `on-time` and `lineups-all`, no clashes; the checks run again on each.
 
 ### Dec 30, 12:20 p.m.: Stats' late-week count no longer cuts PPG off, live as fc912dd0 - Claude (Opus 5.6 builds; Fable 5.2 checks; Gemini Neon confirms)
