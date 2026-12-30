@@ -57,3 +57,8 @@ All on shuffled results (this season's dealt among men of one position and nearl
 - One league with nothing added: today's list, trade for trade. A run at weight 4 was stopped after a few leagues, ungraded, when the spreads above were read.
 - Part A as filed (weight 2, the page's own card filter kept), once. Contenders: +0.20 [−0.01, +0.40] over today's list, 7 of 9, the partner −0.42 against −0.23 under today's: fails points 1 and 5. Rebuilders: +0.29 [+0.16, +0.42], 9 of 9, the partner +0.26, the market two summers later +6.1%: passes. (Error 3 above: that is what price alone gives through a lineup.)
 - Part B as filed, once: Win-Now over Closest +0.05 [−0.08, +0.19], 6 of 9; Rebuild over Closest −0.09 [−0.23, +0.06], 3 of 9 (its age read is wiped out by the shuffle, as in J74); Chance at a Hit over Closest −0.14, 2 of 9 for contenders and +0.16 [−0.08, +0.41], 5 of 9 for rebuilders. All four fail, as they should. The three goals share 2 to 10 of 12 trades (one league), so none is a copy of another.
+
+**After Fable's points (Dec 29, code d90d0b67), before the real run:**
+- The guard run (`s0`) is done in all 108 leagues: with nothing added, the page's own list comes out exactly, so what changes a list is what was added.
+- Shuffled results again, once: Part A contenders +0.20 [−0.01, +0.40] at 97.5%, 7 of 9 summers, and the partner loses 0.2 more than today: fails on its low end and on the partner. Rebuilders +0.29 [+0.16, +0.42], 9 of 9: passes. As point 3 above says, that is what price alone, put through a lineup, gives. So a pass on the real results has to be read against this +0.29, and the report gives both.
+- Part B: Win-Now, Rebuild and Chance at a Hit over Closest all fail, as before.
