@@ -78,7 +78,7 @@ try {
     const jm = await S.card('00-0033897', 'Joe Mixon', 'RB', 2025);
     ok(`${t} Mixon 2025, no stat line all season: every week, no totals`, /No 2025 regular-season stats/.test(jm.text) && jm.rows.length === 19 && at(jm, 1) === 'LAR — Non-football injury list' && !/Total/.test(jm.text), jm.rows.map(r => r.join(' ')));
     const ro = await S.card(gid('Odell Beckham Jr.', 2014), 'Odell Beckham Jr.', 'WR', 2014);
-    ok(`${t} Beckham 2014: inactive with the injury, before 2016`, /^\w+ — (Out|Inactive) · hamstring/.test(at(ro, 1)) && /Before 2016/.test(ro.text), [at(ro, 1), at(ro, 8)]);
+    ok(`${t} Beckham 2014: inactive with the injury, before 2016`, /^\w+ — (Out|Inactive) · hamstring/.test(at(ro, 1)) && /Through 2016/.test(ro.text), [at(ro, 1), at(ro, 8)]);
     ok(`${t} the reason runs across the other columns`, cmc.span.every(n => n === cmc.rows[0].length - 3), cmc.span); ok(`${t} the tip says which report an injury came from`, cmc.tips.some(x => /Injury report, Week 2: calf, Achilles/.test(x)), cmc.tips.slice(0, 4));
     const box = await S.page.evaluate(() => ({ side: document.documentElement.scrollWidth - innerWidth })); ok(`${t} nothing runs off the side`, box.side <= 0, box);
     ok(`${t} no page error`, !S.errs.length, S.errs.join(' | ')); await S.page.close();
@@ -113,13 +113,17 @@ try {
     const x = await S.card(gid('Christian McCaffrey', 2024), 'Christian McCaffrey', 'RB', 2024); ok('5. markup in an injury is shown as text', /<b id="xx">/.test(x.rows[1][3]) && !(await S.page.evaluate(() => !!document.getElementById('xx'))) && x.tips[0].includes('"'), x.rows[1]);
     // the newest week, made up on last season's file as if it were still going on
     const h = await S.ev(`(async () => { await statsLoad(${CUR - 1}); const F0 = STATS.files[${CUR - 1}], pl = F0.players.find(p => p.rows.length > 14 && p.rows.every(r => r.w < 18) && new Set(p.rows.map(r => r.tm)).size === 1), tm = pl.rows[0].tm;
-      const mk = (final, keep) => { const f = { ...F0, final, _tw: null, def: F0.def.filter(r => r.w < 18 || (r.tm !== tm && keep(r.tm))), players: F0.players.map(p => ({ ...p, rows: p.rows.filter(r => r.w < 18) })) }; return statsWeeks(f, pl.rows, null).filter(o => o.w === 18).map(o => o.code + '|' + o.opp + '|' + o.lab)[0] ?? 'left out'; };
-      const g = statsTeamWeeks(F0).get(tm), bye = [...Array(18)].map((_, i) => i + 1).find(w => !g.has(w));
-      const noBye = { ...F0, final: false, weeks: bye, _tw: null, def: F0.def.filter(r => r.w <= bye), players: [] }, half = { ...noBye, _tw: null, def: noBye.def.filter(r => r.w < bye || r.tm < 'CAA') };
-      const last = f => statsWeeks(f, pl.rows.filter(r => r.w < bye), null).filter(o => o.w === bye).map(o => o.opp)[0] ?? 'left out';
-      return { going: mk(false, () => true), over: mk(true, () => true), bye: last(noBye), half: last(half) }; })()`);
-    ok('5. season going on, his team not in the newest week yet, bye already had: no row', h.going === 'left out', h); ok('5. ... in a season that is over it reads "No game"', h.over === 'nog|—|No game', h);
-    ok('5. ... his bye in the newest week, the week complete: BYE', h.bye === 'BYE', h); ok('5. ... only a few teams in the file for that week: no row', h.half === 'left out', h);
+      const mk = (final, why) => { const f = { ...F0, final, _tw: null, def: F0.def.filter(r => r.w < 18 || r.tm !== tm), players: F0.players.map(p => ({ ...p, rows: p.rows.filter(r => r.w < 18) })) }; return statsWeeks(f, pl.rows, why && { r: [[18, 18, tm, why, 'knee']] }).filter(o => o.w === 18).map(o => o.code + '|' + o.opp + '|' + o.lab)[0] ?? 'left out'; };
+      const g = statsTeamWeeks(F0).get(tm), bye = [...Array(18)].map((_, i) => i + 1).find(w => !g.has(w)), miss5 = { ...F0, final: false, weeks: 12, _tw: null, players: [], def: F0.def.filter(r => r.w <= 12 && !(r.tm === tm && r.w === 2)) };
+      const mid = why => statsWeeks(miss5, pl.rows.filter(r => r.w !== 2 && r.w <= 12), why).filter(o => o.w === 2 || o.w === bye).map(o => o.w === 2 ? o.lab || o.opp : 'then ' + (o.opp === 'BYE' ? 'BYE' : o.lab)).join(', ');
+      return { none: mk(false, null), ir: mk(false, 'ir'), bye: mk(false, 'bye'), late: mk(false, 'late'), over: mk(true, null), mid: bye <= 12 && bye > 2 ? mid({ r: [[2, 2, tm, 'late'], [bye, bye, tm, 'bye']] }) : 'pick another man' }; })()`);
+    ok('5. season going on, his team not in the newest week, nothing in the reason file about it: no row, never a guessed bye', h.none === 'left out' && h.ir === 'left out', h); ok('5. ... the reason file says bye: BYE, and an injury never shows on it', h.bye === 'bye|BYE|', h);
+    ok('5. ... a game whose stats are not in: it says so', h.late === 'late|—|Stats not in yet', h); ok('5. ... in a season that is over a second week off reads "No game"', h.over === 'nog|—|No game', h);
+    ok('5. a game missing earlier in the season is not his bye, and his bye still is', h.mid === 'Stats not in yet, then BYE', h);
+    // no reason file and two teams: the week between them is the bye of the one that was off, or no team at all
+    const tw = await S.ev(`(() => { const F = STATS.files[2024], T = statsTeamWeeks(F), off = t => [...Array(18)].map((_, i) => i + 1).find(w => !T.get(t).has(w)), row = (t, w) => ({ w, tm: t, opp: T.get(t).get(w) }), b = off('NYJ'), a = off('LV'), at = (rows, w) => { const o = statsWeeks(F, rows, null).find(x => x.w === w); return o.opp + '|' + o.lab; };
+      return { second: at([row('LV', b - 1), row('NYJ', b + 1)], b), first: at([row('LV', a - 1), row('NYJ', a + 1)], a), neither: at([row('LV', 3), row('NYJ', 5)], 4), same: at([row('LV', 3), row('LV', 5)], 4), opp: T.get('LV').get(4) }; })()`);
+    ok('5. two teams and no reason file: either bye is a bye, and between them he has no opponent', tw.second === 'BYE|' && tw.first === 'BYE|' && tw.neither === '—|No stats' && tw.same === `${tw.opp}|No stats`, tw);
     const st = await S.ev(`(() => { const F = STATS.files[2024], p = F.players.find(x => x.n === 'Christian McCaffrey'), M = { r: [[1, 3, 'SF', 'bye'], [5, 5, 'XX', 'ir'], [6, 6, 'SF', 'zzz']] }; return statsWeeks(F, p.rows, M).filter(o => !o.x).map(o => [o.w, o.code, o.opp, o.lab].join('|')); })()`);
     ok('5. a reason file that disagrees with the schedule: the schedule wins, an unknown team or code does no harm', st[0] === '1||NYJ|No stats' && st.includes('5|ir|—|IR') && st.includes('6|zzz|SEA|No stats') && st.includes('9|bye|BYE|'), st);
     ok('5. no page error', !S.errs.length, S.errs.join(' | ')); await S.page.close(); delete CHANGE['/data/stats/missed/2023.json']; delete CHANGE['/data/stats/missed/2024.json'];

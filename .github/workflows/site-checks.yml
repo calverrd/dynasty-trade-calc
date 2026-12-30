@@ -467,7 +467,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [phone, pc]
+        part: [phone, pc, rest]   # rest (Dec 29): the finish on every page, tab and window, about 10 minutes
     env:
       JOB_MINUTES: 40   # the same as timeout-minutes: the last step stops in time for it
     steps:

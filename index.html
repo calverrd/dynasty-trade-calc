@@ -4407,7 +4407,7 @@
       return { heat, game, line };
     }
     // (Dec 29, owner) next to points on the card and in the Stats tab's game log: Snap% (did he get on the field). A season with no
-    // snap counts (before 2012) keeps it where it was.
+    // snap counts (before 2013) keeps it where it was.
     const statsHasSnaps = F => (F._sn ??= F.players.some(pl => pl.rows.some(r => Number(r.snpp) > 0)));
     const statsLead = (cols, F) => (statsHasSnaps(F) ? [...cols.filter(c => c[0] === 'snpp'), ...cols.filter(c => c[0] !== 'snpp')] : cols);
     // the card's columns after it: Role Forecast (RB / WR / TE) and xFP/G, as on the Stats tab
@@ -4415,11 +4415,11 @@
     // (Dec 29, owner) every week of his season: the games he played, his bye and the games he missed. Which weeks his team played is in the
     // season's file; why he missed one is in data/stats/missed (scripts/refresh/build_missed.py, 2002 on). Display only: totals, PPG, games
     // and colors read his stat lines alone.
-    const MISS = {}, MISS_FROM = 2002, MISS_TEAMS = 26;   // MISS_TEAMS: no week since 1999 has had fewer than 26 teams playing (NUMBERS.md N277)
+    const MISS = {}, MISS_FROM = 2002;
     const MISS_LAB = { ir: ['IR', 'Injured reserve'], res: ['Reserve list', 'Injured reserve or another reserve list: this season’s file doesn’t say which'], pup: ['PUP list', 'Physically unable to perform list'], nfi: ['Non-football injury list', 'Hurt or ill away from the team'],
-      cov: ['COVID list', 'Reserve/COVID-19 list'], sus: ['Suspended', 'Suspended'], ex: ['Exempt list', 'Commissioner’s exempt list, or a roster exemption'], away: ['Not with the team', 'Retired, left the team or didn’t report'], out: ['Out', 'Ruled out on the injury report'], ina: ['Inactive', 'On the team, not active for this game'],
-      ns: ['No offensive snaps', 'Active for the game, no snaps on offense'], dnp: ['Did not play', 'No snaps on offense; this season’s file doesn’t say if he was active'], ps: ['Practice squad', 'On this team’s practice squad'], none: ['Not on a roster', 'Not on a roster or practice squad this week'],
-      off: ['Not on the active roster', 'Before 2016 the roster file lists active rosters only: he could be on injured reserve, suspended, on a practice squad or without a team'], bye: ['', 'His team’s week off'], nog: ['No game', 'His team’s game wasn’t played'], '': ['No stats', 'Nothing in the box score, and the files don’t say more'] };
+      cov: ['COVID list', 'Reserve/COVID-19 list'], opt: ['Opted out', 'Opted out of the 2020 season'], sus: ['Suspended', 'Suspended'], ex: ['Exempt list', 'Commissioner’s exempt list, or a roster exemption'], away: ['Not with the team', 'Retired, left the team or didn’t report'], out: ['Out', 'Ruled out on the injury report'], ina: ['Inactive', 'On the team, not active for this game'],
+      ns: ['No offensive snaps', 'On the active roster, no snaps on offense'], dnp: ['Did not play', 'No snaps on offense; this season’s file doesn’t say if he was active'], ps: ['Practice squad', 'On this team’s practice squad'], none: ['Not on a roster', 'Cut, or a free agent'],
+      off: ['Not on the active roster', 'The roster file doesn’t have him this week: he could be on a reserve list, suspended, on a practice squad or without a team'], bye: ['', 'His team’s week off'], nog: ['No game', 'His team’s game wasn’t played'], late: ['Stats not in yet', 'His team’s stats for this week aren’t in the file yet'], '': ['No stats', 'Nothing in the box score, and the files don’t say more'] };
     function missLoad(y) {
       if (y < MISS_FROM || MISS[y] !== undefined) return;
       MISS[y] = null;
@@ -4457,14 +4457,13 @@
         if (!r) { const a = near(w, -1), b = near(w, 1); r = { tm: a === b || !a || !b ? a || b : [a, b].find(idle) || '', code: '', inj: '', rs: '' }; }   // no file (1999-2001), or it isn't out yet for this week
         let code = r.code;
         if (idle(r.tm)) {
-          const g = T.get(r.tm); let first = 1; while (g.has(first)) first++;   // a team's first week off is its bye; a second one is a game that wasn't played
-          // the newest week of a season being played can be in the file before his team has played
-          if (w === F.weeks && !F.final && (first < w || [...T.values()].filter(x => x.has(w)).length < MISS_TEAMS)) continue;
-          code = first === w ? 'bye' : 'nog';
-        } else if (code === 'bye' || code === 'nog') code = '';
+          // the reason file knows the schedule: a bye, a game that wasn't played, or one whose stats aren't in. Without it, a team's first week off is its
+          // bye, except in the newest week of a season being played, where his team may not have played yet: no row then
+          if (!['bye', 'nog', 'late'].includes(code)) { if (w === F.weeks && !F.final) continue; const g = T.get(r.tm); let first = 1; while (g.has(first)) first++; code = first === w ? 'bye' : 'nog'; }
+        } else if (['bye', 'nog', 'late'].includes(code)) code = '';
         const [lab, tip] = MISS_LAB[code] || MISS_LAB[''];
-        out.push({ w, code, opp: code === 'bye' ? 'BYE' : r.tm && T.get(r.tm)?.get(w) ? teamKey(T.get(r.tm).get(w)) : '—', lab: lab + (r.inj && code !== 'bye' && code !== 'nog' ? ` · ${r.inj}` : ''),
-          tip: tip + (r.inj && code !== 'bye' && code !== 'nog' ? `. Injury report${r.at !== w ? `, Week ${r.at}` : ''}: ${r.inj}${r.rs ? ` (${r.rs})` : ''}` : '') });
+        out.push({ w, code, opp: code === 'bye' ? 'BYE' : r.tm && T.get(r.tm)?.get(w) ? teamKey(T.get(r.tm).get(w)) : '—', lab: lab + (r.inj && !idle(r.tm) ? ` · ${r.inj}` : ''),
+          tip: tip + (r.inj && !idle(r.tm) ? `. Injury report${r.at !== w ? `, Week ${r.at}` : ''}: ${r.inj}${r.rs ? ` (${r.rs})` : ''}` : '') });
       }
       return out;
     }
@@ -4515,7 +4514,7 @@
       if (!F) { statsLoad(sel); box.innerHTML = pills + `<div class="text-xs ${MUTED}">${statsWait(sel)}</div>`; return; }
       const pl = statsPlFor(F, p);
       missLoad(sel);
-      const miss = missOf(F, p, pl), offs = `<div class="text-[10px] ${MUTED}">Weeks he missed: the reason from nflverse’s rosters and injury reports.${sel < 2016 ? ' Before 2016 those rosters list active players only, so injured reserve can read “Not on the active roster”.' : ''}</div>`;
+      const miss = missOf(F, p, pl), offs = `<div class="text-[10px] ${MUTED}">Weeks he missed: the reason from nflverse’s rosters and injury reports.${sel <= 2016 ? ' Through 2016 those rosters leave out many players who weren’t active, so injured reserve or a suspension can read “Not on the active roster”.' : ''}</div>`;
       if (!pl || !pl.rows.length) {
         box.innerHTML = pills + `<div class="text-xs ${MUTED}">No ${sel} regular-season stats for ${esc(p.name)}.</div>`
           + (miss ? tbl(`<th class="px-2 py-1 text-left">Wk</th><th class="px-2 py-1 text-left">Opp</th><th class="${th}">Pts</th><th class="px-2 py-1 text-left w-full">Status</th>`, statsWeeks(F, [], miss).map(o => statsOffRow(o, 1, 'px-2 py-1', 'border-t border-[#eef0f4] dark:border-[#232933]')).join('')) + offs : '');
@@ -12227,6 +12226,7 @@
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
       ['Dec 29', 'Player card, Stats: every week of the season is listed now. A bye says BYE, and a game he missed says why when the files know: injured reserve, ruled out (with the injury), inactive, suspended, practice squad. Snap% moved next to his points. The game log on the Stats page does the same. No total, average or color changed.'],
+      ['Dec 29', 'New layout: buttons, menus, search boxes, badges and tiles look the same on every page now, on the player card and in the windows too, as Trade Calc and the trade idea finder already did. Off unless you turn it on, and no number changed.'],
       ['Dec 29', 'Draft Board, the Draft list: each player now says how likely he is to still be there at your next pick, and so does "Take next". New for the night the NFL draft ends: before real rookie drafts are in, the list estimates each rookie\'s price from his NFL pick and the experts\' last order. Half of his place is that price and half is our value for your league. In one-QB leagues a player also slides as the room passes him. Real drafts are mixed in as they come, and once three are finished the usual list takes over. The usual list was tested again on real past rookie draft prices, and its note shows that record. Still in testing.'],
       ['Dec 29', 'Weather: two small display fixes. An hour\'s top gust is never shown lower than that hour\'s wind, and a week whose kickoff times the league hasn\'t set yet (Week 18) says so instead of showing the same Sunday time for every game. No forecast, percent or projection changes.'],
       ['Dec 29', 'Player card: a player with no game yet this season shows his projection for the week too. His card used to stop at "No 2026 regular-season games".'],

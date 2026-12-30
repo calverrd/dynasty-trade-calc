@@ -1,5 +1,7 @@
 # Dynasty Trade Calc: design spec for the New layout
 
+**Read this before any work on how the site looks.** The colours and sizes live in `tidy-look.css`, at the top, as the tokens named below; use a token, never a copy of its value. If this file and that sheet disagree, the sheet is right: say so and fix the file.
+
 Corrected by Claude, Dec 26 2026, after measuring the live site (main at 739fc86). Lines marked **[changed]** differ from the first draft; the reason is in section 8.
 
 The New layout is opt-in (`dtc_tidy`): phones get `html.nl.tidy` and `tidy.css`, computers (768px and up) `html.nl.tidy-pc` and `tidy-pc.css`. The two never meet. Off by default. **Off means no class, no extra bar, no style sheet, and the same page mark for mark.** No model or calculator number changes.
@@ -32,8 +34,23 @@ The New layout is opt-in (`dtc_tidy`): phones get `html.nl.tidy` and `tidy.css`,
 | Chips, rank badges | 10px / 1.2 / 700 |
 | **[changed]** Boxes you type in or pick from, phone | 16px, always |
 
-## 3. Surfaces: "Obsidian Glass" (stages 3A and 3B, `tidy-look.css`, both widths)
-Three levels and no more: the page, a card on it, a tile set into the card. A card has one hairline and a light top edge; a tile has no line.
+## 3. Surfaces: "Obsidian Glass" (stages 3A, 3B, 5 and 5B, `tidy-look.css`, both widths)
+Three levels and no more: the page, a card on it, a tile set into the card. A card has one hairline and a light along its top edge, brightest in the middle (`--ob-lit`). **(5B)** A tile has the same hairline and no light.
+
+**(5B) What a thing is decides how it looks, on every page, the player card and the windows:**
+
+| It is | It gets | Examples |
+|---|---|---|
+| a button or a menu | glass: `--ob-ctl`, the "in use" line, a 1px light on top | + Ask for, Even it out, the swap and + buttons, Show all, Filters, Glass; a window's × is round |
+| the button that does the main thing | blue: `--ob-act`, a soft blue glow under it, white words | See why, Load in calculator, Sync, Add league |
+| one of several to pick from | a strip: `--ob-track`, the picked one lit with `--ob-pill`, never blue | tabs, 7D / 30D / All, the seasons, Starters / All players |
+| a button that is switched on | glass with a blue line and blue words (`--ob-on`, `--ob-on-line`, `--ob-on-ink`) | Glass, New layout, Trending, Hide others on the cheat sheet, a computer's settings button and Even it out while they're open |
+| a box to type in | the tile's ground, the "in use" line, a little shade at its top (`--ob-field-shadow`) | every search box |
+| a badge | a pill in the colour the page gave it, with a hairline of the same colour at 34% | Coin flip, Blue Chip, Rebuild, YOU |
+| a row or a tile you tap | the tile, with its hairline | a player in a list, a league in the leagues window |
+| words you tap | nothing round them | Show more at the foot of a list, a name |
+
+Not badges, and left as they are: heat colours, one-letter grades, the points a game beside a Year 2-3 tier's letter, rank squares, 0 to 9 scores.
 
 | | Dark | Light |
 |---|---|---|
@@ -47,14 +64,18 @@ Three levels and no more: the page, a card on it, a tile set into the card. A ca
 | A strip's track `--ob-track`, its line `--ob-track-border`, its shade `--ob-track-shadow` | `#0c0e12` to `#15181e`; white at 11%; 7px of black at 45% from the top | `#dee4ed` to `#e6ebf3`; slate at 11%; 4px of slate at 7% |
 | Its lit block `--ob-pill`, `--ob-pill-shadow` | white at 22% to 12%, a 1px light on top at 30%, a soft drop | white, a hairline, a soft drop |
 | A button or a menu `--ob-ctl` (pressed `--ob-ctl-on`), `--ob-ctl-shadow` | a faint white gradient, the "in use" line, a 1px light on top | white to `#eef2f8`, the same |
-| The blue button `--ob-act` (`--ob-act-on`), `--ob-act-shadow` | `#2f6bef` to `#2563eb`, a 1px light on top: white reads at 4.5:1 on its lightest part | the same |
+| The blue button `--ob-act` (`--ob-act-on`), `--ob-act-shadow` | `#2f6bef` to `#2563eb`, a 1px light on top, **(5B)** a glow under it in the same blue at 70%: white reads at 4.5:1 on its lightest part | the same |
+| **(5B)** A box to type in `--ob-field-shadow` | 5px of black at 30%, inside the top | 3px of slate at 8% |
+| **(5B)** Switched on `--ob-on`, `--ob-on-line`, `--ob-on-ink` | blue at 12%, blue at 75%, `#93c5fd` | the same two (the 12% is behind the white, so the line and the words say it), `#1d4ed8` |
+| **(5B)** Quiet words on a glass button or the player card's tiles `--ob-quiet` | `#a3adba`: the card's own grey read at 4.1 to 1 there | `#5b6472` |
+| **(5B)** A position mark's glow `--mark` | .55 | 0: none |
 | The light on a card's top edge `--ob-catch` | white at 42% in the middle, gone at the ends | slate at 13% |
 | An idea's ground `--ob-idea` | the tile's; solid (`--ob-inset-solid`) under "reduce transparency" and "more contrast" | the same |
 
 - Corners: card 16px (phone 18), player card 18px, tile 11 to 14px, position mark 9px.
-- Position marks: a square 28px (32 on the player card), a 1px line and a soft light from the top, in QB rose, RB emerald, WR sky, TE amber, pick violet. In light the letters are the dark step of each hue, or they can't be read.
+- Position marks: a square 28px (32 on the player card), a 1px line at 42% of its own colour, a light on top and, in dark, a soft glow round it, in QB rose, RB emerald, WR sky, TE amber, pick violet. In light the letters are the dark step of each hue, or they can't be read.
 - What gets which (3B): a white box with a line on the page is a card, whatever tag it is; the same box inside a card is a tile; a table's box, a typing box and a menu are tiles. Windows, sheets and the header's menus are cards. A card whose colour means something (Scout's sell and buy, the injury box) keeps it as a light from the top, at 10 to 12%.
-- Rows of buttons: one smoked track, deeper than the card it sits on, with one lit block that slides (`#tradeBar`, League's tabs, Stats' columns, Scout, How it works, Year 2-3, the player card's tabs, the filters' sheets, Comfortable / Compact, the six framed pages). One pair of tokens draws them all (Dec 28, owner's picture). The filter bars are the same strip (owner, Dec 27); one too long for a phone slides under a finger. The lit block is never blue: solid blue is left for buttons that do something (See why, Load in calculator, Trade, Sync). Not this strip: the phone's bottom bar and Early / Mid / Late.
+- Rows of buttons: one smoked track, deeper than the card it sits on, with one lit block that slides (`#tradeBar`, League's tabs, Stats' columns, Scout, How it works, Year 2-3, the player card's tabs, the filters' sheets, Comfortable / Compact, the six framed pages). One pair of tokens draws them all (Dec 28, owner's picture). The filter bars are the same strip (owner, Dec 27); one too long for a phone slides under a finger. The lit block is never blue: solid blue is left for buttons that do something (See why, Load in calculator, Sync). Not this strip: the phone's bottom bar and Early / Mid / Late.
 - **A row of buttons that do something** (Trade Calc's Ideas, Ask AI, Copy, Clear) is the same track with nothing lit at rest. A button takes the lit look only while it's held, under a pointer, or reached with the keyboard. A finger's tap leaves nothing lit.
 - Early / Mid / Late: a strip 32px tall on a phone, the lit one violet at 18%. The tap still reaches 44px.
 - Motion: one curve, `cubic-bezier(.22, 1, .36, 1)`, 240 to 320ms. The lit tab is one block that slides (row of tabs, player card, phone bottom bar); `tidy.js` measures where. `prefers-reduced-motion` turns all of it off.
@@ -104,7 +125,8 @@ Three levels and no more: the page, a card on it, a tile set into the card. A ca
 2. **Computer:** the switch, the tokens, Trade Calc and Trade Chart. Built Dec 26 (branch `tidy-computer`); Gemini confirmed it the same day.
 3. **Obsidian Glass**, phones and computers. **3A:** the tokens above, Comfortable / Compact, Trade Calc and the player card. Built Dec 26 (branch `tidy-obsidian-3a`), live Dec 27. **3B:** every other page of the main site (League, My Players, Trade Chart, Stats, Projections, Scout, Year 2-3 odds, Weather, How it works), the windows and sheets, and the phone's Trade Calc as approved Dec 27. Built and live Dec 27.
 4. **The framed pages,** all six, with the same two switches. Built Dec 27 (branch `tidy-stage-4`).
-5. **The glass finish:** every strip, Trade Calc's four buttons and the idea finder, from the owner's picture. Styles only: no script changed. Built Dec 28 (branch `tidy-glass-finish`); waits for Gemini.
+5. **The glass finish:** every strip, Trade Calc's four buttons and the idea finder, from the owner's picture. Styles only: no script changed. Built Dec 28 (branch `tidy-glass-finish`), Gemini confirmed it, live Dec 29.
+   **5B: the same finish on everything else** (owner, Dec 29, three pictures: "We'd need to finish applying it to all the other pages, player cards, etc."): every button, menu, typing box, badge and tile on the main site, the player card, the windows and the six framed pages. Styles only. Built Dec 29 (branch `tidy-glass-rest`). `check_tidy.mjs` part `rest` opens every page, tab, fold and window and fails on a button or badge that is none of the kinds in section 3's table; what is left out on purpose is a named list there (`LEFT`), with its reason. It can't judge words with nothing round them, and it doesn't see a page it doesn't open: a new page or window has to be added to its walk. For what nobody thought to open there is part `press` (by itself, not on GitHub: 28 minutes for the lot one after another, 8 with four browsers): it presses one of every kind of button, menu, row that opens, sort header and tick box on every page, in a made-up week with games to come and one with games being played, and holds what comes up to the same table. Run it after any change to these sheets or a new kind of button.
 
 ## 8. Why the changed lines changed
 - **Typing boxes:** iPhones zoom the page when a box under 16px is tapped. Today the League sort, the Trade Chart search and filters and the idea finder are 12px. The draft's 13px would keep that.
@@ -114,6 +136,8 @@ Three levels and no more: the page, a card on it, a tile set into the card. A ca
 - **Stage 3A, off its brief:** the player card's own panel isn't blurred, the page behind it is (pinned columns); two dark hues and all five light ones moved a step so the letters reach 4.5:1; the four reads on Trade Calc are 18px, not 24, so "+1040%" fits its tile.
 - **The glass finish, off the owner's picture (Dec 28).** *Ideas isn't lit:* the picture lights it, but it's a button that jumps down the page, and a lit block means "you are here". *No new blur:* blurring rows and tiles is slow on phones, and there is nothing behind them to blur; every strip loses the blur Glass gave it, since its track is solid now and would hide it. *Badges keep their colour:* the page's five hues say which kind of odds or bucket it is. *See why gets Load in calculator's finish,* so the page has one blue.
 - **The glass finish, off its brief:** the header's Blend / KTC / FC strip was still solid blue and wasn't on the list; it has the same track and lit block now. The coin flip's blue is a colour of its own (`--even`), since the call's letters turn green or rose with the trade above. "Few" got its dot because amber alone would have been colour alone. Trade Calc's four buttons stand in a track 8 to 10px taller than the row they were (39.6 to 48.2px at 1280, 44 to 54 at 390), so what's under them on the page moves down by that. The phone's bottom bar keeps its old lit block, colour for colour. Safari on a Mac draws a menu itself (about 21px tall, its own corners, no light), as it did before; it takes only the ground, the line and the words from here.
+- **5B, choices the owner's pictures didn't settle (Dec 29).** *Badges are pills everywhere,* not in the finder alone. *"YOU" isn't solid blue any more:* it does nothing, so it's a blue pill. *A button that is switched on isn't solid blue either,* for the same reason; it has the close-ideas button's blue line. *Kept in their own colour:* Find offers (amber), Clear Saved KTC (rose), Apply & Save KTC (green), + Calc in the tier window (green), the Draft Board's violet for the team whose picks are ringed. *"Show all" is a button now:* on League's History, My Players and Scout's Waivers it was a dashed blue line. *Left out:* the Draft Board's dashed swap buttons, the Tier Grid's dashed piles of picks and a phone's dashed Add player row (dashed says "a place to fill" or "more in here"), Real trades' menus, which keep the arrow they draw and take the line only, and the pick you can change in Prospects, a dotted underline in a table.
+- **5B moves three things,** all rows that became strips: the player card's 7D / 30D / All (6px taller) and its seasons (8px), and Trade Calc's Starters / All players under See why. What's under them moves down by that. And a window's × is 1.5px wider on a computer, so it is round; on a phone the trend chart's is 44px. (Dec 29, after Gemini's check) On a phone, + Side A and + Side B in an opened Trade Chart row are glass, in their own words' colours: one had nothing round it, the other a flat orange ground. A pick's Early / Mid / Late keeps the violet light it was approved with.
 - **Spacing:** measured on the live pages, 42 to 88% of the spacing values are off the 4 / 8 scale, nearly all from inner margins and chips. Forcing them all is a rewrite of the page, and it works against the 64 and 72px row limits.
 - **Phone fixes, measured at 360px over 32 pages, pop-ups and tabs** (made-up league, saved prices of Dec 24, every fold open; before = main at 739fc86, after = stage 1). This replaces the first version's counts, which were partly wrong: they were taken with the Trade Calc and Trade Chart filters on the page, and on a real phone they sit in a pop-up.
 

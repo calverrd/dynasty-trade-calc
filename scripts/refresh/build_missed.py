@@ -4,7 +4,7 @@ their byes and games they may have missed due to injury"). Read by the player ca
 (index.html statsWeeks). Display only: no model, projection, value or odds reads it.
 
 Usage: python build_missed.py RAW_DIR STATS_DIR [--rebuild] [--seasons 2025,2026]
-  RAW_DIR gets nflverse's roster_weekly_YYYY.csv (2002 on) and injuries_YYYY.csv (2009 on). By default the current season is
+  RAW_DIR gets nflverse's roster_weekly_YYYY.csv (2002 on), injuries_YYYY.csv (2009 on) and games.csv (the schedule). By default the current season is
   built, plus any earlier one with no file yet. A season that fails its checks keeps its old file, and the run ends 1.
 
 Output: {season, weeks, built, p: {gsis id: {r: [[first week, last week, team, code, injury, report status, report week], ...]}}}
@@ -13,11 +13,14 @@ Output: {season, weeks, built, p: {gsis id: {r: [[first week, last week, team, c
 
 What nflverse's files can and can't say (checked Dec 29 2026 against how often the men under each code have a stat line):
   2016 on     status is that week's: RES never has a stat line. 2016-2018 don't say who was inactive on game day: ACT with no
-              stat line is "dnp" unless the injury report had him Out.
+              stat line is "dnp" unless the injury report had him Out. A man who isn't in the file that week is "off": the files
+              leave out some reserve lists (Calvin Ridley's first eight weeks of 2022) and, in 2016, nearly every cut and practice
+              squad man (Tom Brady's suspension). "none" (not on a roster) only where the file has him cut.
   2002-2015   status is where he ENDED the season (76% of RES rows with A01 have a stat line that week), so it is not used as
               the week's. The week's own flag is: A01 dressed, I01 / I02 inactive. A man on injured reserve or a practice squad
               isn't in the file that week: "off", or "res" when he ended the season on a reserve list and never came back.
-The R, P and E codes have no published key: each meaning below was read from players whose case is known (named beside it)."""
+The R, P and E codes have no published key: each meaning below was read from players whose case is known (named beside it), and from
+which code follows which (R48 comes after R01 569 times, R49 after R27 in 7 of 9 stints and after R01 never)."""
 import csv
 import json
 import os
@@ -35,15 +38,17 @@ POS = {"QB", "RB", "WR", "TE"}
 # nflverse's roster files spell some teams another way, by era; data/stats uses today's
 TEAM = {"OAK": "LV", "LVR": "LV", "SD": "LAC", "SDG": "LAC", "STL": "LA", "LAR": "LA", "SL": "LA", "JAC": "JAX",
         "ARZ": "ARI", "BLT": "BAL", "CLV": "CLE", "HST": "HOU"}
-RES = {"R01": "ir", "R48": "ir", "R49": "ir",             # injured reserve; 48 / 49 = marked to return (James Conner 2026, Joe Royer 2026)
+RES = {"R01": "ir", "R48": "ir",                          # injured reserve; 48 = marked to return (James Conner 2026)
        "R04": "pup",                                      # Tarik Cohen 2021, Deshaun Watson 2025
-       "R05": "nfi", "R27": "nfi",                        # Joe Mixon 2025, Nyheim Hines 2023; John Metchie 2022 (illness)
-       "R59": "cov", "R62": "cov",                        # A.J. Dillon 2020; the 2020 opt-outs
+       "R05": "nfi", "R27": "nfi", "R49": "nfi",          # Joe Mixon 2025, Nyheim Hines 2023; John Metchie 2022 (illness); 49 = marked to return (Clyde Edwards-Helaire 2024)
+       "R59": "cov", "R62": "opt",                        # A.J. Dillon 2020; Damien Williams 2020 (opted out)
        "R30": "sus", "R33": "sus", "R40": "sus",          # Calvin Ridley 2022; Diontae Johnson 2024 (by the club); DeAndre Hopkins 2022
        "R02": "away", "R03": "away", "R06": "away", "R09": "away"}   # Drew Brees 2021 (retired); Brandon Aiyuk 2025 (left)
+# RSR: from 2016 on only in 2020, Weeks 1-7, before R59 began: the COVID list (Cam Newton, Week 4). NWT: Le'Veon Bell 2018
 STATUS = {"PUP": "pup", "RSN": "nfi", "SUS": "sus", "EXE": "ex", "DEV": "ps", "INA": "ina", "ACT": "act", "NWT": "away", "RET": "away",
-          "RSR": "away", "CUT": "none", "UFA": "none", "RFA": "none", "TRC": "none", "TRD": "none", "TRT": "none"}
-LISTED = {"ir", "res", "pup", "nfi", "cov", "sus", "ex", "out", "ina", "away"}   # a man with no stat line all season is kept if he has one of these
+          "RSR": "cov", "CUT": "none", "UFA": "none", "RFA": "none"}
+MOVED = {"TRC", "TRD", "TRT"}          # a trade's or a claim's own row: it doesn't say where he was that week, so from 2016 on it is as if he weren't listed
+LISTED = {"ir", "res", "pup", "nfi", "cov", "opt", "sus", "ex", "out", "ina", "away"}   # a man with no stat line all season is kept if he has one of these
 FEWEST = 300        # NUMBERS N277: a season's file with fewer players than this isn't written (2002-2026 have 565 to 728)
 MAX_DROP = 0.15     # the same 15% build_stats.py's check() allows a season's player count to fall by before it keeps the old file
 
@@ -72,11 +77,13 @@ def body(*parts):
     out = []
     for s in parts:
         s = " ".join((s or "").lower().split())
-        if "personal" in s:
+        if "personal" in s and len(s) < 40:
             s = "personal"
-        elif "not injury" in s or "decision" in s or "suspension" in s or s in ("", "other", "note", "--") or len(s) > 28:
+        elif "covid" in s:
+            s = "COVID"
+        elif "not injury" in s or "decision" in s or "suspension" in s or s in ("", "other", "note", "--") or len(s) > 28:   # NUMBERS N277: a sentence, not an injury (the longest real one is 25)
             continue
-        s = {"quadricep": "quad", "achilles": "Achilles", "medical illness": "illness", "covid protocol": "COVID"}.get(s, s)
+        s = {"quadricep": "quad", "achilles": "Achilles", "medical illness": "illness"}.get(s, s)
         if s not in out:
             out.append(s)
     return ", ".join(out)
@@ -84,7 +91,7 @@ def body(*parts):
 
 def read_rosters(path, y):
     """{(gsis id, week): (team, code, name, pos, sleeper id)} for the regular season, one row a man a week."""
-    rank, best, last = {"act": 0, "ina": 1}, {}, {}
+    rank, best, last, opted = {"act": 0, "ina": 1}, {}, {}, set()
     with open(path, encoding="utf-8", newline="") as f:
         for x in csv.DictReader(f):
             if x.get("game_type") != "REG" or not x.get("gsis_id") or not str(x.get("week", "")).split(".")[0].isdigit():
@@ -93,7 +100,11 @@ def read_rosters(path, y):
             if y < WEEKLY_STATUS:
                 code = "ina" if d.startswith("I") else "act"
                 last[x["gsis_id"]] = max(last.get(x["gsis_id"], (0, "")), (w, st))
+            elif st in MOVED:
+                continue
             elif st == "RES":
+                if d == "R62":
+                    opted.add(x["gsis_id"])
                 code = RES.get(d, "ir" if y < 2020 and not d else "res")
             elif st == "ACT" and d.startswith("I"):
                 code = "ina"
@@ -103,6 +114,9 @@ def read_rosters(path, y):
             k = (x["gsis_id"], w)
             if k not in best or rank.get(code, 2) < rank.get(best[k][1], 2):
                 best[k] = v
+    for k, v in best.items():           # the 2020 opt-outs read "not with the team" until the file gave them a code of their own in Week 8
+        if k[0] in opted and v[1] == "away":
+            best[k] = (v[0], "opt", *v[2:])
     return best, {g: s for g, (_, s) in last.items()}
 
 
@@ -121,7 +135,13 @@ def read_injuries(path):
     return out
 
 
-def build(F, rost, ended, inj, in_file):
+def read_sched(path, y):
+    """{(team, week)} with a regular-season game on the schedule; a game that was called off isn't on it (Buffalo and Cincinnati, Week 17 of 2022)."""
+    with open(path, encoding="utf-8", newline="") as f:
+        return {(TEAM.get(x[t], x[t]), int(x["week"])) for x in csv.DictReader(f) if x["game_type"] == "REG" and int(x["season"]) == y for t in ("home_team", "away_team")}
+
+
+def build(F, rost, ended, inj, in_file, sched):
     """F = the season's data/stats file; the runs of weeks each man has no stat line in."""
     y, W, iw, it = F["season"], F["weeks"], F["cols"].index("w"), F["cols"].index("tm")
     isnp = F["cols"].index("snp") if "snp" in F["cols"] else None
@@ -136,7 +156,8 @@ def build(F, rost, ended, inj, in_file):
             if isnp is not None and (r[isnp] or 0) > 0:
                 snaps.add((r[it], r[iw]))
     # a team's first week off is its bye; a second one is a game never played (Buffalo and Cincinnati, Week 17 of 2022)
-    idle = {t: [w for w in range(1, W + 1) if (t, w) not in games] for t in {t for t, _ in games}}
+    # ("late" = on the schedule, but its stats aren't in: a Wednesday run can go ahead without a game)
+    idle = {t: [w for w in range(1, W + 1) if (t, w) not in games and (t, w) not in sched] for t in {t for t, _ in games}}
     covered = {w for (_, w) in rost}
     men = set(F["players"]) | {g for (g, _), v in rost.items() if v[3] in POS}
     out = {}
@@ -165,18 +186,18 @@ def build(F, rost, ended, inj, in_file):
                 gone = not after and ended.get(g) == "RES"
                 tm, code = (before, "res") if gone else (before if before == after else "", "off")
             else:
-                tm, code = (before if before == after else "", "none")
+                tm, code = (before if before == after else "", "none" if r else "off")
             # his team's week off: the roster files leave those out, so a man listed the week before or after has it too
             off = [t for t in ([tm] if tm else [seen.get(w - 1), seen.get(w + 1)]) if t and (t, w) not in games]
             if off:
-                wk[w] = [off[0], "bye" if w == idle[off[0]][0] else "nog"]
+                wk[w] = [off[0], "late" if (off[0], w) in sched else "bye" if w == idle[off[0]][0] else "nog"]
                 continue
             b, s = inj.get((g, w), ("", ""))
             if code == "act":
                 code = ("out" if s == "Out" else "" if (tm, w) not in snaps else "dnp" if WEEKLY_STATUS <= y < GAME_DAY else "ns")
             elif code == "ina" and s == "Out":
                 code = "out"
-            if code in ("none", "off", "ps", "sus", "away", "ex"):
+            if code in ("none", "off", "ps", "sus", "away", "ex", "opt"):
                 b, s, carry = "", "", None
             at = w if b else None
             if b:
@@ -227,15 +248,18 @@ def main():
     have = [s["season"] for s in idx["seasons"] if s["season"] >= FIRST and s["weeks"] > 0]
     todo = [int(x) for x in pick.split(",")] if pick else [y for y in have if "--rebuild" in sys.argv or y == cur or not os.path.exists(os.path.join(out, f"{y}.json"))]
     failed = []
+    if not get("https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv", os.path.join(raw, "games.csv")):
+        print("::error::Missed games: no schedule, nothing built")
+        sys.exit(1)
     for y in sorted(todo):
         F = json.load(open(os.path.join(stats, f"{y}.json"), encoding="utf-8"))
         rp, ip = os.path.join(raw, f"roster_weekly_{y}.csv"), os.path.join(raw, f"injuries_{y}.csv")
-        if not get(f"{REL}/weekly_rosters/roster_weekly_{y}.csv", rp):
+        # no roster file, or no injury report from 2009 on: the old file stays (without the report every "Out" would turn into "Inactive")
+        if not get(f"{REL}/weekly_rosters/roster_weekly_{y}.csv", rp) or (y >= FIRST_INJ and not get(f"{REL}/injuries/injuries_{y}.csv", ip)):
             failed.append(y)
             continue
-        ok = y >= FIRST_INJ and get(f"{REL}/injuries/injuries_{y}.csv", ip)
         rost, ended = read_rosters(rp, y)
-        new = build(F, rost, ended, read_injuries(ip if ok else None), {g: p.get("sl") or "" for g, p in F["players"].items()})
+        new = build(F, rost, ended, read_injuries(ip if y >= FIRST_INJ else None), {g: p.get("sl") or "" for g, p in F["players"].items()}, read_sched(os.path.join(raw, "games.csv"), y))
         path = os.path.join(out, f"{y}.json")
         old = json.load(open(path, encoding="utf-8")) if os.path.exists(path) else None
         why = check(y, new, old, F)
