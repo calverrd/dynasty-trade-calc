@@ -114,8 +114,9 @@ Runs beside step 3; the two share nothing. **Order inside it** (Fable, Dec 30): 
    until Game 12. Prospects 2.0 is ahead at receiver (+1.5) and the same order elsewhere. **The original also lists 171 prospects of 2027 on no mock board, as Pending; 2.0 leaves them out.** Add them, or let the owner say they can go.
 4. **A second build by someone else.** `beta_confirm/rookies.py` is a second build of the **old** Years 1-3 odds and now refuses. `rookies_y24_asbuilt.py` is Fable's second build of the odds before the forms were averaged.
    So what's live has no second build yet. Fable, before the swap.
-5. **What reads the old files** (all in one commit): Prospects, Profile Buckets, the Draft Board, the player card, the strategy tags and their BUY gate (N85), the draft list, the weekly report, `log_y2.py`, `weekly_state.py`,
-   `card_log.mjs`, and four workflows (`wr-model`, `stats-refresh`, `proj-refresh`, `build-predraft-data`). Keep the old files for one offseason, so that it can be undone.
+5. **What reads the old files** (all in one commit): `scripts/backtests/swap_check/SWITCH_LIST.md`, 113 places on Dec 30, held against the code by `readers.py` beside it. Six of them aren't a swap of files and need work first, set out at its top: second- and third-year players
+   (2.0 has no odds that move for them), "already hit", the pick-odds table, the bars set on the old odds, facts 2.0's file lacks, the 171 prospects on no mock board. Keep the old files for one offseason, so that it can be undone.
+   **The Draft Board** (owner, Dec 30: "i want it switched over to show the 2.0 model", then "sounds good" to doing it with the rest) is built ahead on `draft-live`.
 6. **The Hold card** adds up the old Year 2-3 odds. Years 2-4 is a different sum: refit it in the same commit.
 7. **A refresh job for Prospects 2.0** (it has none), and `current.py`'s wait for a fourth game taken out before September.
 8. Tiers, track records, "How it works", the pinned scorecard, NUMBERS. Fable, Gemini, then `push`.
@@ -140,7 +141,8 @@ Each of these improves a model that step 5 retires. None is struck yet.
 |---|---|
 | The switch of the old models to Years 1-3, and `labels.py` (section 1) | 2.0 has its own label on both pages. `labels.py`, `p04_lab.py` and their checks were never written |
 | R30's tiers, the 15+ cap for backs, R64's check by era, the move to best two seasons (runbook 16) | For the old odds. 2.0 already is best two, with tiers of its own |
-| Challenger M, its gate and its 2024 tripwire; the shared Year 2-3 update (`y2_shared`) | They replace the old Year 2-3 odds, which 2.0 replaces. **Unless** the Hold card stays on Years 2-3 |
+| Challenger M, its gate and its 2024 tripwire | It replaces the old rookie-year odds, which 2.0 replaces. **Unless** the Hold card stays on Years 2-3 |
+| ~~The shared Year 2-3 update (`y2_shared`)~~ | **Not off the list** (corrected Dec 30). It was here as "replaced by 2.0", but 2.0 has nothing for a man's second and third seasons. Either it runs as drafted, or lab J88 builds the same thing for Years 2-4; one of the two, not both |
 | The Hold card's rookie-odds test (`hold_read/ROOKIE_PLAN.md`) | Written for M's odds. The question is still good on the 2.0 odds: it needs a new plan |
 | WR EPA (JANUARY_SPEC) | **Not mine to strike:** it is frozen and filed to run. It challenges the old receiver odds. Two ways: run it as filed, for the record; or ask the same of Prospects 2.0 as a new look. Fable's view, then the owner's |
 | J17, J13, J7's old rule, the garbage-free shares, P1 / R4 / R2, J64 | Closed or recommended closed already (section 14) |
