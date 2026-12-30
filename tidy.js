@@ -22,10 +22,11 @@
    and what the sync pill says whenever it isn't "Live". */
 (function () {
   var KEY = 'dtc_tidy', SKEY = 'dtc_tidy_visit', H = document.documentElement, small = window.matchMedia('(max-width: 767.98px)');
-  var here = null;   // a browser that keeps nothing (storage blocked): the address or the switch, for this page only
-  try { var q = new URLSearchParams(location.search).get('layout'); if (q === '1' || q === '0') { here = q; sessionStorage.setItem(SKEY, q); } } catch (e) { /* the saved choice decides */ }
+  var here = null;   // set only when the browser couldn't keep a choice (storage blocked, or full): the address or the switch, for this page
+  try { var q = new URLSearchParams(location.search).get('layout'); if (q === '1' || q === '0') { here = q; sessionStorage.setItem(SKEY, q); here = null; } } catch (e) { /* here has it */ }
   function wanted() {
-    try { var v = sessionStorage.getItem(SKEY); if (v === '1' || v === '0') return v === '1'; return localStorage.getItem(KEY) !== '0'; } catch (e) { return here !== '0'; }
+    if (here !== null) return here === '1';
+    try { var v = sessionStorage.getItem(SKEY); if (v === '1' || v === '0') return v === '1'; return localStorage.getItem(KEY) !== '0'; } catch (e) { return true; }
   }
   /* the pages that go together: [page's own tab, its name in the row]; more = reached from More, so nothing at the bottom but More lights up */
   var GROUPS = {
@@ -313,7 +314,7 @@
     var moved = pc(); lookCss(); if (lookOn()) { cardInit(); tradeInit(); } if (cardNow) cardNow(); if (tradeNow) tradeNow(); densityInit(); pillsInit(); words();
     if (moved || on !== was) window.dispatchEvent(new Event('resize'));   // the page measures its header again
   }
-  window.dtcTidy = { on: wanted, set: function (v) { here = v ? '1' : '0'; try { localStorage.setItem(KEY, v ? '1' : '0'); sessionStorage.removeItem(SKEY); } catch (e) { /* */ } apply(); } };
+  window.dtcTidy = { on: wanted, set: function (v) { here = v ? '1' : '0'; try { localStorage.setItem(KEY, here); sessionStorage.removeItem(SKEY); here = null; } catch (e) { /* here has it */ } apply(); } };
 
   function start() {
     /* the switch: a row in the phone's More menu, next to Glass */

@@ -7,10 +7,10 @@
    a phone reach it at once, and it gets "tidy-in" too: no page of its own behind its cards. Opened by itself it reads the saved choice.
    No number is worked out or changed here. */
 (function () {
-  var H = document.documentElement, UP = null, small = window.matchMedia('(max-width: 767.98px)');
+  var H = document.documentElement, UP = null, here = null, small = window.matchMedia('(max-width: 767.98px)');
   try { if (window.parent !== window && window.parent.dtcTidy) UP = window.parent.document.documentElement; } catch (e) { /* inside another site: as if by itself */ }
-  if (!UP) { try { var q = new URLSearchParams(location.search).get('layout'); if (q === '1' || q === '0') sessionStorage.setItem('dtc_tidy_visit', q); } catch (e) { /* the saved choice decides */ } }   // by itself: ?layout=0 / 1 for this visit, as on the hub
-  function wanted() { try { var v = sessionStorage.getItem('dtc_tidy_visit'); if (v === '1' || v === '0') return v === '1'; return localStorage.getItem('dtc_tidy') !== '0'; } catch (e) { return true; } }   // tidy.js's own rule: keep the two in step
+  if (!UP) { try { var q = new URLSearchParams(location.search).get('layout'); if (q === '1' || q === '0') { here = q; sessionStorage.setItem('dtc_tidy_visit', q); here = null; } } catch (e) { /* the browser keeps nothing: here has it, for this page */ } }   // by itself: ?layout=0 / 1 for this visit, as on the hub
+  function wanted() { if (here !== null) return here === '1'; try { var v = sessionStorage.getItem('dtc_tidy_visit'); if (v === '1' || v === '0') return v === '1'; return localStorage.getItem('dtc_tidy') !== '0'; } catch (e) { return true; } }   // tidy.js's own rule: keep the two in step
   function now() {   // [the class, Compact?]
     if (UP) return [UP.classList.contains('tidy') ? 'tidy' : UP.classList.contains('tidy-pc') ? 'tidy-pc' : '', UP.getAttribute('data-density') === 'compact'];
     var c = false; try { c = localStorage.getItem('dtc_density') === 'compact'; } catch (e) { /* Comfortable */ }
