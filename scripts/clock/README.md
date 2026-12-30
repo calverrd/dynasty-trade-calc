@@ -66,7 +66,7 @@ build by GitHub's late start isn't a fail of part 3: that is meant. The report c
 45 minutes: the tightest job that matters is Sunday's 11:41 am Eastern projections run, which takes about ten minutes and has to be in before the 1 pm games.
 
 **If 1 or 2 fails** the clock stays, unless the jobs' own starts have become later or fewer than before it (whether 48 more lines slow the others isn't known), and an outside timer presses the clock's own button every 15 minutes: one key that can only start this repo's jobs, made by the
-owner. The table of what to start stays here. **If 3 fails** it is a bug in the gate, which had to stop the second one: fix it, and count three new days.
+owner. The table of what to start stays here. **If 3 fails**, look at the second run's gate first. When it says "couldn't look", GitHub didn't answer it and it was right to let the job run. Otherwise it is a bug in the gate: fix it, and count three new days.
 
 ## Results
 None yet.

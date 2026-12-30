@@ -125,17 +125,19 @@ class GitHub:
 
     def runs(self, job, since):
         """the job's runs since then, newest first; GitHub gives 100 a page, 1,000 at the most (rookie-adp on draft days makes over 100 in the report's three)"""
-        out = []
+        out = {}
         for page in range(1, 11):
             q = urllib.parse.urlencode({"per_page": 100, "created": ">=" + since.strftime("%Y-%m-%dT%H:%M:%SZ"), **({"page": page} if page > 1 else {})})
             got = self._call(f"/workflows/{job}.yml/runs?{q}").get("workflow_runs")
+            if not isinstance(got, list):
+                raise Away("an answer without a list of runs")
             try:
-                out += [run(x) for x in got]
+                out.update((r["id"], r) for r in map(run, got))      # by number: a run that begins between two pages moves the last one of the first page onto the second
             except (KeyError, TypeError, AttributeError, ValueError):
-                raise Away("an answer without a list of runs") from None
+                raise Away("a run in a form this doesn't know") from None
             if len(got) < 100:
                 break
-        return out
+        return list(out.values())
 
     def start(self, job, slot):
         self._call(f"/workflows/{job}.yml/dispatches", {"ref": "main", "inputs": {"slot": slot}})
@@ -147,10 +149,12 @@ class GitHub:
     def steps(self, id):
         """[(step, how it ended)] of one run, over all its jobs"""
         got = self._call(f"/runs/{id}/jobs?per_page=100").get("jobs")
+        if not isinstance(got, list):
+            raise Away("an answer without a list of jobs")
         try:
             return [(s.get("name") or "", s.get("conclusion")) for j in got for s in j.get("steps") or []]
         except (TypeError, AttributeError):
-            raise Away("an answer without a list of jobs") from None
+            raise Away("a job in a form this doesn't know") from None
 
 
 def run(x):
@@ -199,9 +203,9 @@ def tick(gh, now, dry=False, root=ROOT, say=print):
             say(f"::warning::{job}: no answer from GitHub ({e}); the next tick tries again")
         except Off:
             say(f"{job}: switched off on GitHub, left alone")
-        except (Refused, OSError, ValueError) as e:      # OSError, ValueError: the job's file is missing or can't be read; the others go on
+        except Exception as e:      # refused, or the job's file is missing or can't be read, or anything else: the others go on
             refused.append(job)
-            say(f"::error::{job}: not started ({e}); its own cron line still runs, late")
+            say(f"::error::{job}: not started ({type(e).__name__}: {e}); its own cron line still runs, late")
     return started, refused
 
 
@@ -255,7 +259,7 @@ def worked(job, steps):
 def lateness(rs, line, a, b, did, gone=lambda r: r["end"] == "cancelled"):
     """[(planned, minutes, times the work was done, note)] of one line, for planned times from a to b. Minutes: from the planned time to the start of the
     first run that did the work; when none did, of the first run (the note says whether it had nothing to do or failed); None when none came. The work
-    counts again only when a run did it after another had ended well: that one the gate should have stopped. A run that saves its work and ends red is
+    counts again only when a run did it after another had done it and ended well: that one the gate should have stopped. A run that saves its work and ends red is
     built once more by GitHub's late start on purpose (Fable, Dec 30: 4 of stats-refresh's last 18 ended red); the note says so"""
     times = fires(line, a, b + DAY)
     out = []
@@ -264,8 +268,8 @@ def lateness(rs, line, a, b, did, gone=lambda r: r["end"] == "cancelled"):
             mine = sorted((r for r in rs if r["slot"] == line and t <= r["at"] < nxt and not gone(r)), key=lambda r: r["at"])
             done = [r for r in mine if r["over"] and did(r)]
             first = (done or mine or [None])[0]
-            well = next((i for i, r in enumerate(mine) if r["end"] == "success"), len(mine))
-            again = sum(r in done for r in mine[well + 1:])
+            well = next((i for i, r in enumerate(done) if r["end"] == "success"), len(done))
+            again = len(done[well + 1:])
             note = "never started" if not first else ("" if first["end"] == "success" else "saved, but ended red") if done else "nothing to do" if first["end"] == "success" else "tried, not done"
             out.append((t, (first["at"] - t).total_seconds() / 60 if first else None, 1 + again if done else 0, note))
     return out
