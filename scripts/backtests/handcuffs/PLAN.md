@@ -52,3 +52,22 @@ So looks 1 and 2 can only show an edge of about two points a game; "not shown" t
 4. **The code as filed:** player-weeks by place: rest 2,701, young 640, old 341, lead 131, quest 69, hurt 51. A hundred trials: look 1 -0.13 on average, look 2 +0.43, look 3 +0.07, look 4 -0.001; passes 0, 5, 1 and 0 of 100, the wrong way 3, 0, 1 and 5. Look 2's five are the lean of point 3, so its true rate by luck isn't known exactly; a x1.15 for nothing stirs the order a little, which is look 4's.
 5. **Fable's second reading (Dec 30, on 0eef2e21): run it, with this note first.** No rule or code changed for it. It ran 100 deals in which no back keeps his own points: look 1 -0.39 (standard error 0.03), look 2 +0.07 (0.05), look 3 -0.05, look 4 -0.003. As filed a back keeps his own 13.1% of the time. So **look 2's lean is the real answer showing through, probably near +3 points a game, and look 1's is probably above 0 too** (the deal itself leans against `lead`, because it goes by the season's usage and the fit reads the last game: the reading of -0.13 in point 4 as nothing was wrong). Builder and checker both half know looks 1 and 2 now; that's why nothing may change.
 6. From the same reading: the fit is too high for `rest` backs by about 0.3 points a game (more after a big last game), so looks 1 and 2 are easy by about 0.2 to 0.3. A x1.15 for nothing reads "the wrong way" 18 times in 100 there, so look 4's wrong way says no more than "not shown". If look 2 passes, its size is against `young` and `rest` backs and uses Friday's report; the page says both.
+
+## Result (Dec 30 2026, once, commit aaa0918e, after Fable's RUN; out/)
+3,933 player-weeks of 375 free backs, Weeks 4-13 of 2016-2025. Points are PPR a team game over his team's next four, beyond what his usage said.
+
+| Look | Difference | Low end | Seasons | Verdict |
+|---|---|---|---|---|
+| 1. First on the chart now, over other free backs | +1.35 | -0.84 | 6 of 8 | not shown |
+| 2. Next behind a starter who is out | **+2.19** | +0.16 | 7 of 7 | **passes** |
+| 3. Next behind a starter of 26.5+, over behind a younger one | +0.41 | -0.76 | 6 of 10 | not shown |
+| 4. The x1.15, order of the whole list (rank match) | +0.0078 | +0.0008 | 8 of 10 | **passes**; the top three +0.06 points |
+
+- **A free back behind a starter who is out is the real find:** 6.5 points a game over the next four against 4.3 by his usage, 24% of them had a starter's month (10+), against 3% of the backs further down. 51 player-weeks of 40 backs.
+- **First on the chart himself:** 6.6 a game against 5.1 by usage, 27% a starter's month. Likely right and not shown: the rule wanted 8 of 8 seasons' worth of luck out of the way and these ranges are wide. The page has no mark for him at all.
+- **The starter's age isn't a reason** that shows. Backs behind an older starter did 0.4 a game better over the rest of the season than those behind a younger one, too close to call. Both kinds did a little better than their usage said (x1.20, x1.11), which is what the x1.15 picks up.
+- **The x1.15 earns its place, barely:** the order of the list is a little better in 8 of 10 seasons. By place: behind an out starter x1.53, first on the chart x1.28, behind an old one x1.20, a young one x1.11, a Questionable one x1.08, everyone else x0.88. One number for all of them leaves most of it on the table; giving each place its own would be a new look.
+- Builder and checker half knew looks 1 and 2 before the run (points 3 and 5 above). Look 2's size is against `young` and `rest` backs, uses Friday's report, and is flattered by about 0.2 to 0.3.
+- "Deeper leagues" printed nothing (nan): past the top 92 no season had five player-weeks of either place.
+
+**What follows, by the rule above** (nothing live before Week 18; a flag is a recommendation). January list: the magnet's "starter out" may say what it was worth, with the size and both warnings. The 26.5 line says it was tested and not shown; whether it stays is the owner's call. The x1.15 stays until January's forecast replaces the order. A mark for the free back who is now first on the chart isn't earned by the rule; Depth Charts can still say plainly that he is first, which is a fact, not a call.
