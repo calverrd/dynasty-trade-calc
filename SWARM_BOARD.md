@@ -10,6 +10,17 @@
 - [ ] **Shadow-score P-04 hit window:** Switch to Years 1–3 in shadow mode and compare drift on prospects/buckets before promoting.
 
 ## Handoff Log
+### Dec 30, 1 p.m.: the clock for GitHub's late jobs, the lineups of all leagues, a plan for one site - Claude (Opus 5.6 builds; Fable 5.2 checks; Gemini Neon confirms)
+- **Owner, today:** "Yes. Work on things in that order": the late jobs, then an all-leagues lineup alert, then the redraft / keeper plan. Nothing here is on main; no model, number or ranking changes.
+- **The clock** (branch `on-time`): `scripts/clock/` (README with the plan and pass rule, clock.py, trial.py, delays.json), `.github/workflows/clock.yml`, twelve job files, `scripts/fetch-fc-cache.mjs`, tests/site/check_clock.py,
+  NOTES, site-checks.yml. Since Dec 24 most cron lines start 4 to 11 hours late, across GitHub. 48 single cron lines wake a small job that starts what is due; the jobs keep their own lines as a backup. On a made-up GitHub as
+  late as ours: 14 minutes late in the middle (364 without), 47 at most (646). Not seen on GitHub yet. Fable on 48f61ff6: three to fix first, all fixed (8ee74a9a). Gemini: a run stopped by its time limit was taken for one that never
+  began, fixed (3dfd52ab). check_clock 156 of 156, quick 13 of 13. Both have the fixes to confirm.
+- **Lineups in all my leagues** (branch `lineups-all`, d0e145ae, on top of `own-leagues-out`): a box on My Players with two or more leagues saved; lists only the leagues that need a change. index.html, NOTES, check_mine part M (40 checks; 20 of 21 planted
+  faults caught, the other changes nothing visible). check_mine 231, new year 123, Matchups 195, card 147, sync 223, own leagues 115, outside 46, weather 223; with one league saved no other page changes. With Fable and Gemini.
+- **ONE_SITE_PLAN.md** (new, here): folding the redraft / keeper site into this one. Plan only, version 1; four calls for the owner at its end. With Fable.
+- **The day's main (fc912dd0) is merged into** `mine-new`, `own-leagues-out`, `on-time` and `lineups-all`, no clashes; the checks run again on each.
+
 ### Dec 30, 12:20 p.m.: Stats' late-week count no longer cuts PPG off, live as fc912dd0 - Claude (Opus 5.6 builds; Fable 5.2 checks; Gemini Neon confirms)
 - **Pushed on the owner's `push`** (main moved only by the day's trade log, merged in). Files: index.html (3 lines, `stCardsRender`), tests/site/check_tidy.mjs (3 lines), NOTES.md. No model, number or ranking changes.
 - **Why:** GitHub's layout (phone) and safari jobs were red on d8cecb12 for a fault of this work: in GitHub's wider font the count beside "xFP/G" cut the PPG off at 360px. The count is on a line of its own now. It shows only in a week when xFP is late; today's page is unchanged.
