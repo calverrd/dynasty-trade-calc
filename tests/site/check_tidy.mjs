@@ -14,7 +14,7 @@
 //      what a box says now and its hint aren't cut off, and nothing runs off the side, in a wide font too. Links in running text are the only taps left out, by name
 //   8. wider than a phone it's never on, and turning the phone or resizing switches both ways
 //   F. (Dec 28) the glass finish: every strip has the one track and the one lit block, never blue, on the framed pages too; the action strip; the idea finder with ideas showing, each chip's and badge's colour held to the usual page's
-// Usage: PW_MODULE=<playwright> [CHROME_PATH=<chrome>] [BROWSER=webkit] OFFLINE=1 [TW_CSS=<compiled css>] [SHOTS=<folder>] [PART=phone|pc|finish] node tests/site/check_tidy.mjs [repo root]
+// Usage: PW_MODULE=<playwright> [CHROME_PATH=<chrome>] [BROWSER=webkit] OFFLINE=1 [TW_CSS=<compiled css>] [SHOTS=<folder>] [PART=phone|pc|rest|finish|press] node tests/site/check_tidy.mjs [repo root]
 import http from 'http'; import fs from 'fs'; import path from 'path';
 import { buildLeague } from './fixture.mjs'; import { buildMoment, forecast } from './moments.mjs';
 
