@@ -1,0 +1,137 @@
+// Every week of a season on the player card's Stats tab and in the Stats tab's game log (Dec 29 2026, owner): byes, the games he missed and why, Snap% and TD beside
+// points (index.html statsWeeks, statsLead; data/stats/missed from scripts/refresh/build_missed.py, itself tested by check_missed.py).
+//   1. the lists, for every player in eight seasons: each week once, his stat lines untouched, one bye a team, an opponent for every game his team played;
+//   2. the card at 390 and 1280, on seasons that are over (they don't change): injured reserve, ruled out, a trade across two byes, a game never played, a whole season missed;
+//   3. Snap% then TD right after points, on screen at 390 without a swipe; a season with no snap counts keeps Snap% where it was; the Career table too;
+//   4. the Stats tab's log: the whole season, the last four weeks, one week;
+//   5. made up: no file for a season, a file that fails, one a week behind, the newest week half played, words with markup in them;
+//   6. the Total row, games, PPG and points come from his stat lines alone.
+// Usage: node tests/site/check_weeks.mjs [repo root]. Env: PW_MODULE, CHROME_PATH, PORT (default 8796).
+import http from 'http'; import fs from 'fs'; import path from 'path';
+import { buildLeague } from './fixture.mjs';
+
+const ROOT = path.resolve(process.argv[2] || '.'), PORT = +(process.env.PORT || 8796);
+const { chromium } = await import(process.env.PW_MODULE || 'playwright');
+let pass = 0, fail = 0;
+const ok = (name, cond, detail = '') => { cond ? pass++ : (fail++, console.log(`FAIL ${name}${detail !== '' ? `  [${typeof detail === 'string' ? detail : JSON.stringify(detail)}]` : ''}`)); };
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const J = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8')), CUR = J('data/stats/index.json').current;
+const CHANGE = {};   // served path -> what to do with the file: a function of its JSON, or null for a 404
+const srv = http.createServer((q, r) => {
+  const u = decodeURIComponent(q.url.split('?')[0]), f = path.join(ROOT, u === '/' ? '/index.html' : u);
+  if (CHANGE[u] === null || !f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
+  let b = fs.readFileSync(f);
+  if (CHANGE[u]) b = JSON.stringify(CHANGE[u](JSON.parse(b)));
+  if (u === '/index.html') b = b.toString('utf8').replace('    function all() {', '    window.__ev = s => eval(s);\n    function all() {');
+  r.writeHead(200, { 'content-type': f.endsWith('.html') ? 'text/html' : f.endsWith('.json') ? 'application/json' : f.endsWith('.css') ? 'text/css' : 'text/javascript' }); r.end(b);
+}).listen(PORT);
+const { L, body: SL } = buildLeague(ROOT);
+const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
+async function open(width) {
+  const page = await browser.newPage({ viewport: { width, height: 900 } }), errs = [];
+  page.on('pageerror', e => errs.push(String(e.message || e).slice(0, 200)));
+  await page.addInitScript(([lg]) => { localStorage.setItem('dtv_hub_active_league_v2', lg);
+    localStorage.setItem('dtv_hub_leagues_v2', JSON.stringify([{ id: lg, name: 'Test League', numTeams: 12, isSf: true, ppr: 1, tep: 0, rounds: 4, slots: ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'FLEX', 'FLEX', 'SUPER_FLEX'], me: 'Team1', qbValMode: 'auto' }])); }, [L]);
+  await page.route(/^https?:\/\/(?!localhost)/, route => { const u = new URL(route.request().url());
+    if (/cdn\.tailwindcss\.com/.test(u.host)) return route.continue();
+    if (/api\.sleeper\.app/.test(u.host)) { const b = SL[u.pathname.replace('/v1', '')]; return route.fulfill({ body: JSON.stringify(b !== undefined ? b : []), contentType: 'application/json' }); }
+    return route.fulfill({ body: '' }); });
+  await page.goto(`http://localhost:${PORT}/index.html#chart`, { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => { try { return window.__ev('P.length > 0 && owners.length >= 12'); } catch (e) { return false; } }, null, { timeout: 40000 });
+  const ev = s => page.evaluate(x => window.__ev(x), s);
+  await ev('(async () => { await statsLoad(); statsSpanLoad(); return 1; })()');
+  const files = async ys => ev(`(async () => { for (const y of ${JSON.stringify(ys)}) { await statsLoad(y); missLoad(y); } for (let i = 0; i < 80 && ${JSON.stringify(ys)}.some(y => y >= MISS_FROM && !MISS[y]); i++) await new Promise(r => setTimeout(r, 50)); return ${JSON.stringify(ys)}.map(y => [y, !!STATS.files[y], !!MISS[y]]); })()`);
+  // a card by stats ID: its table, a row an array of cell texts
+  const card = async (gid, name, pos, y) => { await ev(`(closePm(), openStatsCard({ gid: '${gid}', name: ${JSON.stringify(name)}, pos: '${pos}', team: '', season: ${y === 'career' ? "'career'" : y} }), 1)`); await page.waitForTimeout(150);
+    return page.evaluate(() => { const b = document.getElementById('pmnStatsWrap'); return { text: b.innerText.replace(/\s+/g, ' '), rows: [...b.querySelectorAll('table tr')].map(r => [...r.children].map(c => c.textContent)), span: [...b.querySelectorAll('tr[data-off]')].map(r => r.children[3].colSpan), tips: [...b.querySelectorAll('tr[data-off]')].map(r => r.title) }; }); };
+  return { page, ev, errs, files, card };
+}
+const YS = [1999, 2001, 2008, 2014, 2017, 2022, CUR - 1, CUR];
+const want = n => !process.env.ONLY || process.env.ONLY.split(',').includes(String(n));
+const G = {};   // name|season -> stats ID, from the files
+const gid = (n, y) => (G[`${n}|${y}`] ??= Object.entries(J(`data/stats/${y}.json`).players).find(([, p]) => p.n === n)?.[0]);
+try {
+  if (want(1)) {
+    const S = await open(1280), f = await S.files(YS);
+    ok('1. eight seasons load, and the reasons from 2002 on', f.every(([y, a, b]) => a && b === (y >= 2002)), f);
+    const r = await S.ev(`(() => { const o = { n: 0, twice: 0, lines: 0, byes: 0, opp: 0, gap: 0, off: 0, lab: {} };
+      ${JSON.stringify(YS)}.forEach(y => { const F = STATS.files[y], T = statsTeamWeeks(F); F.players.forEach(pl => { const W = statsWeeks(F, pl.rows, missOf(F, null, pl)); o.n++;
+        const ws = W.map(x => x.w); if (new Set(ws).size !== ws.length || ws.some((w, i) => i && w < ws[i - 1])) o.twice++;
+        if (JSON.stringify(W.filter(x => x.x).map(x => x.x.w)) !== JSON.stringify(pl.rows.map(x => x.w))) o.lines++;
+        if (W.length !== F.weeks) o.gap++;
+        const M = missOf(F, null, pl), tms = new Set([...pl.rows.map(x => x.tm), ...((M && M.r) || []).map(x => x[2]).filter(Boolean)]); if (tms.size === 1 && W.filter(x => x.code === 'bye').length > 1) o.byes++;
+        W.filter(x => !x.x).forEach(x => { o.off++; o.lab[x.code || '-'] = (o.lab[x.code || '-'] || 0) + 1; if (!['bye', 'nog', 'none', 'off', ''].includes(x.code) && x.opp === '—') o.opp++; }); }); }); return o; })()`);
+    ok(`1. ${r.n} player-seasons: each week once, in order`, r.n > 4000 && !r.twice, r); ok('1. his stat lines are all there, and only his', !r.lines, r.lines); ok('1. every week of a finished season has a row', !r.gap, r.gap);
+    ok('1. a man on one team all season has one bye at most', !r.byes, r.byes); ok(`1. ${r.off} weeks missed: an opponent wherever his team is known`, r.off > 20000 && !r.opp, r.opp);
+    ok('1. every reason turns up (so none is unreachable)', ['ir', 'res', 'pup', 'nfi', 'sus', 'away', 'out', 'ina', 'ns', 'dnp', 'ps', 'none', 'off', 'bye', 'nog', '-'].every(k => r.lab[k] > 0), r.lab);
+    ok('1. no page error', !S.errs.length, S.errs.join(' | ')); await S.page.close();
+  }
+  if (want(2)) for (const w of [390, 1280]) {
+    const S = await open(w), t = `2. ${w}:`; await S.files([2014, 2022, 2024, 2025]);
+    const at = (c, wk) => { const r = c.rows.find(x => x[0] === String(wk)); return r ? r.slice(1, 4).join(' ') : ''; };
+    const cmc = await S.card(gid('Christian McCaffrey', 2024), 'Christian McCaffrey', 'RB', 2024);
+    ok(`${t} McCaffrey 2024: inactive, injured reserve, his bye, then a second stay on injured reserve`, at(cmc, 1) === 'NYJ — Inactive · calf, Achilles' && at(cmc, 2) === 'MIN — IR · calf, Achilles' && at(cmc, 9) === 'BYE — ' && at(cmc, 14) === 'CHI — IR' && cmc.rows.length === 20, cmc.rows.map(r => r.slice(0, 4).join(' ')));
+    const da = await S.card(gid('Davante Adams', 2024), 'Davante Adams', 'WR', 2024);
+    ok(`${t} Adams 2024, traded: ruled out as a Raider, one bye, the Jets'`, at(da, 4) === 'CLE — Out · hamstring' && at(da, 12) === 'BYE — ' && da.rows.filter(r => r[1] === 'BYE').length === 1 && !/^BYE/.test(at(da, 10)), da.rows.map(r => r.slice(0, 4).join(' ')));
+    const jc = await S.card(gid("Ja'Marr Chase", 2022), "Ja'Marr Chase", 'WR', 2022);
+    ok(`${t} Chase 2022: the canceled Bills game says so`, at(jc, 10) === 'BYE — ' && at(jc, 17) === '— — No game', [at(jc, 10), at(jc, 17)]);
+    const jm = await S.card('00-0033897', 'Joe Mixon', 'RB', 2025);
+    ok(`${t} Mixon 2025, no stat line all season: every week, no totals`, /No 2025 regular-season stats/.test(jm.text) && jm.rows.length === 19 && at(jm, 1) === 'LAR — Non-football injury list' && !/Total/.test(jm.text), jm.rows.map(r => r.join(' ')));
+    const ro = await S.card(gid('Odell Beckham Jr.', 2014), 'Odell Beckham Jr.', 'WR', 2014);
+    ok(`${t} Beckham 2014: inactive with the injury, before 2016`, /^\w+ — (Out|Inactive) · hamstring/.test(at(ro, 1)) && /Before 2016/.test(ro.text), [at(ro, 1), at(ro, 8)]);
+    ok(`${t} the reason runs across the other columns`, cmc.span.every(n => n === cmc.rows[0].length - 3), cmc.span); ok(`${t} the tip says which report an injury came from`, cmc.tips.some(x => /Injury report, Week 2: calf, Achilles/.test(x)), cmc.tips.slice(0, 4));
+    const box = await S.page.evaluate(() => ({ side: document.documentElement.scrollWidth - innerWidth })); ok(`${t} nothing runs off the side`, box.side <= 0, box);
+    ok(`${t} no page error`, !S.errs.length, S.errs.join(' | ')); await S.page.close();
+  }
+  if (want(3)) for (const w of [390, 1280]) {
+    const S = await open(w), t = `3. ${w}:`; await S.files([2005, 2024]);
+    for (const [n, pos] of [['A.J. Brown', 'WR'], ['Josh Jacobs', 'RB'], ['Travis Kelce', 'TE'], ['Josh Allen', 'QB']]) {
+      const c = await S.card(gid(n, 2024), n, pos, 2024); ok(`${t} ${pos}: Wk, Opp, Pts, Snap%, TD`, same(c.rows[0].slice(0, 5), ['Wk', 'Opp', 'Pts', 'Snap%', 'TD']) && c.rows[0].filter(h => h === 'Snap%').length === 1 && c.rows[0].filter(h => h === 'TD').length === 1, c.rows[0]);
+      const F = J('data/stats/2024.json'), i = k => F.cols.indexOf(k), rows = F.players[gid(n, 2024)].rows, td = rows.reduce((s, r) => s + r[i('ptd')] + r[i('rtd')] + r[i('ctd')], 0), tot = c.rows.at(-1);
+      ok(`${t} ${pos}: TD is all his touchdowns (${td}), and Snap% each game's`, tot[4] === String(td) && rows.every(r => c.rows.find(x => x[0] === String(r[i('w')]))[3] === `${Math.round(r[i('snpp')])}%`), tot);
+      if (w === 390) { const v = await S.page.evaluate(() => { const b = document.querySelector('#pmnStatsWrap table').parentElement.getBoundingClientRect(); return [...document.querySelectorAll('#pmnStatsWrap thead th')].slice(3, 5).map(x => x.getBoundingClientRect().right <= b.right + 0.5); }); ok(`${t} ${pos}: both on screen without a swipe`, v.every(Boolean), v); }
+    }
+    const old = await S.card(gid('Edgerrin James', 2005), 'Edgerrin James', 'RB', 2005); ok(`${t} 2005, no snap counts: TD is next to points and Snap% stays back`, old.rows[0][3] === 'TD' && old.rows[0].indexOf('Snap%') > 6, old.rows[0]);
+    await S.card(gid('Ja\'Marr Chase', 2022), "Ja'Marr Chase", 'WR', 'career'); await S.page.waitForFunction(() => !/Loading/.test(document.getElementById('pmnStatsWrap').innerText), null, { timeout: 30000 });
+    const car = await S.page.evaluate(() => [...document.querySelectorAll('#pmnStatsWrap thead th')].map(x => x.textContent)); ok(`${t} Career: Season, Tm, G, Pts, PPG, Snap%, TD`, same(car.slice(0, 7), ['Season', 'Tm', 'G', 'Pts', 'PPG', 'Snap%', 'TD']), car);
+    ok(`${t} no page error`, !S.errs.length, S.errs.join(' | ')); await S.page.close();
+  }
+  if (want(4)) for (const w of [390, 1280]) {
+    const S = await open(w), t = `4. ${w}:`; await S.files([2024]); const g = gid('Christian McCaffrey', 2024);
+    const log = async (view, wk) => { await ev4(S, view, wk, g); return S.page.evaluate(() => { const T = [...document.querySelectorAll('#stCards table, .st-log table')].find(x => x.offsetWidth); return T ? [...T.querySelectorAll('tr')].map(r => [...r.children].map(c => c.textContent)) : null; }); };
+    const all = await log('season'); ok(`${t} the log lists all 18 weeks, Snap% and TD after Pts`, all && all.length === 20 && same(all[0].slice(0, 5), ['Wk', 'Opp', 'Pts', 'Snap%', 'TD']) && all[2].slice(1, 4).join(' ') === 'MIN — IR · calf, Achilles' && all[9][1] === 'BYE', all && all.map(r => r.slice(0, 4).join(' ')));
+    const l4 = await log('week', 11); ok(`${t} one week: his line and nothing else`, l4 && l4.length === 3 && l4[1][0] === '11', l4);
+    ok(`${t} no page error`, !S.errs.length, S.errs.join(' | ')); await S.page.close();
+  }
+  if (want(5)) {
+    // 2023's reasons can't be read; this season's are a week behind; 2024's carry markup
+    CHANGE['/data/stats/missed/2023.json'] = null; CHANGE['/data/stats/missed/2024.json'] = d => { Object.values(d.p).forEach(o => o.r.forEach(r => { if (r[4]) r[4] = '<b id="xx">knee</b>"\''; })); return d; };
+    const S = await open(1280); await S.files([1999, 2023, 2024]);
+    const a = await S.card(gid('Justin Jefferson', 2023), 'Justin Jefferson', 'WR', 2023), jj = J('data/stats/2023.json').players[gid('Justin Jefferson', 2023)].rows.map(r => r[0]);
+    ok('5. a season whose reasons fail to load: every week, byes from the schedule, "No stats" for the rest', a.rows.length === 20 && a.rows.filter(r => r[1] === 'BYE').length === 1 && a.rows.filter(r => r[3] === 'No stats').length === 18 - jj.length - 1, a.rows.map(r => r.slice(0, 4).join(' ')));
+    const m = await S.card(gid('Marvin Harrison', 1999), 'Marvin Harrison', 'WR', 1999); ok('5. 1999 has no reasons at all: his 16 games and a bye', m.rows.length === 19 && m.rows.filter(r => r[1] === 'BYE').length === 1, m.rows.map(r => r.slice(0, 2).join(' ')));
+    const x = await S.card(gid('Christian McCaffrey', 2024), 'Christian McCaffrey', 'RB', 2024); ok('5. markup in an injury is shown as text', /<b id="xx">/.test(x.rows[1][3]) && !(await S.page.evaluate(() => !!document.getElementById('xx'))) && x.tips[0].includes('"'), x.rows[1]);
+    // the newest week, made up on last season's file as if it were still going on
+    const h = await S.ev(`(async () => { await statsLoad(${CUR - 1}); const F0 = STATS.files[${CUR - 1}], pl = F0.players.find(p => p.rows.length > 14 && p.rows.every(r => r.w < 18) && new Set(p.rows.map(r => r.tm)).size === 1), tm = pl.rows[0].tm;
+      const mk = (final, keep) => { const f = { ...F0, final, _tw: null, def: F0.def.filter(r => r.w < 18 || (r.tm !== tm && keep(r.tm))), players: F0.players.map(p => ({ ...p, rows: p.rows.filter(r => r.w < 18) })) }; return statsWeeks(f, pl.rows, null).filter(o => o.w === 18).map(o => o.code + '|' + o.opp + '|' + o.lab)[0] ?? 'left out'; };
+      const g = statsTeamWeeks(F0).get(tm), bye = [...Array(18)].map((_, i) => i + 1).find(w => !g.has(w));
+      const noBye = { ...F0, final: false, weeks: bye, _tw: null, def: F0.def.filter(r => r.w <= bye), players: [] }, half = { ...noBye, _tw: null, def: noBye.def.filter(r => r.w < bye || r.tm < 'CAA') };
+      const last = f => statsWeeks(f, pl.rows.filter(r => r.w < bye), null).filter(o => o.w === bye).map(o => o.opp)[0] ?? 'left out';
+      return { going: mk(false, () => true), over: mk(true, () => true), bye: last(noBye), half: last(half) }; })()`);
+    ok('5. season going on, his team not in the newest week yet, bye already had: no row', h.going === 'left out', h); ok('5. ... in a season that is over it reads "No game"', h.over === 'nog|—|No game', h);
+    ok('5. ... his bye in the newest week, the week complete: BYE', h.bye === 'BYE', h); ok('5. ... only a few teams in the file for that week: no row', h.half === 'left out', h);
+    const st = await S.ev(`(() => { const F = STATS.files[2024], p = F.players.find(x => x.n === 'Christian McCaffrey'), M = { r: [[1, 3, 'SF', 'bye'], [5, 5, 'XX', 'ir'], [6, 6, 'SF', 'zzz']] }; return statsWeeks(F, p.rows, M).filter(o => !o.x).map(o => [o.w, o.code, o.opp, o.lab].join('|')); })()`);
+    ok('5. a reason file that disagrees with the schedule: the schedule wins, an unknown team or code does no harm', st[0] === '1||NYJ|No stats' && st.includes('5|ir|—|IR') && st.includes('6|zzz|SEA|No stats') && st.includes('9|bye|BYE|'), st);
+    ok('5. no page error', !S.errs.length, S.errs.join(' | ')); await S.page.close(); delete CHANGE['/data/stats/missed/2023.json']; delete CHANGE['/data/stats/missed/2024.json'];
+  }
+  if (want(6)) {
+    const S = await open(1280); await S.files([2024]);
+    const r = await S.ev(`(() => { const F = STATS.files[2024], { sc } = statsScoringNow(), bad = []; let n = 0; F.players.filter((p, i) => i % 9 === 0).forEach(pl => { openStatsCard({ gid: pl.gid, name: pl.n, pos: pl.pos, team: '', season: 2024 }); const b = document.getElementById('pmnStatsWrap'), t = [...b.querySelectorAll('tbody tr')].at(-1), a = statsAgg(pl, pl.rows, sc, pl.pos); n++;
+      const got = [...t.children].slice(1, 5).map(x => x.textContent), exp = [pl.rows.length + ' G', statsFmt('pts', a.pts), statsFmt('snpp', a.snpp), statsFmt('td', a.td)]; if (JSON.stringify(got) !== JSON.stringify(exp) || b.querySelectorAll('tbody tr').length !== 19) bad.push([pl.n, got, exp]); }); closePm(); return { n, bad: bad.slice(0, 3) }; })()`);
+    ok(`6. ${r.n} cards: games, points, Snap% and TD in the Total row are his stat lines' alone`, r.n > 50 && !r.bad.length, r.bad); ok('6. no page error', !S.errs.length, S.errs.join(' | ')); await S.page.close();
+  }
+} catch (e) { ok('runs to the end', false, e.stack || e.message); }
+async function ev4(S, view, wk, g) { await S.ev(`(switchTab('stats'), STV.sub = 'players', STV.season = 2024, STV.view = '${view}', STV.week = ${wk || 1}, STV.pos = 'RB', STV.minG = 1, STV.owner = 'all', STV.ou = 'all', STV.open = '${g}', STV.team = null, STV.n = 400, renderStats(), 1)`); await S.page.waitForTimeout(400);
+  for (let i = 0; i < 8 && !(await S.page.evaluate(() => [...document.querySelectorAll('#stCards table, .st-log table')].some(x => x.offsetWidth))); i++) { await S.page.evaluate(() => document.querySelector('[data-statsmore]')?.click()); await S.page.waitForTimeout(150); } }
+await browser.close(); srv.close();
+console.log(`${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

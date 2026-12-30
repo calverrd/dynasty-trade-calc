@@ -302,6 +302,15 @@ jobs:
         if: ${{ !cancelled() }}
         run: node tests/site/prices.mjs run check_mix.mjs
 
+      # every week on the player card and in the Stats tab's game log (Dec 29, owner), and the script that says why he missed one
+      - name: Every week on the player card
+        if: ${{ !cancelled() }}
+        run: node tests/site/prices.mjs run check_weeks.mjs
+
+      - name: Why he missed a week (the builder)
+        if: ${{ !cancelled() }}
+        run: python3 tests/site/check_missed.py .
+
       - name: Role Forecast and usage score
         if: ${{ !cancelled() }}
         run: node tests/site/prices.mjs run check_role.mjs
