@@ -38,3 +38,5 @@ Ours could pass by pointing at partners who lose (shuffled: −0.10 and −0.08 
 Shuffled results (this season's dealt among men of one position and nearly one redraft price, later ones by dynasty price), once: contenders: fit +0.046 [−0.011, +0.104], 7 of 9; idea +0.008; ours +0.254, 9 of 9. Rebuilders: fit +0.058 [+0.014, +0.103], 7 of 9; idea −0.068; ours +0.099, 8 of 9, its lead over fit +0.040, not clear. The code's own check: check_partner.py.
 
 After Fable's points (Dec 29, code d90d0b67), the same trial once more: the order figures don't move (fit +0.046 and +0.058, ours +0.254 and +0.099), and ours now fails for both kinds of team on "not at the partner's cost". The fit score passes for rebuilders and fails for contenders.
+
+**Fable's second check (Dec 29):** nothing to fix here. A note it asked for: the fit score passes for rebuilders on shuffled results too, so the shuffle is no null for it either (a price at a position still leads to what it led to). Nothing is subtracted from a real figure; the rule on the real results decides alone, and the report prints both.

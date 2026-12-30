@@ -113,7 +113,7 @@ def versus(R, h, new, base, names, t):
 
 def main(what, raw, lab, runs, shuffle, procs):
     git = lambda *a: subprocess.run(["git", "-C", HERE, *a], capture_output=True, text=True).stdout.strip(); t0 = time.time()
-    if not shuffle and what != "odds" and git("status", "--porcelain", "--", *[os.path.join(HERE, f) for f in ("PLAN5.md", "mix.py", "finder_add.mjs", "whole.py", "team.py", "lineup.c", "leagues.py", "finder.mjs", "lab.py", "pageval.py")]): sys.exit("the plan and the code must be committed before a real run")
+    if not shuffle and what != "odds" and git("status", "--porcelain", "--", *[os.path.join(HERE, f) for f in ("PLAN5.md", "mix.py", "finder_add.mjs", "whole.py", "team.py", "lineup.c", "leagues.py", "finder.mjs", "lab.py", "pageval.py", "../../../index.html")]): sys.exit("the plan and the code must be committed before a real run")
     if what == "score" and not shuffle:
         if runs != ["r2", "closest", "hit"]: sys.exit("a real run is r2,closest,hit, all at once and once")
         if os.path.exists(os.path.join(HERE, "out", "mix.json")): sys.exit("out/mix.json is there: this was run")
@@ -130,8 +130,8 @@ def main(what, raw, lab, runs, shuffle, procs):
         say("\nTHE FINDER'S GOALS"); N = dict(now="the goal that fits the team", closest="Closest Value Swaps", hit="Chance at a Hit, on the 2.0 odds")
         for h in J.HOR: say(f"\n{H.NAME[h]}"); o[f"fits/{h}"] = versus(R, h, "now", "closest", dict(N, now="Rebuild" if h == "long" else "Win now"), T975); o[f"hit/{h}"] = versus(R, h, "hit", "closest", N, H.T90) if "hit" in runs else None
     if not shuffle:      # the same leagues and today's own lists, so today's averages have to be J74's
-        w = json.load(open(os.path.join(HERE, "out", "whole.json")))["lists"]; assert all(np.allclose(v[h]["today"], w[h]["today"]) for q, v in o.items() if q[0] == "r" and "/" not in q for h in J.HOR), "today's list isn't J74's"
-        open(os.path.join(HERE, "out", "mix.txt"), "w").write("\n".join(out_) + "\n"); json.dump(o, open(os.path.join(HERE, "out", "mix.json"), "w"))
+        w = json.load(open(os.path.join(HERE, "out", "whole.json")))["lists"]; as_before = all(np.allclose(v[h]["today"], w[h]["today"]) for q, v in o.items() if q[0] == "r" and "/" not in q for h in J.HOR); say("\ntoday's own averages are J74's" if as_before else "\nTODAY'S LIST ISN'T J74's: nothing above counts until that is explained")
+        open(os.path.join(HERE, "out", "mix.txt"), "w").write("\n".join(out_) + "\n"); json.dump(o, open(os.path.join(HERE, "out", "mix.json"), "w")); assert as_before, "today's list isn't J74's"      # the files first: a result that was seen is a run that was made
     print(f"\n{time.time() - t0:.0f} seconds")
 
 

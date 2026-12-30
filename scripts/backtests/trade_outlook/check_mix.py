@@ -27,6 +27,7 @@ T = [("a clean pass", None, {"now", "long"}, set()),
      ("a low end between the two bars (95% yes, 97.5% no)", put(0, lambda n, y, k: .5 + (.77 if n % 3 == 0 else .001)), {"now", "long"}, {"1"}),
      ("the 24-team type can't carry it", put(0, lambda n, y, k: 9. if k == big else .5), {"now", "long"}, {"1", "2"}),
      ("the market after 2021 isn't known: nothing there counts", put(4, lambda n, y, k: 99. if y > 2021 else 11.), {"long"}, {"6"}),
+     ("a rebuilder's value under 0, and today's too", lambda new, now, n, y, k: (new.__setitem__(4, -1.), now.__setitem__(4, -9.)), {"long"}, {"6"}),
      ("fewer trades: against as many from the top of today's", put(6, lambda n, y, k: 1.2), {"now", "long"}, {"1", "2", "3", "4"})]
 H_ = {"now": J.HOR[0], "long": J.HOR[1]}; assert H_["long"] == "long", J.HOR
 bad = 0
@@ -41,6 +42,7 @@ def goals(f, them=0., later=9., h="long", old=(0., 12.)):
     return R
 for name, f, want in [("a goal that is better", lambda n, y, k: .2, set()), ("no better", lambda n, y, k: -.01 if n % 2 else 0., {"1", "2"}), ("better in six summers", lambda n, y, k: -.02 if n < 3 else .5, {"2"}), ("a type that loses", lambda n, y, k: -.1 if k == small else .5, {"4"}), ("24 teams don't decide", lambda n, y, k: -.5 if k == big else .2, set()), ("gone since 2021", lambda n, y, k: -.02 if y >= 2021 else .5, {"2", "3"}), ("one summer does it all", lambda n, y, k: 9. if n == 0 else .01, {"1"}), ("a low end between the two bars", lambda n, y, k: .77 if n % 3 == 0 else .001, {"1"})]:
     r = mix.versus(goals(f), "long", "now", "closest", dict(now="new", closest="old"), mix.T975); got = {q[0] for q, v in r["rule"].items() if not v}; ok = got == want and r["passes"] == (not want); bad += not ok; mix.out_.clear(); print("ok  " if ok else "FAIL", "goals:", name, "" if ok else f"failed {sorted(got)}, wanted {sorted(want)}")
+got = mix.versus(goals(lambda n, y, k: -30. if y == YEARS[-1] else .2), "long", "now", "closest", dict(now="new", closest="old"), mix.T975); mix.out_.clear(); ok = {q[0] for q, v in got["rule"].items() if not v} == {"1", "3", "4"} and len(got["lead"]) == len(YEARS); bad += not ok; print("ok  " if ok else "FAIL", "goals: the last summer counts")
 near = lambda n, y, k: .77 if n % 3 == 0 else .001; up2 = lambda n, y, k: .2
 def vs(t=mix.T975, h="long", f=up2, **q): r = mix.versus(goals(f, h=h, **q), h, "now", "closest", dict(now="new", closest="old"), t); mix.out_.clear(); return {x[0] for x, v in r["rule"].items() if not v}, r["worse"]
 def same(c, t): global bad; bad += not c; print(("ok   " if c else "FAIL ") + t)
@@ -65,9 +67,11 @@ with tempfile.TemporaryDirectory() as lab:
     name, F = FL.lay(lab, [(0, T_(4, 0)), (1, T_(4, 1)), (2, T_(8, 2)), (3, T_(8, 3))]); new = [[[9, [t["me"] * 4], [37]]] for t in F["teams"]]; FL.put(lab, "added", name, dict(r2=new, s2=[[] for _ in new], s0=[]))
     R = mix.one((None, lab, FL.K, False, ["r2"])); hand = lambda q, t: np.mean([FL.by_hand(F, t["me"], *x) for x in q], axis=0)
     same(len(R) == 4 and all(np.allclose(r["lists"]["now"][:2], hand([(x["them"], x["send"], x["get"]) for x in t["shown"]], t)) and np.allclose(r["lists"]["r2"][:2], hand(new[i], t)) for i, (r, t) in enumerate(zip(R, F["teams"]))), "a league on disk, whole: a contender's list by this season, a rebuilder's by seasons two and three, the partner's by his own, the run asked for")
-    FL.put(lab, "added", name, dict(r2=new))
-    try: mix.one((None, lab, FL.K, False, ["r2"])); stop = False
-    except ValueError as e: stop = "guard" in str(e)
-    same(stop, "a league without its guard run stops a real score")
-hook = open(os.path.join(mix.HERE, "finder_add.mjs")).read(); same("const plain0 = got.s0 || got.r0; if (plain0 && JSON.stringify(plain0) !==" in hook, "the harness checks a run with nothing added against today's list, whichever readings it names")
+    for has in (dict(r2=new), dict(r2=new, s2=[[] for _ in new])):
+        FL.put(lab, "added", name, has)
+        try: mix.one((None, lab, FL.K, False, ["r2"])); stop = False
+        except ValueError as e: stop = "guard" in str(e)
+        same(stop, f"a league without its guard run stops a real score ({', '.join(has)} there)")
+src = open(mix.__file__).read(); same('versus(R, h, "now", "closest", dict(N, now="Rebuild" if h == "long" else "Win now"), T975)' in src and 'versus(R, h, "hit", "closest", N, H.T90)' in src, "the real run asks 97.5% of the goal that fits the team, 95% of Chance at a Hit"); same(src.index('"mix.json"), "w")') < src.index("assert as_before"), "the real run writes its files before it can stop")
+hook = open(os.path.join(mix.HERE, "finder_add.mjs")).read(); line = next(x for x in hook.split("\n") if "const plain0 = " in x); print("     ", line.strip()[:230]); same("const plain0 = got.s0 || got.r0; if (plain0 && JSON.stringify(plain0) !==" in hook and "false" not in line and "throw new Error" in line, "the harness checks a run with nothing added against today's list, whichever readings it names")
 print("all pass" if not bad else f"{bad} FAILED"); raise SystemExit(bad > 0)

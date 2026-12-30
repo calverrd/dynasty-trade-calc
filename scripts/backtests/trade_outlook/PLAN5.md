@@ -41,7 +41,7 @@ The odds are the models' own, before the page's holds, and a man who already had
 ## Where I'd look hardest for my own error
 1. A second look at the same nine summers, with an idea that came from the first one.
 2. The rebuilder's reading learns from other summers of the same nine (none within two years).
-3. The shuffled run isn't a null for price: a price at a position still leads to what it led to. So its figure is what price alone gives through a lineup, not zero.
+3. The shuffled run isn't a null for price: a price at a position still leads to what it led to. So its figure isn't zero, and it isn't a bar either (Fable's second check, below).
 4. Made-up leagues, players only, no picks; the partner says yes when the card says so, not when a person does.
 5. Part B's teams are ones the page itself calls Rebuild and Contender. A team in between isn't in it.
 6. The table that joins our readings to the page's trades (partner and the men on each side): a trade without a reading stops the run.
@@ -60,5 +60,12 @@ All on shuffled results (this season's dealt among men of one position and nearl
 
 **After Fable's points (Dec 29, code d90d0b67), before the real run:**
 - The guard run (`s0`) is done in all 108 leagues: with nothing added, the page's own list comes out exactly, so what changes a list is what was added.
-- Shuffled results again, once: Part A contenders +0.20 [−0.01, +0.40] at 97.5%, 7 of 9 summers, and the partner loses 0.2 more than today: fails on its low end and on the partner. Rebuilders +0.29 [+0.16, +0.42], 9 of 9: passes. As point 3 above says, that is what price alone, put through a lineup, gives. So a pass on the real results has to be read against this +0.29, and the report gives both.
+- Shuffled results again, once: Part A contenders +0.20 [−0.01, +0.40] at 97.5%, 7 of 9 summers, and the partner loses 0.2 more than today: fails on its low end and on the partner. Rebuilders +0.29 [+0.16, +0.42], 9 of 9: passes. How a real figure is read beside it: the next part.
 - Part B: Win-Now, Rebuild and Chance at a Hit over Closest all fail, as before.
+
+## Fable's second check (Dec 29): the code closes every point; one sentence of the plan had to change before the run
+I had written that a real pass "has to be read against" the shuffled +0.29. That is wrong, and this stands instead, in the checker's words:
+
+> The shuffled +0.29 is not a bar, and nothing is subtracted from the real figure. The shuffle takes away what today's Finder itself reads (age, last season): today's list gains +0.13 for a rebuilder on shuffled results and +0.54 on real ones (J74). So +0.29 is a lead over a Finder without its own reading, and a real lead can be smaller and still be a gain. The six points on the real results decide, alone. The shuffled run shows two things only: the rule can be passed, and a price at a position is enough to pass it. A pass is reported as "the Finder makes too little of a price at a position", never as "our reading knows more than the price". The report prints the real and the shuffled lead side by side, each with today's list's own gain.
+
+Taken with it: the real run writes its files before it checks today's averages against J74's (a mismatch there would have left results on screen and no lock); the page itself is among the files that must be committed; five breaks its checker got past check_mix.py are caught now. Plain about the seasons: the classes of 2024 and 2025 are in the season files of 2024 and 2025, so they can move the replacement level; no man of theirs is priced, traded or graded. No real result had been read.
