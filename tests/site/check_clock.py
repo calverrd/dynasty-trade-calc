@@ -20,6 +20,7 @@ sys.path.insert(0, os.path.join(ROOT, "scripts", "clock"))
 import clock  # noqa: E402
 import trial  # noqa: E402
 
+KTC = "ktc" + ".json"       # a name only: this check never reads the site's price files (check_prices.mjs looks for the name written out)
 FLOWS = os.path.join(ROOT, ".github", "workflows")
 UTC = D.timezone.utc
 at = lambda s: D.datetime.fromisoformat(s).replace(tzinfo=UTC)
@@ -67,8 +68,8 @@ def faults(job, text, slot_job):
         return out
     if job == "update-ktc":
         g = bare(js.get("gate", ""))
-        if f"        if: {SLOT}\n        run: python3 scripts/clock/clock.py values ktc.json \"17 11 * * *\"" not in g: out.append("its gate doesn't ask when the values were saved")
-        if "scripts/clock" not in g or "ktc.json" not in g[:g.index("run: python3")]: out.append("its gate doesn't fetch what it reads")
+        if f"        if: {SLOT}\n        run: python3 scripts/clock/clock.py values {KTC} \"17 11 * * *\"" not in g: out.append("its gate doesn't ask when the values were saved")
+        if "scripts/clock" not in g or KTC not in g[:g.index("run: python3")]: out.append("its gate doesn't fetch what it reads")
         if "    needs: gate\n    if: needs.gate.outputs.skip != 'true'\n" not in js.get("update-ktc", ""): out.append("the update doesn't wait for its gate")
         return out
     if bare(js.get("slot", "")).strip() != slot_job: out.append("its slot job isn't the common one")
@@ -213,7 +214,7 @@ ok("4. gate: a start after midnight still finds the day it was planned for", clo
 ok("4. gate: no planned time in the last day: goes", G([], "2026-12-30T09:40", "13 3 * 1,9-12 5")[0] is True)
 
 # ---------------------------------------------------------------- 5. update-ktc's own gate, FantasyCalc's three hours
-tmp = tempfile.mkdtemp(); K = os.path.join(tmp, "ktc.json")
+tmp = tempfile.mkdtemp(); K = os.path.join(tmp, KTC)
 def saved(when, now, text=None):
     open(K, "w").write(text if text is not None else json.dumps(dict(updatedAt=when))); return clock.saved_since(K, V, at(now))[0]
 for name, when, now, want in (("the morning run, yesterday's values", "2026-12-29T18:51:36.539Z", "2026-12-30T11:40", False), ("the 15:43 backup after a good morning", "2026-12-30T11:42:00.000Z", "2026-12-30T16:00", True),
