@@ -34,7 +34,7 @@ and stop. Every test keeps its own PLAN.md, and that file's rule decides the tes
 
 ## Step 0. Before Jan 10: file what will be tested on the end of 2026
 A rule written after the answer is no test. These have a reason to run and no filed plan yet:
-- [ ] **Usage 2.0 against Movers on 2026** (JANUARY_PROCESS section 18, item 1).
+- [x] **Usage 2.0 against Movers on 2026**: J84, filed Dec 30 (`scripts/backtests/usage_moves/PLAN9.md`, `jan2026.py`). Two looks. Runs in step 4, before the stats files are rebuilt.
 - [ ] **2.0 against the originals,** both pages, side by side (step 5), with what would stop the swap.
 - [ ] **Old Out tags** on the Tuesday runs of Weeks 14-18 (J29); **the ranges repair** (J60 with the TE and WR floors); **the weather shares** on the number shown now (J45 a).
 - [ ] **The rest-of-season model from 2011** (J83, see "New").
@@ -80,7 +80,7 @@ Runs beside step 3; the two share nothing.
 3. **The refit, once, with what passed:** stack_lab's README has the order (`fetch.py`, the build steps, `export_model.py`, `role_export.py`, `se_final.py`, `kdst_v2/forms.py fit`, then the three fixtures). By the floor,
    `se_final.py` and `forms.py fit` start in 2011. Then R67's leftover, the weather table from 2011 (R79), and the K and D/ST range constants from 2011 (R74).
 4. **The rest-of-season model** from 2011 against 2016 (J83), and refit with 2026 in it.
-5. **Rebuild the stats files of 2016-2025** (`--rebuild`) and `finish-ranges.json`.
+5. J84 (`usage_moves/jan2026.py --real`), then **rebuild the stats files of 2016-2025** (`--rebuild`) and `finish-ranges.json`.
 6. **Reports, no pass or fail:** the injury rules (J5), the signal log (J14), the Strong role split (J10): runbook steps 12, 13 and 15, all practised. PropLine: step 2, practised.
 
 ## Step 5. The 2.0 pages replace the originals
@@ -102,7 +102,7 @@ Runs beside step 3; the two share nothing.
 2. **Trade Chart:** the tags' own records in their tooltips (J79). Four of the six hold: contender BUY and SELL, and the rebuilder's age and price sells. Not shown: the young BUY and the 28+ receiver and tight end SELL.
 3. **Scout and Waivers:** the table in `scripts/backtests/scout_audit/EVIDENCE.md` says what to add, keep and reword. The waiver order and the injury fill-ins each get their one unseen look at 2026 first.
 4. **My Players and the card's Overview** (built on `mine-new`), if they aren't live by then; the page's order for the rest of the season and dynasty comes from J82.
-5. **Usage 2.0:** the owner decides whether it replaces Movers, after step 0's test. What reads the Movers list moves with it.
+5. **Usage 2.0:** the owner decides whether it replaces Movers, after J84. What reads the Movers list moves with it.
 
 ## Step 7. Ages and next season
 `build_sell_table.py RAW --parity` (passed on real data Dec 30), then without `--parity`; `next_year_qb.py RAW --check` (J11); J2, J3 and J4 if the owner keeps them. The pick-odds table from the class of 2011 (R75),
