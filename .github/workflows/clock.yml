@@ -1,0 +1,89 @@
+name: Clock
+
+# (Dec 30 2026) Starts the site's scheduled jobs close to their planned times. Since Dec 24 GitHub has begun most of them 4 to 11 hours late.
+# Each line below is a start of its own, so those starts, late as they are, come about every half hour; each one looks at every job's planned
+# times and starts what is due and hasn't begun (scripts/clock/clock.py; plan, pass rule and results in scripts/clock/README.md).
+# To stop it: Actions -> Clock -> "..." -> Disable workflow. The jobs' own cron lines go on as before, late.
+# The load: 48 starts a day of about 15 seconds, 12 to 24 calls each to GitHub's own API (its limit is 1,000 an hour), inside timeout-minutes: 5.
+on:
+  schedule:
+    # 48 lines, half an hour apart (README.md has 24 and 96 beside it). One line that says "every 30 minutes" would not do: GitHub gives a line one late start, not many
+    - cron: "7 0 * * *"
+    - cron: "37 0 * * *"
+    - cron: "7 1 * * *"
+    - cron: "37 1 * * *"
+    - cron: "7 2 * * *"
+    - cron: "37 2 * * *"
+    - cron: "7 3 * * *"
+    - cron: "37 3 * * *"
+    - cron: "7 4 * * *"
+    - cron: "37 4 * * *"
+    - cron: "7 5 * * *"
+    - cron: "37 5 * * *"
+    - cron: "7 6 * * *"
+    - cron: "37 6 * * *"
+    - cron: "7 7 * * *"
+    - cron: "37 7 * * *"
+    - cron: "7 8 * * *"
+    - cron: "37 8 * * *"
+    - cron: "7 9 * * *"
+    - cron: "37 9 * * *"
+    - cron: "7 10 * * *"
+    - cron: "37 10 * * *"
+    - cron: "7 11 * * *"
+    - cron: "37 11 * * *"
+    - cron: "7 12 * * *"
+    - cron: "37 12 * * *"
+    - cron: "7 13 * * *"
+    - cron: "37 13 * * *"
+    - cron: "7 14 * * *"
+    - cron: "37 14 * * *"
+    - cron: "7 15 * * *"
+    - cron: "37 15 * * *"
+    - cron: "7 16 * * *"
+    - cron: "37 16 * * *"
+    - cron: "7 17 * * *"
+    - cron: "37 17 * * *"
+    - cron: "7 18 * * *"
+    - cron: "37 18 * * *"
+    - cron: "7 19 * * *"
+    - cron: "37 19 * * *"
+    - cron: "7 20 * * *"
+    - cron: "37 20 * * *"
+    - cron: "7 21 * * *"
+    - cron: "37 21 * * *"
+    - cron: "7 22 * * *"
+    - cron: "37 22 * * *"
+    - cron: "7 23 * * *"
+    - cron: "37 23 * * *"
+  workflow_dispatch:
+    inputs:
+      dry:
+        description: "Only say what would be started"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: write      # read each job's runs, press its "Run workflow" button
+
+concurrency:
+  group: clock
+  cancel-in-progress: false
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          sparse-checkout: |
+            scripts/clock
+            .github/workflows
+          sparse-checkout-cone-mode: false
+      - name: Start what is due
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/clock/clock.py tick ${{ inputs.dry && '--dry' || '' }}

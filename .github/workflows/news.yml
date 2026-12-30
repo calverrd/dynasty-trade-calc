@@ -1,4 +1,5 @@
 name: Player news
+run-name: "${{ (github.event.schedule || inputs.slot) && format('Player news [{0}]', github.event.schedule || inputs.slot) || 'Player news' }}"
 
 # (Dec 25 2026, owner: "Build the news tab") Looks at RotoWire's free NFL feed for the player card's News tab (scripts/news/watch.py) and saves new headlines to the branch news-data, never to main: a commit to main
 # rebuilds the site. The feed holds only its five newest notes. A look takes seconds; when three or more notes are new it stays, two hours at the most, until they stop coming.
@@ -13,6 +14,10 @@ on:
     branches: [main]
     paths: ["scripts/news/**", ".github/workflows/news.yml"]
   workflow_dispatch:
+    inputs:
+      slot:
+        description: "Leave empty (the clock fills in the cron line it starts)"
+        default: ""
 
 permissions:
   contents: write
