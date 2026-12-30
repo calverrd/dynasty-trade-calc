@@ -152,6 +152,13 @@
          pills' width, the card / modal close buttons (the Compact checkbox's label is already 44) */
       html.nl :is(#wrmOut, #wrmClass) :is([data-wrm-tier], [data-wrm-cmp]) { min-height: 44px; min-width: 44px; }
       html.nl .wrm-pos { min-width: 44px; }
+      /* (Dec 29, the owner) the tier window's list of tiers: rows 44 px too (they were 24), with the tier's range on its own
+         line under its name, since "Cornerstone 40–70%" was cut off beside the bar. The name keeps room for the longest one
+         (5.5rem) and the numbers keep theirs, so on a narrow phone it is the bar that gets shorter */
+      html.nl #wrmModal [data-wrm-switch] { min-height: 44px; }
+      html.nl #wrmModal [data-wrm-switch] > :first-child { flex: 1 0 5.5rem; }
+      html.nl #wrmModal [data-wrm-switch] > :first-child > span { display: block; }
+      html.nl #wrmModal [data-wrm-switch] > :nth-child(n + 3) { flex-shrink: 0; white-space: nowrap; }
       html.nl :is(#wrmModalClose, #modalCloseBtn) { width: 44px; height: 44px; }
       html.nl #modalFooterCloseBtn { min-height: 44px; }
       html.nl summary.bk-sum { padding-block: max(0px, calc((44px - 1lh) / 2)); }
