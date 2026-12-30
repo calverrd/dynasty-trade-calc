@@ -109,12 +109,6 @@ def ready():
     return "" if s.returncode == 0 and not s.stdout.strip() and all(git("ls-files", "--error-unmatch", "--", x).returncode == 0 for x in USED) else "commit the plan and the code first"
 
 
-def whole(Z):
-    """the rows themselves reach Week 18, with no week of 2026 thin"""
-    n = Z[Z.season == 2026].groupby("week").size().reindex(range(1, 19), fill_value=0); thin = n[n < n.median() / 2]
-    return "" if len(thin) == 0 and n.median() > 0 else "ROWS is short of players in 2026 Week " + ", ".join(map(str, thin.index)) + ": build it again (--rows)"
-
-
 def main():
     a = sys.argv[1:]
     if len(a) == 2 and a[0] == "--rows": return rows(a[1])
@@ -123,9 +117,9 @@ def main():
         for w, t in (("live", "results drawn from today's ends: nothing should pass"), ("new", "results drawn with blank weeks as the model has them, and a third more spread above for quarterbacks: both should pass")): print(f"\n==== made-up results: {t}"); score(ends(Z, draw=drawn(w, 1)), print, fresh=int(Z[Z.season == 2026].week.max()) - 2)
         return
     if len(a) == 3 and a[0] == "--real":
-        sys.path.insert(0, os.path.join(HERE, "..")); from season_final import require_final; from stamp import stamp
+        sys.path.insert(0, os.path.join(HERE, "..")); from season_final import BUILD, require_final, thin; from stamp import stamp
         if os.path.exists(TXT): sys.exit("real.txt is there already: this runs once")
-        require_final(os.path.join(a[2], "games.csv")); (ready() and sys.exit(ready())); Z = pd.read_pickle(a[1]); (whole(Z) and sys.exit(whole(Z)))
+        g = require_final(os.path.join(a[2], "games.csv"), BUILD); (ready() and sys.exit(ready())); Z = pd.read_pickle(a[1]); why = thin(Z, "ROWS", g); (why and sys.exit(f"{why} (--rows)"))
         L = []; say = lambda s="": (print(s, flush=True), L.append(str(s))); say(stamp(os.path.join(HERE, "lab.py"))); R = ends(Z); score(R, say); P = cal(R)
         say("\nfactors a live version would carry: " + ", ".join(f"{p} {'' if x[0] is None else f'low {x[0]:.3f}, '}high {x[1]:.3f}" for p, x in P.items())); open(TXT, "w").write("\n".join(L) + "\n"); return
     sys.exit(__doc__)

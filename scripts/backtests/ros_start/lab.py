@@ -78,7 +78,7 @@ def main():
     if not trial:
         from season_final import require_final; from stamp import stamp
         if os.path.exists(TXT): sys.exit("out/run.txt is there already: this runs once")
-        require_final(f"{raw}/games.csv")      # every game has its score, and stats_2026.csv and ep_2026.csv have both teams of every one of them
+        require_final(f"{raw}/games.csv", ("stats", "ep"))      # every game has its score, and stats_2026.csv and ep_2026.csv have both teams of every one of them
         (ready() and sys.exit(ready())); say(stamp(os.path.join(HERE, "lab.py")))
     else: say("TRIAL: 2 fits, results dealt among the men, 2026 left out. The numbers mean nothing")
     global GRADED, LATE

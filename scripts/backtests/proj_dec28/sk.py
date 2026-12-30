@@ -20,7 +20,7 @@ TIME = ["week_n", "wk_early"]; L = []; say = lambda t="": (print(t, flush=True),
 
 def rows():
     G = load(); G["player_id"] = G.player_id.astype(object); A = pd.read_pickle(LAB + "/tc_rows.pkl"); G = G.merge(A[K3 + TC.NEW], on=K3, how="left"); assert not G.duplicated(K3).any()
-    from season_final import last_week; cap = last_week(os.environ.get("RAW_DIR"))      # (Dec 30, for J86) 15, as filed; 18 once the season is final and whole in RAW_DIR
+    from season_final import last_week; cap = last_week(os.environ.get("RAW_DIR"))      # (Dec 30, for J86) 15, as filed; 18 once the season is final and every file build_proj.py reads is whole in RAW_DIR
     assert not ((G.season == 2026) & (G.week > cap)).any(), f"a 2026 week past {cap} is in the rows"
     G["week_n"] = G.week.astype(float); G["wk_early"] = (G.week <= EARLY).astype(float)
     G["pool"] = (G.groupby(["season", "week", "position"]).sl.rank(ascending=False, method="first") <= G.position.map(POOL)).astype(float)   # by Sleeper's number, among the players who took the field

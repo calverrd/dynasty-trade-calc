@@ -157,9 +157,9 @@ def step0(lab, raw, repo):
 
 
 def score(lab, raw, repo, lines):
-    from season_final import require_final
+    from season_final import require_final, thin
     from stamp import stamp
-    require_final(os.path.join(raw, "games.csv")); print(stamp(__file__)); games, z, stack, sleeper = step0(lab, raw, repo); sc = scorecard(raw, repo); A = pd.read_csv(lines); coef = {}
+    sched = require_final(os.path.join(raw, "games.csv"), ("stats",)); print(stamp(__file__)); games, z, stack, sleeper = step0(lab, raw, repo); why = thin(z, "nocons.pkl", sched); (why and sys.exit(why)); sc = scorecard(raw, repo); A = pd.read_csv(lines); coef = {}
     for s in sorted(z.season.unique()):
         coef[s] = sc.tdg_coef(games, int(s))
         if coef[s] is None: sys.exit(f"the raw stats before {s} aren't all in {raw}")

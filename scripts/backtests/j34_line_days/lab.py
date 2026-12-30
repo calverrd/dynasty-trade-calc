@@ -133,9 +133,9 @@ def step0(frame):
 
 
 def score(frame, lines, gpath):
-    from season_final import require_final
+    from season_final import require_final, thin
     from stamp import stamp
-    require_final(gpath); print(stamp(__file__)); step0(frame); d = pickle.load(open(frame, "rb")); T = d["train"].copy(); T = T.loc[:, ~T.columns.duplicated()]
+    sched = require_final(gpath, ()); print(stamp(__file__)); step0(frame); d = pickle.load(open(frame, "rb")); T = d["train"].copy(); T = T.loc[:, ~T.columns.duplicated()]; why = thin(T, "the frame", sched); (why and sys.exit(why))
     games, A = pd.read_csv(gpath, low_memory=False), pd.read_csv(lines); V = versions(games, A); L = V["close"].merge(T[["season", "week", "team"] + LINE].drop_duplicates(["season", "week", "team"]), on=["season", "week", "team"], suffixes=("", "_t"))
     off = L[(L.implied_team_total - L.implied_team_total_t).abs() > 1e-9]; print(f"closing lines equal the training rows' on {len(L) - len(off)} of {len(L)} team-games")
     if len(off): sys.exit("the frame and the schedule file disagree: build the frame again from this file")

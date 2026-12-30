@@ -71,7 +71,7 @@ def main():
     raw = a[0]; made = os.path.exists(os.path.join(raw, "PRACTICE.txt"))
     if made != (mode == "--practice"): sys.exit("made-up data goes with --practice, and only that" if made else f"--practice needs made-up data (no PRACTICE.txt in {raw})")
     if mode != "--check":
-        require_final(os.path.join(raw, "games.csv"))
+        require_final(os.path.join(raw, "games.csv"), ("nfl_week|stats",))
         done = [os.path.join(HERE, os.path.dirname(f), o) for f, _, o, _, _ in RUNS if os.path.exists(os.path.join(HERE, os.path.dirname(f), o))]
         if done and mode != "--practice": sys.exit(f"read already: {', '.join(done)}. The class of {CLASS} is read once")
     S = seasons(raw)

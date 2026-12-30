@@ -69,11 +69,12 @@ def decide(res):
 
 
 def run(lab, raw):
-    from season_final import require_final
+    from season_final import require_final, thin
     from stamp import stamp
-    require_final(os.path.join(raw, "games.csv")); print(stamp(__file__)); z = step0(lab); t = z[z.season.isin(TEST)]; res = read(banded(t), "2022-2025, one of the two at 5+ (decides)")
+    g = require_final(os.path.join(raw, "games.csv"), ()); print(stamp(__file__)); z = step0(lab); t = z[z.season.isin(TEST)]; res = read(banded(t), "2022-2025, one of the two at 5+ (decides)")
     if set(res) != set(FAR): sys.exit("a far band is empty: not a test")
     read(banded(t, 0.0), "2022-2025, everybody (report only)"); n = z[z.season == 2026]
+    if len(n) and thin(n, "wk_page.pkl", g): print("\n" + thin(n, "wk_page.pkl", g))      # report only: said, not stopped
     if len(n): read(banded(n), f"2026 Weeks {int(n.week.min())}-{int(n.week.max())}, one of the two at 5+ (report only; Weeks 1-15 aren't fresh)")
     print()
     for b, v in res.items(): print(f"{b}: " + "; ".join(f"{k} {'yes' if ok else 'NO'}" for k, ok in fires(v).items()))

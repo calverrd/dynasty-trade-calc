@@ -87,7 +87,7 @@ def counts(drafts, ids, classes=range(2015, 2027)):
 def build(raw, drafts, ids, out):
     from season_final import require_final
     from stamp import stamp
-    require_final(os.path.join(raw, "games.csv")); print(stamp(__file__)); step0(raw); D = json.load(open(drafts))["drafts"]; I = id_map(ids); old, _ = run(raw); cl = range(old["classes"][0], old["classes"][1] + 1); R, info = real_orders(D, I, cl); counts(drafts, ids, cl)
+    require_final(os.path.join(raw, "games.csv"), ("stats_player_week",)); print(stamp(__file__)); step0(raw); D = json.load(open(drafts))["drafts"]; I = id_map(ids); old, _ = run(raw); cl = range(old["classes"][0], old["classes"][1] + 1); R, info = real_orders(D, I, cl); counts(drafts, ids, cl)
     if not any(R.values()) or not any(R[f] for f in R): sys.exit(f"no class has {MIN_DRAFTS} drafts: nothing to correct")
     new, S = run(raw, R); _, S0 = run(raw, {"sf": {}, "1qb": {}}); os.makedirs(out, exist_ok=True); json.dump(new, open(os.path.join(out, "pick-odds.json"), "w"), indent=1); G = [(r[0], r[1]) for r in new["sf"]]; grp = lambda k: next(i for i, (a, b) in enumerate(G) if a <= k <= b)
     for key, fmt in (("sf", "sf"), ("oneQb", "1qb")):
