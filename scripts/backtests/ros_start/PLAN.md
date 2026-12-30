@@ -22,6 +22,9 @@ The last four have a say of their own because the older of the eight flatter 201
 **Seen before filing.** Nothing real. A trial with every man's results dealt among the men of his position, 2 fits in place of 20, 2019-2025: it runs through in 151 seconds. It said "stay" (+0.023, range +0.018 to +0.028). That isn't a fair coin: dealt results leave only each season's
 level to forecast, and the level of 2011-2015 is further from today's. In the real run a man's own season carries his level. It does show the test can see a gap of 0.01 to 0.02.
 
+**The teams that moved (J30, mended Dec 30, before any run).** The schedule file calls the Rams, Chargers and Raiders by that year's name, the stats files by today's, so their players had no games left and fell out: 448 of 30,548 rows of 2016-2025, and 1,804 of 44,898 of
+2011-2025. Unmended, the 2011 version would have lost three teams a season in its extra years, and 2019's Raiders wouldn't have been graded. `ros_model.py` now puts the schedule in today's names; both versions get it, so "as today" means today's model with that bug fixed. Fable found it in J82.
+
 ## Where I'd look hardest for my own error
 1. **The default leans to 2011.** A small loss that isn't clear (under 0.02 and inside the range) goes in, by the owner's rule on seasons, not because it forecasts better.
 2. An average miss is kinder to low forecasts, since points are lopsided. If the two versions differ in level, part of the gap is that.

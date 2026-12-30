@@ -57,6 +57,11 @@ tests keep their yardstick.
 Weather in the shown number (Dec 23 2026, scripts/proj/wx.py): from the first run that logs it (the snapshot's "wx": a percent by team and position) "weather" grades the players it moved,
 the shown number beside the same number without it.
 
+Two more kept the same way (Dec 30 2026, JANUARY_PLAN step 0), because one January can't settle either; both get a verdict after the 2027 season:
+  - "ranks": the experts' ranks in the number (NUMBERS N237). Players with a rank, the shown number beside the same number with the ranks off (field 11, logged since Dec 28).
+  - "missed_practice": the point off a man who missed the last practice (N260). The men in the snapshot's "missed", the shown number beside the same number with the point back (its weather too).
+    One cut to exactly 0 is left out: how much came off him isn't known.
+
 Usage: python scripts/proj/scorecard.py RAW_DIR DATA_DIR   (RAW_DIR = build_proj.py's download folder)
 """
 from __future__ import annotations
@@ -73,6 +78,8 @@ import pandas as pd
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "predraft"))
 from wr_model import norm  # noqa: E402  (the repo's one name key: case, punctuation and Jr. / III dropped)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from mix import MISSED_CUT  # noqa: E402  (NUMBERS N260: the point off a man who missed the last practice)
 
 RAW, DATA = sys.argv[1], sys.argv[2]
 TIERS = {"QB": (8, 16), "RB": (15, 36), "WR": (20, 48), "TE": (6, 16)}   # NUMBERS.md N14: no reason on record (R9)
@@ -288,14 +295,14 @@ def main():
         rows, qb_rule = [], {"fixed": 0, "old": 0}
         for sid, (a_ppr, a_qb6) in act.items():
             # final = last snapshot before this player's team kicked off; first = the week's earliest snapshot
-            row, wxs = None, None
+            row, wxs, cut = None, None, False
             for s, t in zip(snaps, runs):
                 r = s["p"].get(sid)
                 if r is None:
                     continue
                 tm = r[5]
                 if tm and tm in ko and t < ko[tm]:
-                    row, wxs = (r, s["run"]), (s.get("wx") or {}).get(tm) or {}
+                    row, wxs, cut = (r, s["run"]), (s.get("wx") or {}).get(tm) or {}, sid in (s.get("missed") or [])
             first = next((s["p"][sid] for s, t in zip(snaps, runs) if sid in s["p"] and s["p"][sid][5] in ko and t < ko[s["p"][sid][5]]), None)
             if row is None or first is None:
                 continue
@@ -312,6 +319,10 @@ def main():
                 rec.update(shown=float(r[8]), ranked=len(r) > 9 and r[9] is not None)
                 if wxs.get(pos):
                     rec.update(no_wx=float(r[8]) / (1 + float(wxs[pos]) / 100))
+                if rec["ranked"] and len(r) > 10 and r[10] is not None:
+                    rec.update(no_ranks=float(r[10]))
+                if cut and float(r[8]) > 0:
+                    rec.update(no_cut=float(r[8]) + MISSED_CUT * (1 + float(wxs.get(pos) or 0) / 100))
             f0 = list(first); f0[2] = sl_ppr(f0)
             if f0[0] is not None and f0[2] is not None:
                 rec.update(ours_first=f0[0], sleeper_first=f0[2], blend_first=f0[2] + wt * (f0[0] - f0[2]))
@@ -345,6 +356,10 @@ def main():
         wx = df.dropna(subset=["no_wx"]) if "no_wx" in df.columns else pd.DataFrame()
         if len(wx):
             wk["weather"] = grade(wx, ["no_wx", "shown"])
+        for block, col in (("ranks", "no_ranks"), ("missed_practice", "no_cut")):
+            t = df.dropna(subset=[col]) if col in df.columns else pd.DataFrame()
+            if len(t):
+                wk[block] = grade(t, [col, "shown"])
         fd = df.dropna(subset=["ours_first"])
         if len(fd) and len(snaps) > 1:
             wk["first_vs_final"] = {"first_run": snaps[0]["run"], "n": int(len(fd)),

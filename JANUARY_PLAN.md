@@ -49,7 +49,7 @@ A rule written after the answer is no test. These have a reason to run and no fi
   | Rest of the season | J83 one | 1 |
   | Waivers and injury fill-ins | the unseen look each is owed | 1 each |
   | Contenders and rebuilders | J50 one | 1 |
-  | The class of 2024 | five questions in `open_2024.py`, three for the draft list, J81 if it passes, four v3 exams | 12 or 13 on **one** class |
+  | The class of 2024 | five questions in `open_2024.py`, three for the draft list, J81's buys (they passed Dec 30), four v3 exams | 12 or 13 on **one** class |
 
   No dataset is over. **The class of 2024 is the one to be careful with:** it isn't a dataset with eight looks but one class asked a dozen things, 77 drafted men. At that count one or two will come out well by luck. So each can only confirm or stop what was chosen before, as their plans say.
   J85 and J29 pick between things already on the site or already decided; they are checks, not looks.
@@ -58,7 +58,7 @@ A rule written after the answer is no test. These have a reason to run and no fi
 - **The experts' ranks in the projection** (S4-fresh). The number without the ranks is in the run logs only since Dec 28, so 2026 has two weeks of it (17 and 18, about 430 men each). On four seasons the gain was 0.137 with a range of 0.08 either way; on two weeks
   the range would be about six times as wide.
 - **The point off for a missed last practice** (N260), logged since Dec 29: 259 games in eleven seasons were like that, one or two a week.
-For both, add a block to `scorecard.py` beside "weather" (the shown number against the same without it, on the men it moved), so that the count keeps itself.
+**Built Dec 30:** `scorecard.py` keeps both counts beside "weather", in the blocks `ranks` and `missed_practice` (the shown number against the same without it, on the men it moved).
 
 ## Step 1. The data
 | | Command | Practised |
@@ -80,14 +80,14 @@ The odds and lists were locked in December. **Order matters:** what decides some
 | a | Prospects 2.0 averaged with v3 (WR, RB); an August order for Year 2; Rookies 2.0 averaged against picked, and tight ends' one move | `python3 -I scripts/backtests/open_2024.py --check RAW`, then `open_2024.py RAW` | Yes. **Until Dec 30 none of the three could have run:** the lab's builder leaves the class of 2024 blank and is locked by its hash. This opens it in a scratch copy, checks itself on 2011-2023, runs all three graders once and brings back only their printouts |
 | b | The draft list, superflex and one QB (J65) | `python3 -I scripts/backtests/draft_list/lab.py --jan RAW` | It refuses on today's data, as it should; the scoring part has not been run |
 | c | One QB, half and half (J72) | `python3 -I scripts/backtests/draft_list_v2/jan_oneqb.py` | The same |
-| d | Rookies' buys and sells off the 2.0 odds (J81), only if it passed on 2019-2023 | its PLAN.md | - |
+| d | Rookies' **buys** off the 2.0 odds (J81). On 2019-2023 they passed (72% of 128 beat similar men a year on); sells and the 30-day chip didn't. The class of 2024 grades the buys before the card is shown | its PLAN.md; the run on 2024 still needs its own word in `lab.py` | - |
 | e | Last: the v3 exams | `prospects_v3/january_exam.py grade RAW`, `january_exam_pos.py grade RAW` | Not run. Only RB can change anything, and only by going to the owner |
 
 After b, whatever it says: `draft_list/lab.py --build RAW data/draft-list.json`, then `draft_list_v2/record.py`.
 
 ## Step 4. The weekly numbers, with 2026 in
 Runs beside step 3; the two share nothing.
-1. **Bug fixes first, so that the refit learns from the right rows:** neutral fields and old team codes (J39, J30: `j39_neutral/lab.py --prep RAW`, `--check RAW`, `--score RAW OUT`; `--prep` practised), two-way
+1. **Bug fixes first, so that the refit learns from the right rows:** neutral fields and old team codes (J39, J30: in `ros_model.py` since Dec 30, still to do in the projection's builders: `j39_neutral/lab.py --prep RAW`, `--check RAW`, `--score RAW OUT`; `--prep` practised), two-way
    players (J42), a traded player's new team (J68).
 2. **Tests that need the number as it was:** J67 (`j67_jan/j67.py selftest`, `ours`, `score`), the QB start / sit words on Weeks 16-18 (step 14 of the runbook), J29 (`ros_tags/leftover_count.py --jan`), the ranges (J86: `range_fix2/lab.py --rows`, then `--real`), ESPN (J24).
    Also J34 part A, the betting lines on each build day (`j34_line_days`; `--step0` practised). J67, runbook step 4 and the QB words need stack_lab's working files: rebuild those first (its README).
