@@ -9869,7 +9869,7 @@
               if (est > 0) { estRdv.set(p.id, est); tg.push(['Usage-based value', 'sky']); }
               sc = hasR ? p.rdv : est > 0 ? est : v;
               let cuff = false;
-              // Contender multipliers 1.25 need / 1.15 handcuff / 0.3 out or stale; 30d riser 15% on 300+: NUMBERS.md N148 (no source, R61)
+              // Contender multipliers 1.25 need / 1.15 handcuff / 0.3 out or stale: NUMBERS.md N148 (no source, R61)
               if (weak.has(p.pos)) { sc *= 1.25; tg.push([`Fills ${p.pos} need`, 'emerald']); }
               if (p.pos === 'RB' && p.team && myStartRB.length) {
                 // the League tab's handcuff: the next healthy back behind the RB1 (IR / PUP / Out / suspended skipped)
@@ -9888,8 +9888,7 @@
               const y = cls.get(p.id);
               if (y && SIGNALS && y === SIGNALS.season) tg.push(['Rookie', 'emerald']);
               else if (y && SIGNALS && y === SIGNALS.season - 1) tg.push(['Yr 2', 'emerald']);
-              const m = move30(p);
-              if (m != null && m >= 15 && v >= 300) tg.push([`30d riser +${m.toFixed(0)}%`, 'emerald']);
+              // the "30d riser" chip came off here (lab J81, Dec 30 2026): free players up 15% in 30 days beat similar players over the next year 44% of the time (286 cases, 2019-2025), 37% over six weeks
             }
             score.set(p.id, sc); tags.set(p.id, tg);
           });
@@ -10380,7 +10379,7 @@
       }
       young.sort((a, b) => Math.abs(b.d) - Math.abs(a.d));
       card('young', 'Young players · live odds', 'info', 'information, not a call',
-        `This week's biggest moves in the Year 2–3 odds (rookies over their last 4 games; Year 2 and 3 players since their rookie year). The market prices these odds about right (2020–25 test), and a rising line doesn't predict more than the odds already say, so read them as information, not a buy or sell.`,
+        `This week's biggest moves in the Year 2–3 odds (rookies over their last 4 games; Year 2 and 3 players since their rookie year). The market prices these odds about right (2020–25 test), and a rising line doesn't predict more than the odds already say, so read them as information, not a buy or sell. The Rookies tab has every rookie's odds.`,
         young.map(x => rowHtml(x.p, x.o, x.txt, x.sub, '', 'INFO', 'young')), notYet || 'No big odds moves this week.', 'Year 2–3 model',
         'This week\'s biggest Year 2–3 odds moves. The market prices these odds about right, so read them as information, not a call.');
       const order = (myArch === 'rebuild' ? ['age', 'rgate', 'buy', 'cold', 'next', 'young', 'hot'] : myArch === 'contender' ? ['cbuy', 'next', 'buy', 'csell', 'cold', 'hot', 'age', 'young'] : ['buy', 'next', 'age', 'cold', 'hot', 'young']).filter(k => cards[k]);
