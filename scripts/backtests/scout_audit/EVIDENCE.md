@@ -14,7 +14,7 @@ Nothing here changes the live site. A change to a recommendation waits until aft
 | **Hold: running hot** | The same | Points dip, but 70% gained on similar men | **Good call.** Keep as a hold, not a sell |
 | **Sell: age** | Share who score 12+ again (2015-2024); J79 for rebuilders | Rebuilders: 48% fewer points than their price usually brings in seasons two and three, 8 of 9 summers. The table's own odds have run too low in 2026 | **Good call for a rebuilder.** Odds refit after Week 18 |
 | ... WR and TE of 28 or older (Trade Chart) | J79 | No difference shown (0%, range too wide to tell) | Not shown. Owner's decision in January |
-| **Young players: live odds** | Old model: the market prices them about right | No edge shown, so the card says "information, not a call" | Right as worded. **J81 asks it again of the 2.0 odds** |
+| **Young players: live odds** | Old model: the market prices them about right. J81 asked again with the Rookies 2.0 odds (classes 2019-2023) | **Buys work:** 72% of 128 beat similar men a year on, 5 of 5 classes, still 62% when bought six weeks later. Sells don't clear the bar (39% of 96 kept up, 3 of 5 classes) | Today's card is right as worded. **A Rookies 2.0 buy card for backs and receivers goes on the January list**; sells get a link and no call |
 | Trade Chart's contender BUY and SELL | J79 | +53% and -33% points against price, 9 of 9 summers | **Good calls** this season. The BUYs cost value later |
 | Trade Chart's rebuilder BUY (young) | J79 | Points not shown; the men gained 21% in price | A bet on price. Its tooltip should say so |
 | Trade Chart's "price ahead of production" SELL | J79 | -38%, 7 of 9 | **Good call** |
@@ -30,7 +30,7 @@ Nothing here changes the live site. A change to a recommendation waits until aft
 | Handcuff behind a starter who is **out** | J80 | +2.2 points a game over his usage, 7 of 7 seasons, 51 cases | **The best find on the page.** Say so in January |
 | Handcuff because the starter is 26.5 or older | J80 | Not shown | Say "tested, not shown", or drop it. Owner's decision |
 | x0.4 for older players in Rebuild | scout_lists | Without it the list was worth less two years later (596 against 626 on KTC's scale) | Keep |
-| 30-day riser chip | Nothing yet | | **J81, look 3** |
+| 30-day riser chip | J81, 2019-2025 | 44% of 286 beat similar men a year on, 37% after six weeks, 1 of 6 seasons above half | **Not a reason to add him.** Off in January; until then its tooltip says so |
 | x1.25 for a position you're weak at | Never | It is about need, not about who scores | Untested. A test needs whole leagues. Low priority |
 | "Spot start" note | Its floors come from the Streamers tab | Wide receivers' floor tested there, the rest not | Words only, no order |
 
@@ -49,10 +49,10 @@ Everything below is one list per question, each line with its record beside it, 
 
 1. **Buy now:** role risers (cheap first), and the back whose starter is out.
 2. **Sell now:** running cold; for rebuilders the age and price-ahead sells.
-3. **Rookies to buy and sell:** only if J81 passes. If not, a link to Rookies 2.0 and no call.
+3. **Rookies to buy:** backs and receivers whose Rookies 2.0 odds run 10+ points ahead of their price (J81), once the class of 2024 has graded it. Sells: a link to Rookies 2.0 and no call.
 4. **Up and down this week:** the Weekly Report's Usage 2.0 list, once January has graded it on 2026.
 5. **Waivers:** the better order, if it wins its one unseen look.
-6. **Taken off or reworded:** the starter's age as a reason for a handcuff; the riser chip if J81 fails it.
+6. **Taken off or reworded:** the starter's age as a reason for a handcuff; the riser chip (J81 failed it).
 
 **Left out on purpose:** touchdown luck by itself (already inside running hot and cold); efficiency like yards a target (every source found, and our own fits, say it doesn't carry over); vacated targets without a role change behind them.
 

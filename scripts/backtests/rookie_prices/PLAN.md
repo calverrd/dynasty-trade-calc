@@ -56,6 +56,22 @@ The bold ones are the slow expert, who has to fail: 5 of 240 got through. So onl
 - **The newest price file read is Dec 25, 2026.** It grades 12 risers of Week 16 of 2025, a year on. It holds prices, not results, but it was saved during Week 16 of 2026.
 - **A season's-end price may be up to 35 days late** (N280 has it; this plan didn't).
 
+## Result (run once, Dec 30, on 4f2de3a1; `out/lab.txt` is the printout)
+**Who:** drafted rookies of the classes of 2019-2023 priced in the first 250: 878 moments of 221 rookies. Free men: 2,128 moments, seasons 2019-2025. "Beat similar men" is the change in price over 12 months against the middle one of the eight men most like him that day.
+
+| Look | Beat similar men | Range (one-sided low end is the bar) | Seasons or classes the right way | Bought six weeks later | Verdict |
+|---|---|---|---|---|---|
+| **BUY:** the 2.0 odds 10+ points above what his price says | **72% of 128** (50 rookies); rookies not flagged 57% of 564 | 58% to 85% | 5 of 5 (100, 100, 60, 67, 68%) | 62% of 114 | **PASS**, all six points |
+| **SELL:** 10+ points below | 39% of 96 (30 rookies) | 23% to 56% | 3 of 5 | 43% of 91 | **Fail:** the range reaches past half, 3 classes, six months level (51%), backs 55% |
+| **The 30-day riser chip** | 44% of 286 (203 players) | 38% to 50% | 1 of 6 | not asked | **Fail** on all three points |
+
+- **BUY.** The middle one gained 54% on similar men over the year; 74% were ahead after six weeks and 82% after six months. Receivers 78% of 92, backs 65% of 26. Quarterbacks (38% of 8) and tight ends (0% of 2) are too few to say anything, so **the card is for backs and receivers**, and a quarterback or tight end gets the link and no call. That narrowing was made after seeing the result; it takes men off and adds none.
+- **It fades through the season:** flagged after Game 4, 92% of 24; at the season's end, 53% of 19. Not a look, few men each, and early on is also when a slow price has the most to catch up. Written down, not acted on.
+- **The 2.0 odds carry it, not the draft-day ones:** the same test with his draft-day odds gives BUY 60% of 121.
+- **SELL leans the right way** and is stronger where the gap is wider (15+: 24% of 58; 20+: 19% of 36), but those are 19 and 9 rookies, two of every three graded sells are the class of 2022 (64 of 96), and the plan's gap was 10. In the trials above, a real edge of about this size (60 to 64% right) passed in only 5 to 14 deals of 40. So "too few to tell", not "wrong". Asked again with the class of 2024.
+- **The chip** marks men whose price then falls behind: 37% after six weeks. It reads as a reason to add a man and isn't one. It isn't shown to be a reason to avoid him either (the top of the range is 50%).
+- **What it can't say:** these are experts' prices, not trades; the 2.0 models were chosen on four of these five classes. The class of 2024 is the clean test and comes first in January.
+
 ## Seen before filing
 Counts, and runs with the later prices dealt among the 12 men around each at his position (one deal a file for every horizon), with and without a planted lead. The deals lean a little (a man keeps his own later price 1 time in 12, and flagged men aren't in the middle of their twelve), by about a point. `check.py`: 74 of 74: each of the pass points failed by itself; any word but the three (`--counts`, `--dry`, `--real`) stops the run; the real run waits for the commit of the lab, of the 2.0 odds and of `ktc.json`, and refuses another repository's folder; the price files' hash is in the stamp. No real later price was read or printed.
 
