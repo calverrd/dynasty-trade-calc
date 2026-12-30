@@ -64,3 +64,25 @@ Seen in the same runs, no rule: trades that send two men more than they bring in
 5. **Nobody has to say yes.** The partner "doesn't lose" by our reading, not by his. What people accept is in J76.
 6. **Overlap.** Seasons two and three overlap from one summer to the next; point 8 is the check.
 7. **The form was chosen on the same nine summers** in J73 (each man's number comes from fits without the summer and its neighbours). Seven of nine walks chose it unseen; two would have used a near one.
+
+## Result (Dec 29 2026, run once on commit 45beeeaa after Fable's RUN IT; `out/whole.txt`)
+Summers 2015-2023 (9), results through 2025, 108 made-up leagues, players only. Average gain of a trade in % of what the team scored without it, 90% ranges over summers, the three 12-team types.
+
+| | My team | Summers up | Partner | At the market two summers later |
+| --- | --- | --- | --- | --- |
+| **Rebuilders, seasons two and three:** any trade in the value window | +0.13 [-0.03, +0.30] | 7 of 9 | -0.07 | -4.5% |
+| today's Finder | **+0.54 [+0.39, +0.69]** | 9 of 9 | +0.25 | **+18.0%, 7 of 7** |
+| the new list | +0.57 [+0.24, +0.90] | 8 of 9 | +0.35 | +6.5%, 5 of 7 |
+| a list by price alone | +0.48 [-0.04, +1.00] | 7 of 9 | +0.33 | -5.5% |
+| **Contenders, this season:** any trade in the value window | -0.33 [-0.47, -0.18] | 1 of 9 | +0.12 | +3.6% |
+| today's Finder | **+0.84 [+0.58, +1.11]** | 8 of 9 | -0.20 | -1.4% |
+| the new list | +1.09 [+0.67, +1.51] | 9 of 9 | -0.23 | -3.1% |
+
+1. **The lists: both FAIL, so today's Finder stays.** New over as many from the top of today's: rebuilders +0.04 [-0.32, +0.40], 3 of 9; contenders +0.24 [-0.21, +0.69], 5 of 9. In the shuffled run the new list led by +0.55 for rebuilders because today's age read had been wiped out; with real results that read earns its place.
+2. **So today's Finder now has a test behind it.** For a rebuilder its trades lifted the team in seasons two and three in every summer, and two summers on he owned 18% more than he gave. For a contender they lifted this season in 8 of 9. The size is small: about half a per cent to one per cent of a team's points a trade.
+3. **The bonus for stars and the bench share add nothing** (+0.07 and -0.13 over none at all): once trades are read through a lineup, a star is already worth more than several lesser men.
+4. **Several lesser men for a star:** after the page's own bonus, trades that sent two men more than they brought in gave +39.9 league points over seasons two and three (+7.7 this season); trades that brought in two more cost 13.4 (18.9 this season). No rule; it says the page's bonus at 1.0 is, if anything, too small. Real owners pay at least that much too (J76, adj_year).
+5. **The card, contenders: PASSES.** Our reading of the lineup orders a team's trades better than the card's total: 0.29 against 0.24, +0.05 [+0.03, +0.07], 7 of 9, every league type. That reading is the page's own "This season" number (the lineup in this season's market values). It speaks for this season's points only, not for what the team is worth after. **Rebuilders: FAILS** by a hair on point 1 (0.18 against 0.13, +0.05 [-0.00, +0.09]); price alone 0.15.
+6. **Parts of the card with a test behind them:** this season's lineup and fit for contenders; this season's lineup, the 2-year line and age for rebuilders. No sign either way: value (all these trades are near even by design), roster, depth. Never scored here: source agreement, pick timing.
+7. **24 teams** (made-up teams of 13): today's Finder +2.29 for contenders and +0.87 for rebuilders, new +1.66 and +2.07 (7 of 9 summers better [-0.28, +2.67], the partner worse off). No pass by rule.
+
