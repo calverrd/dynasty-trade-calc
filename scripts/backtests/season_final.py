@@ -11,8 +11,8 @@ import sys
 import pandas as pd
 
 SEASON = 2026
-FILES = {"stats": "team", "stats_player_week": "team", "nfl_week": "team", "ep": "posteam", "snaps": "team", "snap_counts": "team", "ros": "team"}      # the season files that have a row for each team in each game it plays, by the names our folders give them (NAME_2026.csv), and the column with the team
-WEEKLY = {"inj": "team"}      # an injury report: a team may have nobody on it, so it has to have every week, not every team
+FILES = {"stats": "team", "stats_player_week": "team", "nfl_week": "team", "ep": "posteam", "snaps": "team", "snap_counts": "team", "ros": "team", "roster_week": "team"}      # the season files that have a row for each team in each game it plays, by the names our folders give them (NAME_2026.csv), and the column with the team
+WEEKLY = {"inj": "team", "injuries": "team"}      # an injury report: a team may have nobody on it, so it has to have every week, not every team
 BUILD = ("stats", "ep", "snaps", "inj", "ros")      # what build_proj.py reads
 SAME = {"LA": "LAR", "JAC": "JAX", "WSH": "WAS", "OAK": "LV", "SD": "LAC", "STL": "LAR"}
 
