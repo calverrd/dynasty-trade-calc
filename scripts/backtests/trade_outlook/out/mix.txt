@@ -1,0 +1,37 @@
+stamp: mix.py, commit 3715181f at 2026-12-29T22:14:52-06:00; real results; 108 leagues of A, B, C, D, summers 2015-2023, results through 2025
+
+CONTENDERS, this season, weight 2: 216 teams
+  today's Finder: my team +0.84 [+0.58, +1.11], 8 of 9 summers up; the partner -0.20; my other horizon +0.49; men got less sent -0.18; 12.0 trades; the market two summers later (2015-2021) -1.4%
+  with our reading added: my team +1.06 [+0.73, +1.39], 9 of 9 summers up; the partner -0.37; my other horizon +0.63; men got less sent -0.16; 12.0 trades; the market two summers later (2015-2021) -2.5%
+  added over as many from the top of today's: +0.22 [+0.02, +0.41] (97.5% each way), 7 of 9 (2015 -0.09, 2016 +0.20, 2017 -0.05, 2018 +0.05, 2019 +0.33, 2020 +0.50, 2021 +0.17, 2022 +0.13, 2023 +0.70); 2021-2023 +0.33; league A +0.47; league B +0.21; league C +0.13; league D +0.05
+  => FAILS on 5 the partner
+
+REBUILDERS, seasons two and three, weight 2: 216 teams
+  today's Finder: my team +0.54 [+0.39, +0.69], 9 of 9 summers up; the partner +0.25; my other horizon -0.12; men got less sent +0.14; 12.0 trades; the market two summers later (2015-2021) +18.0%
+  with our reading added: my team +0.54 [+0.40, +0.68], 9 of 9 summers up; the partner +0.14; my other horizon +0.16; men got less sent +0.02; 12.0 trades; the market two summers later (2015-2021) +14.8%
+  added over as many from the top of today's: -0.00 [-0.19, +0.19] (97.5% each way), 5 of 9 (2015 +0.40, 2016 +0.10, 2017 -0.13, 2018 +0.30, 2019 -0.29, 2020 -0.31, 2021 -0.12, 2022 +0.03, 2023 +0.02); 2021-2023 -0.03; league A -0.11; league B +0.68; league C -0.01; league D +0.11
+  => FAILS on 1 low end above 0 (97.5%), 2 better in 7 of 9, 3 2021-2023, 4 every league type
+
+THE FINDER'S GOALS
+
+CONTENDERS, this season
+  Win now: my team +0.84 [+0.58, +1.11], 8 of 9 summers up; the partner -0.20; my other horizon +0.49; men got less sent -0.18; 12.0 trades; the market two summers later (2015-2021) -1.4%
+  Closest Value Swaps: my team +0.85 [+0.62, +1.09], 9 of 9 summers up; the partner -0.20; my other horizon +0.54; men got less sent -0.23; 12.0 trades; the market two summers later (2015-2021) -1.7%
+  Win now over Closest Value Swaps: -0.01 [-0.10, +0.09] (97.5% each way), 5 of 9 (2015 +0.05, 2016 -0.08, 2017 +0.13, 2018 -0.25, 2019 -0.01, 2020 +0.01, 2021 +0.07, 2022 +0.11, 2023 -0.11); 2021-2023 +0.03; league A +0.01; league B +0.13; league C +0.01; league D -0.04
+  => FAILS on 1 low end above 0, 2 better in 7 of 9, 4 every 12-team type, 5 the partner
+  Chance at a Hit, on the 2.0 odds: my team +0.82 [+0.64, +1.00], 9 of 9 summers up; the partner -0.40; my other horizon +0.78; men got less sent -0.18; 12.0 trades; the market two summers later (2015-2021) +8.2%
+  Closest Value Swaps: my team +0.85 [+0.62, +1.09], 9 of 9 summers up; the partner -0.20; my other horizon +0.54; men got less sent -0.23; 12.0 trades; the market two summers later (2015-2021) -1.7%
+  Chance at a Hit, on the 2.0 odds over Closest Value Swaps: -0.03 [-0.15, +0.08] (95% each way), 4 of 9 (2015 +0.11, 2016 -0.13, 2017 +0.09, 2018 +0.23, 2019 -0.09, 2020 +0.14, 2021 -0.18, 2022 -0.16, 2023 -0.30); 2021-2023 -0.21; league A +0.04; league B -0.04; league C -0.07; league D -0.07
+  => FAILS on 1 low end above 0, 2 better in 7 of 9, 3 2021-2023, 4 every 12-team type, 5 the partner
+
+REBUILDERS, seasons two and three
+  Rebuild: my team +0.54 [+0.39, +0.69], 9 of 9 summers up; the partner +0.25; my other horizon -0.12; men got less sent +0.14; 12.0 trades; the market two summers later (2015-2021) +18.0%
+  Closest Value Swaps: my team +0.48 [+0.38, +0.59], 9 of 9 summers up; the partner +0.22; my other horizon -0.06; men got less sent +0.08; 12.0 trades; the market two summers later (2015-2021) +13.5%
+  Rebuild over Closest Value Swaps: +0.05 [-0.12, +0.23] (97.5% each way), 5 of 9 (2015 -0.05, 2016 -0.13, 2017 +0.22, 2018 -0.01, 2019 +0.36, 2020 +0.38, 2021 +0.01, 2022 +0.03, 2023 -0.32); 2021-2023 -0.09; league A +0.08; league B -0.24; league C +0.08; league D +0.00
+  => FAILS on 1 low end above 0, 2 better in 7 of 9, 3 2021-2023
+  Chance at a Hit, on the 2.0 odds: my team +0.94 [+0.68, +1.20], 9 of 9 summers up; the partner -0.06; my other horizon +0.15; men got less sent +0.12; 12.0 trades; the market two summers later (2015-2021) +27.8%
+  Closest Value Swaps: my team +0.48 [+0.38, +0.59], 9 of 9 summers up; the partner +0.22; my other horizon -0.06; men got less sent +0.08; 12.0 trades; the market two summers later (2015-2021) +13.5%
+  Chance at a Hit, on the 2.0 odds over Closest Value Swaps: +0.45 [+0.23, +0.68] (95% each way), 8 of 9 (2015 +0.38, 2016 +0.35, 2017 +1.08, 2018 +0.48, 2019 +0.77, 2020 +0.75, 2021 +0.29, 2022 -0.04, 2023 +0.02); 2021-2023 +0.09; league A +0.54; league B +0.70; league C +0.42; league D +0.40
+  => FAILS on 5 the partner
+
+today's own averages are J74's

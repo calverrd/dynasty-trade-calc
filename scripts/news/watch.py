@@ -90,9 +90,9 @@ def push(out, n, wait=5):
     print(f"::warning::not pushed, kept for the next one: {r.stderr.strip()[:200]}", flush=True); return False
 
 
-def watch(out, ids, fetch=lambda: get(URL), clock=lambda: dt.datetime.now(dt.timezone.utc), sleep=time.sleep, send=None):
-    """one look, longer when it's busy. 0; or 1 when notes couldn't be pushed, or the feed has been silent for days (said once a day)"""
-    D, S = load(out, clock()); start = new = clock(); bad = 0; waiting = False; first = True
+def watch(out, ids, fetch=lambda: get(URL), clock=lambda: dt.datetime.now(dt.timezone.utc), sleep=time.sleep, send=None, due=False):
+    """one look, longer when it's busy. due: something else is waiting to be saved (the day's player list), so the first look sends even with nothing new. 0; or 1 when notes couldn't be pushed, or the feed has been silent for days (said once a day)"""
+    D, S = load(out, clock()); start = new = clock(); bad = 0; waiting = due and bool(send); first = True
     while True:
         now = clock()
         try: L = notes(fetch()); why = "no notes in it"
@@ -115,6 +115,12 @@ def watch(out, ids, fetch=lambda: get(URL), clock=lambda: dt.datetime.now(dt.tim
     return 0
 
 
+def listed(out):
+    """the day the player list on file is from"""
+    try: return json.load(open(os.path.join(out, "ids.json"), encoding="utf-8"))["day"]
+    except (FileNotFoundError, ValueError, KeyError): return ""
+
+
 def players(out, now, fetch=lambda: json.loads(get("https://api.sleeper.app/v1/players/nfl"))):
     """{RotoWire number: Sleeper id}, from Sleeper once a day; yesterday's if Sleeper doesn't answer"""
     p = os.path.join(out, "ids.json"); day = now.strftime("%Y-%m-%d")
@@ -132,5 +138,6 @@ def players(out, now, fetch=lambda: json.loads(get("https://api.sleeper.app/v1/p
 
 
 if __name__ == "__main__":
-    OUT = sys.argv[1]; os.makedirs(OUT, exist_ok=True); f = arg("--ids", ""); IDS = json.load(open(f, encoding="utf-8")) if f else players(OUT, dt.datetime.now(dt.timezone.utc))
-    sys.exit(watch(OUT, IDS, send=(lambda n: push(OUT, n)) if "--push" in sys.argv else None))
+    # (Dec 29, Gemini) a new day's player list is saved to news-data by the first look, news or not. Left for the next note, a quiet day fetched all of Sleeper's players on every look
+    OUT = sys.argv[1]; os.makedirs(OUT, exist_ok=True); f = arg("--ids", ""); was = listed(OUT); IDS = json.load(open(f, encoding="utf-8")) if f else players(OUT, dt.datetime.now(dt.timezone.utc))
+    sys.exit(watch(OUT, IDS, send=(lambda n: push(OUT, n)) if "--push" in sys.argv else None, due=listed(OUT) != was))
