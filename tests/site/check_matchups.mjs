@@ -78,10 +78,12 @@ try {
     const put = (t, i) => B => { const r = B.body[`/league/${B.L}/rosters`][0]; r.taxi = t; r.reserve = i; }, S = await open(M, put([ins[0]], [ins[1]])), r = await read(S);
     ok('A. neither the one on the taxi squad nor the one on IR is offered, as a start or a close call', r.lineup && !r.lineup.includes(names[ins[0]][0]) && !r.lineup.includes(names[ins[1]][0]), r.lineup);
     // the best total, worked out here: every legal lineup from the players who can start, at the page's own projections
-    const pr = JSON.parse(await S.ev(`JSON.stringify(Object.fromEntries(${JSON.stringify(mine.players)}.map(i => [i, (projOf(i, activeLeague.sc) || { v: 0 }).v])))`)), pos = id => (names[id] || [])[1];
+    const pr = JSON.parse(await S.ev(`JSON.stringify(Object.fromEntries(${JSON.stringify(mine.players)}.map(i => [i, (projOf(i, activeLeague.sc) || { v: 0 }).v])))`)), play = new Set(S.B.sched.filter(g => g.week === 10).flatMap(g => [g.home, g.away])), byes = mine.players.filter(i => pr[i] > 0 && !play.has(S.B.tmOf(i))), pos = id => (names[id] || [])[1];
+    byes.forEach(i => { pr[i] = 0; });   // the made-up projections have a number for a man on a bye; the check counts him 0 (Dec 30)
     const bestOf = out => { const L = mine.players.filter(i => !out.includes(i)).sort((a, b) => pr[b] - pr[a]), by = p => L.filter(i => pos(i) === p), used = [...by('QB').slice(0, 1), ...by('RB').slice(0, 2), ...by('WR').slice(0, 2), ...by('TE').slice(0, 1)], rest = L.filter(i => !used.includes(i)), fl = rest.filter(i => pos(i) !== 'QB'), q = rest.find(i => pos(i) === 'QB');
       const a = [...fl.slice(0, 2)], sf = [q, fl[2]].filter(Boolean).sort((x, y) => pr[y] - pr[x])[0]; return [...used, ...a, sf].reduce((t, i) => t + pr[i], 0).toFixed(1); };
     const shown = (r.lineup.match(/best ([\d.]+)/) || [])[1];
+    ok(`A. ${byes.length} of my men with a projection are on a bye: none is started`, byes.length > 0 && !byes.some(i => startOf(r.lineup).includes(`${names[i][0]} `)), byes.map(i => names[i][0]).join());
     ok(`A. the best lineup is the best one without them (${shown})`, shown === bestOf([ins[0], ins[1]]) && shown !== bestOf([]), `${shown} against ${bestOf([ins[0], ins[1]])}, with them ${bestOf([])}`);
     ok('A. no page error', !S.errs.length, S.errs.join(' | ')); await S.close();
     // the page left open while he moves the one on the taxi squad up, in Sleeper: 11 minutes later the card asks again

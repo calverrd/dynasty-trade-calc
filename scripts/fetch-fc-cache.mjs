@@ -105,6 +105,13 @@ async function main() {
     const name = fileName(qb, ppr, tep);
     const params = { isDynasty: true, numQbs: qb, numTeams: 12, ppr, tep };
     const q = `numQbs=${qb}&numTeams=12&ppr=${ppr}&tep=${encodeURIComponent(tep)}`;
+    // (Dec 30) FantasyCalc's term, held here too, whatever starts this job: a file asked for less than 3 hours ago is kept as it is
+    const had = prev && prev.files && prev.files[name], old = had && !had.stale ? Date.parse(updated) - Date.parse(had.updated) : NaN;
+    if (old >= 0 && old < 3 * 3600e3 && existsSync(`${DIR}/${name}`)) {
+      files[name] = had;
+      console.log(`${name}: ${Math.round(old / 60000)} minutes old, kept`);
+      continue;
+    }
     try {
       if (!first) await sleep(DELAY_MS);
       first = false;
@@ -121,8 +128,9 @@ async function main() {
       if (prev && prev.files && prev.files[name]) files[name] = { ...prev.files[name], stale: true };
     }
   }
+  const asked = failed.length > 0 || Object.values(files).some((f) => f.updated === updated);
   writeAtomic(manifestPath, {
-    updated, source: "https://fantasycalc.com", endpoint: "GET /values/current", numTeams: 12,
+    updated: asked ? updated : prev.updated, source: "https://fantasycalc.com", endpoint: "GET /values/current", numTeams: 12,
     note: "Daily cache; pages map every league size to 12 teams. Rows: see each file's fields.", files, failed,
   });
   if (failed.length) { console.error(`${failed.length} format(s) failed`); process.exit(1); }

@@ -4,7 +4,7 @@ usage: python3 -I fetch_trades.py INDEX_HTML OUT.json [LEAGUES]        OUT belon
 Finds leagues as ../j33_rookie_order/fetch_drafts.py does (the page's own default leagues, their managers' other dynasty leagues, and so on), then follows each back to its 2020-2023 seasons.
 Kept: season, teams, lineup spots, TE premium, points a catch; each trade's time, week and what each side got (Sleeper player ids; picks as season, round, slot and the man taken with it); each team's wins and points that season.
 No league, manager, draft or transaction id is kept, and no name: leagues and teams are running numbers."""
-import json, random, re, sys, threading, time, urllib.request
+import json, os, random, re, sys, threading, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 B = "https://api.sleeper.app/v1"; RATE = 10   # calls a second; Sleeper asks for under 1,000 a minute
@@ -66,7 +66,7 @@ def trades_of(no, g, got):
 
 
 def main(page, out, want):
-    src = open(page, encoding="utf-8").read(); i = src.index("DEFAULT_LEAGUES"); front = sorted(set(re.findall(r"\b1\d{17,18}\b", src[i:i + 6000]))); ex = ThreadPoolExecutor(8)
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")); import my_leagues; front = sorted(my_leagues.need()); ex = ThreadPoolExecutor(8)
     season = (get("/state/nfl") or {}).get("league_season"); L, seen, rng = {}, set(), random.Random(73); hop = 0; big = want * 5     # most leagues are younger than 2023, so look at more than are kept
     while front and len(L) < big and hop < 5:
         users = sorted({u["user_id"] for r in ex.map(lambda l: get(f"/league/{l}/users"), front) for u in r or []} - seen); rng.shuffle(users); users = users[:500]; seen |= set(users); new = []

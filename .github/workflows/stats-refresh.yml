@@ -1,4 +1,5 @@
 name: Tuesday refresh (stats, rookie tabs, projections, Weekly Report)
+run-name: "${{ (github.event.schedule || inputs.slot) && format('Tuesday refresh [{0}]', github.event.schedule || inputs.slot) || 'Tuesday refresh' }}"
 
 # (Dec 22 2026, owner) Two jobs. stats is the live refresh, described next. beta (at the end) brings the Rookies 2.0 Beta tab
 # up to date once stats has pushed its work; it writes that tab's own files and nothing else.
@@ -28,6 +29,9 @@ on:
     - cron: "13 13 * 1,9-12 3"
   workflow_dispatch:
     inputs:
+      slot:
+        description: "Leave empty (the clock fills in the cron line it starts)"
+        default: ""
       rebuild:
         description: "Rebuild completed seasons too (after a change to build_stats.py)"
         type: boolean
@@ -47,13 +51,37 @@ on:
 
 permissions:
   contents: write
+  actions: read      # the slot job reads this job's own runs
 
 concurrency:
   group: stats-refresh
   cancel-in-progress: false
 
 jobs:
+  # (Dec 30) the clock (scripts/clock) starts this job on time; GitHub's own start for the same cron line comes hours later. Is that work done already?
+  slot:
+    if: github.event.schedule || inputs.slot
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      go: ${{ steps.look.outputs.go }}
+    steps:
+      - uses: actions/checkout@v6
+        continue-on-error: true
+        with:
+          ref: main
+          sparse-checkout: scripts/clock
+          sparse-checkout-cone-mode: false
+      - id: look
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SLOT: ${{ github.event.schedule || inputs.slot }}
+        run: python3 scripts/clock/clock.py gate
+
   stats:
+    needs: slot
+    if: ${{ !cancelled() && needs.slot.outputs.go != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -77,7 +105,7 @@ jobs:
       - name: Are the stats in for every finished game?
         id: games
         continue-on-error: true
-        run: python scripts/refresh/check_games.py nflverse_raw ${{ (github.event.schedule == '13 13 * 1,9-12 3' || inputs.stale_ok || inputs.force_proj || inputs.force_rookies) && '--stale-ok' || '' }}
+        run: python scripts/refresh/check_games.py nflverse_raw ${{ ((github.event.schedule || inputs.slot) == '13 13 * 1,9-12 3' || inputs.stale_ok || inputs.force_proj || inputs.force_rookies) && '--stale-ok' || '' }}
 
       # build_stats.py checks each season before writing it (players present, no more than a 15% drop, 400+ players
       # in a completed season) and keeps the old file for any season that fails; it exits 1 if any did.
@@ -219,7 +247,7 @@ jobs:
         id: report
         if: steps.games.outputs.go != 'false'
         continue-on-error: true
-        run: python scripts/report/build_report.py nflverse_raw . ${{ (github.event.schedule == '13 13 * 1,9-12 3' || inputs.stale_ok) && '--stale-ok' || '' }}
+        run: python scripts/report/build_report.py nflverse_raw . ${{ ((github.event.schedule || inputs.slot) == '13 13 * 1,9-12 3' || inputs.stale_ok) && '--stale-ok' || '' }}
 
       # The written column (*.article.json): scripts/report/write_column.py writes it from the edition just built (role
       # jumps and drops, running hot and cold, starter odds, Sleeper injury list). A column written by hand is never
@@ -356,8 +384,8 @@ jobs:
   # this season's class only, and puts last week's files back if what comes out looks wrong. No new stats: it stops there and
   # commits nothing. A game that isn't in yet: a yellow note on Tuesday, and Wednesday's slot, the week's last, ends red.
   beta:
-    needs: stats
-    if: ${{ !cancelled() }}
+    needs: [slot, stats]
+    if: ${{ !cancelled() && needs.slot.outputs.go != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -375,7 +403,7 @@ jobs:
         run: pip install numpy==2.5.3 pandas==3.0.5 scikit-learn==1.9.1
 
       - name: Update the Rookies 2.0 Beta
-        run: python scripts/backtests/rookies_v2/refresh.py beta_raw --weekly ${{ github.event.schedule == '13 13 * 1,9-12 3' && '--last-slot' || '' }}
+        run: python scripts/backtests/rookies_v2/refresh.py beta_raw --weekly ${{ (github.event.schedule || inputs.slot) == '13 13 * 1,9-12 3' && '--last-slot' || '' }}
 
       - name: Commit the beta if it changed
         run: |

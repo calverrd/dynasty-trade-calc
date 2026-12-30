@@ -1,0 +1,100 @@
+{
+ "looks": {
+  "dyn start": {
+   "mean": -0.025262168715663853,
+   "lo": -0.04912661951465268,
+   "bar": 0.02386445079898883,
+   "up": 0,
+   "n": 9,
+   "level": 0.020366624964977566,
+   "fails": [
+    "low end above 0",
+    "better in 7 of 9",
+    "every 12-team type"
+   ],
+   "passes": false,
+   "apart": -0.034546276260722854
+  },
+  "dyn half": {
+   "mean": 0.001974073038507138,
+   "lo": -0.007267130759215989,
+   "bar": 0.009241203797723127,
+   "up": 6,
+   "n": 9,
+   "level": 0.024150132226581758,
+   "fails": [
+    "low end above 0",
+    "better in 7 of 9",
+    "every 12-team type"
+   ],
+   "passes": false,
+   "apart": -0.0010505627082412206
+  },
+  "dyn years": {
+   "mean": -0.010287164173057022,
+   "lo": -0.12030535399698439,
+   "bar": 0.11001818982392737,
+   "up": 5,
+   "n": 9,
+   "level": 0.06585612751002004,
+   "fails": [
+    "low end above 0",
+    "better in 7 of 9",
+    "every 12-team type"
+   ],
+   "passes": false,
+   "apart": -0.009001870659549197
+  },
+  "dyn mix": {
+   "mean": 0.0047607508748579936,
+   "lo": -0.06059826262398511,
+   "bar": 0.0653590134988431,
+   "up": 6,
+   "n": 9,
+   "level": 0.07398873564262816,
+   "fails": [
+    "low end above 0",
+    "better in 7 of 9",
+    "every 12-team type"
+   ],
+   "passes": false,
+   "apart": -0.0036146652723437387
+  },
+  "ros model": {
+   "mean": -0.0013332189031561674,
+   "lo": -0.03755553620430772,
+   "bar": 0.03622231730115155,
+   "up": 3,
+   "n": 9,
+   "level": -0.00807750216429693,
+   "fails": [
+    "low end above 0",
+    "better in 7 of 9",
+    "every 12-team type",
+    "not worse where teams are even"
+   ],
+   "passes": false,
+   "apart": null
+  },
+  "ros bench": {
+   "mean": -0.02465106909551359,
+   "lo": -0.0392145750770252,
+   "bar": 0.01456350598151161,
+   "up": 0,
+   "n": 9,
+   "level": -0.0458489527338678,
+   "fails": [
+    "low end above 0",
+    "better in 7 of 9",
+    "every 12-team type",
+    "not worse where teams are even"
+   ],
+   "passes": false,
+   "apart": null
+  }
+ },
+ "shown": {
+  "dyn": "total",
+  "ros": "sofar"
+ }
+}

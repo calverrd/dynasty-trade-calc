@@ -188,6 +188,8 @@
     /* (Dec 9 audit R14-05) inside the hub at 390 px (Classic) the page measured 52 px wider than its frame, so the whole
        board page slid sideways; only the board table (#board, its own scroller) should scroll */
     @media (max-width: 639px) { body { overflow-x: clip; } }   /* clip, not hidden: no new scroll box, so sticky parts still stick */
+    /* (Dec 30, Gemini) no league, or another one that hasn't come: the last one's teams and picks don't stay up under it, nor empty boxes and buttons for a draft that isn't there */
+    body[data-bare] main > :not(header), body[data-bare] #draftSel, body[data-bare] #pauseBtn, body[data-bare="none"] #syncBtn { display: none !important; }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased">
@@ -263,8 +265,9 @@
     const params = new URLSearchParams(location.search);
     const EMBEDDED = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
 
-    // ctx comes from the hub ('dtc-draft-ctx'); standalone uses ?league= and ?me=
-    let CTX = { leagueId: params.get('league') || '1334642025076621312', me: (params.get('me') || 'calverrd').toLowerCase(), slotByRid: null, nextSeason: null, sf: params.get('sf') !== '0' };
+    // ctx comes from the hub ('dtc-draft-ctx'); standalone uses ?league= and ?me=, or else the league this browser last had open in the hub (Dec 30: none is built in any more)
+    const SAVED = (() => { try { const a = JSON.parse(localStorage.getItem('dtv_hub_leagues_v2') || '[]').filter(l => l && l.id), q = params.get('league'), id = localStorage.getItem('dtv_hub_active_league_v2'); return (q ? a.find(l => l.id === q) : a.find(l => l.id === id) || a[0]) || {}; } catch (e) { return {}; } })();
+    let CTX = { leagueId: params.get('league') || SAVED.id || '', me: String(params.get('me') || SAVED.me || '').toLowerCase(), slotByRid: null, nextSeason: null, sf: params.get('sf') !== '0' };
     const S = { league: null, users: [], rosters: [], drafts: [], sel: null, draft: null, picks: [], traded: [], leagueTraded: [],
                 lastSync: 0, paused: false, replay: null, hl: undefined, err: '', loading: false, loadSeq: 0 };
     // Phase 2: market values + model odds (hub, or ktc.json standalone; predraft-*.json for prospects), prospect list (prospects.html), rail options
@@ -466,6 +469,7 @@
     // ---------- league data ----------
     async function loadLeague() {
       const seq = ++S.loadSeq;
+      if (!CTX.leagueId) { S.err = ''; S.loading = false; render(); return; }   // none added yet: render says so
       S.err = ''; S.loading = true; render();
       try {
         const id = CTX.leagueId;
@@ -966,6 +970,8 @@
       const M = model();
       if (!NLON()) dbNlOff();
       $('#syncBtn').disabled = S.loading;
+      if (M) S.up = CTX.leagueId; const bare = M ? '' : !CTX.leagueId ? 'none' : S.up && S.up !== CTX.leagueId ? 'other' : ''; if (bare) document.body.dataset.bare = bare; else delete document.body.dataset.bare;      // up: the league the board on screen is of
+      if (!M && !CTX.leagueId) { $('#sub').textContent = `Add your Sleeper league with + League ${EMBEDDED ? 'at the top' : 'on the main page'} to see its draft here.`; $('#status').textContent = 'No league'; post(); return; }
       if (!M) { $('#sub').textContent = S.err || 'Loading…'; $('#status').textContent = S.err ? 'Error' : '…'; post(); return; }
       const me = meRid(M);
       if (S.hl === undefined) S.hl = store.get(`dtc_db_hl_${CTX.leagueId}`, me);
@@ -1475,10 +1481,10 @@
         if (e.origin !== location.origin || !e.data) return;
         if (e.data.type === 'dtc-theme') document.documentElement.classList.toggle('dark', e.data.theme === 'dark');
         if (e.data.type === 'dtc-draft-ctx') {
-          const c = e.data, changed = c.leagueId && c.leagueId !== CTX.leagueId;
+          const c = e.data, changed = (c.leagueId || '') !== CTX.leagueId;
           if (c.theme) document.documentElement.classList.toggle('dark', c.theme === 'dark');
           if (c.aliases) setAliases(c.aliases);
-          CTX = { leagueId: c.leagueId || CTX.leagueId, me: String(c.me || CTX.me).toLowerCase(), slotByRid: c.slotByRid || null, nextSeason: Number(c.nextSeason) || null, sf: c.sf !== false, vetPool: !!c.vetPool, orderNote: c.orderNote || '' };
+          CTX = { leagueId: c.leagueId || '', me: String(c.me || '').toLowerCase(), slotByRid: c.slotByRid || null, nextSeason: Number(c.nextSeason) || null, sf: c.sf !== false, vetPool: !!c.vetPool, orderNote: c.orderNote || '' };
           if (c.values && Object.keys(c.values).length) { VALUES = reKey(c.values); VALUE_LABEL = c.valueLabel || ''; VALUES_FROM_HUB = true; refit(); }
           CTX.pk = c.pk || null;
           if (changed) {

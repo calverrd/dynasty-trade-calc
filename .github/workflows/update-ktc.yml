@@ -1,25 +1,33 @@
 name: Update KeepTradeCut Values Daily
+run-name: "${{ (github.event.schedule || inputs.slot) && format('Update KeepTradeCut Values Daily [{0}]', github.event.schedule || inputs.slot) || 'Update KeepTradeCut Values Daily' }}"
 on:
   schedule:
     # 11:17 UTC every day (about 5:17 AM Central)
     - cron: "17 11 * * *"
     # (Dec 8) backup, 15:43 UTC (about 9:43 AM Central): GitHub starts scheduled runs late or skips them (Dec 8: 65-80
-    # minutes late across every job). The gate job below makes it do nothing when today's values are already saved
-    # (ktc.json updatedAt = today, UTC), so a normal day still makes one update and one round of FantasyCalc requests.
+    # minutes late across every job). The gate job below makes it do nothing when the values were saved since the last
+    # 11:17 (ktc.json updatedAt), so a normal day still makes one update and one round of FantasyCalc requests.
     # A second update on the same day would be safe anyway: ktc-history.json, fc-history.json and data/signal-log/
     # all key by UTC date and replace that day's entry.
     - cron: "43 15 * * *"
   workflow_dispatch:
+    inputs:
+      slot:
+        description: "Leave empty (the clock fills in the cron line it starts)"
+        default: ""
 
 permissions:
   contents: write
+  actions: read      # the gate looks at this job's own earlier runs
 
 concurrency:
   group: update-ktc
   cancel-in-progress: false
 
 jobs:
-  # the backup slot only: skip when the morning run already saved today's values
+  # skip a planned run when the values were already saved since the last 11:17. Three runs meet that: the 15:43 backup after a good morning run,
+  # and (Dec 30) GitHub's own late start of either line after the clock (scripts/clock) started it on time. That late start is also skipped when the clock's
+  # one for the same line failed: a day has two tries, one a line. A manual run always goes.
   gate:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -29,16 +37,17 @@ jobs:
       - uses: actions/checkout@v6
         with:
           ref: main
-          sparse-checkout: ktc.json
+          sparse-checkout: |
+            ktc.json
+            scripts/clock
           sparse-checkout-cone-mode: false
-      - name: Were today's values already saved?
+      - name: Were the values saved since the last 11:17?
         id: today
-        run: |
-          if [ "${{ github.event.schedule }}" != "43 15 * * *" ]; then echo "skip=false" >> "$GITHUB_OUTPUT"; echo "not the backup slot: run"; exit 0; fi
-          d=$(python3 -c "import json; print(str(json.load(open('ktc.json')).get('updatedAt', ''))[:10])" 2>/dev/null || echo "")
-          today=$(date -u +%F)
-          if [ "$d" = "$today" ]; then echo "skip=true" >> "$GITHUB_OUTPUT"; echo "ktc.json already updated today ($d): backup slot skips"
-          else echo "skip=false" >> "$GITHUB_OUTPUT"; echo "ktc.json last updated ${d:-never}, today is $today: backup slot runs"; fi
+        if: github.event.schedule || inputs.slot
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SLOT: ${{ github.event.schedule || inputs.slot }}
+        run: python3 scripts/clock/clock.py values ktc.json "17 11 * * *"
 
   update-ktc:
     needs: gate

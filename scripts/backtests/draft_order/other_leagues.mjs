@@ -2,7 +2,7 @@
 // A league-season counts when it's dynasty, its bracket is finished, and the next season's league (found by previous_league_id among the same managers' leagues) has held a rookie draft of 6 rounds or
 // fewer. Two rules for the playoff teams' picks, graded on the slot each really drafted from: worst record first, and playoffRun's order (all results in). Also whether playoffRun reads every finished
 // bracket and names Sleeper's own champion. Prints counts only: no league id, league, team or manager. Usage: node scripts/backtests/draft_order/other_leagues.mjs [seasons, default 2024,2025]
-import fs from 'fs'; import path from 'path'; import { execFile } from 'child_process'; import { fileURLToPath } from 'url';
+import fs from 'fs'; import path from 'path'; import { execFile } from 'child_process'; import { fileURLToPath } from 'url'; import { needLeagues } from '../../my_leagues.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..'), HTML = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const fn = n => { const i = HTML.indexOf(`    function ${n}(`), j = HTML.indexOf('\n    }\n', i); if (i < 0 || j < 0) throw new Error(`no ${n} in the page`); return HTML.slice(i, j + 6); };
 const playoffRun = new Function(`${fn('brTitleGames')}\n${fn('playoffRun')}\nreturn playoffRun;`)();
@@ -12,7 +12,7 @@ const pool = async (L, f, n = 8) => { const out = []; let i = 0; await Promise.a
 // the bracket as it stood once round r was settled: no later results, and only the teams known by then (round r + 1's, and before any game the ones with a bye)
 const cut = (B, r) => { const one = new Set(B.filter(e => Number(e.r) === 1).flatMap(e => [e.t1, e.t2])), t = (e, k) => (Number(e.r) <= r + 1 || (Number(e.r) === 2 && !one.has(e[k])) ? e[k] : null);
   return B.map(e => (Number(e.r) <= r ? { ...e } : { ...e, w: null, l: null, t1: t(e, 't1'), t2: t(e, 't2') })); };
-const SEASONS = (process.argv[2] || '2024,2025').split(',').map(Number), D = HTML.slice(HTML.indexOf('const DEFAULT_LEAGUES = ['), HTML.indexOf('];', HTML.indexOf('const DEFAULT_LEAGUES = ['))), OWN = [...D.matchAll(/id: '(\d+)'/g)].map(m => m[1]);
+const SEASONS = (process.argv[2] || '2024,2025').split(',').map(Number), OWN = needLeagues().map(l => l.id);
 const mine = new Set(); for (let id of OWN) for (let x = id; Number(x);) { mine.add(x); const l = await get(`league/${x}`); x = l && l.previous_league_id; }
 const users = [...new Set((await pool(OWN, id => get(`league/${id}/users`))).flat().filter(Boolean).map(u => u.user_id))];
 const byS = {}; for (const y of [...SEASONS, Math.max(...SEASONS) + 1]) { const L = new Map(); (await pool(users, u => get(`user/${u}/leagues/nfl/${y}`))).flat().filter(Boolean).forEach(l => { if (!mine.has(l.league_id)) L.set(l.league_id, l); }); byS[y] = L; }

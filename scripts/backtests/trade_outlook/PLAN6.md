@@ -42,7 +42,7 @@ After Fable's points (Dec 29, code d90d0b67), the same trial once more: the orde
 **Fable's second check (Dec 29):** nothing to fix here. A note it asked for: the fit score passes for rebuilders on shuffled results too, so the shuffle is no null for it either (a price at a position still leads to what it led to). Nothing is subtracted from a real figure; the rule on the real results decides alone, and the report prints both.
 
 ## Result (Dec 29 2026, once, code 3715181f; out/partner.txt)
-432 teams, summers 2015-2023, 11 partners each in 12-team leagues. The figure is the rank correlation between the read and what a partner's five trades did for my team.
+432 teams were read, summers 2015-2023: 324 in the 81 12-team leagues (11 partners each) and 108 in the 27 24-team ones. The averages are the 12-team leagues' alone; B is printed beside them. The figure is the rank correlation between the read and what a partner's five trades did for my team.
 
 | Read | Contenders, this season | Shuffled | Rebuilders, seasons two and three | Shuffled |
 |---|---|---|---|---|

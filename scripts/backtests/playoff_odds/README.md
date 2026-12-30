@@ -7,7 +7,7 @@ Week 3 on against a records-only baseline (the same simulation with every team s
 left, and a calibration table. It prints pooled numbers only: no league id, league name or team name.
 
 It needs Sleeper's API, so it runs in GitHub Actions: Actions → "Backtest playoff odds" → Run workflow. That reads the
-built-in leagues' ids from index.html (DEFAULT_LEAGUES, already public) and prints the result in the run's log; nothing
+owner's leagues from the secret MY_LEAGUES (scripts/my_leagues.mjs; they were in index.html until Dec 30 2026) and prints the result in the run's log; nothing
 is committed. `--selftest` runs it on 12 made-up leagues (an end-to-end check only).
 
 ## Result (Dec 10 2026, run in the browser)
