@@ -43,7 +43,7 @@ A rule written after the answer is no test. These have a reason to run and no fi
 - [x] **The ranges repair** (J60 with the TE and WR floors): J86, filed Dec 30 (`scripts/backtests/range_fix2/`). Two looks, step 4.
 - [x] **The weather shares** on the number shown now (J45 a): **moved to August.** Nothing reads them between Week 18 and September, the weather table has to be recounted from 2011 first (R79), and it needs a finished 2026 and the refit number, not an early start. File it with its code by August 1.
 - [x] **The rest-of-season model from 2011**: J83, filed Dec 30 (`scripts/backtests/ros_start/`). One look.
-- [x] **Second- and third-year players on 2.0's question**: J88, filed Dec 30 (`scripts/backtests/y24_update/`). One look on the classes 2011-2022 now, after Fable's read; if it passes, one on the class of 2023 in January, step 5, before that class goes into any fit (`build.py RAW OUT --jan`, `lab.py --jan OUT/rows.csv RAW`).
+- [x] **Second- and third-year players on 2.0's question**: J88, filed Dec 30 (`scripts/backtests/y24_update/`). One look on the classes 2011-2022 now, after Fable's read; if it passes, one on the class of 2023 in January, step 5, before that class goes into any fit (`build.py RAW OUT --jan`, `lab.py --jan OUT/rows.csv RAW`), and before the refit rewrites `rookies_v2/<pos>_ahead.csv`, which it reads.
 - [x] A count of the looks against the year's eight a dataset (REGISTER):
 
   | Dataset | Planned for 2027 | Of 8 |
@@ -118,7 +118,7 @@ Runs beside step 3; the two share nothing. **Order inside it** (Fable, Dec 30): 
    So what's live has no second build yet. Fable, before the swap.
 5. **What reads the old files** (all in one commit): `scripts/backtests/swap_check/SWITCH_LIST.md`, 113 places on Dec 30, held against the code by `readers.py` beside it. Six of them aren't a swap of files and need work first, set out at its top: second- and third-year players
    (2.0 has no odds that move for them), "already hit", the pick-odds table, the bars set on the old odds, facts 2.0's file lacks, the 171 prospects on no mock board. Keep the old files for one offseason, so that it can be undone.
-   **The Draft Board** (owner, Dec 30: "i want it switched over to show the 2.0 model", then "sounds good" to doing it with the rest) is built ahead on `board-two` (off `draft-live`; Fable and Gemini still to read it).
+   **The Draft Board** (owner, Dec 30: "i want it switched over to show the 2.0 model", then "sounds good" to doing it with the rest) is built ahead on `board-two` (off `draft-live`; Fable: ready, Dec 30; Gemini reads it at the switch). It goes live together with item 7's refresh job: without it the board's odds stay at the file's pick when the big board moves.
 6. **The Hold card** adds up the old Year 2-3 odds. Years 2-4 is a different sum: refit it in the same commit.
 7. **A refresh job for Prospects 2.0** (it has none), and `current.py`'s wait for a fourth game taken out before September.
 8. Tiers, track records, "How it works", the pinned scorecard, NUMBERS. Fable, Gemini, then `push`.

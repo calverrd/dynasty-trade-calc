@@ -22,7 +22,8 @@ It goes with JANUARY_PLAN step 5. `readers.py` finds every reader in the code an
 5. **2.0's prospect file lacks some facts:** seasons at each mark, board rank, height and weight, the forty flag, the comps' inputs. Keep the old files for facts and join 2.0's odds on by class, position and name (checked Dec 30: every man of 2011-2023, 2025 and 2026 in the old files is in 2.0's). Backs need season counts at 14+.
 6. **171 prospects of 2027 on no mock board** are listed as Pending today and aren't on 2.0. With the facts file kept, they can stay as Pending at no cost.
 
-Also: Prospects 2.0 has no refresh job. The Draft Board and Prospects can work the odds out themselves at any pick (`beta-odds.js` on `draft-live`), so a board that moves is covered on those two pages; the other readers need the job.
+Also: Prospects 2.0 has no refresh job. Prospects works the odds out itself at any pick (`beta-odds.js` on `draft-live`). **The Draft Board does so only for typed and real picks:** when the big board moves before the draft, its odds stay at the file's pick while the row's own "BB #N" moves (corrected Dec 30, Fable). So the refresh job
+(JANUARY_PLAN step 5, item 7) has to land together with the Draft Board (item 5), and every other reader needs it anyway.
 
 ## How to check it on the day
 - `readers.py`: nothing unlisted. `readers.py words`: every line read, none left that says Year 2-3 or 15+ about a 2.0 number.
@@ -110,7 +111,9 @@ Also: Prospects 2.0 has no refresh job. The Draft Board and Prospects can work t
 | `index.html` | The page as a file | All of the above, plus the words: `readers.py words` lists the lines |
 | `prospects.html` | The Prospects page: the original list, and the 2.0 view beside it | 2.0 becomes the page; the switch between the two goes. The 2028 watch list stays (it is about being drafted, not hitting) |
 | `bucket-explorer.html` | Profile Buckets: tiers, players, Compare, closest profiles, live odds | Its own loader: the same join as door one; tiers and records from 2.0; `renderY2`'s odds in Compare and the player window |
-| `draft-board.html` | Draft Board: tier, hit %, two sorts, tier runout; the board rank everyone shares | Built on `board-two`: 2.0 for the class (see there). The board rank stays |
+| `draft-board.html` | Draft Board: tier, hit %, two sorts, tier runout; the board rank everyone shares | Built on `board-two`: 2.0 for the class (see there). The board rank stays. **When `board-two` merges, `readers.py` fails on this file: its `predraft-b2s.json` reader is gone. Edit the row then** |
+| `draft-board.html` · men who have played | Hit % of a man with 2+ NFL games (the hub's Year 2-3 odds), printed beside one fixed mark (`HIT_MARK`, backs 15+) | The hub sends 2.0 odds then, so the mark has to come with each number (backs 14+), and the note under the list ("Year 2-3 odds ... one season at the mark (RB 15+)") changes with it |
+| `draft-board.html` · the pick bars' key | "RB 15+", "one season being enough", "2015-23 classes" beside the bars from the pick-odds table | The words of the `--two` table, in the same commit: gap 3 |
 
 ## 5. Jobs and scripts
 | Reader | What it shows | After the switch |
