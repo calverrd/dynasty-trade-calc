@@ -441,6 +441,11 @@ jobs:
         if: ${{ !cancelled() }}
         run: node tests/site/prices.mjs run check_mine.mjs
 
+      # (Dec 30) Scout -> Signals: the cards for the tags that held up (J79, J80), who sees which, and the free back behind a starter who is out
+      - name: Scout's tested buys and sells
+        if: ${{ !cancelled() }}
+        run: node tests/site/prices.mjs run check_scout_held.mjs
+
       # (Dec 24) a league that renews for the next season: found and offered, every pick of its rookie draft still there until it's held, in last season's order or the one set on Sleeper
       - name: A league's new year
         if: ${{ !cancelled() }}
