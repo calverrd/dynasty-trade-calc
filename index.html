@@ -369,9 +369,6 @@
       html.nl .st-lbl-s { display: inline; } html.nl .st-lbl-f { display: none; }
       html.nl #statsBox { border: 0; } html.nl #statsBox > table { display: none; }
       html.nl #stCards { display: block; }
-      /* (Dec 29) twelve boxes a card, so their numbers are 13px (they were 15.2 with four): "293/455" fits at 360. The Role Fcst pair stays 11px */
-      html.nl #stCards .grid-cols-4 > div > :last-child { line-height: 17px; }
-      html.nl #stCards .grid-cols-4 > div > :last-child:not(:has(*)) { font-size: 13px; }
       html.nl #stFiltBtn { display: inline-flex; }
       html.nl #statsSearch { order: -2; flex: 1 1 0; width: auto; min-width: 0; }
       html.nl #stFiltBtn { order: -1; }
@@ -12229,7 +12226,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
-      ['Dec 29', 'Stats on a phone: Forecast, Usage and Box are one card now, twelve numbers a player, so there is nothing to switch between. Market is gone; a player\'s value is on his card and on the Trade Chart. "Open his card" in the weekly log has room round it.'],
+      ['Dec 29', 'Stats on a phone: the Forecast / Usage / Box / Market switch and the boxes under each name are gone, so the list is much shorter. Tap Log for his weeks; the Total row at the bottom has his numbers, now with his own position\'s columns even under All. "Open his card" has room round it.'],
       ['Dec 29', 'Trade Chart: the count of hit seasons beside a veteran ("7× 20+") is gone from the list. It\'s still on his player card.'],
       ['Dec 29', 'New layout, Compact: the buy and sell lists on Scout have less space between players now, like the other lists. Compact was coming out longer than the usual page there.'],
       ['Dec 29', 'Player card, Stats: every week of the season is listed now. A bye says BYE, and a game he missed says why when the files know: injured reserve, ruled out (with the injury), inactive, suspended, practice squad. Snap% moved next to his points. The game log on the Stats page does the same. No total, average or color changed.'],
@@ -14875,13 +14872,6 @@
     // and player cards under 640 px (the table stays on desktop); the name opens his card, Log opens the weekly log.
     // Built under html.nl only; in Classic stNl() takes the pieces out and restores the tab labels.
     const UV_NL = { list: 1 };
-    // (Dec 29, the owner) one card: the Forecast, Usage and Box switch is gone, and Market with it (value and KTC / FC are on his card and the Trade Chart; G and PPG
-    // are at the top of this one). Three rows of four: what's expected of him, his share of the work, his totals. One week has no ± xFP and its Pts is the PPG
-    // above, so Pts moves up there and targets (a QB: all his TDs) take the last box
-    const ST_BOXES = (pos, w, rt) => [pos === 'QB' ? 'epag' : 'usage', 'xfpg', w ? 'pts' : 'dxp', 'snpp',
-      ...(pos === 'QB' ? ['cmpatt', 'py', 'ptd', 'int', 'car', 'ry', 'rtd'] : pos === 'RB' ? ['rshp', 'tsh', rt ? 'tprr' : 'tps', 'rec', 'car', 'ry', 'td'] : ['tsh', 'aysh', 'wopr', rt ? 'tprr' : 'tps', 'rec', 'cy', 'ctd']),
-      w ? (pos === 'QB' ? 'td' : 'tgt') : 'pts'];
-    const ST_LAB = { usage: 'Role Fcst', xfpg: 'xFP/G', dxp: '± xFP', pts: 'Pts', snpp: 'Snap%', epag: 'EPA/G', rshp: 'Rush%', tsh: 'Tgt%', tps: 'Tgt/Snap', tprr: 'TPRR', aysh: 'AY%', wopr: 'WOPR', cmpatt: 'Cmp/Att', py: 'Pa Yd', ry: 'Ru Yd', ptd: 'Pa TD', int: 'INT', car: 'Car', td: 'TD', rec: 'Rec', cy: 'Re Yd', ctd: 'Re TD', tgt: 'Tgt', rtd: 'Ru TD' };
     { let stW = window.innerWidth; window.addEventListener('resize', () => { const was = stW < 640; stW = window.innerWidth;   // (Dec 8, Gemini) cards vs table switch at 640 px
       if (NLON() && st.tab === 'stats' && (stW < 640) !== was) { try { renderStats(); } catch (e) { console.error(e); } } }); }
     function stNl() {
@@ -14902,17 +14892,13 @@
       fb.setAttribute('aria-expanded', pane.dataset.stf ? 'true' : 'false');
       if (!document.getElementById('stCards')) { const c = document.createElement('div'); c.id = 'stCards'; c.className = 'space-y-2'; document.getElementById('statsBox').before(c); }
     }
+    // (Dec 29, the owner) a card is his name, team, games and PPG; his numbers are in the log's Total row, which has his own position's columns whatever the filter.
+    // The Forecast / Usage / Box / Market switch and its boxes are gone: the log under them was the same on all four
     function stCardsRender(c) {
       const cards = document.getElementById('stCards'); if (!cards) return;
-      const wk = STV.view === 'week', cellBase = 'bg-white dark:bg-[#111418] border border-[#e3e6eb] dark:border-[#2a3039]';
-      const val = (r, k) => { const a = r.a;
-        if (k === 'usage') return a.usage == null ? '—' : `${statsFmt('usage', a.usage)} <span class="font-normal opacity-80">≈${a.usageProj.toFixed(1)}</span>`;
-        if (k === 'dxp') return a.dxp == null ? '—' : `${a.ou === 'over' ? '▲' : a.ou === 'under' ? '▼' : ''}${statsFmt('dxp', a.dxp)}`;
-        return a[k] == null ? '—' : statsFmt(k, a[k]); };
-      // Pts is colored by his points per game (the PPG box's color), like the other totals are by their per-game rate
-      const hot = (r, k) => (k === 'dxp' ? '' : k === 'pts' ? c.heat(r, 'ppg') : c.heat(r, k) || c.heat(r, (k === 'cmpatt' ? 'att' : k) + '_pg'));
+      const cellBase = 'bg-white dark:bg-[#111418] border border-[#e3e6eb] dark:border-[#2a3039]';
       cards.innerHTML = c.shown.map((r, i) => {
-        const open = STV.open === r.pl.gid, ks = ST_BOXES(r.pos, wk, c.hasRoutes);
+        const open = STV.open === r.pl.gid;
         return `<div class="p-2.5 rounded-xl bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039]">
           <div class="flex items-center justify-between gap-2">
             <div class="min-w-0 flex-1">
@@ -14924,8 +14910,7 @@
               <button type="button" data-statsopen="${esc(r.pl.gid)}" aria-expanded="${open}" class="min-w-[44px] min-h-[44px] px-2 rounded-xl ${cellBase} text-[11px] font-bold cursor-pointer">${open ? 'Log ▴' : 'Log ▾'}</button>
             </div>
           </div>
-          <div class="grid grid-cols-4 gap-1 mt-2 text-center">${ks.map(k => { const h = hot(r, k); return `<div class="rounded-lg py-1 px-0.5 ${h ? '' : cellBase} ${k === 'dxp' && r.a.ou === 'over' ? 'text-emerald-700 dark:text-emerald-400' : k === 'dxp' && r.a.ou === 'under' ? 'text-rose-600 dark:text-rose-400' : ''}"${h}><div class="text-[9px] uppercase font-semibold opacity-75 truncate">${ST_LAB[k]}</div><div class="text-[11px] font-extrabold truncate tabular-nums">${val(r, k)}</div></div>`; }).join('')}</div>
-          ${open ? `<div class="mt-2 space-y-2"><button type="button" ${c.stCardAttr(r)} class="min-h-[44px] px-3 rounded-xl ${cellBase} text-xs font-bold text-blue-700 dark:text-blue-300 cursor-pointer">Open ${esc(r.pl.n)}'s card →</button>${c.logInner(r)}</div>` : ''}
+          ${open ? `<div class="mt-2 space-y-2"><button type="button" ${c.stCardAttr(r)} class="min-h-[44px] px-3 rounded-xl ${cellBase} text-xs font-bold text-blue-700 dark:text-blue-300 cursor-pointer">Open ${esc(r.pl.n)}'s card →</button>${c.logInner(r, true)}</div>` : ''}
         </div>`;
       }).join('');
     }
@@ -15017,13 +15002,12 @@
         rowsOut.push(row);
       });
       // heat: percentile within position among qualifying rows (3+ games in Season / Last 4, 20%+ snaps in a single week)
-      const cols0 = [...(ST_COLS[STV.pos] || ST_COLS.ALL), ...((STV.pos === 'WR' || STV.pos === 'TE' || STV.pos === 'RB') ? (hasRoutes ? ST_ROUTE_COLS : ST_SNAP_COLS) : [])];
-      const cols = [...(['RB', 'WR', 'TE'].includes(STV.pos) ? [['usage', 'Role Fcst · PPG', USAGE_TIP, 1]] : []), ...cols0.filter(c => c[0] === 'xfpg'), ...(STV.view !== 'week' ? [['dxp', '± xFP', ST_DXP_TIP]] : []), ...cols0.filter(c => c[0] !== 'xfpg')];   // Usage, xFP/G and ± xFP next to PPG
+      const colsOf = ps => { const c0 = [...(ST_COLS[ps] || ST_COLS.ALL), ...(['WR', 'TE', 'RB'].includes(ps) ? (hasRoutes ? ST_ROUTE_COLS : ST_SNAP_COLS) : [])];
+        return [...(['RB', 'WR', 'TE'].includes(ps) ? [['usage', 'Role Fcst · PPG', USAGE_TIP, 1]] : []), ...c0.filter(c => c[0] === 'xfpg'), ...(STV.view !== 'week' ? [['dxp', '± xFP', ST_DXP_TIP]] : []), ...c0.filter(c => c[0] !== 'xfpg')]; };   // Usage, xFP/G and ± xFP next to PPG
+      const cols = colsOf(STV.pos);
       const TOT = { car: 1, ry: 1, rtd: 1, tgt: 1, rec: 1, cy: 1, ctd: 1, td: 1, py: 1, ptd: 1, int: -1, cmpatt: 1 };
-      // (Dec 13) the phone cards show each player's own position's boxes (QB passing, WR shares) whatever the position filter;
-      // under "All" those weren't table columns, so they had no color scale and showed plain. Scale every card box too.
-      const cardKeys = ['QB', 'RB', 'WR', 'TE'].flatMap(ps => ST_BOXES(ps, STV.view === 'week', hasRoutes))
-        .map(k => TOT[k] ? (k === 'cmpatt' ? 'att' : k) + '_pg' : ['dxp', 'pts'].includes(k) ? null : k).filter(Boolean);
+      // (Dec 13; Dec 29) a phone's log has the player's own position's columns whatever the filter: under "All" those aren't table columns, so they need a color scale of their own
+      const cardKeys = ['QB', 'RB', 'WR', 'TE'].flatMap(ps => colsOf(ps).filter(c => c[3]).map(c => c[0]));
       const heatKeys = [...new Set(['ppg', ...cols.filter(c => c[3]).map(c => c[0]), ...(STATS_HEAT_TOTALS ? cols.filter(c => TOT[c[0]]).map(c => (c[0] === 'cmpatt' ? 'att' : c[0]) + '_pg') : []), ...cardKeys])];
       const qual = r => STV.view === 'week' ? r.a.snpp >= 20 : r.a.g >= 3;
       // which values get a color: EPA/G can be negative; 0 INTs is the best INT rate (for QBs who threw); else 0 = blank
@@ -15082,15 +15066,15 @@
         const tip = `Role ${Math.round(a.usage)} of 100; about ${a.usageProj.toFixed(1)} PPR PPG expected over his next four games (he's at ${a.uppr.toFixed(1)} PPR in this window)`;
         return `<td class="px-2 py-1.5 text-right font-bold"${heat(r, 'usage')} title="${esc(tip)}">${statsFmt('usage', a.usage)}<span class="ml-1 text-[10px] font-normal text-[#5d6672] dark:text-[#98a2ae]">≈${a.usageProj.toFixed(1)}</span></td>`;
       };
-      const logInner = r => {
-        const lc = [['opp', 'Opp'], ['pts', 'Pts'], ...statsLead(cols.filter(c => c[0] !== 'cmpatt' || r.pos === 'QB'), F)];
+      const logInner = (r, phoneCard) => {   // phoneCard: his own position's columns, and the PPG his role points to in the Total row, as the boxes had (Dec 29)
+        const lc = [['opp', 'Opp'], ['pts', 'Pts'], ...statsLead((phoneCard ? colsOf(r.pos) : cols).filter(c => c[0] !== 'cmpatt' || r.pos === 'QB'), F)];
         missLoad(F.season);
         const rowsW = statsWeeks(F, r.pl.rows, missOf(F, null, r.pl)).filter(o => o.w >= lo && o.w <= hi);
         const one = x => statsAgg(r.pl, [x], sc, r.pos);
         return `<div class="overflow-x-auto bg-[#f6f7f9] dark:bg-[#0f1216] p-2">
           <table class="text-[11px] w-max"><thead><tr class="text-[10px] uppercase text-[#5d6672] dark:text-[#98a2ae]"><th class="px-2 py-1 text-left">Wk</th>${lc.map(c => `<th class="px-2 py-1 text-right">${c[1]}</th>`).join('')}</tr></thead><tbody>
           ${rowsW.map(o => { if (!o.x) return statsOffRow(o, lc.length - 2, 'px-2 py-1', ''); const x = o.x, a = one(x); return `<tr><td class="px-2 py-1 font-semibold">${x.w}</td>${lc.map(c => `<td class="px-2 py-1 text-right"${c[3] || c[0] === 'pts' ? heatGame(r.pos, a, c[0] === 'pts' ? 'ppg' : c[0]) : ''}>${c[0] === 'opp' ? esc(x.opp || '') : statsFmt(c[0], a[c[0]])}</td>`).join('')}</tr>`; }).join('')}
-          <tr class="font-bold border-t border-[#d6dbe3] dark:border-[#2e3540]"><td class="px-2 py-1">Total</td>${lc.map(c => `<td class="px-2 py-1 text-right">${c[0] === 'opp' ? `${r.a.g} G` : statsFmt(c[0], r.a[c[0]])}</td>`).join('')}</tr>
+          <tr class="font-bold border-t border-[#d6dbe3] dark:border-[#2e3540]"><td class="px-2 py-1">Total</td>${lc.map(c => `<td class="px-2 py-1 text-right">${c[0] === 'opp' ? `${r.a.g} G` : statsFmt(c[0], r.a[c[0]])}${phoneCard && c[0] === 'usage' && r.a.usage != null ? ` <span class="font-normal">≈${r.a.usageProj.toFixed(1)}</span>` : ''}</td>`).join('')}</tr>
           </tbody></table></div>`;
       };
       const logRow = r => `<tr class="st-log"><td colspan="${4 + cols.length + (valCols ? 3 : 0)}" class="p-0">${logInner(r)}</td></tr>`;
@@ -15111,7 +15095,7 @@
       const behindTxt = behindWk ? `Week ${behindWk}'s stats aren't in yet (the Tuesday refresh hasn't run), so this stops at Week ${F.weeks}.` : '';
       if (note && !NL) note.textContent = noteTxt + (behindTxt ? ' ' + behindTxt : '');
       if (note && NL) note.innerHTML = `${behindTxt ? `<div class="mb-1 rounded-lg border border-amber-500/50 bg-amber-500/5 px-2 py-1 font-semibold text-amber-800 dark:text-amber-200">${behindTxt}</div>` : ''}<div class="flex flex-wrap items-center justify-between gap-x-3"><span class="font-medium tabular-nums">${STV.view === 'week' ? `Week ${STV.week}` : STV.view === 'last4' ? `Weeks ${lo}–${hi}` : `${F.season}${F.final ? '' : ` · Weeks 1–${F.weeks}`}`} · ${rowsOut.length} ${STV.pos === 'ALL' ? `player${rowsOut.length === 1 ? '' : 's'}` : `${STV.pos}${rowsOut.length === 1 ? '' : 's'}`}${q ? ' · search ignores min games' : STV.view !== 'week' ? ` · ${minG}+ G` : ''}</span><details class="nl-fold"><summary class="cursor-pointer select-none font-semibold text-blue-700 dark:text-blue-300">How this works</summary><p class="mt-1 leading-relaxed">${esc(noteTxt)}</p></details></div>`;
-      if (NL) stCardsRender({ shown: phone ? shown : [], heat, tagOwn, stCardAttr, logInner, hasRoutes });   // cards only on phones
+      if (NL) stCardsRender({ shown: phone ? shown : [], heat, tagOwn, stCardAttr, logInner });   // cards only on phones
     }
     function wireStats() {
       document.getElementById('statsSeason')?.addEventListener('change', e => { STV.season = Number(e.target.value); STV.open = null; STV.show = 50; renderStats(); });
