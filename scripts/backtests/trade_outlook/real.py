@@ -14,7 +14,8 @@ import picks as P  # noqa: E402
 
 YEARS = (2020, 2021, 2022, 2023); WINDOW = ((6, 15), (10, 15)); DRAWS = 3000; out_ = []      # N274: the price list is each summer's start, so only trades from mid-June to mid-October are priced by it
 def say(s=""): print(s, flush=True); out_.append(s)
-def kind(g): return ("2" if g["sf"] else "1") + ("T" if g["tep"] >= .75 else "t" if g["tep"] >= .25 else "")
+# the price list a league trades at, as the page picks it: superflex, or 20 starting quarterbacks and more (useSfValues)
+def kind(g): return ("2" if g["sf"] or g["teams"] * g["spots"].count("QB") >= 20 else "1") + ("T" if g["tep"] >= .75 else "t" if g["tep"] >= .25 else "")
 
 
 def setting(g):
@@ -48,7 +49,7 @@ def trades(raw, lab):
 def prep(raw, lab):
     d, T, why = trades(raw, lab); top = {(y, k): float(d.loc[d.yr == y, f"v{k}"].max()) for y in YEARS for k in ("1", "1t", "1T", "2", "2t", "2T")}
     side = lambda t, i: [[float(d.at[r, f"v{t['kind']}"]), d.at[r, "pos"], float(d.at[r, "age"])] for r in t["men"][i]] + [[p[0], p[1]] for p in t["picks"][i]]
-    json.dump([dict(sf=t["sf"], teams=t["l"]["teams"], top=top[(t["y"], t["kind"])], a=side(t, 0), b=side(t, 1)) for t in T], open(f"{lab}/real_in.json", "w")); print(f"{len(T)} trades from {len({t['lg'] for t in T})} leagues; left out: {why}")
+    json.dump([dict(sf=int(t["kind"][0] == "2"), teams=t["l"]["teams"], top=top[(t["y"], t["kind"])], a=side(t, 0), b=side(t, 1)) for t in T], open(f"{lab}/real_in.json", "w")); print(f"{len(T)} trades from {len({t['lg'] for t in T})} leagues; left out: {why}")
 
 
 def stud(raw, lab):
@@ -60,7 +61,7 @@ def stud(raw, lab):
         if h.sum() < 30: say(f"  {name}: {h.sum()} trades, too few"); continue
         by = {i: np.flatnonzero(h & (lg == i)) for i in np.unique(lg[h])}; ks = list(by); b = [best(np.concatenate([by[ks[j]] for j in r.integers(0, len(ks), len(ks))])) for _ in range(400)]
         say(f"  {name}: {h.sum()} trades; middle gap (either way) at 0 / 0.5 / 1.0 / 1.5: " + " / ".join(f"{np.median(np.abs(G[h][:, i])):.1f}%" for i in (0, 5, 10, 15)) + "; who got more, middle trade: " + " / ".join(f"{np.median(G[h][:, i]):+.1f}%" for i in (0, 5, 10, 15)) + f"; evenest at {best(h):.1f} [90% {np.percentile(b, 5):.1f} to {np.percentile(b, 95):.1f}]")
-    w = [(z, best(u & (y != z)), np.median(np.abs(G[u & (y == z)]), 0)) for z in YEARS]; say("  RULE: the strength that made the other three seasons' trades evenest against 1.0, middle gap in the season left out: " + ", ".join(f"{z} {k:.1f}: {m[int(round(k * 10))]:.1f}% against {m[10]:.1f}%" for z, k, m in w) + f" => {'PASSES' if sum(m[int(round(k * 10))] < m[10] - 1e-9 for _, k, m in w) >= 3 and np.mean([m[10] - m[int(round(k * 10))] for _, k, m in w]) >= .5 else 'the page keeps 1.0'}")
+    q = u & ~pk; w = [(z, best(q & (y != z)), np.median(np.abs(G[q & (y == z)]), 0)) for z in YEARS]; say(f"  RULE, the {int(q.sum())} trades of players only: the strength that made the other three seasons' trades evenest against 1.0, middle gap in the season left out: " + ", ".join(f"{z} {k:.1f}: {m[int(round(k * 10))]:.1f}% against {m[10]:.1f}%" for z, k, m in w) + f" => {'PASSES' if sum(m[int(round(k * 10))] < m[10] - 1e-9 for _, k, m in w) >= 3 and np.mean([m[10] - m[int(round(k * 10))] for _, k, m in w]) >= .5 else 'the page keeps 1.0'}")
     open(os.path.join(HERE, "out", "stud.txt"), "w").write("\n".join(out_) + "\n")
 
 
@@ -73,32 +74,32 @@ def grade(a):
             r = rng()
             for y in np.unique(yr):
                 for p in J.POS: h = np.flatnonzero((yr == y) & (pos == p)); h = h[np.argsort(d.p1.values[h])]; q = np.concatenate([r.permutation(h[i:i + 8]) for i in range(0, len(h), 8)]); Y = {f: (lambda w: (w.__setitem__(h, v[q]), w)[1])(v.copy()) for f, v in Y.items()}
-        X = J.design(d, P.FORM, rate, gm); cy, pl, y1, y2, _ = P.rookies(S, l, "sf" if kd[0] == "2" else "1qb", raw, shuffle); s, R = S.seasons(l), S.replacement(l); W = {(i, y): max(0., (a_ - R[(p, y)]) * g) for i, y, p, a_, g in zip(s.player_id, s.season, s.position, s.ppg, s.g)}; T = l["teams"]; fit, cur, spot = {}, {}, {}
+        X, X1 = J.design(d, P.FORM, rate, gm), J.design(d, ["F1"], rate, gm); cy, pl, y1, y2, _ = P.rookies(S, l, "sf" if kd[0] == "2" else "1qb", raw, shuffle); s, R = S.seasons(l), S.replacement(l); W = {(i, y): max(0., (a_ - R[(p, y)]) * g) for i, y, p, a_, g in zip(s.player_id, s.season, s.position, s.ppg, s.g)}; T = l["teams"]; fit, cur, spot = {}, {}, {}
         for i, t in ix:
             y = t["y"]
             if y not in fit:
-                fit[y] = np.nan_to_num(J.fitted(X, Y["long"], yr, pos, [z for z in J.YEARS if z != y], [y])); cur[y] = {1: P.curve(cy, pl, y1 + y2, [y + 1, y + 2]), 2: P.curve(cy, pl, y1, [y + 1, y + 2])}
-                at = lambda z: (yr == z) & (d.p.values > J.SPOT[0] * T) & (d.p.values <= J.SPOT[1] * T); f = {z: float(Y["long"][at(z)].mean()) if at(z).any() else 0. for z in J.YEARS}; spot[y] = (f[y], float(np.mean([v for z, v in f.items() if z != y])))
+                past = [z for z in J.YEARS if z <= y - 3]; fit[y] = [np.nan_to_num(J.fitted(x, Y["long"], yr, pos, z, [y])) for x, z in ((X, past), (X, [z for z in J.YEARS if z != y]), (X1, past))]; late = [c for c in P.CLASSES if c > y - 2]; cur[y] = {1: P.curve(cy, pl, y1 + y2, late), 2: P.curve(cy, pl, y1, late)}      # the read a reader had that day: only summers whose seasons were over. Beside it: J73's way, every summer but this one; and the price at a position alone
+                at = lambda z: (yr == z) & (d.p.values > J.SPOT[0] * T) & (d.p.values <= J.SPOT[1] * T); f = {z: float(Y["long"][at(z)].mean()) if at(z).sum() >= 10 else 0. for z in J.YEARS}; spot[y] = (f[y], float(np.mean([f[z] for z in past])))
             def rnd(v, r): a_ = (r - 1) * T; return float(np.mean(v[a_:a_ + T])) if a_ < len(v) else 0.
             ex, re = [], []
             for m, p in zip(t["men"], t["picks"]):
-                ex.append(sum(fit[y][r] for r in m) + sum(rnd(cur[y][o], r) for o, r, *_ in p)); v = sum(Y["long"][r] for r in m)
+                ex.append([sum(q[r] for r in m) + sum(rnd(cur[y][o], r) for o, r, *_ in p) for q in fit[y]]); v = sum(Y["long"][r] for r in m)
                 for o, r, _, who in p: v += rnd(cur[y][o], r) if who is None or shuffle else W.get((who, y + 1), 0.) + W.get((who, y + 2), 0.)      # the man really taken with it, in the trade's seasons two and three; a pick we can't follow counts as our read of it, so it favours nobody
                 re.append(v)
             n = [len(m) + len(p) for m, p in zip(t["men"], t["picks"])]
-            for j in (0, 1): k = max(n[1 - j] - n[j], 0); re[j] += k * spot[y][0]; ex[j] += k * spot[y][1]
-            out.append((i, *ex, *re))
+            for j in (0, 1): k = max(n[1 - j] - n[j], 0); re[j] += k * spot[y][0]; ex[j] = [e + k * spot[y][1] for e in ex[j]]
+            out.append((i, *[ex[0][q] - ex[1][q] for q in range(3)], *re))
     return out
 
 
 def judge(T, E, V, picks=False):
     h = [i for i, t in enumerate(T) if bool(t["picks"][0] or t["picks"][1]) == picks]; T, E, V = [T[i] for i in h], [E[i] for i in h], V[h]
-    y = np.array([t["y"] for t in T]); lg = np.array([t["lg"] for t in T]); sf = np.array([t["sf"] for t in T]); two = np.array([e[1] for e in E]); now = np.array([e[0][10] for e in E]); ex, re = V[:, 1] - V[:, 2], V[:, 3] - V[:, 4]; c = 100 / V[:, 3:5].mean(); eq = np.array([len(t["men"][0]) + len(t["picks"][0]) == len(t["men"][1]) + len(t["picks"][1]) for t in T]); near = np.abs(now) <= 10
-    N, O, M = c * np.sign(ex) * re, c * np.sign(two) * re, c * np.sign(now) * re; D = N - O; r = np.random.default_rng(760); ids, inv = np.unique(lg, return_inverse=True); s = np.bincount(inv, D); k = np.bincount(inv); dr = [(lambda j: s[j].sum() / k[j].sum())(r.integers(0, len(ids), len(ids))) for _ in range(DRAWS)]; lo = float(np.percentile(dr, 5)); by = [D[y == z].mean() for z in YEARS]; right = lambda s_, h: 100 * np.mean((s_ * re)[h & (re != 0) & (s_ != 0)] > 0); al = np.ones(len(T), bool)
+    y = np.array([t["y"] for t in T]); lg = np.array([t["lg"] for t in T]); sf = np.array([t["sf"] for t in T]); two = np.array([e[1] for e in E]); now = np.array([e[0][10] for e in E]); ex, re = V[:, 1], V[:, 4] - V[:, 5]; c = 100 / V[:, 4:6].mean(); eq = np.array([len(t["men"][0]) + len(t["picks"][0]) == len(t["men"][1]) + len(t["picks"][1]) for t in T]); near = np.abs(now) <= 10
+    N, O, M = c * np.sign(ex) * re, c * np.sign(two) * re, c * np.sign(now) * re; N2, N1 = c * np.sign(V[:, 2]) * re, c * np.sign(V[:, 3]) * re; D = N - O; r = np.random.default_rng(760); ids, inv = np.unique(lg, return_inverse=True); s = np.bincount(inv, D); k = np.bincount(inv); dr = [(lambda j: s[j].sum() / k[j].sum())(r.integers(0, len(ids), len(ids))) for _ in range(DRAWS)]; lo = float(np.percentile(dr, 5)); by = [D[y == z].mean() for z in YEARS]; right = lambda s_, h: 100 * np.mean((s_ * re)[h & (re != 0) & (s_ != 0)] > 0); al = np.ones(len(T), bool)
     say(f"\nREAL TRADES {'WITH PICKS (no rule)' if picks else 'OF PLAYERS ONLY'}, seasons two and three: {len(T)} trades of {len(ids)} leagues, summers " + ", ".join(f"{z} {int((y == z).sum())}" for z in YEARS) + f"; within 10% at the market {int(near.sum())}")
     say(f"  the favoured side's lead, % of a side's average points, and how often it scored more: the market's winner {M.mean():+.1f}, {right(np.sign(now), al):.0f}%; today's 2-year read {O.mean():+.1f}, {right(np.sign(two), al):.0f}%; the new read {N.mean():+.1f}, {right(np.sign(ex), al):.0f}%")
-    parts = {"superflex": sf == 1, "one QB": sf == 0, "as many pieces each": eq, "unequal": ~eq, "within 10% at the market": near}; rule = {"low end above 0": lo > 0, "3 of 4 summers": sum(b > 0 for b in by) >= 3, "both kinds of league": min(D[sf == 1].mean(), D[sf == 0].mean()) >= 0, "as many pieces each": D[eq].mean() >= 0}
-    say(f"  {'' if picks else 'RULE: '}the new read over today's {D.mean():+.1f}, low end {lo:+.1f} (leagues drawn again {DRAWS} times); " + ", ".join(f"{z} {b:+.1f}" for z, b in zip(YEARS, by)) + "; " + "; ".join(f"{n} {D[h].mean():+.1f} ({int(h.sum())}: today {O[h].mean():+.1f}, new {N[h].mean():+.1f})" for n, h in parts.items())); ok = all(rule.values()); picks or say("  => " + ("PASSES" if ok else "FAILS on " + ", ".join(n for n, v in rule.items() if not v)))
+    parts = {"superflex": sf == 1, "one QB": sf == 0, "as many pieces each": eq, "unequal": ~eq, "within 10% at the market": near}; rule = {"low end above 0": lo > 0, "3 of 4 summers": sum(b > 0 for b in by) >= 3, "both kinds of league": min(D[sf == 1].mean(), D[sf == 0].mean()) >= 0, "as many pieces each": D[eq].mean() >= 0, "more than price by position": N.mean() >= N1.mean()}
+    say(f"  {'' if picks else 'RULE: '}the new read over today's {D.mean():+.1f}, low end {lo:+.1f} (leagues drawn again {DRAWS} times); " + ", ".join(f"{z} {b:+.1f}" for z, b in zip(YEARS, by)) + "; " + "; ".join(f"{n} {D[h].mean():+.1f} ({int(h.sum())}: today {O[h].mean():+.1f}, new {N[h].mean():+.1f})" for n, h in parts.items())); ok = all(rule.values()); say(f"  beside it: price by position alone {N1.mean():+.1f}, over today's {(N1 - O).mean():+.1f}; the new read fitted on every summer but this one, as J73 was (it shares seasons with the result) {N2.mean():+.1f}, over today's {(N2 - O).mean():+.1f}"); picks or say("  => " + ("PASSES" if ok else "FAILS on " + ", ".join(n for n, v in rule.items() if not v)))
     q = np.argsort(-np.abs(ex), kind="stable"); say("  by how sure the new read is, fifths from surest: " + ", ".join(f"{N[h].mean():+.1f} ({right(np.sign(ex), np.isin(np.arange(len(T)), h)):.0f}%)" for h in np.array_split(q, 5)))
     return dict(passes=bool(ok), rule={n: bool(v) for n, v in rule.items()}, lead=float(D.mean()), low=lo, by=[float(b) for b in by], n=len(T))
 

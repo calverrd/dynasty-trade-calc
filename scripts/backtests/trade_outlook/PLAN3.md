@@ -16,12 +16,12 @@ At the market's price, what does a rebuilder get from picks and what from player
 
 ## What was seen before filing
 This was planned as a test like J73, and two things in its trial runs were real, not shuffled:
-1. **The level of points by place** survives the shuffle on purpose (results are dealt among eight rookies of nearly one place). So it was plain that inside the window players outscore picks of the same price (the side with the picks 24% to 53% behind at the page's prices).
+1. **The level of points by place** survives the shuffle on purpose (results are dealt among eight rookies of nearly one place). So it was plain that inside the window players outscore picks at the page's prices (the side with the picks 24% to 53% behind, 0 or 1 summers of 8 ahead). At the lower prices real trades paid it was 24% behind in superflex, and in one-QB leagues it can't be told: -8 [-30, +13] and -5 [-25, +16].
 2. **The market two summers later** wasn't shuffled, because prices aren't dealt: the side with the picks was ahead by about 20% (up in 7 of 7 summers in every league type), by 27% to 32% at real pick prices. A first count left out the bonus for the best man and read +35%; that was wrong and is mended.
 So no pass or fail can be claimed here, and none is.
 
 ## What it decides
-**J73's points read does not get to speak for picks.** It would tell a rebuilder to sell them, and that side was 18% behind at the market two years on, where the page's Hold line was 21% ahead (7 of 7 both). For trades with picks the page keeps its 2-year read and, if J74 passes, shows both lines: who scores more in seasons two and three, and what the pieces should be worth after. The Finder's order for rebuilders uses points only among players.
+**J73's points read does not get to speak for picks.** At the page's prices it mostly takes the side without them, and the side with them was about 20% ahead at the market two years on (7 of 7 summers, real prices); the page's Hold line, which leans to picks, was 21% ahead (7 of 7, real). How far behind the points read itself is there comes out of the real run: the trial's 18% rests on shuffled points. The window is also tilted against picks by construction: one two drafts out gets one season in it. For trades with picks the page keeps its 2-year read and, if J74 passes, shows both lines: what men and places like these have scored in seasons two and three, labelled as history and not as a tested read, and what the pieces should be worth after. The Finder's order for rebuilders uses points only among players.
 **The real run** (once) prints the levels without the shuffle: the two sides by league, round and price, and what each place has turned into, by league size, for the page's notes.
 
 ## Where I'd look hardest for my own error
