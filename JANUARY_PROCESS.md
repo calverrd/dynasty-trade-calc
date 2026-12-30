@@ -653,9 +653,12 @@ Owner, Dec 30: "make New layout the default for everyone", then "i'd just have e
 too, and the switch stays as a way back until Week 18 is over. The page tells visitors the old look goes away after this season, so this is a promise with a date.
 1. **After Week 18, on a branch of its own,** once New layout has been everybody's for the last weeks of the season. Ask the owner first whether anybody needed the way back.
 2. **What goes:** the switch (More -> New layout on a phone, `#btnTidy` behind the settings button on a computer, `data-tidysw`); `dtc_tidy`, `dtc_tidy_visit` and `?layout=` in tidy.js and tidy-frames.js `wanted()`;
-   the phone's old header and the other parts of index.html that only the old look shows. The classes `tidy`, `tidy-pc`, `tidy-fr` can stay as names: the sheets hang on them.
+   the old look's own drawing. **Not simply "whatever only the old look shows"** (Fable, Dec 30): New layout stands on some of it. tidy.js builds no phone bars without `#nlBar`, opens More by pressing `#nlBar`'s own button, takes
+   `#nlSheet`'s links and its search, and the settings button shows the old header's rows. The classes `tidy`, `tidy-pc`, `tidy-fr` can stay as names: the sheets hang on them.
 3. **What hangs on it in the tests:** `LOOK=old` (tests/site/look.mjs, prices.mjs), check_header part D, check_tidy's parts that compare on with off (base: "off, the page is as it was"), and the "off" halves of check_news, check_outside, check_new_year L and
-   check_own_leagues A and B. `LOOK=old` runs any check on the old look until then.
-4. **If a sheet fails to load,** the page falls back to the old look today. Decide what it falls back to before taking it out.
+   check_own_leagues A and B. `LOOK=old` runs any check on the old look until then. check_tidy's on-against-off parts are also the proof that no number changed: record their last run before the off path goes, and say what later layout changes
+   are compared with instead (the page before the change).
+4. **If a sheet, or tidy.js itself, fails to load,** the page falls back to the old look today. With the old header gone, a phone without tidy.js would have no bars at all. Decide what it falls back to before taking it out.
 5. **Not part of it:** Glass is its own switch, off by default. Whether it stays is the owner's call; nothing is decided.
 6. No number may change: the same pages, text and values before and after, checked as in the build.
+7. **It touches every page,** so every row in NOTES "Audit status" needs Gemini's pass again (CLAUDE.md rule 7). Plan Neon's usage for it.
