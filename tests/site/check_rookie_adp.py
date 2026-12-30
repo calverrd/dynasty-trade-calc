@@ -48,7 +48,7 @@ for d in range(7):
     for i in range(18): t = first + timedelta(minutes=30 * i); (gaps if not fires(t) else late if not (A.evening(2027, t.timestamp()) and A.evening(2027, t.timestamp() + 80 * 60)) else []).append(t.isoformat())
     for h in range(24 * 10): t = datetime(2027, 4, 24, 0, 20, tzinfo=timezone.utc) + timedelta(hours=h); (stray.append(t.isoformat()) if fires(t) and A.evening(2027, t.timestamp()) and not first <= t <= first + timedelta(hours=8, minutes=30) else None)
 A.DRAFT_END.clear(); A.DRAFT_END.update(ends0)
-ok(len(half) == 4 and not gaps and not late and not stray and "SCHEDULE: ${{ github.event.schedule }}" in yml, "the half-hourly lines cover 3:20 to 11:50 pm Central for a draft ending on any day from April 25 to May 1, a job 80 minutes late still reads, and no other day does", [gaps[:3], late[:3], stray[:3]])
+ok(len(half) == 4 and not gaps and not late and not stray and "SCHEDULE: ${{ github.event.schedule || inputs.slot }}" in yml, "the half-hourly lines cover 3:20 to 11:50 pm Central for a draft ending on any day from April 25 to May 1, a job 80 minutes late still reads, and no other day does", [gaps[:3], late[:3], stray[:3]])
 ok(re.search(r"- name: Commit if anything changed.*\n\s+if: \$\{\{ !cancelled\(\) \}\}", yml), "the experts' order is committed also when the drafts couldn't be read")
 b4 = open(F).read(); hits.clear(); env["SCHEDULE"] = half[0]; r = go(); n_e = len(hits); hits.clear(); env["SCHEDULE"] = "5 */2 25-30 4 *"; r2 = go()
 ok(r.returncode == 0 and n_e == 0 and "two-hourly reads are enough" in r.stdout and len(hits) > 0, f"started by a half-hourly line on another day it asks Sleeper for nothing; by a two-hourly one it reads ({len(hits)} calls)", r.stdout + r.stderr)

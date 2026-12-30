@@ -1,0 +1,269 @@
+#!/usr/bin/env python3
+"""The clock: starts the site's scheduled jobs close to their planned times. Plan, pass rule and results: scripts/clock/README.md.
+
+Since Dec 24 2026 GitHub has started most of our scheduled jobs 4 to 11 hours late. Every line of clock.yml is a start of its own, so those
+starts, late as they are, come spread over the day. Each one runs `tick`: it reads the jobs' own cron lines and starts, by GitHub's
+"Run workflow" call, each job whose planned time has passed and that hasn't begun since. The jobs keep their own lines as a backup; when such
+a late start comes for work already done, `gate` ends it in seconds.
+
+    clock.py tick [--dry]             clock.yml: start what is due (--dry: only say it)
+    clock.py gate                     a job's first step, SLOT = the cron line: go=false when this planned time's work is done
+    clock.py values <file> <line>     update-ktc.yml's own gate: skip=true when the values were saved since that line's last planned time
+    clock.py report [days]            planned and real starts of the last days (3), from GitHub's public page, no login
+
+A job started for a cron line has that line in its run's title, in [brackets]: that is how a start is matched to a planned time.
+"""
+import datetime as D
+import json
+import os
+import re
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+UTC = D.timezone.utc
+MINUTE = D.timedelta(minutes=1)
+
+# The jobs the clock starts. Left out, because a late start costs them nothing: site-checks, backup, snapshot-class, build-predraft-data.
+JOBS = ["update-ktc", "trade-log", "wr-model", "stats-refresh", "proj-refresh", "propslog", "ecrlog", "weather-shadow", "pred-log",
+        "injury-daily", "rookie-adp", "news"]
+# A planned time older than this is left to the job's own late line. Picked by hand, no test: well over the longest wait between two ticks in
+# the plan's trial (63 minutes), and shorter than the time between two runs of a daily job.
+LOOKBACK = D.timedelta(hours=6)
+DAY = D.timedelta(hours=24)       # a late line's own planned time is looked for this far back (the latest so far was 10.8 hours late)
+WAIT = 10                         # seconds for one answer: 24 calls at the most in a tick, inside clock.yml's 5 minutes
+
+
+# ---- cron lines
+def _field(text, lo, hi):
+    out = set()
+    for part in text.split(","):
+        part, _, step = part.partition("/")
+        a, b = (lo, hi) if part == "*" else (int(x) for x in part.split("-")) if "-" in part else (int(part), hi if step else int(part))
+        if not lo <= a <= b <= hi:
+            raise ValueError(f"cron field {text!r}")
+        out |= set(range(a, b + 1, int(step or 1)))
+    return out
+
+
+def parse(line):
+    """(minutes, hours, days, months, weekdays) of a cron line; a line this can't read is an error, never a guess"""
+    f = line.split()
+    if len(f) != 5:
+        raise ValueError(f"cron line {line!r}")
+    if f[2] != "*" and f[4] != "*":
+        raise ValueError(f"cron line {line!r}: with a day of the month and a weekday both set, cron takes either")
+    return (_field(f[0], 0, 59), _field(f[1], 0, 23), _field(f[2], 1, 31), _field(f[3], 1, 12), {x % 7 for x in _field(f[4], 0, 7)})
+
+
+def last(line, now, back):
+    """the line's latest planned time up to now, or None when it has none in the time looked back"""
+    mi, ho, da, mo, wd = parse(line)
+    t = now.astimezone(UTC).replace(second=0, microsecond=0)
+    while t >= now - back:
+        if t.minute in mi and t.hour in ho and t.day in da and t.month in mo and t.isoweekday() % 7 in wd:
+            return t
+        t -= MINUTE
+    return None
+
+
+def lines(job, root=ROOT):
+    """the job's cron lines, from its workflow file"""
+    with open(os.path.join(root, ".github", "workflows", f"{job}.yml"), encoding="utf-8") as fh:
+        text = "\n".join(x for x in fh.read().split("\n") if not x.lstrip().startswith("#"))
+    out = re.findall(r'^\s*- cron: "([^"]+)"', text, re.M)
+    if not out or len(out) != len(re.findall(r"\bcron:", text)):
+        raise ValueError(f"{job}.yml: {len(re.findall(r'cron:', text))} cron lines, {len(out)} read")
+    return out
+
+
+# ---- GitHub
+class Refused(Exception):
+    """GitHub answered no (a key without the permission, a job without the slot box): it won't mend itself"""
+
+
+class Off(Exception):
+    """the owner switched the job off (Actions -> the job -> "..." -> Disable workflow)"""
+
+
+class Away(Exception):
+    """no answer, or GitHub's own trouble: the next tick tries again"""
+
+
+class GitHub:
+    def __init__(self, repo, token="", base=""):
+        self.base = f"{base or 'https://api.github.com'}/repos/{repo}/actions/workflows"
+        self.head = {"Accept": "application/vnd.github+json", "User-Agent": "Mozilla/5.0", **({"Authorization": f"Bearer {token}"} if token else {})}
+
+    def _call(self, url, body=None):
+        req = urllib.request.Request(self.base + url, headers=self.head, data=None if body is None else json.dumps(body).encode())
+        try:
+            with urllib.request.urlopen(req, timeout=WAIT) as r:
+                text = r.read().decode("utf-8")
+            return json.loads(text, strict=False) if text.strip() else {}
+        except urllib.error.HTTPError as e:
+            said = e.read().decode("utf-8", "replace")[:300]
+            away = e.code >= 500 or e.code == 429 or "rate limit" in said.lower()
+            raise (Away if away else Off if "disabled" in said.lower() else Refused)(f"HTTP {e.code} {said}") from None
+        except (OSError, ValueError) as e:       # URLError and timeouts are OSErrors; ValueError: an answer that isn't JSON
+            raise Away(f"{type(e).__name__}: {e}") from None
+
+    def runs(self, job, since):
+        q = urllib.parse.urlencode({"per_page": 100, "created": ">=" + since.strftime("%Y-%m-%dT%H:%M:%SZ")})
+        got = self._call(f"/{job}.yml/runs?{q}").get("workflow_runs")
+        if not isinstance(got, list):
+            raise Away("an answer without a list of runs")
+        return [run(x) for x in got]
+
+    def start(self, job, slot):
+        self._call(f"/{job}.yml/dispatches", {"ref": "main", "inputs": {"slot": slot}})
+
+
+def run(x):
+    m = re.search(r"\[([^\]]+)\]$", x.get("display_title") or "")
+    return dict(id=x["id"], at=D.datetime.fromisoformat(x["created_at"].replace("Z", "+00:00")), slot=m[1] if m else "",
+                event=x.get("event"), over=x.get("status") == "completed", end=x.get("conclusion"))
+
+
+# ---- the two decisions
+def begun(rs, line, t):
+    """did a run for this line begin at or after its planned time t? A scheduled run without a title of ours is from before the clock: it
+    counts. One cancelled run doesn't: GitHub drops a waiting run when a third of the same job comes. A second one does (someone means it)"""
+    mine = [r for r in rs if r["at"] >= t and (r["slot"] == line or (not r["slot"] and r["event"] == "schedule"))]
+    return any(r["end"] != "cancelled" for r in mine) or len(mine) > 1
+
+
+def tick(gh, now, dry=False, root=ROOT, say=print):
+    """starts what is due: one start a job, the oldest planned time first. Returns (what was started, the jobs that couldn't be)"""
+    started, refused = [], []
+    for job in JOBS:
+        try:
+            due = sorted((t, x) for x in lines(job, root) for t in [last(x, now, LOOKBACK)] if t)
+            if not due:
+                continue
+            rs = gh.runs(job, due[0][0])
+            left = [(t, x) for t, x in due if not begun(rs, x, t)]
+            if not left:
+                continue
+            if any(not r["over"] for r in rs):      # a second would only wait for it, and GitHub drops a waiting run when a third comes
+                say(f"{job}: [{left[0][1]}] is due, but the job is at work now; the next tick looks again")
+                continue
+            t, line = left[0]
+            if not dry:
+                gh.start(job, line)
+            started.append((job, line, t))
+            say(f"{job}: {'would start' if dry else 'started'} [{line}], planned {t:%a %H:%M} UTC, {(now - t).total_seconds() / 60:.0f} minutes ago")
+        except Away as e:
+            say(f"::warning::{job}: no answer from GitHub ({e}); the next tick tries again")
+        except Off:
+            say(f"{job}: switched off on GitHub, left alone")
+        except (Refused, OSError, ValueError) as e:      # OSError, ValueError: the job's file is missing or can't be read; the others go on
+            refused.append(job)
+            say(f"::error::{job}: not started ({e}); its own cron line still runs, late")
+    return started, refused
+
+
+def gate(gh, job, line, now, own):
+    """(go?, why). No go only when another run for the same planned time has already ended well"""
+    t = last(line, now, DAY)
+    if t is None:
+        return True, f"[{line}] has no planned time in the last day"
+    good = [r for r in gh.runs(job, t) if r["slot"] == line and r["id"] != own and r["at"] >= t and r["end"] == "success"]
+    if good:
+        return False, f"the work planned for {t:%a %H:%M} UTC was done by the run of {min(r['at'] for r in good):%a %H:%M}"
+    return True, f"nothing has done the work planned for {t:%a %H:%M} UTC yet"
+
+
+def saved_since(path, line, now):
+    """(skip?, why): were the file's values (updatedAt) saved since the line's last planned time?"""
+    try:
+        with open(path, encoding="utf-8") as fh:
+            at = D.datetime.fromisoformat(json.load(fh)["updatedAt"].replace("Z", "+00:00"))
+        t = last(line, now, DAY)
+        return bool(t and at >= t), f"values saved {at:%a %H:%M} UTC, planned {t:%a %H:%M} UTC" if t else "no planned time"
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
+        return False, f"can't read when the values were saved ({type(e).__name__})"
+
+
+# ---- the pass rule's numbers
+def fires(line, a, b):
+    mi, ho, da, mo, wd = parse(line)
+    t = a.replace(second=0, microsecond=0)
+    out = []
+    while t < b:
+        if t >= a and t.minute in mi and t.hour in ho and t.day in da and t.month in mo and t.isoweekday() % 7 in wd:
+            out.append(t)
+        t += MINUTE
+    return out
+
+
+def lateness(rs, line, a, b):
+    """[(planned, minutes to the first start for it or None, starts that ended well)] of one line, for planned times from a to b"""
+    times = fires(line, a, b + DAY)
+    out = []
+    for t, nxt in zip(times, times[1:] + [b + 2 * DAY]):
+        if t < b:
+            mine = sorted((r for r in rs if r["slot"] == line and t <= r["at"] < nxt), key=lambda r: r["at"])
+            out.append((t, (mine[0]["at"] - t).total_seconds() / 60 if mine else None, sum(r["end"] == "success" for r in mine)))
+    return out
+
+
+def report(gh, now, days, root=ROOT, say=print):
+    b = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    a = b - D.timedelta(days=days)
+    late = []
+    say(f"Planned times from {a:%a %b %d} to {b:%a %b %d}, 00:00 UTC; minutes from the planned time to the first start for it")
+    for job in JOBS:
+        if job == "news":            # several planned times an hour: not in the pass rule
+            continue
+        rs = gh.runs(job, a)
+        for line in lines(job, root):
+            for t, m, _ in lateness(rs, line, a, b):
+                late.append(m)
+                say(f"  {job:15} {t:%a %d %H:%M}  {'never started' if m is None else f'{m:.0f}'}")
+    got = [m for m in late if m is not None]
+    if late:
+        say(f"{len(late)} planned times: {sum(m <= 45 for m in got)} started within 45 minutes ({sum(m <= 45 for m in got) / len(late):.0%}); "
+            f"the latest {max(got):.0f} minutes; never started {len(late) - len(got)}" if got else f"{len(late)} planned times, none started")
+    return late
+
+
+def main(argv):
+    now = D.datetime.now(UTC)
+    env = os.environ
+    what = argv[1] if len(argv) > 1 else ""
+    if what == "tick":
+        gh = GitHub(env["GITHUB_REPOSITORY"], env["GITHUB_TOKEN"], env.get("GITHUB_API_URL", ""))
+        started, refused = tick(gh, now, "--dry" in argv)
+        print(f"{len(started)} started, {len(refused)} couldn't be")
+        return 1 if refused else 0
+    if what == "gate":
+        try:
+            job = re.search(r"/([\w-]+)\.yml@", env["GITHUB_WORKFLOW_REF"])[1]
+            gh = GitHub(env["GITHUB_REPOSITORY"], env["GITHUB_TOKEN"], env.get("GITHUB_API_URL", ""))
+            go, why = gate(gh, job, env["SLOT"], now, int(env["GITHUB_RUN_ID"]))
+        except (Away, Off, Refused, KeyError, TypeError, ValueError) as e:     # never the reason a job doesn't run
+            go, why = True, f"couldn't look: {e}"
+        return out("go", go, why)
+    if what == "values":
+        return out("skip", *saved_since(argv[2], argv[3], now))
+    if what == "report":
+        report(GitHub("calverrd/dynasty-trade-calc"), now, int(argv[2]) if len(argv) > 2 else 3)
+        return 0
+    print(__doc__)
+    return 2
+
+
+def out(name, value, why):
+    text = f"{name}={'true' if value else 'false'}"
+    print(f"{text}: {why}")
+    if os.environ.get("GITHUB_OUTPUT"):
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+            fh.write(text + "\n")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

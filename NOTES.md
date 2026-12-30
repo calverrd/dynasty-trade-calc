@@ -232,11 +232,17 @@ first and last season (by gsis id, Sleeper id, "name|POS") so a card's season ro
 `build_ranges.py` stays on 2016 on (N20). Tested offline on cached 1999–2015 files (no play-by-play there, so no long-TD
 bonuses or D/ST block in that test).
 
-Every workflow (rebuilt from the yml files Dec 9, audit A-04; times are UTC, and scheduled runs often start 1–2 hours late):
+**The clock (Dec 30 2026, scripts/clock/README.md):** since Dec 24 GitHub has begun most cron lines 4 to 11 hours late. `clock.yml` wakes up about every half hour and starts each due job through its "Run
+workflow" button, with the cron line in the job's `slot` box and in the run's title. The jobs keep their own cron lines: a late start that finds the work done stops in its first step. A new scheduled job
+needs: its name in `JOBS` (scripts/clock/clock.py), or in the left-out list of `tests/site/check_clock.py`; the `slot` box, the run title and the `slot` job, copied from trade-log.yml; and
+`(github.event.schedule || inputs.slot)` wherever it asks which line started it. check_clock.py fails until it has them. To stop the clock: Actions → Clock → Disable workflow.
+
+Every workflow (rebuilt from the yml files Dec 9, audit A-04; times are UTC, and GitHub's own starts are often hours late):
 
 | Workflow | When | Runs | Commits |
 |---|---|---|---|
-| `update-ktc.yml` (Update KeepTradeCut Values Daily) | daily 11:17, backup run 15:43 (does nothing if the first ran) | `scripts/fetch-fc-cache.mjs`, `update-fc.mjs`, `update-ktc.mjs`, `build_context.py`, `check_names.py`, `log_signals.py` | `ktc.json`, `ktc-history.json`, `depth.json`, `draft_latest.json`, `data/fc/*`, `fc-history.json`, `data/sleeper-names.json`, `data/depth-chart.json`, `data/player-context.json`, `data/signal-log` (each JSON only if it parses) |
+| `clock.yml` (Clock) | 48 lines a day, one each half hour | `scripts/clock/clock.py tick`: starts the jobs below that are due and haven't begun | nothing |
+| `update-ktc.yml` (Update KeepTradeCut Values Daily) | daily 11:17, backup run 15:43 (does nothing if the values were saved since 11:17) | `scripts/fetch-fc-cache.mjs`, `update-fc.mjs`, `update-ktc.mjs`, `build_context.py`, `check_names.py`, `log_signals.py` | `ktc.json`, `ktc-history.json`, `depth.json`, `draft_latest.json`, `data/fc/*`, `fc-history.json`, `data/sleeper-names.json`, `data/depth-chart.json`, `data/player-context.json`, `data/signal-log` (each JSON only if it parses) |
 | `trade-log.yml` (Trade log) | daily 09:23 | `scripts/trades/crawl_trades.py` (league list in the Actions cache, `.trade-state`) | `data/trades` only |
 | `wr-model.yml` (Prospect Models) | daily 12:41; the big board refreshes Mondays or on a manual run | `fetch_board.py`, `sync_boards.py`, `wr_model.py`, `rbte_model.py`, `qb_model.py`, `b2s_proj.py` | `data/predraft-{wr,rb,te,qb,b2s}.json`, the four `data/*-board.json`, `data/board-consensus.json` |
 | `stats-refresh.yml` (Tuesday refresh) | Jan and Sep–Dec: Tue 14:47, 16:11, 20:13 and Wed 13:13 (the Wednesday run allows a stale week) | `fetch_nflverse.py`, `check_games.py` (Dec 22: nothing below runs while a finished game has no stats, except on Wednesday), `build_stats.py`, `build_missed.py`, `weekly_state.py`, `refresh_rookies.py`, `build_context.py`, `check_outputs.py`, the projections steps below, `build_report.py`, then `write_column.py` only after a new edition | `data/stats`, `data/reports`, the rookie tabs + `ppg.json` / `signals.json` / `bf.json` / `data/player-context.json` / `data/refresh-state.json` (only if their gate passed), and the projections outputs |
