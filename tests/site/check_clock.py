@@ -197,6 +197,8 @@ h = Hub(); s, _, said = T(h, WED, dry=True); ok("4. --dry says it and starts not
 s, no, said = T(Hub(no={("runs", "update-ktc"): clock.Away("x")}), WED); ok("4. no answer about one job: a yellow note, the others start, not red", rest(s) == {("trade-log", TL)} and not no and "::warning::update-ktc" in said, (s, no, said))
 s, no, said = T(Hub(no={("start", "update-ktc"): clock.Refused("HTTP 422")}), WED); ok("4. a refused start is red, the others start", rest(s) == {("trade-log", TL)} and no == ["update-ktc"] and "::error::update-ktc" in said, (s, no, said))
 s, no, said = T(Hub(no={("start", "news"): clock.Off("x")}), WED); ok("4. a job the owner switched off is left alone, not red", not no and "news: switched off" in said and rest(s) == both, (no, said))
+blind = lambda n: Hub([R("trade-log", f"2026-12-30T{10 + i}:00", id=i) for i in range(n)])
+s, no, _ = T(blind(2), "2026-12-30T14:00"); s3, no3, said = T(blind(3), "2026-12-30T14:00"); ok("4. three starts by button without a title: pressed no more, and red", ("trade-log", TL) in s and not no and ("trade-log", TL) not in s3 and no3 == ["trade-log"] and "losing theirs" in said, (s, s3, said))
 tmp = tempfile.mkdtemp(); shutil.copytree(FLOWS, os.path.join(tmp, ".github", "workflows")); p = os.path.join(tmp, ".github", "workflows", "update-ktc.yml")
 for name, new in (("a cron line in another form", read("update-ktc").replace('- cron: "17 11 * * *"', "- cron: 17 11 * * *")), ("a cron line it can't read", read("update-ktc").replace('"17 11 * * *"', '"17 11 1 * 1"')), ("the file gone", None)):
     if new is None: os.remove(p)

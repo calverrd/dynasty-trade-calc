@@ -23,6 +23,7 @@ seconds) for each job whose planned time has passed and which hasn't begun since
   step (`clock.py gate`) ends it in seconds. When the first try failed, that late start does the work again: a free second try.
 - `update-ktc.yml` has its own gate instead: it skips when the values were saved since the last 11:17. `news.yml` has none: a second look costs a few seconds.
 - A gate that can't get an answer lets the job run. A tick that can't get an answer about one job goes on with the next, and the next tick tries again.
+- If GitHub ever stopped showing the titles, a job would be pressed three times at the most, and the clock's run would go red.
 - One start a job and tick, the oldest planned time first, and none while that job is at work.
 - A planned time more than six hours old is left to the job's own line (picked by hand: well over the longest wait between two ticks below).
 - `fetch-fc-cache.mjs` now keeps a file asked for less than three hours ago, so no way of starting the job can break FantasyCalc's term.

@@ -32,6 +32,7 @@ JOBS = ["update-ktc", "trade-log", "wr-model", "stats-refresh", "proj-refresh", 
 # A planned time older than this is left to the job's own late line. Picked by hand, no test: well over the longest wait between two ticks in
 # the plan's trial (63 minutes), and shorter than the time between two runs of a daily job.
 LOOKBACK = D.timedelta(hours=6)
+BRAKE = 3                         # should GitHub ever stop showing our titles, a job is pressed three times at the most, not at every tick for six hours
 DAY = D.timedelta(hours=24)       # a late line's own planned time is looked for this far back (the latest so far was 10.8 hours late)
 WAIT = 10                         # seconds for one answer: 24 calls at the most in a tick, inside clock.yml's 5 minutes
 
@@ -151,6 +152,8 @@ def tick(gh, now, dry=False, root=ROOT, say=print):
                 say(f"{job}: [{left[0][1]}] is due, but the job is at work now; the next tick looks again")
                 continue
             t, line = left[0]
+            if sum(not r["slot"] and r["event"] == "workflow_dispatch" for r in rs) >= BRAKE:
+                raise ValueError(f"{BRAKE} started by button since {due[0][0]:%H:%M} without a cron line in the title: are the clock's own starts losing theirs?")
             if not dry:
                 gh.start(job, line)
             started.append((job, line, t))
