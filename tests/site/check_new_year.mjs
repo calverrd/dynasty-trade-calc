@@ -1,7 +1,7 @@
 // A league's new year (Dec 24 2026). Sleeper gives a renewed league a new ID; its rookie draft is about four months later. Before this, a page on the old league kept showing last season's
 // rosters as live, and one on the new league had lost every pick of the draft still to come. Made-up league (fixture.mjs, moments.mjs) and its made-up renewal, no network.
 //   A. the old league, its season complete: found among your leagues for the next season, offered on every page, asked for again by a later Sync, "Not now"
-//   B. the switch: its place in the list, username, QB setting and draft order stay; the old ID isn't put back, also in the owner's browser (the built-in leagues)
+//   B. the switch: its place in the list, username, QB setting and draft order stay; the old ID isn't put back, also by a link made last season (?my=, ?me=)
 //   C. the new league before its draft: every pick of this season's draft is owned as Sleeper has it, and each team is worth exactly what it was in the old league
 //   D. the order: last season's finals until it's set on Sleeper, then the set one (Sleeper's slot table without a set order is only its numbering); the Draft Board too
 //   E. house rules (lottery, Toilet Bowl) carry over; a lottery whose order is set isn't averaged any more
@@ -11,7 +11,7 @@
 //   L. the same day in the old league and the renewed one: the pages read the same, but for the lines that say what season they're about
 //   I. injury lists stop counting once the 18 weeks are played, and count again in August
 //   K. the coming rookie class, on both price lists from mid-February, isn't a free agent anywhere until the league's own rookie draft is held
-//   W. the weekly trade-card log opens the built-in IDs: it moves over to a renewed league and reads the trades made there
+//   W. the weekly trade-card log opens the IDs in the owner's link: it moves over to a renewed league and reads the trades made there
 // Usage: PW_MODULE=<playwright> [CHROME_PATH=] OFFLINE=1 [TW_CSS=] [V=1] [ONLY=<letters of the parts below>] node tests/site/check_new_year.mjs [root]
 import http from 'http'; import fs from 'fs'; import path from 'path';
 import { buildMoment, forecast } from './moments.mjs';
@@ -99,12 +99,11 @@ if (part('A')) {
   await page.reload(); await S.css(); await S.ready(); ok('B still so after a reload', await ev('activeLeague.id') === N && await ev('savedLeagues.length') === 2 && await ev('DRAFT_YEARS[0]') === 2027, await ev('JSON.stringify(savedLeagues.map(l => l.id))'));
   ok('A B no page errors', !S.errs.length, S.errs.join(' | ')); await S.ctx.close();
 }
-if (part('B')) { // the owner's browser: built-in leagues are put back when missing, but not one that is already in its new year
-  const S = await open({}, { id: N, saved: [lgOf(N)] }), defs = JSON.parse(await S.ev('JSON.stringify(DEFAULT_LEAGUES.map(d => [d.id, d.me]))'));
-  const run = (list, url = '') => S.ev(`(() => { localStorage.setItem(LEAGUES_KEY, ${J(J(list))}); history.replaceState(null, '', ${J(`/index.html${url}`)}); loadSavedLeagues(); return JSON.stringify(savedLeagues.map(l => l.id)); })()`).then(JSON.parse);
-  const a = await run([lgOf(N, { me: defs[0][1], was: [defs[0][0]] }), lgOf(defs[1][0], { me: defs[1][1] })]); ok('B a built-in league in its new year isn\'t put back beside itself; the missing ones still are', !a.includes(defs[0][0]) && a.includes(N) && defs.slice(1).every(d => a.includes(d[0])) && a.length === defs.length, J(a));
-  const b = await run([lgOf(N, { me: defs[0][1], was: [defs[0][0]] })], `?me=${defs[0][1]}`); ok('B nor by the ?me= link', !b.includes(defs[0][0]) && b.length === defs.length, J(b));
-  await run([lgOf(N, { me: '', was: [defs[0][0]] })], `?me=${defs[0][1]}`); const c = JSON.parse(await S.ev('JSON.stringify(savedLeagues.filter(l => l.id === ACTIVE_ID).map(l => l.me))'.replace('ACTIVE_ID', `'${N}'`))); ok('B and that link gives the renewed league its username', J(c) === J([defs[0][1]]), J(c)); await S.ctx.close();
+if (part('B')) { // a link made last season ("Copy a link to my leagues", ?my=) opened on a browser where one of its leagues is already in its new year; and ?me= the same
+  const S = await open({}, { id: N, saved: [lgOf(N, { me: '', was: [L] })] }), my = Buffer.from(J([[L, 'Team1', 1, 0, 'sf'], [O, 'Team1', 0, 0, 'auto']])).toString('base64url');
+  const run = (list, url) => S.ev(`(() => { localStorage.setItem(LEAGUES_KEY, ${J(J(list))}); history.replaceState(null, '', ${J(`/index.html${url}`)}); loadSavedLeagues(); return leaguesFromLink().then(() => JSON.stringify(savedLeagues.map(l => [l.id, l.me]))); })()`).then(JSON.parse);
+  const a = await run([lgOf(N, { me: 'Team1', was: [L] })], `?my=${my}`); ok('B a league in its new year isn\'t put back beside itself by an old link; the missing one comes in', J(a) === J([[N, 'Team1'], [O, 'Team1']]), J(a));
+  S.B.body['/user/Team1'] = { user_id: 'u1', display_name: 'Team1' }; const b = await run([lgOf(N, { me: '', was: [L] })], '?me=Team1'); ok('B nor by ?me=, which gives it its username', b.filter(x => x[0] === N && x[1] === 'Team1').length === 1 && !b.some(x => x[0] === L), J(b)); await S.ctx.close();
 }
 if (part('N')) for (const [nm, o, x] of [['the league hasn\'t renewed', { renewed: false }], ['its season isn\'t complete', { M: { now: '2026-12-27T19:30Z', week: 16, type: 'regular' } }], ['there\'s no username and no commissioner to ask', { com: false }, { saved: [lgOf(L, { me: '' })] }], ['Sleeper doesn\'t answer about your leagues', {}, { dead: u => /\/user\//.test(u) }]]) {
   const S = await open(o, x); ok(`A nothing is offered when ${nm}`, !(await S.bar()) && await S.ev('activeLeague.id') === L, await S.bar());

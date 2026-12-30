@@ -52,6 +52,7 @@ jobs:
           TRADE_NEW_PER_RUN: ${{ inputs.new_per_run || '300' }}
           TRADE_SAMPLE: ${{ inputs.sample || '30' }}
           TRADE_STATE: .trade-state/leagues.json
+          MY_LEAGUES: ${{ secrets.MY_LEAGUES }}   # only used when the league list is lost: where the search starts again (scripts/my_leagues.py)
         run: python scripts/trades/crawl_trades.py .
 
       - name: Save the league list

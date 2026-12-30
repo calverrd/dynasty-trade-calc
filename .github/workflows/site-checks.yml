@@ -11,7 +11,7 @@ name: Site checks
 on:
   push:
     branches: [main]
-    paths: ["*.html", "newlook.js", "newlook.css", "glass.css", "tidy.js", "tidy.css", "tidy-pc.css", "tidy-look.css", "tidy-frames.js", "tidy-frames.css", "beta-classes.js", "ktc.json", "data/**", "tests/site/**", "scripts/update-ktc.mjs", "scripts/log/card_log.mjs", "scripts/log/card_replay.mjs", "scripts/trades/crawl_trades.py", "scripts/predraft/sync_boards.py", "scripts/predraft/fetch_board.py", "tests/predraft/test_fetch_board.py", "scripts/snapshot_class.py", "scripts/requirements.txt", "scripts/refresh/check_games.py", "scripts/backtests/rookies_v2/**", "scripts/backtests/weather_report/out/**", "scripts/backtests/weather_proj/out/**", ".github/workflows/stats-refresh.yml", ".github/workflows/site-checks.yml", "scripts/drafts/**", "scripts/news/**", "tests/news/**", ".github/workflows/news.yml"]
+    paths: ["*.html", "newlook.js", "newlook.css", "glass.css", "tidy.js", "tidy.css", "tidy-pc.css", "tidy-look.css", "tidy-frames.js", "tidy-frames.css", "beta-classes.js", "ktc.json", "data/**", "tests/site/**", "scripts/update-ktc.mjs", "scripts/log/card_log.mjs", "scripts/log/card_replay.mjs", "scripts/my_leagues.mjs", "scripts/my_leagues.py", "scripts/trades/crawl_trades.py", "scripts/predraft/sync_boards.py", "scripts/predraft/fetch_board.py", "tests/predraft/test_fetch_board.py", "scripts/snapshot_class.py", "scripts/requirements.txt", "scripts/refresh/check_games.py", "scripts/backtests/rookies_v2/**", "scripts/backtests/weather_report/out/**", "scripts/backtests/weather_proj/out/**", ".github/workflows/stats-refresh.yml", ".github/workflows/site-checks.yml", "scripts/drafts/**", "scripts/news/**", "tests/news/**", ".github/workflows/news.yml"]
   schedule:
     - cron: "47 12 * * *"     # daily, 12:47 UTC (6:47am Central), after the 11:17 value update
   workflow_dispatch:
@@ -460,6 +460,11 @@ jobs:
       - name: From outside
         if: ${{ !cancelled() }}
         run: node tests/site/prices.mjs run check_outside.mjs
+
+      # (Dec 30, owner) no league is built into the public page: what a browser without one shows, how yours get in (username, link), and that no league ID is in a public file. About a minute and a half
+      - name: Your own leagues
+        if: ${{ !cancelled() }}
+        run: node tests/site/prices.mjs run check_own_leagues.mjs   # Tailwind from its CDN: the phone check measures the layout
 
       # (Dec 24) after a daily run: each check that failed here, once more on the saved prices, while there is time. Says which it was in the Summary
       - name: A price move, or something else?

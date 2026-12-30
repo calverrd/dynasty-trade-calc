@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Weekly prediction log + page check (Dec 10 2026, patch 101; Fable's two build items).
 //
-// Opens the live site headless with the owner's saved leagues (DEFAULT_LEAGUES), and for each league writes down the
+// Opens the live site headless with the owner's leagues (the link in MY_LEAGUES: scripts/my_leagues.mjs), and for each league writes down the
 // calls the site makes that have no history to be graded against yet:
 //   - every C: / R: strategy tag (the untested R:BUY? rule included), with the rule key behind it, and the untagged
 //     players (HOLD / HOLD) with the same fields, the group each tag is graded against
@@ -18,7 +18,8 @@
 //
 // Privacy (CLAUDE.md): no league ids, league names, team names or usernames are written. Leagues are L1..L4 with their
 // format; rosters are Sleeper roster numbers only, with no record, points or owner flag (Fable R22-07: those would let
-// a league-mate recognise the league and the owner's team).
+// a league-mate recognise the league and the owner's team). Every message that is written or printed has long numbers
+// taken out first (noId): one of Playwright's can quote a page address.
 //
 // Usage: node scripts/log/page_log.mjs <repo dir> <out dir>
 //   PW_MODULE  path to Playwright's index.mjs if 'playwright' isn't installed next to the repo (local runs)
@@ -30,11 +31,13 @@ import http from 'http';
 import os from 'os';
 import path from 'path';
 import { logCards, moveOver, CARD_FIELDS } from './card_log.mjs';
+import { linkPart, linkText, myLeagues, MISSING } from '../my_leagues.mjs';
 
 const [REPO, OUT] = [process.argv[2] || '.', process.argv[3] || 'data/pred-log'];
 const { chromium } = await import(process.env.PW_MODULE || 'playwright');
 const setup = process.env.PL_SETUP ? (await import(path.resolve(process.env.PL_SETUP))).setup : null;
 const CARDS_ONLY = process.env.CARDS_ONLY === '1';
+const MY = linkPart(linkText()), WANT = myLeagues().length, noId = t => String(t).replace(/\d{12,}/g, '#').replace(/my=[\w-]+/g, 'my=#');
 
 // 1. a copy of the site with one hook added: the page's functions live inside one script scope, so the hook lets
 //    this script call them (the same hook the local test harness uses)
@@ -55,7 +58,7 @@ const PORT = srv.address().port;
 const br = await chromium.launch();
 const page = await br.newPage({ viewport: { width: 1280, height: 900 } });
 const errs = [];
-page.on('pageerror', e => errs.push(`page: ${e.message.slice(0, 200)}`));
+page.on('pageerror', e => errs.push(noId(`page: ${e.message.slice(0, 200)}`)));
 if (setup) await setup(page);
 const ev = s => page.evaluate(x => window.__ev(x), s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -74,13 +77,15 @@ async function open(leaguesJson, activeId, look) {
   await until('P.length > 100 && Object.keys(V).length > 100', 90000);
 }
 
-await page.goto(`http://localhost:${PORT}/index.html`, { waitUntil: 'load' });
-await until('typeof DEFAULT_LEAGUES !== "undefined" && P.length > 100', 90000);
-const DL = await ev('JSON.stringify(DEFAULT_LEAGUES)');
-const leagues = JSON.parse(DL);
+// the page takes the leagues in from the link, as it does on a new phone; with no link it is logged and checked with none, and the run ends red
+await page.goto(`http://localhost:${PORT}/index.html${WANT ? `?my=${MY}` : ''}`, { waitUntil: 'load' });
+await until(`savedLeagues.length >= ${WANT} && P.length > 100`, 90000);
+const DL = await ev('JSON.stringify(savedLeagues)');
+const leagues = JSON.parse(DL), short = leagues.length < WANT || !WANT;
+await page.goto(`http://localhost:${PORT}/index.html`, { waitUntil: 'load' });   // the address without the link: nothing below can write it down
 // the week the site's projections were built for (each league's own week can read null before Sleeper's state loads)
 const pj = (() => { try { const d = JSON.parse(fs.readFileSync(path.join(REPO, 'data', 'proj.json'), 'utf8')); return { season: d.season ?? null, week: d.week ?? null }; } catch (e) { return { season: null, week: null }; } })();
-const doc = { built: new Date().toISOString().slice(0, 16) + 'Z', site: (process.env.GITHUB_SHA || '').slice(0, 7) || null, proj_season: pj.season, proj_week: pj.week, cards_only: CARDS_ONLY, leagues: [], smoke: {} };
+const doc = { ...(short ? { note: WANT ? 'some leagues did not load' : 'no leagues to log' } : {}), built: new Date().toISOString().slice(0, 16) + 'Z', site: (process.env.GITHUB_SHA || '').slice(0, 7) || null, proj_season: pj.season, proj_week: pj.week, cards_only: CARDS_ONLY, leagues: [], smoke: {} };
 doc.fields = {
   tags: ['sleeper_id', 'name', 'pos', 'value', 'C', 'R', 'C_rule', 'R_rule', 'dynasty_rank', 'redraft_rank', 'rdv (FantasyCalc redraft value)', 'rdv_med (his position\'s median, the 25% injury cut\'s base; Dec 18, J5)'],
   // (Fable R22-06a) the untagged players (HOLD / HOLD): the comparison group each tag is graded against
@@ -136,8 +141,8 @@ for (let i = 0; i < leagues.length; i++) {
     out.picks = JSON.parse(await ev(`JSON.stringify(P.filter(p => p && p.pick).map(p => [p.name, Math.round(V[p.id] || 0)]))`));
     }
     // trade cards last: the page is reloaded for the next league, so nothing the card reads lingers into another section
-    try { out.cards = await logCards(ev, until); } catch (e) { out.cards = { error: 'card log failed' }; console.log(`page_log: card log failed in ${out.key}: ${String(e.message || e).slice(0, 120)}`); }
-  } catch (e) { out.error = String(e.message || e).slice(0, 200); }
+    try { out.cards = await logCards(ev, until); } catch (e) { out.cards = { error: 'card log failed' }; console.log(`page_log: card log failed in ${out.key}: ${noId(String(e.message || e).slice(0, 120))}`); }
+  } catch (e) { out.error = noId(String(e.message || e).slice(0, 200)); }
   doc.leagues.push(out);
 }
 
@@ -183,5 +188,6 @@ doc.smoke = { checked: new Date().toISOString().slice(0, 16) + 'Z', looks: ['new
 fs.writeFileSync(file, JSON.stringify(doc));
 await br.close(); srv.close();
 fs.rmSync(root, { recursive: true, force: true });
+if (short) { console.log(`page_log: ${WANT ? `${leagues.length} of ${WANT} leagues loaded` : MISSING}`); if (!doc.smoke.issues.length) process.exit(2); }
 if (doc.smoke.issues.length) { console.log('page_log: page check found:\n' + [...new Set(detail)].join('\n')); process.exit(2); }
 console.log('page_log: page check clean (every tab)');

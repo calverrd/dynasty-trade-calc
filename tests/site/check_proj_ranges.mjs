@@ -203,7 +203,7 @@ for (const width of [1280, 390]) {
   await page.close();
 }
 
-// 9 (Dec 18; owner: LFFL's D/ST projections) Stats -> Projections -> D/ST: a real click on the pill at 1280 and 390;
+// 9 (Dec 18; owner: League C's D/ST projections) Stats -> Projections -> D/ST: a real click on the pill at 1280 and 390;
 // one row per team playing that week; every row's number is the Matchups card's own (muTeamProjFor, the production
 // helper, in the same scoring); a row's toggle opens the D/ST drawer; roster tags only where the league starts a D/ST;
 // failure injection: a schedule that didn't load says so instead of an empty list

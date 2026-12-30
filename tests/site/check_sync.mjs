@@ -148,7 +148,7 @@ if (want('T')) {
 }
 // ---------------------------------------------------------------- N. none saved, a wrong ID, a phone
 if (want('N')) {
-  const S = await open({ A: 0, B: 0 }, { only: 1 }); await S.in('A'); await S.ev(`(savedLeagues = [], activeLeague = {}, applyActiveLeagueConfig(), syncLiveSleeperAndFC(false))`); await S.failed(); await sleep(500); ok('N. no league saved: that\'s when it says so', /^No league synced yet Add your Sleeper league/.test(await S.league()), await S.league()); await S.ctx.close();
+  const S = await open({ A: 0, B: 0 }, { only: 1 }); await S.in('A'); await S.ev(`(savedLeagues = [], activeLeague = {}, applyActiveLeagueConfig(), syncLiveSleeperAndFC(false))`); await S.failed(); await sleep(500); ok('N. no league saved: that\'s when it says so', /^No league added yet Add your Sleeper league/.test(await S.league()), await S.league()); await S.ctx.close();
 }
 if (want('N')) {
   const S = await open({ A: 0, B: 0 }); await S.in('A'); await S.page.evaluate(() => { document.getElementById('btnOpenLeagueModal').click(); document.getElementById('newLeagueInput').value = '900000000000000009'; document.getElementById('btnAddLeague').click(); }); await sleep(900); const x = await S.page.$eval('#leagueModalStatus', e => e.textContent);
