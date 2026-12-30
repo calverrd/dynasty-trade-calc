@@ -55,3 +55,9 @@ Late picks include men of the 2024 to 2026 draft classes. Only totals are printe
 
 ## Mended after Fable's read (Dec 30, before the run)
 `room` reads the roster's status from 2016 on (2020 had listed men under teams they'd left), each team's first week in the file (Tampa Bay and Miami have none in Week 1 of 2017, so everybody looked gone there), and a rebuilt roster in 2016 (Fable's second read: Week 2 alone still had 21 men who had left; the 16 darts are the same men in every season either way). The five unsigned men. The 4 games, the 90% and 2014's short list are now written down. The report lines after "each position" are new. No light's line moved and no result was read.
+
+## Result (Dec 30, the one run, on f969b0a5; `out/darts.txt`)
+**Does not pass.** The lights gave 3.65 startable weeks a dart against 3.85 for the same number of picks straight off draft position: -0.19 [90% -0.40, +0.01], better in 6 of 15 seasons. Rules 1 and 2 fail; 3 and 4 hold, 3 only just (full-season starters 21% against 26%, -4.6 points [-9.3, +0.2]).
+- Not better in any other way it was cut: without 2023 -0.19, 2012-2022 -0.14, 2023-2026 -0.33 (0 of 4), until dropped -0.14, Weeks 1-5 -0.06. The fitted report did no better (-0.26).
+- By position only quarterbacks lean the right way (+0.27 [-0.18, +0.71]), which shows nothing. No single light stands out, and most differ by less than half a week.
+- **What follows, as filed:** the guide says late picks have no tested edge over taking the next man by draft position, and shows the lights as facts at most. This was the fourth way asked of these picks. No fifth on the same seasons.

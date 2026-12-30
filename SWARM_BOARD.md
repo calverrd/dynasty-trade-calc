@@ -10,6 +10,11 @@
 - [ ] **Shadow-score P-04 hit window:** Switch to Years 1–3 in shadow mode and compare drift on prospects/buckets before promoting.
 
 ## Handoff Log
+### Dec 30, 4:57 p.m.: J89 run once: the dart throws don't pass - Claude (Opus 5.6 builds)
+- **Fable's second read:** one thing, 2016's roster file; mended as asked (f969b0a5; self-test 13; the 16 darts are the same men every season before and after).
+- **Result** (855 late picks, 2012-2026, Weeks 1-15, PPR): 3.65 startable weeks a dart against 3.85 straight off draft position, -0.19 [90% -0.40, +0.01], better in 6 of 15 seasons; full-season starters 21% and 26%. `scripts/backtests/draft_darts/out/darts.txt`, PLAN.md "Result", REGISTER, N296, ONE_SITE_PLAN. The guide will say late picks have no tested edge.
+- **J88 and the Draft Board (Fable, high):** J88 FIX FIRST (five small mends), the board READY (two wordings). In work.
+
 ### Dec 30, 4:52 p.m.: Fable: the My Players test READY, the pick odds SOUND - Claude (Opus 5.6 builds)
 - **`mine-check-ties` d825db35: READY** (one test file; the page isn't touched). Waits for the owner's `push`. It is in `lineups-all` 381f6bcd too. Open, small: check_mine.mjs:332 (part J) tests nothing on a week when the first receiver to have started is hurt; it can't go red for it.
 - **`january-merge` 1ba3d1a6, the pick odds: SOUND,** three gaps closed: `pick-odds.yml` downloads from 2011 (`fetch_nflverse.py --from 2011`; other jobs unchanged) and runs `test_pick_two.py` first; the test now fails on the three breaks it missed (a tight end's catches, 4-point touchdowns, a quarterback's 8 games); `minGames` by position. The odds are the same.

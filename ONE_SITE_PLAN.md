@@ -89,7 +89,9 @@ filed test.
   player who joins, leaves or changes. A player is never dropped without a line that says why.
 - **What its record is a record of:** the list at kickoff. June's and July's lists are untested, and the guide says so until one summer's dated lists have been saved and graded.
 - **What it must beat:** draft position first, and the guides the owner has used. Their grade on the same results: `scripts/backtests/draft_guide` (J87; the results stay with the owner, the guides are paid).
-- **What gets worked on first:** the dart throws, which have shown nothing yet. Then new signals for targets and busts, then what a summer's rise or fall says. Each with its own filed plan, read by Fable
+- **Dart throws (J89, Dec 30): no edge.** Green lights chosen before the draft gave no more weeks as a starter than the next men by draft position (3.65 against 3.85 a dart, 2012-2026); that is the fourth way tried. So the guide's late rounds go by draft position, with each man's facts beside him and a plain
+  sentence that nobody's late list has shown an edge here.
+- **What gets worked on next:** new signals for targets and busts, then what a summer's rise or fall says. Each with its own filed plan, read by Fable
   before it runs. Work from our own data; the guides give ideas, never text, names or numbers.
 
 - **When the guide is done:** the owner wants to go back to the dynasty Draft Board page and update it (Dec 30: "remind me"). Say so in the message that says the guide is finished.
