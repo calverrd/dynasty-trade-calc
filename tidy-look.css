@@ -392,7 +392,7 @@ html.nl[class]:is(.tidy, .tidy-pc) :is(#view-rookies, #view-rbs, #view-tes, #vie
 html.nl[class]:is(.tidy, .tidy-pc) #view-scout [class~="opacity-55"] { opacity: .84; }   /* hurt: dimmer than the healthy, and readable */
 html.nl[class]:is(.tidy, .tidy-pc) #view-scout [class~="opacity-55"] > button { font-weight: 400; }
 html.nl[class]:is(.tidy, .tidy-pc) :is([id^="view-"]:not(#view-calc), #y2ChartPop) [class~="bg-[#1f9e3a]"][class~="text-white"] { background-color: #15803d; }
-html.nl[class]:is(.tidy, .tidy-pc) :is(#view-rookies, #view-rbs, #view-tes, #view-qbs) [class~="bg-rose-500"][class~="text-white"] { background-color: #be123c; }
+html.nl[class]:is(.tidy, .tidy-pc) :is(#view-rookies, #view-rbs, #view-tes, #view-qbs, #pmn) [class~="bg-rose-500"][class~="text-white"] { background-color: #be123c; }
 html.nl[class]:is(.tidy, .tidy-pc):not(.dark) [id^="view-"]:not(#view-calc) [class~="text-[#1f9e3a]"] { color: #166534; }
 html.nl[class]:is(.tidy, .tidy-pc):not(.dark) [id^="view-"]:not(#view-calc) [class~="text-[#d64545]"] { color: #be123c; }
 html.nl[class]:is(.tidy, .tidy-pc):not(.dark) #view-scout [class~="bg-rose-500/15"][class~="text-rose-700"] { color: #9f1239; }
