@@ -4,7 +4,7 @@
 //   R. Bravo opened, or switched to from Alpha; Alpha opened, or gone back to: every place reads the same
 //   O. a tab opened before the league is in, its answers landing in a random order: it ends up as it reads with everything there
 //   D. the injury file last: lineups, waiver levels and the best free agents leave out long-term injured players all the same
-//   F. the Trade Finder's calls match their own trade cards when the league's scores land late, and the every-team list follows the Fair and adjustment sliders
+//   F. the Trade Finder's calls match their own trade cards when the league's scores land late, and the every-team list follows the Fair and adjustment sliders; its "Tested" note shows only on the settings that were replayed
 //   A. the blend and adjustment sliders moved and set back: the same Auto adjustment as before
 //   T. Sleeper doesn't send the trades, or part of them: the list says so (not "no trades"), the league's saved adjustment stays, Try again brings them
 //   M. one week of matchups missing: no playoff odds, and why (not "14 weeks left"); Try again brings them. In the playoffs the same for the bracket, this week and a round Sleeper
@@ -130,7 +130,12 @@ const RUN = {
       for (let i = 0; i < L.length; i++) { await set('ideaPlayerSel', id); if (!await click(S, `#ideaList [data-loadidea="${i}"]`)) continue; await sleep(150); n++; const c = await ev(`(() => { const e = evalTrade(st.A, st.B), r = renderTradeTake(T[st.tA].n, T[st.tB].n, e.gradeA ?? e.effA, e.gradeB ?? e.effB, true); return [r.take.A.call[0], r.take.B.call[0], r.take.A.score.toFixed(2)].join(' / '); })()`); if (c !== L[i]) off.push(`idea ${L[i]}, card ${c}`); } }
     ok('F. ideas to compare', n >= 12, n); ok(`F. each idea says what its trade card says (${n} ideas)`, !off.length, off.slice(0, 3));
     const every = async () => { await set('ideaPartnerSel', '__all'); await S.until('!!ALL_IDEAS && ALL_IDEAS.done >= ALL_IDEAS.teams.length'); await sleep(300); return page.evaluate(() => document.getElementById('ideaList').innerText.replace(/\s+/g, ' ')); };
-    const e0 = await every(); await slide(S, 'adjSlider', 0.2); await slide(S, 'fairSlider', 12); const e1 = await every(); await ev('ALL_IDEAS = null'); const e2 = await every(); ok('F. the sliders change the every-team list', e0 !== e2); ok('F. and it follows them', e1 === e2, apart(e2, e1)); await S.done('F. the Finder');
+    const e0 = await every(); await slide(S, 'adjSlider', 0.2); await slide(S, 'fairSlider', 12); const e1 = await every(); await ev('ALL_IDEAS = null'); const e2 = await every(); ok('F. the sliders change the every-team list', e0 !== e2); ok('F. and it follows them', e1 === e2, apart(e2, e1));
+    // the "Tested" note: only on the settings the replay ran (J74), and each one alone takes it away
+    await ev(`st.ideaCoin = false; st.ideaTol = 5; st.ideaArch = 'ALL'; 1`); const seen = async what => { if (what) await ev(what); await every(); return ev(`(() => { const e = document.querySelector('#ideaList [data-ideatest]'); return e ? e.textContent : ''; })()`); }, me = v => `localStorage.setItem('dtc_ideame_' + activeLeague.id, '${v}'); 1`;
+    for (const [g, w] of [['rebuild', 'rebuilding'], ['winnow', 'contending']]) { await set('ideaGoalSel', g); const t = await seen(); ok(`F. ${g}: the note says what was tested`, t === `Tested on player-only trades: a small lift for ${w} teams.`, t); }
+    for (const [nm, on, off] of [['±10%', 'st.ideaTol = 10; 1', 'st.ideaTol = 5; 1'], ['±3%', 'st.ideaTol = 3; 1', 'st.ideaTol = 5; 1'], ['one kind of partner', `st.ideaArch = 'rebuild'; 1`, `st.ideaArch = 'ALL'; 1`], ['a tag set by hand', me('rebuild'), me('auto')], ['close ideas', 'st.ideaCoin = true; 1', 'st.ideaCoin = false; 1']]) { const t = await seen(on); ok(`F. ${nm}: no note`, t === '', t); await ev(off); }
+    await set('ideaPosSel', 'RB'); ok('F. one position: no note', await seen() === ''); await set('ideaPosSel', 'ALL'); await set('ideaGoalSel', 'closest'); ok('F. a goal that wasn\'t run: no note', await seen() === ''); await set('ideaGoalSel', 'rebuild'); ok('F. and back', /^Tested on/.test(await seen())); await S.done('F. the Finder');
   },
   A: async () => {
     const S = await open({ on: 'A' }), q = `JSON.stringify([st.adj, srcAdj('ktc'), srcAdj('fc'), autoAdjFor('blend').fit])`; await go(S, 'league/history'); await S.idle(); const a = await S.ev(q); ok('A. the league has a fitted adjustment', !/null/.test(a), a);

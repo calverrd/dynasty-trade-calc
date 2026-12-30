@@ -8,6 +8,7 @@
 //   SC-B1 to SC-B6 (Dec 21) injuries at every position in "Starts for you", the injured-starters strip, waiver rows and riser cards
 //   SC-C1 to SC-C7 (Dec 23) "Starts for you" needs this week's projections to agree (it went by redraft value alone); C1, C2, C4, C5 and C7 fail before the fix
 //   SC-D1 to SC-D4 (Dec 23) a riser the Weekly Report wrote no note for: WATCH when he's expected under 8 points, on Scout and on the player card; D1 and D4 fail before the fix
+//   SC-E1 (Dec 29) Depth Charts: a hurt player with a trade value or an owner is listed past the fourth name ("also out"); fails before the fix
 // The server / league harness is check_se_roster.mjs's. Tailwind: live from the CDN in Actions; offline, OFFLINE=1 (and
 // optionally TW_JS=<a Tailwind browser build>).
 // Usage: PW_MODULE=<playwright> [CHROME_PATH=<chrome>] [OFFLINE=1 TW_JS=<file>] node tests/site/check_scout_audit.mjs [repo root] [--index <page>]
@@ -110,6 +111,32 @@ for (const width of [1280, 390]) {
     const all = count('all'), mine = count('mine'); DC.f = 'all'; DC.view = 'pos'; switchTab('stats'); return { all, mine }; })()`);
   if (a4.skip) notes.push(`${width}: SC-A4 skipped (${a4.skip})`);
   else ok(`${width}: SC-A4 By team, My teams shows fewer teams than All 32 (New look ${a4.all.nl})`, !a4.all.nl || (a4.mine.teams > 0 && a4.mine.teams < a4.all.teams), JSON.stringify(a4));
+  // SC-E1 (Dec 29): a hurt player who matters isn't cut off at the fourth name. Made-up rooms: AAA three healthy backs, then six hurt ones as Sleeper drops them down its list;
+  // BBB one back; CCC a starter past 26.5, a hurt backup, then a free healthy one (the handcuff); DDD four healthy backs of other teams' and a hurt free agent; EEE the same four and a hurt one of mine,
+  // so each of the two filters has a team it can only find by the men also out
+  const e1 = await ev(page, `(() => { const C0 = DC.data, F0 = { ...DC }, tab = st.tab; const rb = P.filter(p => p && !p.pick && p.pos === 'RB' && sidOf(p) && V[p.id] > 0).sort((a, b) => V[b.id] - V[a.id]);
+    const free = rb.filter(p => !OWN[p.id] && !SID_OWNER[sidOf(p)]), mine = rb.filter(p => OWN[p.id] === ME), theirs = rb.filter(p => OWN[p.id] && OWN[p.id] !== ME).slice(0, 4), top = free[0], low = free[free.length - 1], held = mine[mine.length - 1];
+    if (!top || !low || !held || theirs.length < 4 || top === low) return { skip: 'players' };
+    const row = (sid, n, o, inj) => ({ sid: String(sid), n, slot: 'RB', o, inj: inj || '', gid: 'g' + sid }), own0 = SID_OWNER.zz7, own8 = SID_OWNER.zz8;
+    const old = P.find(p => p && !p.pick && p.pos === 'RB' && Number(p.age) >= 26.5 && sidOf(p)); if (!old) return { skip: 'an older back' };
+    SID_OWNER.zz7 = SID_OWNER.zz8 = ME;   // on my roster, in no value list
+    DC.data = { updatedAt: '', teams: { AAA: [row('zz1', 'Healthy One', 1), row('zz2', 'Healthy Two', 2), row('zz3', 'Healthy Three', 3), row('zz9', 'Nobody Listed', 4, 'IR'), row(sidOf(low), 'Low Value', 5, 'IR'), row(sidOf(held), 'On My Roster', 6, 'Out'), row(sidOf(top), 'Top Value', 7, 'Out'), row('zz7', 'Mine No Value', 8, 'PUP')],
+      BBB: [row('zz4', 'Only Back', 1)], CCC: [row(sidOf(old), 'Old Starter', 1), row('zz5', 'Hurt Backup', 2, 'Out'), row('zz6', 'The Handcuff', 3)], DDD: [...theirs.map((p, i) => row(sidOf(p), 'Theirs ' + i, i + 1)), row(sidOf(free[1]), 'Hurt Free Agent', 5, 'IR')], EEE: [...theirs.map((p, i) => row(sidOf(p), 'Theirs ' + i, i + 1)), row('zz8', 'Mine At Five', 5, 'Out')] } };
+    switchTab('scout'); scApply('depth'); DC.nlInit = true; DC.pos = 'RB'; const el = document.getElementById('stashList');
+    const read = (view, f) => { DC.view = view; DC.team = 'ALL'; DC.f = f; renderDepthCharts(); return { t: el.innerText.replace(/\\s+/g, ' '), ns: [...el.querySelectorAll('button[title]')].map(b => b.textContent), mag: [...el.querySelectorAll('span')].filter(x => x.firstChild && x.firstChild.nodeType === 3 && x.firstChild.data.startsWith('🧲')).map(x => x.querySelector('button').textContent), w: el.clientWidth, wide: Math.max(document.documentElement.scrollWidth - innerWidth, el.scrollWidth - el.clientWidth) }; };
+    const r = { pos: read('pos', 'all'), team: read('team', 'all'), mine: read('pos', 'mine'), mineTeam: read('team', 'mine'), avail: read('pos', 'avail'), availTeam: read('team', 'avail'), cuff: read('pos', 'cuff'), hv: V[held.id], lv: V[low.id], tv: V[top.id] };
+    const ow = owners; owners = []; renderDepthCharts(); r.none = el.innerText.replace(/\\s+/g, ' '); owners = ow;
+    if (own0 === undefined) delete SID_OWNER.zz7; else SID_OWNER.zz7 = own0; if (own8 === undefined) delete SID_OWNER.zz8; else SID_OWNER.zz8 = own8; Object.assign(DC, F0); DC.data = C0; renderDepthCharts(); switchTab(tab); return r; })()`);
+  if (e1.skip) notes.push(`${width}: SC-E1 skipped (${e1.skip})`);
+  else { const hurt = [['On My Roster', e1.hv], ['Low Value', e1.lv], ['Top Value', e1.tv]].sort((a, b) => b[1] - a[1]).map(x => x[0]), want = ['Healthy One', 'Healthy Two', 'Healthy Three', ...hurt, 'Mine No Value'], upTo = L => L.slice(0, L.indexOf('Only Back'));
+    ok(`${width}: SC-E1 by position: healthy first, then the hurt by trade value, and nobody with a value or an owner cut off`, JSON.stringify(upTo(e1.pos.ns)) === JSON.stringify(want) && new Set([e1.hv, e1.lv, e1.tv]).size === 3, JSON.stringify([e1.pos.ns, want]));
+    ok(`${width}: SC-E1 by team: the same players`, JSON.stringify([...e1.team.ns].sort()) === JSON.stringify([...e1.pos.ns].sort()) && /also out/i.test(e1.team.t), JSON.stringify(e1.team.ns));
+    ok(`${width}: SC-E1 a hurt man worth nothing and on no roster stays off past the fourth`, !e1.pos.ns.includes('Nobody Listed') && /also out/i.test(e1.pos.t), JSON.stringify(e1.pos.ns));
+    ok(`${width}: SC-E1 My teams finds the team by a hurt player past the fourth`, [e1.mine, e1.mineTeam].every(x => x.ns.includes('Mine At Five') && x.ns.includes('On My Roster') && !x.ns.includes('Only Back') && !x.ns.includes('Hurt Free Agent')), JSON.stringify([e1.mine.ns, e1.mineTeam.ns]));
+    ok(`${width}: SC-E1 Available does too`, [e1.avail, e1.availTeam].every(x => x.ns.includes('Hurt Free Agent') && !x.ns.includes('Mine At Five')), JSON.stringify([e1.avail.ns, e1.availTeam.ns]));
+    ok(`${width}: SC-E1 the magnet is on the first healthy back behind the starter, not on the hurt one between them`, JSON.stringify(e1.cuff.mag) === '["The Handcuff"]' && JSON.stringify(e1.pos.mag) === '["The Handcuff"]', JSON.stringify([e1.cuff.mag, e1.pos.mag]));
+    ok(`${width}: SC-E1 on screen, and nothing runs off the side`, [e1.pos, e1.team].every(x => x.w > 200 && x.wide <= 0), JSON.stringify([e1.pos.w, e1.pos.wide, e1.team.w, e1.team.wide]));
+    ok(`${width}: SC-E1 the footnote speaks of your league only when there is one`, /has a trade value or is on a roster in your league/.test(e1.pos.t) && /has a trade value\./.test(e1.none) && !/roster in your league/.test(e1.none), e1.none.slice(-420)); }
   // SC-B1 to SC-B6 (Dec 21): injuries and notes. Players come from the made-up league; statuses are set here
   const b1 = await ev(page, `(() => { const D0 = DEPTH, V0 = {}; DEPTH = { updatedAt: '', teams: {}, out: {}, inj: { 'w1': ['Out', '', ''], 'w2': ['Doubtful', '', ''], 'w3': 'Out' } };
     const r = ['w1', 'w2', 'w3', 'w4'].map(s => weeklyInj({ sid: s })); DEPTH = D0; return r; })()`);
