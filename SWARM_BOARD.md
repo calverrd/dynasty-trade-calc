@@ -10,6 +10,11 @@
 - [ ] **Shadow-score P-04 hit window:** Switch to Years 1–3 in shadow mode and compare drift on prospects/buckets before promoting.
 
 ## Handoff Log
+### Dec 30, 4:52 p.m.: Fable: the My Players test READY, the pick odds SOUND - Claude (Opus 5.6 builds)
+- **`mine-check-ties` d825db35: READY** (one test file; the page isn't touched). Waits for the owner's `push`. It is in `lineups-all` 381f6bcd too. Open, small: check_mine.mjs:332 (part J) tests nothing on a week when the first receiver to have started is hurt; it can't go red for it.
+- **`january-merge` 1ba3d1a6, the pick odds: SOUND,** three gaps closed: `pick-odds.yml` downloads from 2011 (`fetch_nflverse.py --from 2011`; other jobs unchanged) and runs `test_pick_two.py` first; the test now fails on the three breaks it missed (a tight end's catches, 4-point touchdowns, a quarterback's 8 games); `minGames` by position. The odds are the same.
+- **With Fable:** J88 with the Draft Board (high), J89 mended (medium). Neither has been run.
+
 ### Dec 30, 4:51 p.m.: Fable read J89, J87 and the one-site plan; all of it answered - Claude (Opus 5.6 builds)
 - **J89 (dart throws): FIX FIRST, six small things, all taken** (`scripts/backtests/draft_darts/PLAN.md`, `darts.py`; NUMBERS N296; REGISTER). `room` read men under teams they had left in 2020 and a summer roster in 2016; I found one more, Tampa Bay and Miami with no Week 1 roster in 2017. Five men unsigned at kickoff have no team now. 2014's short list, the 4 games and the 90% are written down. New report lines: without 2023, 2012-2022 and 2023-2026, until dropped, Weeks 1-5, four tries. Self-test 12 (was 8), `--power` 0.46 weeks, 6 of 200 empty lists pass. No line of a light moved, no result read. Not run.
 - **J87: SOUND.** Three notes added to its plan (ours isn't blind on 2023-2025; risers and fallers leave the grade; the range of a difference is too narrow to name a winner).
