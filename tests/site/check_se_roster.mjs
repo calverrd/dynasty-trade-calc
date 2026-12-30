@@ -120,6 +120,13 @@ for (const width of [1280, 390]) {
   ok(`${width}: the D/ST drawer no longer says who rosters the D/ST, and still shows its range`, !/D\/ST is (on|available)/.test(D.DST) && /Floor · P20|No D\/ST range|Loading the range/i.test(D.DST), D.DST.slice(0, 200));
   ok(`${width}: the kicker drawer's roster line is gone`, !/\(\w{2,3} K\): /.test(D.K), D.K.slice(0, 200));
   ok(`${width}: some lines are owned and some FA (the comparison isn't empty)`, seenOwned.owned > 5 && seenOwned.fa > 5, JSON.stringify(seenOwned));
+  // (Dec 30) everyone named wears the tag the rest of the site has for him, at every position: a receiver or tight end ruled out had none
+  const I = await ev(page, `(() => { const F = STATS.files[STATS.index.current], out = {}, was = DC.data.updatedAt; for (const pos of ['QB', 'RB', 'WR', 'TE']) { SF.pos = pos; SF.open = null; renderStream();
+      const crew = sfCrew(F, pos), hit = Object.values(crew).map(c => c.find(q => q.pid != null && !q.inj)).find(Boolean), sid = String(P[hit.pid].sid || P[hit.pid].sleeperId), z = Object.values(DC.data.teams).flat().filter(x => x.sid === sid), keep = z.map(x => x.inj);
+      const d = DEPTH && Object.values(DEPTH.teams || {}).flat().filter(x => String(x.sid) === sid) || [], keepD = d.map(x => x.inj), row = () => { const b = document.querySelector('#streamPane [data-player="' + hit.pid + '"]'); return b ? b.closest('div').innerText.replace(/\\s+/g, ' ').trim() : 'not on the page'; };
+      const r0 = row(); z.forEach(x => { x.inj = 'Out'; }); d.forEach(x => { x.inj = 'Out'; }); DC.data.updatedAt = was + pos; renderStream(); out[pos] = [z.length, r0, row()]; z.forEach((x, i) => { x.inj = keep[i]; }); d.forEach((x, i) => { x.inj = keepD[i]; }); DC.data.updatedAt = was; }
+      const wrong = []; ['WR', 'TE'].forEach(pos => { SF.pos = pos; renderStream(); Object.values(sfCrew(F, pos)).flat().forEach(q => { if (q.pid != null && (q.inj || '') !== (injNow(P[q.pid]) || '')) wrong.push(q.name); }); }); out.wrong = wrong; return out; })()`);
+  ok(`${width}: a man ruled out wears it beside his name at QB, RB, WR and TE`, ['QB', 'RB', 'WR', 'TE'].every(p => I[p][0] > 0 && !/\bOut\b/i.test(I[p][1]) && /\bOut\b/i.test(I[p][2])) && !I.wrong.length, JSON.stringify(I));
   // 3. failure injection: no synced league
   const N = await ev(page, `(() => { const keep = owners.slice(); owners.length = 0; SF.pos = 'RB'; renderStream(); const pane = document.getElementById('streamPane');
     const r = { head: [...pane.querySelectorAll('thead th')].map(t => t.innerText.trim().toUpperCase()), lines: pane.querySelectorAll('.space-y-0\\\\.5').length, names: !!pane.querySelector('[data-player]') };
