@@ -10,6 +10,11 @@
 - [ ] **Shadow-score P-04 hit window:** Switch to Years 1–3 in shadow mode and compare drift on prospects/buckets before promoting.
 
 ## Handoff Log
+### Dec 30, 5:22 p.m.: J90 filed, not run: targets, busts and summer moves - Claude (Opus 5.6 builds)
+- **`swarm/dec-updates` bfe5ef82, J90** (`scripts/backtests/guide_signals`: PLAN.md, lab.py, out/power.txt; NUMBERS N298; REGISTER). Three looks on J87's 2,541 player seasons (2012-2026, graded 2016-2026): seven risk signs on the flop odds, eight new target signals beside the eleven, the experts' move from June to kickoff (2020-2026, a data limit). Self-test 29. **Not run: Fable reads it first.**
+- **With Fable (high):** J88's second read, the Draft Board's two wordings, J87's amendment.
+- A mock-up of the draft guide is with the owner, outside the repo. Nothing on `main`.
+
 ### Dec 30, 5:10 p.m.: J88 mended, the Draft Board's two wordings, guide A's 2026 lists graded - Claude (Opus 5.6 builds)
 - **`january-merge` edfd1337, J88:** Fable's points taken before the run. Rule 5 is Amendment 6's in full (six marks, every man one, no Year 4 games); rule 6 runs the filed model on careers dealt whole; each form alone has its own stretch; today's update is held against the number left standing; "when it moves" takes in Game 16 and the season's end. Self-test 32; the dry run's errors
   are the same to the last digit as before; January labs 28; quick 13 of 13. **Not run yet: Fable reads it again first.** The switch list and JANUARY_PLAN say that the refresh job has to land with the Draft Board.
