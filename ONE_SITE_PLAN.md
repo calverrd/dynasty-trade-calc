@@ -1,7 +1,7 @@
 # One site: folding the redraft / keeper site into this one
 
 **Status:** version 3, Dec 30 2026: the owner has answered all four calls (at the end), and two things are new, the look and the draft guide. Version 2 had Fable's ten points in and was confirmed; version
-3's new parts haven't been read by Fable yet. Nothing goes live on either site before Week 18 ends (Jan 10 2027); work that changes nothing live may start now ("start whenever we are ready").
+3's new parts were read by Fable the same day, seven points, all in (listed at the end). Nothing goes live on either site before Week 18 ends (Jan 10 2027); work that changes nothing live may start now ("start whenever we are ready").
 **Read from:** this repo's `lineups-all` branch (off main d8cecb12) and `redraft-trade-calc` main of Dec 30 2026. It builds on that repo's `docs/one-engine-plan.md` (Dec 24, confirmed by Gemini, three calls
 made by the owner), called "the Dec 24 plan" here.
 
@@ -46,7 +46,8 @@ filed test.
 | --- | --- | --- | --- |
 | 0 | **The redraft site catches up** with our models (its branch `dec24-same-numbers`, or our files fresh), after Week 18. Its January list first: what is dropped, what waits | 0 differences in projections, role forecast and score on one frozen set of files, and on a second set from another week | Medium |
 | 1 | **It moves in.** Its pages, code, tests and jobs come here. The nine data files both have (projections, lines, stadiums, weather effects, names, depth chart, two seasons of box scores and their list) are read from ours; its own stay beside its pages. Its three timed jobs join the clock. See "What step 1 has to bring along" | Every number on every tab is the same as at the old address, on one frozen set of files; its own 24 check steps, season moments included, pass here; the list below is done; Gemini has confirmed the pages here | Large |
-| 1b | **The look: Obsidian Glass in orange** on every redraft and keeper page, dynasty untouched. See "The look" | The dynasty pages are the same, mark for mark; every word reads at 4.5 to 1, light and dark; no number, order or row moves; Gemini has confirmed it | Medium |
+| 1b | **The look: Obsidian Glass in orange** on every redraft and keeper page, dynasty untouched. See "The look" | The dynasty pages are the same, mark for mark; every word reads at 4.5 to 1, light and dark; no number, order or row moves; the redraft site's own 24 check steps still pass; Gemini has confirmed it | Medium |
+| G | **The draft guide** (see its section). Its tests run beside the steps from Dec 30 on; what a visitor sees goes in after step 1, in the moved-in Pre-Season tab | Every list, tier line, round plan and "what would change the call" has a filed test and a NUMBERS row, or is shown as plain facts; every list is dated and saved from the first day of June; the page says which record belongs to which list; Fable, Gemini | Large, ready by July 1 |
 | 2 | **One menu and one league list.** + League takes every kind of league, and Sleeper's type picks the tabs. ESPN leagues stay possible on the redraft side. Both sites live at the same web address, so they share the browser's storage, but each saves its leagues under names of its own (`rtc_`, `dtc_`, `dtv_`): the first visit reads both lists and makes one | Add, open, renew and remove one league of each kind, at 1280, 390 and 360 wide, with storage on and off; a browser with leagues saved on both old sites keeps all of them, once each | Medium |
 | 3 | **The old address sends people on**, to the same tab. The old repo's pages become one that sends you on, and its three timed jobs are switched off, once the copies they keep (below) have been made here for two weeks. The rest of it stays as the archive | Every old link lands on its new page; no job runs there; no week is missing from the copies | Small |
 | 4 | **One copy of the page formulas** (the Dec 24 plan's step 3), in files that both sets of pages load. This is the "same engine" the owner asked for: the copies have drifted already (6 of 22 files), so it isn't optional | 0 differences, counted as that plan says | Large |
@@ -72,19 +73,21 @@ filed test.
 - **The orange is the redraft site's own** (Dec 19): `#B85636` for a filled button (white on it reads 4.75 to 1), `#E08A6A` for words on dark, `#A04628` for words on light, `#D97757` for rings and the wash.
 - **Orange goes where DESIGN.md section 3 has blue as "do this" or "switched on":** the main button, switched-on buttons, focus rings, the open section in the bottom bar, the wash at the top of the page.
   A lit tab stays glass, as there. Colours that mean something stay: green and red, the position marks, the amber warnings. Tight ends' amber and a warning's amber sit near orange, so a warning always
-  has words, and an orange thing is always something to press.
+  has words. On the redraft Stats page orange also marks "yours", an age band and a tier today: step 1b gives those three another mark, and from then on an orange thing is something to press or something switched on.
 - **One sheet of its own,** loaded only by the redraft and keeper pages. The dynasty sheets aren't edited. A first draft (scratch, Dec 30) was tried on the site's Trade Calc, Trade Chart and Pre-Season tab:
   the pages are plain enough that one sheet does most of it. Position marks and the player rows need small markup changes.
-- **Always on there,** as Glass is on that site today. The dynasty pages keep their New layout switch.
+- **Always on there,** as Glass is on that site today. The dynasty pages' New layout switch comes out after Week 18; their Glass switch (off unless pressed) is still an open question
+  (JANUARY_PROCESS section 19, points 1 and 5). Until it is answered, a redraft league opens in glass and a dynasty one in whatever that switch says, in the same site.
 
 ## The draft guide (owner, Dec 29 and 30)
 
 "i want targets, busts, and late round dart throws. JJ's guide is a good example of it" and "the goal is an evolving draft guide over the summer as adp and things change with players."
 
-- **What it is:** the Pre-Season tab grown into a guide: targets, busts (the tab's Avoids) and dart throws, each player with his price, our odds, the reasons in plain words, what would change the call, and
+- **What it is:** the Pre-Season tab grown into a guide: targets, busts and dart throws (the tab's Avoids fell short of their price 61% of the time, which isn't a bust: a bust gets a definition and a grade of its own, or the word stays Avoid), each player with his price, our odds, the reasons in plain words, what would change the call, and
   dated notes; tiers and a one-page sheet for draft day; a plan by round; and one page that says what changed since you last looked.
 - **How it moves over the summer:** prices every morning (as now); depth charts, injuries and moves as they come; the expert ranks from June; the lists worked out again each time, with a dated line for every
   player who joins, leaves or changes. A player is never dropped without a line that says why.
+- **What its record is a record of:** the list at kickoff. June's and July's lists are untested, and the guide says so until one summer's dated lists have been saved and graded.
 - **What it must beat:** draft position first, and the guides the owner has used. Their grade on the same results: `scripts/backtests/draft_guide` (J87; the results stay with the owner, the guides are paid).
 - **What gets worked on first:** the dart throws, which have shown nothing yet. Then new signals for targets and busts, then what a summer's rise or fall says. Each with its own filed plan, read by Fable
   before it runs. Work from our own data; the guides give ideas, never text, names or numbers.
@@ -92,9 +95,11 @@ filed test.
 - **When the guide is done:** the owner wants to go back to the dynasty Draft Board page and update it (Dec 30: "remind me"). Say so in the message that says the guide is finished.
 
 **When.** After the January model work here (the 2.0 pages, the refits, the Trade Calc) and once no other branch is open on `index.html`. Two dates matter: May 1 2027, the owner's rookie draft night, which
-nothing here may touch (no merge of steps 1 to 3 from April 10 until May 3); and July, when the pre-season and draft tabs start to be used. So steps 0 to 3 in February and
-March, 4 in May, 5 and the first of 6 by July 1. Starting from May 3 instead puts 0 to 5 into eight weeks: then step 4, and 5 with it, would slip past July, and the pre-season tab would be used at its place in
-the moved-in pages, as it is today.
+nothing here may touch, and the owner's other rookie drafts in the two weeks after it (so **nothing from this plan is merged from April 10 until May 17**); and July, when the guide and the draft tab start to be used.
+**"No other branch open" can't hold all through February and March:** the 2.0 switch and draft night are to be live by April 10, taking the old look out touches every dynasty page, and step 2 edits the dynasty menu. Those three come first. Steps 0, 1 and 1b don't touch
+`index.html`, so they can go on beside them; step 2 waits until all three are merged, and if that is after April 10, until May 17, and 3 with it. So 0, 1 and 1b in February and March, 2 and 3 in March or from May 17, 4 from May 17, the guide by July 1, then 5 and the first of 6. If time runs
+short, 4 and 5 slip past July before the guide does.
+**Neon's usage:** Gemini reads every redraft page after step 1 and again after 1b, on top of a pass over every dynasty page when the old look comes out. Bundle them: 1 and 1b in one pass if they are less than a week apart.
 
 ## Checked for this plan, Dec 30
 
@@ -125,3 +130,8 @@ the moved-in pages, as it is today.
 
 Ten points, each checked against both repos, all taken, and confirmed in version 2 (its three loose ends, the floor's wording, a date for step 4 and the two saved lists, are in too): where My Players lives (step 5); a redraft league opening at dynasty prices (call 4, and the recommendation turned round); step 4 isn't optional and comes before
 5; the 2011 floor; hand-set numbers; step 3 contradicted itself; audit status; the jobs and a scan of what comes in; step 0 waits for Week 18 and needs more than one set of files; the ESPN go-between.
+
+## Fable's read of version 3's new parts (Dec 30)
+
+Seven points, each checked against the files, all taken: which switch stays on the dynasty pages; where orange means something else today; the guide's own row, its untested parts and whose record it is; the freeze until May 17 and for every step; February and March
+against the work already planned there; the 24 check steps after the new look, and Neon's usage; what "bust" means.

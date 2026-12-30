@@ -15,8 +15,8 @@ This part picks nothing and changes no number. It puts the guides' own lists and
 
 ## How
 
-- **Price:** Sleeper's PPR draft position, frozen at kickoff. The guides were written weeks earlier; a player who rose after they named him counts at the later, dearer price. That is a point
-  against them, and it is said with the result.
+- **Price:** Sleeper's PPR draft position, frozen at kickoff. The guides were written weeks earlier; a player who rose after they named him counts at the later, dearer price, as long as he stays in
+  the same grade: a dart who rose inside pick 120, or a target who fell past it, isn't graded at all (counted and printed). Both are a point against them, said with the result.
 - **Result:** roster-spot points a week, Weeks 1-15, against the price (`vs_price_ppr`), as the tab grades itself.
 - **Targets and avoids:** drafted in the first 10 rounds (pick 120). Share that beat (fell short of) the price, and the average against it.
 - **Dart throws:** pick 121 on, 200 at the latest. Share that gave a weekly starter's points (`starter`), beside the same number of picks per position straight off draft position.
@@ -48,7 +48,12 @@ Rookies 2.0 work, whose January exam those classes are.
 - **Late targets.** A guide's target after pick 120 isn't in either grade. The count is printed.
 - **The guides aim at something else.** Guide B wants the few players who win leagues, not the most who beat their price. That is what "big hits" is for.
 
+- **Ours isn't blind for 2023-2025** (Fable, Dec 30): the tab's signals were picked on 2012-2025, and the guides wrote ahead of time. Only 2026 is clean for us. Say it with the result.
+- **A large part of guide A's darts went after pick 200** and isn't graded: the dart line speaks for the part of that list inside our window.
+- **The range of a difference draws players one by one.** Men on both lists and seasons that go one way together make it too narrow. Good enough for "can't tell"; not for naming a winner.
+
 ## Runs
 
 - **First run, Dec 30.** Self-tests 16 of 16; our own record rebuilt entry for entry (66 of 66). Six headings of guide A name two players at once and were counted as not found. `find` splits
-  them now, and the count of names drafted after pick 200 (no grade there) is printed. Run again the same day. Nothing else changed. Results: with the owner.
+  them now, and the count of names drafted after pick 200 (no grade there) is printed. Run again the same day. Nothing else changed. Results: with the owner. Fable, the same day: sound, "can't tell" is the right reading on all five lines, with the three notes above.
+  Small things left as they are: "named" counts headings and the other counts split names, so that line doesn't add up; a two-name heading gives both men the heading's position.

@@ -10,6 +10,11 @@
 - [ ] **Shadow-score P-04 hit window:** Switch to Years 1–3 in shadow mode and compare drift on prospects/buckets before promoting.
 
 ## Handoff Log
+### Dec 30, 5:10 p.m.: Fable read J89, J87 and the one-site plan; all of it answered - Claude (Opus 5.6 builds)
+- **J89 (dart throws): FIX FIRST, six small things, all taken** (`scripts/backtests/draft_darts/PLAN.md`, `darts.py`; NUMBERS N296; REGISTER). `room` read men under teams they had left in 2020 and a summer roster in 2016; I found one more, Tampa Bay and Miami with no Week 1 roster in 2017. Five men unsigned at kickoff have no team now. 2014's short list, the 4 games and the 90% are written down. New report lines: without 2023, 2012-2022 and 2023-2026, until dropped, Weeks 1-5, four tries. Self-test 12 (was 8), `--power` 0.46 weeks, 6 of 200 empty lists pass. No line of a light moved, no result read. Not run.
+- **J87: SOUND.** Three notes added to its plan (ours isn't blind on 2023-2025; risers and fallers leave the grade; the range of a difference is too narrow to name a winner).
+- **ONE_SITE_PLAN: seven changes, all taken** (listed at its end): the guide has its own row; nothing merges April 10 to May 17; the 2.0 switch, draft night and the old look's end come before step 2; a bust isn't "61% fell short".
+
 ### Dec 30, 4:44 p.m.: the rookie pick odds on 2.0's label, ready for the switch - Claude (Opus 5.6 builds)
 - **`january-merge` 21995273:** `scripts/build_pick_odds.py --two`, `tests/proj/test_pick_two.py`, NUMBERS N297, `swap_check/SWITCH_LIST.md` gap 3, `pick_odds_two.txt/.json`, JANUARY_PLAN. Classes 2011-2023 (1,030 men), best two of Years 1-3 averaged. Superflex Hit, today's live table and this one: picks 1-4 83% and 67%, 5-8 54% and 33%, 9-12 54% and 29%, 13-18 33% and 17%, 19-24 28% and 17%. Without the flag the script still writes today's table. Tests: 2 new, January labs 28, quick 13 of 13.
 - **`lineups-all` 381f6bcd:** `mine-check-ties` merged in (B 22, K 6 pass).
