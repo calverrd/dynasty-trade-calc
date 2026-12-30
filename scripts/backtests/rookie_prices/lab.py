@@ -2,7 +2,7 @@
 python3 -W ignore lab.py REPO PRICES [--counts | --dry SEED | --real]
 PRICES: one csv per saved version of dynastyprocess/data's files/values-players.csv, named <commit date>_<sha>.csv.
 --counts prints who would be flagged and reads no later price. --dry deals the later prices to the wrong men. --real runs once, and only from committed code; nothing else is taken for a run."""
-import datetime as dt, glob, json, os, re, subprocess, sys, unicodedata
+import datetime as dt, glob, hashlib, json, os, re, subprocess, sys, unicodedata
 import numpy as np, pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, "out")
@@ -192,11 +192,12 @@ def rate(v, who, draws=DRAWS, seed=1229):
     return h.sum() / n.sum(), np.percentile(s, TAIL), np.percentile(s, 100 - TAIL)
 
 
+KEEP = .5                                         # point 6: bought six weeks later, a call keeps at least half of its lead over an even split (Fable's trials, Dec 30: a slow expert passes 2 of 59; "not under half" let 42 of 59 through)
 NAMES = ("range clear of half", "4 of 5 classes", "beats the unflagged", "six months", "backs and receivers", "bought six weeks later")
 def points(q, rest, sg, draws=DRAWS):
     """PLAN.md's six, for one side. sg: 1 for BUY, -1 for SELL, which is right when the share is under half"""
     r, lo, hi = rate(q[MAIN], q.id, draws); per = q.groupby("yr")[MAIN].apply(half); pp = [half(g[MAIN]) for p, g in q.groupby("pos") if p in ("RB", "WR")]; six, late = half(q["6 months"].dropna()), half(q["late"].dropna())
-    return [bool(v) for v in (lo > .5 if sg > 0 else hi < .5, ((per - .5) * sg > 0).sum() >= 4, (r - half(rest[MAIN])) * sg > 0, (six - .5) * sg >= 0, all((v - .5) * sg >= 0 for v in pp), (late - .5) * sg >= 0)]
+    return [bool(v) for v in (lo > .5 if sg > 0 else hi < .5, ((per - .5) * sg > 0).sum() >= 4, (r - half(rest[MAIN])) * sg > 0, (six - .5) * sg >= 0, all((v - .5) * sg >= 0 for v in pp), (late - .5) * sg >= KEEP * (r - .5) * sg - 1e-9)]
 
 
 def look(T, side, say):
@@ -211,7 +212,7 @@ def look(T, side, say):
     return dict(side=side, rate=r, lo=lo, hi=hi, rest=r0, n=len(q), players=int(q.id.nunique()), classes=up, six=six, late=half(q["late"].dropna()), points=pts, ok=all(pts))
 
 
-def risers(book, repo, y_to=2024):
+def risers(book, repo, y_to=2025):
     """the free men of the deep leagues at four moments a season, with the chip's own number on KTC's scale"""
     ktc = sorted([(p.get("superflexValues") or {}).get("value") or 0 for p in json.load(open(f"{repo}/ktc.json"))["players"] if p.get("position") in POS], reverse=True)
     on = lambda r: np.array([ktc[min(int(i) - 1, len(ktc) - 1)] for i in r], float); R = []
@@ -232,16 +233,32 @@ def points3(q):
     per = q.groupby("y")[MAIN].apply(half); return [bool(v) for v in (rate(q[MAIN], q.id)[1] > .5, (per > .5).sum() >= int(np.ceil(.75 * len(per))), half(q["6 months"].dropna()) >= .5)]
 
 
-def look3(Q, book, say):
-    off = {x: set(g[g.up].id) for x, g in Q.groupby("x")}
+def grade3(Q, book):
+    """each riser beside similar free or rostered men who aren't risers that day"""
+    Q = Q.copy(); off = {x: set(g[g.up].id) for x, g in Q.groupby("x")}
     for name in AFTER:
         v = [against(book, x, name, i, off[x], old) if u else None for x, i, u in zip(Q.x, Q.id, Q.up)]
         Q[name] = np.array([np.nan if z is None else z for z in v], float)
-    q = Q[Q.up & Q[MAIN].notna()]; r, lo, hi = rate(q[MAIN], q.id); per = q.groupby("y")[MAIN].apply(half); up = int((per > .5).sum()); pts = points3(q)
+    return Q
+
+
+def look3(Q, book, say):
+    Q = grade3(Q, book); q = Q[Q.up & Q[MAIN].notna()]; r, lo, hi = rate(q[MAIN], q.id); per = q.groupby("y")[MAIN].apply(half); up = int((per > .5).sum()); pts = points3(q)
     say(f"RISER: {r:.0%} of {len(q)} ({q.id.nunique()} players) beat similar men over {MAIN} [{lo:.0%}, {hi:.0%}]; median {np.expm1(q[MAIN].median()):+.0%}; seasons above half {up} of {len(per)} ({', '.join(f'{y} {v:.0%} of {int((q.y == y).sum())}' for y, v in per.items())})")
     say("   " + "; ".join(f"{n} {half(q[n].dropna()):.0%} of {q[n].notna().sum()}, median {np.expm1(q[n].median()):+.0%}" for n in AFTER if n != MAIN) + "; by position " + ", ".join(f"{p} {half(g[MAIN]):.0%} of {len(g)}" for p, g in q.groupby("pos")))
     say(f"   {'PASS' if all(pts) else 'fail on: ' + ', '.join(n for n, v in zip(('range clear of half', 'three quarters of the seasons', 'six months'), pts) if not v)}")
     return dict(side="RISER", rate=r, lo=lo, hi=hi, n=len(q), players=int(q.id.nunique()), seasons=up, points=pts, ok=all(pts))
+
+
+READS = [f"scripts/backtests/rookies_v2/{p.lower()}_{k}.csv" for p in POS for k in ("ahead", "weeks")] + ["ktc.json"]      # what a run reads from the repo
+def ready(repo, git):
+    """why the real run can't start, or "": the lab, the odds and the chip's scale have to be this repository's own, committed as they are"""
+    top = git("rev-parse", "--show-toplevel")
+    if top.returncode: return "commit the plan and the code first"
+    if os.path.realpath(repo) != os.path.realpath(top.stdout.strip()): return f"REPO has to be the repository this lab is in ({top.stdout.strip()})"
+    f = [HERE, *(os.path.join(repo, x) for x in READS)]; g = git("status", "--porcelain", "--", *f)
+    if g.returncode or g.stdout.strip() or any(git("ls-files", "--error-unmatch", "--", x).returncode for x in (os.path.join(HERE, "lab.py"), os.path.join(HERE, "PLAN.md"), *f[1:])): return "commit the plan and the code first, and the files they read"
+    return ""
 
 
 def main():
@@ -250,9 +267,9 @@ def main():
     repo, folder = a[:2]; seed = int(a[3]) if mode == "--dry" else None; lines = []; say = lambda s: (print(s), lines.append(s)); git = lambda *q: subprocess.run(["git", "-C", HERE, *q], capture_output=True, text=True)
     if mode == "--real":
         if os.path.exists(os.path.join(OUT, "lab.txt")): sys.exit("out/lab.txt is there already: the real run is made once")
-        g = git("status", "--porcelain", "--", HERE)
-        if g.returncode or g.stdout.strip() or git("log", "-1", "--format=%h", "--", os.path.join(HERE, "lab.py")).stdout.strip() == "": sys.exit("commit the plan and the code first")
-        say(f"stamp: rookie_prices/lab.py, commit {git('log', '-1', '--format=%h at %cI').stdout.strip()}")
+        if ready(repo, git): sys.exit(ready(repo, git))
+        h = hashlib.sha256(); [h.update(os.path.basename(f).encode() + open(f, "rb").read()) for f in sorted(glob.glob(os.path.join(folder, "*.csv")))]
+        say(f"stamp: rookie_prices/lab.py, commit {git('log', '-1', '--format=%h at %cI').stdout.strip()}; price files {h.hexdigest()[:12]}")
     book = Book(load(folder), seed); T = said(priced(odds(repo), book)); Q = risers(book, repo)
     say(f"{'SHUFFLED LATER PRICES, seed ' + str(seed) if mode == '--dry' else 'COUNTS ONLY' if mode == '--counts' else 'REAL'}: {len(book.dates)} price files {book.dates[0]} to {book.dates[-1]}; {len(T)} rookie moments, {T.id.nunique()} rookies of classes {T.yr.min()}-{T.yr.max()} priced in the first {TOP}; {len(Q)} free-man moments, {int(Q.up.sum())} of them risers ({Q[Q.up].id.nunique()} players), seasons {Q.y.min()}-{Q.y.max()}")
     if mode == "--counts":

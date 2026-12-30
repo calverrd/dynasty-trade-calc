@@ -1,4 +1,4 @@
-# J81. Buying and selling rookies off the Rookies 2.0 odds, and the 30-day riser chip (filed Dec 29 2026 with its code, mended Dec 30 after Fable's check, before any real later price was read)
+# J81. Buying and selling rookies off the Rookies 2.0 odds, and the 30-day riser chip (filed Dec 29 2026 with its code, mended Dec 30 after each of Fable's two checks, before any real later price was read)
 
 Owner, Dec 29, on Scout & Waivers: "Check the buy and sell and that they are actually good recommendations ... You could pull upgrades and downgrades from the weekly report, players from the rookie 2.0 page that we should be buying and selling, and anywhere else in the website that gives actionable advice like that."
 
@@ -14,23 +14,25 @@ The 30-day riser chip (Rebuild's waiver list, NUMBERS N148) has no source. The D
 - **BUY:** odds 10 points or more above what his price says. **SELL:** 10 or more below. 10 is picked from the counts alone (N280): 149 moments of 55 rookies and 107 of 40. 5, 15 and 20 are printed, no verdict.
 - **Right or wrong:** the change in his price over 12 months, against the middle one of the eight men most like him that day (position, within 30 places and 3 years, not flagged). Off the list counts as lost, off it together with half of them as level. Six weeks and six months are printed, and six months may not disagree.
 
-**Look 1, BUY, passes if all six hold:** (1) the share that beat similar men has a low end above 50% (one-sided, 5% shared by three looks; whole players drawn again, 10,000 times); (2) above half in 4 of 5 classes; (3) above the share for rookies who weren't flagged; (4) six months not under half; (5) backs and receivers each not under half; (6) **bought six weeks later**, at that day's price and against the men like him then, to the same day a year after the flag: not under half. **Look 2, SELL:** the same, turned round.
+**Look 1, BUY, passes if all six hold:** (1) the share that beat similar men has a low end above 50% (one-sided, 5% shared by three looks; whole players drawn again, 10,000 times); (2) above half in 4 of 5 classes; (3) above the share for rookies who weren't flagged; (4) six months not under half; (5) backs and receivers each not under half; (6) **bought six weeks later**, at that day's price and against the men like him then, to the same day a year after the flag: it keeps at least half of its lead over an even split. (Right 64% of the time at the flag, it has to be right 57% then.) **Look 2, SELL:** the same, turned round.
 
-Point 6 is Fable's. The price is experts' ranks, and an expert who reads the same games a few weeks late would make a BUY look like foresight when nobody in the owner's leagues could still buy at that price. Six weeks on, a slow price has caught up. If nothing is left after that, the odds only saw the news first, and the page can't promise more.
+Point 6 is Fable's. The price is experts' ranks, and an expert who reads the same games a few weeks late would make a BUY look like foresight when nobody in the owner's leagues could still buy at that price. Six weeks on, a slow price has caught up. If nothing is left after that, the odds only saw the news first, and the page can't promise more. **"Keeps half its lead", not "not under half"** (Fable, Dec 30): a price that has caught up comes out level, so a bar at level is a coin flip. In Fable's planted runs the first bar let 42 of 59 slow experts through, this one 2 of 59, and it kept 58 of 59 real edges that arrive evenly over the year. The price: a real edge that arrives half inside six weeks is kept 39 times in 59.
 
 ## Part 2. The chip (look 3)
-Free men (past the deep leagues' QB 53, RB 92, WR 118, TE 50) after Weeks 4, 8, 12 and 16 of 2019-2024 who are up 15% or more on KeepTradeCut's scale in 30 days and at 300 or more there, against similar men who aren't, 12 months on. Nobody drafted in 2024 or later is read on either side. **Passes if:** low end above half (the same bar); above half in three quarters of the seasons; six months not under half. 376 moments, 247 players; 2020 gives none, because its saved lists were short (274 names in October).
+Free men (past the deep leagues' QB 53, RB 92, WR 118, TE 50) after Weeks 4, 8, 12 and 16 of 2019-2025 (the last season with prices a year on) who are up 15% or more on KeepTradeCut's scale in 30 days and at 300 or more there, against similar men who aren't, 12 months on. Nobody drafted in 2024 or later is read on either side. **Passes if:** low end above half (the same bar); above half in three quarters of the seasons; six months not under half. 423 moments, 271 players, six seasons, so five of six have to be above half; 2020 gives none, because its saved lists were short (274 names in October). About seven in ten can be graded: the rest have fewer than four similar men.
 
-**What it can and can't find.** In the trial the low end sits about 9 points of % under the BUY share, 11 off the SELL share and 6 under the chip's. Fable planted edges of known size, 20 runs each, before point 6 was added (so these are a little kind):
+**What it can and can't find** (`trial.py`, Dec 30, after Fable's trials: 40 deals of the later prices for each line, a lead of known size planted on them; all of a look's points count). The low end sits about 9 points of % under the BUY share, 11 off the SELL share and 6 under the chip's.
 
-| How often they are really right | BUY passes | SELL passes | Chip passes |
+| Planted lead over a year | BUY: really right, passes when it arrives evenly / half in six weeks / all in six weeks | SELL: the same | Chip: really right, passes |
 |---|---|---|---|
-| no edge | 0 of 20 | 0 of 20 | 0 of 20 |
-| BUY 58%, SELL 57%, riser 52% | 6 | 2 | 1 |
-| BUY 61%, SELL 65%, riser 55% | 11 | 10 | 5 |
-| BUY 68%, SELL 72%, riser 57% | 19 | 16 | 13 |
+| none (40 deals) | 51%: 0 | 50%: 0 | 51%: 3 |
+| 10% | 58%: 10 / 6 / **1** | 60%: 5 / 3 / **0** | 53%: 5 |
+| 15% | 61%: 21 / 14 / **1** | 64%: 14 / 7 / **1** | 54%: 10 |
+| 25% | 67%: 33 / 22 / **1** | 72%: 31 / 22 / **1** | 55%: 17 |
 
-So only a big edge is found for sure. A fail beside a share of 55 to 62% means "too few to tell", not "wrong", and will be written that way.
+Three of 40 for a chip that knows nothing looked too many, so 240 more empty deals were run: BUY passed 0, SELL 1, the chip 6 (2.5%, where its share of the 5% is 1.7%). Any of the three passes by luck in 3 deals of 100, under the 5 the plan allows. The chip's is the least strict of the three: it has three points to pass where the others have six.
+
+The bold ones are the slow expert, who has to fail: 5 of 240 got through. So only a big edge is found for sure, and one that arrives fast is found less often. A fail beside a share of 55 to 62% means "too few to tell", not "wrong", and will be written that way.
 
 ## What follows (nothing on the live site changes before Week 18; a buy or sell tag is a recommendation)
 - **BUY or SELL passes:** a Rookies 2.0 card on Scout with that side goes on the January list, with its record. It is graded first on the class of 2024, once January opens it, and shown as "tested on five classes" until then.
@@ -48,9 +50,11 @@ So only a big edge is found for sure. A fail beside a share of 55 to 62% means "
 8. **Nobody drafted in 2024 or later** is read, as a rookie or beside one, in any look.
 
 ## Seen before filing
-Counts, and 60 runs with the later prices dealt among the 12 men around each at his position (one deal a file for every horizon): BUY 51%, SELL 49%, RISER 51% on average, 1 pass in 180 looks. The deals lean a little (a man keeps his own later price 1 time in 12, and flagged men aren't in the middle of their twelve), by about a point, both ways round. `check.py`: 54 of 54: each of the pass points failed by itself, any word but the four stops the run, the real run waits for the commit. An early version took minutes and gave the same numbers. No real later price was read or printed.
+Counts, and runs with the later prices dealt among the 12 men around each at his position (one deal a file for every horizon), with and without a planted lead. The deals lean a little (a man keeps his own later price 1 time in 12, and flagged men aren't in the middle of their twelve), by about a point. `check.py`: 74 of 74: each of the pass points failed by itself; any word but the three (`--counts`, `--dry`, `--real`) stops the run; the real run waits for the commit of the lab, of the 2.0 odds and of `ktc.json`, and refuses another repository's folder; the price files' hash is in the stamp. No real later price was read or printed.
 
 **Fable's check of the first version (Dec 29): fix first.** A mistyped word would have made the real run without a stamp; a slow expert would have looked like an edge (point 6); 22 of 42 planted faults got past the self-test. Mended above.
+
+**Fable's second check (Dec 30): fix first, three things.** (1) Point 6 as first mended let most slow experts through, because a price that has caught up comes out level: now "keeps half its lead". (2) The chip's seasons stopped at 2024 though 2025's prices a year on are saved: now through 2025. (3) The commit check left out the odds and `ktc.json`, which the run reads. 37 planted faults since, Fable's and mine: 36 caught, and the last (similar men picked by place alone) has a check of its own now.
 
 ## To run it
 `git clone --filter=blob:none --no-checkout https://github.com/dynastyprocess/data`, save every version of `files/values-players.csv` as `<commit date>_<first 8 of the commit>.csv` in one folder, then `python3 -W ignore lab.py REPO FOLDER --real` (once, from committed code; it won't run again over its own answer).
