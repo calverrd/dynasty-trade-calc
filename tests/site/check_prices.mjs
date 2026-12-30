@@ -75,6 +75,13 @@ try {
     ok('C time for the saved run only: today\'s prices or timing, not one of them', /passes \| \*\*Today's prices, or timing/.test(row(m, 'check_slow.mjs')), m); }
   { const r = cli(['run', 'check_broken.mjs'], {}); ok('C on saved prices a failure is a failure', r.code === 1); ok('C and there\'s nothing to compare', /not a price move/.test(cli(['again'], {}).out)); }
 
+  // (Dec 29) a red run says why without a login: each failed line is a GitHub note, with its details, only on GitHub and only when a check fails
+  put(path.join(R, 'tests/site/check_two_reds.mjs'), "console.log('ok fine'); console.log('FAIL one thing :: [1, 50%]'); console.log('  - FAIL another'); process.exit(1);"); put(path.join(R, 'tests/site/check_silent_red.mjs'), "console.log('last words'); process.exit(1);");
+  { const at = (f, env) => cli(['run', f], env).out.split('\n').filter(l => l.startsWith('::error')), gh = { GITHUB_ACTIONS: 'true' }, two = at('check_two_reds.mjs', gh);
+    ok('C a failed check on GitHub: a note for each failed line, details and all', two.length === 2 && two[0] === '::error title=check_two_reds.mjs::one thing :: [1, 50%25]' && two[1].endsWith('::another'), two); ok('C one that dies without a FAIL line: its last words', at('check_silent_red.mjs', gh).join().includes('last words'), at('check_silent_red.mjs', gh));
+    ok('C none off GitHub, none from a check that passes', !at('check_two_reds.mjs', {}).length && !at('check_reads.mjs', gh).length); }
+  ['check_two_reds.mjs', 'check_silent_red.mjs'].forEach(f => fs.rmSync(path.join(R, 'tests/site', f)));
+
   // D
   const git = (...x) => spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', ...x], { cwd: R }), days = () => fs.readdirSync(FIX).filter(x => x.startsWith('prices-') || x.startsWith('.saving')).join();
   git('init', '-q'); git('add', '-A'); git('commit', '-qm', 'one'); prices(R, '2026-02-18', 777, { from: 10 });
