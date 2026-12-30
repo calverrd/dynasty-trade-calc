@@ -15,7 +15,7 @@ usage: rookie_adp.py <repo root> <season>            read the trade log's league
        rookie_adp.py <repo root> --from <drafts.jsonl> <players.json> <season>...     whole past classes, from the lab's crawl
 Drafts already read are kept in $ADP_STATE (default .trade-state/rookie-drafts.json: a one-way code, end time, format, picks), not in the published folder.
 The file is only written when a class has at least 3 drafts in a format; a class already there is replaced only by one with at least as many drafts or a newer date.
-env: SLEEPER_BASE (tests), ADP_RATE (5 calls a second), ADP_MINUTES (25)
+env: SLEEPER_BASE (tests), ADP_RATE (5 calls a second), ADP_MINUTES (25), SCHEDULE (the workflow's cron line that started it: the half-hourly ones read only on the draft's last evening)
 """
 import collections, hashlib, json, math, os, statistics, sys, time, urllib.error, urllib.request
 from datetime import datetime, timezone
@@ -59,8 +59,9 @@ def average(ds):
         for i, (no, name, pos) in d["picks"].items(): took[i].append(math.log(no)); who[i] = (name, pos)
     rows = []
     for i, v in took.items():
-        if who[i][1] not in ("QB", "RB", "WR", "TE") or len(v) < max(2, SHARE * len(ds)): continue
+        if who[i][1] not in ("QB", "RB", "WR", "TE") or len(v) < 2: continue
         usual = math.exp(sum(v) / len(v)); out = [math.log(UNPICKED * d["c"]) for d in ds if i not in d["picks"] and (d["c"] >= d["T"] or d["c"] > UNPICKED * usual)]; n = len(v) + len(out)
+        if len(v) < SHARE * n: continue   # of the drafts that say something about him: on the evening 70 drafts still in their first round would have hidden a man all three finished ones took at 18, and the board reads a man who isn't here as passed over
         rows.append([*who[i], round(math.exp((sum(v) + sum(out)) / n), 2), round(len(v) / len(ds), 3), n])
     return {"n": len(ds), "live": sum(d["c"] < d["T"] for d in ds), "len": round(statistics.median(d["T"] for d in ds)), "p": sorted(rows, key=lambda r: r[2])}
 
@@ -107,8 +108,15 @@ def past(path, players, seasons):
     return {y: {k: average(v[s]) for k, s in (("sf", True), ("oneqb", False)) if len(v[s]) >= LEAST} for y, v in out.items()}
 
 
+def evening(season, t):
+    """the draft's last day from 3 pm Central to 3 am, when the half-hourly lines may read (N215; a job can start an hour or more after its time)"""
+    s = datetime.fromisoformat(DRAFT_END[season] + "T20:00:00+00:00").timestamp(); return s <= t < s + 12 * 3600
+
+
 def main():
     global ROOT
+    if os.environ.get("SCHEDULE", "").startswith("20,50 ") and sys.argv[2] != "--from" and int(sys.argv[2]) in DRAFT_END and not evening(int(sys.argv[2]), time.time()):
+        print("not the draft's last evening: the two-hourly reads are enough"); return
     ROOT = sys.argv[1]; dst = os.path.join(ROOT, "data", "rookie-adp.json"); old = json.load(open(dst)) if os.path.exists(dst) else {"classes": {}}
     if sys.argv[2] != "--from" and (int(sys.argv[2]) not in DRAFT_END or not after(int(sys.argv[2]), time.time() * 1000)):
         print(f"the {sys.argv[2]} NFL draft isn't over yet, or has no date in DRAFT_END: nothing to read"); return

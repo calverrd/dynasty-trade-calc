@@ -1,0 +1,45 @@
+2585 men with an id
+Rookie-only drafts on MyFantasyLeague before the season: 2013 23, 2014 21, 2015 61, 2016 25, 2017 18; dynasty and keeper drafts: 2011 4997, 2012 5622, 2013 6158, 2014 6653, 2015 7286, 2016 7597, 2017 8346, 2018 7375; begun after its start and taken out: 2011 312, 2012 327, 2013 351, 2014 366, 2015 322, 2016 332, 2017 296, 2018 291
+
+One QB, places missed over the first 36 of the real rookie-only drafts
+  2013: the stand-in 10.4, the class's order in dynasty and keeper drafts 3.8
+  2014: the stand-in 9.8, the class's order in dynasty and keeper drafts 3.5
+  2015: the stand-in 7.9, the class's order in dynasty and keeper drafts 1.9
+  2016: the stand-in 10.1, the class's order in dynasty and keeper drafts 2.8
+  2017: the stand-in 6.8, the class's order in dynasty and keeper drafts 2.3
+  average 9.02, 2.86: the dynasty order is closer in 5 of 5
+
+Superflex from the one-QB order, places missed over the first 36 of real superflex drafts, each class from a fit on the others
+  2021: the stand-in 5.5, fitted 2.2
+  2022: the stand-in 8.6, fitted 2.0
+  2023: the stand-in 6.7, fitted 1.6
+  2024: the stand-in 4.2, fitted 1.2
+  2025: the stand-in 7.2, fitted 2.0
+  2026: the stand-in 7.8, fitted 2.2
+  average 6.69, 1.87; fitted closer in 6 of 6
+
+2011, one QB: Mark Ingram, Julio Jones, Daniel Thomas, A.J. Green, Roy Helu, Greg Little, Cam Newton, Delone Carter, DeMarco Murray, Jonathan Baldwin, Kendall Hunter, Randall Cobb, Shane Vereen, Blaine Gabbert
+2011, superflex: Cam Newton, Mark Ingram, Julio Jones, Daniel Thomas, Blaine Gabbert, A.J. Green, Jake Locker, Roy Helu, Christian Ponder, Andy Dalton, Greg Little, Delone Carter, Colin Kaepernick, DeMarco Murray
+
+2012, one QB: Trent Richardson, Doug Martin, Robert Griffin III, Andrew Luck, Justin Blackmon, David Wilson, Kendall Wright, Coby Fleener, Ronnie Hillman, Michael Floyd, Isaiah Pead, Alshon Jeffery, Brian Quick, Lamar Miller
+2012, superflex: Robert Griffin III, Andrew Luck, Trent Richardson, Doug Martin, Ryan Tannehill, Justin Blackmon, David Wilson, Brandon Weeden, Kendall Wright, Russell Wilson, Coby Fleener, Ronnie Hillman, Michael Floyd, Isaiah Pead
+
+2013, one QB: Tavon Austin, Le'Veon Bell, Giovani Bernard, Eddie Lacy, Montee Ball, DeAndre Hopkins, Tyler Eifert, Johnathan Franklin, Keenan Allen, Robert Woods, Markus Wheaton, Christine Michael, Aaron Dobson, Marcus Lattimore
+2013, superflex: Tavon Austin, Le'Veon Bell, Giovani Bernard, Eddie Lacy, Montee Ball, DeAndre Hopkins, Geno Smith, Tyler Eifert, EJ Manuel, Johnathan Franklin, Keenan Allen, Robert Woods, Markus Wheaton, Christine Michael
+
+2014, one QB: Sammy Watkins, Mike Evans, Brandin Cooks, Bishop Sankey, Carlos Hyde, Odell Beckham Jr., Eric Ebron, Jeremy Hill, Davante Adams, Devonta Freeman, Marqise Lee, Terrance West, Johnny Manziel, Teddy Bridgewater
+2014, superflex: Sammy Watkins, Mike Evans, Brandin Cooks, Johnny Manziel, Blake Bortles, Bishop Sankey, Teddy Bridgewater, Carlos Hyde, Odell Beckham Jr., Eric Ebron, Jeremy Hill, Davante Adams, Devonta Freeman, Derek Carr
+
+2015, one QB: Todd Gurley, Amari Cooper, Melvin Gordon, T.J. Yeldon, DeVante Parker, Ameer Abdullah, Nelson Agholor, Tevin Coleman, Dorial Green-Beckham, Breshad Perriman, Duke Johnson, Jameis Winston, David Johnson, Marcus Mariota
+2015, superflex: Todd Gurley, Jameis Winston, Amari Cooper, Marcus Mariota, Melvin Gordon, T.J. Yeldon, DeVante Parker, Ameer Abdullah, Nelson Agholor, Tevin Coleman, Dorial Green-Beckham, Breshad Perriman, Duke Johnson, David Johnson
+
+2016, one QB: Ezekiel Elliott, Corey Coleman, Laquon Treadwell, Derrick Henry, Sterling Shepard, Josh Doctson, Kenneth Dixon, Michael Thomas, Devontae Booker, Tyler Boyd, Will Fuller, C.J. Prosise, Jordan Howard, Jared Goff
+2016, superflex: Ezekiel Elliott, Corey Coleman, Jared Goff, Laquon Treadwell, Carson Wentz, Derrick Henry, Sterling Shepard, Josh Doctson, Kenneth Dixon, Michael Thomas, Paxton Lynch, Devontae Booker, Tyler Boyd, Will Fuller
+
+2017, one QB: Leonard Fournette, Christian McCaffrey, Corey Davis, Joe Mixon, Dalvin Cook, O.J. Howard, Mike Williams, Kareem Hunt, Samaje Perine, John Ross, David Njoku, Alvin Kamara, Zay Jones, Evan Engram
+2017, superflex: Leonard Fournette, Christian McCaffrey, Corey Davis, Deshaun Watson, Joe Mixon, Mitchell Trubisky, Dalvin Cook, Patrick Mahomes, O.J. Howard, Mike Williams, Kareem Hunt, Samaje Perine, DeShone Kizer, John Ross
+
+2018, one QB: Saquon Barkley, Royce Freeman, Kerryon Johnson, Sony Michel, Rashaad Penny, Ronald Jones II, Nick Chubb, Calvin Ridley, D.J. Moore, Michael Gallup, Courtland Sutton, Christian Kirk, Anthony Miller, Baker Mayfield
+2018, superflex: Saquon Barkley, Royce Freeman, Baker Mayfield, Kerryon Johnson, Sam Darnold, Josh Rosen, Sony Michel, Lamar Jackson, Rashaad Penny, Ronald Jones II, Josh Allen, Nick Chubb, Calvin Ridley, D.J. Moore
+
+How far the old stand-in was from these orders over the first 36: 2011 8.2/7.2, 2012 7.9/7.3, 2013 10.4/10.1, 2014 9.8/10.4, 2015 7.9/6.4, 2016 10.1/9.3, 2017 6.8/7.2, 2018 7.4/6.4 (one QB / superflex)

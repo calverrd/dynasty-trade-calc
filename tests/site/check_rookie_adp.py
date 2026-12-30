@@ -31,4 +31,25 @@ ok(not re.search(r"Secret|user-|\bD\d|\bL\d+\"", open(F).read()) and "Secret" no
 n1 = len(hits); hits.clear(); D["L3"] = dr(3, swap(base[:14]), "drafting"); r = go(); P = {p[0]: p for p in json.load(open(F))["classes"][str(Y)]["sf"]["p"]}
 ok("/draft/D1/picks" not in hits and "/league/L1/drafts" not in hits and "/draft/D3/picks" in hits and P["Fr1 Lr1"][2] == g(1, 2, 2), f"second run: finished drafts aren't read again ({n1} calls, then {len(hits)}), the live one is, and its new picks count", str(hits))
 b4 = open(F).read(); r = go(2031); ok(r.returncode == 0 and open(F).read() == b4 and "isn't over yet" in r.stdout, "a class whose NFL draft isn't over: nothing read, file unchanged", r.stdout + r.stderr)
+# the evening itself: 3 drafts finished, 77 still in their first round. A man all three finished ones took at 18 is in the list; one taken in 2 of 60 finished drafts isn't (under 5%), one in 3 of 60 is
+sys.path.insert(0, f"{ROOT}/scripts/drafts"); import rookie_adp as A
+men = lambda ids: {p: (i + 1, p, "WR") for i, p in enumerate(ids)}; full = [f"m{i}" for i in range(1, 49)]; eve = [{"T": 48, "c": 48, "picks": men(full)}] * 3 + [{"T": 48, "c": 8, "picks": men(full[:8])}] * 77; q = {r[0]: r for r in A.average(eve)["p"]}
+ok(q.get("m18", [0] * 5)[2:] == [18.0, 0.037, 3] and len(q) == 48 and q["m1"][4] == 80, "77 drafts in their first round don't hide a man the 3 finished ones took at 18", str(q.get("m18")))
+rare = lambda k: {r[0] for r in A.average([{"T": 49, "c": 49, "picks": men(full + ["late"])}] * k + [{"T": 49, "c": 49, "picks": men(full + ["other"])}] * (60 - k))["p"]}
+ok("late" not in rare(2) and "late" in rare(3), "among finished drafts the cut is still 5%: 2 of 60 isn't listed, 3 of 60 is")
+# the half-hourly lines (rookie-adp.yml): every half hour from 3:20 to 11:50 pm Central on the draft's last day, whichever day that is; on any other day they read nothing
+from datetime import datetime, timedelta, timezone
+yml = open(f"{ROOT}/.github/workflows/rookie-adp.yml").read(); half = [c for c in re.findall(r'cron: "([^"]+)"', yml) if c.startswith("20,50 ")]
+fits = lambda f, v: any((int(a.split("-")[0]) <= v <= int(a.split("-")[-1])) for a in f.split(","))
+fires = lambda t: any(fits(h, t.hour) and fits(d, t.day) and fits(m, t.month) and str(t.minute) in mi.split(",") for mi, h, d, m, _w in (c.split() for c in half))
+gaps, late, stray = [], [], []; ends0 = dict(A.DRAFT_END)
+for d in range(7):
+    end = datetime(2027, 4, 25, tzinfo=timezone.utc) + timedelta(days=d); A.DRAFT_END[2027] = end.strftime("%Y-%m-%d"); first = end + timedelta(hours=20, minutes=20)
+    for i in range(18): t = first + timedelta(minutes=30 * i); (gaps if not fires(t) else late if not (A.evening(2027, t.timestamp()) and A.evening(2027, t.timestamp() + 80 * 60)) else []).append(t.isoformat())
+    for h in range(24 * 10): t = datetime(2027, 4, 24, 0, 20, tzinfo=timezone.utc) + timedelta(hours=h); (stray.append(t.isoformat()) if fires(t) and A.evening(2027, t.timestamp()) and not first <= t <= first + timedelta(hours=8, minutes=30) else None)
+A.DRAFT_END.clear(); A.DRAFT_END.update(ends0)
+ok(len(half) == 4 and not gaps and not late and not stray and "SCHEDULE: ${{ github.event.schedule }}" in yml, "the half-hourly lines cover 3:20 to 11:50 pm Central for a draft ending on any day from April 25 to May 1, a job 80 minutes late still reads, and no other day does", [gaps[:3], late[:3], stray[:3]])
+ok(re.search(r"- name: Commit if anything changed.*\n\s+if: \$\{\{ !cancelled\(\) \}\}", yml), "the experts' order is committed also when the drafts couldn't be read")
+b4 = open(F).read(); hits.clear(); env["SCHEDULE"] = half[0]; r = go(); n_e = len(hits); hits.clear(); env["SCHEDULE"] = "5 */2 25-30 4 *"; r2 = go()
+ok(r.returncode == 0 and n_e == 0 and "two-hourly reads are enough" in r.stdout and len(hits) > 0, f"started by a half-hourly line on another day it asks Sleeper for nothing; by a two-hourly one it reads ({len(hits)} calls)", r.stdout + r.stderr)
 shutil.rmtree(T); srv.shutdown(); print(f"\n{sum(res)} passed, {len(res) - sum(res)} failed"); sys.exit(0 if all(res) else 1)
