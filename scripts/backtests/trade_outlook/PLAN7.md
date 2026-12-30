@@ -61,3 +61,24 @@ Trials on dealt results only, while the code was written.
 7. Six tags: by luck alone about one run in four has a tag that HOLDS, and about as many one that goes the WRONG WAY (10 and 12 in 40 deals).
 8. **The contender's tags are close to a foregone HOLDS.** They say this season's price knows more about this season than the dynasty price does, which J73 already showed. Their size, and the new list, are the news.
 9. A third-year man's odds are from the end of his rookie year, two summers old, and from before the page's holds.
+
+## Result (Dec 30 2026, once, commit f8e9de9c, after Fable's RUN; out/tags.txt)
+Nine summers, 2015-2023, results through 2025; a figure is in % of what the men's prices usually bring, against the men priced beside them.
+
+| Tag | Points beyond the men beside them (90% range) | Summers | The right way, beside those without it | Men | Verdict |
+|---|---|---|---|---|---|
+| Contender BUY | +53% [+39, +68] | 9 of 9 | 49% / 35% | 210 | **HOLDS** |
+| Contender SELL | -33% [-42, -25] | 9 of 9 | 76% / 59% | 259 | **HOLDS** |
+| Rebuilder BUY, the young one | -11% [-33, +10] | 4 of 9 | 37% / 35% | 54 | not shown |
+| Rebuilder SELL, age | -48% [-74, -21] | 8 of 9 | 75% / 64% | 93 | **HOLDS** |
+| Rebuilder SELL, WR / TE 28+ dearer this season | 0% [-45, +45] | 4 of 9 | 68% / 65% | 57 | not shown |
+| Rebuilder SELL, price ahead of the production | -38% [-57, -20] | 7 of 9 | 71% / 64% | 119 | **HOLDS** |
+
+- **Contender BUY and SELL do what they say this season,** by a wide margin, every summer. As point 8 of the errors says, that was close to foregone; the size is the news. Half the BUYs still did no better than their price: the average comes from those who did.
+- **The contender's BUY costs value later:** those men were 11% behind at the market two summers later, and the contender's SELLs 11% ahead. The page's two columns say that already.
+- **The rebuilder's age SELL and the price-ahead SELL hold** in points over seasons two and three.
+- **The young BUY isn't shown in points.** The men it names did gain at the market two summers later (+21%; that figure was seen before filing, no rule). So it reads as a bet on price, not on points, and the page should say which.
+- **The age-28 SELL isn't shown.** With half a range of 45% this test couldn't have seen it either way.
+- **No list picked by points beats today's.** Contenders: worse than the tags in 8 of 9 summers (BUY) and 9 of 9 (SELL). A rebuilder's points BUY list was ahead (+30 points of %, 6 of 9 summers), but its low end is -23, and the plan said beforehand it couldn't pass in practice. Rebuilder SELL: worse.
+
+**What follows, by the rule above** (nothing live changes before Week 18). The page may say the four tags held, with their sizes. The tooltips of the young BUY and the age-28 SELL will say they haven't been shown to score more, or less, in seasons two and three; whether they stay is on the January list for the owner.
