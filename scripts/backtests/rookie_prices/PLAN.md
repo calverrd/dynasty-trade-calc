@@ -30,7 +30,7 @@ Free men (past the deep leagues' QB 53, RB 92, WR 118, TE 50) after Weeks 4, 8, 
 | 15% | 61%: 21 / 14 / **1** | 64%: 14 / 7 / **1** | 54%: 10 |
 | 25% | 67%: 33 / 22 / **1** | 72%: 31 / 22 / **1** | 55%: 17 |
 
-Three of 40 for a chip that knows nothing looked too many, so 240 more empty deals were run: BUY passed 0, SELL 1, the chip 6 (2.5%, where its share of the 5% is 1.7%). Any of the three passes by luck in 3 deals of 100, under the 5 the plan allows. The chip's is the least strict of the three: it has three points to pass where the others have six.
+Three of 40 for a chip that knows nothing looked too many, so 240 more empty deals were run (`trial.py REPO PRICES 240 empty`): BUY passed 0, SELL 1, the chip 6 (2.5%, where its share of the 5% is 1.7%). Any of the three passes by luck in 3 deals of 100, under the 5 the plan allows. The chip's is the least strict of the three: it has three points to pass where the others have six.
 
 The bold ones are the slow expert, who has to fail: 5 of 240 got through. So only a big edge is found for sure, and one that arrives fast is found less often. A fail beside a share of 55 to 62% means "too few to tell", not "wrong", and will be written that way.
 
