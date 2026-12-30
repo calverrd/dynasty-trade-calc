@@ -1,0 +1,35 @@
+ok   the answer itself gets every pair
+ok   backwards gets none
+ok   all the same is half
+ok   only men of one class are put side by side
+ok   a pair counts by the points between them
+ok   the same as the lab's own pairs()
+ok   a page against itself is 0
+ok   stops 1 and 2 need both targets behind and one of them clear
+ok   behind in every one of 12 classes is 1 pattern in 4,096; level is half and up; ahead in all of them is 1
+ok   two pages as good as each other: nothing fires
+ok   2.0 much worse: stop 1 at every position, at both times
+ok   2.0 better: nothing fires
+ok   both worse than draft order: stop 2 and no stop 1
+ok   noise on 2.0's odds fires stop 1 (what the last lines of the run use)
+ok   a man without the original's odds early on is left out of those games only
+ok   the season's end is graded on the season's end
+ok   80% and 32 of 40 is as said
+ok   80% and 20 of 40 isn't
+ok   nor is 40 of 40
+ok   said and did are counted
+ok   odds that are right: stop 3 stays quiet
+ok   odds pushed up: stop 3 fires
+ok   the original's odds never fire stop 3
+ok   knowing nothing takes nothing off the error, knowing it all takes nearly all
+ok   a man only the original has is a stop, one of a class held back on purpose isn't
+ok   prospects, both as good: no stop 1 or 2
+ok   prospects, 2.0 much worse: stop 1
+ok   leads turned round by luck seldom fire a stop (4 of 60)
+ok   the rookie pages line up, every weekly number equal to the page's
+ok   the prospect pages line up
+ok   nobody after the last finished class is graded
+ok   one weekly number changed on the page is caught
+ok   a man taken off the page is reported
+ok   it won't write over a result
+34 of 34 passed

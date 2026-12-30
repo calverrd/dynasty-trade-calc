@@ -35,7 +35,7 @@ and stop. Every test keeps its own PLAN.md, and that file's rule decides the tes
 ## Step 0. Before Jan 10: file what will be tested on the end of 2026
 A rule written after the answer is no test. These have a reason to run and no filed plan yet:
 - [x] **Usage 2.0 against Movers on 2026**: J84, filed Dec 30 (`scripts/backtests/usage_moves/PLAN9.md`, `jan2026.py`). Two looks. Runs in step 4, before the stats files are rebuilt.
-- [ ] **2.0 against the originals,** both pages, side by side (step 5), with what would stop the swap.
+- [x] **2.0 against the originals,** both pages, side by side (step 5), with what would stop the swap: J85, filed Dec 30 (`scripts/backtests/swap_check/`). A check, not a look: it picks nothing.
 - [ ] **Old Out tags** on the Tuesday runs of Weeks 14-18 (J29); **the ranges repair** (J60 with the TE and WR floors); **the weather shares** on the number shown now (J45 a).
 - [x] **The rest-of-season model from 2011**: J83, filed Dec 30 (`scripts/backtests/ros_start/`). One look.
 - [ ] A count of the looks these use against the year's eight (REGISTER).
@@ -87,7 +87,7 @@ Runs beside step 3; the two share nothing.
 1. **Rebuild the lab on the finished season.** `rookies_v2/build.py` has three dates in it: `NOW` (the season), `done = NOW - 1` (the last finished season) and `SHUT = 2024` (the first class whose results stay blank). After
    step 3 the last two move to 2026 and 2025. The classes of 2025 and 2026 stay shut. The file's hash changes, so every grader that checks it has to be finished first.
 2. **Refit both 2.0 models** with the class of 2024 in, and with whatever step 3 settled. Mend the Combine forty flags in the same rebuild (section 16).
-3. **The side-by-side check for the owner** (step 0 files it): the same rookies, the same weeks, both pages graded on the label they claim, and both against draft order. On record today: Prospects 2.0 puts hits in order
+3. **The side-by-side check for the owner** (J85: `python3 scripts/backtests/swap_check/lab.py --run january.txt`, once, after the refit; its PLAN.md says what would stop the swap): the same rookies, the same weeks, both pages graded on the label they claim, and both against draft order. On record today: Prospects 2.0 puts hits in order
    slightly worse than the original (AUC WR .822 against .833, RB .863 against .870, TE .869 against .884) and about as well as draft order. The case for it is one meaning across pages, not better picks. Say so again.
 4. **A second build by someone else.** `beta_confirm/rookies.py` is a second build of the **old** Years 1-3 odds and now refuses. `rookies_y24_asbuilt.py` is Fable's second build of the odds before the forms were averaged.
    So what's live has no second build yet. Fable, before the swap.
