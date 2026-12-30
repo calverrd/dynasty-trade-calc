@@ -57,6 +57,23 @@ def diff(A, B, kind):
     a, b = h(A), h(B); g = np.random.default_rng(11); d = [a[g.integers(0, len(a), len(a))].mean() - b[g.integers(0, len(b), len(b))].mean() for _ in range(DRAWS)]
     lo, hi = np.percentile(d, [5, 95]); print(f'  ours less theirs: {100 * (a.mean() - b.mean()):+.1f} points [{100 * lo:.0f}, {100 * hi:.0f}] -> {"ours" if lo > 0 else "theirs" if hi < 0 else "can" + chr(39) + "t tell"}')
 
+# guide A's own way of keeping score (amendment 1): points a game against what that draft spot has usually given, 8 games or more, missed games not counted. Report only.
+MIN_G = 8                 # the guide's own cut
+GAPS = (2.0, 4.0)         # the guide's own two marks, points a game either side
+def per_game(r):
+    x = [v[0] for w, v in r['wk'].items() if w <= F.WEEKS]; return float(np.mean(x)) if len(x) >= MIN_G else None
+def curves(ok, season):
+    """Expected points a game by position and draft spot, from the seasons before this one."""
+    out = {}
+    for p in POS:
+        q = [r for r in ok if r['season'] < season and r['pos'] == p and per_game(r) is not None]; out[p] = np.polyfit(np.log([r['adp'] for r in q]), [per_game(r) for r in q], 2)
+    return out
+def gap(r, C): return None if per_game(r) is None else per_game(r) - float(np.polyval(C[r['season']][r['pos']], np.log(r['adp'])))
+def their_way(label, q, C, kind):
+    g = [x for x in (gap(r, C) for r in q) if x is not None]
+    if not g: return print(f'  {label:<34} none with {MIN_G} games')
+    s = -1 if kind == 'avoid' else 1; print(f'  {label:<34} {MIN_G}+ games {len(g):>3} of {len(q)} | {np.mean(g):+.2f} a game | ' + ' | '.join(f'{"" if s > 0 else "-"}{m:.0f} or {"more" if s > 0 else "worse"} {100 * np.mean([s * x >= m for x in g]):.0f}%' for m in GAPS))
+
 def selftest(rows, ok, coef):
     n = 0
     def check(c, w):
@@ -67,6 +84,10 @@ def selftest(rows, ok, coef):
     t = [r for r in ok if 2023 <= r['season'] <= 2025 and r['adp'] <= 120]; R = random.Random(3); m = np.mean([np.mean([vs(r) > 0 for r in R.sample(t, 40)]) for _ in range(400)])
     check(abs(m - np.mean([vs(r) > 0 for r in t])) < .03, 'random lists land on everyone')
     got, miss = find([['Nobody Atall', 'WR'], [t[0]['name'], t[0]['pos']]], [r for r in rows if r['season'] == t[0]['season']]); check(miss == ['Nobody Atall'] and got == [t[0]] or got[0]['name'] == t[0]['name'], 'a made-up name is reported')
+    # guide A's way: the curve fits its own seasons, a price rise raises what's expected, and seven games is no grade
+    C = {2026: curves(ok, 2026)}; old = [r for r in ok if r['season'] < 2026 and per_game(r) is not None]; m = [per_game(r) - float(np.polyval(C[2026][r['pos']], np.log(r['adp']))) for r in old]; check(abs(np.mean(m)) < .01, 'the curve fits its own seasons')
+    for p in POS: check(np.polyval(C[2026][p], np.log(10)) > np.polyval(C[2026][p], np.log(60)) > np.polyval(C[2026][p], np.log(150)), 'an early pick is expected to score more')
+    r = old[0]; few = dict(r, wk=dict(list(sorted(r['wk'].items()))[:MIN_G - 1])); check(per_game(few) is None and per_game(r) is not None, 'too few games is no grade'); late = dict(r, wk={16: (99, 99), 17: (99, 99), **{w: (1, 1) for w in range(1, 9)}}); check(per_game(late) == 1, 'Weeks 16 on are not read')
     # against the site's saved record
     rec = {e['season']: e for e in json.load(open(f'{LAB}/repo/data/preseason_model.json'))['record']}; off = []
     for s, e in rec.items():
@@ -83,8 +104,8 @@ if __name__ == '__main__':
     if '--selftest' in sys.argv: sys.exit()
     L = {int(y): v for y, v in json.load(open(f'{LAB}/private/lists.json')).items()}
     mine = {s: ours([r for r in ok if r['season'] == s], coef[s]) for s in range(F.RECORD_FROM, 2027)}
-    usable = {id(r) for r in ok}
-    for title, seasons, books in (('guide A, 2023-2025', (2023, 2024, 2025), ('guide A',)), ('guide B, 2026', (2026,), ('guide B',)), ('guide C, 2026 (its top five)', (2026,), ('guide C',))):
+    usable = {id(r) for r in ok}; C = {s: curves(ok, s) for s in (2023, 2024, 2025, 2026)}
+    for title, seasons, books in (('guide A, 2023-2025', (2023, 2024, 2025), ('guide A',)), ('guide A, 2026', (2026,), ('guide A',)), ('guide B, 2026', (2026,), ('guide B',)), ('guide C, 2026 (its top five)', (2026,), ('guide C',))):
         print(f'\n== {title}'); T = [r for r in ok if r['season'] in seasons]
         for kind in ('target', 'avoid', 'dart'):
             got, miss, out, wrong, deep = [], [], 0, 0, 0
@@ -98,6 +119,8 @@ if __name__ == '__main__':
             line('theirs', got, kind); O = [r for s in seasons for r in mine[s][kind]]; line('ours, same seasons', O, kind)
             pool = [r for r in T if (r['adp'] > 120) == (kind == 'dart')]; line('everyone in those rounds', pool, kind)
             if kind == 'dart': line('straight off draft position', [r for s in seasons for r in by_adp([x for x in ok if x['season'] == s], [g for g in got if g['season'] == s])], kind)
+            if books == ('guide A',):
+                print('  -- the guide\'s own way of scoring it'); [their_way(a, b, C, kind) for a, b in (('theirs', got), ('ours, same seasons', O), ('everyone in those rounds', pool))]
             diff(O, got, kind); print(f'  named by both: {len({id(r) for r in O} & {id(r) for r in got})}')
     print('\n== ours, 2016-2026, for scale')
     for kind in ('target', 'avoid', 'dart'): line(kind, [r for s in mine for r in mine[s][kind]], kind)

@@ -57,3 +57,15 @@ Rookies 2.0 work, whose January exam those classes are.
 - **First run, Dec 30.** Self-tests 16 of 16; our own record rebuilt entry for entry (66 of 66). Six headings of guide A name two players at once and were counted as not found. `find` splits
   them now, and the count of names drafted after pick 200 (no grade there) is printed. Run again the same day. Nothing else changed. Results: with the owner. Fable, the same day: sound, "can't tell" is the right reading on all five lines, with the three notes above.
   Small things left as they are: "named" counts headings and the other counts split names, so that line doesn't add up; a two-name heading gives both men the heading's position.
+
+## Amendment 1 (Dec 30 2026, filed with its code before its run): guide A's 2026 lists
+
+The owner added guide A's 2026 edition. 2026 is the one season our own signals never saw, so it is the fairest season to put the two side by side.
+
+- **The lists:** its last version (Sep 4, 2026), read by headings. A man its own update log took off, and didn't put back, is out: 80 headings, 22 taken off, 58 left (20 targets, 16 avoids, 22 darts).
+  This is kinder to the guide than J87's first run was: the 2023 to 2025 lists were its August versions as printed.
+- **The grade:** the same as above, nothing changed. The verdict line is the same: a winner only if the range of the difference leaves out zero.
+- **Beside it, report only: the guide's own way.** Points a game (8 games or more, missed games not counted) against what that draft spot gave in the seasons before (2012 on, a curve by position), with
+  its two marks, 2 and 4 points either side. It counts a hurt player's good games as good; ours counts his missed weeks at waiver level. Printed for guide A's four seasons.
+- **What was known before this run:** ours in 2026 (65% of 23 targets), and guides B and C. Guide A's 2026 result was not. The lists were matched to the player table first (one dart has no draft price).
+- 2026 is Weeks 1-15. One season, 58 names: "can't tell" is the likely answer.
