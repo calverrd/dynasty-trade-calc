@@ -1,0 +1,15 @@
+stamp: partner.py, commit 3715181f at 2026-12-29T22:14:52-06:00; real results; 432 of 432 teams, summers 2015-2023, results through 2025
+
+CONTENDERS, this season: 216 teams, 11.0 partners each (12 teams); a partner's five trades did -0.29% for me on average
+  the page's fit score: order against what they did +0.016 [-0.030, +0.062] (95% each way), 5 of 9; A +0.015, B +0.037, C +0.012, D +0.021; against the partner's own gain +0.079; the top third of partners over all +0.03 [-0.09, +0.15], 5 of 9 points of %  => FAILS on low end above 0, 7 of 9
+  the Finder's own score of its five best ideas there: order against what they did +0.032 [-0.008, +0.072] (95% each way), 5 of 9; A -0.032, B +0.060, C +0.088, D +0.039; against the partner's own gain +0.062; the top third of partners over all +0.15 [+0.02, +0.28], 6 of 9 points of %  => FAILS on low end above 0, 7 of 9, every 12-team type
+  what those five add to my lineup by our reading: order against what they did +0.237 [+0.175, +0.298] (97.5% each way), 9 of 9; A +0.275, B +0.317, C +0.211, D +0.224; against the partner's own gain -0.106; the top third of partners over all +0.63 [+0.47, +0.80], 9 of 9 points of %  => FAILS on not at the partner's cost
+  the Finder's own score of its five best ideas there, over the fit score: +0.016 [-0.012, +0.043], 6 of 9  => FAILS
+  what those five add to my lineup by our reading, over the fit score: +0.221 [+0.147, +0.294], 9 of 9  => FAILS
+
+REBUILDERS, seasons two and three: 216 teams, 11.0 partners each (12 teams); a partner's five trades did +0.58% for me on average
+  the page's fit score: order against what they did +0.078 [+0.014, +0.142] (95% each way), 6 of 9; A +0.078, B +0.006, C +0.068, D +0.089; against the partner's own gain +0.042; the top third of partners over all +0.19 [+0.04, +0.33], 7 of 9 points of %  => FAILS on 7 of 9
+  the Finder's own score of its five best ideas there: order against what they did +0.031 [-0.020, +0.082] (95% each way), 6 of 9; A +0.013, B +0.008, C +0.027, D +0.054; against the partner's own gain +0.011; the top third of partners over all +0.09 [-0.00, +0.18], 7 of 9 points of %  => FAILS on low end above 0, 7 of 9, 2021-2023
+  what those five add to my lineup by our reading: order against what they did +0.053 [-0.022, +0.129] (97.5% each way), 7 of 9; A +0.130, B +0.157, C -0.029, D +0.060; against the partner's own gain -0.013; the top third of partners over all +0.21 [+0.09, +0.33], 8 of 9 points of %  => FAILS on low end above 0, every 12-team type, not at the partner's cost
+  the Finder's own score of its five best ideas there, over the fit score: -0.047 [-0.147, +0.053], 5 of 9  => FAILS
+  what those five add to my lineup by our reading, over the fit score: -0.025 [-0.088, +0.039], 3 of 9  => FAILS
