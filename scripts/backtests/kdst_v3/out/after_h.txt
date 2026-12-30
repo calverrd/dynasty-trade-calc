@@ -1,0 +1,20 @@
+# Actual minus K2 (walk-forward), kicker points a game: mean (standard error, n). Weeks 3+; 2026 = Weeks 3-15
+2004-2017
+   retractable  all +0.29 (0.18, 648)   home kicker +0.36 (0.25, 324)   visiting kicker +0.21 (0.26, 324)
+   fixed dome   all -0.15 (0.14, 975)   home kicker -0.42 (0.19, 488)   visiting kicker +0.13 (0.21, 487)
+   outdoors     all +0.03 (0.06, 4652)   home kicker +0.10 (0.09, 2326)   visiting kicker -0.04 (0.09, 2326)
+2018-2025
+   retractable  all +0.59 (0.20, 586)   home kicker +0.53 (0.29, 293)   visiting kicker +0.65 (0.26, 293)
+   fixed dome   all +0.07 (0.20, 612)   home kicker -0.09 (0.27, 306)   visiting kicker +0.23 (0.29, 306)
+   outdoors     all -0.24 (0.09, 2541)   home kicker -0.23 (0.12, 1270)   visiting kicker -0.25 (0.12, 1271)
+2026-2026
+   retractable  all +0.78 (0.59, 56)   home kicker +0.80 (0.90, 28)   visiting kicker +0.75 (0.79, 28)
+   fixed dome   all -0.48 (0.55, 74)   home kicker -0.91 (0.76, 37)   visiting kicker -0.04 (0.81, 37)
+   outdoors     all +0.17 (0.30, 254)   home kicker +0.10 (0.41, 127)   visiting kicker +0.23 (0.43, 127)
+2004-2026
+   retractable  all +0.45 (0.13, 1290)   home kicker +0.46 (0.18, 645)   visiting kicker +0.43 (0.18, 645)
+   fixed dome   all -0.08 (0.11, 1661)   home kicker -0.32 (0.15, 831)   visiting kicker +0.16 (0.16, 830)
+   outdoors     all -0.06 (0.05, 7447)   home kicker -0.01 (0.07, 3723)   visiting kicker -0.10 (0.07, 3724)
+
+By stadium's home team, 2004-2026, both kickers: ARI +0.21 (296)  ATL +1.22 (138)  DAL +0.63 (258)  HOU +0.39 (326)  IND +0.20 (266)  SF +0.48 (6)
+By stadium's home team, 2018-2026, visiting kicker only: ARI +1.45 (63)  ATL +1.43 (62)  DAL +0.55 (64)  HOU -0.25 (65)  IND +0.10 (64)  SF +1.83 (3)

@@ -1,0 +1,14 @@
+League A same position, our odds and the price disagree, both in the market's first 36
+  all    n 323: our man better 126, theirs 97, even 100 (57% of the decided); mean +15, classes ours ahead 10/13
+  WR     n 208: our man better 69, theirs 72, even 67 (49% of the decided); mean -9, classes ours ahead 7/13
+  real prices 2019-23 n 174: our man better 73, theirs 55, even 46 (57% of the decided); mean +7, classes ours ahead 3/5
+  the list sided with us    n 140: our man better 62, theirs 35, even 43 (64% of the decided); mean +21, classes ours ahead 12/13
+  the list sided with price n 183: our man better 64, theirs 62, even 57 (51% of the decided); mean +9, classes ours ahead 10/13
+  ... and real prices        n 95: our man better 33, theirs 36, even 26 (48% of the decided); mean -3, classes ours ahead 3/5 | WR n 57: our man better 16, theirs 28, even 13 (36% of the decided); mean -39, classes ours ahead 0/5
+League C same position, our odds and the price disagree, both in the market's first 36
+  all    n 366: our man better 89, theirs 88, even 189 (50% of the decided); mean +2, classes ours ahead 7/13
+  WR     n 262: our man better 60, theirs 70, even 132 (46% of the decided); mean -5, classes ours ahead 8/13
+  real prices 2019-23 n 195: our man better 46, theirs 51, even 98 (47% of the decided); mean -4, classes ours ahead 1/5
+  the list sided with us    n 174: our man better 45, theirs 35, even 94 (56% of the decided); mean +2, classes ours ahead 7/13
+  the list sided with price n 192: our man better 44, theirs 53, even 95 (45% of the decided); mean +2, classes ours ahead 7/13
+  ... and real prices        n 95: our man better 21, theirs 31, even 43 (40% of the decided); mean -5, classes ours ahead 2/5 | WR n 68: our man better 14, theirs 25, even 29 (36% of the decided); mean -20, classes ours ahead 2/5

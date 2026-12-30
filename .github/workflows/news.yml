@@ -1,0 +1,41 @@
+name: Player news
+
+# (Dec 25 2026, owner: "Build the news tab") Looks at RotoWire's free NFL feed for the player card's News tab (scripts/news/watch.py) and saves new headlines to the branch news-data, never to main: a commit to main
+# rebuilds the site. The feed holds only its five newest notes. A look takes seconds; when three or more notes are new it stays, two hours at the most, until they stop coming.
+# The first version watched all day. Gemini pointed out that GitHub's terms ask that Actions not carry a load out of proportion to its use, or stand in for a server, and every daily update here runs on Actions. This one uses about
+# 3 1/2 hours a day in season on the Dec 24 trial's notes, and loses under 1 of 43; on a made-up Sunday about 1 in 6 (NUMBERS N233).
+# To stop it: Actions -> Player news -> "..." -> Disable workflow. The tab keeps the notes it has.
+on:
+  schedule:                   # GitHub starts these late, typically by 49 minutes here, but as often
+    - cron: "4,19,34,49 0-6,12-23 * 1,2,9-12 *"     # in season: every 15 minutes, 6am to 1am Central
+    - cron: "41 0-6,12-23 * 3-8 *"                  # March to August: every hour
+  push:                       # the first look, and after a change here
+    branches: [main]
+    paths: ["scripts/news/**", ".github/workflows/news.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# one at a time: two would each save the same notes. One that comes while another is staying waits for it
+concurrency:
+  group: player-news
+  cancel-in-progress: false
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 135      # a stay is 120 at the most
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: src
+          sparse-checkout: scripts/news
+
+      - uses: actions/checkout@v6
+        with:
+          ref: news-data
+          path: out
+
+      - name: Look at the feed
+        run: python3 -u src/scripts/news/watch.py out --push

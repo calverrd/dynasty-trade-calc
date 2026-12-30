@@ -1,0 +1,24 @@
+82 lineup checks read; 8 totals 0.1 apart because a player sits exactly on a rounding edge (counted as the same)
+  PASS the set lineup's total: 82 compared, 82 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  MISS the best lineup's total, players who can start: 82 compared, 72 the same as printed, typical gap 0.545 (median 0.000), biggest 17.10 League A team 3 (mine 80.30, page 97.40)
+        League A team 3: mine 80.300, page 97.400, gap -17.100
+        League A team 2: mine 119.300, page 126.900, gap -7.600
+        League B team 18: mine 87.500, page 92.000, gap -4.500
+   10 teams' best lineup on the page has a player from the taxi squad or injured reserve in it (by league: {'A': 6, 'B': 4}):
+        17.1 League A team 3 ['Fernando Mendoza 21.5 (taxi)']
+        7.6 League A team 2 ['Will Howard 13.7 (taxi)']
+        4.5 League B team 18 ['Pat Bryant 13.1 (taxi)']
+        3.1 League B team 8 ['Roman Wilson 3.1 (taxi)']
+        3.0 League B team 12 ['Kyle Williams 3.0 (taxi)']
+        2.8 League A team 11 ['Pat Bryant 13.1 (taxi)']
+        2.4 League B team 14 ['Josh Cameron 6.9 (taxi)']
+        1.6 League A team 9 ['Malachi Fields 8.4 (taxi)']
+        1.5 League A team 12 ['Matt Hibner 4.2 (taxi)']
+        1.0 League A team 6 ['Denzel Boston 9.4 (taxi)']
+   counted as 0 on the page though Sleeper projects him as a receiver (filed under his defensive position): [('League A team 5', 'Travis Hunter', 3.5), ('League B team 19', 'Travis Hunter', 3.5), ('League C team 12', 'Travis Hunter', 3.5)]
+  PASS the best lineup's total, taxi and IR counted as the page does: 82 compared, 82 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS who goes in (same pool as the page): 82 compared, 82 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS each call's gap: 172 compared, 172 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS each call's percent: 172 compared, 172 the same as printed, typical gap 0.000 points (median 0.000), biggest 0.00 points
+  PASS each call's word: 103 compared, 103 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS close calls really are coin flips: 69 compared, 69 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00

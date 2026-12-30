@@ -1,0 +1,59 @@
+==== QB: best season of Years 1-3, 20+ ====
+drafted QBs, classes 2011-2023: 150 players, 30 at 20+, 38 at 16+
+
+each class held out (150 players)
+  new          log loss 20+ 0.3228  16+ 0.3372  all marks 0.3174  AUC 20+ 0.873  16+ 0.881
+  draft slot   log loss 20+ 0.3486  16+ 0.3675  all marks 0.3354  AUC 20+ 0.849  16+ 0.847
+  current      log loss 20+ 0.3295  16+ 0.3410  all marks 0.3189  AUC 20+ 0.868  16+ 0.876
+  new minus draft slot, 20+: -0.0259 (-7.4%)  90% range -0.0543 to +0.0024  better in 8 of 13 classes
+  new minus draft slot, all: -0.0179 (-5.4%)  90% range -0.0412 to +0.0060  better in 9 of 13 classes
+  new minus current, 20+: -0.0067 (-2.0%)  90% range -0.0139 to +0.0015  better in 9 of 13 classes
+  new minus current, all: -0.0015 (-0.5%)  90% range -0.0087 to +0.0081  better in 7 of 13 classes
+
+forward in time: earlier classes only, 2015 on (102 players)
+  new          log loss 20+ 0.3165  16+ 0.3330  all marks 0.3265  AUC 20+ 0.882  16+ 0.882
+  draft slot   log loss 20+ 0.3570  16+ 0.3720  all marks 0.3563  AUC 20+ 0.839  16+ 0.833
+  current      log loss 20+ 0.3275  16+ 0.3407  all marks 0.3287  AUC 20+ 0.871  16+ 0.884
+  new minus draft slot, 20+: -0.0405 (-11.3%)  90% range -0.0663 to -0.0168  better in 8 of 9 classes
+  new minus draft slot, all: -0.0299 (-8.4%)  90% range -0.0487 to -0.0130  better in 8 of 9 classes
+  new minus current, 20+: -0.0110 (-3.4%)  90% range -0.0206 to +0.0010  better in 7 of 9 classes
+  new minus current, all: -0.0022 (-0.7%)  90% range -0.0127 to +0.0123  better in 6 of 9 classes
+
+the older classes, 2005-2010 (75 players, 2 at 20+), never trained on: the first form (with completion rate) failed here; this one was picked after seeing these classes, so it isn't a test
+  new          log loss 20+ 0.1879  16+ 0.3402  all marks 0.2618  AUC 20+ 0.938  16+ 0.798
+  draft slot   log loss 20+ 0.2153  16+ 0.3336  all marks 0.2577  AUC 20+ 0.942  16+ 0.782
+  current      log loss 20+ 0.2152  16+ 0.3584  all marks 0.2743  AUC 20+ 0.938  16+ 0.777
+  new minus draft slot, 20+: -0.0274 (-12.7%)  90% range -0.0568 to -0.0005  better in 5 of 6 classes
+  new minus draft slot, all: +0.0040 (+1.6%)  90% range -0.0082 to +0.0177  better in 4 of 6 classes
+  new minus current, 20+: -0.0273 (-12.7%)  90% range -0.0507 to -0.0069  better in 5 of 6 classes
+  new minus current, all: -0.0125 (-4.6%)  90% range -0.0191 to -0.0047  better in 5 of 6 classes
+
+tiers, by 20+ odds, each class held out: share of the tier at each mark or more
+  Blue Chip    50%+  n  22  said  70%   16/18/20/22/24/26:  86  77  73  50  36  27   any year:  86  77  77  64  41  36
+  Cornerstone  25%+  n  15  said  38%   16/18/20/22/24/26:  53  47  40  27  27  20   any year:  60  60  53  33  27  27
+  Upside       10%+  n  30  said  17%   16/18/20/22/24/26:  20  13  13   3   0   0   any year:  40  30  23  17   7   0
+  Longshot     0%+  n  83  said   5%   16/18/20/22/24/26:   6   5   5   4   1   0   any year:  10   7   6   5   4   1
+
+projected points: typical miss 5.18 (draft score alone 5.33), order inside a class 0.639 (0.618)
+
+==== QB: a season, any year of his career, 20+ ====
+drafted QBs, classes 2011-2023: 150 players, 37 at 20+, 48 at 16+
+
+each class held out (150 players)
+  new          log loss 20+ 0.3674  16+ 0.4228  all marks 0.3720  AUC 20+ 0.863  16+ 0.853
+  draft slot   log loss 20+ 0.3937  16+ 0.4508  all marks 0.3904  AUC 20+ 0.839  16+ 0.829
+  current      log loss 20+ 0.3803  16+ 0.4261  all marks 0.3745  AUC 20+ 0.851  16+ 0.851
+  new minus draft slot, 20+: -0.0263 (-6.7%)  90% range -0.0537 to +0.0024  better in 9 of 13 classes
+  new minus draft slot, all: -0.0185 (-4.7%)  90% range -0.0474 to +0.0145  better in 8 of 13 classes
+  new minus current, 20+: -0.0129 (-3.4%)  90% range -0.0218 to -0.0032  better in 10 of 13 classes
+  new minus current, all: -0.0026 (-0.7%)  90% range -0.0109 to +0.0074  better in 8 of 13 classes
+
+forward in time: earlier classes only, 2015 on (102 players)
+  new          log loss 20+ 0.3228  16+ 0.3801  all marks 0.3556  AUC 20+ 0.899  16+ 0.883
+  draft slot   log loss 20+ 0.3558  16+ 0.4249  all marks 0.3891  AUC 20+ 0.866  16+ 0.827
+  current      log loss 20+ 0.3377  16+ 0.3872  all marks 0.3587  AUC 20+ 0.888  16+ 0.886
+  new minus draft slot, 20+: -0.0331 (-9.3%)  90% range -0.0536 to -0.0130  better in 8 of 9 classes
+  new minus draft slot, all: -0.0335 (-8.6%)  90% range -0.0499 to -0.0162  better in 7 of 9 classes
+  new minus current, 20+: -0.0149 (-4.4%)  90% range -0.0274 to -0.0009  better in 7 of 9 classes
+  new minus current, all: -0.0032 (-0.9%)  90% range -0.0132 to +0.0112  better in 7 of 9 classes
+

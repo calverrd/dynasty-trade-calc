@@ -1,0 +1,114 @@
+   League A (superflex values, 1 a catch, TE +0.5): 478 players on the chart, not found in the files ['Chig Okonkwo', 'Kenny Gainwell', 'Matt Hibner', 'Zonovan Knight'], in the files but not on the chart ['Chigoziem Okonkwo', 'Kenneth Gainwell', 'Bam Knight', 'Matthew Hibner']
+  MISS League A (superflex values, 1 a catch, TE +0.5): the blend: 478 compared, 442 the same as printed (5 on a rounding edge), typical gap 0.418 (median 0.000), biggest 23.00 Anthony Richardson Sr. (mine 3533.00, page 3510.00)
+        Anthony Richardson Sr.: mine 3533.000, page 3510.000, gap +23.000
+        Cam Skattebo: mine 3938.000, page 3916.000, gap +22.000
+        James Conner: mine 797.000, page 786.000, gap +11.000
+        Sam Howell: mine 789.000, page 778.000, gap +11.000
+        Ben Sinnott: mine 1273.000, page 1264.000, gap +9.000
+        Calvin Ridley: mine 628.000, page 619.000, gap +9.000
+  PASS League A (superflex values, 1 a catch, TE +0.5): KTC and FantasyCalc as printed: 854 compared, 854 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  MISS League A (superflex values, 1 a catch, TE +0.5): KTC against FantasyCalc, percent: 365 compared, 352 the same as printed, typical gap 0.038 (median 0.000), biggest 2.00 Elijah Higgins (mine 25.00, page 27.00)
+        Elijah Higgins: mine 25.000, page 27.000, gap -2.000
+        Anthony Richardson Sr.: mine -20.000, page -19.000, gap -1.000
+        Ben Sinnott: mine 76.000, page 77.000, gap -1.000
+        Cam Skattebo: mine 1.000, page 2.000, gap -1.000
+  MISS League A (superflex values, 1 a catch, TE +0.5): position rank: 478 compared, 458 the same as printed, typical gap 0.042 (median 0.000), biggest 1.00 Ameer Abdullah (mine 118.00, page 117.00)
+        Ameer Abdullah: mine 118.000, page 117.000, gap +1.000
+        Anthony Richardson Sr.: mine 25.000, page 26.000, gap -1.000
+        Camden Brown: mine 175.000, page 174.000, gap +1.000
+        Colbie Young: mine 142.000, page 141.000, gap +1.000
+   League B (superflex values, 1 a catch, TE +0.5): 478 players on the chart, not found in the files ['Chig Okonkwo', 'Kenny Gainwell', 'Matt Hibner', 'Zonovan Knight'], in the files but not on the chart ['Chigoziem Okonkwo', 'Kenneth Gainwell', 'Bam Knight', 'Matthew Hibner']
+  MISS League B (superflex values, 1 a catch, TE +0.5): the blend: 478 compared, 442 the same as printed (5 on a rounding edge), typical gap 0.418 (median 0.000), biggest 23.00 Anthony Richardson Sr. (mine 3533.00, page 3510.00)
+        Anthony Richardson Sr.: mine 3533.000, page 3510.000, gap +23.000
+        Cam Skattebo: mine 3938.000, page 3916.000, gap +22.000
+        James Conner: mine 797.000, page 786.000, gap +11.000
+        Sam Howell: mine 789.000, page 778.000, gap +11.000
+        Ben Sinnott: mine 1273.000, page 1264.000, gap +9.000
+        Calvin Ridley: mine 628.000, page 619.000, gap +9.000
+  PASS League B (superflex values, 1 a catch, TE +0.5): KTC and FantasyCalc as printed: 854 compared, 854 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  MISS League B (superflex values, 1 a catch, TE +0.5): KTC against FantasyCalc, percent: 365 compared, 352 the same as printed, typical gap 0.038 (median 0.000), biggest 2.00 Elijah Higgins (mine 25.00, page 27.00)
+        Elijah Higgins: mine 25.000, page 27.000, gap -2.000
+        Anthony Richardson Sr.: mine -20.000, page -19.000, gap -1.000
+        Ben Sinnott: mine 76.000, page 77.000, gap -1.000
+        Cam Skattebo: mine 1.000, page 2.000, gap -1.000
+  MISS League B (superflex values, 1 a catch, TE +0.5): position rank: 478 compared, 458 the same as printed, typical gap 0.042 (median 0.000), biggest 1.00 Ameer Abdullah (mine 118.00, page 117.00)
+        Ameer Abdullah: mine 118.000, page 117.000, gap +1.000
+        Anthony Richardson Sr.: mine 25.000, page 26.000, gap -1.000
+        Camden Brown: mine 175.000, page 174.000, gap +1.000
+        Colbie Young: mine 142.000, page 141.000, gap +1.000
+   League C (1QB values, 1 a catch, TE +0): 478 players on the chart, not found in the files ['Chig Okonkwo', 'Kenny Gainwell', 'Matt Hibner', 'Zonovan Knight'], in the files but not on the chart ['Chigoziem Okonkwo', 'Kenneth Gainwell', 'Bam Knight', 'Matthew Hibner']
+  MISS League C (1QB values, 1 a catch, TE +0): the blend: 478 compared, 430 the same as printed (3 on a rounding edge), typical gap 1.006 (median 0.000), biggest 33.00 Chris Brooks (mine 1386.00, page 1353.00)
+        Chris Brooks: mine 1386.000, page 1353.000, gap +33.000
+        Tyler Huntley: mine 1045.000, page 1012.000, gap +33.000
+        Justin Joly: mine 1343.000, page 1311.000, gap +32.000
+        Tyler Goodson: mine 1415.000, page 1383.000, gap +32.000
+        Davis Mills: mine 420.000, page 391.000, gap +29.000
+        Erick All Jr.: mine 975.000, page 946.000, gap +29.000
+  PASS League C (1QB values, 1 a catch, TE +0): KTC and FantasyCalc as printed: 854 compared, 854 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  MISS League C (1QB values, 1 a catch, TE +0): KTC against FantasyCalc, percent: 364 compared, 345 the same as printed, typical gap 0.115 (median 0.000), biggest 4.00 Chris Brooks (mine 22.00, page 26.00)
+        Chris Brooks: mine 22.000, page 26.000, gap -4.000
+        Elijah Higgins: mine 26.000, page 30.000, gap -4.000
+        Erick All Jr.: mine 62.000, page 66.000, gap -4.000
+        Jacob Saylors: mine -14.000, page -10.000, gap -4.000
+  MISS League C (1QB values, 1 a catch, TE +0): position rank: 478 compared, 461 the same as printed, typical gap 0.038 (median 0.000), biggest 2.00 Elijah Higgins (mine 64.00, page 66.00)
+        Elijah Higgins: mine 64.000, page 66.000, gap -2.000
+        Cade Stover: mine 65.000, page 64.000, gap +1.000
+        Courtland Sutton: mine 100.000, page 99.000, gap +1.000
+        Erick All Jr.: mine 72.000, page 73.000, gap -1.000
+   League D (1QB values, 0.5 a catch, TE +0): 478 players on the chart, not found in the files ['Chig Okonkwo', 'Kenny Gainwell', 'Matt Hibner', 'Zonovan Knight'], in the files but not on the chart ['Chigoziem Okonkwo', 'Kenneth Gainwell', 'Bam Knight', 'Matthew Hibner']
+  MISS League D (1QB values, 0.5 a catch, TE +0): the blend: 478 compared, 425 the same as printed (4 on a rounding edge), typical gap 0.684 (median 0.000), biggest 21.00 Chris Brooks (mine 1387.00, page 1366.00)
+        Chris Brooks: mine 1387.000, page 1366.000, gap +21.000
+        Joe Flacco: mine 714.000, page 693.000, gap +21.000
+        Noah Fant: mine 1336.000, page 1315.000, gap +21.000
+        Tanner Koziol: mine 1146.000, page 1125.000, gap +21.000
+        Tyler Goodson: mine 1416.000, page 1395.000, gap +21.000
+        Aaron Jones Sr.: mine 3260.000, page 3242.000, gap +18.000
+  PASS League D (1QB values, 0.5 a catch, TE +0): KTC and FantasyCalc as printed: 854 compared, 854 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  MISS League D (1QB values, 0.5 a catch, TE +0): KTC against FantasyCalc, percent: 364 compared, 350 the same as printed, typical gap 0.060 (median 0.000), biggest 3.00 Chris Brooks (mine 22.00, page 25.00)
+        Chris Brooks: mine 22.000, page 25.000, gap -3.000
+        Noah Fant: mine 17.000, page 20.000, gap -3.000
+        Tanner Koziol: mine -11.000, page -8.000, gap -3.000
+        Tyler Goodson: mine 25.000, page 28.000, gap -3.000
+  MISS League D (1QB values, 0.5 a catch, TE +0): position rank: 478 compared, 460 the same as printed, typical gap 0.038 (median 0.000), biggest 1.00 Alec Pierce (mine 46.00, page 47.00)
+        Alec Pierce: mine 46.000, page 47.000, gap -1.000
+        Andy Dalton: mine 57.000, page 56.000, gap +1.000
+        Davante Adams: mine 47.000, page 46.000, gap +1.000
+        Isaiah Williams: mine 131.000, page 130.000, gap +1.000
+   League E (1QB values, 0.5 a catch, TE +0): 478 players on the chart, not found in the files ['Chig Okonkwo', 'Kenny Gainwell', 'Matt Hibner', 'Zonovan Knight'], in the files but not on the chart ['Chigoziem Okonkwo', 'Kenneth Gainwell', 'Bam Knight', 'Matthew Hibner']
+  MISS League E (1QB values, 0.5 a catch, TE +0): the blend: 478 compared, 425 the same as printed (4 on a rounding edge), typical gap 0.684 (median 0.000), biggest 21.00 Chris Brooks (mine 1387.00, page 1366.00)
+        Chris Brooks: mine 1387.000, page 1366.000, gap +21.000
+        Joe Flacco: mine 714.000, page 693.000, gap +21.000
+        Noah Fant: mine 1336.000, page 1315.000, gap +21.000
+        Tanner Koziol: mine 1146.000, page 1125.000, gap +21.000
+        Tyler Goodson: mine 1416.000, page 1395.000, gap +21.000
+        Aaron Jones Sr.: mine 3260.000, page 3242.000, gap +18.000
+  PASS League E (1QB values, 0.5 a catch, TE +0): KTC and FantasyCalc as printed: 854 compared, 854 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  MISS League E (1QB values, 0.5 a catch, TE +0): KTC against FantasyCalc, percent: 364 compared, 350 the same as printed, typical gap 0.060 (median 0.000), biggest 3.00 Chris Brooks (mine 22.00, page 25.00)
+        Chris Brooks: mine 22.000, page 25.000, gap -3.000
+        Noah Fant: mine 17.000, page 20.000, gap -3.000
+        Tanner Koziol: mine -11.000, page -8.000, gap -3.000
+        Tyler Goodson: mine 25.000, page 28.000, gap -3.000
+  MISS League E (1QB values, 0.5 a catch, TE +0): position rank: 478 compared, 460 the same as printed, typical gap 0.038 (median 0.000), biggest 1.00 Alec Pierce (mine 46.00, page 47.00)
+        Alec Pierce: mine 46.000, page 47.000, gap -1.000
+        Andy Dalton: mine 57.000, page 56.000, gap +1.000
+        Davante Adams: mine 47.000, page 46.000, gap +1.000
+        Isaiah Williams: mine 131.000, page 130.000, gap +1.000
+   League F (superflex values, 1 a catch, TE +0.5): 478 players on the chart, not found in the files ['Chig Okonkwo', 'Kenny Gainwell', 'Matt Hibner', 'Zonovan Knight'], in the files but not on the chart ['Chigoziem Okonkwo', 'Kenneth Gainwell', 'Bam Knight', 'Matthew Hibner']
+  MISS League F (superflex values, 1 a catch, TE +0.5): the blend: 478 compared, 442 the same as printed (5 on a rounding edge), typical gap 0.418 (median 0.000), biggest 23.00 Anthony Richardson Sr. (mine 3533.00, page 3510.00)
+        Anthony Richardson Sr.: mine 3533.000, page 3510.000, gap +23.000
+        Cam Skattebo: mine 3938.000, page 3916.000, gap +22.000
+        James Conner: mine 797.000, page 786.000, gap +11.000
+        Sam Howell: mine 789.000, page 778.000, gap +11.000
+        Ben Sinnott: mine 1273.000, page 1264.000, gap +9.000
+        Calvin Ridley: mine 628.000, page 619.000, gap +9.000
+  PASS League F (superflex values, 1 a catch, TE +0.5): KTC and FantasyCalc as printed: 854 compared, 854 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  MISS League F (superflex values, 1 a catch, TE +0.5): KTC against FantasyCalc, percent: 365 compared, 352 the same as printed, typical gap 0.038 (median 0.000), biggest 2.00 Elijah Higgins (mine 25.00, page 27.00)
+        Elijah Higgins: mine 25.000, page 27.000, gap -2.000
+        Anthony Richardson Sr.: mine -20.000, page -19.000, gap -1.000
+        Ben Sinnott: mine 76.000, page 77.000, gap -1.000
+        Cam Skattebo: mine 1.000, page 2.000, gap -1.000
+  MISS League F (superflex values, 1 a catch, TE +0.5): position rank: 478 compared, 458 the same as printed, typical gap 0.042 (median 0.000), biggest 1.00 Ameer Abdullah (mine 118.00, page 117.00)
+        Ameer Abdullah: mine 118.000, page 117.000, gap +1.000
+        Anthony Richardson Sr.: mine 25.000, page 26.000, gap -1.000
+        Camden Brown: mine 175.000, page 174.000, gap +1.000
+        Colbie Young: mine 142.000, page 141.000, gap +1.000

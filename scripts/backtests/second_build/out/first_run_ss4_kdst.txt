@@ -1,0 +1,44 @@
+  MISS kickers, standard scoring: 32 compared, 25 the same as printed, typical gap 0.022 points (median 0.000), biggest 0.10 points Brandon Aubrey K13 · DAL vs JAX (mine 8.20, page 8.30)
+        Brandon Aubrey K13 · DAL vs JAX: mine 8.200, page 8.300, gap -0.100
+        Jason Sanders K12 · NYJ vs NE: mine 8.200, page 8.300, gap -0.100
+        Riley Patterson K22 · WAS vs MIN: mine 7.800, page 7.900, gap -0.100
+        Andy Borregales K28 · NE vs NYJ: mine 7.500, page 7.400, gap +0.100
+        Chase McLaughlin K10 · TB vs ATL: mine 8.500, page 8.600, gap -0.100
+  MISS D/ST, standard scoring: 32 compared, 0 the same as printed, typical gap 0.144 points (median 0.100), biggest 0.40 points NE D/ST DEF11 · NE @ NYJ (mine 7.40, page 7.00)
+        NE D/ST DEF11 · NE @ NYJ: mine 7.400, page 7.000, gap +0.400
+        HOU D/ST DEF1 · HOU @ PHI: mine 10.400, page 10.200, gap +0.200
+        TB D/ST DEF7 · TB @ ATL: mine 8.400, page 8.200, gap +0.200
+        ATL D/ST DEF16 · ATL vs TB: mine 6.800, page 6.600, gap +0.200
+        CHI D/ST DEF17 · CHI vs GB: mine 6.800, page 6.600, gap +0.200
+  MISS kickers, League C (its own): 32 compared, 30 the same as printed, typical gap 0.006 points (median 0.000), biggest 0.10 points Andy Borregales K27 · NE vs NYJ (mine 6.40, page 6.30)
+        Andy Borregales K27 · NE vs NYJ: mine 6.400, page 6.300, gap +0.100
+        Jason Sanders K12 · NYJ vs NE: mine 6.900, page 7.000, gap -0.100
+  MISS D/ST, League C (its own): 32 compared, 0 the same as printed, typical gap 0.119 points (median 0.100), biggest 0.30 points NE D/ST DEF11 · NE @ NYJ (mine 7.10, page 6.80)
+        NE D/ST DEF11 · NE @ NYJ: mine 7.100, page 6.800, gap +0.300
+        ATL D/ST DEF17 · ATL vs TB: mine 6.500, page 6.300, gap +0.200
+        DET D/ST DEF14 · DET vs NYG: mine 6.700, page 6.500, gap +0.200
+        PHI D/ST DEF19 · PHI vs HOU: mine 6.500, page 6.300, gap +0.200
+        ARI D/ST DEF27 · ARI @ NO: mine 5.100, page 4.900, gap +0.200
+  MISS kickers, League D (its own): 32 compared, 29 the same as printed, typical gap 0.009 points (median 0.000), biggest 0.10 points Daniel Carlson K30 · MIA vs LAC (mine 6.60, page 6.70)
+        Daniel Carlson K30 · MIA vs LAC: mine 6.600, page 6.700, gap -0.100
+        Jason Sanders K12 · NYJ vs NE: mine 7.800, page 7.900, gap -0.100
+        Andy Borregales K28 · NE vs NYJ: mine 7.100, page 7.000, gap +0.100
+  MISS D/ST, League D (its own): 32 compared, 0 the same as printed, typical gap 0.175 points (median 0.200), biggest 0.40 points NE D/ST DEF11 · NE @ NYJ (mine 9.60, page 9.20)
+        NE D/ST DEF11 · NE @ NYJ: mine 9.600, page 9.200, gap +0.400
+        ATL D/ST DEF16 · ATL vs TB: mine 8.800, page 8.600, gap +0.200
+        CAR D/ST DEF9 · CAR @ PIT: mine 10.300, page 10.100, gap +0.200
+        CHI D/ST DEF17 · CHI vs GB: mine 8.800, page 8.600, gap +0.200
+        DET D/ST DEF14 · DET vs NYG: mine 8.900, page 8.700, gap +0.200
+  MISS kickers, League F: 32 compared, 25 the same as printed, typical gap 0.022 points (median 0.000), biggest 0.10 points Brandon Aubrey K13 · DAL vs JAX (mine 8.20, page 8.30)
+        Brandon Aubrey K13 · DAL vs JAX: mine 8.200, page 8.300, gap -0.100
+        Jason Sanders K12 · NYJ vs NE: mine 8.200, page 8.300, gap -0.100
+        Riley Patterson K22 · WAS vs MIN: mine 7.800, page 7.900, gap -0.100
+        Andy Borregales K28 · NE vs NYJ: mine 7.500, page 7.400, gap +0.100
+        Chase McLaughlin K10 · TB vs ATL: mine 8.500, page 8.600, gap -0.100
+  MISS D/ST, League F (its own): 32 compared, 0 the same as printed, typical gap 1.459 points (median 1.500), biggest 2.30 points HOU D/ST DEF1 · HOU @ PHI (mine 17.10, page 14.80)
+        HOU D/ST DEF1 · HOU @ PHI: mine 17.100, page 14.800, gap +2.300
+        MIN D/ST DEF2 · MIN vs WAS: mine 15.000, page 13.100, gap +1.900
+        NE D/ST DEF11 · NE @ NYJ: mine 12.200, page 10.300, gap +1.900
+        BAL D/ST DEF5 · BAL vs CLE: mine 14.000, page 12.200, gap +1.800
+        NO D/ST DEF6 · NO vs ARI: mine 13.800, page 12.000, gap +1.800
+

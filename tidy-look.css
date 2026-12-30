@@ -1,0 +1,532 @@
+/* tidy-look.css: how the opt-in "New layout" looks, on phones and computers alike (Dec 26 2026, DESIGN.md stage 3A, "Obsidian Glass").
+   tidy.js links it only while the New layout is on, beside tidy.css (phones) or tidy-pc.css (computers), which lay the page out. Off = not linked: the usual page, untouched.
+   Colours, room and motion only: nothing is added, hidden or worked out here. Stage 3A = Trade Calc and the player card; 3B = League's four tabs, Trade Chart, Stats and Projections (at the end).
+   Every rule starts with html.nl[class]: the [class] is only weight, so it wins over the two layout sheets whichever loads first.
+
+   Three levels, no more: the page (--ob-canvas), a card on it (--ob-card), a tile set into the card (--ob-inset).
+   Glass stays its own switch, with its own slider: without it a card is solid; with it, a little see-through. No blur here on a row or a card. */
+
+html.nl[class]:is(.tidy, .tidy-pc) {
+  --ob-canvas: #f4f6fa; --ob-wash: none;
+  --ob-solid: #ffffff; --ob-card: #ffffff;
+  --ob-inset: #f1f4f9; --ob-inset-on: #e8edf5; --ob-inset-solid: #f1f4f9;   /* -solid: the same tile where something scrolls under it (pinned columns) */
+  --ob-border: rgba(15, 23, 42, .08); --ob-border-on: rgba(37, 99, 235, .28);
+  --ob-highlight: inset 0 1px 0 rgba(255, 255, 255, .9); --ob-shadow: 0 10px 28px -10px rgba(15, 23, 42, .10);
+  --ob-ink: #0f172a; --ob-muted: #5b6472;
+  /* a strip (every row of buttons with one lit) and the block that lights: set here, once, for the site and the framed pages */
+  --ob-track: linear-gradient(180deg, #dee4ed, #e6ebf3); --ob-track-border: rgba(15, 23, 42, .11); --ob-track-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), inset 0 2px 4px rgba(15, 23, 42, .07);
+  --ob-pill: #ffffff; --ob-pill-shadow: inset 0 1px 0 #ffffff, 0 0 0 1px rgba(15, 23, 42, .07), 0 1px 2px rgba(15, 23, 42, .12), 0 3px 8px -3px rgba(15, 23, 42, .22);
+  /* a control you press or pick from (the idea finder's), the blue button that does the thing, and the quiet light along a card's top */
+  --ob-ctl: linear-gradient(180deg, #ffffff, #eef2f8); --ob-ctl-on: linear-gradient(180deg, #f5f8fc, #e2e8f1); --ob-ctl-shadow: inset 0 1px 0 #ffffff, 0 1px 2px rgba(15, 23, 42, .07);
+  --ob-act: linear-gradient(180deg, #2f6bef, #2563eb 60%); --ob-act-on: linear-gradient(180deg, #2563eb, #1d4ed8); --ob-act-shadow: inset 0 1px 0 rgba(255, 255, 255, .30), 0 6px 16px -9px rgba(37, 99, 235, .70);
+  --ob-catch: rgba(15, 23, 42, .13); --ob-idea: var(--ob-inset);
+  --ob-lit: linear-gradient(90deg, transparent 18%, var(--ob-catch), transparent 82%) top / 100% 1px no-repeat;   /* that light, laid over any card's ground */
+  /* a box to type in (level with the card, a little shade at its top: nothing to press), and a button that is switched on */
+  --ob-field-shadow: inset 0 1px 3px rgba(15, 23, 42, .08);
+  --ob-on: rgba(59, 130, 246, .12); --ob-on-line: rgba(59, 130, 246, .75); --ob-on-ink: #1d4ed8; --mark: 0;
+  --ob-quiet: #5b6472;   /* quiet words on a glass button or the player card's tiles, whose ground is lighter than a card's in dark */
+  --ease-spring: cubic-bezier(.22, 1, .36, 1);
+  /* Comfortable (space.200) */
+  --pad-card: 20px; --gap-grid: 16px; --pad-row-y: 12px; --pad-row-x: 14px; --gap-row: 8px;
+}
+html.nl[class]:is(.tidy, .tidy-pc).dark {
+  --ob-canvas: #050507;
+  --ob-solid: #101319; --ob-card: #101319;
+  --ob-inset: rgba(255, 255, 255, .035); --ob-inset-on: rgba(255, 255, 255, .065); --ob-inset-solid: #181b21;
+  --ob-border: rgba(255, 255, 255, .08); --ob-border-on: rgba(255, 255, 255, .18);
+  --ob-highlight: inset 0 1px 0 rgba(255, 255, 255, .07); --ob-shadow: 0 16px 40px -12px rgba(0, 0, 0, .65);
+  --ob-ink: #f3f5f8; --ob-muted: #8b95a5;
+  --ob-track: linear-gradient(180deg, #0c0e12, #15181e); --ob-track-border: rgba(255, 255, 255, .11); --ob-track-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), inset 0 3px 7px rgba(0, 0, 0, .45);
+  --ob-pill: linear-gradient(180deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, .12)); --ob-pill-shadow: inset 0 1px 0 rgba(255, 255, 255, .30), inset 0 0 0 1px rgba(255, 255, 255, .06), 0 2px 7px -2px rgba(0, 0, 0, .70);
+  --ob-ctl: linear-gradient(180deg, rgba(255, 255, 255, .11), rgba(255, 255, 255, .05)); --ob-ctl-on: linear-gradient(180deg, rgba(255, 255, 255, .17), rgba(255, 255, 255, .09)); --ob-ctl-shadow: inset 0 1px 0 rgba(255, 255, 255, .16);
+  --ob-catch: rgba(255, 255, 255, .42);
+  --ob-field-shadow: inset 0 2px 5px rgba(0, 0, 0, .30); --ob-on-ink: #93c5fd; --mark: .55; --ob-quiet: #a3adba;
+}
+html.nl[class]:is(.tidy, .tidy-pc).glass.dark { --ob-card: linear-gradient(180deg, rgba(24, 27, 34, .92), rgba(14, 16, 21, .96)); }
+html.nl[class].tidy-pc.dark { --ob-wash: radial-gradient(1100px 520px at 50% -120px, rgba(59, 130, 246, .06), transparent 70%); }
+html.nl[class].tidy { --pad-card: 16px; }
+html.nl[class]:is(.tidy, .tidy-pc)[data-density="compact"] { --pad-card: 12px; --gap-grid: 10px; --pad-row-y: 6px; --pad-row-x: 10px; --gap-row: 4px; }   /* Compact (space.100) */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { html.nl[class]:is(.tidy, .tidy-pc).glass.dark { --ob-card: #101319; } html.nl[class]:is(.tidy, .tidy-pc) { --ob-idea: var(--ob-inset-solid); } }
+
+/* ---- the page ---- */
+html.nl[class]:is(.tidy, .tidy-pc) body { background-color: var(--ob-canvas) !important; background-image: var(--ob-wash) !important; }
+html.nl[class]:is(.tidy, .tidy-pc).glass { --g-canvas: var(--ob-canvas); }
+html.nl[class]:is(.tidy, .tidy-pc):not(.glass) .sticky[class*="bg-[#f6f7f9]/95"] { background-color: var(--ob-canvas) !important; }   /* bars that stick under the header, in the page's colour */
+html.nl[class]:is(.tidy, .tidy-pc).dark:not(.glass) body > header { background-color: #0a0c10 !important; border-color: var(--ob-border) !important; }
+
+/* ---- the lit tab: one soft block that slides (tidy.js measures where) ---- */
+html.nl[class]:is(.tidy, .tidy-pc) [data-obpill] { position: relative; isolation: isolate; }
+html.nl[class].tidy #tidyBar[data-obpill] { position: fixed; }
+html.nl[class]:is(.tidy, .tidy-pc) [data-obpill]::before { content: ''; position: absolute; z-index: -1; left: 0; top: 0; width: var(--pw); height: var(--ph); border-radius: 9px; background: var(--ob-pill); box-shadow: var(--ob-pill-shadow); transform: translate(var(--pl), var(--pt)); pointer-events: none; }
+html.nl[class]:is(.tidy, .tidy-pc) [data-obpill="on"]::before { transition: transform 300ms var(--ease-spring), width 300ms var(--ease-spring), height 300ms var(--ease-spring); }
+html.nl[class]:is(.tidy, .tidy-pc) [data-obpill] > button:not([aria-current]) { background: none !important; box-shadow: none !important; color: var(--ob-muted) !important; transition: color 240ms var(--ease-spring); }
+html.nl[class]:is(.tidy, .tidy-pc) [data-obpill] > button:is([aria-pressed="true"], [aria-selected="true"], .bg-blue-600, [class~="bg-[#2563eb]"], .text-white, .shadow-sm) { color: var(--ob-ink) !important; }
+html.nl[class]:is(.tidy, .tidy-pc) [data-obpill] > button:not([aria-current]):hover { color: var(--ob-ink) !important; }
+html.nl[class].tidy-pc #tradeBar > div { background: var(--ob-track) !important; border-color: var(--ob-track-border) !important; box-shadow: var(--ob-track-shadow) !important; }
+html.nl[class].tidy #tidyBar[data-obpill]::before { border-radius: 27px; background: var(--td-on); box-shadow: none; }
+html.nl[class].tidy.dark #tidyBar[data-obpill]::before { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .10); }   /* the bottom bar keeps its own block */
+html.nl[class].tidy #tidyBar[data-obpill] button[aria-current] { background: none; }
+
+/* ---- position marks ---- */
+html.nl[class]:is(.tidy, .tidy-pc) { --q: 244, 63, 94; --qi: #9f1239; --r: 16, 185, 129; --ri: #065f46; --w: 14, 165, 233; --wi: #075985; --t: 245, 158, 11; --ti: #78350f; --k: 139, 92, 246; --ki: #5b21b6; --glow: .20; }
+html.nl[class]:is(.tidy, .tidy-pc).dark { --qi: #fb7f91; --ri: #34d399; --wi: #38bdf8; --ti: #fbbf24; --ki: #b29bfb; --glow: .10; }
+html.nl[class]:is(.tidy, .tidy-pc) :is(#pmn, [id^="view-"], #nlPalette, #y2ChartPop) .pos-QB { --p: var(--q); --pi: var(--qi); }
+html.nl[class]:is(.tidy, .tidy-pc) :is(#pmn, [id^="view-"], #nlPalette, #y2ChartPop) .pos-RB { --p: var(--r); --pi: var(--ri); }
+html.nl[class]:is(.tidy, .tidy-pc) :is(#pmn, [id^="view-"], #nlPalette, #y2ChartPop) .pos-WR { --p: var(--w); --pi: var(--wi); }
+html.nl[class]:is(.tidy, .tidy-pc) :is(#pmn, [id^="view-"], #nlPalette, #y2ChartPop) .pos-TE { --p: var(--t); --pi: var(--ti); }
+html.nl[class]:is(.tidy, .tidy-pc) :is(#pmn, [id^="view-"], #nlPalette, #y2ChartPop) .pos-PICK { --p: var(--k); --pi: var(--ki); }
+html.nl[class]:is(.tidy, .tidy-pc) :is(#pmn, [id^="view-"], #nlPalette, #y2ChartPop) :is(.pos-QB, .pos-RB, .pos-WR, .pos-TE, .pos-PICK) { background: radial-gradient(circle at 50% 18%, rgba(var(--p), var(--glow)), transparent 72%), rgba(var(--p), .14); color: var(--pi); border: 1px solid rgba(var(--p), .42); box-shadow: var(--ob-highlight), 0 0 13px -5px rgba(var(--p), var(--mark)); }
+html.nl[class]:is(.tidy, .tidy-pc) :is(.calc-asset .pos-QB, .calc-asset .pos-RB, .calc-asset .pos-WR, .calc-asset .pos-TE, .calc-asset .pos-PICK, #pmnHeader [class*="pos-"]) { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 28px; height: 28px; padding: 0 5px; border-radius: 9px; letter-spacing: 0; }
+html.nl[class]:is(.tidy, .tidy-pc) #pmnHeader [class*="pos-"] { min-width: 32px; height: 32px; font-size: 11px; }
+
+/* ---- words you can read: 4.5 to 1 on these surfaces (check_tidy measures them all). The same hues, a step darker by day; nothing faded ---- */
+html.nl[class]:is(.tidy, .tidy-pc):not(.dark) :is(#pmn, [id^="view-"]) :is([class~="text-rose-600"], [class~="text-rose-700"]):not(.calc-rm) { color: #be123c; }
+html.nl[class]:is(.tidy, .tidy-pc):not(.dark) :is(#pmn, [id^="view-"]) :is([class~="text-emerald-600"], [class~="text-emerald-700"]) { color: #065f46; }
+html.nl[class]:is(.tidy, .tidy-pc):not(.dark) :is(#pmn, [id^="view-"]) :is([class~="text-amber-600"], [class~="text-amber-700"]), html.nl[class]:is(.tidy, .tidy-pc):not(.dark) body > header [class~="text-amber-700"] { color: #92400e; }
+html.nl[class]:is(.tidy, .tidy-pc) :is(#pmn, [id^="view-"]) :is([class~="opacity-70"], [class~="opacity-80"]) { opacity: 1; }
+html.nl[class]:is(.tidy, .tidy-pc) #pmn [class~="bg-emerald-600"] { background-color: #047857; }
+html.nl[class]:is(.tidy, .tidy-pc):not(.dark) #pmn [data-pmnadd="B"] { color: #9a3412; }
+html.nl[class]:is(.tidy, .tidy-pc).dark #pmn .pmn-tile { --ob-muted: var(--ob-quiet); }
+html.nl[class]:is(.tidy, .tidy-pc).dark #view-calc [class~="bg-slate-400/15"] { color: #a3adba; }   /* "Veterans only": was 4.48 */
+
+/* ---- Trade Calc ---- */
+html.nl[class].tidy-pc #view-calc:not(.hidden), html.nl[class].tidy-pc #view-calc > div:has(> #calcSideA), html.nl[class].tidy-pc #view-calc .calc-results-stack { gap: var(--gap-grid); }
+html.nl[class]:is(.tidy, .tidy-pc) :is(#pmn, [id^="view-"]) [class~="text-[#5d6672]"], html.nl[class]:is(.tidy, .tidy-pc) #pmn [class~="text-[#697480]"] { color: var(--ob-muted); }
+html.nl[class].tidy-pc :is(#calcSideA, #calcSideB, #tradeTake, #verdictCard, #tradeAnalysis, #tradeIdeasSection) { padding: var(--pad-card); border: 1px solid var(--ob-border) !important; border-radius: 16px; background: var(--ob-lit), var(--ob-card) !important; box-shadow: var(--ob-highlight), var(--ob-shadow) !important; }
+html.nl[class].tidy-pc :is(#calcSideA, #calcSideB) { transition: border-color 240ms var(--ease-spring), box-shadow 240ms var(--ease-spring), padding 260ms var(--ease-spring); }
+html.nl[class].tidy-pc :is(#calcSideA, #calcSideB):focus-within { border-color: var(--ob-border-on) !important; box-shadow: var(--ob-highlight), var(--ob-shadow), 0 18px 44px -18px rgba(37, 99, 235, .34) !important; }
+html.nl[class].tidy-pc #tradeTake { border-color: var(--ob-border-on) !important; }
+/* tiles set into a card: the page's own grey boxes, with the card's hairline (owner's pictures, Dec 29; they had none) */
+html.nl[class]:is(.tidy, .tidy-pc) #view-calc :is(div, details, li)[class~="bg-[#f6f7f9]"][class~="border"]:not(.calc-side-tabs) { background: var(--ob-inset) !important; border-color: var(--ob-border) !important; }
+html.nl[class].tidy-pc #view-calc [class~="border-[#eef0f4]"] { border-color: var(--ob-border) !important; }
+html.nl[class].tidy-pc #view-calc :is(select, input[type="text"], input:not([type])) { background-color: var(--ob-inset) !important; transition: background-color 240ms var(--ease-spring), border-color 240ms var(--ease-spring), min-height 260ms var(--ease-spring); }
+html.nl[class].tidy-pc.dark #view-calc select option { background: #101319; }
+html.nl[class].tidy-pc #view-calc :is(select, input[type="text"], input:not([type])):hover { background-color: var(--ob-inset-on) !important; }
+html.nl[class].tidy-pc .calc-asset { min-height: 0; padding: var(--pad-row-y) var(--sp-1, 4px) var(--pad-row-y) var(--pad-row-x) !important; border-radius: 11px; transition: background-color 240ms var(--ease-spring), padding 260ms var(--ease-spring); }
+html.nl[class].tidy-pc .calc-asset:hover { background: var(--ob-inset-on) !important; }
+html.nl[class].tidy-pc .calc-asset > :first-child { gap: 10px; }
+html.nl[class].tidy-pc .calc-asset { box-shadow: inset 0 0 0 1px var(--ob-border), var(--ob-highlight); }
+html.nl[class].tidy-pc #view-calc .calc-asset .calc-rm { margin-block: -6px; background: none; color: var(--ob-muted); transition: background-color 240ms var(--ease-spring), color 240ms var(--ease-spring); }
+html.nl[class].tidy-pc #view-calc .calc-asset .calc-rm:is(:hover, :focus-visible) { background: rgba(244, 63, 94, .14); color: var(--qi); }
+html.nl[class].tidy-pc :is(#listA, #listB) > .calc-asset + .calc-asset { margin-top: var(--gap-row); transition: background-color 240ms var(--ease-spring), padding 260ms var(--ease-spring), margin 260ms var(--ease-spring); }
+html.nl[class].tidy-pc :is(#calcSideA, #calcSideB, #tradeTake, #verdictCard) > * { margin-top: calc(var(--gap-row) + 4px); }
+html.nl[class].tidy-pc :is(#calcSideA, #calcSideB, #tradeTake, #verdictCard) > :first-child { margin-top: 0; }
+html.nl[class].tidy-pc :is(#totA, #totB) { font-size: 26px; line-height: 30px; font-weight: 700; letter-spacing: -.025em; }
+html.nl[class].tidy-pc #verdictHeadline, html.nl[class].tidy-pc #tradeTake > :first-child > div > :nth-child(2) { font-size: 24px; line-height: 30px; font-weight: 700; letter-spacing: -.025em; text-wrap: balance; }
+html.nl[class].tidy-pc #tradeTake > :first-child, html.nl[class].tidy-pc #tradeTake > :first-child > div { width: 100%; }
+html.nl[class].tidy-pc #tradeTake .grid.grid-cols-2 { gap: var(--gap-row); }
+html.nl[class].tidy-pc #tradeTake .grid.grid-cols-2 > * { padding: 8px 10px; border-radius: 11px; }
+html.nl[class].tidy-pc #tradeTake .grid.grid-cols-2 > * > :nth-child(2) { font-size: 18px; line-height: 24px; font-weight: 700; letter-spacing: -.025em; }
+html.nl[class].tidy-pc[data-density="compact"] :is(#totA, #totB) { font-size: 24px; line-height: 28px; }
+html.nl[class].tidy-pc[data-density="compact"] #verdictHeadline, html.nl[class].tidy-pc[data-density="compact"] #tradeTake > :first-child > div > :nth-child(2) { font-size: 20px; line-height: 26px; }
+html.nl[class].tidy-pc[data-density="compact"] #tradeTake .grid.grid-cols-2 > * > :nth-child(2) { font-size: 16px; line-height: 20px; }
+html.nl[class]:is(.tidy, .tidy-pc) :is(#calcActions, #tradeIdeasSection, #pmnFoot) button:active { transform: scale(.97); }
+/* the balance bar: a soft light under it */
+html.nl[class]:is(.tidy, .tidy-pc) :is(#barA, #barB) { background-image: linear-gradient(180deg, rgba(255, 255, 255, .28), transparent 60%); }
+html.nl[class]:is(.tidy, .tidy-pc).dark #verdictCard > div:has(> #barA) { box-shadow: 0 0 18px -2px rgba(59, 130, 246, .35); }
+/* phones: the same three levels on the two blocks tidy.css makes */
+html.nl[class].tidy #view-calc > div:has(> #calcSideA), html.nl[class].tidy:not(.tidy-why) #view-calc .calc-results-stack, html.nl[class].tidy.tidy-why :is(#tradeTake, #verdictCard, #tradeAnalysis), html.nl[class].tidy #tradeIdeasSection { border: 1px solid var(--ob-border) !important; background: var(--ob-lit), var(--ob-card) !important; box-shadow: var(--ob-highlight), var(--ob-shadow) !important; border-radius: 18px; }
+html.nl[class].tidy #view-calc :is(#listA, #listB) > .calc-asset { min-height: 0; padding: calc(var(--pad-row-y) - 4px) 0 calc(var(--pad-row-y) - 4px) 10px; margin-bottom: 6px !important; border-radius: 12px; border: 0; background: var(--ob-inset) !important; box-shadow: inset 0 0 0 1px var(--ob-border), var(--ob-highlight); transition: padding 260ms var(--ease-spring); }
+html.nl[class].tidy #view-calc :is(#listA, #listB) > .calc-asset .calc-rm { margin-right: 0; margin-block: -4px; background: none; color: var(--ob-muted); }
+html.nl[class].tidy[data-density="compact"] #view-calc :is(#listA, #listB) > .calc-asset { margin-bottom: 4px !important; }
+html.nl[class].tidy #view-calc :is(#totA, #totB) { font-size: 20px; line-height: 20px; font-weight: 700; letter-spacing: -.025em; }
+
+/* ---- the phone's Trade Calc, closer to the prototype (Dec 27, owner approved the picture) ---- */
+/* 1. the pages of a section: a strip with a lit tab, not an underline */
+html.nl[class].tidy #tidyTop .td-tabs { gap: 4px; padding: 4px; margin-top: 4px; margin-bottom: 4px; border-radius: 14px; background: var(--ob-track); border: 1px solid var(--ob-track-border); box-shadow: var(--ob-track-shadow); }
+html.nl[class].tidy #tidyTop .td-tabs a { flex: 1 0 auto; justify-content: center; height: 44px; padding: 0 4px; border-radius: 10px; font-size: 14px; font-weight: 600; color: var(--ob-muted); transition: background-color 240ms var(--ease-spring), color 240ms var(--ease-spring); }
+html.nl[class].tidy #tidyTop .td-tabs a[aria-current] { background: var(--ob-pill); color: var(--ob-ink); box-shadow: var(--ob-pill-shadow); }
+/* 2. a card for each side, and an add button as wide as the card while it's empty */
+html.nl[class].tidy #view-calc > div:has(> #calcSideA) { display: flex; flex-direction: column; gap: 12px; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }
+html.nl[class].tidy :is(#calcSideA, #calcSideB) { padding: calc(var(--pad-card) - 4px) var(--pad-card) !important; border: 1px solid var(--ob-border) !important; border-radius: 18px !important; background: var(--ob-lit), var(--ob-card) !important; box-shadow: var(--ob-highlight), var(--ob-shadow) !important; transition: border-color 240ms var(--ease-spring), padding 260ms var(--ease-spring); }
+html.nl[class].tidy :is(#calcSideA, #calcSideB):focus-within { border-color: var(--ob-border-on) !important; }
+html.nl[class].tidy :is(#calcSideA, #calcSideB):not(.td-adding):not(:has(.calc-asset)) > .td-add { width: 100%; min-height: 48px; margin-top: 10px; justify-content: center; border: 1px dashed var(--ob-border-on); border-radius: 12px; background: var(--ob-inset); color: var(--ob-muted); font-size: 13px; font-weight: 600; }
+html.nl[class].tidy :is(#calcSideA, #calcSideB):is(.td-adding, :has(.calc-asset)) > .td-add { top: 10px; right: 8px; }
+html.nl[class].tidy #view-calc :is(#listA, #listB):has(> .calc-asset) { margin-top: 8px; }
+html.nl[class].tidy #view-calc :is(#listA, #listB) > .calc-asset:last-child { margin-bottom: 0 !important; }
+/* 3. Ideas, Ask AI, Copy, Clear: one track like the strip above, both widths. None is lit at rest: they do things, they don't pick one of several. One is lit for as long as it's pressed or pointed at */
+html.nl[class]:is(.tidy, .tidy-pc) #calcActions > div:last-child { gap: 4px; padding: 4px; border: 1px solid var(--ob-track-border); border-radius: 14px; background: var(--ob-track); box-shadow: var(--ob-track-shadow); }
+html.nl[class].tidy-pc #calcActions > div:last-child { padding: 3px; border-radius: 13px; }
+html.nl[class]:is(.tidy, .tidy-pc) #calcActions button { border: 0 !important; border-radius: 10px; background: none !important; color: var(--ob-muted) !important; box-shadow: none; transition: background-color 240ms var(--ease-spring), color 240ms var(--ease-spring), transform 240ms var(--ease-spring); }
+html.nl[class]:is(.tidy, .tidy-pc) #calcActions button:is(:active, :focus-visible) { background: var(--ob-pill) !important; box-shadow: var(--ob-pill-shadow); color: var(--ob-ink) !important; }
+@media (hover: hover) { html.nl[class]:is(.tidy, .tidy-pc) #calcActions button:hover { background: var(--ob-pill) !important; box-shadow: var(--ob-pill-shadow); color: var(--ob-ink) !important; } }   /* a phone would keep it lit after the tap */
+/* 4. the idea finder's paragraph opens from the ? beside its name */
+html.nl[class].tidy #tradeIdeasSection:not(.td-says) > div:first-child p { display: none; }
+html.nl[class].tidy #tradeIdeasSection > div:first-child { position: relative; padding-right: 48px; min-height: 28px; justify-content: center; }
+html.nl[class].tidy #tradeIdeasSection .td-say { position: absolute; top: -8px; right: -4px; width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; cursor: pointer; }
+html.nl[class].tidy #tradeIdeasSection .td-say > span { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--ob-border-on); background: var(--ob-ctl); box-shadow: var(--ob-ctl-shadow); color: var(--ob-ink); font-size: 14px; font-weight: 700; }
+
+/* ---- and quieter (the same day) ---- */
+/* the call: a light at the top in the colour of the page's own call for you (Take it, Lean yes / Lean no, Pass); blue when it's a coin flip or neither side is you */
+html.nl[class]:is(.tidy, .tidy-pc) #view-calc { --even: #1d4ed8; --warn: #92400e; --lit: 59, 130, 246; --lit-a: .10; --lit-ink: var(--even); --up: #047857; --down: #be123c; --chip-a: .08; }   /* --even, not --lit-ink, for a chip: --lit-ink turns with the call above */
+html.nl[class]:is(.tidy, .tidy-pc).dark #view-calc { --even: #93c5fd; --warn: #fcd34d; --lit-a: .16; --lit-ink: var(--even); --up: #6ee7b7; --down: #fb8a9b; --chip-a: .15; }
+html.nl[class]:is(.tidy, .tidy-pc) #view-calc:has(#tidyCall[data-call="yes"]) { --lit: 16, 185, 129; --lit-ink: var(--up); }
+html.nl[class]:is(.tidy, .tidy-pc) #view-calc:has(#tidyCall[data-call="no"]) { --lit: 244, 63, 94; --lit-ink: var(--down); }
+html.nl[class].tidy:not(.tidy-why) #view-calc .calc-results-stack:not(:has(> #tradeTake.hidden)), html.nl[class].tidy.tidy-why #view-calc #tradeTake, html.nl[class].tidy-pc #view-calc #tradeTake { background: linear-gradient(90deg, transparent 8%, rgba(var(--lit), .8), transparent 92%) top / 100% 1px no-repeat, radial-gradient(110% 210px at 50% 0%, rgba(var(--lit), var(--lit-a)), transparent 72%), var(--ob-solid) !important; }
+/* the call, short (owner's picture, Dec 28): a pill, a line, who it's for; four numbers; the two sources in one bar; the pick to ask for; then any caution, and the buttons last. tidy.js copies it from the page's card */
+html.nl[class]:is(.tidy, .tidy-pc)[data-tidycall] #view-calc #tradeTake > #tidyCall { display: flex; flex-direction: column; min-width: 0; }
+html.nl[class]:is(.tidy, .tidy-pc) #tidyCall [data-tc="pill"] { align-self: flex-start; padding: 4px 13px; border-radius: 999px; border: 1px solid rgba(var(--lit), .55); background: rgba(var(--lit), .14); box-shadow: var(--ob-highlight), 0 0 18px -4px rgba(var(--lit), .55); color: var(--lit-ink); font-size: 13px; line-height: 18px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+html.nl[class]:is(.tidy, .tidy-pc) #tidyCall [data-tc="head"] { margin-top: 8px; font-size: 20px; line-height: 24px; font-weight: 700; letter-spacing: -.025em; color: var(--ob-ink); text-wrap: balance; overflow-wrap: anywhere; }
+html.nl[class]:is(.tidy, .tidy-pc) #tidyCall [data-tc="sub"] { margin-top: 2px; font-size: 13px; line-height: 18px; color: var(--ob-muted); overflow-wrap: anywhere; }
+html.nl[class]:is(.tidy, .tidy-pc) #tidyCall [data-tc="nums"] { display: flex; gap: 6px; margin-top: 10px; }
+html.nl[class]:is(.tidy, .tidy-pc) #tidyCall [data-tc="nums"] > div { flex: 1 1 0; min-width: min-content; padding: 6px 3px; border-radius: 12px; background: var(--ob-inset); border: 1px solid var(--ob-border); text-align: center; }
+html.nl[class]:is(.tidy, .tidy-pc) #tidyCall [data-tc="nums"] span { display: block; font-size: 11.5px; line-height: 15px; font-weight: 500; color: var(--ob-muted); white-space: nowrap; }
+html.nl[class]:is(.tidy, .tidy-pc) #tidyCall [data-tc="nums"] b { display: block; margin-top: 1px; font-size: 16px; line-height: 21px; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; }
+html.nl[class]:is(.tidy, .tidy-pc) #tidyCall b { color: var(--ob-ink); font-variant-numeric: tabular-nums; }
+html.nl[class]:is(.tidy, .tidy-pc) #tidyCall b[data-is="yes"] { color: var(--up); }
+html.nl[class]:is(.tidy, .tidy-pc) #tidyCall b[data-is="no"] { color: var(--down); }
+html.nl[class]:is(.tidy, .tidy-pc) #tidyCall :is([data-tc="src"], [data-tc="fix"]) { display: flex; align-items: center; margin-top: 6px; border-radius: 12px; background: var(--ob-inset); border: 1px solid var(--ob-border); }
+html.nl[class]:is(.tidy, .tidy-pc) #tidyCall [data-tc="src"] > div { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 6px; margin: 8px 0; padding: 0 12px; font-size: 12.5px; line-height: 18px; white-space: nowrap; }
+html.nl[class]:is(.tidy, .tidy-pc) #tidyCall [data-tc="src"] > div + div { border-left: 1px solid var(--ob-border-on); }
+html.nl[class]:is(.tidy, .tidy-pc) #tidyCall [data-tc="src"] span { color: var(--ob-muted); }
+html.nl[class]:is(.tidy, .tidy-pc) #tidyCall [data-tc="src"] b { font-weight: 700; }
+html.nl[class]:is(.tidy, .tidy-pc) #tidyCall [data-tc="fix"] { flex-wrap: wrap; gap: 0 8px; padding: 2px 4px 2px 12px; font-size: 12.5px; line-height: 18px; color: var(--ob-muted); }
+html.nl[class]:is(.tidy, .tidy-pc) #tidyCall [data-tc="fix"] > span { margin-right: auto; white-space: nowrap; }
+html.nl[class]:is(.tidy, .tidy-pc) #tidyCall [data-tc="fix"] > i { padding-right: 8px; font-style: normal; font-variant-numeric: tabular-nums; }
+html.nl[class]:is(.tidy, .tidy-pc) #tidyCall [data-tc="fix"] > button { min-width: 0; max-width: 100%; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--ob-border-on); background: var(--ob-ctl); box-shadow: var(--ob-ctl-shadow); color: var(--ob-ink); font-size: 13px; line-height: 17px; font-weight: 600; cursor: pointer; transition: transform 240ms var(--ease-spring); }
+html.nl[class]:is(.tidy, .tidy-pc) #tidyCall [data-tc="fix"] > button:active { transform: scale(.97); }
+html.nl[class]:is(.tidy, .tidy-pc) #tidyCall [data-tc="warn"] { margin-top: 8px; font-size: 12px; line-height: 16px; color: #92400e; }
+html.nl[class]:is(.tidy, .tidy-pc).dark #tidyCall [data-tc="warn"] { color: #fcd34d; }
+html.nl[class]:is(.tidy, .tidy-pc)[data-density="compact"] #tidyCall [data-tc="head"] { margin-top: 6px; font-size: 18px; line-height: 22px; }
+html.nl[class]:is(.tidy, .tidy-pc)[data-density="compact"] #tidyCall [data-tc="nums"] { margin-top: 8px; }
+html.nl[class]:is(.tidy, .tidy-pc)[data-density="compact"] #tidyCall [data-tc="nums"] > div { padding-block: 4px; }
+html.nl[class]:is(.tidy, .tidy-pc)[data-density="compact"] #tidyCall :is([data-tc="src"], [data-tc="fix"]) { margin-top: 4px; }
+html.nl[class]:is(.tidy, .tidy-pc)[data-density="compact"] #tidyCall [data-tc="src"] > div { margin-block: 6px; }
+html.nl[class]:is(.tidy, .tidy-pc)[data-density="compact"] #tidyCall [data-tc="fix"] { padding-block: 1px; }
+/* a phone: the short call takes the place of the page's own words until See why */
+html.nl[class].tidy:not(.tidy-why) .calc-results-stack:not(:has(> #tradeTake.hidden)) { display: flex; flex-direction: column; padding: 14px 16px; }
+html.nl[class].tidy[data-density="compact"]:not(.tidy-why) .calc-results-stack:not(:has(> #tradeTake.hidden)) { padding: 12px; }
+html.nl[class].tidy:not(.tidy-why) .calc-results-stack:not(:has(> #tradeTake.hidden)) > :is(#tradeTake, #verdictCard) { display: contents; }
+html.nl[class].tidy[data-tidycall]:not(.tidy-why) #tradeTake > :not(#tidyCall), html.nl[class].tidy.tidy-why[data-tidycall] #view-calc #tradeTake > #tidyCall { display: none; }
+html.nl[class].tidy[data-tidycall]:not(.tidy-why) :is(#consensusBox > div > :first-child, #timelineCue, #consensusBox:not(:has(> div > :nth-child(2)))) { display: none; }
+html.nl[class].tidy:not(.tidy-why) .calc-results-stack :is(#tidyCall, #tradeTake > :first-child) { order: 1; }
+html.nl[class].tidy:not(.tidy-why) .calc-results-stack :is(#consensusBox, #lineupImpactBox) { order: 2; margin-top: 8px; }
+html.nl[class].tidy:not(.tidy-why) .calc-results-stack #tradeTake > .take-you { order: 2; }
+html.nl[class].tidy:not(.tidy-why) .calc-results-stack:not(:has(> #tradeTake.hidden)) > #tidyTrade { order: 3; margin-top: 10px !important; }
+html.nl[class].tidy:not(.tidy-why) .calc-results-stack #balanceChips { order: 4; margin-inline: -16px; padding-inline: 16px; }
+/* a computer: it leads the card. The page's own line opens with "How this rules-based read works", the sources' own words with "How this adds up" */
+html.nl[class].tidy-pc #tradeTake:not(.hidden) { display: flex; flex-direction: column; }
+html.nl[class].tidy-pc[data-tidycall] #tradeTake > #tidyCall { order: -1; margin-top: 0; }
+html.nl[class].tidy-pc[data-tidycall] #tradeTake > :first-child { margin-top: calc(var(--gap-row) + 4px); }
+html.nl[class].tidy-pc[data-tidycall] #tradeTake:not(:has(> details.nl-fold[open])) > :is(:first-child, .take-you) { display: none; }
+html.nl[class].tidy-pc[data-tidycall]:not(.tp-open-calc) :is(#consensusBox > div > :first-child > :not([class~="ring-1"][class*="amber"]), #timelineCue, #consensusBox:not(:has(> div > :nth-child(2), [class~="ring-1"][class*="amber"]))) { display: none; }   /* a caution the short call doesn't give (they may turn it down, a split market) stays */
+/* a player: mark, name, one quiet line, value, x. His tags come back with See why, and are on his card. An injury mark stays, and so do a pick's Early / Mid / Late buttons */
+html.nl[class].tidy:not(.tidy-why) #view-calc :is(#listA, #listB) > .calc-asset { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 1px 10px; align-items: center; padding: calc(var(--pad-row-y) - 5px) 0 calc(var(--pad-row-y) - 5px) 10px; }
+html.nl[class].tidy:not(.tidy-why) #view-calc :is(#listA, #listB) > .calc-asset > div, html.nl[class].tidy:not(.tidy-why) #view-calc :is(#listA, #listB) > .calc-asset > div > div { display: contents; }
+html.nl[class].tidy:not(.tidy-why) #view-calc .calc-asset [class*="pos-"] { grid-column: 1; grid-row: 1 / 3; min-width: 36px; }
+html.nl[class].tidy:not(.tidy-why) #view-calc .calc-asset .min-w-0 > .text-xs.font-bold { grid-column: 2; grid-row: 1; min-width: 0; }
+html.nl[class].tidy:not(.tidy-why) #view-calc .calc-asset .text-right > :last-child { grid-column: 2; grid-row: 2; text-align: left; font-size: 12px; line-height: 16px; }
+html.nl[class].tidy:not(.tidy-why) #view-calc .calc-asset .calc-val { grid-column: 3; grid-row: 1 / 3; font-size: 16px; font-weight: 700; letter-spacing: -.02em; }
+html.nl[class].tidy:not(.tidy-why) #view-calc .calc-asset .calc-rm { grid-column: 4; grid-row: 1 / 3; margin-left: -8px; }
+html.nl[class].tidy:not(.tidy-why) #view-calc .calc-asset .calc-tier { grid-column: 2 / 5; grid-row: 3; justify-self: start; }
+html.nl[class].tidy:not(.tidy-why) #view-calc .calc-asset .min-w-0 > .mt-0\.5, html.nl[class].tidy:not(.tidy-why) #view-calc .calc-asset .text-xs.font-bold > [title="7d change"] { display: none; }
+/* ---- the idea finder (owner's picture, Dec 28): its card, its controls, its ideas ---- */
+html.nl[class]:is(.tidy, .tidy-pc) #view-calc #tradeIdeasSection { background: linear-gradient(90deg, transparent 18%, var(--ob-catch), transparent 82%) top / 100% 1px no-repeat, var(--ob-card) !important; }   /* the call's light, neutral and quieter */
+/* one finish for everything you press or pick from, wherever a phone puts it (the page, or the filters' sheet) */
+html.nl[class]:is(.tidy, .tidy-pc) :is(#ideaMobSlot select, #ideaSelGrid select, #ideaFiltersBtn, #ideaList :is([data-ideacoin], [data-allmore], [data-clearpartner], [data-clearacquire])), html.nl[class]:is(.tidy, .tidy-pc) #ideaFilterSheet #ideaSelGrid select { border: 1px solid var(--ob-border-on) !important; border-radius: 12px; background-color: transparent !important; background-image: var(--ob-ctl) !important; box-shadow: var(--ob-ctl-shadow); color: var(--ob-ink); transition: background-color 240ms var(--ease-spring), border-color 240ms var(--ease-spring), transform 240ms var(--ease-spring); }
+html.nl[class]:is(.tidy, .tidy-pc) :is(#ideaMobSlot select, #ideaSelGrid select, #ideaFiltersBtn, #ideaList :is([data-ideacoin], [data-allmore], [data-clearpartner], [data-clearacquire])):active, html.nl[class]:is(.tidy, .tidy-pc) #ideaFilterSheet #ideaSelGrid select:active { background-image: var(--ob-ctl-on) !important; }
+@media (hover: hover) { html.nl[class]:is(.tidy, .tidy-pc) :is(#ideaMobSlot select, #ideaSelGrid select, #ideaFiltersBtn, #ideaList :is([data-ideacoin], [data-allmore], [data-clearpartner], [data-clearacquire])):hover, html.nl[class]:is(.tidy, .tidy-pc) #ideaFilterSheet #ideaSelGrid select:hover { background-image: var(--ob-ctl-on) !important; } html.nl[class].tidy #tradeIdeasSection .td-say:hover > span { background: var(--ob-ctl-on); } }
+html.nl[class].tidy #tradeIdeasSection .td-say:active > span { background: var(--ob-ctl-on); }
+html.nl[class].tidy #ideaList :is([data-ideacoin], [data-allmore], [data-clearpartner], [data-clearacquire]) { min-height: 44px; padding-inline: 14px; }
+html.nl[class].tidy-pc #ideaList :is([data-clearpartner], [data-clearacquire]) { padding-block: 3px; }   /* the line is new: as tall as it was */
+html.nl[class].tidy-pc #ideaList [data-ideacoin]:not([class~="border"]) { padding-block: 1px; }
+/* the close-ideas toggle: off is a plain control; "few" (the page's nudge when it found under three) has an amber line and a dot; on has a blue line, blue words and the page's own check mark */
+html.nl[class]:is(.tidy, .tidy-pc) #view-calc #ideaList [data-ideacoin][class~="bg-amber-500/15"] { border-color: rgba(var(--t), .60) !important; color: var(--warn); }
+html.nl[class]:is(.tidy, .tidy-pc) #view-calc #ideaList [data-ideacoin][class~="bg-amber-500/15"]::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 7px; border-radius: 50%; vertical-align: middle; background: currentColor; }
+html.nl[class]:is(.tidy, .tidy-pc) #view-calc #ideaList [data-ideacoin][class~="bg-blue-600"] { border-color: rgba(59, 130, 246, .75) !important; background-color: rgba(59, 130, 246, .12) !important; color: var(--even); box-shadow: var(--ob-ctl-shadow), inset 0 0 0 1px rgba(59, 130, 246, .45); }
+/* an idea: a tile with a line and the same light */
+html.nl[class]:is(.tidy, .tidy-pc) #view-calc #ideaList > div[class~="bg-[#f6f7f9]"][class~="border"] { border: 1px solid var(--ob-track-border) !important; border-radius: 14px; background: linear-gradient(90deg, transparent 25%, var(--ob-catch), transparent 75%) top / 100% 1px no-repeat, var(--ob-idea) !important; box-shadow: var(--ob-highlight); }
+/* its chips: the call's pill, small. --c is the hue and --ci the letters, both picked by the colour the page gave the chip; only a coin flip changes, from grey to the call's blue */
+html.nl[class]:is(.tidy, .tidy-pc) #view-calc #ideaList :is([class~="text-[10px]"][class~="flex-wrap"] > :nth-child(-n+2), [class~="rounded-full"][class~="text-[10px]"], [class~="pt-0.5"] > [class~="rounded"]) { padding: 1px 7px; border: 1px solid rgba(var(--c), .45); border-radius: 999px; background: rgba(var(--c), var(--chip-a)); box-shadow: var(--ob-highlight), 0 0 9px -5px rgba(var(--c), .55); color: var(--ci); }
+html.nl[class]:is(.tidy, .tidy-pc) #view-calc #ideaList :where(span) { --c: 148, 163, 184; --ci: var(--ob-ink); }   /* grey, until the page says otherwise */
+html.nl[class]:is(.tidy, .tidy-pc) #view-calc #ideaList :is([class~="text-[10px]"], [class~="pt-0.5"]) > [class~="text-emerald-700"] { --c: var(--r); --ci: var(--up); }
+html.nl[class]:is(.tidy, .tidy-pc) #view-calc #ideaList :is([class~="text-[10px]"], [class~="pt-0.5"]) > [class~="text-rose-700"] { --c: var(--q); --ci: var(--down); }
+html.nl[class]:is(.tidy, .tidy-pc) #view-calc #ideaList [class~="text-[10px]"][class~="flex-wrap"] > [class~="bg-[#eef0f4]"]:nth-child(-n+2) { --c: 59, 130, 246; --ci: var(--even); }
+html.nl[class]:is(.tidy, .tidy-pc) #view-calc #ideaList :is([class~="rounded-full"][class~="text-[10px]"], [class~="pt-0.5"] > [class~="text-amber-800"]) { --c: var(--t); --ci: var(--warn); }
+html.nl[class]:is(.tidy, .tidy-pc) #view-calc #ideaList [class~="pt-0.5"] > [class~="text-sky-700"] { --c: var(--w); --ci: var(--wi); }
+html.nl[class]:is(.tidy, .tidy-pc) #view-calc #ideaList [class~="pt-0.5"] > :is([class~="text-violet-700"], [class~="text-purple-700"]) { --c: var(--k); --ci: var(--ki); }
+html.nl[class]:is(.tidy, .tidy-pc) #view-calc #ideaList [class~="rounded-full"][class~="text-[10px]"][class~="font-extrabold"] { padding-inline: 6px; }
+html.nl[class]:is(.tidy, .tidy-pc) #view-calc #ideaList [class~="pt-0.5"] > [class~="rounded"][class~="opacity-60"] { opacity: 1; border-color: rgba(var(--c), .24); background: none; box-shadow: none; font-weight: 500; }   /* a thin one, few games: fainter by its line and its fill, so its letters still read */
+html.nl[class]:is(.tidy, .tidy-pc) #view-calc #ideaList [class~="text-[10px]"][class~="flex-wrap"] > :nth-child(n+3) { padding-inline: 4px; border-color: transparent; background: none; box-shadow: none; }   /* Hold and Hit: a number in its colour, nothing round it */
+html.nl[class]:is(.tidy, .tidy-pc) #view-calc #ideaList [class~="text-[10px]"][class~="flex-wrap"] > [class~="text-emerald-700"]:nth-child(n+3) { color: var(--up); }
+html.nl[class]:is(.tidy, .tidy-pc) #view-calc #ideaList [class~="text-[10px]"][class~="flex-wrap"] > [class~="text-rose-700"]:nth-child(n+3) { color: var(--down); }
+/* the two blue buttons that do the thing, one finish: See why, and Load in calculator */
+html.nl[class]:is(.tidy, .tidy-pc) #view-calc :is(#tidyTrade button:first-child, #ideaList [data-loadidea]) { border-radius: 12px; background: var(--ob-act) border-box #2563eb; box-shadow: var(--ob-act-shadow); color: #ffffff; }
+html.nl[class]:is(.tidy, .tidy-pc) #view-calc :is(#tidyTrade button:first-child, #ideaList [data-loadidea]):active { background: var(--ob-act-on) border-box #1d4ed8; }
+@media (hover: hover) { html.nl[class]:is(.tidy, .tidy-pc) #view-calc :is(#tidyTrade button:first-child, #ideaList [data-loadidea]):hover { background: var(--ob-act-on) border-box #1d4ed8; } }
+/* Early / Mid / Late: a slim strip with a violet light. The tap is still 44px: it reaches past the strip */
+html.nl[class]:is(.tidy, .tidy-pc) #view-calc .calc-tier { overflow: visible; padding: 2px; border: 1px solid var(--ob-border); border-radius: 9px; background: var(--ob-inset); }
+html.nl[class]:is(.tidy, .tidy-pc) #view-calc .calc-tier button { position: relative; min-height: 26px; padding: 0 12px; border-radius: 7px; background: none; color: var(--ob-muted); transition: background-color 240ms var(--ease-spring), color 240ms var(--ease-spring); }
+html.nl[class].tidy #view-calc .calc-tier button { min-width: 44px; }
+html.nl[class].tidy #view-calc .calc-tier button::after { content: ''; position: absolute; inset: -9px 0; }
+html.nl[class]:is(.tidy, .tidy-pc) #view-calc .calc-tier button[class*="bg-purple-600"] { background: rgba(var(--k), .18); color: var(--ki); box-shadow: inset 0 0 0 1px rgba(var(--k), .34); }
+/* a side's head, both widths: its label over the team, the total (and what the adjustment adds) in the middle of the two, a phone's + beside it. "Raw 6,067 · +2,445 value adj." is back with See why, and the pointer shows it */
+html.nl[class]:is(.tidy, .tidy-pc) [data-tdsay]::before { content: none; }
+html.nl[class]:is(.tidy, .tidy-pc) [data-tdsay] { background: none !important; padding: 0; font-size: 0; gap: 0; }
+html.nl[class]:is(.tidy, .tidy-pc) [data-tdsay]::after { content: attr(data-tdsay); display: block; white-space: nowrap; font-size: 11px; line-height: 18px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ob-muted); }
+html.nl[class]:is(.tidy, .tidy-pc) :is(#calcSideA, #calcSideB) > :first-child > .text-right { grid-column: 2; grid-row: 1 / 3; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; }
+html.nl[class].tidy #view-calc :is(#totA, #totB) { font-size: 22px; line-height: 24px; }
+html.nl[class]:is(.tidy, .tidy-pc) [data-tc="adj"] { display: block; font-size: 11.5px; line-height: 15px; color: var(--ob-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+html.nl[class]:is(.tidy, .tidy-pc):not(.tidy-why) :is(#rawA, #rawB), html.nl[class].tidy.tidy-why [data-tc="adj"] { display: none; }
+html.nl[class].tidy.tidy-why #view-calc :is(#rawA, #rawB) { font-size: 10.5px; line-height: 14px; font-weight: 400; }
+html.nl[class]:is(.tidy, .tidy-pc) .calc-asset [data-tc="pos"] { display: none; }
+html.nl[class].tidy :is(#calcSideA, #calcSideB) > :first-child { min-height: 44px; padding-right: 50px; }
+html.nl[class].tidy :is(#calcSideA, #calcSideB):is(.td-adding, :has(.calc-asset)) > .td-add { top: calc(var(--pad-card) - 4px); right: calc(var(--pad-card) - 4px); }
+html.nl[class].tidy :is(#calcSideA, #calcSideB):not(.td-adding):has(.calc-asset) > .td-add svg { padding: 8px; border: 1px solid var(--ob-border-on); background: var(--ob-ctl); box-shadow: var(--ob-ctl-shadow); }
+html.nl[class].tidy-pc :is(#calcSideA, #calcSideB) > :first-child > .min-w-0 { flex-direction: column; align-items: flex-start; gap: 2px; }
+/* the swap button on the seam: between two cards a phone stacks, beside each other on a computer. It stands in for the page's own Swap */
+html.nl[class]:is(.tidy, .tidy-pc) #view-calc > div:has(> #calcSideA) { --seam: 12px; position: relative; }
+html.nl[class].tidy-pc #view-calc > div:has(> #calcSideA) { --seam: var(--gap-grid); }
+@media (max-width: 1023.98px) { html.nl[class].tidy-pc #view-calc > div:has(> #calcSideA) { display: flex; flex-direction: column; } }
+html.nl[class]:is(.tidy, .tidy-pc) #tidySwap { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 1px solid var(--ob-border-on); background: var(--ob-ctl), var(--ob-solid); box-shadow: var(--ob-ctl-shadow), 0 6px 18px -6px rgba(0, 0, 0, .45); color: var(--ob-ink); cursor: pointer; z-index: 3; justify-self: center; align-self: center; margin: calc(-22px - var(--seam) / 2) auto; }
+html.nl[class]:is(.tidy, .tidy-pc) #tidySwap svg { width: 20px; height: 20px; transition: transform 240ms var(--ease-spring); }
+html.nl[class]:is(.tidy, .tidy-pc) #tidySwap:active svg { transform: scale(.88); }
+html.nl[class]:is(.tidy, .tidy-pc) #btnSwapSides { display: none; }
+html.nl[class].tidy #calcActions > div:last-child { grid-template-columns: repeat(4, auto); }
+html.nl[class]:is(.tidy, .tidy-pc) #calcSideA { padding-bottom: 18px !important; }
+@media (min-width: 1024px) {
+  html.nl[class].tidy-pc #calcSideA { padding-bottom: var(--pad-card) !important; }
+  html.nl[class].tidy-pc #tidySwap { position: absolute; left: 50%; top: 50%; margin: -22px 0 0 -22px; }
+  html.nl[class].tidy-pc #tidySwap svg { transform: rotate(90deg); }
+  html.nl[class].tidy-pc[data-density="compact"] #tidySwap { width: 34px; height: 34px; margin: -17px 0 0 -17px; }   /* less room between the boxes: a smaller circle, the same 44px to click */
+  html.nl[class].tidy-pc[data-density="compact"] #tidySwap::after { content: ''; position: absolute; inset: -5px; border-radius: 50%; }
+  html.nl[class].tidy-pc #tidySwap:active svg { transform: rotate(90deg) scale(.88); }
+}
+
+/* ---- the player card: one shell, tiles set into it ---- */
+html.nl[class]:is(.tidy, .tidy-pc) #pmn { --pmn-card: var(--ob-inset-solid); }
+html.nl[class]:is(.tidy, .tidy-pc) #pmn #pmnDrawer { background: var(--ob-card) !important; color: var(--ob-ink); border-color: var(--ob-border) !important; }
+html.nl[class]:is(.tidy, .tidy-pc).dark #pmn #pmnBack { background-color: rgba(3, 4, 7, .62) !important; }
+html.nl[class].tidy-pc #pmn #pmnBack { -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); background-color: rgba(15, 23, 42, .28) !important; }
+html.nl[class].tidy-pc.dark #pmn #pmnBack { background-color: rgba(3, 4, 7, .55) !important; }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { html.nl[class].tidy-pc #pmn #pmnBack { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: rgba(3, 4, 7, .8) !important; } }
+html.nl[class].tidy-pc #pmn #pmnDrawer { top: 12px; right: 12px; bottom: 12px; width: min(560px, calc(100vw - 24px)); border: 1px solid var(--ob-border) !important; border-radius: 18px; overflow: hidden; box-shadow: var(--ob-highlight), var(--ob-shadow); animation: ob-in 320ms var(--ease-spring); }
+@keyframes ob-in { from { transform: translateX(24px); opacity: 0; } }
+html.nl[class].tidy-pc #pmnDrawer > :first-child { padding: var(--pad-card) var(--pad-card) 12px; border-color: transparent; }
+html.nl[class].tidy-pc #pmn #pmnScroll { padding: 4px var(--pad-card) var(--pad-card); transition: padding 260ms var(--ease-spring); }
+html.nl[class]:is(.tidy, .tidy-pc) #pmn #pmnFoot { border-color: var(--ob-border); }
+html.nl[class].tidy-pc #pmn #pmnFoot { padding-inline: var(--pad-card); }
+html.nl[class].tidy-pc #pmn #pmnName { font-size: 24px; line-height: 30px; font-weight: 700; letter-spacing: -.025em; }
+html.nl[class].tidy-pc #pmnHeader > :nth-child(n+2) { font-size: 12px; line-height: 18px; margin-top: 3px; }
+html.nl[class].tidy-pc #pmn :is(#pmnClose, #tidyNotes) { width: 40px; height: 40px; min-width: 40px; min-height: 40px; flex: none; border-radius: 20px; display: grid; place-items: center; color: var(--ob-ink); cursor: pointer; }
+html.nl[class].tidy-pc #tidyNotes svg { width: 18px; height: 18px; }
+html.nl[class].tidy-pc #pmn #tidyNotes[hidden] { display: none; }
+html.nl[class].tidy-pc #pmn:not(.tidy-notes) [data-tds="note"], html.nl[class].tidy-pc #pmn [data-tds="same"] { display: none; }
+/* the five tabs, both widths */
+html.nl[class]:is(.tidy, .tidy-pc) #pmn #pmnTabs[data-obpill]:not(.hidden) { display: grid; gap: 0; margin-top: 12px; padding: 4px; max-width: none; border: 1px solid var(--ob-track-border) !important; border-radius: 13px; background: var(--ob-track) !important; box-shadow: var(--ob-track-shadow); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.nl[class]:is(.tidy, .tidy-pc) #pmn #pmnTabs[data-obpill] button { font-size: 13px; font-weight: 600; min-height: 36px; box-shadow: none !important; }
+html.nl[class].tidy #pmn #pmnTabs[data-obpill] { margin-bottom: 10px; }
+html.nl[class].tidy #pmn #pmnTabs[data-obpill] button { min-height: 44px; min-width: 44px; padding: 0; }
+/* four numbers on top */
+html.nl[class].tidy-pc #tidyNums { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--gap-row); }
+html.nl[class]:is(.tidy, .tidy-pc) #tidyNums { border: 0; background: none; padding: 0; gap: var(--gap-row); }
+html.nl[class]:is(.tidy, .tidy-pc) #pmn #tidyNums > div { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; text-align: left; padding: var(--pad-row-y) var(--pad-row-x); border: 0; border-radius: 12px; background: var(--ob-inset); box-shadow: inset 0 0 0 1px var(--ob-border), var(--ob-highlight); transition: padding 260ms var(--ease-spring); }
+html.nl[class].tidy #pmn #tidyNums > div { padding: calc(var(--pad-row-y) - 2px) 8px; align-items: center; text-align: center; }
+html.nl[class]:is(.tidy, .tidy-pc) #tidyNums b { font-size: 24px; line-height: 28px; font-weight: 700; letter-spacing: -.025em; }
+html.nl[class].tidy #tidyNums b { font-size: 19px; line-height: 24px; }
+html.nl[class]:is(.tidy, .tidy-pc) #tidyNums > div > span:nth-child(2) { font-size: 12px; line-height: 15px; color: var(--ob-muted); }
+html.nl[class]:is(.tidy, .tidy-pc) #tidyNums > div > :nth-child(3) { padding: 1px 6px; font-size: 11px; }
+/* its boxes: tiles */
+html.nl[class]:is(.tidy, .tidy-pc) #pmn .pmn-panel { background: var(--ob-inset); border-color: var(--ob-border); border-radius: 14px; box-shadow: var(--ob-highlight); }
+html.nl[class].tidy-pc #pmn .pmn-panel[class~="p-3.5"] { padding: var(--pad-row-y) var(--pad-row-x); transition: padding 260ms var(--ease-spring); }
+html.nl[class].tidy-pc[data-density="compact"] #pmn :is(#pmnOverview, #pmnValue, #pmnOutlook, #pmnStatsWrap, #pmnNews) > * + * { margin-top: 8px; }
+html.nl[class]:is(.tidy, .tidy-pc) #pmn .pmn-tile { background: var(--ob-inset-on); border-color: var(--ob-border); border-radius: 11px; }
+html.nl[class]:is(.tidy, .tidy-pc):not(.dark) #pmn .pmn-panel .pmn-tile { background: #ffffff; }
+html.nl[class]:is(.tidy, .tidy-pc) #pmn .pmn-lbl { color: var(--ob-muted); }
+html.nl[class]:is(.tidy, .tidy-pc) #pmn #pmnStatsWrap table thead :is(th, td):nth-child(-n+3) { background: var(--ob-inset-solid); }
+html.nl[class]:is(.tidy, .tidy-pc).dark #pmn #pmnStatsWrap [class~="dark:bg-[#0f1216]"]:not([data-heat]) { background-color: var(--ob-inset-on); }
+/* the value line: a little light under it */
+html.nl[class]:is(.tidy, .tidy-pc).dark #pmn #pmnValue svg polyline { filter: drop-shadow(0 0 5px rgba(96, 165, 250, .55)); }
+
+/* ==== Stage 3B: League's four tabs, Trade Chart, Stats and Projections. They're built from the same few pieces, so the rules go by the piece ==== */
+html.nl[class]:is(.tidy, .tidy-pc) { --row: calc(var(--pad-row-y) - 4px); }   /* a table's row, up and down: 8px, or 2px in Compact. Two lines of words make it tall by themselves */
+/* a card */
+html.nl[class]:is(.tidy, .tidy-pc) [id^="view-"]:not(#view-calc) :where(:is(div, details, section, article)[class~="bg-white"][class~="rounded-xl"][class~="border"]) { padding: var(--pad-card); border: 1px solid var(--ob-border) !important; border-radius: 16px; background: var(--ob-lit), var(--ob-card) !important; box-shadow: var(--ob-highlight), var(--ob-shadow) !important; transition: padding 260ms var(--ease-spring); }
+html.nl[class]:is(.tidy, .tidy-pc) [id^="view-"]:not(#view-calc) :where(:is(div, details, section, article)[class~="bg-white"][class~="rounded-xl"][class~="border"]):has(.sticky, .st-pin) { background: var(--ob-lit), var(--ob-solid) !important; }   /* columns that stay put need a colour of their own, and the card the same one */
+html.nl[class]:is(.tidy, .tidy-pc) [id^="view-"]:not(#view-calc) [class~="sticky"][class~="bg-white"], html.nl[class]:is(.tidy, .tidy-pc) #view-stats .stats-tbl .st-pin { background-color: var(--ob-solid) !important; }
+html.nl[class].tidy-pc #view-chart > details:not([open]) { padding: 0; border: 0 !important; background: none !important; box-shadow: none !important; }
+html.nl[class].tidy-pc #view-chart > :is(div, details[open]) { padding: var(--pad-card); border-radius: 16px; }
+html.nl[class].tidy-pc main > :is(#view-league, #view-stats, #view-scout, #view-weather, #view-about, #view-mine) { margin-top: 0; padding-top: 8px; }
+html.nl[class].tidy-pc #view-league > * { margin-block: 0; }
+html.nl[class].tidy-pc #view-league:not(.hidden) { gap: var(--gap-grid); }
+html.nl[class]:is(.tidy, .tidy-pc) [id^="view-"]:not(#view-calc) h2 { letter-spacing: -.015em; }
+/* a tile in it */
+html.nl[class]:is(.tidy, .tidy-pc) [id^="view-"]:not(#view-calc) :where(:is(div, li, details, button, span)[class~="bg-[#f6f7f9]"][class~="border"]) { background: var(--ob-inset) !important; border-color: var(--ob-border) !important; border-radius: 12px; transition: background-color 240ms var(--ease-spring), padding 260ms var(--ease-spring); }
+html.nl[class]:is(.tidy, .tidy-pc) [id^="view-"]:not(#view-calc) button[class~="bg-[#f6f7f9]"][class~="border"]:hover { background: var(--ob-inset-on) !important; }
+html.nl[class]:is(.tidy, .tidy-pc) [id^="view-"]:not(#view-calc) :where(:is(div, details, section, article)[class~="bg-white"][class~="rounded-xl"][class~="border"]) :where(:is(div, details, section, article)[class~="bg-white"][class~="rounded-xl"][class~="border"]) { border-color: var(--ob-border) !important; border-radius: 12px; background: var(--ob-inset) !important; box-shadow: none !important; }   /* a card in a card is a tile */
+html.nl[class]:is(.tidy, .tidy-pc) [id^="view-"]:not(#view-calc) #projCmp { padding: var(--pad-row-y) var(--pad-row-x); }
+html.nl[class]:is(.tidy, .tidy-pc) [id^="view-"]:not(#view-calc) details[class~="rounded-xl"][class~="border"]:not([class~="bg-white"]) { border-color: var(--ob-border); background: var(--ob-inset); }
+/* what sits on the page itself is a card, whatever the page called it: How it works' folds, Scout's injury box and its lists */
+html.nl[class]:is(.tidy, .tidy-pc) [id^="view-"]:not(#view-calc) > :where(:is(div, details, section)[class~="rounded-xl"][class~="border"]), html.nl[class]:is(.tidy, .tidy-pc) #abNlBody > :where(:is(div, details, section)[class~="border"]), html.nl[class]:is(.tidy, .tidy-pc) #view-scout #scoutBuys > details, html.nl[class]:is(.tidy, .tidy-pc) #view-scout #buySellBox > :where(:is(div, details, section, article)[class~="bg-white"][class~="rounded-xl"][class~="border"]) { border: 1px solid var(--ob-border) !important; border-radius: 16px; background: var(--ob-lit), var(--ob-card) !important; box-shadow: var(--ob-highlight), var(--ob-shadow) !important; }
+html.nl[class]:is(.tidy, .tidy-pc) :is([id^="view-"]:not(#view-calc), #abNlBody, #scoutBuys) > details:where([class~="rounded-xl"], #scoutBuys > *):not(#view-chart > *) { padding-block: calc(var(--pad-row-y) - 6px); }   /* a fold: its own line is 44px already */
+html.nl[class]:is(.tidy, .tidy-pc) #view-scout [data-scinj] { --top: 244, 63, 94; border: 1px solid var(--ob-border) !important; border-radius: 16px; padding-inline: var(--pad-card); background: linear-gradient(90deg, transparent 8%, rgba(var(--top), .8), transparent 92%) top / 100% 1px no-repeat, radial-gradient(120% 220px at 50% 0, rgba(var(--top), .10), transparent 70%), var(--ob-solid) !important; box-shadow: var(--ob-highlight), var(--ob-shadow) !important; }
+html.nl[class]:is(.tidy, .tidy-pc) :is(#statsScoring, #verdictBadge) { border-color: transparent; background: var(--ob-inset); }
+html.nl[class].tidy-pc #view-calc > #calcHowTo[open] { border: 1px solid var(--ob-border); border-radius: 16px; background: var(--ob-lit), var(--ob-card) !important; box-shadow: var(--ob-highlight), var(--ob-shadow); }
+html.nl[class]:is(.tidy, .tidy-pc) #view-scout #scoutBuys#scoutBuys { padding: 0; border: 0 !important; background: none !important; box-shadow: none !important; }
+html.nl[class]:is(.tidy, .tidy-pc) #view-scout #buySellBox > [class~="border-t-emerald-500"] { --top: 16, 185, 129; }
+html.nl[class]:is(.tidy, .tidy-pc) #view-scout #buySellBox > [class~="border-t-rose-500"] { --top: 244, 63, 94; }
+html.nl[class]:is(.tidy, .tidy-pc) #view-scout #buySellBox > [class~="border-t-amber-500"] { --top: 245, 158, 11; }
+html.nl[class]:is(.tidy, .tidy-pc) #view-scout #buySellBox > [class~="border-t-blue-500"] { --top: 59, 130, 246; }
+html.nl[class]:is(.tidy, .tidy-pc) #view-scout #buySellBox > [class~="border-t-2"] { background: linear-gradient(90deg, transparent 8%, rgba(var(--top), .8), transparent 92%) top / 100% 1px no-repeat, radial-gradient(120% 220px at 50% 0, rgba(var(--top), .12), transparent 70%), var(--ob-solid) !important; }   /* its colour, which was a line along the top, is a light there now */
+html.nl[class]:is(.tidy, .tidy-pc) [id^="view-"]:not(#view-calc) :where([class~="bg-white"][class~="rounded-lg"][class~="border"]) { background: var(--ob-inset) !important; border-color: var(--ob-border) !important; }
+html.nl[class]:is(.tidy, .tidy-pc) #lgSnap > .grid { gap: var(--gap-row); }
+html.nl[class]:is(.tidy, .tidy-pc) #lgSnap > .grid > button { padding: calc(var(--pad-row-y) - 2px) var(--pad-row-x); }
+html.nl[class].tidy-pc .tp-tiles > div { border: 0; border-radius: 12px; background: var(--ob-inset); box-shadow: inset 0 0 0 1px var(--ob-border), var(--ob-highlight); padding: calc(var(--pad-row-y) - 4px) var(--pad-row-x); }
+html.nl[class].tidy-pc .tp-tiles :is(span, i) { opacity: 1; color: var(--ob-muted); }
+/* lines between rows */
+html.nl[class]:is(.tidy, .tidy-pc) [id^="view-"]:not(#view-calc) :is([class~="border-[#eef0f4]"], [class~="border-[#e3e6eb]"][class~="border-t"]), html.nl[class]:is(.tidy, .tidy-pc) [id^="view-"]:not(#view-calc) :is(tbody, thead) tr, html.nl[class]:is(.tidy, .tidy-pc) #statsBox { border-color: var(--ob-border) !important; }
+html.nl[class]:is(.tidy, .tidy-pc) [id^="view-"]:not(#view-calc) thead :is(tr, th):not([class~="sticky"], .st-pin) { background-color: transparent !important; }
+/* boxes to type in or pick from */
+html.nl[class]:is(.tidy, .tidy-pc) [id^="view-"]:not(#view-calc) :is(select, input:not([type="range"], [type="checkbox"], [type="radio"])) { background-color: var(--ob-inset) !important; transition: background-color 240ms var(--ease-spring), border-color 240ms var(--ease-spring); }
+html.nl[class]:is(.tidy, .tidy-pc) [id^="view-"]:not(#view-calc) :is(select, input:not([type="range"], [type="checkbox"], [type="radio"])):hover { background-color: var(--ob-inset-on) !important; }
+html.nl[class]:is(.tidy, .tidy-pc).dark [id^="view-"]:not(#view-calc) select option { background: #101319; }
+/* words again: these pages' own small ones */
+html.nl[class]:is(.tidy, .tidy-pc) [id^="view-"]:not(#view-calc) [class~="text-[#697480]"], html.nl[class]:is(.tidy, .tidy-pc) #chartMobList .cm-row span[class=""] { color: var(--ob-muted); }
+html.nl[class]:is(.tidy, .tidy-pc):not(.dark) [id^="view-"]:not(#view-calc) [class~="text-blue-600"] { color: #1d4ed8; }
+html.nl[class]:is(.tidy, .tidy-pc):not(.dark) #view-chart [class~="text-indigo-700"] { color: #9a3412; }   /* side B's orange; this site draws indigo as orange */
+html.nl[class]:is(.tidy, .tidy-pc) [id^="view-"]:not(#view-calc) [class~="bg-emerald-600"] { background-color: #047857; }
+html.nl[class]:is(.tidy, .tidy-pc) #view-chart [class~="bg-rose-500"] { background-color: #be123c; }
+html.nl[class]:is(.tidy, .tidy-pc) :is([id^="view-"]:not(#view-calc), #pmn) [class~="opacity-75"] { opacity: 1; }
+html.nl[class]:is(.tidy, .tidy-pc) [id^="view-"]:not(#view-calc) [class~="opacity-60"][class~="rounded"] { opacity: .88; }   /* still fainter than its neighbours, and readable */
+html.nl[class]:is(.tidy, .tidy-pc) :is(#view-rookies, #view-rbs, #view-tes, #view-qbs) [class~="opacity-50"] { opacity: 1; color: var(--ob-muted); }   /* few games so far: gray, not see-through */
+html.nl[class]:is(.tidy, .tidy-pc) #view-scout [class~="opacity-55"] { opacity: .84; }   /* hurt: dimmer than the healthy, and readable */
+html.nl[class]:is(.tidy, .tidy-pc) #view-scout [class~="opacity-55"] > button { font-weight: 400; }
+html.nl[class]:is(.tidy, .tidy-pc) :is([id^="view-"]:not(#view-calc), #y2ChartPop) [class~="bg-[#1f9e3a]"][class~="text-white"] { background-color: #15803d; }
+html.nl[class]:is(.tidy, .tidy-pc) :is(#view-rookies, #view-rbs, #view-tes, #view-qbs, #pmn) [class~="bg-rose-500"][class~="text-white"] { background-color: #be123c; }
+html.nl[class]:is(.tidy, .tidy-pc):not(.dark) [id^="view-"]:not(#view-calc) [class~="text-[#1f9e3a]"] { color: #166534; }
+html.nl[class]:is(.tidy, .tidy-pc):not(.dark) [id^="view-"]:not(#view-calc) [class~="text-[#d64545]"] { color: #be123c; }
+html.nl[class]:is(.tidy, .tidy-pc):not(.dark) #view-scout [class~="bg-rose-500/15"][class~="text-rose-700"] { color: #9f1239; }
+html.nl[class]:is(.tidy, .tidy-pc) #view-about [class~="bg-slate-400/15"] { color: var(--ob-ink); }
+html.nl[class]:is(.tidy, .tidy-pc) #syncModal button[class~="bg-emerald-600"] { background-color: #047857; }
+html.nl[class]:is(.tidy, .tidy-pc) #chartGrid [class~="rounded-xl"][class~="border"] { border-color: var(--ob-border); background: var(--ob-solid); }   /* the tier grid on a phone: a card a tier */
+html.nl[class]:is(.tidy, .tidy-pc) #chartGrid span[class~="bg-[#f6f7f9]"] { border-radius: 9px; }
+/* the Usage Chart's two corner labels, which were faded */
+html.nl[class]:is(.tidy, .tidy-pc) #view-stats svg text:is([fill="#e11d48"], [fill="#059669"]) { fill-opacity: 1; }
+html.nl[class]:is(.tidy, .tidy-pc):not(.dark) #view-stats svg text[fill="#059669"] { fill: #047857; }
+html.nl[class]:is(.tidy, .tidy-pc).dark #view-stats svg text[fill="#e11d48"] { fill: #fb7185; }
+html.nl[class]:is(.tidy, .tidy-pc).dark #view-stats svg text[fill="#059669"] { fill: #34d399; }
+html.nl[class]:is(.tidy, .tidy-pc) :is([id^="view-"], #leagueModal, #syncModal, #nlPalette, #chartFilterSheet, #ideaFilterSheet) :is(input, textarea)::placeholder { color: var(--ob-muted); opacity: 1; }   /* the hint in an empty box reads too */
+/* rows of buttons: one lit at a time, and the block slides to it. A row with two lit, or none measured, lights each by itself */
+html.nl[class]:is(.tidy, .tidy-pc) :is(main, #chartFilterSheet, #ideaFilterSheet, #playerModal) :is([class~="overflow-hidden"][class~="border"]:is([class~="rounded-lg"], [class~="rounded-xl"]):has(> button):not(:has(> :not(button))), [class~="gap-1"][class~="p-1"][class~="rounded-xl"]:has(> button):not(:has(> :not(button))), [class~="gap-1.5"][class~="overflow-x-auto"][class~="pb-0.5"]:has(> button):not(:has(> :not(button)))) { padding: 3px; gap: 0; border: 1px solid var(--ob-track-border) !important; border-radius: 11px; background: var(--ob-track) !important; box-shadow: var(--ob-track-shadow) !important; -webkit-backdrop-filter: none; backdrop-filter: none; }   /* no blur: Glass frosts these, but the track is solid and would hide it */
+html.nl[class]:is(.tidy, .tidy-pc) :is(main, #chartFilterSheet, #ideaFilterSheet, #playerModal) :is([class~="overflow-hidden"][class~="border"]:is([class~="rounded-lg"], [class~="rounded-xl"]):has(> button):not(:has(> :not(button))), [class~="gap-1"][class~="p-1"][class~="rounded-xl"]:has(> button):not(:has(> :not(button))), [class~="gap-1.5"][class~="overflow-x-auto"][class~="pb-0.5"]:has(> button):not(:has(> :not(button)))) > button { border-radius: 8px; color: var(--ob-muted); }
+html.nl[class]:is(.tidy, .tidy-pc) :is(main, #chartFilterSheet, #ideaFilterSheet, #playerModal) :is([class~="overflow-hidden"][class~="border"]:is([class~="rounded-lg"], [class~="rounded-xl"]):has(> button):not(:has(> :not(button))), [class~="gap-1"][class~="p-1"][class~="rounded-xl"]:has(> button):not(:has(> :not(button))), [class~="gap-1.5"][class~="overflow-x-auto"][class~="pb-0.5"]:has(> button):not(:has(> :not(button)))):not([data-obpill]) > :is([aria-pressed="true"], [aria-selected="true"], .bg-blue-600, [class~="bg-[#2563eb]"], .text-white) { background: var(--ob-pill) !important; box-shadow: var(--ob-pill-shadow); color: var(--ob-ink) !important; }
+/* the filter bars (League, Trade Chart, Scout's depth, How it works) are the same strip; on a phone one too long for the page slides under a finger */
+html.nl[class]:is(.tidy, .tidy-pc) :is(#leagueFilterBar, #chartPosGroup):is(#leagueFilterBar, #chartPosGroup) > button { border: 0; border-radius: 8px; background: none; padding-inline: 13px; }
+html.nl[class].tidy :is(#leagueFilterBar, #chartPosGroup):is(#leagueFilterBar, #chartPosGroup) > button { flex: 1 0 auto; min-width: 46px; }
+html.nl[class].tidy #view-chart #chartPosGroup > button { padding-inline: 8px; }
+html.nl[class]:is(.tidy, .tidy-pc) :is(#view-scout, #view-about) [class~="gap-1.5"][class~="overflow-x-auto"][class~="pb-0.5"]:has(> button):not(:has(> :not(button))) { width: fit-content; max-width: 100%; scrollbar-width: none; }
+html.nl[class]:is(.tidy, .tidy-pc) :is(#view-scout, #view-about) [class~="gap-1.5"][class~="overflow-x-auto"][class~="pb-0.5"][data-obpill]:has(> button) > button { border: 0; background: none !important; box-shadow: none; }
+html.nl[class]:is(.tidy, .tidy-pc) #view-stats [class~="overflow-x-auto"][class~="bg-[#f6f7f9]"] { border-radius: 12px; background: var(--ob-inset); }
+html.nl[class]:is(.tidy, .tidy-pc) [id^="view-"]:not(#view-calc) [class~="rounded"][class~="bg-[#eef0f3]"] { background: var(--ob-inset); }
+html.nl[class]:is(.tidy, .tidy-pc) #view-stats #projPane [class~="rounded-md"][class~="bg-white"] { border-color: transparent; background: var(--ob-inset); }
+html.nl[class]:is(.tidy, .tidy-pc) #nlPalette .nl-res.nl-sel { background: var(--ob-inset-on); }
+html.nl[class]:is(.tidy, .tidy-pc).dark :is(#nlNav .nl-menu, #nlPalette, #nlSheet) :is([class~="text-[#5d6672]"], [class~="text-[#697480]"]) { color: #a7b1bd; }   /* over frosted glass, whatever is behind it */
+/* position marks: the square where it leads a row, smaller inside a line */
+html.nl[class]:is(.tidy, .tidy-pc) [id^="view-"]:not(#view-calc) :is(.pos-QB, .pos-RB, .pos-WR, .pos-TE, .pos-PICK) { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 28px; height: 28px; padding: 0 5px; border-radius: 9px; letter-spacing: 0; }
+html.nl[class]:is(.tidy, .tidy-pc) [id^="view-"]:is(#view-mine, #view-scout) :is(button, strong, b) ~ :is(.pos-QB, .pos-RB, .pos-WR, .pos-TE, .pos-PICK) { min-width: 26px; height: 18px; border-radius: 6px; }   /* after a name */
+/* rows */
+/* (Dec 29, the owner: "Trim those rows in compact") Scout's buy and sell rows take Compact's row padding, as the other lists do: they kept the usual page's 10px, and with
+   the 28px marks Compact came out longer than the usual page */
+html.nl[class]:is(.tidy, .tidy-pc)[data-density="compact"] #view-scout #buySellBox [data-bscard] > .divide-y > * { padding-block: var(--pad-row-y); }
+/* and on a phone their cards have no padding of their own: the heading and the rows bring theirs, as on the usual page, and the 12px on top of it squeezed the words onto more lines */
+html.nl[class].tidy[data-density="compact"] #view-scout #buySellBox > [data-bscard][class~="overflow-hidden"] { padding: 0; }
+html.nl[class].tidy-pc #view-league [data-lgsec] table :is(th, td) { padding-block: var(--row); transition: padding 260ms var(--ease-spring); }
+html.nl[class].tidy-pc:not(.tp-open-league) #view-league [data-lgsec="rankings"] tr[data-openrow] > td { padding-block: var(--pad-row-y); transition: padding 260ms var(--ease-spring); }
+html.nl[class].tidy-pc #view-league :is(tr[data-openrow], tbody tr[class~="border-t"]):hover { background: var(--ob-inset); }
+html.nl[class].tidy-pc #chartBody td { padding-block: calc(var(--pad-row-y) - 3px); transition: padding 260ms var(--ease-spring); }
+html.nl[class].tidy-pc #chartBody tr:hover { background: var(--ob-inset); }
+html.nl[class].tidy-pc #statsBox :is(tbody, thead) :is(th, td) { padding-block: var(--row); transition: padding 260ms var(--ease-spring); }
+html.nl[class]:is(.tidy, .tidy-pc) #statsBox { border-radius: 12px; }
+html.nl[class].tidy-pc #projPane tbody tr > td:not([colspan]) { padding-block: var(--row); transition: padding 260ms var(--ease-spring); }
+/* phones: the two long lists sit in a card of their own */
+html.nl[class].tidy #view-league [data-lgsec] table :is(th, td) { padding-block: max(4px, var(--row)); transition: padding 260ms var(--ease-spring); }
+html.nl[class].tidy :is(#lgCards, #chartMobList) { margin-inline: 0; border: 1px solid var(--ob-border); border-radius: 16px; background: var(--ob-lit), var(--ob-solid); box-shadow: var(--ob-highlight), var(--ob-shadow); overflow: hidden; }
+html.nl[class].tidy #view-league #lgCards { margin-inline: -8px; }   /* a need and four ranks side by side take all of a 360px phone */
+html.nl[class].tidy #lgCards > [data-lgcard] { padding: var(--row) 8px; border-color: var(--ob-border); background: none !important; border-radius: 0; transition: padding 260ms var(--ease-spring); }
+html.nl[class].tidy #lgCards > [data-lgcard]:last-child, html.nl[class].tidy #chartMobList > .cm-row:last-child { border-bottom: 0; }
+html.nl[class].tidy #lgCards > .ring-1 { background: rgba(37, 99, 235, .10) !important; }
+html.nl[class].tidy #chartMobList .cm-row { padding: calc(var(--pad-row-y) - 4px) 10px; border-color: var(--ob-border); transition: padding 260ms var(--ease-spring); }
+html.nl[class].tidy #chartMobList .cm-row.cm-open { background: var(--ob-inset); }
+html.nl[class].tidy[data-density="compact"] #chartMobList .cm-row { min-height: 52px; }
+html.nl[class].tidy #view-chart#view-chart > details:not(.tidy-how) ~ div { background: none !important; border: 0 !important; padding: 0; box-shadow: none !important; }
+html.nl[class].tidy #view-league#view-league > [data-lgsec="rankings"] { background: none !important; border: 0 !important; padding: 0; box-shadow: none !important; }
+html.nl[class].tidy #stCards > div { padding: calc(var(--pad-row-y) - 1px) 10px; }
+html.nl[class].tidy #projPane [class~="px-1"][class~="py-2"] { padding-block: calc(var(--pad-row-y) - 3px); border-color: var(--ob-border); }
+
+/* ---- windows and sheets: League, Sync, the filters, Ask AI, the trend charts, More, search and the menus. With Glass on, More, search and the menus keep its frost ---- */
+html.nl[class]:is(.tidy, .tidy-pc) body > [class~="fixed"][class~="inset-0"]:not(#pmn, #nlSheet, #nlPalette) > div { border: 1px solid var(--ob-border) !important; background: var(--ob-lit), var(--ob-solid) !important; box-shadow: var(--ob-highlight), var(--ob-shadow) !important; color: var(--ob-ink); }
+html.nl[class].tidy-pc body > [class~="fixed"][class~="inset-0"]:not(#pmn, #nlSheet, #nlPalette) > div { border-radius: 18px; }
+html.nl[class]:is(.tidy, .tidy-pc):not(.glass) :is(#nlSheet .nl-sheet-panel, #nlPalette > div:not([data-nlclose]), #nlNav .nl-menu) { border-color: var(--ob-border) !important; background: var(--ob-solid) !important; box-shadow: var(--ob-highlight), var(--ob-shadow) !important; }
+html.nl[class]:is(.tidy, .tidy-pc) :is(#leagueModal, #syncModal, #playerModal, #ideaFilterSheet, #chartFilterSheet, #askAiSheet, #nlSheet, #nlPalette, #nlNav .nl-menu) :is([class~="bg-[#f6f7f9]"], [class~="bg-[#f8f9fb]"]):not([class~="overflow-hidden"]) { border-color: var(--ob-border) !important; background: var(--ob-inset) !important; }
+html.nl[class]:is(.tidy, .tidy-pc) :is(#leagueModal, #syncModal, #playerModal, #ideaFilterSheet, #chartFilterSheet, #askAiSheet, #nlSheet, #nlPalette, #nlNav .nl-menu) :is([class~="text-[#5d6672]"], [class~="text-[#697480]"]) { color: var(--ob-muted); }
+html.nl[class]:is(.tidy, .tidy-pc) :is(#leagueModal, #syncModal, #playerModal, #ideaFilterSheet, #chartFilterSheet, #askAiSheet, #nlSheet, #nlPalette, #nlNav .nl-menu) :is(select, input:not([type="range"], [type="checkbox"], [type="radio"]), textarea) { border-color: var(--ob-border-on) !important; background-color: var(--ob-inset) !important; }
+html.nl[class]:is(.tidy, .tidy-pc).dark :is(#leagueModal, #syncModal, #playerModal, #ideaFilterSheet, #chartFilterSheet, #askAiSheet, #nlSheet, #nlPalette, #nlNav .nl-menu) select option { background: #101319; }
+
+html.nl[class]:is(.tidy, .tidy-pc) #nlPalette input { background-color: transparent !important; }
+html.nl[class]:is(.tidy, .tidy-pc) body > [class~="fixed"][class~="inset-0"] svg { overflow: visible; }   /* the trend chart's 100% was cut at its edge */
+
+@media (max-width: 1100px) { html.nl[class].tidy-pc #view-league [data-lgsec="rankings"] { padding-inline: 12px; } }   /* twelve columns and long team names on a small window */
+
+/* ---- Comfortable / Compact, beside New layout ---- */
+html.nl[class]:is(.tidy, .tidy-pc) .td-dens { display: inline-flex; padding: 2px; gap: 2px; border-radius: 9px; border: 1px solid var(--ob-track-border); background: var(--ob-track); box-shadow: var(--ob-track-shadow); }
+html.nl[class]:is(.tidy, .tidy-pc) .td-dens button { padding: 4px 9px; border-radius: 7px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--ob-muted); cursor: pointer; transition: background-color 240ms var(--ease-spring), color 240ms var(--ease-spring); }
+html.nl[class]:is(.tidy, .tidy-pc) .td-dens button[aria-pressed="true"] { background: var(--ob-pill); box-shadow: var(--ob-pill-shadow); color: var(--ob-ink); }
+html.nl[class].tidy .td-dens button { min-height: 44px; padding-inline: 12px; }
+/* Blend / KTC / FC, in the same settings row: the same strip. Each lights by itself, as the two above do */
+html.nl[class]:is(.tidy, .tidy-pc) #valBar > div:has(> .src-btn) { padding: 2px; border: 1px solid var(--ob-track-border) !important; border-radius: 9px; background: var(--ob-track) !important; box-shadow: var(--ob-track-shadow) !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.nl[class]:is(.tidy, .tidy-pc) #valBar .src-btn { border-radius: 7px; background: none; color: var(--ob-muted); }
+html.nl[class].tidy-pc #valBar .src-btn { padding-block: 2px; }
+html.nl[class]:is(.tidy, .tidy-pc) #valBar .src-btn.bg-blue-600 { background: var(--ob-pill); box-shadow: var(--ob-pill-shadow); color: var(--ob-ink); }
+html.nl[class].tidy-pc body > header #densityPc { order: 9; }
+html.nl[class].tidy-pc body > header:not(.hdr-set) #densityPc, html.nl[class].tidy #densityPc, html.nl[class].tidy-pc #densityPhone { display: none; }
+
+/* ==== Stage 5B (Dec 29): the finish on every other page, the player card and the windows (owner's pictures). Four things, one look each: a button or a menu (--ob-ctl), the blue button
+   that does the thing (--ob-act), a box to type in, a badge. The rules go by the class names the page gives such a thing, so a new one built the same way has the look without being named
+   here. Nothing changes size: a line is recoloured, or drawn inside the edge. A strip's own buttons are left out by what holds them (the ":not(:is(...) > *)" below) ==== */
+/* a button, and a menu. A phone's two team menus stay bare words with their arrow */
+html.nl[class]:is(.tidy, .tidy-pc) :is(main, #pmn, #leagueModal, #syncModal, #ideaFilterSheet, #chartFilterSheet, #askAiSheet) :is(select:not(:is(.tidy *):is(#teamASel, #teamBSel), .filters-inline *), :is(button, a)[class~="border"]:is([class~="border-[#d6dbe3]"], [class~="border-[#e3e6eb]"], [class~="border-blue-500/40"]):not([class~="text-left"]), :is(button, a)[class~="pmn-tile"]:not([class~="text-left"]), #pmnClose, #tidyNotes, #tidyTrade > button:not(:first-child)):not(:is([class~="overflow-hidden"], [class~="p-1"], [class~="pb-0.5"], [class~="gap-1"]:has(> [data-pmseason]), #leagueFilterBar, #chartPosGroup) > *, #calcActions *), html.nl[class]:is(.tidy, .tidy-pc) body > header :is(#leagueSel, #btnOpenLeagueModal, #btnTheme, #btnGlass, #btnTidy, #valToggle, #hdrSet, .nl-help, button[class~="h-9"][class~="border"]), html.nl[class].tidy #tidyTop .td-round { --ob-muted: var(--ob-quiet); border: 1px solid var(--ob-rim, var(--ob-border-on)) !important; background-color: var(--ob-lay, transparent) !important; background-image: var(--ob-now, var(--ob-ctl)) !important; box-shadow: var(--ob-face, var(--ob-ctl-shadow)); transition: background-color 240ms var(--ease-spring), border-color 240ms var(--ease-spring), transform 240ms var(--ease-spring); }
+/* the blue button that does the thing. A green or a purple one keeps its colour and takes the light */
+html.nl[class]:is(.tidy, .tidy-pc) :is(main, #pmn, #leagueModal, #syncModal, #ideaFilterSheet, #chartFilterSheet, #askAiSheet) :is(button, a):is([class~="bg-blue-600"], [class~="bg-[#2563eb]"]):not([aria-pressed], [data-ideacoin], #btnWaiverTrend, #btnWaiverUsage):not(:is([class~="overflow-hidden"], [class~="p-1"], [class~="pb-0.5"], [class~="gap-1"]:has(> [data-pmseason]), #leagueFilterBar, #chartPosGroup) > *, #calcActions *), html.nl[class]:is(.tidy, .tidy-pc) body > header #btnOpenSync { border-color: transparent; background: var(--ob-do, var(--ob-act)) border-box #2563eb !important; box-shadow: var(--ob-act-shadow); color: #ffffff; }
+html.nl[class]:is(.tidy, .tidy-pc) :is(main, #pmn, #leagueModal, #syncModal) button[class~="bg-emerald-600"][class~="text-white"] { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .30); }
+/* pressed, or under a pointer (a phone would keep that one after the tap) */
+html.nl[class]:is(.tidy, .tidy-pc) :is(button, a, select):not(:disabled):active { --ob-now: var(--ob-ctl-on); --ob-do: var(--ob-act-on); }
+@media (hover: hover) { html.nl[class]:is(.tidy, .tidy-pc) :is(button, a, select):not(:disabled):hover { --ob-now: var(--ob-ctl-on); --ob-do: var(--ob-act-on); } }
+/* a button that is switched on (Glass, New layout, Trending, Hide others on the cheat sheet, Even it out open, a computer's settings open): a blue line and blue words, as the close-ideas button has. Solid blue is for what does something */
+html.nl[class]:is(.tidy, .tidy-pc) :is(main, #pmn) :is(#btnWaiverTrend[class~="bg-blue-600"], #btnWaiverUsage[class~="bg-blue-600"], #tidyNotes[aria-expanded="true"], #tidyTrade > button[data-td="even"][aria-expanded="true"]), html.nl[class]:is(.tidy, .tidy-pc) :is(main, #pmn) button[aria-pressed="true"]:is([class~="bg-blue-600"], [class~="!bg-blue-600"]):not(:is([class~="overflow-hidden"], [class~="p-1"], [class~="pb-0.5"], [class~="gap-1"]:has(> [data-pmseason]), #leagueFilterBar, #chartPosGroup) > *), html.nl[class]:is(.tidy, .tidy-pc) body > header :is(#btnGlass[aria-pressed="true"], #btnTidy[aria-pressed="true"], #hdrSet[aria-expanded="true"]), html.nl[class]:is(.tidy, .tidy-pc) body > header .nl-help.active, html.nl[class].tidy #tidyTop .td-round[aria-expanded="true"] { --ob-lay: var(--ob-on); --ob-rim: var(--ob-on-line); --ob-face: var(--ob-ctl-shadow), inset 0 0 0 1px rgba(59, 130, 246, .45); border-color: var(--ob-on-line) !important; background-color: var(--ob-on) !important; background-image: var(--ob-now, var(--ob-ctl)) !important; box-shadow: var(--ob-face); color: var(--ob-on-ink) !important; }
+/* a button in a colour of its own (Find offers, Clear Saved KTC): the colour stays, the line and the light are the same */
+html.nl[class]:is(.tidy, .tidy-pc) :is(main, #syncModal) button[class~="border"]:is([class*="border-amber-"], [class*="border-rose-"], [class*="border-purple-"], [class*="border-emerald-"]):not([class~="border-dashed"], #calcActions *, #ideaList *) { border-color: color-mix(in srgb, currentColor 45%, transparent); box-shadow: var(--ob-ctl-shadow); }
+/* a window's ×: the round glass button the player card has. Its line is drawn inside the edge, so it keeps its size */
+html.nl[class]:is(.tidy, .tidy-pc) :is(#btnCloseLeagueModal, #btnCloseSync, #ideaSheetClose, #chartSheetClose, #y2ChartPop [data-y2close]) { --ob-muted: var(--ob-ink); border-radius: 50%; background: var(--ob-now, var(--ob-ctl)); box-shadow: var(--ob-ctl-shadow), inset 0 0 0 1px var(--ob-border-on); color: var(--ob-ink); }
+html.nl[class].tidy-pc :is(#btnCloseLeagueModal, #btnCloseSync, #y2ChartPop [data-y2close]) { min-width: 28px; }   /* as wide as it is tall: it was 26.7 by 28 */
+html.nl[class].tidy #y2ChartPop [data-y2close] { min-width: 44px; min-height: 44px; margin: -8px -8px -8px 0; }   /* a phone's tap, as the other windows' */
+html.nl[class]:is(.tidy, .tidy-pc):not(.dark) #leagueModal [data-delleague] { color: #be123c; }   /* the red × that takes a league off the list: 4.26 to 1 in light before */
+/* the menu the computer's header is on: lit like a tab, not blue */
+html.nl[class].tidy-pc body > header #nlNav .nl-trig.nl-on { background: var(--ob-pill); box-shadow: var(--ob-pill-shadow); color: var(--ob-ink); }
+
+/* a box to type in: the tile's ground, the controls' line, a little shade at its top */
+html.nl[class]:is(.tidy, .tidy-pc) :is(main, #pmn, #leagueModal, #syncModal, #ideaFilterSheet, #chartFilterSheet, #askAiSheet) :is(input:not([type="range"], [type="checkbox"], [type="radio"]), textarea) { border-color: var(--ob-border-on) !important; background-color: var(--ob-inset) !important; }
+html.nl[class]:is(.tidy, .tidy-pc) :is(main, #pmn, #leagueModal, #syncModal, #ideaFilterSheet, #chartFilterSheet, #askAiSheet) :is(input:not([type="range"], [type="checkbox"], [type="radio"]), textarea):not(:focus) { box-shadow: var(--ob-field-shadow); }   /* not while you type: Real trades draws its focus ring as a shadow */
+html.nl[class]:is(.tidy, .tidy-pc) :is(main, #pmn, #leagueModal, #syncModal) :is(input, select, textarea)[class*="focus:ring-2"]:focus { box-shadow: var(--ob-field-shadow), 0 0 0 2px var(--tw-ring-color, #3b82f6); }   /* the page draws its ring as a shadow: kept */
+
+/* the three rows that pick one of several and were still solid blue: 7D / 30D / All and the seasons, on the player card; Starters / All players, in Trade Calc's long view */
+html.nl[class]:is(.tidy, .tidy-pc) :is(#pmn, #lineupImpactBox) :is([class~="overflow-hidden"][class~="pmn-tile"]:has(> [data-pmnrange]), [class~="gap-1"]:has(> [data-pmseason]), [class~="overflow-hidden"]:has(> [data-rankbasis])) { width: fit-content; max-width: 100%; padding: 3px; gap: 0; border: 1px solid var(--ob-track-border) !important; border-radius: 11px; background: var(--ob-track) !important; box-shadow: var(--ob-track-shadow); }
+html.nl[class]:is(.tidy, .tidy-pc) :is(#pmn, #lineupImpactBox) :is([data-pmnrange], [data-pmseason], [data-rankbasis]) { border: 0; border-radius: 8px; background: none !important; color: var(--ob-muted); }
+html.nl[class]:is(.tidy, .tidy-pc) :is(#pmn, #lineupImpactBox) :is([data-pmnrange], [data-pmseason], [data-rankbasis])[class~="bg-blue-600"] { background: var(--ob-pill) !important; box-shadow: var(--ob-pill-shadow); color: var(--ob-ink); }
+
+html.nl[class]:is(.tidy, .tidy-pc) #pmn #pmnStatsWrap > div:not(:has(> button, > table)) > [class*="rounded"] { box-shadow: inset 0 0 0 1px var(--ob-border); }   /* the season's own numbers */
+html.nl[class]:is(.tidy, .tidy-pc) #view-scout [data-wexp] { border-radius: 10px; }   /* "+1 more", beside the badges it stands for */
+html.nl[class]:is(.tidy, .tidy-pc) #view-calc .calc-add { background: var(--ob-now, var(--ob-ctl)); box-shadow: var(--ob-ctl-shadow), inset 0 0 0 1px var(--ob-border-on); color: var(--ob-on-ink); }   /* the + beside each name in a side's open roster */
+html.nl[class]:is(.tidy, .tidy-pc) #chartBody [data-addside="B"]:not(:hover) { background: none; }   /* + A beside it has no ground either */
+html.nl[class].tidy .cm-det .cm-add[data-addside] { background: var(--ob-now, var(--ob-ctl)); box-shadow: var(--ob-ctl-shadow), inset 0 0 0 1px var(--ob-border-on); }   /* a phone's chart row, opened: + Side A and + Side B, in their own words' colours (one had no ground, the other a flat orange one) */
+
+/* a badge: a pill in its own colour, a hairline of the same, the light on top. Heat, ranks, grades and position marks aren't badges */
+html.nl[class]:is(.tidy, .tidy-pc) :is(main, #pmn, [id$="Modal"]) :is(span, #verdictBadge):is([class~="rounded"], [class~="rounded-md"], [class~="rounded-full"]):is([class*="bg-emerald-"], [class*="bg-rose-"], [class*="bg-amber-"], [class*="bg-orange-"], [class*="bg-sky-"], [class*="bg-blue-"], [class~="bg-[#2563eb]"], [class*="bg-violet-"], [class*="bg-purple-"], [class*="bg-indigo-"], [class*="bg-slate-"], [class~="bg-[#e9ecf0]"], [class~="bg-[#f0f2f5]"], [class~="bg-[#eef0f3]"], [class~="bg-[#eef0f4]"], [class*="bg-[#f2b51d]"], [class~="border"][class~="text-[10px]"]):not([style], .lg-heat, [class~="ring-1"], [class*="pos-"], [class~="bg-[#f6f7f9]"], [class~="w-7"], [class~="w-8"], [data-tdsay], #ideaList *):not(:empty) { border-radius: 10px; border-color: color-mix(in srgb, currentColor 34%, transparent); }
+html.nl[class]:is(.tidy, .tidy-pc) :is(main, #pmn, [id$="Modal"]) :is(span, #verdictBadge):is([class~="rounded"], [class~="rounded-md"], [class~="rounded-full"]):is([class*="bg-emerald-"], [class*="bg-rose-"], [class*="bg-amber-"], [class*="bg-orange-"], [class*="bg-sky-"], [class*="bg-blue-"], [class~="bg-[#2563eb]"], [class*="bg-violet-"], [class*="bg-purple-"], [class*="bg-indigo-"], [class*="bg-slate-"], [class~="bg-[#e9ecf0]"], [class~="bg-[#f0f2f5]"], [class~="bg-[#eef0f3]"], [class~="bg-[#eef0f4]"], [class*="bg-[#f2b51d]"]):not([style], .lg-heat, [class~="ring-1"], [class*="pos-"], [class~="bg-[#f6f7f9]"], [class~="w-7"], [class~="w-8"], [data-tdsay], [class~="border"], #ideaList *):not(:empty) { box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 34%, transparent); }
+html.nl[class]:is(.tidy, .tidy-pc) #verdictBadge[class~="bg-[#f6f7f9]"] { box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 34%, transparent); }   /* "Waiting", before there is a trade: the one badge on a tile's grey */
+/* "You": it was solid blue, and it does nothing */
+html.nl[class]:is(.tidy, .tidy-pc) :is(main, #pmn, [id$="Modal"]) span:is([class~="bg-blue-600"], [class~="bg-[#2563eb]"])[class~="text-white"][class~="rounded"] { background-color: rgba(59, 130, 246, .16); color: var(--ob-on-ink); }
+/* the menu, search and settings windows' rows are tiles */
+html.nl[class]:is(.tidy, .tidy-pc) #nlSheet .nl-sitem { box-shadow: inset 0 0 0 1px var(--ob-border), var(--ob-highlight); }
+
+/* ---- less motion, when the device asks for it ---- */
+@media (prefers-reduced-motion: reduce) { html.nl[class]:is(.tidy, .tidy-pc) *, html.nl[class]:is(.tidy, .tidy-pc) *::before, html.nl[class]:is(.tidy, .tidy-pc) *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; } }

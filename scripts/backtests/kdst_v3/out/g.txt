@@ -1,0 +1,48 @@
+# G. kdst_v2's one-at-a-time screen on 2018-2025 beside 2002-2017 (report only). Standardized weight and t (week clusters) of each input added alone to the base set. Rows: 2002-2017 7171, 2018-2025 3739 team-weeks (Weeks 3+)
+
+KICKERS, added to [implied total]: 5 inputs
+  input             2018-2025        2002-2017
+  ret        +0.29 (t +4.6)   +0.05 (t +0.9)  <- 3.5+, same sign before
+  total      -0.26 (t -2.9)   -0.38 (t -6.3)
+  spread     +0.37 (t +2.9)   +0.53 (t +6.3)
+  dome       +0.20 (t +2.4)   +0.09 (t +1.8)
+  (the other 1 are under |t| 2 on 2018-2025 and under 3 on 2002-2017)
+
+KICKERS, added to [implied total, spread, dome, own and opponent kicking ratings]: 80 inputs
+  input             2018-2025        2002-2017
+  ret        +0.34 (t +5.0)   +0.11 (t +2.0)  <- 3.5+, same sign before
+  cw         -0.20 (t -3.0)   -0.12 (t -2.6)
+  O_pts      -0.29 (t -2.8)   -0.16 (t -2.1)
+  olastmov   -0.21 (t -2.7)   +0.04 (t +0.9)
+  O_ff       +0.19 (t +2.6)   -0.02 (t -0.4)
+  O_pab      +0.26 (t +2.5)   +0.15 (t +2.0)
+  O_dtd      -0.23 (t -2.5)   -0.12 (t -1.8)
+  O_dpts     +0.22 (t +2.4)   +0.08 (t +1.3)
+  O_pepa     -0.23 (t -2.3)   -0.15 (t -2.3)
+  O_epa      -0.25 (t -2.3)   -0.15 (t -2.3)
+  O_rztd     -0.20 (t -2.2)   -0.08 (t -1.2)
+  D_plays    +0.16 (t +2.2)   -0.03 (t -0.5)
+  cwl        -0.13 (t -2.0)   -0.13 (t -3.1)
+  newk       -0.15 (t -1.8)   -0.17 (t -3.7)
+  cold       -0.13 (t -1.7)   -0.18 (t -3.7)
+  (the other 65 are under |t| 2 on 2018-2025 and under 3 on 2002-2017)
+
+D/ST, added to [opponent implied total]: 5 inputs
+  input             2018-2025        2002-2017
+  total      +0.41 (t +3.6)   +0.54 (t +6.2)  <- 3.5+, same sign before
+  dsp        +0.58 (t +3.6)   +0.74 (t +6.2)  <- 3.5+, same sign before
+  (the other 3 are under |t| 2 on 2018-2025 and under 3 on 2002-2017)
+
+D/ST, added to [opponent implied, spread, own and opponent D/ST ratings]: 77 inputs
+  input             2018-2025        2002-2017
+  O_hit      +0.45 (t +3.5)   +0.22 (t +2.7)  <- 3.5+, same sign before
+  mnf        +0.26 (t +2.7)   +0.04 (t +0.5)
+  omovsd     +0.22 (t +2.4)   +0.12 (t +1.5)
+  total      -0.19 (t -2.4)   -0.09 (t -1.5)
+  D_f4       +0.23 (t +2.4)   +0.07 (t +0.8)
+  O_pab      -0.43 (t -2.2)   -0.10 (t -0.7)
+  O_evt      +0.59 (t +2.1)   +0.16 (t +0.7)
+  D_d_int    +0.27 (t +2.1)   -0.07 (t -0.7)
+  (the other 69 are under |t| 2 on 2018-2025 and under 3 on 2002-2017)
+
+At |t| 3.5 or more on 2018-2025: K1 ret (t +4.6; 2002-2017 t +0.9); K2 ret (t +5.0; 2002-2017 t +2.0); D1 total (t +3.6; 2002-2017 t +6.2); D1 dsp (t +3.6; 2002-2017 t +6.2); D2 O_hit (t +3.5; 2002-2017 t +2.7)

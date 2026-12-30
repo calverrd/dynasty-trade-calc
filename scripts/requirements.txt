@@ -1,0 +1,7 @@
+# The library versions every automated job installs (Dec 24 2026). Before this each job took whatever was newest that day: on Dec 24 scikit-learn 1.10 arrived by itself,
+# with the setting the rookie odds use (C) marked for removal. These three are what last night's projections run used (run 51506463395), and the rookie odds came out the
+# same on them as on numpy 2.5.3 / pandas 3.0.5 / scikit-learn 1.9.1 (2,784 numbers, no difference). To move one: change it here, run the Projection leakage audit and
+# scripts/y2/y2_model.py on both versions, and compare. The Rookies 2.0 Beta step in stats-refresh.yml keeps its own older set, the one its numbers were made with.
+numpy==2.5.5
+pandas==3.1.2
+scikit-learn==1.10.0

@@ -38,6 +38,14 @@ class WindowTests(unittest.TestCase):
         self.assertEqual(w["rain_mm"], 4.0)
         self.assertEqual(w["n_hours"], 4)
 
+    def test_gust_is_the_strongest_in_the_window(self):
+        # KO-1h (60 mph) and KO+4h (70) are outside the window; a missing hour or no gust column at all is not an error
+        h = hourly({})
+        h["wind_gusts_10m"] = [0, 60.0, 21.0, 33.4, None, 28.0, 70.0, 0]
+        self.assertEqual(wx.window_weather(h, KO)["gust_mph"], 33.4)
+        self.assertIsNone(wx.window_weather(hourly({}), KO)["gust_mph"])
+        self.assertIn("wind_gusts_10m", wx.HOURLY)
+
     def test_no_rows_in_window(self):
         self.assertIsNone(wx.window_weather(hourly({}, start=KO + timedelta(days=2)), KO))
 

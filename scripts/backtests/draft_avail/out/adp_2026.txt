@@ -1,0 +1,16 @@
+fitted on 2022-2025 (2021 has too few): a 9.1161 s 0.0745
+2022: 139 drafts | race 0.2743 | lookup 0.2817 | gap -0.0074 [-0.0135,+0.0010] | from pick 1 -0.0013, after 6+ picks -0.0098 | right side of 50% 88.7% vs 88.3%
+2023: 445 drafts | race 0.2691 | lookup 0.2727 | gap -0.0035 [-0.0075,+0.0008] | from pick 1 +0.0020, after 6+ picks -0.0054 | right side of 50% 88.8% vs 88.7%
+2024: 530 drafts | race 0.2757 | lookup 0.2698 | gap +0.0058 [+0.0004,+0.0117] | from pick 1 +0.0029, after 6+ picks +0.0071 | right side of 50% 88.7% vs 88.8%
+2025: 618 drafts | race 0.2763 | lookup 0.2753 | gap +0.0010 [-0.0019,+0.0041] | from pick 1 +0.0028, after 6+ picks +0.0008 | right side of 50% 88.5% vs 88.5%
+2026: 680 drafts | race 0.3133 | lookup 0.3122 | gap +0.0012 [-0.0016,+0.0041] | from pick 1 +0.0049, after 6+ picks -0.0008 | right side of 50% 87.0% vs 86.7%
+  0%  19.3%  2.5%  5.5%
+  10%  4.7%  14.8%  19.7%
+  20%  4.0%  24.7%  28.0%
+  30%  3.1%  34.9%  40.6%
+  40%  3.3%  44.9%  47.6%
+  50%  3.5%  55.1%  58.4%
+  60%  4.3%  65.0%  65.9%
+  70%  5.0%  75.3%  75.2%
+  80%  7.5%  85.6%  83.5%
+  90%  45.4%  97.5%  96.3%

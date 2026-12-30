@@ -1,5 +1,7 @@
 name: Tuesday refresh (stats, rookie tabs, projections, Weekly Report)
 
+# (Dec 22 2026, owner) Two jobs. stats is the live refresh, described next. beta (at the end) brings the Rookies 2.0 Beta tab
+# up to date once stats has pushed its work; it writes that tab's own files and nothing else.
 # One run, in order: (1) data/stats/YYYY.json (weekly nflverse rows per season) for the Stats tab, (2) the rookie tabs
 # (rookie-*-tracker.html, ppg.json, signals.json, bf.json, data/player-context.json; the steps of rookie-refresh.yml,
 # from the same nflverse download), (3) the Weekly projections steps, incl. the Year 2 rookie odds
@@ -13,6 +15,9 @@ name: Tuesday refresh (stats, rookie tabs, projections, Weekly Report)
 # that day, and the rookie tabs once they were built that day from the latest stats week (scripts/refresh/weekly_state.py,
 # which records each rookie build in data/refresh-state.json). Every step that may fail without stopping the run is
 # reported after the commit, so a green run means every step worked.
+# (Dec 22 2026, owner) Nothing is built while a finished game has no stats yet (scripts/refresh/check_games.py): a Tuesday
+# run that finds one ends there, green with a yellow note, and the next slot tries again. Wednesday's goes ahead without
+# the game and ends red.
 # Completed seasons are built once and kept. Thursday / Saturday / Sunday projections stay in proj-refresh.yml; the
 # projections steps below are copies of that file's steps: keep the two in step.
 on:
@@ -28,7 +33,7 @@ on:
         type: boolean
         default: false
       stale_ok:
-        description: "Publish the Weekly Report even if the Year 2 odds are still a week behind"
+        description: "Go ahead even if a finished game's stats aren't in, or the Year 2 odds are a week behind (Weekly Report)"
         type: boolean
         default: false
       force_proj:
@@ -59,23 +64,43 @@ jobs:
           python-version: "3.12"
 
       - name: Install
-        run: pip install pandas numpy scikit-learn
+        run: pip install -r scripts/requirements.txt
 
       # ---------------- 1. Stats ----------------
       - name: Download nflverse data
         run: python scripts/refresh/fetch_nflverse.py nflverse_raw
 
+      # (Dec 22 2026, owner) the schedule can have a final score before the stats have the game: built then, both teams'
+      # players count as not playing. go=false stops the build, the rookie tabs, the projections and the Report below, so nothing is
+      # committed. Wednesday's slot (the week's last) and a manual run with a box ticked go ahead with what is there.
+      # The steps ask for go != 'false', so if the check itself breaks they run as before and the run ends red.
+      - name: Are the stats in for every finished game?
+        id: games
+        continue-on-error: true
+        run: python scripts/refresh/check_games.py nflverse_raw ${{ (github.event.schedule == '13 13 * 1,9-12 3' || inputs.stale_ok || inputs.force_proj || inputs.force_rookies) && '--stale-ok' || '' }}
+
       # build_stats.py checks each season before writing it (players present, no more than a 15% drop, 400+ players
       # in a completed season) and keeps the old file for any season that fails; it exits 1 if any did.
       - name: Build data/stats
         id: build
+        if: steps.games.outputs.go != 'false'
         continue-on-error: true
         run: python scripts/build_stats.py nflverse_raw data/stats ${{ inputs.rebuild && '--rebuild' || '' }}
+
+      # (Dec 29 2026, owner) data/stats/missed/YYYY.json: why a player has no stat line in a week (injured reserve, ruled out, his
+      # bye), for the player card's game log. nflverse's weekly rosters and injury reports, this season's only. Nothing else reads it:
+      # if it fails, its old file stays and the card says "No stats" for the new week. The run ends red (last step).
+      - name: Build data/stats/missed (why a player missed a week)
+        id: missed
+        if: steps.games.outputs.go != 'false'
+        continue-on-error: true
+        run: python scripts/refresh/build_missed.py nflverse_raw data/stats
 
       # proj=true when data/rookie-y2.json stops before the last stats week or data/proj.json wasn't built today;
       # rookies=true when the rookie tabs weren't built today from the latest stats week
       - name: Which parts are behind the stats?
         id: state
+        if: steps.games.outputs.go != 'false'
         run: python scripts/refresh/weekly_state.py .
 
       # ---------------- 2. Rookie tabs (same steps as rookie-refresh.yml, from the download above) ----------------
@@ -100,7 +125,10 @@ jobs:
         continue-on-error: true
         run: |
           python scripts/refresh/check_outputs.py .
-          python scripts/refresh/weekly_state.py . --mark-rookies
+          # built without a game: not recorded, so any later run builds them again
+          if [ -z "$MISSING" ]; then python scripts/refresh/weekly_state.py . --mark-rookies; fi
+        env:
+          MISSING: ${{ steps.games.outputs.missing }}
 
       # ---------------- 3. Projections (same steps as proj-refresh.yml) ----------------
 
@@ -118,11 +146,27 @@ jobs:
         continue-on-error: true
         run: python scripts/proj/build_proj.py proj_raw data/proj.json
 
+      # (Dec 22 2026, owner) the Cheat Sheet's rest-of-season numbers (Scout & Waivers -> Waivers), from the files the step above downloaded. Tuesdays only: the page
+      # applies the day's injury tags itself, so proj-refresh.yml doesn't need it. It checks its own output and keeps the old file if that fails; before Week 4 is in
+      # and after the season it writes nothing.
+      - name: Rest-of-season numbers for the Cheat Sheet (data/ros.json)
+        id: ros
+        if: steps.state.outputs.proj == 'true' || inputs.force_proj
+        continue-on-error: true
+        run: python scripts/proj/build_ros.py proj_raw data/ros.json
+
       - name: Lines (data/lines.json)
         id: lines
         if: steps.state.outputs.proj == 'true' || inputs.force_proj
         continue-on-error: true
         run: python scripts/proj/build_lines.py proj_raw data/lines.json
+
+      # (Dec 23 2026, owner) the Weather tab's schedule: when and where each game is, from the same games.csv. The forecast itself is asked for by the page
+      - name: Where and when each game is (data/venues.json)
+        id: venues
+        if: steps.state.outputs.proj == 'true' || inputs.force_proj
+        continue-on-error: true
+        run: python scripts/proj/build_venues.py proj_raw data/venues.json
 
       - name: K / D/ST snapshot + scorecard
         id: kdst
@@ -173,6 +217,7 @@ jobs:
       # projections step cannot hold an edition back altogether.
       - name: Build the Weekly Report numbers
         id: report
+        if: steps.games.outputs.go != 'false'
         continue-on-error: true
         run: python scripts/report/build_report.py nflverse_raw . ${{ (github.event.schedule == '13 13 * 1,9-12 3' || inputs.stale_ok) && '--stale-ok' || '' }}
 
@@ -186,6 +231,14 @@ jobs:
         if: steps.report.outputs.wrote == 'true'
         continue-on-error: true
         run: python scripts/report/write_column.py .
+
+      # (Dec 29) Movers -> Usage 2.0 Beta: data/reports/usage/<edition>.json, from the same stats and play-by-play, plus FTN's charting
+      # (downloaded here; without it the page shows no first looks). Nothing else reads the file, and a failure leaves the rest of the report alone.
+      - name: Usage 2.0 Beta (data/reports/usage)
+        id: usage
+        if: steps.report.outcome == 'success'
+        continue-on-error: true
+        run: python scripts/report/build_usage.py nflverse_raw .
 
       # Weekly Report -> Streamers (Dec 10): copies of proj-refresh.yml's two steps, here after the report because the list
       # reads this week's role risers. Neither step can hold the commit back.
@@ -217,7 +270,7 @@ jobs:
           fi
           # the projections outputs (same list as proj-refresh.yml); each added only if it exists, so one missing file
           # can't make git add skip the rest
-          for p in data/proj.json data/lines.json data/lines-log.csv data/projlog data/proj-scorecard.json data/kdst-scorecard.json data/rookie-y2.json data/y2-log data/streamers.json data/streamlog data/stream-scorecard.json; do
+          for p in data/proj.json data/ros.json data/next-game.json data/lines.json data/venues.json data/lines-log.csv data/projlog data/proj-scorecard.json data/kdst-scorecard.json data/rookie-y2.json data/y2-log data/streamers.json data/streamlog data/stream-scorecard.json; do
             if [ -e "$p" ]; then git add "$p"; fi
           done
           if git diff --cached --quiet; then
@@ -242,10 +295,22 @@ jobs:
 
       # These fail the run on purpose (after the commit), so GitHub emails instead of showing a green run.
       # (outcome, not conclusion: a continue-on-error step that failed has conclusion success and outcome failure)
-      - name: Report a failed projections step
-        if: ${{ !cancelled() && (steps.proj.outcome == 'failure' || steps.lines.outcome == 'failure' || steps.kdst.outcome == 'failure' || steps.grade.outcome == 'failure' || steps.y2.outcome == 'failure' || steps.y2s2.outcome == 'failure' || steps.y2log.outcome == 'failure' || steps.stream.outcome == 'failure' || steps.sgrade.outcome == 'failure') }}
+      - name: Report a game built without its stats
+        if: ${{ !cancelled() && (steps.games.outcome == 'failure' || (steps.games.outputs.missing != '' && steps.games.outputs.go == 'true')) }}
+        env:
+          MISSING: ${{ steps.games.outputs.missing }}
         run: |
-          echo "::error::A projections step failed this run (proj ${{ steps.proj.outcome }}, lines ${{ steps.lines.outcome }}, K/DST ${{ steps.kdst.outcome }}, scorecard ${{ steps.grade.outcome }}, Year 2 ${{ steps.y2.outcome }}, Year 2 stage 2 ${{ steps.y2s2.outcome }}, Year 2 log ${{ steps.y2log.outcome }}, streamers ${{ steps.stream.outcome }}, streamer grades ${{ steps.sgrade.outcome }}); everything else was saved. The Weekly Report waits for the Year 2 odds."
+          if [ -n "$MISSING" ]; then
+            echo "::error::Built without $MISSING. The Year 2-3 odds leave a game with no stats out; the Stats tab, the rookie tabs and the Report show its players as not playing. Run this workflow again once it is in: no box to tick."
+          else
+            echo "::error::The check for games without stats did not run (see its log); everything was built as usual."
+          fi
+          exit 1
+
+      - name: Report a failed projections step
+        if: ${{ !cancelled() && (steps.proj.outcome == 'failure' || steps.ros.outcome == 'failure' || steps.lines.outcome == 'failure' || steps.venues.outcome == 'failure' || steps.kdst.outcome == 'failure' || steps.grade.outcome == 'failure' || steps.y2.outcome == 'failure' || steps.y2s2.outcome == 'failure' || steps.y2log.outcome == 'failure' || steps.stream.outcome == 'failure' || steps.sgrade.outcome == 'failure') }}
+        run: |
+          echo "::error::A projections step failed this run (proj ${{ steps.proj.outcome }}, rest of season ${{ steps.ros.outcome }}, lines ${{ steps.lines.outcome }}, venues ${{ steps.venues.outcome }}, K/DST ${{ steps.kdst.outcome }}, scorecard ${{ steps.grade.outcome }}, Year 2 ${{ steps.y2.outcome }}, Year 2 stage 2 ${{ steps.y2s2.outcome }}, Year 2 log ${{ steps.y2log.outcome }}, streamers ${{ steps.stream.outcome }}, streamer grades ${{ steps.sgrade.outcome }}); everything else was saved. The Weekly Report waits for the Year 2 odds."
           exit 1
 
       - name: Report a failed rookie tabs build
@@ -266,8 +331,63 @@ jobs:
           echo "::error::The Weekly Report column was not written this run; the tab shows the numbers alone (see the step log)."
           exit 1
 
+      - name: Report a failed Usage 2.0 list
+        if: ${{ !cancelled() && steps.usage.outcome == 'failure' }}
+        run: |
+          echo "::error::The Usage 2.0 Beta list was not written this run; the rest of the report is up (see the step log)."
+          exit 1
+
       - name: Report a failed season
         if: ${{ !cancelled() && steps.build.outcome == 'failure' }}
         run: |
           echo "::error::One or more seasons failed their checks; their old files were kept (see the Build data/stats log)."
           exit 1
+
+      - name: Report a failed missed-games file
+        if: ${{ !cancelled() && steps.missed.outcome == 'failure' }}
+        run: |
+          echo "::error::data/stats/missed was not updated: the player card can't say why someone missed the newest week. Everything else is up (see the step log)."
+          exit 1
+
+  # ---------------- The Rookies 2.0 Beta tab (Dec 22 2026, owner) ----------------
+  # A side test nothing else on the site reads, so it has a job of its own: it starts when the live refresh above is over,
+  # whichever way that ended, and can't hold it back, break it or get into its commit.
+  # refresh.py --weekly has a stricter check of its own (a roster and injury reports too, and the week has to be over), builds
+  # this season's class only, and puts last week's files back if what comes out looks wrong. No new stats: it stops there and
+  # commits nothing. A game that isn't in yet: a yellow note on Tuesday, and Wednesday's slot, the week's last, ends red.
+  beta:
+    needs: stats
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # main as it is now, with what the job above just pushed, not the commit this run started from
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      # the versions the tab's numbers were made with, so a library update can't move them
+      - name: Install
+        run: pip install numpy==2.5.3 pandas==3.0.5 scikit-learn==1.9.1
+
+      - name: Update the Rookies 2.0 Beta
+        run: python scripts/backtests/rookies_v2/refresh.py beta_raw --weekly ${{ github.event.schedule == '13 13 * 1,9-12 3' && '--last-slot' || '' }}
+
+      - name: Commit the beta if it changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/rookies-beta.json scripts/backtests/rookies_v2/source_check.json scripts/backtests/rookies_v2/{wr,rb,te,qb}_{weeks,rookies,current}.csv
+          if git diff --cached --quiet; then echo "No changes."; exit 0; fi
+          git commit -m "Rookies 2.0 Beta: through Week $(python -c "import json; print(json.load(open('data/rookies-beta.json'))['through'])") ($(date -u +%F))"
+          # another workflow can push in between: rebase and try again (nothing else writes these files)
+          for i in 1 2 3; do
+            if git pull --rebase -X theirs origin main && git push origin HEAD:main; then break; fi
+            git rebase --abort 2>/dev/null || true
+            if [ "$i" = 3 ]; then echo "::error::push failed 3 times"; exit 1; fi
+            sleep $((i * 15))
+          done

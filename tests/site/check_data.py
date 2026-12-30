@@ -25,11 +25,18 @@ Dec 14 (Gemini's Prospects review) adds: once the draft file is for the Prospect
   listed prospect while one at his position shares his last name fails (a name form or nickname to add to ALIAS).
 Dec 14 (QBs on TE's four tiers) adds: tiers vs odds. The QB and TE files' tiers are 50 / 25 / 10; every prospect row's
   tier is the one its odds fall in; data/rookie-y2.json's pd / ptier equal the pre-draft files' (planted errors caught).
+Dec 23 (the Weather tab) adds: data/venues.json and data/weather-effect.json. The season's games are lines.json's, the current
+  week's kickoffs are streamers.json's (all written by the same runs), every team plays once a week, and each stadium has a
+  place to ask the forecast for (a NOTE when one hasn't: add it to scripts/proj/stadiums.json). And the weather in data/proj.json
+  ("wx"): games of the file's week inside 36 hours, the kinds the effect file has, both teams of a game alike.
+Dec 24: always the site's real files, never the saved prices the page checks use on a push (prices.mjs). It stops if it's given a folder with those.
 Usage: python3 tests/site/check_data.py [repo root]"""
 import csv, json, math, os, re, sys
 from datetime import datetime, timezone
 
 ROOT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else ".")
+if os.path.exists(os.path.join(ROOT, ".saved-prices")):   # (Dec 24) a copy made by prices.mjs: its price files are a saved day's, not the site's
+    sys.exit("check_data.py checks the site's real files, and this folder has the saved prices in their place: run it on the repo")
 fails, notes, passes = [], [], []
 
 
@@ -397,6 +404,20 @@ try:
             badr.append(f"{sid}: {o[0]}")
         if len(o) > 1 and o[1] is not None and not (fin(o[1]) and -10 <= o[1] <= 60):
             badr.append(f"{sid}: 6-pt {o[1]}")
+    # (Dec 22) the learned mix: points to add to Sleeper's number (scripts/proj/mix.py; -6 to +10.5 on 28,131 past player-games)
+    MX = pj.get("m") or {}
+    for sid, v in MX.items():
+        if not (fin(v) and abs(v) <= 15):
+            badr.append(f"{sid}: mix {v}")
+    if MX and T and len(MX) < 5 * len(T):
+        badr.append(f"mix: {len(MX)} players for {len(T)} teams (expected 5+ a team)")
+    # (Dec 24) his next game's number for the usage forecast (build_proj.py next_game; the page reads it only when its week follows the stats file's): made with proj.json, so the same season and week
+    if os.path.exists(os.path.join(ROOT, "data/next-game.json")):
+        ng = load("data/next-game.json"); np_, nt = ng.get("p") or {}, ng.get("teams") or []
+        if (ng.get("season"), ng.get("week")) != (pj.get("season"), pj.get("week")):
+            badr.append(f"next-game.json is for {ng.get('season')} week {ng.get('week')}, proj.json for {pj.get('season')} week {pj.get('week')}")
+        if not 20 <= len(nt) <= 32 or len(np_) < 8 * len(nt) or not all(fin(v) and 0 < v <= 45 for v in np_.values()):
+            badr.append(f"next-game.json: {len(np_)} players for {len(nt)} teams (expected 8+ a team, each over 0 and up to 45 points)")
     sm = load("data/streamers.json"); C = sm.get("cols") or []
     oi = C.index("odds") if "odds" in C else None
     for r in sm.get("rows") or []:
@@ -407,6 +428,58 @@ try:
     (fails.append(("projections / streamers", "; ".join(badr[:4]))) if badr else passes.append(f"projections and streamers in range ({len(P)} projections, {len(sm.get('rows') or [])} streamers)"))
 except Exception as e:  # noqa: BLE001
     fails.append(("projections / streamers", str(e)[:160]))
+
+# (Dec 23) the Weather tab's two files: when and where each game is (scripts/proj/build_venues.py), and each kind of weather's change in points (scripts/backtests/weather_report)
+try:
+    vn = load("data/venues.json"); G = vn.get("g") or []; ST = vn.get("st") or {}; badr = []; seen = [(r[0], t) for r in G for t in r[1:3]]; key = lambda L: {tuple(r[:3]) for r in L}
+    if not 240 <= len(G) <= 300 or len(seen) != len(set(seen)):
+        badr.append(f"{len(G)} games (expected 272), a team twice in a week: {sorted({x for x in seen if seen.count(x) > 1})[:3]}")
+    if IN_SEASON and (STATS.get("weeks") or 0) >= 2 and vn.get("season") != CUR:
+        badr.append(f"for season {vn.get('season')}; the stats file is {CUR}")
+    ln = load("data/lines.json"); sm = load("data/streamers.json"); at = {(r[0], t): r[3] for r in G for t in r[1:3]}
+    if ln.get("season") == vn.get("season") and key(ln.get("g") or []) != key(G):
+        badr.append(f"games that lines.json hasn't, or the other way round: {sorted(key(ln['g']) ^ key(G))[:3]}")
+    if sm.get("season") == vn.get("season"):
+        off = [f"{t} {at.get((sm.get('week'), t))} against {k}" for t, k in (sm.get("ko") or {}).items() if at.get((sm.get("week"), t)) != k]
+        if off:
+            badr.append(f"Week {sm.get('week')} kickoffs differ from streamers.json's: {'; '.join(off[:2])}")
+    lost = sorted({f"{r[4]} {(ST.get(r[4]) or ['?'])[0]}" for r in G if (ST.get(r[4]) or [0, 0, None])[2] is None})
+    if lost:
+        notes.append(("Weather tab", f"no place on file, so no forecast, for {', '.join(lost)}: add to scripts/proj/stadiums.json"))
+    we = load("data/weather-effect.json"); W = we.get("parts") or {}
+    if set(W) != set("little rain heavy snow deep w10 w20 cold bitter hot indoors".split()) or we.get("cols") != ["pass", "QB", "RB", "WR", "TE", "K", "DST"]:
+        badr.append(f"weather-effect.json: parts {sorted(W)}, columns {we.get('cols')}")
+    badr += [f"weather-effect.json {k}: {x.get('g')} games, {x.get('v')}" for k, x in W.items() if not (x.get("g") or 0) > 20 or len(x["v"]) != 7 or len(x["ok"]) != 7 or not all(-60 <= lo <= v <= hi <= 60 for v, lo, hi in x["v"])]
+    # and what the last projections run put into Proj (proj.json "wx", scripts/proj/wx.py): this week's games inside 36 hours, both teams of a game alike, only where there's weather
+    pj = load("data/proj.json"); wxd = pj.get("wx"); inproj = "no forecast in this projections run"
+    if wxd is not None:
+        wk = {f"{r[2]}@{r[1]}" for r in G if r[0] == pj.get("week")}; GM, AD = wxd.get("games") or {}, wxd.get("adj") or {}; of = {t: k for k in GM for t in k.split("@")}
+        if not re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\dZ", str(wxd.get("built"))) or pj.get("season") != vn.get("season"):
+            badr.append(f"proj.json wx: built {wxd.get('built')!r}, season {pj.get('season')}")
+        badr += [f"proj.json wx {k}: {g}" for k, g in GM.items() if k not in wk or not 0 < (g.get("lead") or 0) <= 36 or set(g.get("parts") or []) - (set(W) - {"indoors"}) or (g.get("roof") != "open" and g.get("parts"))]
+        badr += [f"proj.json wx {t}: {a} in {of.get(t)}" for t, a in AD.items() if t not in of or not GM[of[t]].get("parts") or set(a) != {"QB", "RB", "WR", "TE", "K"} or not all(-50 <= v <= 25 for v in a.values()) or any(AD.get(o) != a for o in of[t].split("@"))]
+        badr += [f"proj.json wx {k}: {g['parts']} but nothing moved" for k, g in GM.items() if g.get("parts") and k.split("@")[0] not in AD]
+        blank = [k for k, g in GM.items() if g.get("none")]
+        if blank:
+            notes.append(("Weather in Proj", f"the forecast came back empty for {', '.join(blank)}"))
+        inproj = f"{len(AD) // 2} games with weather in Proj of {len(GM)} inside 36 hours"
+    (fails.append(("Weather tab files", "; ".join(badr[:4]))) if badr else passes.append(f"Weather tab: {len(G)} games of {vn.get('season')} at {len(ST)} stadiums, the same as lines.json's and streamers.json's; {len(W)} kinds of weather; {inproj}"))
+except Exception as e:  # noqa: BLE001
+    fails.append(("Weather tab files", str(e)[:160]))
+
+# (Dec 22) the Role Forecast's extra inputs on the current season's players (scripts/build_stats.py role_priors): last season's PPG or null, NFL season, pick
+try:
+    RF = [(p.get("n"), p["rf"]) for p in (STATS.get("players") or {}).values() if "rf" in p]
+    badr = [f"{n}: {r}" for n, r in RF if not (isinstance(r, list) and len(r) == 3 and (r[0] is None or (fin(r[0]) and -5 <= r[0] <= 40))
+                                               and (r[1] is None or 1 <= r[1] <= 25) and fin(r[2]) and 1 <= r[2] <= 262)]
+    if RF and sum(1 for _, r in RF if r[0] is not None) < 100:
+        badr.append(f"only {sum(1 for _, r in RF if r[0] is not None)} of {len(RF)} players have a last season")
+    if RF:
+        (fails.append(("Role Forecast inputs", "; ".join(badr[:4]))) if badr else passes.append(f"Role Forecast inputs on {len(RF)} players"))
+    else:
+        notes.append(("Role Forecast inputs", "not in this season's file yet: the Stats tab shows the older forecast until the next stats build"))
+except Exception as e:  # noqa: BLE001
+    fails.append(("Role Forecast inputs", str(e)[:160]))
 
 # age table, WR next-year formula, ppg.json's last-season PPG (patch 118)
 try:
@@ -541,7 +614,7 @@ try:
              "Prospect Models": "classes", "Projected best two seasons": "classes", "Weekly Report and Scout signals": "count",
              "Weekly Report top-24 / top-12 odds": "seasons", "Weekly Report: Streamers": "seasons",
              "League: Playoff odds": "seasons", "Trade card: the Hold read": "seasons", "Role Forecast": "seasons",
-             "Rest-of-season finish ranges": "seasons"}
+             "Rest-of-season finish ranges": "seasons", "Schedule Edge": "seasons"}
     got = dict(re.findall(r"\{ name: '([^']+)', test: '(\w+)'", src))
     badw = [f"{k}: {got.get(k)!r} (expected {v!r})" for k, v in WORDS.items() if got.get(k) != v]
     badw += [f"{k}: a line not in this table" for k in got if k not in WORDS]

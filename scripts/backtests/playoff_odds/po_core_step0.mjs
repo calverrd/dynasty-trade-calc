@@ -77,11 +77,19 @@ for (const [name, setup] of Object.entries(SETUP)) {
   // negative control: the same week-6 run with the Win Now term zeroed must NOT match (else the comparison is blind)
   const r6 = playoffOdds.records(P.inp, 6), ctl = pick(playoffOdds({ ...P.inp, winNow: {}, asOf: { G: 6, w: r6.w, pf: r6.pf, N: 500 } }));
   const ctlDiffers = !same(JSON.parse(JSON.stringify(ctl)), P.asOf[1].m);
-  const ok = okLive && rows.every(x => x.rec && x.odds) && ctlDiffers; if (!ok) bad++;
+  // (Dec 20, Fable review 7) with no Win Now values the prior is the league mean: all 0 must equal all equal (gap term 0),
+  // and must differ from raw points per game (each team's mean = its own PPG, the pre-Dec 20 path)
+  const eq = pick(playoffOdds({ ...P.inp, winNow: Object.fromEntries(Object.keys(P.inp.T).map(k => [k, 5000])), asOf: { G: 6, w: r6.w, pf: r6.pf, N: 500 } }));
+  const zeroIsShrink = same(JSON.parse(JSON.stringify(ctl)), JSON.parse(JSON.stringify(eq)));
+  const m6 = playoffOdds({ ...P.inp, winNow: {}, asOf: { G: 6, w: r6.w, pf: r6.pf, N: 500 } });
+  const rawMu = Float64Array.from(P.inp.owners.map(k => r6.pf[k] / 6));
+  const rawDiffers = rawMu.every(Number.isFinite) && !same(JSON.parse(JSON.stringify(playoffOdds.sim(P.inp, m6, rawMu))), JSON.parse(JSON.stringify(m6.base)));
+  const ok = okLive && rows.every(x => x.rec && x.odds) && ctlDiffers && zeroIsShrink && rawDiffers; if (!ok) bad++;
   const div = [...new Set(Object.values(P.inp.T).map(t => t.div))].join('/');
   console.log(`  ${name}: live (week ${P.live.G}, ${P.live.left} weeks left, ${P.live.pt} playoff teams, divisions ${div}) ${okLive ? 'MATCH' : 'MISMATCH'}; as of `
     + rows.map(x => `week ${x.g} records ${x.rec ? 'MATCH' : 'MISMATCH'} odds ${x.odds ? 'MATCH' : 'MISMATCH'}`).join(', ')
-    + `; control (Win Now zeroed) ${ctlDiffers ? 'differs, as it should' : 'MATCHES: the check is blind'}`);
+    + `; control (Win Now zeroed) ${ctlDiffers ? 'differs, as it should' : 'MATCHES: the check is blind'}`
+    + `; no Win Now = all equal ${zeroIsShrink ? 'yes' : 'NO'}, differs from raw PPG ${rawDiffers ? 'yes' : 'NO'}`);
   if (!okLive) console.log('    page', JSON.stringify(P.live.base.po), '\n    core', JSON.stringify(live.base.po));
 }
 console.log(bad ? `STEP 0: ${bad} scenario(s) differ -> stop` : 'STEP 0: every scenario matches exactly');

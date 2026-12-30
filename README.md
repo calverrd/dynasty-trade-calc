@@ -30,6 +30,7 @@ tested once in a local lab and rejected (NOTES.md, lab 48); it stayed out of the
 | nflverse (`nflverse-data` releases) | Weekly player stats, snap counts, play-by-play, participation (route counts), injury reports, schedules with closing betting lines, draft picks, combine, player IDs |
 | ffverse `ffopportunity` | Expected fantasy points (xFP) per player-game |
 | DynastyProcess (`dynastyprocess/data`) | The player ID crosswalk (nflverse to Sleeper and others) |
+| FantasyPros weekly expert consensus ranks (DynastyProcess's public copy) | A third source in the weekly projection once the week's ranks are out (since Dec 28 2026); the yardstick for kickers and D/ST |
 | sportsdataverse | College box scores and play-by-play for the pre-draft models |
 | bigboard.cc | Consensus pre-draft big board ranks (expected draft slot before a class is drafted) |
 | KeepTradeCut, FantasyCalc | Dynasty market values (refreshed daily) |
@@ -46,8 +47,9 @@ tested once in a local lab and rejected (NOTES.md, lab 48); it stayed out of the
 | `draft-board.html` | Draft Board (the hub's Draft Board tab) |
 | `prospects.html` | 2027 Prospects (prospect-model odds) |
 | `rookie-wr-tracker.html`, `rookie-rb-tracker.html`, `rookie-te-tracker.html` | Rookie tabs; their data is embedded in the page and rewritten by the Tuesday refresh |
+| `rookies-beta.html` | Rookies 2.0 Beta (the Rookies tab's second view) |
+| `beta-classes.js` | The class menu of the two beta views, Rookies 2.0 Beta and Prospects 2.0 Beta: one class, any set of them, or all |
 | `bucket-explorer.html` | Profile Buckets: the prospect models' tiers, every class's players, and Compare |
-| `keeper.html` | Keeper trade calculator for Sleeper keeper leagues (a separate page, not embedded) |
 | `ktc.json`, `ktc-history.json`, `fc-history.json`, `depth.json`, `draft_latest.json` | Written daily by `update-ktc.yml`: KTC values and history, FantasyCalc history, depth charts and injuries, draft picks. Kept at the top level because the pages and workflows read these paths. NOTES.md section 4 says what each holds. |
 | `ppg.json`, `signals.json`, `bf.json` | Written by the Tuesday refresh (`stats-refresh.yml`): veteran PPG, the rookie signals, each RB's backfield share. NOTES.md section 4. |
 | `data/` | Every other file the builders write and the pages read (NOTES.md section 4) |

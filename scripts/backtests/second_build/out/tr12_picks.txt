@@ -1,0 +1,6 @@
+   drafted QB / RB / WR / TE, classes 2015-2023: 714 without an id: 2
+   quarterbacks a class in the first 12, by picks moved down: {0: 3.22, 16: 2.89, 24: 2.56, 32: 1.78, 40: 0.89, 48: 0.44, 64: 0.11, 96: 0.0} -> 40
+  PASS superflex: every number on the chart's fold: 17 compared, 17 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS superflex: the file behind it, all 8 groups: 24 compared, 24 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS 1QB: every number on the chart's fold: 19 compared, 19 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS 1QB: the file behind it, all 8 groups: 24 compared, 24 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00

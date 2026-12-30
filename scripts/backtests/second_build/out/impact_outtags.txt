@@ -1,0 +1,34 @@
+   QB / RB / WR / TE with an Out, Doubtful, IR, PUP or suspended tag on Tuesday evening, Dec 22:
+       125  no projection from Sleeper, due back later
+        27  Sleeper still projects him, due back by this week's game
+        24  Sleeper still projects him, no date
+        23  no projection from Sleeper, no date
+         3  no projection from Sleeper, due back by this week's game
+   the 27 he'd give back, full PPR (Proj now, Proj with the tag set aside, Sleeper):
+      Trevor Lawrence        QB JAX  Out  due 2026-12-27, plays 2026-12-27:  0.0 -> 20.5   (Sleeper 20.9)
+      Amon-Ra St. Brown      WR DET  Out  due 2026-12-28, plays 2026-12-28:  0.0 -> 18.2   (Sleeper 18.5)
+      Bucky Irving           RB TB   Out  due 2026-12-27, plays 2026-12-27:  0.0 -> 17.1   (Sleeper 16.7)
+      Drake London           WR ATL  Out  due 2026-12-27, plays 2026-12-27:  0.0 -> 14.2   (Sleeper 14.6)
+      Davante Adams          WR LAR  IR   due 2026-12-25, plays 2026-12-25:  0.0 -> 14.2   (Sleeper 14.2)
+      Carnell Tate           WR TEN  Out  due 2026-12-27, plays 2026-12-27:  0.0 -> 14.2   (Sleeper 14.6)
+      Mike Evans             WR SF   Out  due 2026-12-27, plays 2026-12-27:  0.0 -> 12.5   (Sleeper 14.1)
+      Zach Charbonnet        RB SEA  Out  due 2026-12-25, plays 2026-12-25:  0.0 -> 11.8   (Sleeper 11.9)
+      Ollie Gordon II        RB MIA  Out  due 2026-12-27, plays 2026-12-27:  0.0 ->  9.9   (Sleeper 8.8)
+      Colston Loveland       TE CHI  Out  due 2026-12-25, plays 2026-12-25:  0.0 ->  9.4   (Sleeper 10.2)
+      Saquon Barkley         RB PHI  Out  due 2026-12-24, plays 2026-12-24:  0.0 ->  8.9   (Sleeper 8.4)
+      Jake Ferguson          TE DAL  Out  due 2026-12-27, plays 2026-12-27:  0.0 ->  8.1   (Sleeper 8.1)
+      Jeremiyah Love         RB ARI  IR   due 2026-12-27, plays 2026-12-27:  0.0 ->  7.4   (Sleeper 7.4)
+      Tre' Harris            WR LAC  Out  due 2026-12-27, plays 2026-12-27:  0.0 ->  7.2   (Sleeper 7.4)
+      Jack Bech              WR LV   Out  due 2026-12-27, plays 2026-12-27:  0.0 ->  6.9   (Sleeper 6.6)
+      Quinshon Judkins       RB CLE  Out  due 2026-12-27, plays 2026-12-27:  0.0 ->  6.7   (Sleeper 5.5)
+      Dallas Goedert         TE PHI  Out  due 2026-12-24, plays 2026-12-24:  0.0 ->  6.7   (Sleeper 7.3)
+      Darren Waller          TE CAR  Out  due 2026-12-27, plays 2026-12-27:  0.0 ->  6.0   (Sleeper 5.9)
+      Darius Cooper          WR PHI  Out  due 2026-12-24, plays 2026-12-24:  0.0 ->  4.6   (Sleeper 4.8)
+      Kimani Vidal           RB LAC  Out  due 2026-12-27, plays 2026-12-27:  0.0 ->  4.5   (Sleeper 3.6)
+      TreVeyon Henderson     RB NE   IR   due 2026-12-27, plays 2026-12-27:  0.0 ->  3.4   (Sleeper 3.4)
+      Isiah Pacheco          RB DET  Out  due 2026-12-28, plays 2026-12-28:  0.0 ->  3.0   (Sleeper 1.6)
+      Darnell Mooney         WR NYG  Out  due 2026-12-28, plays 2026-12-28:  0.0 ->  2.6   (Sleeper 1.5)
+      Marlin Klein           TE HOU  Out  due 2026-12-24, plays 2026-12-24:  0.0 ->  1.8   (Sleeper 0.9)
+      Drew Ogletree          TE IND  Out  due 2026-12-26, plays 2026-12-26:  0.0 ->  1.4   (Sleeper 0.6)
+      Keleki Latu            TE BUF  Out  due 2026-12-25, plays 2026-12-25:  0.0 ->  1.2   (Sleeper 0.7)
+      Zavier Scott           RB CHI  IR   due 2026-12-25, plays 2026-12-25:  0.0 ->  0.0   (Sleeper 0.1)

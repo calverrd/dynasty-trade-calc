@@ -1,0 +1,12 @@
+# kdst_v3 test D; 2026-12-23 15:01Z; rows = kdst_v2's table, Weeks 3+, standard scoring, closing lines; pairs = of two teams the same week, the one projected higher scored more; ranges by week clusters, 3,000 draws
+D. Kicker pace pull (P13): 4 and 16 games against 8; k = 2
+   pull 4 games: weights by the fit through 2025: dimp +0.0761, spread +0.0690, dome +0.3657, own_k4 +0.1372, cold -0.3467, constant -0.0712 (n 11780)
+pull 4 games, 2004-2017        n  6275 | pairs 57.20% vs 57.21%  -0.01 (boot mean -0.01) [-0.04, +0.02], (95.00% range) better in 7 of 14 seasons | squared error -0.001 [-0.002, +0.001], 9 of 14
+                               mean-matched miss 3.421 vs 3.421, miss 3.420 vs 3.420 | weekly rank corr 0.193 vs 0.193 | top 5 scored 8.41 vs 8.42, top 12 8.25 vs 8.25
+                               rows moved 6275 of 6275 | pairs gain by season 2004:+0.0 2005:+0.0 2006:-0.0 2007:+0.0 2008:-0.1 2009:+0.0 2010:-0.0 2011:+0.0 2012:-0.0 2013:-0.1 2014:+0.0 2015:+0.0 2016:-0.0 2017:-0.1
+                               stage 1: gain above 0 no, seasons 7 of 14 (needs 9), squared error not worse yes -> stops here; 2018 on not opened for it
+   pull 16 games: weights by the fit through 2025: dimp +0.0753, spread +0.0690, dome +0.3676, own_k16 +0.2881, cold -0.3460, constant -0.0717 (n 11780)
+pull 16 games, 2004-2017       n  6275 | pairs 57.20% vs 57.21%  -0.01 (boot mean -0.01) [-0.03, +0.02], (95.00% range) better in 3 of 14 seasons | squared error +0.001 [-0.001, +0.002], 4 of 14
+                               mean-matched miss 3.421 vs 3.421, miss 3.420 vs 3.420 | weekly rank corr 0.193 vs 0.193 | top 5 scored 8.44 vs 8.42, top 12 8.25 vs 8.25
+                               rows moved 6275 of 6275 | pairs gain by season 2004:-0.0 2005:-0.0 2006:-0.0 2007:+0.0 2008:-0.1 2009:+0.1 2010:-0.0 2011:-0.0 2012:+0.0 2013:-0.0 2014:+0.0 2015:+0.0 2016:-0.0 2017:+0.1
+                               stage 1: gain above 0 no, seasons 3 of 14 (needs 9), squared error not worse no -> stops here; 2018 on not opened for it

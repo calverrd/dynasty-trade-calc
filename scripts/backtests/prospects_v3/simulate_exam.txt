@@ -1,0 +1,19 @@
+position, against          players  passes: neither better / other right / v3 right   margin (1 in 10)   v3 right, with the margin   v3's expected lead if right, and its noise
+class swing 0.0 on the log-odds scale
+  RB current         56       40% /  14% /  69%      0.0145       33%      0.0097  0.0115
+  RB January plan    56       49% /  10% /  86%      0.0221       44%      0.0196  0.0158
+  WR current        102       42% /  14% /  74%      0.0082       33%      0.0056  0.0063
+  TE current         50       41% /   9% /  79%      0.0192       44%      0.0181  0.0169
+  QB current         35       45% /  30% /  59%      0.0119       18%      0.0035  0.0091
+class swing 0.3 on the log-odds scale
+  RB current         56       38% /  14% /  68%      0.0149       32%      0.0097  0.0119
+  RB January plan    56       48% /  10% /  86%      0.0219       44%      0.0197  0.0160
+  WR current        102       42% /  14% /  73%      0.0082       33%      0.0055  0.0064
+  TE current         50       41% /  10% /  78%      0.0193       43%      0.0179  0.0172
+  QB current         35       43% /  29% /  58%      0.0120       18%      0.0034  0.0093
+class swing 0.5 on the log-odds scale
+  RB current         56       38% /  14% /  66%      0.0151       31%      0.0094  0.0123
+  RB January plan    56       47% /   9% /  85%      0.0218       44%      0.0196  0.0163
+  WR current        102       41% /  14% /  71%      0.0083       32%      0.0054  0.0065
+  TE current         50       40% /  10% /  77%      0.0197       42%      0.0178  0.0177
+  QB current         35       41% /  28% /  55%      0.0118       17%      0.0029  0.0096

@@ -1,0 +1,40 @@
+The career number during a season (PLAN.md, Amendment 3). Each class held out, after team games 4 to 15; classes 2011-2020, 796 rookies
+
+1. error, every rookie once
+  WR   Amendment 1 0.2868, new 0.2852: -0.0017 [90% -0.0051, +0.0018], better in 6 of 10 classes
+  RB   Amendment 1 0.3928, new 0.3867: -0.0061 [90% -0.0182, +0.0076], better in 7 of 10 classes
+  TE   Amendment 1 0.3065, new 0.3063: -0.0002 [90% -0.0026, +0.0022], better in 7 of 10 classes
+  QB   Amendment 1 0.3130, new 0.3063: -0.0068 [90% -0.0136, +0.0005], better in 7 of 10 classes
+  all  Amendment 1 0.3238, new 0.3204: -0.0034 [90% -0.0079, +0.0017], better in 7 of 10 classes
+
+2. what it says adds up to, averaged over the games, against the players who did it
+  WR   Amendment 1 57.8, new 57.5, did 58
+  RB   Amendment 1 49.7, new 47.6, did 50
+  TE   Amendment 1 26.3, new 26.2, did 26
+  QB   Amendment 1 33.1, new 32.1, did 33
+
+3. at the mark now, 6+ games played
+  after team games 8-11: 157 looks at 50 rookies, Amendment 1 said 84%, new 93%, 95% did
+  after team games 12-15: 157 looks at 46 rookies, Amendment 1 said 83%, new 96%, 99% did
+  after team games 14-15: 80 looks at 44 rookies, Amendment 1 said 84%, new 97%, 100% did
+  below the mark, after 12-15: Amendment 1 said 27%, new 25%, 27% did
+
+4. this season's part alone, classes 2011-2023 (53 rookie seasons at the mark)
+  said 0-10%: 11459 looks at 993 rookies, said 0.2%, 0.8% did
+  said 10-25%: 188 looks at 87 rookies, said 17.1%, 26.6% did
+  said 25-50%: 216 looks at 78 rookies, said 36.7%, 43.5% did
+  said 50-75%: 154 looks at 57 rookies, said 61.5%, 50.0% did
+  said 75-90%: 102 looks at 44 rookies, said 82.1%, 85.3% did
+  said 90-100%: 241 looks at 42 rookies, said 97.7%, 97.9% did
+
+PASS: 1 True, 2 True, 3 True, 4 True
+
+The whole number by what it said, classes 2011-2020 (report only)
+  0-10%: Amendment 1 said 5%, 4% did (5003 looks); new said 5%, 4% did (5067 looks)
+  10-25%: Amendment 1 said 16%, 14% did (1947 looks); new said 16%, 16% did (2032 looks)
+  25-50%: Amendment 1 said 36%, 41% did (1267 looks); new said 36%, 41% did (1213 looks)
+  50-75%: Amendment 1 said 62%, 57% did (715 looks); new said 61%, 55% did (550 looks)
+  75-90%: Amendment 1 said 83%, 92% did (359 looks); new said 83%, 91% did (286 looks)
+  90-100%: Amendment 1 said 95%, 98% did (261 looks); new said 97%, 98% did (404 looks)
+
+After Week 17 with Week 18 to come, WR, RB and TE of 2021-2023 (report only): 201 rookies, 12 seasons at the mark, it said 11.0. The open ones: Elijah Mitchell 2021 98% (yes); Bijan Robinson 2023 29% (yes); Breece Hall 2022 23% (no); Kenneth Walker III 2022 14% (no); Jayden Reed 2023 11% (no); Amon-Ra St. Brown 2021 9% (yes); Rashee Rice 2023 4% (no); Chris Olave 2022 3% (no)

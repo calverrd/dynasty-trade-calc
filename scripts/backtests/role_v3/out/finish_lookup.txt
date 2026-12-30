@@ -1,0 +1,15 @@
+stamp: plan role_v3/PLAN.md sha256 c2fbe7a090a0, commit da88831 at 2026-12-22T09:39:56-06:00; script sha256 96385f57435d (not committed as run); run started 2026-12-22T11:22:41-06:00
+
+1. the older forecast, miss on his next 1-4 games
+   2016-2025 RB  13041 forecasts | every game: miss 3.436, bias +0.18 | touch games only: miss 3.510, bias +0.34
+   2016-2025 TE  12599 forecasts | every game: miss 2.294, bias +0.26 | touch games only: miss 2.586, bias +0.84
+   2016-2025 WR  21661 forecasts | every game: miss 3.157, bias +0.16 | touch games only: miss 3.309, bias +0.57
+   2026      RB   1061 forecasts | every game: miss 3.299, bias +0.26 | touch games only: miss 3.389, bias +0.45
+   2026      TE   1140 forecasts | every game: miss 2.205, bias +0.63 | touch games only: miss 2.560, bias +1.22
+   2026      WR   1792 forecasts | every game: miss 3.022, bias +0.09 | touch games only: miss 3.163, bias +0.46
+
+2. the finish odds
+   2013-2015 finish counted on every game  n  11564 | Brier 0.6006 (every game) 0.5879 (touch only), -0.0127 [-0.0168, -0.0083] | rows whose odds move, 4158: top 24 said 4.8% / 7.9%, did 4.7%; missed half said 35% / 28%, did 17%
+   2013-2015 finish counted on touch games n  11564 | Brier 0.6348 (every game) 0.6489 (touch only), +0.0141 [+0.0093, +0.0189] | rows whose odds move, 4158: top 24 said 4.8% / 7.9%, did 5.2%; missed half said 35% / 28%, did 44%
+   2026      finish counted on every game  n   2637 | Brier 0.5890 (every game) 0.5824 (touch only), -0.0065 [-0.0161, +0.0025] | rows whose odds move, 1027: top 24 said 4.3% / 7.5%, did 3.3%; missed half said 34% / 27%, did 22%
+   2026      finish counted on touch games n   2637 | Brier 0.6325 (every game) 0.6626 (touch only), +0.0301 [+0.0195, +0.0413] | rows whose odds move, 1027: top 24 said 4.3% / 7.5%, did 3.8%; missed half said 34% / 27%, did 52%

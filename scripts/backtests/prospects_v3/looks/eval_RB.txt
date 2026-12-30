@@ -1,0 +1,20 @@
+RB: 283 drafted 2011-2023, 36 at 14+; every class held out
+  draft slot             14+ 0.2887  all 0.3449  score 1.044  AUC 14+ 0.837 10+ 0.834  order 0.642  top 8/22/62: 7/13/25
+  current                14+ 0.2742  all 0.3362  score 1.004  AUC 14+ 0.862 10+ 0.854  order 0.658  top 8/22/62: 7/13/26
+  January plan           14+ 0.2700  all 0.3384  score 1.000  AUC 14+ 0.865 10+ 0.834  order 0.646  top 8/22/62: 7/13/25
+  A transfer             14+ 0.2812  all 0.3458  score 1.032  AUC 14+ 0.846 10+ 0.838  order 0.633  top 8/22/62: 5/15/23
+  B stepwise             14+ 0.2741  all 0.3402  score 1.010  AUC 14+ 0.862 10+ 0.840  order 0.644  top 8/22/62: 7/15/26
+  C average              14+ 0.2717  all 0.3358  score 0.999  AUC 14+ 0.858 10+ 0.845  order 0.646  top 8/22/62: 7/14/26
+  D everything, shrunk   14+ 0.2846  all 0.3452  score 1.037  AUC 14+ 0.845 10+ 0.841  order 0.649  top 8/22/62: 7/14/25
+    A transfer             vs draft slot   14+  -2.6% [-0.0417,+0.0194] 5/13   all  +0.3% [-0.0144,+0.0140] 5/13
+    A transfer             vs current      14+  +2.6% [-0.0217,+0.0296] 5/13   all  +2.8% [-0.0069,+0.0244] 4/13
+    A transfer             vs January plan 14+  +4.1% [-0.0254,+0.0389] 2/13   all  +2.2% [-0.0091,+0.0197] 2/13
+    B stepwise             vs draft slot   14+  -5.1% [-0.0320,+0.0030] 9/13   all  -1.4% [-0.0143,+0.0054] 6/13
+    B stepwise             vs current      14+  -0.0% [-0.0120,+0.0119] 7/13   all  +1.2% [-0.0045,+0.0126] 6/13
+    B stepwise             vs January plan 14+  +1.5% [-0.0128,+0.0184] 5/13   all  +0.5% [-0.0024,+0.0060] 5/13
+    C average              vs draft slot   14+  -5.9% [-0.0379,+0.0011] 7/13   all  -2.6% [-0.0179,+0.0001] 8/13
+    C average              vs current      14+  -0.9% [-0.0169,+0.0102] 5/13   all  -0.1% [-0.0072,+0.0065] 8/13
+    C average              vs January plan 14+  +0.6% [-0.0202,+0.0188] 4/13   all  -0.8% [-0.0092,+0.0027] 6/13
+    D everything, shrunk   vs draft slot   14+  -1.4% [-0.0225,+0.0129] 6/13   all  +0.1% [-0.0109,+0.0108] 6/13
+    D everything, shrunk   vs current      14+  +3.8% [-0.0050,+0.0254] 5/13   all  +2.7% [-0.0002,+0.0192] 6/13
+    D everything, shrunk   vs January plan 14+  +5.4% [-0.0042,+0.0324] 5/13   all  +2.0% [-0.0012,+0.0140] 2/13

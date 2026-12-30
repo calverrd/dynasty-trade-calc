@@ -1,0 +1,5 @@
+superflex, the live list over drafting by the real price, Years 1-3, classes 2011-2023: +7.9%, ahead in 11 of 13, one class swings 8.2, the last three +9.6; with his NFL pick in place of our odds +2.1, ahead in 7
+  by class: 11:+8.1 12:-9.8 13:+13.0 14:+14.7 15:-0.1 16:+21.6 17:+6.5 18:+1.9 19:+10.5 20:+7.9 21:+9.7 22:+1.9 23:+17.3
+oneqb, the live list over drafting by the real price, Years 1-3, classes 2011-2023: +6.3%, ahead in 8 of 13, one class swings 11.5, the last three +4.8; with his NFL pick in place of our odds +1.6, ahead in 6
+  by class: 11:+17.6 12:-16.6 13:+1.9 14:-0.7 15:-4.9 16:+15.6 17:+16.4 18:+8.2 19:+15.0 20:+15.2 21:-5.4 22:+20.7 23:-0.9
+the evening, from out/run.txt, step 3: {"superflex": {"avg": 1.5, "up": 4, "last3": -4.5, "alone": -1.3, "alone3": -26.0}, "oneqb": {"avg": -2.8, "up": 6, "last3": -23.0, "alone": -21.7, "alone3": -30.3}}

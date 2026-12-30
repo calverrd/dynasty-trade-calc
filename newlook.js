@@ -6,6 +6,45 @@
    markup and code paths are still in the pages, unused, until the January cleanup removes them. */
 (function () {
   var FONT = 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap';
+  /* (Dec 23) Storage switched off (cookies blocked, some in-app browsers) or full: the hub stopped before any league
+     loaded, or a choice it reads back from storage did nothing. The choices are then kept in memory, for this visit and
+     for the pages shown inside this one. When it's only full, each one is still written if it fits, and what's removed
+     leaves the browser too, or it would stay full for good. */
+  /* (Dec 24, Gemini's audit) What comes along when the page loads itself again (dtcCarry below) waits in this page's own history
+     entry, which a reload keeps and no other site can read or write. It used to be the tab's name: any site can name a tab and
+     send it here, and what it wrote went into the saved leagues, some of it onto the page as code. */
+  var came = null;
+  try { came = history.state && history.state.dtcNote; if (came) { var rest = Object.assign({}, history.state); delete rest.dtcNote; history.replaceState(Object.keys(rest).length ? rest : null, ''); } } catch (e) { came = null; }
+  if (!came || typeof came !== 'object' || Array.isArray(came)) came = {};
+  try {
+    localStorage.setItem('dtc_try', '1'); localStorage.removeItem('dtc_try');
+    /* (Dec 23, Gemini) there's room again, so what came along is written. It was dropped here: the trade was gone */
+    Object.keys(came).forEach(function (k) { (k === 'dtc_again' ? sessionStorage : localStorage).setItem(k, came[k]); });
+  } catch (e) {
+    var kept = null, real = null;
+    try { real = window.localStorage; } catch (x) { /* off */ }
+    try { kept = window.parent !== window && window.parent.dtcKept; } catch (x) { /* inside another site */ }
+    if (!kept) {
+      kept = {};
+      try { Object.keys(real).forEach(function (k) { kept[k] = real.getItem(k); }); } catch (x) { /* off */ }
+      Object.keys(came).forEach(function (k) { kept[k] = String(came[k]); });
+    }
+    window.dtcKept = kept;
+    /* before the hub loads itself again (index.html, syncAll): what isn't in the browser goes along in the history entry (above).
+       A league added this visit was gone after an hour away */
+    window.dtcCarry = function () {
+      var o = {};
+      Object.keys(kept).forEach(function (k) { var r = null; try { r = real.getItem(k); } catch (x) { /* off */ } if (kept[k] !== r) o[k] = kept[k]; });
+      try { history.replaceState(Object.assign({}, history.state, { dtcNote: o }), ''); } catch (x) { /* it opens as a first visit */ }
+    };
+    try {
+      Object.defineProperty(window, 'localStorage', { configurable: true, value: {
+        getItem: function (k) { return Object.prototype.hasOwnProperty.call(kept, k) ? kept[k] : null; },
+        setItem: function (k, v) { kept[k] = String(v); try { real.setItem(k, kept[k]); } catch (x) { /* off, or no room */ } },
+        removeItem: function (k) { delete kept[k]; try { real.removeItem(k); } catch (x) { /* off */ } }
+      } });
+    } catch (x) { /* the pages' own guards */ }
+  }
   try { if (localStorage.getItem('dtc_look') === 'classic') localStorage.setItem('dtc_look', 'new'); } catch (e) {}
   function isNew() { return true; }
   function font() {
@@ -17,6 +56,24 @@
   apply();
   window.addEventListener('storage', function (e) { if (e.key === 'dtc_look') apply(); });
   window.dtcLook = { isNew: isNew, set: function () { apply(); } };
+
+  /* (Dec 23) Here because every page loads this file before it asks for anything. One request lost on a weak signal left
+     its part of the page empty, or saying there was nothing to show ("No completed trades found"). A read gets two more
+     tries, after 0.7 and then 2 seconds, when the connection drops, the server is busy (429, 5xx), or nothing has come
+     back in 20 seconds (a phone leaving its Wi-Fi: "Loading" stayed up until the browser gave up). A 404 is an answer. */
+  var ask = window.fetch;
+  if (ask) window.fetch = function (u, o) {
+    var read = !(o && o.method && !/^(get|head)$/i.test(o.method)), left = read ? 2 : 0;
+    function later() { return new Promise(function (z) { setTimeout(z, left-- === 2 ? 700 : 2000); }).then(go); }
+    function go() {
+      var c = read && !(o && o.signal) && window.AbortController ? new AbortController() : null;
+      var t = c && setTimeout(function () { c.abort(); }, 20000);
+      return ask.call(window, u, c ? Object.assign({}, o, { signal: c.signal }) : o).then(
+        function (r) { clearTimeout(t); return left && (r.status === 429 || r.status >= 500) ? later() : r; },
+        function (e) { clearTimeout(t); if (left) return later(); throw e; });
+    }
+    return go();
+  };
 
   /* (Dec 12) Glass: an opt-in style on top of the look above. On (localStorage dtc_glass = '1') = html.glass plus
      glass.css linked; off = neither, so the page is exactly the plain look. Every page loads this file, and the

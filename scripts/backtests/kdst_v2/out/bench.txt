@@ -1,0 +1,23 @@
+# Our K and D/ST numbers against Sleeper's and the experts' on the same team-weeks (Weeks 3+; standard scoring). Pairs: of two teams the same week, the one ranked higher scored more. Ranges 95%, week clusters, 3,000 draws
+Kickers, 2018-2025, vs Sleeper n  3415 | pairs 56.00% vs 53.91%  +2.09 (boot mean +2.09) [+0.99, +3.19], better in 7 of 8 seasons | squared error -0.525 [-0.909, -0.149], 7 of 8
+                               mean-matched miss 3.658 vs 3.692, miss 3.656 vs 3.718 | weekly rank corr 0.162 vs 0.111 | top 5 scored 8.54 vs 8.21, top 12 8.29 vs 8.21
+Kickers, Oct 2020-2025, vs experts n  2334 | pairs 55.79% vs 55.40%  +0.39 (boot mean +0.39) [-0.53, +1.33], better in 5 of 6 seasons | squared error -0.154 [-0.315, +0.006], 5 of 6
+                               mean-matched miss 3.676 vs 3.689, miss 3.685 vs 3.700 | weekly rank corr 0.162 vs 0.148 | top 5 scored 8.53 vs 8.68, top 12 8.34 vs 8.30
+Kickers, 2026 Weeks 3-15, vs Sleeper n   380 | pairs 53.22% vs 54.56%  -1.34 (boot mean -1.32) [-4.46, +1.74], better in 0 of 1 seasons | squared error -0.161 [-0.857, +0.426], 1 of 1
+                               mean-matched miss 3.805 vs 3.767, miss 3.791 vs 3.747 | weekly rank corr 0.084 vs 0.109 | top 5 scored 8.89 vs 9.77, top 12 8.86 vs 8.97
+Kickers, 2026 Weeks 3-15, vs experts n   350 | pairs 53.64% vs 53.96%  -0.32 (boot mean -0.32) [-3.32, +2.82], better in 0 of 1 seasons | squared error +0.046 [-0.613, +0.655], 0 of 1
+                               mean-matched miss 3.827 vs 3.791, miss 3.810 vs 3.775 | weekly rank corr 0.097 vs 0.110 | top 5 scored 9.05 vs 8.91, top 12 8.82 vs 8.87
+D/ST, 2018-2025, vs Sleeper    n  3701 | pairs 60.33% vs 59.64%  +0.70 (boot mean +0.69) [+0.12, +1.24], better in 7 of 8 seasons | squared error -1.060 [-1.585, -0.592], 7 of 8
+                               mean-matched miss 4.700 vs 4.766, miss 4.695 vs 4.722 | weekly rank corr 0.279 vs 0.258 | top 5 scored 10.07 vs 10.04, top 12 9.18 vs 9.11
+D/ST, Oct 2020-2025, vs experts n  2334 | pairs 59.85% vs 59.44%  +0.42 (boot mean +0.42) [-0.24, +1.07], better in 5 of 6 seasons | squared error -0.140 [-0.504, +0.215], 4 of 6
+                               mean-matched miss 4.633 vs 4.640, miss 4.620 vs 4.626 | weekly rank corr 0.266 vs 0.252 | top 5 scored 10.03 vs 10.01, top 12 9.05 vs 8.94
+D/ST, 2026 Weeks 3-15, vs Sleeper n   384 | pairs 61.69% vs 60.83%  +0.86 (boot mean +0.85) [-1.75, +2.89], better in 1 of 1 seasons | squared error -0.411 [-1.233, +0.528], 1 of 1
+                               mean-matched miss 4.106 vs 4.134, miss 4.106 vs 4.116 | weekly rank corr 0.332 vs 0.309 | top 5 scored 8.92 vs 8.42, top 12 8.29 vs 8.01
+D/ST, 2026 Weeks 3-15, vs experts n   350 | pairs 62.69% vs 59.87%  +2.82 (boot mean +2.84) [+0.84, +4.66], better in 1 of 1 seasons | squared error -0.741 [-1.394, -0.121], 1 of 1
+                               mean-matched miss 4.113 vs 4.136, miss 4.124 vs 4.146 | weekly rank corr 0.358 vs 0.280 | top 5 scored 9.12 vs 8.97, top 12 8.17 vs 7.63
+
+The report card's window (2023-2025, Weeks 4-18):
+Kickers vs Sleeper             n  1323 | pairs 56.74% vs 54.05%  +2.70 (boot mean +2.71) [+0.98, +4.43], better in 3 of 3 seasons | squared error -0.382 [-0.719, -0.017], 2 of 3
+                               mean-matched miss 3.734 vs 3.765, miss 3.751 vs 3.771 | weekly rank corr 0.179 vs 0.110 | top 5 scored 8.90 vs 8.41, top 12 8.58 vs 8.48
+D/ST vs Sleeper                n  1344 | pairs 62.00% vs 61.08%  +0.92 (boot mean +0.92) [-0.10, +1.92], better in 3 of 3 seasons | squared error -2.163 [-3.139, -1.186], 3 of 3
+                               mean-matched miss 4.567 vs 4.662, miss 4.579 vs 4.584 | weekly rank corr 0.318 vs 0.292 | top 5 scored 10.48 vs 10.37, top 12 9.41 vs 9.16

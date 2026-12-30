@@ -1,0 +1,145 @@
+   fit on {('QB', 0): 42208, ('QB', 1): 11678, ('RB', 0): 42208, ('RB', 1): 11678, ('WR', 0): 42208, ('WR', 1): 11678, ('TE', 0): 42208, ('TE', 1): 11678} team-games
+  MISS League C QB: points allowed a game: 32 compared, 31 the same as printed, typical gap 0.003 (median 0.000), biggest 0.10 ATL (mine 23.30, page 23.20)
+        ATL: mine 23.300, page 23.200, gap +0.100
+  MISS League C QB: points over expectation: 32 compared, 31 the same as printed, typical gap 0.006 (median 0.000), biggest 0.20 ATL (mine 0.00, page -0.20)
+        ATL: mine 0.000, page -0.200, gap +0.200
+  PASS League C QB: this week, the written formula: 32 compared, 32 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League C QB: next 4 weeks, my own fit: 32 compared, 0 the same as printed, typical gap 0.104 points (median 0.078), biggest 0.31 points JAX QB (mine 1.29, page 1.60); 0 over 1.5 points
+        JAX QB: mine 1.287, page 1.600, gap -0.313
+        DEN QB: mine 0.066, page -0.200, gap +0.266
+        NYJ QB: mine -0.835, page -1.100, gap +0.265
+  PASS League C QB: each week's cell, my own fit: 96 compared, 0 the same as printed, typical gap 0.191 points (median 0.177), biggest 0.58 points NYG QB Wk 17 (mine 1.82, page 2.40); 0 over 1.5 points
+        NYG QB Wk 17: mine 1.815, page 2.400, gap -0.585
+        JAX QB Wk 16: mine 1.971, page 2.500, gap -0.529
+        same order: rank correlation 0.977; page = 1.05 x mine
+  MISS League C RB: points allowed a game: 32 compared, 30 the same as printed (1 on a rounding edge), typical gap 0.006 (median 0.000), biggest 0.10 ATL (mine 25.90, page 26.00)
+        ATL: mine 25.900, page 26.000, gap -0.100
+        LA: mine 17.700, page 17.800, gap -0.100
+  MISS League C RB: points over expectation: 30 compared, 24 the same as printed, typical gap 0.020 (median 0.000), biggest 0.10 ATL (mine 2.10, page 2.20)
+        ATL: mine 2.100, page 2.200, gap -0.100
+        TEN: mine 1.300, page 1.200, gap +0.100
+        CHI: mine -0.200, page -0.300, gap +0.100
+  MISS League C RB: this week, the written formula: 32 compared, 31 the same as printed, typical gap 0.003 (median 0.000), biggest 0.10 TB (mine 1.10, page 1.20)
+        TB: mine 1.100, page 1.200, gap -0.100
+  PASS League C RB: next 4 weeks, my own fit: 32 compared, 0 the same as printed, typical gap 0.108 points (median 0.099), biggest 0.26 points CAR RB (mine 0.36, page 0.10); 0 over 1.5 points
+        CAR RB: mine 0.362, page 0.100, gap +0.262
+        GB RB: mine -0.147, page -0.400, gap +0.253
+        NO RB: mine 0.969, page 1.200, gap -0.231
+  PASS League C RB: each week's cell, my own fit: 96 compared, 0 the same as printed, typical gap 0.201 points (median 0.179), biggest 0.54 points NE RB Wk 16 (mine -0.44, page 0.10); 0 over 1.5 points
+        NE RB Wk 16: mine -0.441, page 0.100, gap -0.541
+        BAL RB Wk 17: mine -1.323, page -0.800, gap -0.523
+        same order: rank correlation 0.974; page = 0.99 x mine
+  MISS League C WR: points allowed a game: 32 compared, 31 the same as printed (1 on a rounding edge), typical gap 0.006 (median 0.000), biggest 0.20 BAL (mine 33.90, page 33.70)
+        BAL: mine 33.900, page 33.700, gap +0.200
+  MISS League C WR: points over expectation: 32 compared, 29 the same as printed, typical gap 0.013 (median 0.000), biggest 0.20 BAL (mine 1.00, page 0.80)
+        BAL: mine 1.000, page 0.800, gap +0.200
+        CIN: mine 1.900, page 2.000, gap -0.100
+        NYG: mine -2.400, page -2.300, gap -0.100
+  PASS League C WR: this week, the written formula: 32 compared, 32 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League C WR: next 4 weeks, my own fit: 32 compared, 0 the same as printed, typical gap 0.105 points (median 0.076), biggest 0.36 points DET WR (mine -1.36, page -1.00); 0 over 1.5 points
+        DET WR: mine -1.364, page -1.000, gap -0.364
+        NE WR: mine -1.425, page -1.700, gap +0.275
+        SF WR: mine -0.032, page -0.300, gap +0.268
+  PASS League C WR: each week's cell, my own fit: 96 compared, 0 the same as printed, typical gap 0.225 points (median 0.213), biggest 0.69 points NE WR Wk 18 (mine -0.21, page -0.90); 0 over 1.5 points
+        NE WR Wk 18: mine -0.206, page -0.900, gap +0.694
+        MIN WR Wk 18: mine 1.531, page 2.100, gap -0.569
+        same order: rank correlation 0.983; page = 1.02 x mine
+  MISS League C TE: points allowed a game: 32 compared, 31 the same as printed, typical gap 0.006 (median 0.000), biggest 0.20 LA (mine 9.80, page 9.60)
+        LA: mine 9.800, page 9.600, gap +0.200
+  MISS League C TE: points over expectation: 31 compared, 28 the same as printed, typical gap 0.010 (median 0.000), biggest 0.10 LA (mine -5.10, page -5.20)
+        LA: mine -5.100, page -5.200, gap +0.100
+        PHI: mine -2.700, page -2.600, gap -0.100
+        SF: mine 1.000, page 1.100, gap -0.100
+  PASS League C TE: this week, the written formula: 32 compared, 32 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League C TE: next 4 weeks, my own fit: 32 compared, 0 the same as printed, typical gap 0.083 points (median 0.072), biggest 0.24 points IND TE (mine -0.24, page 0.00); 0 over 1.5 points
+        IND TE: mine -0.240, page 0.000, gap -0.240
+        NYJ TE: mine -0.373, page -0.600, gap +0.227
+        BAL TE: mine -0.183, page 0.000, gap -0.183
+  PASS League C TE: each week's cell, my own fit: 96 compared, 0 the same as printed, typical gap 0.138 points (median 0.109), biggest 0.49 points BAL TE Wk 17 (mine 0.21, page 0.70); 0 over 1.5 points
+        BAL TE Wk 17: mine 0.210, page 0.700, gap -0.490
+        NYJ TE Wk 18: mine -0.244, page -0.700, gap +0.456
+        same order: rank correlation 0.951; page = 1.05 x mine
+  PASS League C, three plays credited as the site's file has them, QB: points allowed a game: 32 compared, 32 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League C, three plays credited as the site's file has them, QB: points over expectation: 32 compared, 32 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League C, three plays credited as the site's file has them, QB: this week, the written formula: 32 compared, 32 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League C, three plays credited as the site's file has them, RB: points allowed a game: 32 compared, 32 the same as printed (1 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League C, three plays credited as the site's file has them, RB: points over expectation: 30 compared, 30 the same as printed (1 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League C, three plays credited as the site's file has them, RB: this week, the written formula: 32 compared, 32 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League C, three plays credited as the site's file has them, WR: points allowed a game: 32 compared, 32 the same as printed (1 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League C, three plays credited as the site's file has them, WR: points over expectation: 32 compared, 32 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League C, three plays credited as the site's file has them, WR: this week, the written formula: 32 compared, 32 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League C, three plays credited as the site's file has them, TE: points allowed a game: 32 compared, 32 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League C, three plays credited as the site's file has them, TE: points over expectation: 31 compared, 31 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League C, three plays credited as the site's file has them, TE: this week, the written formula: 32 compared, 32 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  MISS League A QB: points allowed a game: 32 compared, 31 the same as printed, typical gap 0.003 (median 0.000), biggest 0.10 ATL (mine 21.10, page 21.00)
+        ATL: mine 21.100, page 21.000, gap +0.100
+  MISS League A QB: points over expectation: 31 compared, 30 the same as printed, typical gap 0.006 (median 0.000), biggest 0.20 ATL (mine 0.40, page 0.20)
+        ATL: mine 0.400, page 0.200, gap +0.200
+  MISS League A QB: this week, the written formula: 32 compared, 31 the same as printed, typical gap 0.003 (median 0.000), biggest 0.10 TB (mine 0.70, page 0.60)
+        TB: mine 0.700, page 0.600, gap +0.100
+  PASS League A QB: next 4 weeks, my own fit: 32 compared, 0 the same as printed, typical gap 0.101 points (median 0.087), biggest 0.28 points JAX QB (mine 1.22, page 1.50); 0 over 1.5 points
+        JAX QB: mine 1.223, page 1.500, gap -0.277
+        MIN QB: mine 0.544, page 0.800, gap -0.256
+        DEN QB: mine 0.052, page -0.200, gap +0.252
+  PASS League A QB: each week's cell, my own fit: 96 compared, 0 the same as printed, typical gap 0.174 points (median 0.165), biggest 0.58 points JAX QB Wk 16 (mine 1.82, page 2.40); 0 over 1.5 points
+        JAX QB Wk 16: mine 1.820, page 2.400, gap -0.580
+        NYG QB Wk 17: mine 1.653, page 2.200, gap -0.547
+        same order: rank correlation 0.969; page = 1.04 x mine
+  MISS League A RB: points allowed a game: 32 compared, 30 the same as printed, typical gap 0.009 (median 0.000), biggest 0.20 ATL (mine 26.20, page 26.40)
+        ATL: mine 26.200, page 26.400, gap -0.200
+        LA: mine 17.800, page 17.900, gap -0.100
+  MISS League A RB: points over expectation: 31 compared, 23 the same as printed, typical gap 0.029 (median 0.000), biggest 0.20 ATL (mine 2.40, page 2.60)
+        ATL: mine 2.400, page 2.600, gap -0.200
+        LA: mine -4.200, page -4.100, gap -0.100
+        BAL: mine -2.100, page -2.200, gap +0.100
+  PASS League A RB: this week, the written formula: 32 compared, 32 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League A RB: next 4 weeks, my own fit: 32 compared, 0 the same as printed, typical gap 0.103 points (median 0.084), biggest 0.27 points CAR RB (mine 0.37, page 0.10); 0 over 1.5 points
+        CAR RB: mine 0.373, page 0.100, gap +0.273
+        GB RB: mine -0.136, page -0.400, gap +0.264
+        DEN RB: mine 0.621, page 0.400, gap +0.221
+  PASS League A RB: each week's cell, my own fit: 96 compared, 0 the same as printed, typical gap 0.202 points (median 0.181), biggest 0.57 points BAL RB Wk 17 (mine -1.27, page -0.70); 0 over 1.5 points
+        BAL RB Wk 17: mine -1.265, page -0.700, gap -0.565
+        IND RB Wk 16: mine 0.337, page 0.900, gap -0.563
+        same order: rank correlation 0.972; page = 0.98 x mine
+  MISS League A WR: points allowed a game: 32 compared, 31 the same as printed (2 on a rounding edge), typical gap 0.003 (median 0.000), biggest 0.10 BAL (mine 34.00, page 33.90)
+        BAL: mine 34.000, page 33.900, gap +0.100
+  MISS League A WR: points over expectation: 32 compared, 31 the same as printed, typical gap 0.006 (median 0.000), biggest 0.20 BAL (mine 1.10, page 0.90)
+        BAL: mine 1.100, page 0.900, gap +0.200
+  MISS League A WR: this week, the written formula: 32 compared, 31 the same as printed, typical gap 0.003 (median 0.000), biggest 0.10 IND (mine 1.60, page 1.70)
+        IND: mine 1.600, page 1.700, gap -0.100
+  PASS League A WR: next 4 weeks, my own fit: 32 compared, 0 the same as printed, typical gap 0.120 points (median 0.091), biggest 0.36 points DET WR (mine -1.36, page -1.00); 0 over 1.5 points
+        DET WR: mine -1.361, page -1.000, gap -0.361
+        SF WR: mine -0.032, page -0.300, gap +0.268
+        NE WR: mine -1.445, page -1.700, gap +0.255
+  PASS League A WR: each week's cell, my own fit: 96 compared, 0 the same as printed, typical gap 0.227 points (median 0.213), biggest 0.65 points NE WR Wk 18 (mine -0.25, page -0.90); 0 over 1.5 points
+        NE WR Wk 18: mine -0.255, page -0.900, gap +0.645
+        MIN WR Wk 18: mine 1.515, page 2.100, gap -0.585
+        same order: rank correlation 0.975; page = 1.02 x mine
+  MISS League A TE: points allowed a game: 32 compared, 31 the same as printed, typical gap 0.006 (median 0.000), biggest 0.20 LA (mine 12.10, page 11.90)
+        LA: mine 12.100, page 11.900, gap +0.200
+  MISS League A TE: points over expectation: 32 compared, 31 the same as printed, typical gap 0.006 (median 0.000), biggest 0.20 LA (mine -5.60, page -5.80)
+        LA: mine -5.600, page -5.800, gap +0.200
+  PASS League A TE: this week, the written formula: 32 compared, 32 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League A TE: next 4 weeks, my own fit: 32 compared, 0 the same as printed, typical gap 0.095 points (median 0.093), biggest 0.26 points IND TE (mine -0.26, page 0.00); 0 over 1.5 points
+        IND TE: mine -0.262, page 0.000, gap -0.262
+        DEN TE: mine -0.068, page -0.300, gap +0.232
+        BAL TE: mine -0.199, page 0.000, gap -0.199
+  PASS League A TE: each week's cell, my own fit: 96 compared, 0 the same as printed, typical gap 0.159 points (median 0.129), biggest 0.56 points NYJ TE Wk 18 (mine -0.24, page -0.80); 0 over 1.5 points
+        NYJ TE Wk 18: mine -0.238, page -0.800, gap +0.562
+        CLE TE Wk 18: mine 0.578, page 1.100, gap -0.522
+        same order: rank correlation 0.935; page = 1.04 x mine
+  PASS League A, three plays credited as the site's file has them, QB: points allowed a game: 32 compared, 32 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League A, three plays credited as the site's file has them, QB: points over expectation: 31 compared, 31 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League A, three plays credited as the site's file has them, QB: this week, the written formula: 32 compared, 32 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League A, three plays credited as the site's file has them, RB: points allowed a game: 32 compared, 32 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League A, three plays credited as the site's file has them, RB: points over expectation: 31 compared, 31 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League A, three plays credited as the site's file has them, RB: this week, the written formula: 32 compared, 32 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League A, three plays credited as the site's file has them, WR: points allowed a game: 32 compared, 32 the same as printed (2 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League A, three plays credited as the site's file has them, WR: points over expectation: 32 compared, 32 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League A, three plays credited as the site's file has them, WR: this week, the written formula: 32 compared, 32 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League A, three plays credited as the site's file has them, TE: points allowed a game: 32 compared, 32 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League A, three plays credited as the site's file has them, TE: points over expectation: 32 compared, 32 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League A, three plays credited as the site's file has them, TE: this week, the written formula: 32 compared, 32 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League C K, Weeks 16-18 on Schedule Edge: 96 compared, 96 the same as printed, typical gap 0.000 points (median 0.000), biggest 0.00 points
+  MISS League C DST, Weeks 16-18 on Schedule Edge: 96 compared, 95 the same as printed, typical gap 0.001 points (median 0.000), biggest 0.10 points GB DST Wk 17 (mine 6.90, page 6.80)
+        GB DST Wk 17: mine 6.900, page 6.800, gap +0.100

@@ -1,0 +1,6 @@
+Averaged against picked, both starting at the same game. Error over the six marks, Game 1 to the season's end, classes 2011-2022, each held out; 97.5% ranges by redrawing classes. Said after Amendment 11's result
+  both from Game 1: -0.0053 [-0.0079, -0.0029], lower in 12 of 12 classes (WR -0.0061, RB +0.0025, TE -0.0118, QB -0.0100)
+  both on the holds (TE all season, QB to Game 12): -0.0023 [-0.0039, -0.0008], lower in 10 of 12 classes (WR -0.0061, RB +0.0025, TE +0.0000, QB -0.0041)
+  both as the page shows them since Amendment 14 (TE once, after the season; QB from Game 12): -0.0025 [-0.0042, -0.0009], lower in 10 of 12 classes (WR -0.0061, RB +0.0025, TE -0.0013, QB -0.0041)
+  both by the averaged run's own starts: -0.0051 [-0.0076, -0.0029], lower in 12 of 12 classes (WR -0.0061, RB +0.0025, TE -0.0118, QB -0.0089)
+  tight ends moving from Game 1, quarterbacks held: -0.0044 [-0.0069, -0.0022], lower in 12 of 12 classes (WR -0.0061, RB +0.0025, TE -0.0118, QB -0.0041)

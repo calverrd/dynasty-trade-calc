@@ -1,0 +1,57 @@
+# weather in the shown projection; seasons as printed; ranges 95% (k = 2), 3,000 draws of whole games or season-weeks, the wider
+
+### Kickers: 10,398 team-games 2004 to 2026 Week 15, Weeks 3+; shown = K2
+
+## Test 1, measured weather 2010-2026: 7,611 rows, 3,807 games; 2,597 rows in 1299 games moved 0.5% or more
+   squared error -0.0558 [-0.1020, -0.0061], better in 11 of 17 seasons (2010:+0.066 2011:+0.001 2012:-0.190 2013:+0.112 2014:-0.012 2015:-0.027 2016:-0.085 2017:-0.216 2018:-0.125 2019:+0.135 2020:-0.207 2021:+0.089 2022:-0.026 2023:-0.135 2024:-0.168 2025:-0.147 2026:+0.004); absolute error -0.0126
+   on the rows it moves: squared error -0.163, absolute -0.037; shown minus actual +0.36 before, +0.01 after; -0.15 on the rest; moved by -4.7% on average
+   levelled: squared error -0.0975 [-0.1480, -0.0492]
+   K: -0.0558 [-0.1039, -0.0073], absolute -0.0126, n 7,611
+   left / held by season (falls, wind, temp): 2010 0.51/1.00/0.32 x 1.00/1.00/1.00; 2011 0.57/0.83/0.44 x 1.00/1.00/1.00; 2012 0.64/0.62/0.53 x 1.00/1.00/1.00; 2013 0.69/0.71/0.55 x 1.00/1.00/1.00; 2014 0.55/0.65/0.65 x 1.00/1.00/1.00; 2015 0.46/0.82/0.59 x 1.00/1.00/1.00; 2016 0.55/0.80/0.47 x 1.00/1.00/1.00; 2017 0.59/0.86/0.38 x 1.00/1.00/1.00; 2018 0.62/0.99/0.54 x 1.00/1.00/1.00; 2019 0.62/1.00/0.50 x 1.00/1.00/1.00; 2020 0.57/1.00/0.48 x 1.00/1.00/1.00; 2021 0.52/1.00/0.44 x 1.00/1.00/1.00; 2022 0.48/1.00/0.43 x 1.00/1.00/1.00; 2023 0.42/1.00/0.48 x 1.00/1.00/1.00; 2024 0.36/1.00/0.45 x 1.00/1.00/1.00; 2025 0.36/1.00/0.40 x 1.00/1.00/1.00; 2026 0.39/1.00/0.62 x 1.00/1.00/1.00
+
+## Test 2, game-day forecasts 2022-2026: 2,280 rows, 1,140 games; 592 rows in 296 games moved 0.5% or more
+   squared error -0.0803 [-0.1358, -0.0238], better in 4 of 5 seasons (2022:-0.094 2023:-0.083 2024:-0.129 2025:-0.151 2026:+0.100); absolute error -0.0145
+   on the rows it moves: squared error -0.309, absolute -0.056; shown minus actual +0.57 before, +0.30 after; -0.04 on the rest; moved by -3.6% on average
+   levelled: squared error -0.0943 [-0.1538, -0.0349]
+   K: -0.0803 [-0.1381, -0.0216], absolute -0.0145, n 2,280
+   left / held by season (falls, wind, temp): 2022 0.48/1.00/0.43 x 0.90/0.91/0.97; 2023 0.42/1.00/0.48 x 0.89/0.92/0.96; 2024 0.36/1.00/0.45 x 0.98/0.92/0.94; 2025 0.36/1.00/0.40 x 0.90/0.90/0.94; 2026 0.39/1.00/0.62 x 0.86/0.93/0.93
+
+## Test 3, forecasts a day ahead 2024-2026: 1,114 rows, 557 games; 306 rows in 153 games moved 0.5% or more
+   squared error -0.0288 [-0.1118, +0.0627], better in 2 of 3 seasons (2024:-0.059 2025:-0.086 2026:+0.070); absolute error -0.0090
+   on the rows it moves: squared error -0.105, absolute -0.033; shown minus actual +0.42 before, +0.15 after; -0.16 on the rest; moved by -3.4% on average
+   levelled: squared error -0.0557 [-0.1401, +0.0337]
+   K: -0.0288 [-0.1121, +0.0591], absolute -0.0090, n 1,114
+   left / held by season (falls, wind, temp): 2024 0.36/1.00/0.45 x 0.82/0.71/0.80; 2025 0.36/1.00/0.40 x 0.87/0.64/1.00; 2026 0.39/1.00/0.62 x 0.78/0.81/0.86
+   shuffled 200 times, test 1: average +0.0020, middle 95% [-0.0104, +0.0146]; as good as the real -0.0558 in 0
+   shuffled 200 times, test 2: average -0.0058, middle 95% [-0.0286, +0.0081]; as good as the real -0.0803 in 0
+=> Kickers: PROVEN ON FORECASTS
+   a day ahead: not worse than no change
+fit on every season: left 0.381/1.000/0.624; held, game day 0.918/0.903/0.918; held, a day ahead 0.797/0.720/0.851   (falls, wind, temp)
+
+### D/ST: 10,400 team-games 2004 to 2026 Week 15, Weeks 3+; shown = the live formula
+
+## Test 1, measured weather 2010-2026: 7,613 rows, 3,807 games; 958 rows in 479 games moved 0.5% or more
+   squared error +0.0129 [-0.0136, +0.0405], better in 7 of 17 seasons (2010:+0.028 2011:+0.083 2012:+0.052 2013:+0.024 2014:-0.017 2015:+0.086 2016:-0.025 2017:+0.007 2018:+0.015 2019:+0.001 2020:-0.056 2021:+0.051 2022:-0.019 2023:+0.061 2024:-0.019 2025:-0.031 2026:-0.027); absolute error +0.0003
+   on the rows it moves: squared error +0.102, absolute +0.002; shown minus actual -0.17 before, -0.14 after; -0.07 on the rest; moved by +0.3% on average
+   levelled: squared error +0.0146 [-0.0124, +0.0404]
+   DST: +0.0129 [-0.0131, +0.0391], absolute +0.0003, n 7,613
+   left / held by season (falls, wind, temp): 2010 0.62/0.00/0.65 x 1.00/1.00/1.00; 2011 0.37/0.00/0.70 x 1.00/1.00/1.00; 2012 0.34/0.00/0.50 x 1.00/1.00/1.00; 2013 0.23/0.00/0.43 x 1.00/1.00/1.00; 2014 0.24/0.00/0.32 x 1.00/1.00/1.00; 2015 0.33/0.00/0.30 x 1.00/1.00/1.00; 2016 0.12/0.00/0.25 x 1.00/1.00/1.00; 2017 0.16/0.00/0.31 x 1.00/1.00/1.00; 2018 0.10/0.00/0.31 x 1.00/1.00/1.00; 2019 0.02/0.00/0.29 x 1.00/1.00/1.00; 2020 0.06/0.00/0.28 x 1.00/1.00/1.00; 2021 0.17/0.00/0.40 x 1.00/1.00/1.00; 2022 0.09/0.00/0.33 x 1.00/1.00/1.00; 2023 0.11/0.00/0.35 x 1.00/1.00/1.00; 2024 0.08/0.00/0.25 x 1.00/1.00/1.00; 2025 0.13/0.00/0.28 x 1.00/1.00/1.00; 2026 0.12/0.00/0.34 x 1.00/1.00/1.00
+
+## Test 2, game-day forecasts 2022-2026: 2,280 rows, 1,140 games; 202 rows in 101 games moved 0.5% or more
+   squared error -0.0090 [-0.0300, +0.0112], better in 4 of 5 seasons (2022:-0.020 2023:+0.033 2024:-0.018 2025:-0.022 2026:-0.022); absolute error -0.0002
+   on the rows it moves: squared error -0.103, absolute -0.006; shown minus actual +0.14 before, +0.20 after; +0.03 on the rest; moved by +0.7% on average
+   levelled: squared error -0.0102 [-0.0306, +0.0098]
+   DST: -0.0090 [-0.0282, +0.0110], absolute -0.0002, n 2,280
+   left / held by season (falls, wind, temp): 2022 0.09/0.00/0.33 x 0.69/0.88/0.75; 2023 0.11/0.00/0.35 x 0.64/0.87/0.76; 2024 0.08/0.00/0.25 x 0.78/0.90/0.81; 2025 0.13/0.00/0.28 x 0.73/0.86/0.72; 2026 0.12/0.00/0.34 x 0.59/0.90/0.79
+
+## Test 3, forecasts a day ahead 2024-2026: 1,114 rows, 557 games; 120 rows in 60 games moved 0.5% or more
+   squared error -0.0249 [-0.0499, -0.0019], better in 3 of 3 seasons (2024:-0.013 2025:-0.042 2026:-0.012); absolute error -0.0004
+   on the rows it moves: squared error -0.230, absolute -0.004; shown minus actual -0.03 before, -0.03 after; -0.10 on the rest; moved by +0.0% on average
+   levelled: squared error -0.0251 [-0.0506, -0.0029]
+   DST: -0.0249 [-0.0492, -0.0024], absolute -0.0004, n 1,114
+   left / held by season (falls, wind, temp): 2024 0.08/0.00/0.25 x 0.63/0.70/0.67; 2025 0.13/0.00/0.28 x 0.61/0.66/0.74; 2026 0.12/0.00/0.34 x 0.55/0.76/0.75
+   shuffled 200 times, test 1: average +0.0102, middle 95% [-0.0100, +0.0365]; as good as the real +0.0129 in 141
+   shuffled 200 times, test 2: average +0.0073, middle 95% [-0.0146, +0.0375]; as good as the real -0.0090 in 13
+=> D/ST: DOES NOT QUALIFY
+   a day ahead: not worse than no change
+fit on every season: left 0.136/0.000/0.365; held, game day 0.686/0.877/0.793; held, a day ahead 0.589/0.707/0.725   (falls, wind, temp)

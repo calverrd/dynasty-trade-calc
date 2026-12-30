@@ -1,0 +1,71 @@
+stamp: plan draft_night/PLAN.md sha256 4b42764b69d9, commit 13b78c2 at 2026-12-29T15:24:26-06:00; script sha256 82d55bca91cd; run started 2026-12-29T15:24:34-06:00
+rows: classes 2021-2026 for the price (where men were taken; no result read), 2011-2023 for the list; results through 2025. No 2024-2026 result is read
+
+sf: real drafts begun within 3 days: 2021 21, 2022 35, 2023 67, 2024 96, 2025 97, 2026 100; experts' file 2021-04-30, 2022-04-29, 2023-04-28, 2024-04-26, 2025-04-25, 2026-04-24
+  men of the real top 36 with no expert place: 2021 1, 2022 1, 2023 0, 2024 0, 2025 0, 2026 0
+  P0: misses by 6.69 places; 2021 5.53, 2022 8.64, 2023 6.67, 2024 4.25, 2025 7.25, 2026 7.78
+  P1: misses by 5.95 places; 2021 5.22, 2022 8.47, 2023 4.44, 2024 5.58, 2025 6.11, 2026 5.86
+  P2: misses by 5.98 places; 2021 6.97, 2022 7.22, 2023 5.14, 2024 4.78, 2025 5.61, 2026 6.14
+  P3: misses by 4.34 places; 2021 4.61, 2022 5.08, 2023 3.22, 2024 3.97, 2025 4.44, 2026 4.69
+  P1 against P0: +0.74 places closer [-0.34, +1.81], better in 5 of 6
+  P2 against P0: +0.71 places closer [-0.40, +1.82], better in 4 of 6
+  P3 against P0: +2.35 places closer [+1.20, +3.50], better in 6 of 6
+  P3 against P1: +1.61 places closer [+0.83, +2.39], better in 6 of 6
+  P3 on all six: log slot = -0.088  +0.390 log pick +0.495 log experts +0.166 QB -0.217 RB +0.066 TE
+  RULE: the night's price is P3
+
+sf: real drafts begun within 1 days: 2021 14, 2022 22, 2023 35, 2024 60, 2025 61, 2026 61; experts' file 2021-04-30, 2022-04-29, 2023-04-28, 2024-04-26, 2025-04-25, 2026-04-24
+  men of the real top 36 with no expert place: 2021 1, 2022 1, 2023 0, 2024 0, 2025 0, 2026 0
+  P0: misses by 6.63 places; 2021 5.92, 2022 8.47, 2023 6.72, 2024 4.06, 2025 7.11, 2026 7.50
+  P1: misses by 6.07 places; 2021 5.75, 2022 8.28, 2023 4.56, 2024 5.86, 2025 6.11, 2026 5.86
+  P2: misses by 5.93 places; 2021 6.22, 2022 7.22, 2023 5.08, 2024 4.75, 2025 5.89, 2026 6.42
+  P3: misses by 4.35 places; 2021 4.36, 2022 5.14, 2023 3.14, 2024 4.11, 2025 4.31, 2026 5.06
+  P1 against P0: +0.56 places closer [-0.59, +1.71], better in 5 of 6
+  P2 against P0: +0.70 places closer [-0.09, +1.48], better in 4 of 6
+  P3 against P0: +2.28 places closer [+1.17, +3.39], better in 5 of 6
+  P3 against P1: +1.72 places closer [+1.07, +2.36], better in 6 of 6
+  P3 on all six: log slot = -0.084  +0.389 log pick +0.495 log experts +0.158 QB -0.222 RB +0.059 TE
+
+1qb: real drafts begun within 200 days: 2021 9, 2022 18, 2023 21, 2024 26, 2025 32, 2026 31; experts' file 2021-04-30, 2022-04-29, 2023-04-28, 2024-04-26, 2025-04-25, 2026-04-24
+  men of the real top 36 with no expert place: 2021 1, 2022 0, 2023 0, 2024 0, 2025 0, 2026 0
+  P0: misses by 7.26 places; 2021 7.72, 2022 7.67, 2023 7.50, 2024 5.22, 2025 7.50, 2026 7.97
+  P1: misses by 6.77 places; 2021 6.97, 2022 9.44, 2023 5.36, 2024 6.42, 2025 6.53, 2026 5.92
+  P2: misses by 5.70 places; 2021 5.42, 2022 6.67, 2023 6.36, 2024 4.81, 2025 5.58, 2026 5.36
+  P3: misses by 4.73 places; 2021 5.61, 2022 5.33, 2023 4.06, 2024 4.39, 2025 4.53, 2026 4.44
+  P1 against P0: +0.49 places closer [-0.86, +1.84], better in 4 of 6
+  P2 against P0: +1.56 places closer [+0.87, +2.26], better in 6 of 6
+  P3 against P0: +2.54 places closer [+1.70, +3.37], better in 6 of 6
+  P3 against P1: +2.05 places closer [+1.17, +2.92], better in 6 of 6
+  P3 on all six: log slot = -0.091  +0.251 log pick +0.675 log experts +0.611 QB -0.224 RB +0.002 TE
+
+Tight end premium, superflex: drafts a band (none / half / full): 2021 -/14/-, 2022 5/24/6, 2023 11/40/15, 2024 10/60/26, 2025 11/53/33, 2026 6/52/41
+  TE slot against the half-premium drafts: none x1.07, full x0.92 (under 1 = taken earlier)
+  P3 misses each band's order by 4.34, P3t by 4.30; closer by class 2021 +0.00, 2022 -0.05, 2023 +0.12, 2024 +0.03, 2025 +0.07, 2026 +0.06
+  RULE: the premium shift is used
+
+Part 2. Real superflex drafts of 2021-2023 begun within 3 days, replayed; Years 1-3 worth in League A's scoring
+  (a) the settled price: 123 drafts, list 355 v the managers' own 296 (+19.8%) and 316 by the market from the same seats (+12.2%); against the managers by class 2021 +16% (21), 2022 +11% (35), 2023 +24% (67); better from 56% of seats, worse from 34%
+      the list over that price alone, same seats: +12.2%
+  (b) the night's price, P3: 123 drafts, list 280 v the managers' own 296 (-5.5%) and 261 by the market from the same seats (+7.3%); against the managers by class 2021 +55% (21), 2022 -25% (35), 2023 -12% (67); better from 43% of seats, worse from 48%
+      the list over that price alone, same seats: +7.3%
+  (c) the stand-in, P0: 123 drafts, list 409 v the managers' own 296 (+38.0%) and 394 by the market from the same seats (+3.6%); against the managers by class 2021 -14% (21), 2022 +2% (35), 2023 +63% (67); better from 62% of seats, worse from 32%
+      the list over that price alone, same seats: +3.6%
+  (b) less (a): -25.3 points; (c) less (a): +18.2
+
+Part 3. Over today's list, points of % of the market's haul, classes 2011-2023, Years 1-3 (today's list rebuilt: A +8.2, B +8.3, C +11.1, D +16.3)
+  superflex V1 : -2.3, low end -10.8, up in 5 of 13, 2021-2023 +17.8; by league A -1.7, B -2.9; fails
+  superflex V1h: -0.1, low end -4.5, up in 5 of 13, 2021-2023 +11.2; by league A -0.0, B -0.2; fails
+  superflex V2 : -1.9, low end -5.3, up in 2 of 13, 2021-2023 +5.6; by league A -2.2, B -1.5; fails
+  superflex V3 : -4.3, low end -6.9, up in 1 of 13, 2021-2023 -4.0; by league A -4.7, B -3.9; fails
+  superflex (his NFL slot in place of our odds altogether, reported: -8.8)
+  RULE, superflex: today's list stays
+  oneqb V1 : -2.2, low end -16.4, up in 6 of 13, 2021-2023 -20.1; by league C -1.9, D -2.6; fails
+  oneqb V1h: +1.0, low end -6.5, up in 7 of 13, 2021-2023 -5.5; by league C +1.8, D +0.3; fails
+  oneqb V2 : +1.2, low end -4.2, up in 5 of 13, 2021-2023 -1.5; by league C +1.4, D +0.9; fails
+  oneqb V3 : -2.4, low end -6.9, up in 5 of 13, 2021-2023 -7.6; by league C -1.9, D -2.9; fails
+  oneqb (his NFL slot in place of our odds altogether, reported: -4.9)
+  RULE, oneqb: today's list stays
+  League A by premium (reported): over the market, and TEs in the first 24
+    TE +0: now +12.6% (2.4 TE), V1 +12.5% (0.9 TE), V1h +14.6% (1.5 TE), V2 +11.3% (2.5 TE), V3 +10.2% (2.4 TE)
+    TE +0.5: now +8.2% (2.5 TE), V1 +6.5% (2.2 TE), V1h +8.2% (2.5 TE), V2 +6.0% (2.7 TE), V3 +3.5% (2.7 TE)
+    TE +1: now +9.4% (3.0 TE), V1 +4.6% (3.2 TE), V1h +8.5% (3.2 TE), V2 +8.1% (3.1 TE), V3 +3.4% (2.9 TE)

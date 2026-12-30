@@ -12,7 +12,7 @@
 //   7. (Dec 18) Schedule Edge -> D/ST: the page's dstRangeHtml (standard DEF scoring shows the next game's floor / median /
 //      ceiling from r_info.kdst.DST, custom DEF scoring hides it with the reason, offensive keys don't count), and a real
 //      click on a team at 1280 and 390 (the schedule made up from the stats file, as check_kdst.mjs does).
-//   8. (Dec 18, R59) Matchups' muCall: QB vs QB on gap / 11.2, RB / WR / TE and mixed pairs unchanged, the 70% cap.
+//   8. (Dec 18, R59) Matchups' muCall: QB vs QB on gap / 11.2, RB / WR / TE and mixed pairs unchanged; (Dec 28) the % stops at 90, or 80 for two QBs.
 //   9. (Dec 19) the Range column: a bar per row on one scale (floor line, median tick, Proj diamond) from 768 px, a "—"
 //      with the reason where the drawer would hide the range (failure injection: a QB in this league's −1 INT scoring),
 //      hidden on phones, and the drawer's toggle still works beside it.
@@ -64,6 +64,7 @@ async function open(width) {
   await page.goto(`http://localhost:${PORT}/index.html`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof window.__ev === 'function', null, { timeout: 30000 });
   await page.waitForTimeout(1500);
+  for (let i = 0; i < 50 && await page.evaluate(() => window.__ev('PROJ.loading')); i++) await page.waitForTimeout(200);   // the page's own projections first (it asks a busy Sleeper twice more), or they land on top of the ones set here
   return { page, errs };
 }
 const ev = (page, s) => page.evaluate(s => window.__ev(s), s);
@@ -72,7 +73,7 @@ const DOC = `({ season: 2026, week: 15, built: '2026-12-18T12:00Z', blend: PROJ_
   r: { '9001': [6.0, 11.0, 18.0, 12.0], '9002': [3.1, 6.4, 10.2, 7.0] },
   r_info: { method: { QB: 'qgbm_swap', RB: 'qgbm_swap', WR: 'qgbm_swap', TE: 'qgbm_swap' }, kdst: { K: { method: 'flat', q: [0.5, 1.0, 1.5] },
     DST: { method: 'scaled', q: [-1.7, -0.3, 1.7], rows: 12219, seasons: [1999, 2025] } } },
-  wx: { built: '2026-12-18T11:30Z', applied: false } })`;
+  wx: { built: '2026-12-18T11:30Z', games: { 'NE@KC': { lead: 12, roof: 'open', parts: [] } }, adj: {} } })`;
 
 // ---------------------------------------------------------------- 1-5: the drawer's own text
 {
@@ -93,12 +94,15 @@ const DOC = `({ season: 2026, week: 15, built: '2026-12-18T12:00Z', blend: PROJ_
       wrTep: H(r, { ...STATS_STD_SC, bonus_rec_te: 0.5 }), qbTep: H({ ...r, pos: 'QB' }, { ...STATS_STD_SC, bonus_rec_te: 0.5, bonus_rec_rb: 0.25 }),
       teTep: H({ ...r, pos: 'TE' }, { ...STATS_STD_SC, bonus_rec_te: 0.5 }), teRbBonus: H({ ...r, pos: 'TE' }, { ...STATS_STD_SC, bonus_rec_rb: 0.5 }),
       vp, tiny: H({ ...r, sid: '9005', v: 0.4 }, { ...STATS_STD_SC, rec: 0.5 }),
+      lowRb: H({ ...r, pos: 'RB', v: 4.9 }, STATS_STD_SC), lowWr: H({ ...r, pos: 'WR', v: 4.9 }, STATS_STD_SC), lowTe: H({ ...r, pos: 'TE', v: 4.9 }, STATS_STD_SC), lowQb: H({ ...r, pos: 'QB', v: 4.9 }, STATS_STD_SC), five: H({ ...r, v: 5 }, STATS_STD_SC),
       none: H({ ...r, sid: '9003' }, STATS_STD_SC), out: H({ ...r, inj: 'Out' }, STATS_STD_SC), moved: H({ ...r, v: 13.0 }, STATS_STD_SC),
       kStd: H(k, STATS_STD_SC, { sc: K_STD_SC }, true), kOther: H(k, STATS_STD_SC, { sc: { ...K_STD_SC, fgm_50p: 6 } }, true),
-      kWithOff: H(k, STATS_STD_SC, { sc: { ...K_STD_SC, rec: 1, pass_td: 6 } }, true) };
+      kWithOff: H(k, STATS_STD_SC, { sc: { ...K_STD_SC, rec: 1, pass_td: 6 } }, true),
+      wx: [{ built: '2026-12-18T11:30Z', games: {}, adj: {} }, null].map(w => { const w0 = PROJ.doc.wx; PROJ.doc.wx = w; try { return H(r, STATS_STD_SC); } finally { PROJ.doc.wx = w0; } }) };
   })()`);
   ok('full PPR: Floor / Median / Ceiling with the numbers', /Floor · P20 6\.0/.test(R.ppr) && /Median · P50 11\.0/.test(R.ppr) && /Ceiling · P80 18\.0/.test(R.ppr), R.ppr.slice(0, 200));
   ok('full PPR: mean above the median is explained', /Proj 12\.0 is the average week, so it sits above the median/.test(R.ppr), R.ppr.slice(0, 300));
+  ok('(Dec 24) shown under 5 points: the floor leaves out weeks without the ball, and says so; not for a QB, not at 5', /Shown this low, a back finishes under it about 1 week in 3\./.test(R.lowRb) && /a receiver finishes under it nearly 1 week in 2, mostly by getting nothing\./.test(R.lowWr) && /a tight end finishes under it nearly 1 week in 2/.test(R.lowTe) && ![R.lowQb, R.five, R.ppr, R.kStd].some(x => /Shown this low/.test(x)), [R.lowRb.slice(-300), R.lowWr.slice(-300), R.lowTe.slice(-300), R.lowQb.slice(-160), R.five.slice(-160)].join(' || '));
   ok('full PPR league that also scores K and D/ST keys still shows the range', /Floor · P20 6\.0/.test(R.withKD), R.withKD.slice(0, 200));
   ok('failure injection: the old exact-match rule would hide it (the check catches that rule)', R.oldRuleWithKD === false);
   const sc6 = x => (Math.round(x * 12.0 / R.vp * 10) / 10).toFixed(1);   // the full-PPR range × league Proj (12.0) / full-PPR Proj
@@ -116,7 +120,8 @@ const DOC = `({ season: 2026, week: 15, built: '2026-12-18T12:00Z', blend: PROJ_
   ok('K: flat band in standard kicker scoring', /Floor · P20 4\.0/.test(R.kStd) && /Median · P50 8\.0/.test(R.kStd) && /Ceiling · P80 12\.0/.test(R.kStd), R.kStd.slice(0, 200));
   ok('K: other kicker scoring hides it', /standard kicker scoring; this league scores kickers differently/.test(R.kOther));
   ok('K: offensive keys don\'t affect the kicker check', /Floor · P20 4\.0/.test(R.kWithOff));
-  ok('badge: build time and weather checked, not applied', /Built .*Weather checked, not applied/.test(R.ppr), R.ppr.slice(-160));
+  ok('badge: build time, and the forecast Proj has in it', /Built .*Weather in Proj: forecast of Fri, Dec 18, 5:30/.test(R.ppr), R.ppr.slice(-160));
+  ok('badge: no game inside 36 hours of that run, and a run with no forecast', /Weather goes into Proj 36 hours before kickoff/.test(R.wx[0]) && !/forecast of/.test(R.wx[0]) && /No forecast in this build/.test(R.wx[1]), R.wx.map(x => x.slice(-120)));
   ok('no page errors (1280)', !errs.length, errs.join(' | '));
   await page.close();
 }
@@ -245,13 +250,16 @@ for (const width of [1280, 390]) {
 {
   const { page, errs } = await open(1280);
   const R = await ev(page, `(() => { const c = (pa, pb, g) => muCall({ pos: pa, v: 10 + g }, { pos: pb, v: 10 });
-    return { qb1: c('QB', 'QB', 1.0), wr1: c('WR', 'WR', 1.0), rbwr1: c('RB', 'WR', 1.0), qbrb1: c('QB', 'RB', 1.0), qb3: c('QB', 'QB', 3.0), qb09: c('QB', 'QB', 0.9), wr09: c('WR', 'WR', 0.9), qb7: c('QB', 'QB', 7.0), wr6: c('WR', 'WR', 6.0) }; })()`);
+    return { qb1: c('QB', 'QB', 1.0), wr1: c('WR', 'WR', 1.0), rbwr1: c('RB', 'WR', 1.0), qbrb1: c('QB', 'RB', 1.0), qb3: c('QB', 'QB', 3.0), qb09: c('QB', 'QB', 0.9), wr09: c('WR', 'WR', 0.9), qb7: c('QB', 'QB', 7.0), wr6: c('WR', 'WR', 6.0),
+      qb9: c('QB', 'QB', 9.0), qb10: c('QB', 'QB', 10.0), te12: c('TE', 'TE', 12.0), wr13: c('WR', 'WR', 13.0), rbwr13: c('RB', 'WR', 13.0), qbrb10: c('QB', 'RB', 10.0), rbqb14: c('RB', 'QB', 14.0) }; })()`);
   const P = (g, d) => Math.round(100 * (0.5 * (1 + erf(g / d / Math.SQRT2))));
   function erf(x) { const t = 1 / (1 + 0.3275911 * Math.abs(x)), y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x); return x >= 0 ? y : -y; }
   ok('start / sit: QB vs QB reads gap / 11.2', R.qb1.pct === P(1, 11.2) && R.qb3.pct === P(3, 11.2), JSON.stringify([R.qb1, R.qb3]));
   ok('start / sit: a 0.9-point QB gap is a coin flip, the same WR gap a slight lean', R.qb09.word === 'coin flip' && R.wr09.word === 'slight lean', `${R.qb09.word} / ${R.wr09.word}`);
   ok('start / sit: WR, RB-WR and QB-RB keep 9.6 / 9.6 / 9.8', R.wr1.pct === P(1, 9.6) && R.rbwr1.pct === P(1, 9.6) && R.qbrb1.pct === P(1, 9.8), JSON.stringify([R.wr1.pct, R.rbwr1.pct, R.qbrb1.pct]));
-  ok('start / sit: the 70% cap still holds at QB', R.qb7.pct === 70 && R.wr6.pct === 70, JSON.stringify([R.qb7, R.wr6]));
+  ok('start / sit: past the old 70% stop the formula shows', R.qb7.pct === P(7, 11.2) && R.wr6.pct === P(6, 9.6) && R.qb7.pct > 70 && R.wr6.pct > 70 && !R.qb7.more && !R.wr6.more && R.wr6.word === 'clear call', JSON.stringify([R.qb7, R.wr6]));
+  ok('start / sit: two QBs stop at 80%+', R.qb9.pct === P(9, 11.2) && !R.qb9.more && R.qb10.pct === 80 && R.qb10.more, JSON.stringify([R.qb9, R.qb10]));
+  ok('start / sit: every other pair stops at 90%+', R.te12.pct === P(12, 9.6) && !R.te12.more && R.qbrb10.pct === P(10, 9.8) && [R.wr13, R.rbwr13, R.rbqb14].every(x => x.pct === 90 && x.more), JSON.stringify([R.te12, R.qbrb10, R.wr13, R.rbwr13, R.rbqb14]));
   ok('start / sit: no page errors', !errs.length, errs.join(' | '));
   await page.close();
 }

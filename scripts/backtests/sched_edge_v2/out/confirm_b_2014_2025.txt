@@ -1,0 +1,23 @@
+# Schedule Edge v2 form B, second look 2014-2025, walk-forward; ranges 96.7%
+no line, 1-3 weeks ahead           0.087 -> 0.123 (+0.0363 [+0.0271, +0.0435]), seasons better 11/12 | QB 0.085->0.149 RB 0.113->0.144 WR 0.078->0.113 TE 0.071->0.087  PASS
+   1 week(s) ahead                 0.091 -> 0.126 (+0.0352 [+0.0227, +0.0479]), seasons better 11/12 | QB 0.091->0.157 RB 0.128->0.148 WR 0.081->0.116 TE 0.064->0.084  PASS
+   2 week(s) ahead                 0.087 -> 0.126 (+0.0390 [+0.0251, +0.0531]), seasons better 11/12 | QB 0.091->0.152 RB 0.111->0.147 WR 0.078->0.117 TE 0.068->0.090  PASS
+   3 week(s) ahead                 0.081 -> 0.116 (+0.0348 [+0.0204, +0.0484]), seasons better 10/12 | QB 0.073->0.135 RB 0.098->0.136 WR 0.073->0.105 TE 0.082->0.088  PASS
+   as of weeks 2-4                 0.080 -> 0.110 (+0.0300 [+0.0092, +0.0506]), seasons better 10/12 | QB 0.072->0.135 RB 0.086->0.119 WR 0.074->0.086 TE 0.086->0.098  PASS
+   as of weeks 5-9                 0.080 -> 0.126 (+0.0462 [+0.0315, +0.0616]), seasons better 11/12 | QB 0.078->0.145 RB 0.090->0.142 WR 0.077->0.125 TE 0.073->0.090  PASS
+   as of weeks 10+                 0.096 -> 0.127 (+0.0317 [+0.0183, +0.0407]), seasons better 9/12 | QB 0.098->0.157 RB 0.144->0.158 WR 0.080->0.115 TE 0.062->0.080  PASS
+
+next game, line posted             0.129 -> 0.139 (+0.0097 [+0.0004, +0.0194]), seasons better 7/12 | QB 0.158->0.175 RB 0.147->0.154 WR 0.115->0.125 TE 0.095->0.099  no
+
+next 4 weeks, as the page sorts it 0.092 -> 0.133 (+0.0408 [+0.0280, +0.0539]), seasons better 12/12 | QB 0.086->0.155 RB 0.126->0.154 WR 0.093->0.130 TE 0.064->0.093  PASS
+easiest 8 minus hardest 8 schedules, next 4 weeks, real points a game vs own average: page {'QB': 1.19, 'RB': 2.12, 'WR': 2.43, 'TE': 0.85} | v2 {'QB': 2.14, 'RB': 2.83, 'WR': 3.62, 'TE': 1.21}
+
+weights fit on 2002-2025, for the page
+  no line QB {'l_fpan': np.float64(0.217), 'l_prevn': np.float64(0.263), 'r_dmk': np.float64(0.224), 'r_homec': np.float64(1.004), 'r_dome': np.float64(0.755), 'r_spr_est': np.float64(-0.04)}
+  no line RB {'l_fpan': np.float64(0.323), 'l_prevn': np.float64(0.335), 'r_dmk': np.float64(0.191), 'r_homec': np.float64(1.225), 'r_dome': np.float64(0.455), 'r_spr_est': np.float64(0.069)}
+  no line WR {'l_fpan': np.float64(0.274), 'l_prevn': np.float64(0.276), 'r_dmk': np.float64(0.176), 'r_homec': np.float64(0.753), 'r_dome': np.float64(1.976), 'r_spr_est': np.float64(-0.09)}
+  no line TE {'l_fpan': np.float64(0.204), 'l_prevn': np.float64(0.302), 'r_dmk': np.float64(0.13), 'r_homec': np.float64(0.278), 'r_dome': np.float64(-0.2), 'r_spr_est': np.float64(-0.015)}
+  line    QB {'l_fpan': np.float64(0.248), 'l_prevn': np.float64(0.301), 'dimp': np.float64(0.192), 'r_dspr': np.float64(-0.009), 'r_homec': np.float64(0.619), 'r_dome': np.float64(0.606)}
+  line    RB {'l_fpan': np.float64(0.342), 'l_prevn': np.float64(0.372), 'dimp': np.float64(0.154), 'r_dspr': np.float64(0.069), 'r_homec': np.float64(0.745), 'r_dome': np.float64(0.427)}
+  line    WR {'l_fpan': np.float64(0.243), 'l_prevn': np.float64(0.28), 'dimp': np.float64(0.259), 'r_dspr': np.float64(-0.029), 'r_homec': np.float64(0.295), 'r_dome': np.float64(1.528)}
+  line    TE {'l_fpan': np.float64(0.189), 'l_prevn': np.float64(0.238), 'dimp': np.float64(0.144), 'r_dspr': np.float64(-0.012), 'r_homec': np.float64(0.091), 'r_dome': np.float64(-0.152)}

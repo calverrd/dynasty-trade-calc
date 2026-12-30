@@ -1,0 +1,28 @@
+name: Early odds check (by hand)
+
+# One-off: how many weeks ahead does The Odds API have NFL lines? Prints counts in the run's summary; commits nothing.
+# Needs the ODDS_API_KEY secret (free plan). At most 8 of the 500 monthly credits per run.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Unit tests (no network)
+        run: python -m unittest discover -s tests/proj -p "test_odds_horizon.py"
+
+      - name: Count listed games by weeks ahead
+        env:
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+        run: python scripts/proj/odds_horizon_check.py

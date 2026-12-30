@@ -1,0 +1,79 @@
+## 1. Kicker input sets against the live formula, 2006-2017 (walk-forward; 90% ranges)
+K, dev 2006-2017 (walk-forward ridge), against the live formula; rows 5379
+implied total only                 pairs 56.47 vs 56.11  +0.36 [-0.09,+0.82]  9/12 | sq -0.019 [-0.125,+0.082]  8/12 | miss 3.467 vs 3.458, matched 3.452 vs 3.462
+implied total only hl6             pairs 56.47 vs 56.11  +0.36 [-0.09,+0.82]  9/12 | sq -0.031 [-0.134,+0.069]  8/12 | miss 3.464 vs 3.458, matched 3.452 vs 3.462
+line + dome                        pairs 56.42 vs 56.11  +0.31 [-0.09,+0.73]  9/12 | sq -0.017 [-0.111,+0.076]  8/12 | miss 3.466 vs 3.458, matched 3.452 vs 3.462
+line + dome hl6                    pairs 56.45 vs 56.11  +0.34 [-0.07,+0.75]  9/12 | sq -0.027 [-0.120,+0.065]  7/12 | miss 3.463 vs 3.458, matched 3.452 vs 3.462
++ spread, home, total              pairs 56.62 vs 56.11  +0.51 [+0.02,+1.02]  9/12 | sq -0.109 [-0.207,-0.016]  9/12 | miss 3.450 vs 3.458, matched 3.445 vs 3.462
++ spread, home, total hl6          pairs 56.65 vs 56.11  +0.54 [+0.04,+1.06]  9/12 | sq -0.106 [-0.205,-0.012]  9/12 | miss 3.451 vs 3.458, matched 3.445 vs 3.462
+line + pace                        pairs 56.56 vs 56.11  +0.45 [+0.10,+0.79]  8/12 | sq -0.049 [-0.135,+0.036]  8/12 | miss 3.461 vs 3.458, matched 3.449 vs 3.462
+line + pace hl6                    pairs 56.56 vs 56.11  +0.45 [+0.09,+0.82]  9/12 | sq -0.064 [-0.153,+0.024]  8/12 | miss 3.458 vs 3.458, matched 3.448 vs 3.462
+line2 + pace                       pairs 56.89 vs 56.11  +0.78 [+0.32,+1.27] 10/12 | sq -0.123 [-0.210,-0.038]  7/12 | miss 3.447 vs 3.458, matched 3.442 vs 3.462
+line2 + pace hl6                   pairs 56.84 vs 56.11  +0.73 [+0.24,+1.23]  9/12 | sq -0.125 [-0.216,-0.037]  7/12 | miss 3.447 vs 3.458, matched 3.442 vs 3.462
+line2 + parts                      pairs 56.51 vs 56.11  +0.40 [-0.11,+0.94]  8/12 | sq -0.092 [-0.194,+0.005]  7/12 | miss 3.453 vs 3.458, matched 3.448 vs 3.462
+line2 + parts hl6                  pairs 56.35 vs 56.11  +0.24 [-0.29,+0.79]  7/12 | sq -0.086 [-0.190,+0.013]  6/12 | miss 3.453 vs 3.458, matched 3.448 vs 3.462
+line2 + parts + stall              pairs 56.34 vs 56.11  +0.23 [-0.30,+0.78]  8/12 | sq -0.081 [-0.185,+0.016]  6/12 | miss 3.454 vs 3.458, matched 3.449 vs 3.462
+line2 + parts + stall hl6          pairs 56.40 vs 56.11  +0.29 [-0.25,+0.85]  7/12 | sq -0.077 [-0.181,+0.022]  6/12 | miss 3.454 vs 3.458, matched 3.449 vs 3.462
+line2 + pace + kicker              pairs 56.91 vs 56.11  +0.80 [+0.32,+1.32] 10/12 | sq -0.140 [-0.236,-0.050]  8/12 | miss 3.449 vs 3.458, matched 3.441 vs 3.462
+line2 + pace + kicker hl6          pairs 56.84 vs 56.11  +0.73 [+0.23,+1.24] 10/12 | sq -0.144 [-0.238,-0.054]  7/12 | miss 3.448 vs 3.458, matched 3.441 vs 3.462
+line2 + pace + calendar            pairs 56.75 vs 56.11  +0.64 [+0.20,+1.12]  8/12 | sq -0.136 [-0.236,-0.039]  8/12 | miss 3.447 vs 3.458, matched 3.442 vs 3.462
+line2 + pace + calendar hl6        pairs 56.79 vs 56.11  +0.68 [+0.21,+1.18]  8/12 | sq -0.135 [-0.236,-0.035]  7/12 | miss 3.448 vs 3.458, matched 3.442 vs 3.462
+everything                         pairs 56.57 vs 56.11  +0.46 [-0.03,+0.99] 10/12 | sq -0.125 [-0.239,-0.017]  8/12 | miss 3.454 vs 3.458, matched 3.446 vs 3.462
+everything hl6                     pairs 56.54 vs 56.11  +0.43 [-0.09,+0.99]  9/12 | sq -0.117 [-0.229,-0.006]  7/12 | miss 3.453 vs 3.458, matched 3.447 vs 3.462
+trees: line2 + pace                pairs 56.22 vs 56.11  +0.11 [-0.40,+0.64]  8/12 | sq -0.058 [-0.166,+0.047]  8/12 | miss 3.457 vs 3.458, matched 3.451 vs 3.462
+avg: line2 + pace                  pairs 56.70 vs 56.11  +0.59 [+0.13,+1.07] 10/12 | sq -0.116 [-0.210,-0.026]  8/12 | miss 3.450 vs 3.458, matched 3.444 vs 3.462
+trees: everything                  pairs 56.19 vs 56.11  +0.08 [-0.49,+0.67]  7/12 | sq -0.074 [-0.198,+0.043]  7/12 | miss 3.458 vs 3.458, matched 3.452 vs 3.462
+avg: everything                    pairs 56.60 vs 56.11  +0.49 [-0.02,+1.03]  9/12 | sq -0.143 [-0.253,-0.036]  9/12 | miss 3.452 vs 3.458, matched 3.445 vs 3.462
+
+## 2. One input at a time, 2002-2017
+KICKER | added one at a time to ['imp'] 
+   spread +0.53 (t +6.3)  total -0.38 (t -6.3)  home +0.12 (t +2.1)  dome +0.09 (t +1.8)  ret +0.05 (t +0.9)
+KICKER | added one at a time to ['imp', 'spread', 'dome', 'O_kpts', 'D_kpts'] 
+   cold -0.18 (t -3.7)  newk -0.17 (t -3.7)  cwl -0.13 (t -3.1)  late -0.13 (t -2.7)  cw -0.12 (t -2.6)  acc +0.15 (t +2.5)  imp2 -0.12 (t -2.4)  O_epa -0.15 (t -2.3)  O_pepa -0.15 (t -2.3)  sp2 -0.10 (t -2.2)  O_rz -0.15 (t -2.1)  lastmov -0.11 (t -2.1)  D_fl +0.11 (t +2.1)  O_pts -0.16 (t -2.1)  D_ff +0.11 (t +2.1)  turf +0.11 (t +2.0)  O_pab +0.15 (t +2.0)  O_suc -0.13 (t -2.0)  ret +0.11 (t +2.0)  O_d_int +0.10 (t +1.9)  O_dtd -0.12 (t -1.8)  neutral -0.08 (t -1.8)  asp -0.08 (t -1.7)  D_evt +0.09 (t +1.6)  O_dfg -0.11 (t -1.6)  D_fgpts -0.20 (t -1.6)  O_r38 -0.12 (t -1.5)  rd +0.08 (t +1.5)  O_xppts -0.10 (t -1.5)  O_fgpts +0.17 (t +1.5)  total -0.06 (t -1.5)  O_fga -0.10 (t -1.5)  home +0.08 (t +1.4)  O_dpts +0.08 (t +1.3)  D_dpts +0.07 (t +1.3)  D_dr +0.06 (t +1.2)  D_xppts +0.07 (t +1.2)  D_dfg -0.09 (t -1.2)  O_rztd -0.08 (t -1.2)  O_dr +0.06 (t +1.1)  D_fga -0.08 (t -1.1)  O_hit -0.05 (t -1.1)  O_plays -0.05 (t -1.0)  D_d_sack +0.05 (t +1.0)  O_fga50 +0.05 (t +1.0)  D_pepa -0.05 (t -0.9)  olastmov +0.04 (t +0.9)  div -0.04 (t -0.9)  O_db -0.05 (t -0.9)  D_rztd +0.05 (t +0.9)  mnf -0.04 (t -0.8)  wp -0.05 (t -0.8)  D_dtd +0.04 (t +0.7)  O_go4 +0.03 (t +0.7)  fav +0.06 (t +0.7)  movsd +0.03 (t +0.7)  O_evt +0.03 (t +0.6)  goXimp +0.03 (t +0.6)  D_rz +0.03 (t +0.6)  O_f4 +0.03 (t +0.6)  D_tdp +0.03 (t +0.6)  D_go4 +0.03 (t +0.6)  D_pts +0.04 (t +0.5)  D_plays -0.03 (t -0.5)  D_r38 +0.04 (t +0.5)  owp +0.03 (t +0.5)  O_tdp -0.03 (t -0.5)  D_hit +0.02 (t +0.4)  O_ff -0.02 (t -0.4)  O_d_sack +0.02 (t +0.4)  D_f4 +0.02 (t +0.4)  D_epa -0.02 (t -0.4)  D_suc +0.02 (t +0.3)  D_fga50 +0.02 (t +0.3)  O_fl +0.01 (t +0.2)  tnf +0.01 (t +0.2)  D_db -0.01 (t -0.2)  D_d_int +0.01 (t +0.2)  D_pab -0.01 (t -0.1)  omovsd -0.01 (t -0.1)
+D/ST | added one at a time to ['imp'] 
+   total +0.54 (t +6.2)  dsp +0.73 (t +6.2)  ret +0.11 (t +1.7)  dome +0.07 (t +1.0)  dh +0.02 (t +0.2)
+D/ST | added one at a time to ['imp', 'dsp', 'O_dpts', 'D_dpts'] 
+   D_go4 -0.20 (t -2.7)  O_hit +0.22 (t +2.7)  D_dr +0.22 (t +2.6)  O_tdp -0.21 (t -2.2)  rd -0.19 (t -2.0)  D_plays +0.17 (t +2.0)  lastmov +0.16 (t +2.0)  imp2 +0.13 (t +1.7)  O_dr +0.15 (t +1.7)  D_fgpts +0.14 (t +1.6)  D_dfg +0.14 (t +1.6)  D_fga +0.14 (t +1.6)  total -0.09 (t -1.5)  D_kpts +0.14 (t +1.5)  div +0.10 (t +1.5)  omovsd +0.12 (t +1.5)  D_r38 +0.12 (t +1.4)  O_d_sack +0.14 (t +1.4)  sp2 +0.09 (t +1.3)  olastmov -0.12 (t -1.3)  asp +0.09 (t +1.3)  O_ff +0.12 (t +1.3)  O_db +0.10 (t +1.3)  O_rz +0.15 (t +1.3)  owp -0.14 (t -1.2)  D_epa -0.17 (t -1.1)  O_fl +0.11 (t +1.1)  wp -0.12 (t -1.1)  D_rztd -0.11 (t -1.0)  O_go4 -0.08 (t -1.0)  O_dfg +0.08 (t +0.9)  dh +0.09 (t +0.9)  D_db +0.08 (t +0.9)  D_fl -0.07 (t -0.8)  D_f4 +0.07 (t +0.8)  O_suc -0.09 (t -0.8)  cold +0.06 (t +0.8)  D_ff -0.07 (t -0.8)  O_pepa +0.11 (t +0.8)  D_tdp +0.09 (t +0.8)  O_fga +0.06 (t +0.7)  O_epa -0.12 (t -0.7)  D_hit -0.06 (t -0.7)  D_d_int -0.07 (t -0.7)  O_evt +0.16 (t +0.7)  D_pts +0.09 (t +0.7)  O_r38 +0.08 (t +0.7)  O_pab -0.10 (t -0.7)  late +0.05 (t +0.6)  cw +0.04 (t +0.6)  D_fga50 -0.05 (t -0.6)  ret +0.04 (t +0.6)  O_fga50 -0.05 (t -0.6)  cwl +0.04 (t +0.6)  O_xppts +0.08 (t +0.6)  O_pts +0.08 (t +0.6)  D_suc -0.05 (t -0.5)  dome -0.03 (t -0.5)  mnf +0.04 (t +0.5)  tnf -0.03 (t -0.4)  movsd -0.03 (t -0.4)  D_dtd -0.04 (t -0.3)  D_xppts -0.04 (t -0.3)  O_fgpts -0.02 (t -0.3)  O_dtd +0.04 (t +0.3)  D_evt -0.05 (t -0.2)  turf -0.02 (t -0.2)  O_f4 -0.02 (t -0.2)  D_pab +0.02 (t +0.2)  neutral +0.01 (t +0.2)  O_plays +0.01 (t +0.2)  D_rz +0.01 (t +0.1)  D_pepa -0.01 (t -0.1)  O_rztd +0.01 (t +0.1)  D_d_sack -0.01 (t -0.1)  O_d_int -0.00 (t -0.0)  O_kpts +0.00 (t +0.0)
+
+## 3. Smaller sets, ridge strength, half-lives, 2004-2017
+KICKERS 2004-2017
+imp + spread                       pairs 56.91 vs 56.38  +0.53 [+0.05,+0.98] 11/14 | sq -0.120 [-0.215,-0.019]  9/14 | miss 3.425 vs 3.432, matched 3.421 vs 3.437
+imp + spread + dome                pairs 57.04 vs 56.38  +0.66 [+0.21,+1.09] 11/14 | sq -0.131 [-0.217,-0.039] 11/14 | miss 3.423 vs 3.432, matched 3.420 vs 3.437
+A: + pace both sides               pairs 57.18 vs 56.38  +0.80 [+0.39,+1.19] 12/14 | sq -0.135 [-0.213,-0.056] 11/14 | miss 3.421 vs 3.432, matched 3.419 vs 3.437
+A + cold                           pairs 57.21 vs 56.38  +0.83 [+0.43,+1.22] 12/14 | sq -0.160 [-0.241,-0.075] 10/14 | miss 3.420 vs 3.432, matched 3.418 vs 3.437
+A + cold + new kicker              pairs 57.18 vs 56.38  +0.80 [+0.36,+1.23] 12/14 | sq -0.184 [-0.269,-0.098] 11/14 | miss 3.421 vs 3.432, matched 3.417 vs 3.437
+A + cold + new + curve             pairs 57.05 vs 56.38  +0.67 [+0.23,+1.09] 12/14 | sq -0.189 [-0.281,-0.096] 10/14 | miss 3.419 vs 3.432, matched 3.415 vs 3.437
+A + cold + new + windy             pairs 57.15 vs 56.38  +0.77 [+0.35,+1.19] 11/14 | sq -0.195 [-0.280,-0.110] 11/14 | miss 3.420 vs 3.432, matched 3.416 vs 3.437
+A + cold - dome                    pairs 57.17 vs 56.38  +0.79 [+0.36,+1.21] 10/14 | sq -0.161 [-0.252,-0.069] 10/14 | miss 3.421 vs 3.432, matched 3.418 vs 3.437
+A + cold + new, own pace only      pairs 57.15 vs 56.38  +0.77 [+0.35,+1.18] 11/14 | sq -0.185 [-0.269,-0.099] 11/14 | miss 3.421 vs 3.432, matched 3.418 vs 3.437
+A + cold + new; ridge 50, half-life None pairs 57.04 vs 56.38  +0.66 [+0.21,+1.11] 12/14 | sq -0.175 [-0.264,-0.083] 10/14 | miss 3.421 vs 3.432, matched 3.418 vs 3.437
+A + cold + new; ridge 2000, half-life None pairs 57.28 vs 56.38  +0.90 [+0.50,+1.30] 12/14 | sq -0.174 [-0.252,-0.094] 11/14 | miss 3.420 vs 3.432, matched 3.417 vs 3.437
+A + cold + new; ridge 400, half-life 4 pairs 57.24 vs 56.38  +0.86 [+0.41,+1.30] 12/14 | sq -0.188 [-0.274,-0.100] 11/14 | miss 3.419 vs 3.432, matched 3.417 vs 3.437
+A + cold + new; ridge 400, half-life 10 pairs 57.17 vs 56.38  +0.80 [+0.36,+1.23] 12/14 | sq -0.186 [-0.270,-0.099] 11/14 | miss 3.420 vs 3.432, matched 3.417 vs 3.437
+D/ST 2004-2017
+opp implied + spread               pairs 60.09 vs 60.01  +0.08 [-0.14,+0.30]  8/14 | sq -0.269 [-0.530,-0.013] 10/14 | miss 5.122 vs 5.169, matched 5.157 vs 5.179
+B: + points both sides             pairs 60.26 vs 60.01  +0.24 [-0.03,+0.53] 10/14 | sq -0.504 [-0.755,-0.242] 13/14 | miss 5.117 vs 5.169, matched 5.143 vs 5.179
+B + drives                         pairs 60.13 vs 60.01  +0.11 [-0.16,+0.40]  9/14 | sq -0.547 [-0.808,-0.278] 13/14 | miss 5.118 vs 5.169, matched 5.143 vs 5.179
+B + QB hits allowed                pairs 60.34 vs 60.01  +0.33 [-0.00,+0.67] 11/14 | sq -0.530 [-0.809,-0.245] 13/14 | miss 5.119 vs 5.169, matched 5.142 vs 5.179
+B + hits + drives                  pairs 60.30 vs 60.01  +0.29 [-0.03,+0.63] 11/14 | sq -0.570 [-0.856,-0.276] 13/14 | miss 5.121 vs 5.169, matched 5.143 vs 5.179
+events + drives                    pairs 60.08 vs 60.01  +0.07 [-0.20,+0.34]  9/14 | sq -0.481 [-0.745,-0.218] 13/14 | miss 5.119 vs 5.169, matched 5.150 vs 5.179
+sacks + ints + drives              pairs 59.99 vs 60.01  -0.02 [-0.35,+0.29]  5/14 | sq -0.494 [-0.786,-0.204] 11/14 | miss 5.125 vs 5.169, matched 5.153 vs 5.179
+hits + sacks + ints + drives       pairs 60.13 vs 60.01  +0.11 [-0.25,+0.47]  7/14 | sq -0.510 [-0.819,-0.204] 12/14 | miss 5.124 vs 5.169, matched 5.149 vs 5.179
+B + hits + drives; ridge 50, half-life None pairs 60.30 vs 60.01  +0.29 [-0.04,+0.63] 11/14 | sq -0.552 [-0.837,-0.265] 13/14 | miss 5.121 vs 5.169, matched 5.144 vs 5.179
+B + hits + drives; ridge 2000, half-life None pairs 60.28 vs 60.01  +0.27 [-0.07,+0.61] 12/14 | sq -0.519 [-0.842,-0.186] 11/14 | miss 5.127 vs 5.169, matched 5.147 vs 5.179
+B + hits + drives; ridge 400, half-life 4 pairs 60.26 vs 60.01  +0.25 [-0.08,+0.58] 11/14 | sq -0.599 [-0.896,-0.302] 13/14 | miss 5.125 vs 5.169, matched 5.142 vs 5.179
+B + hits + drives; ridge 400, half-life 10 pairs 60.28 vs 60.01  +0.27 [-0.05,+0.61] 10/14 | sq -0.588 [-0.879,-0.293] 13/14 | miss 5.122 vs 5.169, matched 5.142 vs 5.179
+
+## 4. The page's own building blocks, 2004-2017
+KICKERS with the page's own blocks
+live inputs refit (implied, dome, own) pairs 56.63 vs 56.38  +0.25 [-0.05,+0.54] 11/14 | sq +0.001 [-0.068,+0.070] 10/14 | miss 3.444 vs 3.432, matched 3.435 vs 3.437
++ spread                           pairs 57.08 vs 56.38  +0.70 [+0.30,+1.08] 12/14 | sq -0.098 [-0.173,-0.021]  9/14 | miss 3.427 vs 3.432, matched 3.425 vs 3.437
++ spread + cold                    pairs 57.15 vs 56.38  +0.77 [+0.35,+1.17] 11/14 | sq -0.118 [-0.199,-0.037]  9/14 | miss 3.426 vs 3.432, matched 3.423 vs 3.437
++ spread + cold + opponent         pairs 57.11 vs 56.38  +0.73 [+0.31,+1.13] 11/14 | sq -0.117 [-0.197,-0.035]  9/14 | miss 3.425 vs 3.432, matched 3.423 vs 3.437
+same, last season in the pace      pairs 57.18 vs 56.38  +0.80 [+0.41,+1.18] 12/14 | sq -0.122 [-0.199,-0.045]  9/14 | miss 3.425 vs 3.432, matched 3.423 vs 3.437
+same + home                        pairs 57.03 vs 56.38  +0.65 [+0.21,+1.05] 11/14 | sq -0.113 [-0.194,-0.029]  9/14 | miss 3.424 vs 3.432, matched 3.422 vs 3.437
+D/ST with the page's own blocks
+live inputs refit (opp implied, own, opp) pairs 60.09 vs 60.01  +0.08 [-0.16,+0.31]  6/14 | sq -0.191 [-0.463,+0.100] 10/14 | miss 5.121 vs 5.169, matched 5.160 vs 5.179
++ spread                           pairs 60.33 vs 60.01  +0.32 [+0.07,+0.57] 11/14 | sq -0.390 [-0.630,-0.140] 11/14 | miss 5.120 vs 5.169, matched 5.149 vs 5.179
++ spread, last season in the pace  pairs 60.27 vs 60.01  +0.26 [+0.01,+0.51] 11/14 | sq -0.392 [-0.640,-0.141] 11/14 | miss 5.119 vs 5.169, matched 5.148 vs 5.179
++ spread + QB hits allowed         pairs 60.26 vs 60.01  +0.25 [-0.06,+0.55] 12/14 | sq -0.408 [-0.680,-0.133] 11/14 | miss 5.125 vs 5.169, matched 5.150 vs 5.179

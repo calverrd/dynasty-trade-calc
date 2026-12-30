@@ -1,0 +1,26 @@
+PLAN.md 5480d22756d31c231388b634072f43e1201fafae9686721a0cb092eed5bd4160
+wr_ladder.py f0e9c7a099d5ab97
+crmodel.py 0199319445bdb989
+build_features.py 3538640733ccddbf
+catch_rate.py 667b5a706dd5ded4
+season_pool.py 749af44517ad523d
+sealed predictions written before results are opened: 7bad81f3cad3a570f6f207d28cf0b968eea86ae6afb191558f5dddc217b0fdb4
+2024-2026 odds, not scored: ccfc8e61e9e793dc34e06769a8ef60ce6ad407f0c5ccae4af15c08cc8db2cc15
+
+SEALED CLASSES 2005-2010: 195 drafted WRs, 22 hits (14+), 31 starters (12+)
+current model                                        LL14 0.2802 LL12 0.3607 ladder 0.3460 AUC 0.810 rho 0.528
+NEW MODEL                                            LL14 0.2886 LL12 0.3757 ladder 0.3493 AUC 0.815 rho 0.545 | d14 +0.0083 [-0.0054,+0.0240] 2/6 | d12 +0.0150 [+0.0025,+0.0296] 1/6 | dlad +0.0033 [-0.0035,+0.0102] 3/6
+current, corrected inputs                            LL14 0.2824 LL12 0.3595 ladder 0.3459 AUC 0.804 rho 0.524 | d14 +0.0022 [-0.0023,+0.0061] 2/6 | d12 -0.0012 [-0.0045,+0.0021] 3/6 | dlad -0.0001 [-0.0022,+0.0018] 2/6
+ladder, current three inputs                         LL14 0.2868 LL12 0.3753 ladder 0.3490 AUC 0.809 rho 0.527 | d14 +0.0065 [-0.0081,+0.0215] 3/6 | d12 +0.0146 [-0.0031,+0.0315] 3/6 | dlad +0.0030 [-0.0028,+0.0097] 2/6
+draft rank alone                                     LL14 0.2887 LL12 0.3837 ladder 0.3503 AUC 0.799 rho 0.542 | d14 +0.0085 [-0.0103,+0.0261] 1/6 | d12 +0.0230 [+0.0035,+0.0434] 1/6 | dlad +0.0043 [-0.0104,+0.0204] 4/6
+NEW against current, corrected                       LL14 0.2886 LL12 0.3757 ladder 0.3493 AUC 0.815 rho 0.545 | d14 +0.0062 [-0.0047,+0.0187] 2/6 | d12 +0.0162 [+0.0055,+0.0291] 1/6 | dlad +0.0034 [-0.0029,+0.0097] 1/6
+
+classes 2007-2010 only: 134 WRs, 16 hits
+current model                                        LL14 0.2718 LL12 0.3724 ladder 0.3379 AUC 0.855 rho 0.545
+NEW MODEL                                            LL14 0.2672 LL12 0.3752 ladder 0.3354 AUC 0.859 rho 0.578 | d14 -0.0045 [-0.0149,+0.0052] 2/4 | d12 +0.0028 [-0.0045,+0.0087] 1/4 | dlad -0.0026 [-0.0078,+0.0025] 3/4
+current, corrected inputs                            LL14 0.2717 LL12 0.3700 ladder 0.3368 AUC 0.854 rho 0.546 | d14 -0.0001 [-0.0060,+0.0047] 2/4 | d12 -0.0025 [-0.0070,+0.0020] 3/4 | dlad -0.0012 [-0.0036,+0.0016] 2/4
+yr         2005    2006    2007    2008    2009    2010
+d14      0.0303  0.0432 -0.0093  0.0028 -0.0210  0.0104
+dladder  0.0136  0.0188 -0.0120 -0.0006 -0.0030  0.0061
+d12      0.0298  0.0545  0.0083  0.0099 -0.0094  0.0020
+RULE: 14+ better False | ladder better False | classes better on the ladder 3 of 6 -> FAIL

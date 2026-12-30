@@ -35,7 +35,7 @@ def builder(extra=None):
 def frame(raw, src):
     d = tempfile.mkdtemp(); f = os.path.join(d, "build_proj.py"); open(f, "w").write(src)
     open(os.path.join(d, "sl.json"), "w").write("{}")
-    env = dict(os.environ, LEAK_DUMP=os.path.join(d, "dump.pkl"), PROJ_LOCAL_IDS="1", PROJ_OFFSEASON="1", PROJ_SLEEPER_PLAYERS=os.path.join(d, "sl.json"))
+    env = dict(os.environ, LEAK_DUMP=os.path.join(d, "dump.pkl"), PROJ_LOCAL_IDS="1", PROJ_OFFSEASON="1", PROJ_WX_OFF="1", PROJ_SLEEPER_PLAYERS=os.path.join(d, "sl.json"))
     r = subprocess.run([sys.executable, f, raw, os.path.join(d, "out.json")], env=env, capture_output=True, text=True, timeout=1800)
     if not os.path.exists(env["LEAK_DUMP"]): print(r.stdout[-2000:], r.stderr[-3000:]); sys.exit("the builder stopped before the feature frame")
     df, F = pickle.load(open(env["LEAK_DUMP"], "rb")); shutil.rmtree(d, ignore_errors=True); return df, F

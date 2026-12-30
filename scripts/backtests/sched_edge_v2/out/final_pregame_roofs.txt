@@ -1,0 +1,99 @@
+coming games where the two definitions differ: 3768 of 193724
+2014-2025 no line, 1-3 weeks ahead     0.087 -> 0.121 (+0.0343 [+0.0237, +0.0423]) seasons better 11/12 | QB 0.085->0.147 RB 0.113->0.144 WR 0.078->0.108 TE 0.071->0.085
+2014-2025 next 4 weeks                 0.092 -> 0.131 (+0.0385 [+0.0244, +0.0533]) seasons better 12/12 | QB 0.086->0.154 RB 0.126->0.154 WR 0.093->0.128 TE 0.064->0.086
+2014-2025 calibration, no line: slope of real points on the edge QB 1.22 RB 0.88 WR 1.17 TE 1.17 | next 4 QB 1.58 RB 1.17 WR 1.60 TE 1.52
+2026      no line, 1-3 weeks ahead     0.083 -> 0.173 (+0.0895 [+0.0410, +0.1112]) seasons better 1/1 | QB 0.145->0.233 RB 0.090->0.213 WR 0.051->0.088 TE 0.046->0.156
+2026      next 4 weeks                 0.103 -> 0.186 (+0.0831 [+0.0415, +0.1355]) seasons better 1/1 | QB 0.140->0.274 RB 0.151->0.167 WR 0.111->0.169 TE 0.009->0.131
+2026      calibration, no line: slope of real points on the edge QB 1.66 RB 1.13 WR 1.04 TE 1.47 | next 4 QB 2.24 RB 0.75 WR 1.83 TE 1.96
+{
+"order": {
+"none": [
+"l_fpan",
+"l_prevn",
+"r_dmk",
+"r_homec",
+"r_dome",
+"r_spr_est"
+],
+"line": [
+"l_fpan",
+"l_prevn",
+"dimp",
+"r_dspr",
+"r_homec",
+"r_dome"
+]
+},
+"none": {
+"QB": [
+0.2158,
+0.2609,
+0.2212,
+1.0037,
+0.8147,
+-0.0392
+],
+"RB": [
+0.3227,
+0.3335,
+0.1874,
+1.2254,
+0.563,
+0.0703
+],
+"WR": [
+0.2732,
+0.2749,
+0.1757,
+0.7514,
+1.878,
+-0.092
+],
+"TE": [
+0.2048,
+0.3003,
+0.1257,
+0.2784,
+-0.0302,
+-0.0133
+]
+},
+"line": {
+"QB": [
+0.2479,
+0.3,
+0.1895,
+-0.008,
+0.6214,
+0.642
+],
+"RB": [
+0.3421,
+0.3714,
+0.1521,
+0.0699,
+0.7473,
+0.467
+],
+"WR": [
+0.2431,
+0.2789,
+0.2573,
+-0.0293,
+0.2975,
+1.4623
+],
+"TE": [
+0.1897,
+0.2373,
+0.141,
+-0.0112,
+0.0923,
+-0.0524
+]
+}
+}
+2014 - 2025 easiest 8 minus hardest 8, next 4 weeks: (real points, what the rating said) fpa {'QB': (1.19, 4.59), 'RB': (2.12, 6.13), 'WR': (2.43, 7.88), 'TE': (0.85, 4.88)}
+2014 - 2025 easiest 8 minus hardest 8, next 4 weeks: (real points, what the rating said) new {'QB': (2.13, 1.31), 'RB': (2.76, 2.31), 'WR': (3.46, 1.9), 'TE': (1.16, 0.78)}
+2026 - 2026 easiest 8 minus hardest 8, next 4 weeks: (real points, what the rating said) fpa {'QB': (2.36, 5.38), 'RB': (2.29, 5.54), 'WR': (2.05, 7.86), 'TE': (1.17, 5.78)}
+2026 - 2026 easiest 8 minus hardest 8, next 4 weeks: (real points, what the rating said) new {'QB': (4.23, 1.62), 'RB': (2.35, 1.93), 'WR': (3.34, 2.35), 'TE': (2.93, 1.02)}

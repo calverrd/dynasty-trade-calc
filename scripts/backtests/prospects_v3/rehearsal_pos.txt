@@ -1,0 +1,114 @@
+RB
+ exam at the end of 2017
+  2015: 18 drafted, 3 at 14+ over 3 season(s): all marks -0.1022, 14+ -0.1107
+  2016: 20 drafted, 1 at 14+ over 2 season(s): all marks -0.0577, 14+ -0.0581
+  2017: 27 drafted, 4 at 14+ over 1 season(s): all marks -0.0283, 14+ -0.0674
+  together: new 0.3485 (14+ 0.2196), draft slot 0.3644 (14+ 0.2249), current 0.4063 (14+ 0.2961), January plan 0.3645 (14+ 0.2319); new lower than current in 3 of 3 classes -> PASS
+ exam at the end of 2018
+  2016: 20 drafted, 1 at 14+ over 3 season(s): all marks -0.0125, 14+ -0.0243
+  2017: 27 drafted, 4 at 14+ over 2 season(s): all marks -0.0489, 14+ -0.0945
+  2018: 21 drafted, 1 at 14+ over 1 season(s): all marks -0.0300, 14+ +0.0034
+  together: new 0.3341 (14+ 0.1433), draft slot 0.3515 (14+ 0.1604), current 0.3664 (14+ 0.1869), January plan 0.3459 (14+ 0.1273); new lower than current in 3 of 3 classes -> PASS
+ exam at the end of 2019
+  2017: 27 drafted, 9 at 14+ over 3 season(s): all marks +0.0016, 14+ -0.0079
+  2018: 21 drafted, 2 at 14+ over 2 season(s): all marks -0.0170, 14+ -0.0011
+  2019: 25 drafted, 1 at 14+ over 1 season(s): all marks -0.0194, 14+ -0.0286
+  together: new 0.3355 (14+ 0.3497), draft slot 0.3469 (14+ 0.3661), current 0.3465 (14+ 0.3627), January plan 0.3357 (14+ 0.3424); new lower than current in 2 of 3 classes -> PASS
+ exam at the end of 2020
+  2018: 21 drafted, 2 at 14+ over 3 season(s): all marks -0.0024, 14+ +0.0005
+  2019: 25 drafted, 2 at 14+ over 2 season(s): all marks -0.0142, 14+ -0.0035
+  2020: 18 drafted, 3 at 14+ over 1 season(s): all marks -0.0327, 14+ -0.0266
+  together: new 0.2721 (14+ 0.2371), draft slot 0.2754 (14+ 0.2378), current 0.2876 (14+ 0.2458), January plan 0.2819 (14+ 0.2684); new lower than current in 3 of 3 classes -> PASS
+ exam at the end of 2021
+  2019: 25 drafted, 2 at 14+ over 3 season(s): all marks -0.0229, 14+ -0.0182
+  2020: 18 drafted, 3 at 14+ over 2 season(s): all marks -0.0235, 14+ -0.0306
+  2021: 19 drafted, 2 at 14+ over 1 season(s): all marks -0.0253, 14+ +0.0039
+  together: new 0.2934 (14+ 0.2746), draft slot 0.3176 (14+ 0.2892), current 0.3172 (14+ 0.2896), January plan 0.3148 (14+ 0.2904); new lower than current in 3 of 3 classes -> PASS
+ exam at the end of 2022
+  2020: 18 drafted, 3 at 14+ over 3 season(s): all marks -0.0310, 14+ -0.0325
+  2021: 19 drafted, 1 at 14+ over 2 season(s): all marks -0.0154, 14+ -0.0115
+  2022: 23 drafted, 1 at 14+ over 1 season(s): all marks -0.0198, 14+ -0.0246
+  together: new 0.2411 (14+ 0.1629), draft slot 0.2604 (14+ 0.1788), current 0.2629 (14+ 0.1857), January plan 0.2593 (14+ 0.1769); new lower than current in 3 of 3 classes -> PASS
+ exam at the end of 2023
+  2021: 19 drafted, 2 at 14+ over 3 season(s): all marks -0.0123, 14+ -0.0262
+  2022: 23 drafted, 1 at 14+ over 2 season(s): all marks -0.0176, 14+ -0.0234
+  2023: 18 drafted, 2 at 14+ over 1 season(s): all marks -0.0113, 14+ -0.0277
+  together: new 0.2557 (14+ 0.1452), draft slot 0.2854 (14+ 0.1729), current 0.2697 (14+ 0.1708), January plan 0.2740 (14+ 0.1542); new lower than current in 3 of 3 classes -> PASS
+by the rule filed Dec 21 it passes 7 of 7 past exams. That isn't evidence: these are the classes the form was picked on, they overlap, and a model no better than the current one passes about 4 in 10
+
+TE
+ exam at the end of 2017
+  2015: 19 drafted, 0 at 12+ over 3 season(s): all marks -0.0004, 12+ +0.0024
+  2016: 11 drafted, 0 at 12+ over 2 season(s): all marks -0.0256, 12+ -0.0041
+  2017: 14 drafted, 1 at 12+ over 1 season(s): all marks -0.0117, 12+ -0.0735
+  together: new 0.1943 (12+ 0.0970), draft slot 0.1841 (12+ 0.1092), current 0.2045 (12+ 0.1204), January plan 0.1838 (12+ 0.1028); new lower than current in 3 of 3 classes -> PASS
+ exam at the end of 2018
+  2016: 11 drafted, 0 at 12+ over 3 season(s): all marks -0.0129, 12+ +0.0084
+  2017: 14 drafted, 2 at 12+ over 2 season(s): all marks -0.0190, 12+ -0.0366
+  2018: 15 drafted, 0 at 12+ over 1 season(s): all marks +0.0068, 12+ -0.0014
+  together: new 0.2754 (12+ 0.2208), draft slot 0.2841 (12+ 0.2267), current 0.2830 (12+ 0.2318), January plan 0.2832 (12+ 0.2006); new lower than current in 2 of 3 classes -> PASS
+ exam at the end of 2019
+  2017: 14 drafted, 2 at 12+ over 3 season(s): all marks +0.0269, 12+ +0.0077
+  2018: 15 drafted, 0 at 12+ over 2 season(s): all marks -0.0101, 12+ -0.0014
+  2019: 16 drafted, 1 at 12+ over 1 season(s): all marks +0.0077, 12+ -0.0132
+  together: new 0.3218 (12+ 0.2354), draft slot 0.3315 (12+ 0.2595), current 0.3140 (12+ 0.2381), January plan 0.3250 (12+ 0.2091); new lower than current in 1 of 3 classes -> FAIL
+ exam at the end of 2020
+  2018: 15 drafted, 2 at 12+ over 3 season(s): all marks -0.0086, 12+ -0.0303
+  2019: 16 drafted, 0 at 12+ over 2 season(s): all marks +0.0095, 12+ -0.0021
+  2020: 12 drafted, 0 at 12+ over 1 season(s): all marks -0.0040, 12+ -0.0015
+  together: new 0.2154 (12+ 0.1356), draft slot 0.2198 (12+ 0.1520), current 0.2160 (12+ 0.1473), January plan 0.2245 (12+ 0.1706); new lower than current in 2 of 3 classes -> PASS
+ exam at the end of 2021
+  2019: 16 drafted, 2 at 12+ over 3 season(s): all marks +0.0033, 12+ +0.0417
+  2020: 12 drafted, 0 at 12+ over 2 season(s): all marks +0.0050, 12+ -0.0005
+  2021: 11 drafted, 1 at 12+ over 1 season(s): all marks +0.0018, 12+ +0.0376
+  together: new 0.2060 (12+ 0.1489), draft slot 0.1949 (12+ 0.0870), current 0.2026 (12+ 0.1213), January plan 0.1978 (12+ 0.1028); new lower than current in 0 of 3 classes -> FAIL
+ exam at the end of 2022
+  2020: 12 drafted, 0 at 12+ over 3 season(s): all marks +0.0239, 12+ +0.0169
+  2021: 11 drafted, 0 at 12+ over 2 season(s): all marks +0.0013, 12+ +0.0011
+  2022: 19 drafted, 0 at 12+ over 1 season(s): all marks -0.0244, 12+ +0.0140
+  together: new 0.1978 (12+ 0.0471), draft slot 0.1954 (12+ 0.0329), current 0.2017 (12+ 0.0356), January plan 0.1889 (12+ 0.0371); new lower than current in 1 of 3 classes -> FAIL
+ exam at the end of 2023
+  2021: 11 drafted, 0 at 12+ over 3 season(s): all marks -0.0141, 12+ -0.1223
+  2022: 19 drafted, 0 at 12+ over 2 season(s): all marks -0.0216, 12+ +0.0045
+  2023: 15 drafted, 1 at 12+ over 1 season(s): all marks -0.0701, 12+ -0.0898
+  together: new 0.2072 (12+ 0.0991), draft slot 0.2451 (12+ 0.1685), current 0.2431 (12+ 0.1571), January plan 0.2218 (12+ 0.1300); new lower than current in 3 of 3 classes -> PASS
+by the rule filed Dec 21 it passes 4 of 7 past exams. That isn't evidence: these are the classes the form was picked on, they overlap, and a model no better than the current one passes about 4 in 10
+
+QB
+ exam at the end of 2017
+  2015: 7 drafted, 1 at 20+ over 3 season(s): all marks +0.0246, 20+ -0.0065
+  2016: 15 drafted, 3 at 20+ over 2 season(s): all marks -0.0180, 20+ -0.0175
+  2017: 10 drafted, 0 at 20+ over 1 season(s): all marks +0.0013, 20+ -0.0136
+  together: new 0.2740 (20+ 0.2401), draft slot 0.2927 (20+ 0.2583), current 0.2767 (20+ 0.2539); new lower than current in 1 of 3 classes -> FAIL
+ exam at the end of 2018
+  2016: 15 drafted, 3 at 20+ over 3 season(s): all marks -0.0135, 20+ -0.0219
+  2017: 10 drafted, 3 at 20+ over 2 season(s): all marks -0.0251, 20+ -0.0239
+  2018: 13 drafted, 1 at 20+ over 1 season(s): all marks -0.0108, 20+ -0.0197
+  together: new 0.2521 (20+ 0.2421), draft slot 0.2570 (20+ 0.2496), current 0.2678 (20+ 0.2638); new lower than current in 3 of 3 classes -> PASS
+ exam at the end of 2019
+  2017: 10 drafted, 3 at 20+ over 3 season(s): all marks -0.0220, 20+ -0.0231
+  2018: 13 drafted, 3 at 20+ over 2 season(s): all marks -0.0162, 20+ -0.0212
+  2019: 11 drafted, 2 at 20+ over 1 season(s): all marks +0.0062, 20+ -0.0228
+  together: new 0.2766 (20+ 0.2312), draft slot 0.3108 (20+ 0.3038), current 0.2873 (20+ 0.2535); new lower than current in 2 of 3 classes -> PASS
+ exam at the end of 2020
+  2018: 13 drafted, 3 at 20+ over 3 season(s): all marks -0.0185, 20+ -0.0167
+  2019: 11 drafted, 3 at 20+ over 2 season(s): all marks -0.0147, 20+ +0.0041
+  2020: 13 drafted, 1 at 20+ over 1 season(s): all marks -0.0054, 20+ -0.0063
+  together: new 0.2921 (20+ 0.2833), draft slot 0.3243 (20+ 0.3321), current 0.3049 (20+ 0.2901); new lower than current in 3 of 3 classes -> PASS
+ exam at the end of 2021
+  2019: 11 drafted, 3 at 20+ over 3 season(s): all marks -0.0041, 20+ +0.0166
+  2020: 13 drafted, 3 at 20+ over 2 season(s): all marks -0.0111, 20+ -0.0333
+  2021: 10 drafted, 0 at 20+ over 1 season(s): all marks +0.0224, 20+ +0.0104
+  together: new 0.2817 (20+ 0.2480), draft slot 0.3049 (20+ 0.3148), current 0.2807 (20+ 0.2523); new lower than current in 2 of 3 classes -> FAIL
+ exam at the end of 2022
+  2020: 13 drafted, 4 at 20+ over 3 season(s): all marks -0.0154, 20+ -0.0251
+  2021: 10 drafted, 2 at 20+ over 2 season(s): all marks +0.0345, 20+ +0.0221
+  2022: 9 drafted, 0 at 20+ over 1 season(s): all marks +0.0099, 20+ -0.0043
+  together: new 0.2937 (20+ 0.2297), draft slot 0.3193 (20+ 0.2650), current 0.2864 (20+ 0.2342); new lower than current in 1 of 3 classes -> FAIL
+ exam at the end of 2023
+  2021: 10 drafted, 2 at 20+ over 3 season(s): all marks +0.0597, 20+ +0.0350
+  2022: 9 drafted, 1 at 20+ over 2 season(s): all marks -0.0052, 20+ -0.0081
+  2023: 14 drafted, 1 at 20+ over 1 season(s): all marks -0.0024, 20+ -0.0093
+  together: new 0.3710 (20+ 0.3445), draft slot 0.3867 (20+ 0.3483), current 0.3553 (20+ 0.3401); new lower than current in 2 of 3 classes -> FAIL
+by the rule filed Dec 21 it passes 3 of 7 past exams. That isn't evidence: these are the classes the form was picked on, they overlap, and a model no better than the current one passes about 4 in 10
+

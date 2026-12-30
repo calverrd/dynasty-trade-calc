@@ -1,0 +1,19 @@
+2026 Weeks 13-15, 956 player-games on the field with both numbers, 627 with one of them at 5+. Actual: PPR, a QB's interception -2. Ranges redraw player-games, so they read a little narrow.
+
+## One of the two at 5+: RB, WR, TE
+ours 3+ below              n   23 | projected - actual: ours -1.79, Sleeper +2.55, blend +1.28 | average miss: 8.04, 8.02, 7.83 | Sleeper closer than ours 12 of 23 | blend against Sleeper, squared error -5.41 [95% -16.07, +4.38]
+within 3                   n  476 | projected - actual: ours -0.22, Sleeper -0.28, blend -0.26 | average miss: 4.96, 4.93, 4.92 | Sleeper closer than ours 229 of 476 | blend against Sleeper, squared error -0.42 [95% -0.88, +0.02]
+ours 3+ above              n   41 | projected - actual: ours +3.15, Sleeper -0.87, blend +0.30 | average miss: 5.60, 3.50, 3.93 | Sleeper closer than ours 32 of 41 | blend against Sleeper, squared error -0.55 [95% -5.32, +3.38]
+
+## One of the two at 5+: QB
+ours 3+ below              n   22 | projected - actual: ours -1.88, Sleeper +2.10, blend -0.29 | average miss: 7.67, 7.93, 7.65 | Sleeper closer than ours 9 of 22 | blend against Sleeper, squared error -2.40 [95% -20.30, +15.70]
+within 3                   n   63 | projected - actual: ours -1.83, Sleeper -1.20, blend -1.58 | average miss: 7.10, 7.02, 7.05 | Sleeper closer than ours 33 of 63 | blend against Sleeper, squared error +0.60 [95% -3.26, +4.41]
+
+## Everybody: RB, WR, TE
+ours 3+ below              n   23 | projected - actual: ours -1.79, Sleeper +2.55, blend +1.28 | average miss: 8.04, 8.02, 7.83 | Sleeper closer than ours 12 of 23 | blend against Sleeper, squared error -5.41 [95% -16.62, +5.62]
+within 3                   n  765 | projected - actual: ours +0.36, Sleeper -0.25, blend -0.03 | average miss: 4.09, 3.77, 3.85 | Sleeper closer than ours 430 of 765 | blend against Sleeper, squared error -0.26 [95% -0.60, +0.05]
+ours 3+ above              n   80 | projected - actual: ours +2.69, Sleeper -1.04, blend +0.12 | average miss: 4.40, 2.74, 3.02 | Sleeper closer than ours 58 of 80 | blend against Sleeper, squared error -1.03 [95% -3.67, +1.26]
+
+## Everybody: QB
+ours 3+ below              n   22 | projected - actual: ours -1.88, Sleeper +2.10, blend -0.29 | average miss: 7.67, 7.93, 7.65 | Sleeper closer than ours 9 of 22 | blend against Sleeper, squared error -2.40 [95% -19.62, +16.00]
+within 3                   n   63 | projected - actual: ours -1.83, Sleeper -1.20, blend -1.58 | average miss: 7.10, 7.02, 7.05 | Sleeper closer than ours 33 of 63 | blend against Sleeper, squared error +0.60 [95% -3.17, +4.35]

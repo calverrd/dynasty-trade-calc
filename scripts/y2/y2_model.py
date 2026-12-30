@@ -39,6 +39,8 @@ import pandas as pd
 from sklearn.linear_model import LogisticRegression, QuantileRegressor
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "refresh"))
+from check_games import no_stats   # noqa: E402  (tested in tests/site/check_tuesday_games.py)
 from y2_rules import SEASON_END_GAMES, current_season, season_end, team_season_games, write_json_atomic   # noqa: E402  (Dec 14: tested in tests/site/check_y2_rules.py)
 
 RAW, OUT = sys.argv[1], sys.argv[2]
@@ -86,11 +88,21 @@ def get(url, name, fresh_hours=None, optional=False):
             time.sleep(5 * (a + 1))
 
 
-games = pd.read_csv(get(f"{REL}/schedules/games.csv", "games.csv", fresh_hours=3), low_memory=False)
+GAMES = get(f"{REL}/schedules/games.csv", "games.csv", fresh_hours=3)
+games = pd.read_csv(GAMES, low_memory=False)
 games = games[(games.game_type == "REG") & (games.season >= FIRST)].copy()
 for c in ("home_team", "away_team"):
     games[c] = games[c].replace(TEAM)
 CUR = current_season(zip(games.season, games.home_score))   # (Dec 14, Gemini's Rookies audit) the newest season with a game played, not May's posted schedule
+fresh = lambda y: 3 if y == CUR else None
+STATS = lambda y: get(f"{REL}/stats_player/stats_player_week_{y}.csv", f"stats_{y}.csv", fresh(y))
+# (Dec 22 2026, owner) a game counts once its stats are in: the schedule can have its final score first, and counted then, both
+# teams' rookies had sat one out. Until then it has no score here: both teams are a game behind instead of a game short, and
+# THROUGH stops before that week, so weekly_state.py runs this again
+LATE = [g["game_id"] for g, _ in no_stats(GAMES, STATS(CUR), CUR)]
+if LATE:
+    print(f"not counted yet, a final score but no stats: {', '.join(LATE)}")
+    games.loc[games.game_id.isin(LATE), ["home_score", "away_score"]] = np.nan
 done_season = games.groupby("season").home_score.apply(lambda s: s.notna().all())
 LAST_DONE = int(max(s for s, ok in done_season.items() if ok))
 played = games[games.home_score.notna()]
@@ -101,10 +113,8 @@ g2 = pd.concat([played[["season", "week", "home_team"]].rename(columns={"home_te
 TW = {k: list(d.week) for k, d in g2.groupby(["season", "team"])}
 TL = team_season_games(zip(games.season, games.home_team, games.away_team))   # (Dec 18, R51) each team's own season length
 
-fresh = lambda y: 3 if y == CUR else None
-wk = pd.concat([pd.read_csv(get(f"{REL}/stats_player/stats_player_week_{y}.csv", f"stats_{y}.csv", fresh(y)), low_memory=False)
-                for y in range(FIRST, CUR + 1)])
-wk = wk[wk.season_type == "REG"].copy()
+wk = pd.concat([pd.read_csv(STATS(y), low_memory=False) for y in range(FIRST, CUR + 1)])
+wk = wk[(wk.season_type == "REG") & ~wk.game_id.isin(LATE)].copy()   # and what little of it is in stays out with it
 wk["team"] = wk.team.replace(TEAM)
 for c in ["targets", "receptions", "receiving_yards", "receiving_tds", "carries", "fantasy_points_ppr", "attempts", "passing_tds"]:
     wk[c] = wk[c].fillna(0)

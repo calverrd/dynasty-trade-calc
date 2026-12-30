@@ -1,0 +1,8 @@
+# kdst_v3 test C; 2026-12-23 15:01Z; rows = kdst_v2's table, Weeks 3+, standard scoring, closing lines; pairs = of two teams the same week, the one projected higher scored more; ranges by week clusters, 3,000 draws
+C. Cold by place: K2 + cold x how much colder than the usual late outdoor site the stadium runs
+place term: 3088 cold team-weeks carry one, 202 cold team-weeks at a stadium with fewer than 3 earlier late outdoor games get 0; by home team, fit-through-2025 view (F colder than the usual late outdoor site, x10): BAL:+3 BUF:+12 CAR:-4 CHI:+15 CIN:+2 CLE:+8 DEN:-4 GB:+17 JAX:-18 KC:+5 MIA:-28 NE:+8 NYG:+5 NYJ:+3 PHI:+0 PIT:+11 SEA:+2 SF:-8 TB:-27 TEN:-3 WAS:-2
+   cold by place: weights by the fit through 2025: dimp +0.0737, spread +0.0698, dome +0.3688, own_k +0.1943, cold -0.3437, coldx -0.1383, constant -0.0716 (n 11780)
+cold by place, 2004-2017       n  6275 | pairs 57.20% vs 57.21%  -0.01 (boot mean -0.01) [-0.07, +0.06], (95.00% range) better in 6 of 14 seasons | squared error +0.005 [-0.004, +0.013], 5 of 14
+                               mean-matched miss 3.422 vs 3.421, miss 3.420 vs 3.420 | weekly rank corr 0.192 vs 0.193 | top 5 scored 8.45 vs 8.42, top 12 8.24 vs 8.25
+                               rows moved 6275 of 6275 | pairs gain by season 2004:-0.0 2005:-0.0 2006:-0.0 2007:-0.0 2008:+0.1 2009:+0.2 2010:-0.1 2011:-0.0 2012:+0.0 2013:+0.0 2014:-0.2 2015:-0.1 2016:+0.1 2017:+0.1
+                               stage 1: gain above 0 no, seasons 6 of 14 (needs 9), squared error not worse no -> stops here; 2018 on not opened for it

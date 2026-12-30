@@ -10,8 +10,14 @@ Leak-free rules:
     snapshot existed).
   - "first" = the week's earliest snapshot (usually Tuesday) for the same players, to measure weekday vs closing
     lines on an identical pool.
-  - Players marked Out / IR / Suspended / PUP in that snapshot are dropped; everyone else who recorded a stat line
-    counts, including players hurt during the game.
+  - Players marked Out / IR / Suspended / PUP in that snapshot are dropped; everyone else who played counts, including
+    players hurt during the game. (Dec 21 2026, Fable) "Played" = one or more OFFENSIVE SNAPS (snap counts), not a stat
+    line: a receiver on the field with no target scored 0 and counts as 0. The old rule skipped him, which hid how high
+    our half runs on low-usage players. Special-teams-only players don't count. A player needs both our projection and
+    Sleeper's; one without either is dropped, never scored as a 0 projection. A snap row that can't be matched to a
+    Sleeper id falls back to his stat line, matched on team and normalized name (Gemini, Dec 21). A week with no snap counts yet for a team waits. Every logged week is
+    re-graded on this rule each run, so the record never mixes the two. The top-down tests below keep the stat-line
+    rule their fits and their k were built on.
   - A week is graded only once every scheduled game has a final score AND box-score rows for both teams.
   - Every run re-grades every completed week from scratch and overwrites the file, so late Monday-night stats and
     Mon-Wed stat corrections are picked up on the next run.
@@ -44,6 +50,13 @@ here from Fable's lab): miss 4.586 -> tdg 4.559 (4 of 4 seasons), start/sit 56.8
 tdgm 4.569, bias -0.15. Each week also reports the played share per group (what the players who played were projected,
 over the group sum), the live analog of k.
 
+The learned mix (Dec 22 2026, scripts/proj/mix.py): from the first run that logs it (snapshot field 9, "shown_ppr") the page shows that number, not the
+blend. "mix" grades it beside the blend and Sleeper on the same players; "blend" stays the old fixed-weight number in every block, so the older
+tests keep their yardstick.
+
+Weather in the shown number (Dec 23 2026, scripts/proj/wx.py): from the first run that logs it (the snapshot's "wx": a percent by team and position) "weather" grades the players it moved,
+the shown number beside the same number without it.
+
 Usage: python scripts/proj/scorecard.py RAW_DIR DATA_DIR   (RAW_DIR = build_proj.py's download folder)
 """
 from __future__ import annotations
@@ -57,6 +70,9 @@ from zoneinfo import ZoneInfo
 
 import numpy as np
 import pandas as pd
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "predraft"))
+from wr_model import norm  # noqa: E402  (the repo's one name key: case, punctuation and Jr. / III dropped)
 
 RAW, DATA = sys.argv[1], sys.argv[2]
 TIERS = {"QB": (8, 16), "RB": (15, 36), "WR": (20, 48), "TE": (6, 16)}   # NUMBERS.md N14: no reason on record (R9)
@@ -96,8 +112,19 @@ def tdg_coef(games, season):
     return out
 
 
+def sl_ppr(r):
+    """Sleeper's PPR for a snapshot row on the page's rule (Dec 20, Fable review 5): its pts_ppr counts an interception -1,
+    actuals and the page (R30-02) count -2, so a QB's is pts_ppr - pass_int. Snapshots from Dec 20 on carry Sleeper's
+    projected pass_int as field 8; older ones don't, and stay on -1 (counted per week in qb_int_rule)."""
+    if r[2] is None:
+        return None
+    return float(r[2]) - float(r[7]) if r[6] == "QB" and len(r) > 7 and r[7] is not None else float(r[2])
+
+
 def page_num(r, w):
-    """The page's PPR number for a snapshot row: the blend, or the one source that has him."""
+    """The fixed-weight blend for a snapshot row, or the one source that has him: the page's number until the learned mix (Dec 22
+    2026), and still the yardstick of the top-down tests."""
+    r = list(r); r[2] = sl_ppr(r)
     if r[0] is not None and r[2] is not None:
         return float(r[2]) + float(w.get(r[6], 0)) * (float(r[0]) - float(r[2]))
     return float(r[0]) if r[0] is not None else (float(r[2]) if r[2] is not None else None)
@@ -169,6 +196,20 @@ def kickoffs(games, season, week):
     return ko, done, set(g.home_team) | set(g.away_team)
 
 
+def snap_players(season, week, p2s, teams):
+    """(Sleeper ids with 1+ offensive snap that week, (team, name) of snap-takers with no Sleeper id), or (None, None) until the
+    snap file has rows for every team that played."""
+    f = os.path.join(RAW, f"snaps_{season}.csv")
+    if not os.path.exists(f):
+        return None, None
+    sn = pd.read_csv(f, low_memory=False)
+    sn = sn[(sn.week == week) & (sn.game_type == "REG") & (pd.to_numeric(sn.offense_snaps, errors="coerce") > 0)]
+    if not teams <= set(sn.team.astype(str)):
+        return None, None
+    ok = sn.pfr_player_id.astype(str).isin(p2s)
+    return {p2s[str(p)] for p in sn.pfr_player_id[ok]}, {(str(t), norm(n)) for t, n in zip(sn.team[~ok], sn.player[~ok])}
+
+
 def grade(df, cols):
     """df: rows with pos, actual, and projection columns; returns metrics per position + ALL."""
     out = {}
@@ -194,10 +235,13 @@ def grade(df, cols):
 
 def main():
     games = pd.read_csv(os.path.join(RAW, "games.csv"), low_memory=False)
-    ids = pd.read_csv(os.path.join(RAW, "db_playerids.csv"), low_memory=False)[["gsis_id", "sleeper_id"]].dropna()
+    raw_ids = pd.read_csv(os.path.join(RAW, "db_playerids.csv"), low_memory=False)
+    ids = raw_ids[["gsis_id", "sleeper_id"]].dropna()
     ids["sleeper_id"] = pd.to_numeric(ids.sleeper_id, errors="coerce")
     ids = ids[ids.sleeper_id.notna()]   # (Dec 2026 audit) non-numeric ids dropped before mapping (they mapped to NaN)
     g2s = dict(zip(ids.gsis_id.astype(str), ids.sleeper_id.astype(int).astype(str)))
+    pids = raw_ids[["pfr_id", "sleeper_id"]].assign(sleeper_id=pd.to_numeric(raw_ids.sleeper_id, errors="coerce")).dropna()
+    p2s = dict(zip(pids.pfr_id.astype(str), pids.sleeper_id.astype(int).astype(str)))
     weeks = {}
     lp = os.path.join(DATA, "lines-log.csv")
     lines = pd.read_csv(lp) if os.path.exists(lp) else pd.DataFrame(columns=["run", "season", "week", "home_team", "away_team", "spread_line", "total_line"])
@@ -225,32 +269,50 @@ def main():
                        qb6=num("passing_yards") * 0.04 + num("passing_tds") * 6 - num("passing_interceptions") * 4 + num("rushing_yards") * 0.1
                        + num("rushing_tds") * 6 - 2 * (num("rushing_fumbles_lost") + num("receiving_fumbles_lost") + num("sack_fumbles_lost")))
         act = {g2s[str(p)]: (a, b) for p, a, b in zip(st.player_id, st.ppr, st.qb6) if str(p) in g2s}
+        stat = set(act)   # players with a stat line (the top-down tests' rule)
+        played, unmatched = snap_players(season, week, p2s, teams)
+        if played is None:
+            weeks[f"{season}-{week}"] = {"season": season, "week": week, "status": "waiting for snap counts"}
+            continue
+        # everyone with an offensive snap (0 points without a stat line), plus stat lines whose snap row has no Sleeper id
+        nm = st.player_display_name if "player_display_name" in st.columns else st.player_id
+        names = {g2s[str(p)]: (str(t), norm(n)) for p, t, n in zip(st.player_id, st[tcol], nm) if str(p) in g2s}
+        onfield = played | {sid for sid in act if names.get(sid) in unmatched}
+        act = {**{sid: (0.0, 0.0) for sid in sorted(onfield)}, **act}   # sorted: a set's order changed the last digit from run to run
         snaps = sorted(log["snaps"], key=lambda s: s["run"])
         runs = [datetime.strptime(s["run"], "%Y-%m-%dT%H:%MZ").replace(tzinfo=timezone.utc) for s in snaps]
         TDF = td_factors(snaps, lines, season, week)
         tcoef = tdg_coef(games, season)
         TDG = tdg_sums(snaps, lines, season, week, w, tcoef) if tcoef else {}
         kw = float(np.median(kseen[season])) if kseen.get(season) else TD_K
-        rows = []
+        rows, qb_rule = [], {"fixed": 0, "old": 0}
         for sid, (a_ppr, a_qb6) in act.items():
             # final = last snapshot before this player's team kicked off; first = the week's earliest snapshot
-            row = None
+            row, wxs = None, None
             for s, t in zip(snaps, runs):
                 r = s["p"].get(sid)
                 if r is None:
                     continue
                 tm = r[5]
                 if tm and tm in ko and t < ko[tm]:
-                    row = (r, s["run"])
+                    row, wxs = (r, s["run"]), (s.get("wx") or {}).get(tm) or {}
             first = next((s["p"][sid] for s, t in zip(snaps, runs) if sid in s["p"] and s["p"][sid][5] in ko and t < ko[s["p"][sid][5]]), None)
             if row is None or first is None:
                 continue
             r, run = row
             if r[0] is None or r[2] is None or str(r[4]).startswith(OUT_ST) or r[6] not in TIERS:
                 continue
+            # Sleeper's QB PPR on the page's interception rule (sl_ppr); older snapshots counted in qb_int_rule
+            if r[6] == "QB" and sid in onfield:   # the QBs in the record, so the two counts sum to final.QB.n
+                qb_rule["fixed" if len(r) > 7 and r[7] is not None else "old"] += 1
+            r = list(r); r[2] = sl_ppr(r)
             pos, wt = r[6], float(w.get(r[6], 0))
-            rec = dict(sid=sid, pos=pos, tm=r[5], actual=a_ppr, ours=r[0], sleeper=r[2], blend=r[2] + wt * (r[0] - r[2]), run=run)
-            f0 = first
+            rec = dict(sid=sid, stat=sid in stat, onfield=sid in onfield, pos=pos, tm=r[5], actual=a_ppr, ours=r[0], sleeper=r[2], blend=r[2] + wt * (r[0] - r[2]), run=run)
+            if len(r) > 8 and r[8] is not None:   # the learned mix, when this run logged it: what the page showed
+                rec.update(shown=float(r[8]), ranked=len(r) > 9 and r[9] is not None)
+                if wxs.get(pos):
+                    rec.update(no_wx=float(r[8]) / (1 + float(wxs[pos]) / 100))
+            f0 = list(first); f0[2] = sl_ppr(f0)
             if f0[0] is not None and f0[2] is not None:
                 rec.update(ours_first=f0[0], sleeper_first=f0[2], blend_first=f0[2] + wt * (f0[0] - f0[2]))
             if pos == "QB" and r[1] is not None and r[3] is not None:
@@ -265,19 +327,30 @@ def main():
                 grp = "run" if pos == "RB" else "pass"
                 rec.update(grp=grp, blend_tdg=rec["blend"] * (gx[0] / (gx[1] * TDG_K[grp])) ** 0.5, blend_tdgm=rec["blend"] * (gx[0] / (gx[1] * TDG_KM[grp])) ** 0.5)
             rows.append(rec)
-        df = pd.DataFrame(rows)
+        al = pd.DataFrame(rows, columns=None if rows else ["onfield"])   # al: anyone on the field or with a stat line (the top-down tests)
+        df = al[al.onfield.astype(bool)]                                 # df: 1+ offensive snap (the record)
         if df.empty:
             weeks[f"{season}-{week}"] = {"season": season, "week": week, "status": "no graded players"}
             continue
-        wk = {"season": season, "week": week, "status": "graded", "players": int(len(df)),
+        wk = {"season": season, "week": week, "status": "graded", "rule": "offensive snaps", "players": int(len(df)), "no_stat_line": int((~df.stat).sum()),
               "teams_skipped": sorted(teams - set(df.tm)),
+              # QB rows graded with Sleeper's interception at -2 ("fixed") vs on its stored -1 (older snapshots)
+              "qb_int_rule": dict(qb_rule),
+              # the projection's training window and commit per snapshot run (snapshots from Dec 20 on)
+              "models": sorted({json.dumps(s.get("model")) for s in snaps if s.get("model")}),
               "final": grade(df, ["ours", "sleeper", "blend"])}
+        mx = df.dropna(subset=["shown"]) if "shown" in df.columns else pd.DataFrame()
+        if len(mx):
+            wk["mix"] = {**grade(mx, ["sleeper", "blend", "shown"]), "ranked": int(mx.ranked.astype(bool).sum())}
+        wx = df.dropna(subset=["no_wx"]) if "no_wx" in df.columns else pd.DataFrame()
+        if len(wx):
+            wk["weather"] = grade(wx, ["no_wx", "shown"])
         fd = df.dropna(subset=["ours_first"])
         if len(fd) and len(snaps) > 1:
             wk["first_vs_final"] = {"first_run": snaps[0]["run"], "n": int(len(fd)),
                                     "first": grade(fd.assign(ours=fd.ours_first, sleeper=fd.sleeper_first, blend=fd.blend_first), ["ours", "sleeper", "blend"]),
                                     "final": grade(fd, ["ours", "sleeper", "blend"])}
-        t = df.dropna(subset=["ours_td"]) if "ours_td" in df.columns else pd.DataFrame()
+        t = al[al.stat].dropna(subset=["ours_td"]) if "ours_td" in al.columns else pd.DataFrame()
         if len(t):   # same players for every column; diagnostics: the team sum vs what the players who played were projected
             used = {(rr, tm) for rr, tm in zip(t.run, t.tm)}
             played = t.groupby(["run", "tm"]).ours.sum()
@@ -285,24 +358,24 @@ def main():
             # (Dec 10, Fable R19-13) graded teams the test had to leave out: no logged lines for their snapshot's run, or no
             # line posted for their game at that run. A Doubtful player is left out of the team sum (he usually sits) but is
             # still scaled and graded if he plays, like everyone else
-            missing = sorted({tm for rr, tm in zip(df.run, df.tm) if (rr, tm) not in TDF})
+            missing = sorted({tm for rr, tm in zip(al.run, al.tm) if (rr, tm) not in TDF})
             wk["top_down_test"] = {"n": int(len(t)), "teams": len(used), "teams_missing": missing, "k": TD_K, "k_week": round(kw, 3), "a": TD_A, "b": TD_B,
                                    "power": TD_POW, "played_share": round(float(np.median(sh)), 3) if sh else None,
                                    "factor": round(float(np.median([TDF[k][0] for k in used])), 3),
                                    "final": grade(t, ["ours", "ours_td", "ours_tdk", "ours_tdw", "sleeper", "blend", "blend_td", "blend_tdk", "blend_tdw"])}
             if sh:
                 kseen.setdefault(season, []).append(float(np.median(sh)))
-        t = df.dropna(subset=["blend_tdg"]) if "blend_tdg" in df.columns else pd.DataFrame()
+        t = al[al.stat].dropna(subset=["blend_tdg"]) if "blend_tdg" in al.columns else pd.DataFrame()
         if len(t):   # same players for every column; played share per group = what the players who played were projected / group sum
             used = {(rr, tm, g) for rr, tm, g in zip(t.run, t.tm, t.grp)}
             # every snapshot player in the group sum who recorded a stat line (one-source players too, as in the lab)
             pl, byrun = {}, {sn["run"]: sn["p"] for sn in snaps}
             for (rr, tm, g) in used:
-                pl[(rr, tm, g)] = sum(page_num(x, w) or 0.0 for sid, x in byrun[rr].items() if sid in act and x[5] == tm and x[6] in TIERS
+                pl[(rr, tm, g)] = sum(page_num(x, w) or 0.0 for sid, x in byrun[rr].items() if sid in stat and x[5] == tm and x[6] in TIERS
                                       and ("run" if x[6] == "RB" else "pass") == g and not str(x[4]).startswith(OUT_ST + ("Doubtful",)))
             sh = {g: [pl[k] / TDG[k][1] for k in used if k[2] == g] for g in ("run", "pass")}
             wk["top_down_blend_test"] = {"n": int(len(t)), "teams": len({(rr, tm) for rr, tm, _ in used}),
-                                         "teams_missing": sorted({tm for rr, tm, g in zip(df.run, df.tm, np.where(df.pos == "RB", "run", "pass")) if (rr, tm, g) not in TDG}),
+                                         "teams_missing": sorted({tm for rr, tm, g in zip(al.run, al.tm, np.where(al.pos == "RB", "run", "pass")) if (rr, tm, g) not in TDG}),
                                          "coef": {g: [round(x, 4) for x in tcoef[g]] for g in tcoef}, "fit": f"{TDG_FIRST}-{season - 1}", "k": TDG_K, "k_totals": TDG_KM, "power": 0.5,
                                          "played_share": {g: round(float(np.median(v)), 3) for g, v in sh.items() if v},
                                          "factor": {g: round(float(np.median([(TDG[k][0] / (TDG[k][1] * TDG_K[g])) ** 0.5 for k in used if k[2] == g])), 3) for g in ("run", "pass") if any(k[2] == g for k in used)},

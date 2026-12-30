@@ -1,10 +1,40 @@
 # Weekly projections
 
-`build_proj.py` writes `data/proj.json` (run by `.github/workflows/proj-refresh.yml` Thu / Sat / Sun in season, and on Tuesdays by `.github/workflows/stats-refresh.yml`, right after the stats build and before the Weekly Report).
-The page (Stats tab → Projections, League tab → Matchups) blends it with Sleeper's own projection in each league's scoring:
+`build_proj.py` writes `data/proj.json` (run by `.github/workflows/proj-refresh.yml` Mon / Thu / Fri / Sat / Sun in season, and on Tuesdays by `.github/workflows/stats-refresh.yml`, right after the stats build and before the Weekly Report).
+The page (Stats tab → Projections, League tab → Matchups) shows, since Dec 22 2026, a learned mix of ours and Sleeper's (`mix.py`, `mix_model.json`; NUMBERS N176–N179):
 
-    final = Sleeper (league scoring) + w × (ours − Sleeper (PPR))        QBs in 6-pt passing TD leagues use the 6-pt versions
-    w (our share): QB 0.6, RB 0.25, WR 0.3, TE 0.45
+    step 1  = Sleeper + w × (ours − Sleeper)      full PPR, QBs at −2 an interception; w (our share): QB 0.6, RB 0.25, WR 0.3, TE 0.45
+    shown   = step 1 + a learned correction       half ridge, half boosted trees, fit on 2018–2025 to what step 1 missed
+    "m"     = shown − Sleeper                     written to proj.json; the page adds it to Sleeper's live number in the league's scoring
+                                                  (QBs where a passing TD pays 5+: scaled by Sleeper's 6-point number over its 4-point one)
+
+- **Team context** (Dec 24 2026; `team_context.py`, `mix_model_team.json`; NUMBERS N220–N224; scripts/backtests/dec24_day): the correction also reads his team. Sleeper's feed added up by team against the betting line and
+  against itself, his share of it, teammates out or back (weekly rosters, the injury report, Sleeper's reserve tags), this week's QB against the team's QBs so far (Sleeper's past weeks, read once each and kept in
+  data/projlog/qbs), rest days. No feed or an error: the log says so and the mix runs on `mix_model.json`, the Dec 22 model. No roster file: those inputs are blank. `PROJ_TEAM_OFF=1` turns it off.
+- **Fallback:** no "m" in the file (an older build, a failed step, `PROJ_MIX_OFF=1`) and the page shows step 1, the number it showed before; QBs in 6-point leagues then use the
+  6-point versions of both sides. An input the model expects and the build doesn't have (`check_inputs`) also switches the mix off for that run, and the log names it.
+- **The weather** (Dec 23 2026; `wx.py`; NUMBERS N203, N205, N206; scripts/backtests/weather_proj): from 36 hours before kickoff, each kind of weather in a game's forecast moves QB, RB, WR, TE and K by a share of what
+  it has done to that position since 2000. Written as "wx": {built, games, adj: {team: percents}}; the page multiplies Proj by it in any scoring. Ranges, the logs and Streamers take it from there; D/ST has none.
+  A game under way keeps what the last run gave it. One request to Open-Meteo a run; no answer = the last run's numbers for up to 24 hours, else none. `PROJ_WX_OFF=1` turns it off. The older WR-only rain (`weather.py`) stays a shadow log: `PROJ_WEATHER_WR=1` on top
+  would count rain twice.
+- **His next game, for the usage forecast** (Dec 24 2026; `next_game` → `data/next-game.json`; NUMBERS N225): Sleeper's full-PPR number for the coming week, RB / WR / TE, and the teams that play. The Stats tab's ≈ PPG reads it
+  when it is for the week after the stats on file, and shows the number without it otherwise.
+- **The Weather tab's schedule** (`build_venues.py` → `data/venues.json`): every game's kickoff and stadium, from the same games.csv. New stadium: add its coordinates to stadiums.json.
+- **Later in the week** (`carry_over`): teams that have played keep their p, m, r and weather from the earlier run, so their number doesn't change after kickoff. "mix" describes this run only.
+  `tm` in the file is the team each number was made for (Dec 28 2026): a number is kept when that team's game is over, not when the team he is on today has played. A player whose new team has no game left this week (`no_game_left`) gets no number.
+- **The expert consensus** (Dec 28 2026; `CONSENSUS_ON`, `mix.pick_model`, `mix_model_team_cons.json`; NUMBERS N237, N177; scripts/backtests/proj_dec28): a third source between the two steps, with team context kept on.
+  `consensus_ranks` reads FantasyPros' weekly ranks from DynastyProcess's public copy (`fetch_fp_ecr.py`). This week's ranks in: the model fit with them. No rank for any player Sleeper projects (the list is still last week's, the feed
+  is down, every ranked team has kicked off): `mix_model_team.json` and no ranks, the number from before. No team context: `mix_model.json`, with the ranks if any. "mix" in the file says which: `consensus`,
+  `ranked`, `scraped`, `form`. The run log (data/projlog) keeps the number the run would have shown with the ranks off (field 11) and which fitted mix made it. `PROJ_CONSENSUS_OFF=1` turns it off. The owner turned it on Dec 28; the publisher's terms want permission, which is not on record (N177).
+- **Tested** (scripts/backtests/stack_lab; games with an offensive snap that Sleeper projected above 0): squared error against step 1 −0.136 [−0.194, −0.076] on 2022–2025 (4 of 4
+  seasons) and −0.162 [−0.321, −0.004] in 2026 Weeks 1–15; close start/sit pairs 57.3% right, against 57.0% for step 1 and 56.5% for Sleeper, 2022–2026.
+- **Tested with team context** (dec24_day, the same games): −0.150 [−0.200, −0.099] against the Dec 22 version on 2022–2025 (4 of 4), −0.040 [−0.142, +0.051] in 2026 Weeks 1–15; pairs 57.5% right against Sleeper's 56.4%, 2022–2026.
+- **Tested with the consensus and team context** (proj_dec28, the same games, as built): −0.144 [−0.222, −0.065] against the Dec 24 version on 2022–2025 (4 of 4), −0.177 [−0.341, −0.020] in 2026 Weeks 1–15; pairs 57.3% right
+  against Sleeper's 55.9%, and 57.35% against the Dec 24 version's 56.93%, 2022–2026. Those seasons had been used before; 2026 Weeks 16–18 and 2027 are its first fresh test.
+- **Refit** each January: `scripts/backtests/stack_lab/export_model.py` writes mix_model.json; `make_fixture.py` rewrites the test's fixture from the same fit. Then dec24_day: `wk_module.py build`, `export_team.py` (mix_model_team.json and its fixture). Then proj_dec28: `export_cons.py export` (mix_model_team_cons.json and its fixture; it stops if the page's code and the fit disagree) and `page_rates.py run` (the rates the page prints).
+- **Retractable roofs** (N180): nflverse leaves them blank until the game is over; an upcoming one counts as closed (`fill_roofs`, here and in build_lines.py).
+
+The tables below are from the two weeks before that, for step 1 ("Blend") and our own number.
 
 ## Backtest (Dec 2026)
 
@@ -33,13 +63,14 @@ Against Sleeper (their archived weekly projections, players both projected):
 
 (2025: ours 4.75, Sleeper 4.70, blend 4.59. Fit QB share was 0.8; 2026 preferred 0.5, shipped 0.6.)
 
-Tried and dropped: wind / temperature (worse), bigger boosting (same), boosting alone (worse), absolute-error loss
+Tried and dropped: wind / temperature as inputs to our own model (worse; the weather is applied to the shown number instead, above), bigger boosting (same), boosting alone (worse), absolute-error loss
 (−0.1 MAE only by projecting ~0.5 low: bad for matchup totals). Kept: TEs trained on all positions (start/sit 55.6 → 57.8%).
 
 Priors: the position prior (QB 15.5, RB 8.5, WR 8.5, TE 6.5), the 4-game baseline pull and the 4-game schedule-edge
-pull are hand-set and untested (NUMBERS.md P1–P3; tests are NOTES J16).
+pull are hand-set; the Dec 18 lab tried alternatives (NUMBERS.md P1–P3) and none changed the result enough to matter.
 
-Caveats: nflverse lines are closing lines, so live accuracy will be a little worse. Players ruled Out / Doubtful
+Caveats: nflverse lines are closing lines, so live accuracy will be a little worse. The own-injury and teammate-out inputs use the final report,
+which Tuesday–Thursday runs don't have yet (Fable review 5), so the backtest describes the week's last run. Players ruled Out / Doubtful
 get no projection; Sleeper injury status Out / IR / Suspended / PUP sets the projection to 0.
 
 ## Live scorecard (from Week 13, 2026)
@@ -47,7 +78,9 @@ get no projection; Sleeper injury status Out / IR / Suspended / PUP sets the pro
 `build_proj.py` freezes each run's projections (ours + Sleeper's, with Sleeper's injury status) in
 `data/projlog/<season>-w<week>.json`. `scorecard.py` grades every finished week into `data/proj-scorecard.json`:
 each team from its last snapshot before its own kickoff, players listed Out / IR / Suspended / PUP dropped, MAE /
-RMSE / bias / start-sit by position for ours, Sleeper and the blend (QBs also at 6-pt passing TDs), plus the week's
+RMSE / bias / start-sit by position for ours, Sleeper and step 1 ("blend"; from the first run that logs it, "mix" grades the shown number beside them on the same players) (QBs also at 6-pt passing TDs). A QB's Sleeper PPR is graded at
+−2 per interception like the page (pts_ppr − pass_int; snapshots from Dec 20 carry pass_int, earlier weeks stay on
+Sleeper's −1 and are counted in `qb_int_rule`); each snapshot stamps its model (training window, commit), plus the week's
 first (usually Tuesday) snapshot vs the final one on the same players. Week 13: KC / LAR played Thursday before the
 first snapshot, so they're skipped.
 
@@ -57,11 +90,21 @@ first snapshot, so they're skipped.
 runs. Stats → Schedule Edge uses it for D/ST and K: a posted line gives the implied team totals; games without one use
 team ratings from each team's last 6 posted lines (+0.8 home). Backtest 2016–2025 (each season fit on earlier ones):
 D/ST weekly ranking 0.31 with the line vs 0.23 without; 4-week windows 0.30 vs 0.23 (better in 99.8% of season
-bootstraps). K: implied team total + dome + team kicking pace 0.17 vs 0.10 for pace alone.
+bootstraps). K, second version (Dec 22 2026, scripts/backtests/kdst_v2): implied team total, spread, fixed dome, outdoors from Week 13 on and
+team kicking pace; pairs 56.8% vs 56.3% for the first version (no spread, no cold) over 2004-2025, 18 of 22 seasons.
 
-Graded against Sleeper's archived projections (api.sleeper.com/projections, pts_std), 2023-2025 Weeks 4-18, 45 weeks,
-our models fit only on earlier seasons (standard scoring; rank = within-week Spearman; pairs = share of two-team
-comparisons ordered right):
+Graded against Sleeper's archived projections (api.sleeper.com/projections, pts_std) and the weekly expert consensus (Friday ranks), our formulas
+refit for each season on earlier ones (standard scoring as Sleeper pays it; rank = within-week Spearman; pairs = share of two-team comparisons ordered
+right; scripts/backtests/kdst_v2/out/bench.txt):
+
+| Weeks 3+ | Rank | Pairs | Seasons ours better |
+|---|---|---|---|
+| K, 2018-2025: ours / Sleeper | 0.162 / 0.111 | 56.0% / 53.9% | 7 of 8 |
+| K, Oct 2020-2025: ours / experts | 0.162 / 0.148 | 55.8% / 55.4% | 5 of 6 |
+| D/ST, 2018-2025: ours / Sleeper | 0.279 / 0.258 | 60.3% / 59.6% | 7 of 8 |
+| D/ST, Oct 2020-2025: ours / experts | 0.266 / 0.252 | 59.9% / 59.4% | 5 of 6 |
+
+The first grading (early December: 2023-2025 Weeks 4-18, the first kicker version, before the scoring fixes):
 
 | | Rank | Pairs | Avg miss |
 |---|---|---|---|

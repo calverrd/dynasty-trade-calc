@@ -1,0 +1,8 @@
+two 2011-2023 414 WRs | new: 14+ 0.2481 12+ 0.3164 all 0.2938 AUC14 0.834 | january: 14+ 0.2630 12+ 0.3266 all 0.3020 AUC14 0.791 | current: 14+ 0.2519 12+ 0.3243 all 0.2994 AUC14 0.822
+    new - january: 14+ -0.0149, better in 8 of 13; all marks -0.0082, better in 9
+    new - current: 14+ -0.0038, better in 8 of 13; all marks -0.0056, better in 9
+    largest gap between these odds and wr_odds.csv, in points: 0.03 on 414
+any 2011-2023 414 WRs | new: 14+ 0.3429 12+ 0.3946 all 0.3624 AUC14 0.845 | january: 14+ 0.3571 12+ 0.4020 all 0.3728 AUC14 0.828 | current: 14+ 0.3531 12+ 0.4016 all 0.3701 AUC14 0.837
+    new - january: 14+ -0.0141, better in 8 of 13; all marks -0.0104, better in 9
+    new - current: 14+ -0.0102, better in 8 of 13; all marks -0.0077, better in 10
+    largest gap between these odds and wr_odds.csv, in points: 0.026 on 414

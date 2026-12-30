@@ -6,6 +6,10 @@
 //     (DEF_STD_SC / K_STD_SC) even when its settings carry its own (A gets made-up DEF / K keys to prove it)
 //   - Stats -> Projections has the K pill
 //   - the header search lists a D/ST
+//   - (Dec 22) the page's kicker and D/ST projections, every team, this week through Week 18, equal scripts/proj/kdst_log.py ours() in standard scoring (Dec 23: this week's kickers by the weather in proj.json, as the script's own log has them)
+//     (the number the live record grades), to the two decimals the script keeps; and in a league that pays kickers 1.5x, the kicker number is 1.5x
+//   - (Dec 22) a league that pays for fourth-down stops (B: 2 each) gets them: every past D/ST game against the season file's rows by hand, a file with no stop4
+//     column scored as before, every team's projection up and the league average up by 2 x the stops a game
 //   - League -> Matchups reads exactly as it did on the page before the change (served as /before.html): starter totals
 //     still count the league's own slots only (Week 13, a played week with scores: not an empty state)
 // The schedule is made up from the stats file's own week / team / opponent rows (offline there is no Sleeper schedule).
@@ -13,7 +17,7 @@
 // (--before: the page to compare Matchups against; default git's HEAD copy while index.html has uncommitted changes, else
 // that part is skipped with a note. Run with --index <old index.html> as the page
 // under test for the negative control: the page before Dec 17 fails the pill, label and search checks in league A)
-import http from 'http'; import fs from 'fs'; import path from 'path'; import { execSync } from 'child_process';
+import http from 'http'; import fs from 'fs'; import path from 'path'; import { execSync, execFileSync } from 'child_process';
 import { buildLeague } from './fixture.mjs';
 
 const args = process.argv.slice(2), opt = k => (args.includes(k) ? path.resolve(args[args.indexOf(k) + 1]) : null);
@@ -54,7 +58,7 @@ async function open(file, kd, width) {
   const lg = body[`/league/${L}`];
   if (kd) lg.roster_positions = [...lg.roster_positions.filter(s => s !== 'BN' && s !== 'IR'), 'K', 'DEF', ...lg.roster_positions.filter(s => s === 'BN' || s === 'IR')];
   // both leagues carry made-up DEF / K keys off Sleeper's standard, so the test can see whose keys score them
-  Object.assign(lg.scoring_settings, { sack: 1.5, int: 3, pts_allow_0: 12, fgm_50p: 6, xpm: 1.5 });
+  Object.assign(lg.scoring_settings, { sack: 1.5, int: 3, pts_allow_0: 12, fgm_50p: 6, xpm: 1.5, def_4_and_stop: 2 });
   const slots = lg.roster_positions.filter(s => !['BN', 'IR', 'TAXI'].includes(s));
   const saved = [{ id: L, name: 'Test League', numTeams: 12, isSf: true, ppr: 1, tep: 0, rounds: 4, slots, me: 'Team1', qbValMode: 'sf', playoffTeams: 6, playoffWeekStart: 15 }];
   const ctx = await browser.newContext({ viewport: { width, height: 900 } }), page = await ctx.newPage(), errs = [];
@@ -93,6 +97,15 @@ for (const [kd, name] of [[false, 'A (no K / DEF slot)'], [true, 'B (starts a K 
     ok(`${tag}: the D/ST view stays on D/ST and lists teams`, d.pos === 'DST' && d.rows >= (width < 640 ? 12 : 28), `${d.pos} ${d.rows} rows`);
     ok(`${tag}: D/ST label ${kd ? 'has no' : 'says'} "doesn't start a D/ST"`, /doesn't start a D\/ST/.test(d.dsc.label) === !kd, d.dsc.label);
     ok(`${tag}: D/ST scored on ${kd ? "the league's own" : 'standard'} keys`, kd ? d.dsc.sc.sack === 1.5 : d.dsc.sc.sack === 1 && d.dsc.sc.int === 2, JSON.stringify(d.dsc.sc).slice(0, 120));
+    if (kd && width === 1280) {   // fourth-down stops
+      const F0 = SF.def, col = c => F0.cols.indexOf(c), hand = F0.rows.map(r => 1.5 * r[col('sack')] + 3 * r[col('int')] + (r[col('pa')] <= 0 ? 12 : 0) + 2 * r[col('stop4')]), per = F0.rows.reduce((a, r) => a + r[col('stop4')], 0) / F0.rows.length;
+      const z = JSON.parse(await ev(`(async () => { linesLoad(); for (let i = 0; i < 60 && !LINES.data; i++) await new Promise(r => setTimeout(r, 200)); const F = STATS.files[STATS.index.current], sc = defScoringNow().sc, no = { ...sc, def_4_and_stop: 0 }, LX = linesIdx(), A = dstProjector(F, sc, false, LX), B = dstProjector(F, no, false, LX), d = [];
+        (LINES.data.g || []).filter(a => a[0] >= ${lastW + 1}).forEach(a => [[teamKey(a[1]), teamKey(a[2])], [teamKey(a[2]), teamKey(a[1])]].forEach(([t, v]) => { const x = A.projOf(t, v, a[0]), y = B.projOf(t, v, a[0]); if (x && y) d.push(x.pj - y.pj); }));
+        const strip = r => { const { stop4, ...x } = r; return x; }; return JSON.stringify({ key: sc.def_4_and_stop, pts: F.def.map(r => defPoints(r, sc)), old: F.def.every(r => defPoints(strip(r), sc) === defPoints(r, no)), lg: A.lgAvg - B.lgAvg, d }); })()`)), off = hand.filter((h, i) => Math.abs(h - z.pts[i]) > 1e-9).length;
+      ok(`${tag}: fourth-down stops score in every past game, ${hand.length} by hand`, z.key === 2 && hand.length > 100 && per > 0.3 && !off, `key ${z.key}, ${per} a game, ${off} differ`);
+      ok(`${tag}: a file with no stop4 column scores as before`, z.old);
+      ok(`${tag}: every projection is higher, the league average by 2 x the stops a game (${z.lg.toFixed(2)})`, z.d.length >= 60 && z.d.every(x => x > 0) && Math.abs(z.lg - 2 * per) < 1e-9, `${z.d.length} ${Math.min(...z.d)} ${z.lg} ${2 * per}`);
+    }
     const k = await edge(ev, 'K');
     ok(`${tag}: the K view stays on K and lists teams`, k.pos === 'K' && k.rows >= (width < 640 ? 12 : 28), `${k.pos} ${k.rows} rows`);
     ok(`${tag}: K label ${kd ? 'has no' : 'says'} "doesn't start a K"`, /doesn't start a K/.test(k.ksc.label) === !kd, k.ksc.label);
@@ -100,6 +113,17 @@ for (const [kd, name] of [[false, 'A (no K / DEF slot)'], [true, 'B (starts a K 
     const pj = await ev(`(async () => { switchTab('stats'); STV.sub = 'proj'; renderStats(); for (let i = 0; i < 40 && !PROJ.doc; i++) await new Promise(r => setTimeout(r, 250)); renderStats();
       return JSON.stringify({ doc: !!PROJ.doc, pills: [...document.querySelectorAll('[data-projpos]')].map(b => b.dataset.projpos) }); })()`).then(JSON.parse);
     ok(`${tag}: Projections has the K pill`, pj.doc ? pj.pills.includes('K') : false, JSON.stringify(pj));
+    if (!kd && width === 1280) {   // the page against the script, all teams and weeks left
+      const py = `import sys, json, importlib.util\nsys.argv=['kdst_log.py','/none','data']\ns=importlib.util.spec_from_file_location('m','scripts/proj/kdst_log.py'); m=importlib.util.module_from_spec(s); s.loader.exec_module(m)\np=json.load(open('data/proj.json')); print(json.dumps({'wx':(p.get('wx') or {}).get('adj') or {},'s':int(p['season']),'w':int(p['week']),'o':{w:m.ours(int(p['season']),w) for w in range(int(p['week']),19)}}))`;
+      const S = JSON.parse(execFileSync('python3', ['-c', py], { cwd: ROOT, maxBuffer: 16 << 20 }).toString());
+      const P = await ev(`(async () => { linesLoad(); for (let i = 0; i < 60 && !LINES.data; i++) await new Promise(r => setTimeout(r, 200)); const F = STATS.files[STATS.index.current], LX = linesIdx(), K = kProjector(F, K_STD_SC, false), D = dstProjector(F, DEF_STD_SC, false, LX), x15 = Object.fromEntries(Object.entries(K_STD_SC).map(([a, b]) => [a, b * 1.5])), K15 = kProjector(F, x15, false), o = {};
+        (LINES.data.g || []).forEach(a => [[teamKey(a[1]), teamKey(a[2])], [teamKey(a[2]), teamKey(a[1])]].forEach(([t, v]) => { const k = K.projOf(t, v, a[0]), d = D.projOf(t, v, a[0]), k15 = K15.projOf(t, v, a[0]); o[a[0] + '|' + t] = [k && k.pj, d && d.pj, k15 && k15.pj]; })); return JSON.stringify(o); })()`).then(JSON.parse);
+      let n = 0, bk = 0, bd = 0, b15 = 0, worst = '';
+      Object.entries(S.o).forEach(([w, T]) => Object.entries(T).forEach(([t, v]) => { const g = P[`${w}|${t === 'LA' ? 'LAR' : t}`], want = v[0] * (1 + (+w === S.w && S.wx[t] ? S.wx[t].K : 0) / 100); n++; if (!g || Math.abs(g[0] - want) > 0.00501) { bk++; worst = `K ${w} ${t} page ${g && g[0]} script ${want}`; } if (!g || Math.abs(g[1] - v[1]) > 0.00501) { bd++; worst = `D/ST ${w} ${t} page ${g && g[1]} script ${v[1]}`; } if (!g || Math.abs(g[2] - 1.5 * g[0]) > 1e-6) b15++; }));
+      ok(`${tag}: kicker projections = the script's, ${n} team-games from Week ${S.w} on`, n >= 60 && !bk, `${bk} differ, ${worst}`);
+      ok(`${tag}: D/ST projections = the script's, ${n} team-games`, n >= 60 && !bd, `${bd} differ, ${worst}`);
+      ok(`${tag}: kickers paid 1.5x project 1.5x`, n >= 60 && !b15, b15);
+    }
     const hs = await ev(`(async () => { const d = KDEF_SEARCH.find(x => x.pos !== 'K'); document.querySelector('[data-nlsearch]')?.click(); await new Promise(r => setTimeout(r, 300));
       const inp = document.getElementById('nlPalInput'); if (!inp) return JSON.stringify({ skip: 1 });
       const q = d.name.replace(' D/ST', ''); inp.value = q; inp.dispatchEvent(new Event('input', { bubbles: true })); await new Promise(r => setTimeout(r, 250));

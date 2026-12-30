@@ -33,7 +33,7 @@ P3 is one. It is not run; the text below stays for the record.
 
 ## Lab F: the K / D/ST early-season prior (Stage 2.5 item F)
 
-**Run Dec 18 2026: failed for K and D/ST** (out/lab_f.txt). This heading said "never run" until Dec 21; the January re-run below is dropped.
+**Run Dec 18 2026: failed for K and D/ST** (out/lab_f.txt; NUMBERS P11, P13). This heading said "never run" until Dec 21; the January re-run below is dropped.
 
 **Changed Dec 21 (Fable review 9; owner: K / D/ST is its own dataset).** Lab F's kicker part and the kicker lab
 (k_drive_stall) both change the kicker's early-season level, and Lab F scored 2026, the kicker lab's holdout.

@@ -1,0 +1,28 @@
+
+BEST-TWO AVERAGE, classes 2011-2023, each held out, trained on 2011-2023 only
+  v3                                     error 14+ 0.2481 12+ 0.3164 all 0.2938 AUC14 0.833 AUC12 0.844
+  today (rank, declare, breakout)        error 14+ 0.2519 12+ 0.3242 all 0.2994 AUC14 0.822 AUC12 0.839 | v3 minus it: 14 -0.0038 [-0.0112,+0.0040] 8/13  12 -0.0079 [-0.0151,-0.0005] 8/13  all -0.0056 [-0.0096,-0.0016] 9/13
+  Jan best-two (rank, score, breakout)   error 14+ 0.2630 12+ 0.3266 all 0.3020 AUC14 0.791 AUC12 0.828 | v3 minus it: 14 -0.0149 [-0.0252,-0.0049] 8/13  12 -0.0102 [-0.0184,-0.0019] 9/13  all -0.0081 [-0.0145,-0.0019] 9/13
+  Jan EPA (today + EPA)                  error 14+ 0.2475 12+ 0.3108 all 0.2949 AUC14 0.828 AUC12 0.852 | v3 minus it: 14 +0.0007 [-0.0133,+0.0145] 6/13  12 +0.0055 [-0.0078,+0.0183] 6/13  all -0.0011 [-0.0077,+0.0049] 7/13
+BEST-TWO AVERAGE, classes 2005-2010, all trained on 2011-2023 (v3 was designed after seeing these; the January models never saw them)
+  v3                                     error 14+ 0.1906 12+ 0.2834 all 0.2860 AUC14 0.808 AUC12 0.827
+  today (rank, declare, breakout)        error 14+ 0.1883 12+ 0.2915 all 0.2913 AUC14 0.804 AUC12 0.824 | v3 minus it: 14 +0.0024 [-0.0094,+0.0133] 3/6  12 -0.0081 [-0.0195,+0.0049] 5/6  all -0.0053 [-0.0135,+0.0024] 3/6
+  Jan EPA (today + EPA)                  error 14+ 0.1926 12+ 0.3134 all 0.2949 AUC14 0.826 AUC12 0.787 | v3 minus it: 14 -0.0020 [-0.0187,+0.0136] 4/6  12 -0.0301 [-0.0704,+0.0120] 4/6  all -0.0089 [-0.0216,+0.0043] 4/6
+BEST-TWO AVERAGE, classes 2008-2010, all trained on 2011-2023 (v3 was designed after seeing these; the January models never saw them)
+  v3                                     error 14+ 0.1812 12+ 0.3026 all 0.2834 AUC14 0.902 AUC12 0.861
+  today (rank, declare, breakout)        error 14+ 0.1786 12+ 0.3245 all 0.2899 AUC14 0.915 AUC12 0.849 | v3 minus it: 14 +0.0026 [-0.0033,+0.0081] 2/3  12 -0.0219 [-0.0275,-0.0158] 3/3  all -0.0065 [-0.0116,-0.0011] 2/3
+  Jan EPA (today + EPA)                  error 14+ 0.1872 12+ 0.3810 all 0.3096 AUC14 0.889 AUC12 0.749 | v3 minus it: 14 -0.0060 [-0.0084,-0.0035] 3/3  12 -0.0784 [-0.0898,-0.0672] 3/3  all -0.0262 [-0.0315,-0.0206] 3/3
+
+ONE SEASON, classes 2011-2023, each held out, trained on 2011-2023 only
+  v3                                     error 14+ 0.2954 12+ 0.3535 all 0.3324 AUC14 0.853 AUC12 0.852
+  today (rank, declare, breakout)        error 14+ 0.3056 12+ 0.3618 all 0.3388 AUC14 0.845 AUC12 0.845 | v3 minus it: 14 -0.0102 [-0.0176,-0.0028] 10/13  12 -0.0083 [-0.0181,+0.0019] 9/13  all -0.0063 [-0.0095,-0.0031] 10/13
+  Jan best-two (rank, score, breakout)   error 14+ 0.3177 12+ 0.3630 all 0.3426 AUC14 0.824 AUC12 0.839 | v3 minus it: 14 -0.0222 [-0.0341,-0.0108] 11/13  12 -0.0096 [-0.0218,+0.0025] 6/13  all -0.0101 [-0.0158,-0.0045] 10/13
+  Jan EPA (today + EPA)                  error 14+ 0.2924 12+ 0.3560 all 0.3352 AUC14 0.857 AUC12 0.845 | v3 minus it: 14 +0.0030 [-0.0133,+0.0171] 5/13  12 -0.0025 [-0.0124,+0.0069] 7/13  all -0.0027 [-0.0080,+0.0021] 7/13
+ONE SEASON, classes 2005-2010, all trained on 2011-2023 (v3 was designed after seeing these; the January models never saw them)
+  v3                                     error 14+ 0.2684 12+ 0.3516 all 0.3366 AUC14 0.828 AUC12 0.788
+  today (rank, declare, breakout)        error 14+ 0.2795 12+ 0.3592 all 0.3434 AUC14 0.810 AUC12 0.770 | v3 minus it: 14 -0.0111 [-0.0202,-0.0005] 5/6  12 -0.0076 [-0.0231,+0.0075] 4/6  all -0.0068 [-0.0139,+0.0003] 4/6
+  Jan EPA (today + EPA)                  error 14+ 0.2822 12+ 0.3678 all 0.3414 AUC14 0.830 AUC12 0.768 | v3 minus it: 14 -0.0137 [-0.0438,+0.0171] 4/6  12 -0.0162 [-0.0402,+0.0102] 4/6  all -0.0048 [-0.0166,+0.0072] 3/6
+ONE SEASON, classes 2008-2010, all trained on 2011-2023 (v3 was designed after seeing these; the January models never saw them)
+  v3                                     error 14+ 0.2665 12+ 0.3424 all 0.3391 AUC14 0.851 AUC12 0.831
+  today (rank, declare, breakout)        error 14+ 0.2839 12+ 0.3643 all 0.3455 AUC14 0.838 AUC12 0.805 | v3 minus it: 14 -0.0174 [-0.0241,-0.0102] 3/3  12 -0.0218 [-0.0374,-0.0049] 3/3  all -0.0064 [-0.0124,-0.0000] 2/3
+  Jan EPA (today + EPA)                  error 14+ 0.3092 12+ 0.3907 all 0.3597 AUC14 0.830 AUC12 0.781 | v3 minus it: 14 -0.0426 [-0.0626,-0.0214] 3/3  12 -0.0482 [-0.0555,-0.0409] 3/3  all -0.0206 [-0.0259,-0.0149] 3/3

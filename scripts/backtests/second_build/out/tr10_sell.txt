@@ -1,0 +1,22 @@
+   base seasons 2015-2024: {'RB': 244, 'WR': 342, 'TE': 114} medians {'RB': 14.9, 'WR': 15.0, 'TE': 14.4}
+  PASS every cell's repeats and players: 72 compared, 72 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS the three medians: 3 compared, 3 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League A: badges on the chart 16 (3 without odds: under 8 games this season), flagged by me 16, the same player and badge 16; only on the page []; only mine []
+  PASS League A: the percent on each badge: 13 compared, 13 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League A: the count beside a thin cell: 10 compared, 10 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League B: badges on the chart 16 (3 without odds: under 8 games this season), flagged by me 16, the same player and badge 16; only on the page []; only mine []
+  PASS League B: the percent on each badge: 13 compared, 13 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League B: the count beside a thin cell: 10 compared, 10 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League C: badges on the chart 16 (3 without odds: under 8 games this season), flagged by me 16, the same player and badge 16; only on the page []; only mine []
+  PASS League C: the percent on each badge: 13 compared, 13 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League C: the count beside a thin cell: 10 compared, 10 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League D: badges on the chart 16 (3 without odds: under 8 games this season), flagged by me 16, the same player and badge 16; only on the page []; only mine []
+  PASS League D: the percent on each badge: 13 compared, 13 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League D: the count beside a thin cell: 10 compared, 10 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League E: badges on the chart 16 (3 without odds: under 8 games this season), flagged by me 16, the same player and badge 16; only on the page []; only mine []
+  PASS League E: the percent on each badge: 13 compared, 13 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League E: the count beside a thin cell: 10 compared, 10 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League F: badges on the chart 16 (3 without odds: under 8 games this season), flagged by me 16, the same player and badge 16; only on the page []; only mine []
+  PASS League F: the percent on each badge: 13 compared, 13 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League F: the count beside a thin cell: 10 compared, 10 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+   McCaffrey's cell, backs 28 or older over the median, the oldest first (age, PPG, did it again): [(31, 17.8, False, 'Raheem Mostert', 2023), (30, 19.8, True, 'Derrick Henry', 2024), (30, 16.3, False, 'Adrian Peterson', 2015), (30, 15.2, False, 'Danny Woodhead', 2015), (29, 18.9, False, 'Alvin Kamara', 2024), (29, 16.5, True, 'Matt Forte', 2015), (29, 16.5, False, 'LeSean McCoy', 2017), (29, 16.2, False, 'Mark Ingram', 2019), (29, 15.9, False, 'James Conner', 2024), (28, 19.9, True, 'LeSean McCoy', 2016), (28, 18.9, True, 'Derrick Henry', 2022), (28, 18.4, False, 'DeMarco Murray', 2016), (28, 17.9, True, 'Alvin Kamara', 2023), (28, 17.2, False, 'Joe Mixon', 2024), (28, 15.5, True, 'James Conner', 2023), (28, 15.0, False, 'David Johnson', 2020)]

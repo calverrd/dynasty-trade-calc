@@ -1,0 +1,15 @@
+two at or above: {60: (1, 100), 50: (4, 75), 45: (7, 57), 40: (10, 60), 35: (17, 41), 30: (30, 40), 25: (45, 33), 20: (64, 30), 15: (84, 27), 10: (120, 24), 5: (195, 18)}
+   [35, 20, 10, 5] n [17, 47, 56, 75, 219] said [45, 27, 14, 7, 3] hit [41, 26, 18, 9, 1] 12+ [59, 36, 32, 16, 2] | above the next in % of resamples [93, 83, 88, 100]
+   [40, 20, 10, 5] n [10, 54, 56, 75, 219] said [50, 28, 14, 7, 3] hit [60, 24, 18, 9, 1] 12+ [80, 35, 32, 16, 2] | above the next in % of resamples [96, 76, 88, 100]
+   [30, 20, 10, 5] n [30, 34, 56, 75, 219] said [40, 25, 14, 7, 3] hit [40, 21, 18, 9, 1] 12+ [53, 32, 32, 16, 2] | above the next in % of resamples [93, 59, 88, 100]
+   [30, 15, 5] n [30, 54, 111, 219] said [40, 22, 9, 3] hit [40, 20, 12, 1] 12+ [53, 37, 19, 2] | above the next in % of resamples [94, 92, 100]
+   [50, 25, 10] n [4, 41, 75, 294] said [59, 33, 16, 4] hit [75, 29, 19, 3] 12+ [100, 41, 32, 5] | above the next in % of resamples [96, 83, 100]
+   [35, 20, 10] n [17, 47, 56, 294] said [45, 27, 14, 4] hit [41, 26, 18, 3] 12+ [59, 36, 32, 5] | above the next in % of resamples [93, 83, 100]
+   2027: [('Jeremiah Smith', 59), ('Charlie Becker', 34), ('Nick Marsh', 33), ('Cam Coleman', 25), ('KJ Duff', 23), ('Ryan Coleman-Williams', 18), ('Jackson Harris', 17), ('Wyatt Young', 16), ('Ryan Wingo', 13), ('Mario Craver', 11), ('Reed Harris', 9), ('Bryant Wesco Jr', 7), ('Cooper Barkate', 7), ('Griffin Wilde', 7)]
+one at or above: {70: (3, 100), 60: (7, 86), 50: (19, 63), 45: (28, 61), 40: (41, 49), 35: (53, 47), 30: (68, 43), 25: (77, 43), 20: (93, 43), 15: (123, 36), 10: (161, 30), 5: (243, 22)}
+   [70, 40, 20, 10] n [3, 38, 52, 68, 253] said [78, 50, 30, 15, 4] hit [100, 45, 38, 12, 4] 12+ [100, 61, 48, 16, 7] | above the next in % of resamples [96, 69, 100, 99]
+   [60, 40, 20, 10] n [7, 34, 52, 68, 253] said [71, 48, 30, 15, 4] hit [86, 41, 38, 12, 4] 12+ [100, 56, 48, 16, 7] | above the next in % of resamples [99, 58, 100, 99]
+   [60, 35, 20, 10] n [7, 46, 40, 68, 253] said [71, 45, 27, 15, 4] hit [86, 41, 38, 12, 4] 12+ [100, 54, 48, 16, 7] | above the next in % of resamples [99, 61, 99, 99]
+   [50, 25, 10] n [19, 58, 84, 253] said [61, 37, 16, 4] hit [63, 36, 18, 4] 12+ [74, 50, 23, 7] | above the next in % of resamples [100, 100, 100]
+   [55, 30, 15, 5] n [13, 55, 55, 120, 171] said [65, 40, 21, 9, 3] hit [69, 36, 27, 8, 2] 12+ [77, 51, 33, 15, 3] | above the next in % of resamples [100, 90, 99, 100]
+   2027: [('Jeremiah Smith', 77), ('Nick Marsh', 49), ('Charlie Becker', 48), ('Cam Coleman', 39), ('KJ Duff', 37), ('Ryan Coleman-Williams', 31), ('Wyatt Young', 26), ('Jackson Harris', 23), ('Ryan Wingo', 21), ('Mario Craver', 18), ('Reed Harris', 13), ('Mike Matthews', 11), ('Bryant Wesco Jr', 11), ('Amare Thomas', 10)]

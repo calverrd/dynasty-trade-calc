@@ -1,5 +1,9 @@
 # How agents work on this project
 
+Every agent working in this repo (Gemini, Claude, Codex, Copilot, Antigravity or any other model or tool) reads
+[CLAUDE.md](CLAUDE.md) before doing anything and follows it; it says to read [NOTES.md](NOTES.md) first for how the site
+works. If this file and CLAUDE.md ever seem to disagree, CLAUDE.md wins.
+
 ## Roles
 - Builder (claude): makes the changes.
 - Checker (claude or gemini): reviews the builder's changes.

@@ -1,0 +1,5 @@
+# K2 and D2 against the live formulas (2026); 2026-12-22 16:09Z; pairs = of two teams the same week, the one projected higher scored more; ranges 95%, week clusters, 3,000 draws
+Kickers, 2026 Weeks 3-15       n   384 | pairs 53.34% vs 53.25%  +0.10 (boot mean +0.11) [-1.27, +1.56], better in 1 of 1 seasons | squared error -0.262 [-0.535, -0.036], 1 of 1
+                               mean-matched miss 3.808 vs 3.806, miss 3.797 vs 3.787 | weekly rank corr 0.089 vs 0.077 | top 5 scored 8.85 vs 9.38, top 12 8.83 vs 8.56
+D/ST, 2026 Weeks 3-15          n   384 | pairs 61.23% vs 61.77%  -0.54 (boot mean -0.54) [-1.80, +0.63], better in 0 of 1 seasons | squared error +0.280 [-0.113, +0.673], 0 of 1
+                               mean-matched miss 4.099 vs 4.113, miss 4.099 vs 4.110 | weekly rank corr 0.323 vs 0.336 | top 5 scored 8.57 vs 9.34, top 12 8.02 vs 8.10

@@ -1,0 +1,57 @@
+# Stack lab 2026 veto (Weeks 1-15): 4987 player-games, Sleeper projected > 0 and on the field; 90% with a consensus rank; ranges 95%, wider of player / season-week clusters
+                  RMSE     dMSE     MAE   bmMAE   bias   dMSE by position / by season
+inc             5.7695  +0.0000  4.1795  4.1424  +0.05   QB +0.000 RB +0.000 WR +0.000 TE +0.000 | 2026 +0.000
+sl              5.7899  +0.2358  4.1157  4.1263  -0.07   QB +0.255 RB -0.098 WR +0.383 TE +0.299 | 2026 +0.236
+oursf           5.9548  +2.1726  4.4682  4.3449  +0.30   QB +1.777 RB +3.713 WR +2.056 TE +1.146 | 2026 +2.173
+W               5.7686  -0.0106  4.1744  4.1453  +0.05   QB -0.310 RB +0.104 WR +0.002 TE -0.030 | 2026 -0.011
+E               5.7578  -0.1346  4.1738  4.1427  +0.08   QB -0.609 RB +0.076 WR -0.070 TE -0.256 | 2026 -0.135
+E+              5.7415  -0.3225  4.1236  4.1207  -0.01   QB -1.412 RB -0.240 WR -0.124 TE -0.328 | 2026 -0.322
+
+E against inc: squared error -0.1346 [-0.2999, +0.0295] (player clusters); seasons better 1/1
+   QB: -0.609 [-1.435, +0.201] n 448
+   RB: +0.076 [-0.390, +0.570] n 1170
+   WR: -0.070 [-0.317, +0.175] n 2015
+   TE: -0.256 [-0.420, -0.089] n 1354
+   bias-matched miss +0.0003; start/sit 0.5789 vs 0.5771 (10877 pairs), points lost per pair 2.951 vs 2.946
+
+E against sl: squared error -0.3704 [-0.6891, -0.0524] (player clusters); seasons better 1/1
+   QB: -0.864 [-2.754, +0.970] n 448
+   RB: +0.174 [-0.621, +1.046] n 1170
+   WR: -0.452 [-0.838, -0.065] n 2015
+   TE: -0.556 [-0.942, -0.177] n 1354
+   bias-matched miss +0.0164; start/sit 0.5793 vs 0.5741 (10877 pairs), points lost per pair 2.927 vs 2.910
+
+E+ against inc: squared error -0.3225 [-0.5095, -0.1153] (season-week clusters); seasons better 1/1
+   QB: -1.412 [-2.635, -0.348] n 448
+   RB: -0.240 [-0.659, +0.166] n 1170
+   WR: -0.124 [-0.403, +0.153] n 2015
+   TE: -0.328 [-0.550, -0.072] n 1354
+   bias-matched miss -0.0217; start/sit 0.5806 vs 0.5746 (10875 pairs), points lost per pair 2.866 vs 2.909
+
+E+ against sl: squared error -0.5583 [-0.8528, -0.2482] (player clusters); seasons better 1/1
+   QB: -1.667 [-3.252, -0.050] n 448
+   RB: -0.142 [-0.796, +0.589] n 1170
+   WR: -0.507 [-0.961, -0.087] n 2015
+   TE: -0.627 [-0.977, -0.266] n 1354
+   bias-matched miss -0.0055; start/sit 0.5846 vs 0.5768 (10877 pairs), points lost per pair 2.822 vs 2.844
+
+E+ against E: squared error -0.1879 [-0.3575, -0.0166] (season-week clusters); seasons better 1/1
+   QB: -0.804 [-1.418, -0.236] n 448
+   RB: -0.316 [-0.622, -0.015] n 1170
+   WR: -0.054 [-0.218, +0.101] n 2015
+   TE: -0.072 [-0.197, +0.065] n 1354
+   bias-matched miss -0.0220; start/sit 0.5869 vs 0.5825 (10875 pairs), points lost per pair 2.840 vs 2.899
+=> E+ over E: earns its complexity
+
+shown minus actual, by Sleeper band:
+            sl   inc     E    E+       n
+sl                                      
+(0, 3]   -0.48  0.17  0.25  0.02  1606.0
+(3, 6]   -0.22  0.06  0.11 -0.01   844.0
+(6, 10]   0.25  0.22  0.18  0.15  1007.0
+(10, 15]  0.33  0.09  0.09  0.12   843.0
+(15, 40]  0.10 -0.50 -0.53 -0.46   687.0
+
+E by week slice: {Interval(0, 4, closed='right'): -0.196, Interval(4, 8, closed='right'): -0.12, Interval(8, 12, closed='right'): 0.029, Interval(12, 18, closed='right'): -0.276}
+ranked rows only: -0.1501 n 4472
+average move |E - today|: 0.34 points; moved 1+ point: 4%

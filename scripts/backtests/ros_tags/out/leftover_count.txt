@@ -1,0 +1,11 @@
+2026. Sleeper's tags on the first Tuesday run of Weeks [14, 15]: players with stats this season (9 without any left out), whose team plays that week.
+Out or Doubtful, played that week: 34 of 73
+  Sleeper 0 to 1 PPR points:  10 of 32   projected  0.3, scored  0.1 (0 if he sat)
+  Sleeper 1 to 3 PPR points:   5 of 14   projected  1.7, scored  1.0 (0 if he sat) = 60%
+  Sleeper 3 or more PPR points:  19 of 27   projected 10.5, scored  5.9 (0 if he sat) = 56%
+  all of them: projected 4.37, scored 2.44 = 56%
+  stats from the week before (HURT): 3 of 4 | none (DNP, or a bye): 31 of 69
+On IR, PUP, NFI or suspended with 1+ points from Sleeper: 4 of 5   projected 6.7, scored 4.7
+Out or Doubtful on the Tuesday depth charts, Weeks [13, 14, 15], stats this season: hurt in the last game 5 of 20; missed it 48 of 132
+  hurt in it, Weeks with a Tuesday run, 3+ points from Sleeper that morning: 3 of 3
+  hurt in it, Weeks with a Tuesday run, less, or none: 0 of 6

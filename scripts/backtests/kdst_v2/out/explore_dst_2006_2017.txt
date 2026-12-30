@@ -1,0 +1,21 @@
+D/ST, dev 2006-2017 (walk-forward ridge), against the live formula; rows 5380
+implied total only                 pairs 59.74 vs 59.68  +0.06 [-0.07,+0.19]  6/12 | sq -0.052 [-0.345,+0.244]  8/12 | miss 5.121 vs 5.176, matched 5.174 vs 5.189
+implied total only hl6             pairs 59.74 vs 59.68  +0.06 [-0.07,+0.19]  6/12 | sq -0.146 [-0.439,+0.144]  8/12 | miss 5.129 vs 5.176, matched 5.175 vs 5.189
+line + place                       pairs 59.66 vs 59.68  -0.02 [-0.26,+0.21]  6/12 | sq -0.239 [-0.507,+0.025]  9/12 | miss 5.122 vs 5.176, matched 5.164 vs 5.189
+line + place hl6                   pairs 59.61 vs 59.68  -0.07 [-0.31,+0.17]  5/12 | sq -0.282 [-0.553,-0.019] 10/12 | miss 5.131 vs 5.176, matched 5.165 vs 5.189
+line + own/opp points              pairs 59.85 vs 59.68  +0.17 [-0.14,+0.48]  7/12 | sq -0.507 [-0.784,-0.232] 11/12 | miss 5.120 vs 5.176, matched 5.150 vs 5.189
+line + own/opp points hl6          pairs 59.90 vs 59.68  +0.21 [-0.08,+0.53]  8/12 | sq -0.519 [-0.795,-0.241] 11/12 | miss 5.126 vs 5.176, matched 5.151 vs 5.189
+line + parts                       pairs 59.67 vs 59.68  -0.02 [-0.35,+0.35]  5/12 | sq -0.433 [-0.743,-0.121]  9/12 | miss 5.132 vs 5.176, matched 5.160 vs 5.189
+line + parts hl6                   pairs 59.63 vs 59.68  -0.05 [-0.39,+0.31]  5/12 | sq -0.460 [-0.767,-0.151] 10/12 | miss 5.136 vs 5.176, matched 5.159 vs 5.189
+line + own + parts                 pairs 59.64 vs 59.68  -0.04 [-0.40,+0.33]  5/12 | sq -0.445 [-0.759,-0.135] 10/12 | miss 5.132 vs 5.176, matched 5.159 vs 5.189
+line + own + parts hl6             pairs 59.71 vs 59.68  +0.03 [-0.33,+0.40]  7/12 | sq -0.477 [-0.790,-0.168] 10/12 | miss 5.135 vs 5.176, matched 5.158 vs 5.189
+line + parts + efficiency          pairs 59.74 vs 59.68  +0.06 [-0.33,+0.47]  6/12 | sq -0.459 [-0.797,-0.127]  9/12 | miss 5.140 vs 5.176, matched 5.162 vs 5.189
+line + parts + efficiency hl6      pairs 59.77 vs 59.68  +0.09 [-0.29,+0.49]  5/12 | sq -0.488 [-0.825,-0.155]  9/12 | miss 5.142 vs 5.176, matched 5.159 vs 5.189
+all + calendar                     pairs 59.59 vs 59.68  -0.09 [-0.53,+0.39]  5/12 | sq -0.337 [-0.737,+0.048]  6/12 | miss 5.136 vs 5.176, matched 5.163 vs 5.189
+all + calendar hl6                 pairs 59.60 vs 59.68  -0.08 [-0.53,+0.40]  4/12 | sq -0.396 [-0.788,-0.025]  6/12 | miss 5.137 vs 5.176, matched 5.159 vs 5.189
+trees: line + parts                pairs 59.04 vs 59.68  -0.64 [-1.05,-0.24]  2/12 | sq -0.092 [-0.437,+0.264]  8/12 | miss 5.144 vs 5.176, matched 5.174 vs 5.189
+avg: line + parts                  pairs 59.45 vs 59.68  -0.23 [-0.57,+0.12]  4/12 | sq -0.384 [-0.696,-0.077]  9/12 | miss 5.131 vs 5.176, matched 5.159 vs 5.189
+trees: line + parts + efficiency   pairs 59.18 vs 59.68  -0.50 [-0.91,-0.08]  2/12 | sq -0.155 [-0.529,+0.223]  8/12 | miss 5.150 vs 5.176, matched 5.173 vs 5.189
+avg: line + parts + efficiency     pairs 59.54 vs 59.68  -0.14 [-0.51,+0.24]  4/12 | sq -0.453 [-0.798,-0.115] 10/12 | miss 5.134 vs 5.176, matched 5.157 vs 5.189
+trees: all + calendar              pairs 59.34 vs 59.68  -0.34 [-0.77,+0.11]  5/12 | sq -0.244 [-0.629,+0.139]  7/12 | miss 5.141 vs 5.176, matched 5.164 vs 5.189
+avg: all + calendar                pairs 59.69 vs 59.68  +0.01 [-0.40,+0.44]  6/12 | sq -0.426 [-0.810,-0.053]  7/12 | miss 5.129 vs 5.176, matched 5.154 vs 5.189

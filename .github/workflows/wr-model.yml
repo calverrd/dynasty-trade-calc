@@ -49,7 +49,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install
-        run: pip install pandas numpy scikit-learn
+        run: pip install -r scripts/requirements.txt
 
       - name: Cache college and NFL data
         uses: actions/cache@v4
@@ -69,10 +69,12 @@ jobs:
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         continue-on-error: true
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "$(date -u +%u)" = "1" ]; then
+          # (Dec 24) and any day while the board on file is over a week old, so a Monday that failed is tried again the next day
+          age=$(python -c "import json, datetime as d; print((d.datetime.now(d.timezone.utc).date() - d.date.fromisoformat(json.load(open('data/board-consensus.json'))['board_date'])).days)" || echo 99)
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "$(date -u +%u)" = "1" ] || [ "$age" -gt 7 ]; then
             python scripts/predraft/fetch_board.py . ${{ inputs.board_check && '--check' || '' }}
           else
-            echo "Not Monday (UTC): the board refreshes on Mondays or on a manual run."
+            echo "Not Monday (UTC) and the board is $age days old: it refreshes on Mondays, on a manual run, or when it is over a week old."
           fi
 
       # copy the shared consensus big-board ranks into the QB / RB / TE / WR boards; hand-typed ranks are kept
@@ -99,6 +101,12 @@ jobs:
         id: b2s
         continue-on-error: true   # a failure here never blocks the grades
         run: python scripts/predraft/b2s_proj.py .
+
+      # (Dec 25) the two beta tabs' code reads these four files too. A new board on Dec 23 stopped it, and nothing said so: the next to notice would have been the Rookies 2.0 tab's Tuesday job
+      - name: Can the beta tabs still read the boards?
+        id: beta
+        continue-on-error: true
+        run: python tests/predraft/test_beta_board.py
 
       # (Dec 20, owner) save the upcoming class's pre-draft odds once a week (they move with the board and are
       # overwritten at the draft), so Prospects can show pre-draft next to post-draft. Never blocks the grades.
@@ -163,8 +171,8 @@ jobs:
       # (Dec 8) The steps above that may fail without stopping the run: report any that did, after the commit, so GitHub
       # emails and the badge isn't green (the WR grades were already saved if they worked).
       # (Dec 14, Gemini Prospects audit) the best-two projection too: it can fail without stopping the run, and was missing here
-      - name: Report a failed board refresh, board sync, RB / TE / QB grade or best-two projection
-        if: ${{ !cancelled() && (steps.board.outcome == 'failure' || steps.sync.outcome == 'failure' || steps.rbte.outcome == 'failure' || steps.qb.outcome == 'failure' || steps.b2s.outcome == 'failure' || steps.y2.outcome == 'failure' || steps.snap.outcome == 'failure') }}
+      - name: Report a failed board refresh, board sync, RB / TE / QB grade or best-two projection, or a board the beta tabs can't read
+        if: ${{ !cancelled() && (steps.board.outcome == 'failure' || steps.sync.outcome == 'failure' || steps.rbte.outcome == 'failure' || steps.qb.outcome == 'failure' || steps.b2s.outcome == 'failure' || steps.y2.outcome == 'failure' || steps.snap.outcome == 'failure' || steps.beta.outcome == 'failure') }}
         run: |
-          echo "::error::A step failed this run (board refresh ${{ steps.board.outcome }}, board sync ${{ steps.sync.outcome }}, RB / TE grades ${{ steps.rbte.outcome }}, QB grades ${{ steps.qb.outcome }}, best two seasons ${{ steps.b2s.outcome }}, Year 2–3 odds ${{ steps.y2.outcome }}, pre-draft snapshot ${{ steps.snap.outcome }}); what worked was saved."
+          echo "::error::A step failed this run (board refresh ${{ steps.board.outcome }}, board sync ${{ steps.sync.outcome }}, RB / TE grades ${{ steps.rbte.outcome }}, QB grades ${{ steps.qb.outcome }}, best two seasons ${{ steps.b2s.outcome }}, Year 2–3 odds ${{ steps.y2.outcome }}, pre-draft snapshot ${{ steps.snap.outcome }}, beta tabs' reading of the boards ${{ steps.beta.outcome }}); what worked was saved."
           exit 1

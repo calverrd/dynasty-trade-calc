@@ -1,0 +1,115 @@
+   not in my list: Chig Okonkwo
+   not in my list: Kenny Gainwell
+   not in my list: Matt Hibner
+   not in my list: Zonovan Knight
+  MISS League A: 956 calls, 910 the same; the same tag on {('C', 'hold'): 386, ('R', 'hold'): 424, ('R', 'BUY'): 12, ('C', 'SELL'): 27, ('R', 'SELL'): 30, ('C', 'BUY'): 31}
+         Puka Nacua C: mine hold (-; dynasty None, redraft None, value 7076), page SELL Contender SELL: Out for the season (on IR; little redraft value left): no points this season, still dynasty value
+         Matthew Golden R: mine BUY (young, backed by a model; dynasty 7, redraft 11, value 6501), page hold 
+         De'Von Achane C: mine hold (-; dynasty None, redraft None, value 5592), page SELL Contender SELL: Out for the season (currently in an IR slot; little redraft value left): no points this season, still dynasty value
+         Jaxson Dart C: mine hold (-; dynasty None, redraft None, value 5476), page SELL Contender SELL: Out for the season (currently in an IR slot; little redraft value left): no points this season, still dynasty value
+         Chuba Hubbard C: mine hold (-; dynasty 9, redraft 6, value 5452), page BUY Contender BUY: Win-now points for a dynasty price: Redraft RB6 vs dynasty RB10 (+4; ranks among players with a redraft value)
+         Jalen Hurts C: mine hold (-; dynasty None, redraft None, value 4674), page SELL Contender SELL: Out for the season (currently in an IR slot; little redraft value left): no points this season, still dynasty value
+         Tucker Kraft C: mine hold (-; dynasty None, redraft None, value 4459), page SELL Contender SELL: Out for the season (currently in an IR slot; little redraft value left): no points this season, still dynasty value
+         Cam Skattebo C: mine SELL (dynasty rank ahead of redraft; dynasty 23, redraft 29, value 3938), page hold 
+         Sam Darnold C: mine hold (-; dynasty 19, redraft 16, value 3890), page BUY Contender BUY: Win-now points for a dynasty price: Redraft QB16 vs dynasty QB21 (+5; ranks among players with a redraft value)
+         Jadarian Price C: mine hold (-; dynasty None, redraft None, value 3785), page SELL Contender SELL: Out for the season (currently in an IR slot; little redraft value left): no points this season, still dynasty value
+         Michael Wilson C: mine hold (-; dynasty None, redraft None, value 3670), page SELL Contender SELL: Out for the season (on IR; little redraft value left): no points this season, still dynasty value
+         Jordan Addison R: mine BUY (young, backed by a model; dynasty 36, redraft 46, value 3444), page SELL Rebuild SELL: Year 4, dynasty price ahead of the production and no model signal backing it: Redraft WR46 vs dynasty WR38 (−8; ranks among players with a redraft value)
+         Caleb Douglas C: mine SELL (dynasty rank ahead of redraft; dynasty 37, redraft 43, value 3404), page hold 
+         TreVeyon Henderson C: mine hold (-; dynasty None, redraft None, value 3389), page SELL Contender SELL: Out for the season (currently in an IR slot; little redraft value left): no points this season, still dynasty value
+   not in my list: Chig Okonkwo
+   not in my list: Kenny Gainwell
+   not in my list: Matt Hibner
+   not in my list: Zonovan Knight
+  MISS League B: 956 calls, 910 the same; the same tag on {('C', 'hold'): 386, ('R', 'hold'): 424, ('R', 'BUY'): 12, ('C', 'SELL'): 27, ('R', 'SELL'): 30, ('C', 'BUY'): 31}
+         Puka Nacua C: mine hold (-; dynasty None, redraft None, value 7076), page SELL Contender SELL: Out for the season (on IR; little redraft value left): no points this season, still dynasty value
+         Matthew Golden R: mine BUY (young, backed by a model; dynasty 7, redraft 11, value 6501), page hold 
+         De'Von Achane C: mine hold (-; dynasty None, redraft None, value 5592), page SELL Contender SELL: Out for the season (on IR; little redraft value left): no points this season, still dynasty value
+         Jaxson Dart C: mine hold (-; dynasty None, redraft None, value 5476), page SELL Contender SELL: Out for the season (on IR; little redraft value left): no points this season, still dynasty value
+         Chuba Hubbard C: mine hold (-; dynasty 9, redraft 6, value 5452), page BUY Contender BUY: Win-now points for a dynasty price: Redraft RB6 vs dynasty RB10 (+4; ranks among players with a redraft value)
+         Jalen Hurts C: mine hold (-; dynasty None, redraft None, value 4674), page SELL Contender SELL: Out for the season (on IR; little redraft value left): no points this season, still dynasty value
+         Tucker Kraft C: mine hold (-; dynasty None, redraft None, value 4459), page SELL Contender SELL: Out for the season (on IR; little redraft value left): no points this season, still dynasty value
+         Cam Skattebo C: mine SELL (dynasty rank ahead of redraft; dynasty 23, redraft 29, value 3938), page hold 
+         Sam Darnold C: mine hold (-; dynasty 19, redraft 16, value 3890), page BUY Contender BUY: Win-now points for a dynasty price: Redraft QB16 vs dynasty QB21 (+5; ranks among players with a redraft value)
+         Jadarian Price C: mine hold (-; dynasty None, redraft None, value 3785), page SELL Contender SELL: Out for the season (on IR; little redraft value left): no points this season, still dynasty value
+         Michael Wilson C: mine hold (-; dynasty None, redraft None, value 3670), page SELL Contender SELL: Out for the season (on IR; little redraft value left): no points this season, still dynasty value
+         Jordan Addison R: mine BUY (young, backed by a model; dynasty 36, redraft 46, value 3444), page SELL Rebuild SELL: Year 4, dynasty price ahead of the production and no model signal backing it: Redraft WR46 vs dynasty WR38 (−8; ranks among players with a redraft value)
+         Caleb Douglas C: mine SELL (dynasty rank ahead of redraft; dynasty 37, redraft 43, value 3404), page hold 
+         TreVeyon Henderson C: mine hold (-; dynasty None, redraft None, value 3389), page SELL Contender SELL: Out for the season (on IR; little redraft value left): no points this season, still dynasty value
+   not in my list: Chig Okonkwo
+   not in my list: Kenny Gainwell
+   not in my list: Matt Hibner
+   not in my list: Zonovan Knight
+  MISS League C: 956 calls, 908 the same; the same tag on {('C', 'hold'): 385, ('R', 'hold'): 425, ('R', 'BUY'): 13, ('R', 'SELL'): 28, ('C', 'SELL'): 28, ('C', 'BUY'): 29}
+         Puka Nacua C: mine hold (-; dynasty None, redraft None, value 7338), page SELL Contender SELL: Out for the season (on IR; little redraft value left): no points this season, still dynasty value
+         Matthew Golden R: mine BUY (young, backed by a model; dynasty 7, redraft 11, value 6801), page hold 
+         De'Von Achane C: mine hold (-; dynasty None, redraft None, value 6141), page SELL Contender SELL: Out for the season (on IR; little redraft value left): no points this season, still dynasty value
+         Chuba Hubbard C: mine hold (-; dynasty 9, redraft 6, value 6134), page BUY Contender BUY: Win-now points for a dynasty price: Redraft RB6 vs dynasty RB10 (+4; ranks among players with a redraft value)
+         Luther Burden III C: mine SELL (dynasty rank ahead of redraft; dynasty 15, redraft 21, value 6104), page hold 
+         Jadarian Price C: mine hold (-; dynasty None, redraft None, value 4784), page SELL Contender SELL: Out for the season (on IR; little redraft value left): no points this season, still dynasty value
+         Tucker Kraft C: mine hold (-; dynasty None, redraft None, value 4570), page SELL Contender SELL: Out for the season (on IR; little redraft value left): no points this season, still dynasty value
+         Jaxson Dart C: mine hold (-; dynasty None, redraft None, value 4436), page SELL Contender SELL: Out for the season (on IR; little redraft value left): no points this season, still dynasty value
+         Michael Wilson C: mine hold (-; dynasty None, redraft None, value 4368), page SELL Contender SELL: Out for the season (on IR; little redraft value left): no points this season, still dynasty value
+         Travis Etienne Jr. C: mine hold (-; dynasty 30, redraft 26, value 4268), page BUY Contender BUY: Win-now points for a dynasty price: Redraft RB26 vs dynasty RB32 (+6; ranks among players with a redraft value)
+         TreVeyon Henderson C: mine hold (-; dynasty None, redraft None, value 4264), page SELL Contender SELL: Out for the season (on IR; little redraft value left): no points this season, still dynasty value
+         Jordan Addison R: mine BUY (young, backed by a model; dynasty 37, redraft 46, value 4100), page SELL Rebuild SELL: Year 4, dynasty price ahead of the production and no model signal backing it: Redraft WR46 vs dynasty WR39 (−7; ranks among players with a redraft value)
+         Marvin Harrison Jr. C: mine SELL (dynasty rank ahead of redraft; dynasty 38, redraft 45, value 4035), page hold 
+         Marvin Harrison Jr. R: mine SELL (Year 3 or later, no model behind him; dynasty 38, redraft 45, value 4035), page hold 
+   not in my list: Chig Okonkwo
+   not in my list: Kenny Gainwell
+   not in my list: Matt Hibner
+   not in my list: Zonovan Knight
+  MISS League D: 956 calls, 908 the same; the same tag on {('C', 'hold'): 385, ('R', 'hold'): 425, ('R', 'BUY'): 13, ('R', 'SELL'): 28, ('C', 'SELL'): 28, ('C', 'BUY'): 29}
+         Puka Nacua C: mine hold (-; dynasty None, redraft None, value 7338), page SELL Contender SELL: Out for the season (currently in an IR slot; little redraft value left): no points this season, still dynasty value
+         Matthew Golden R: mine BUY (young, backed by a model; dynasty 7, redraft 11, value 6801), page hold 
+         De'Von Achane C: mine hold (-; dynasty None, redraft None, value 6141), page SELL Contender SELL: Out for the season (currently in an IR slot; little redraft value left): no points this season, still dynasty value
+         Chuba Hubbard C: mine hold (-; dynasty 9, redraft 6, value 6134), page BUY Contender BUY: Win-now points for a dynasty price: Redraft RB6 vs dynasty RB10 (+4; ranks among players with a redraft value)
+         Luther Burden III C: mine SELL (dynasty rank ahead of redraft; dynasty 15, redraft 21, value 6104), page hold 
+         Jadarian Price C: mine hold (-; dynasty None, redraft None, value 4784), page SELL Contender SELL: Out for the season (on IR; little redraft value left): no points this season, still dynasty value
+         Tucker Kraft C: mine hold (-; dynasty None, redraft None, value 4568), page SELL Contender SELL: Out for the season (on IR; little redraft value left): no points this season, still dynasty value
+         Jaxson Dart C: mine hold (-; dynasty None, redraft None, value 4436), page SELL Contender SELL: Out for the season (currently in an IR slot; little redraft value left): no points this season, still dynasty value
+         Michael Wilson C: mine hold (-; dynasty None, redraft None, value 4368), page SELL Contender SELL: Out for the season (currently in an IR slot; little redraft value left): no points this season, still dynasty value
+         TreVeyon Henderson C: mine hold (-; dynasty None, redraft None, value 4314), page SELL Contender SELL: Out for the season (currently in an IR slot; little redraft value left): no points this season, still dynasty value
+         Travis Etienne Jr. C: mine hold (-; dynasty 30, redraft 26, value 4270), page BUY Contender BUY: Win-now points for a dynasty price: Redraft RB26 vs dynasty RB33 (+7; ranks among players with a redraft value)
+         Jordan Addison R: mine BUY (young, backed by a model; dynasty 37, redraft 46, value 4120), page SELL Rebuild SELL: Year 4, dynasty price ahead of the production and no model signal backing it: Redraft WR46 vs dynasty WR39 (−7; ranks among players with a redraft value)
+         Marvin Harrison Jr. C: mine SELL (dynasty rank ahead of redraft; dynasty 38, redraft 45, value 4035), page hold 
+         Marvin Harrison Jr. R: mine SELL (Year 3 or later, no model behind him; dynasty 38, redraft 45, value 4035), page hold 
+   not in my list: Chig Okonkwo
+   not in my list: Kenny Gainwell
+   not in my list: Matt Hibner
+   not in my list: Zonovan Knight
+  MISS League E: 956 calls, 904 the same; the same tag on {('C', 'hold'): 382, ('R', 'hold'): 424, ('R', 'BUY'): 13, ('R', 'SELL'): 28, ('C', 'SELL'): 28, ('C', 'BUY'): 29}
+         Puka Nacua C: mine hold (-; dynasty None, redraft None, value 7338), page SELL Contender SELL: Out for the season (currently in an IR slot; little redraft value left): no points this season, still dynasty value
+         Matthew Golden R: mine BUY (young, backed by a model; dynasty 7, redraft 11, value 6801), page hold 
+         De'Von Achane C: mine hold (-; dynasty None, redraft None, value 6141), page SELL Contender SELL: Out for the season (currently in an IR slot; little redraft value left): no points this season, still dynasty value
+         Chuba Hubbard C: mine hold (-; dynasty 9, redraft 6, value 6134), page BUY Contender BUY: Win-now points for a dynasty price: Redraft RB6 vs dynasty RB10 (+4; ranks among players with a redraft value)
+         Luther Burden III C: mine SELL (dynasty rank ahead of redraft; dynasty 15, redraft 21, value 6104), page hold 
+         Drake Maye C: mine hold (-; dynasty None, redraft None, value 5700), page SELL Contender SELL: Out for the season (currently in an IR slot; little redraft value left): no points this season, still dynasty value
+         Drake Maye R: mine hold (-; dynasty None, redraft None, value 5700), page BUY Rebuild BUY: Young and out for the season (currently in an IR slot): buy the injury discount, then sell once he's back; his lost points don't cost a rebuilder
+         Jadarian Price C: mine hold (-; dynasty None, redraft None, value 4784), page SELL Contender SELL: Out for the season (on IR; little redraft value left): no points this season, still dynasty value
+         Tucker Kraft C: mine hold (-; dynasty None, redraft None, value 4568), page SELL Contender SELL: Out for the season (on IR; little redraft value left): no points this season, still dynasty value
+         Jaxson Dart C: mine hold (-; dynasty None, redraft None, value 4436), page SELL Contender SELL: Out for the season (on IR; little redraft value left): no points this season, still dynasty value
+         Michael Wilson C: mine hold (-; dynasty None, redraft None, value 4368), page SELL Contender SELL: Out for the season (on IR; little redraft value left): no points this season, still dynasty value
+         Cam Ward C: mine hold (-; dynasty 14, redraft 12, value 4330), page BUY Contender BUY: Win-now points for a dynasty price: Redraft QB12 vs dynasty QB16 (+4; ranks among players with a redraft value)
+         TreVeyon Henderson C: mine hold (-; dynasty None, redraft None, value 4314), page SELL Contender SELL: Out for the season (on IR; little redraft value left): no points this season, still dynasty value
+         Travis Etienne Jr. C: mine hold (-; dynasty 30, redraft 26, value 4270), page BUY Contender BUY: Win-now points for a dynasty price: Redraft RB26 vs dynasty RB33 (+7; ranks among players with a redraft value)
+   not in my list: Chig Okonkwo
+   not in my list: Kenny Gainwell
+   not in my list: Matt Hibner
+   not in my list: Zonovan Knight
+  MISS League F: 956 calls, 910 the same; the same tag on {('C', 'hold'): 386, ('R', 'hold'): 424, ('R', 'BUY'): 12, ('C', 'SELL'): 27, ('R', 'SELL'): 30, ('C', 'BUY'): 31}
+         Puka Nacua C: mine hold (-; dynasty None, redraft None, value 7076), page SELL Contender SELL: Out for the season (on IR; little redraft value left): no points this season, still dynasty value
+         Matthew Golden R: mine BUY (young, backed by a model; dynasty 7, redraft 11, value 6501), page hold 
+         De'Von Achane C: mine hold (-; dynasty None, redraft None, value 5592), page SELL Contender SELL: Out for the season (on IR; little redraft value left): no points this season, still dynasty value
+         Jaxson Dart C: mine hold (-; dynasty None, redraft None, value 5476), page SELL Contender SELL: Out for the season (on IR; little redraft value left): no points this season, still dynasty value
+         Chuba Hubbard C: mine hold (-; dynasty 9, redraft 6, value 5452), page BUY Contender BUY: Win-now points for a dynasty price: Redraft RB6 vs dynasty RB10 (+4; ranks among players with a redraft value)
+         Jalen Hurts C: mine hold (-; dynasty None, redraft None, value 4674), page SELL Contender SELL: Out for the season (on IR; little redraft value left): no points this season, still dynasty value
+         Tucker Kraft C: mine hold (-; dynasty None, redraft None, value 4459), page SELL Contender SELL: Out for the season (on IR; little redraft value left): no points this season, still dynasty value
+         Cam Skattebo C: mine SELL (dynasty rank ahead of redraft; dynasty 23, redraft 29, value 3938), page hold 
+         Sam Darnold C: mine hold (-; dynasty 19, redraft 16, value 3890), page BUY Contender BUY: Win-now points for a dynasty price: Redraft QB16 vs dynasty QB21 (+5; ranks among players with a redraft value)
+         Jadarian Price C: mine hold (-; dynasty None, redraft None, value 3785), page SELL Contender SELL: Out for the season (on IR; little redraft value left): no points this season, still dynasty value
+         Michael Wilson C: mine hold (-; dynasty None, redraft None, value 3670), page SELL Contender SELL: Out for the season (on IR; little redraft value left): no points this season, still dynasty value
+         Jordan Addison R: mine BUY (young, backed by a model; dynasty 36, redraft 46, value 3444), page SELL Rebuild SELL: Year 4, dynasty price ahead of the production and no model signal backing it: Redraft WR46 vs dynasty WR38 (−8; ranks among players with a redraft value)
+         Caleb Douglas C: mine SELL (dynasty rank ahead of redraft; dynasty 37, redraft 43, value 3404), page hold 
+         TreVeyon Henderson C: mine hold (-; dynasty None, redraft None, value 3389), page SELL Contender SELL: Out for the season (on IR; little redraft value left): no points this season, still dynasty value
+   players with any difference: 51

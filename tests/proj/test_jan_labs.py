@@ -1,0 +1,226 @@
+"""Offline tests for the three January labs of Dec 23 2026 (scripts/backtests/j33_rookie_order, j34_line_days, j39_neutral) and their season guard. Made-up data: nothing real is scored.
+Run: python3 -m unittest discover -s tests/proj -p "test_jan_labs.py" -v"""
+import importlib.util
+import json
+import os
+import sys
+import tempfile
+import unittest
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+BT = Path(__file__).resolve().parents[2] / "scripts" / "backtests"; sys.path.insert(0, str(BT)); sys.path.insert(0, str(BT / "j39_neutral"))
+
+
+def load(name, path):
+    s = importlib.util.spec_from_file_location(name, BT / path); m = importlib.util.module_from_spec(s); s.loader.exec_module(m); return m
+
+
+guard, neutral, L39 = load("season_final", "season_final.py"), load("neutral", "j39_neutral/neutral.py"), load("lab39", "j39_neutral/lab.py")
+asof, L34 = load("lines_asof", "j34_line_days/lines_asof.py"), load("lab34", "j34_line_days/lab.py")
+F33, L33 = load("fetch_drafts", "j33_rookie_order/fetch_drafts.py"), load("lab33", "j33_rookie_order/lab.py")
+
+
+class Guard(unittest.TestCase):
+    def games(self, last):
+        return pd.DataFrame(dict(game_type=["REG", "REG", "WC"], season=[2026, 2026, 2026], home_score=[20.0, last, np.nan]))
+
+    def test_final_only_when_every_regular_season_game_has_a_score(self):
+        self.assertTrue(guard.is_final(self.games(17.0))); self.assertFalse(guard.is_final(self.games(np.nan)))
+        self.assertFalse(guard.is_final(self.games(17.0).assign(season=2025)))   # last year's finished file isn't this season
+
+    def test_every_lab_stops_before_the_season_is_final(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "games.csv"); self.games(np.nan).to_csv(p, index=False)
+            real = L39.build, L33.run; self.addCleanup(lambda: (setattr(L39, "build", real[0]), setattr(L33, "run", real[1])))   # with a broken guard this fails here, and never reaches the real builder
+            L39.build = L33.run = lambda *a, **k: self.fail("the guard let a lab through")
+            for f in (lambda: L39.score(d, d), lambda: L34.score("none.pkl", "none.csv", p), lambda: L33.build(d, "none.json", "none.csv", d)):
+                with self.assertRaises(SystemExit) as e: f()
+                self.assertIn("isn't final", str(e.exception))
+
+
+class Neutral(unittest.TestCase):
+    S = {"ids": {"PAR00": [48.9, 2.3, "open"], "MAD01": [40.4, -3.7, "retractable"], "DET00": [42.3, -83.0, "dome"], "LAX01": [33.9, -118.3, "dome"]}, "by_name": {}}
+
+    def test_flags_and_roofs(self):
+        g = pd.DataFrame([[2026, 7, "NO", "Neutral", "PAR00", "Stade de France", "dome"], [2026, 9, "ATL", "Neutral", "MAD01", "Bernabeu", "closed"], [2022, 11, "BUF", "Neutral", "DET00", "Ford Field", "dome"],
+                          [2025, 1, "LAC", "Neutral", "LAX01", "SoFi Stadium", "dome"], [2025, 11, "MIA", "Neutral", "MIA00", "Hard Rock Stadium", "outdoors"], [2016, 7, "LA", "Neutral", "LON01", "Twickenham Stadium", "outdoors"],
+                          [2026, 2, "LAC", "Home", "LAX01", "SoFi Stadium", "dome"]], columns=["season", "week", "home_team", "location", "stadium_id", "stadium", "roof"])
+        ch, un = neutral.fix(g, self.S)
+        self.assertEqual(list(g.neutral), [1, 1, 1, 1, 1, 1, 0]); self.assertEqual(list(g.roof), ["outdoors", "closed", "dome", "outdoors", "closed", "outdoors", "dome"])
+        self.assertEqual({(c[0], c[2]) for c in ch}, {(2026, "NO"), (2025, "LAC"), (2025, "MIA")}); self.assertEqual([u[2] for u in un], ["LA"])   # a stadium we don't know keeps its roof and is named
+
+    def test_the_real_list_knows_every_2025_game_and_stadium(self):
+        self.assertEqual(len(neutral.REAL_2025), 7); self.assertEqual({r for _, r in neutral.REAL_2025.values()}, {"outdoors", "closed"})
+
+    def test_patches_fit_the_builder(self):
+        for v in L39.VARIANTS: compile(L39.patched(v), v, "exec")
+        self.assertIn('"is_home": 1.0 - sc.neutral', L39.patched("both")); self.assertNotIn("sc.neutral", L39.patched("codes"))
+
+    def rows(self, shift, weeks=60):
+        r = np.random.default_rng(0); n = weeks * 40; a = pd.DataFrame(dict(player_id=np.arange(n), season=2014 + np.arange(n) // (20 * 40), week=np.arange(n) // 40, position="WR", ppr=r.gamma(2, 5, n)))
+        a["proj"] = 10.0; b = a.copy(); b["proj"] = 10.0 + shift * (1 if shift < 0 else np.sign(a.ppr - 10)) if shift else a.proj; return a, b
+
+    def test_verdict(self):
+        a, b = self.rows(1.0); self.assertEqual(L39.compare(a, b)["verdict"], "go"); self.assertLess(L39.compare(a, b)["hi"], 0)     # better
+        self.assertEqual(L39.compare(b, a)["verdict"], "stop")                                                                         # the same change the other way round: worse, clear of 0
+        c = L39.compare(a, a.iloc[:-5]); self.assertEqual((c["moved"], c["mean"], c["lost"], c["verdict"]), (0, 0.0, 5, "go"))
+        n = a.copy(); n["proj"] += np.random.default_rng(3).normal(0, .02, len(n)); self.assertEqual(L39.compare(a, n)["verdict"], "go")   # noise, worse in some seasons, doesn't stop a fix
+
+
+class LineDays(unittest.TestCase):
+    TUE = datetime(2026, 12, 15, 20, 13, tzinfo=timezone.utc)
+
+    def sched(self, sp=3.0):
+        return pd.DataFrame([["g1", "REG", 2026, 15, "2026-12-17", "20:15", "KC", "LV", sp, 45.0], ["g2", "REG", 2026, 15, "2026-12-20", "13:00", "BUF", "MIA", sp, 50.0], ["g3", "REG", 2026, 15, "2026-12-21", "20:15", "SF", "LA", sp, 48.0], ["g4", "REG", 2026, 15, "2026-12-20", "16:25", "GB", "DET", sp, 44.0]],
+                            columns=["game_id", "game_type", "season", "week", "gameday", "gametime", "home_team", "away_team", "spread_line", "total_line"])
+
+    def run_asof(self, commits):
+        times = [int(t.timestamp()) for t, _ in commits]; return asof.as_of(self.sched(), times, lambda i: self.sched(commits[i][1]), [2026])
+
+    def test_a_line_posted_after_the_build_is_not_used(self):
+        A = self.run_asof([(self.TUE - timedelta(hours=5), 1.0), (self.TUE + timedelta(minutes=1), 9.0)]); v = A[A.game_id == "g2"].set_index("day").spread_line
+        self.assertEqual((v["tue"], v["wed"]), (1.0, 9.0))
+        A = self.run_asof([(self.TUE, 7.0)]); self.assertEqual(A[(A.game_id == "g2") & (A.day == "tue")].spread_line.iloc[0], 7.0)   # at the very moment: in
+
+    def test_a_game_that_has_started_keeps_the_line_of_its_last_build(self):
+        days = [self.TUE + timedelta(days=i, hours=-9) for i in (1, 2, 4, 5)]; A = self.run_asof([(self.TUE - timedelta(hours=1), 1.0)] + [(d, float(i + 2)) for i, d in enumerate(days)])
+        th = A[A.game_id == "g1"].set_index("day"); self.assertEqual(list(th.used), ["tue", "wed", "thu", "thu", "thu"]); self.assertEqual(th.spread_line["sun"], th.spread_line["thu"])
+        self.assertEqual(list(A[A.game_id == "g3"].used), ["tue", "wed", "thu", "sat", "sun"])
+
+    def test_before_the_first_commit_there_is_no_line(self):
+        A = self.run_asof([(self.TUE + timedelta(days=1), 2.0)]); self.assertTrue(A[A.day == "tue"].spread_line.isna().all()); self.assertTrue(A[A.day == "sat"].spread_line.notna().all())
+
+    def test_sunday_with_no_new_commit_equals_the_file(self):
+        A = self.run_asof([(self.TUE - timedelta(days=1), 3.0)]); s = A[A.day == "sun"].merge(self.sched(), on="game_id", suffixes=("", "_f")); self.assertTrue((s.spread_line == s.spread_line_f).all())
+
+    def games(self, seasons=(2024, 2025), weeks=6):
+        r = np.random.default_rng(5); T = ["A", "B", "C", "D"]; pr = [(0, 1, 2, 3), (0, 2, 1, 3), (0, 3, 1, 2)]; o = []
+        for s in seasons:
+            for w in range(1, weeks + 1):
+                a, b, c, d = pr[w % 3]
+                for h, v in ((a, b), (c, d)): o.append(("REG", s, w, T[h], T[v], float(r.integers(-7, 8)), float(r.integers(38, 54))))
+        return pd.DataFrame(o, columns=["game_type", "season", "week", "home_team", "away_team", "spread_line", "total_line"])
+
+    def test_no_lines_never_sees_the_week_being_scored_or_a_later_one(self):
+        g = self.games(); a = L34.no_lines(g).set_index(["season", "week", "team"]).sort_index(); h = g.copy(); m = (h.season == 2025) & (h.week >= 4); h.loc[m, "total_line"] += 30; b = L34.no_lines(h).set_index(["season", "week", "team"]).sort_index()
+        early = [i for i in a.index if i[0] == 2024 or i[1] <= 4]; self.assertTrue(np.allclose(a.loc[early, L34.LINE], b.loc[early, L34.LINE])); self.assertFalse(np.allclose(a.loc[(2025, 5)], b.loc[(2025, 5)]))
+        t = L34.by_team(g).set_index(["season", "week", "team"]).implied_team_total; want = (t[2025, 1, "A"] + t[2025, 2, "A"] + 4 * t[2024, :, "A"].mean()) / 6; self.assertAlmostEqual(a.loc[(2025, 3, "A"), "implied_team_total"], want)
+        self.assertTrue(np.allclose(a.implied_team_total + a.opp_implied, a.total_line))
+
+    def test_by_team_is_the_builders_arithmetic(self):
+        t = L34.by_team(pd.DataFrame(dict(season=[2025], week=[3], home_team=["A"], away_team=["B"], spread_line=[3.0], total_line=[47.0]))).set_index("team"); self.assertEqual((t.implied_team_total["A"], t.implied_team_total["B"], t.opp_implied["A"], t.team_spread["B"]), (25.0, 22.0, 22.0, -3.0))
+
+    def scored(self, tue):
+        r = np.random.default_rng(1); n = 6000; y = r.normal(10, 6, n); sig = r.normal(0, 2, n); d = pd.DataFrame(dict(season=2021 + np.arange(n) % 5, week=2 + np.arange(n) % 17, position=np.where(np.arange(n) % 2, "WR", "RB"), ppr=y + sig, full=True))
+        d["none"] = 10.0; d["close"] = 10 + sig
+        for k in L34.DAYS: d[k] = 10 + tue * sig
+        return d
+
+    def test_share_left(self):
+        for part, want in ((1.0, 1.0), (0.0, 0.0), (0.5, 0.75)):   # half the signal keeps three quarters of the gain in squared error
+            s, lo, hi, gain = L34.left(self.scored(part), "tue"); self.assertAlmostEqual(s, want, delta=0.06); self.assertGreater(gain, 0); self.assertLessEqual(lo, s + 1e-9); self.assertGreaterEqual(hi, s - 1e-9)
+
+    def test_projecting_everybody_lower_is_not_skill(self):
+        d = self.scored(1.0); d["tue"] = d.close - 1.5; m = L34.matched(d, ["close", "tue", "none"]); self.assertTrue(np.allclose(m.tue, m.close))
+
+    def test_pairs(self):
+        d = pd.DataFrame(dict(season=2024, week=3, position="WR", ppr=np.arange(40.0), good=np.arange(40.0), bad=-np.arange(40.0), flat=5.0)); d["avg"] = 0; s, n = L34.pairs(d, ["good", "bad", "flat"]); self.assertEqual((s["good"], s["bad"], s["flat"]), (1.0, 0.0, 0.5)); self.assertEqual(n, 25 * 24 // 2)
+
+    def test_swap_leaves_a_missing_line_empty(self):
+        x = pd.DataFrame(dict(season=[2025, 2025], week=[1, 1], team=["A", "Z"], other=[1, 2], **{c: [0.0, 0.0] for c in L34.LINE}), index=[7, 9]); y = L34.swap(x, L34.by_team(self.games())); self.assertEqual(list(y.index), [7, 9]); self.assertTrue(y.loc[7, L34.LINE].notna().all() and y.loc[9, L34.LINE].isna().all()); self.assertEqual(list(y.other), [1, 2])
+
+
+class RookieOrder(unittest.TestCase):
+    IDS = {**{str(i): (f"g{i}", 2023, "WR") for i in range(1, 16)}, "90": ("g90", 2018, "RB"), "91": ("g91", 2019, "RB"), "92": ("g92", 2017, "RB"), "93": ("g93", 2016, "RB"), "50": ("g50", 2023, "K"), "77": (None, 2023, "TE")}
+
+    def draft(self, order, **k):
+        return dict(dict(lg=0, season=2023, teams=12, sf=True, tep=1.0, day=3.0, picks=[[i + 1, p, "WR", False] for i, p in enumerate(order)]), **k)
+
+    def test_what_counts_as_a_rookie_draft(self):
+        P = [str(i) for i in range(1, 14)]; ok = lambda d: L33.rookies(d, self.IDS) is not None
+        self.assertTrue(ok(self.draft(P))); self.assertFalse(ok(self.draft(P, day=-2.0)))   # held before the NFL draft
+        self.assertFalse(ok(self.draft(P, day=None))); self.assertFalse(ok(self.draft(P, teams=24))); self.assertFalse(ok(self.draft(P[:11]))); self.assertFalse(ok(self.draft(P, season=2022)))
+        self.assertFalse(ok(self.draft(P[:9] + ["90", "91", "92", "93"])))   # a third veterans
+        d = self.draft(P); d["picks"][0][3] = True; self.assertEqual(L33.rookies(d, self.IDS), P[1:])        # a keeper is left out, a rookie one too
+        self.assertEqual(L33.rookies(self.draft(["50"] + P), self.IDS), P)                                   # a kicker takes no slot
+
+    def test_being_left_out_of_a_draft_counts_against_a_player(self):
+        a = [str(i) for i in range(1, 14)]; b = a[:3] + ["14"] + a[3:12]   # 14 goes fourth in 6 of 10 drafts and isn't taken in the rest; 15 goes first in 4 of 10
+        D = [self.draft(b)] * 6 + [self.draft(["15"] + a[:12])] * 4; s, n, under = L33.slots(D, self.IDS, 2023, True); self.assertEqual(n, 10); self.assertNotIn("15", s); self.assertEqual(under, 1)
+        self.assertGreaterEqual(s["14"][0], 4); self.assertLess(s["3"][0], s["14"][0])
+
+    def test_the_middle_slot_counts_the_drafts_that_passed_on_him(self):
+        a = [str(i) for i in range(1, 14)]; early, late = a[:1] + ["14"] + a[1:12], a[:9] + ["14"] + a[9:12]   # second in 3 drafts, tenth in 3, not taken in 4: the middle of all ten is tenth, not sixth
+        s, n, _ = L33.slots([self.draft(early)] * 3 + [self.draft(late)] * 3 + [self.draft(a)] * 4, self.IDS, 2023, True); self.assertEqual((n, s["14"][0]), (10, 10)); self.assertEqual(s["14"][1], 6)
+
+    def test_too_few_drafts_keep_the_stand_in(self):
+        P = [str(i) for i in range(1, 14)]; D = [self.draft(P)] * 19; R, _ = L33.real_orders(D, self.IDS, [2023]); self.assertEqual(R["sf"], {}); R, _ = L33.real_orders(D + [self.draft(P)], self.IDS, [2023]); self.assertEqual(R["sf"][2023][:2], ["g1", "g2"]); self.assertEqual(R["1qb"], {})
+        R, _ = L33.real_orders(D + [self.draft(P)], self.IDS, [2023], tep=False); self.assertEqual(R["sf"], {})
+
+    def test_the_patched_order(self):
+        ns = dict(pd=pd, RB_UP=18, _REAL={"sf": {"2023": ["c", "a"]}}); exec("def order(df, qb_shift, fmt):" + L33.SRC.split("def order(df, qb_shift):")[1].split("\n\n\n")[0].replace(L33.A_ORDER.rstrip("\n"), L33.REAL.rstrip("\n")), ns)
+        d = pd.DataFrame(dict(season=[2022] * 3 + [2023] * 4, pick=[5, 30, 9, 1, 2, 3, 15], position=["WR", "RB", "QB", "WR", "WR", "WR", "RB"], gid=["x", "y", "z", "a", "b", "c", "d"]))
+        o = ns["order"](d, 0, "sf"); get = lambda y: list(o[o.season == y].sort_values("rk").gid)
+        self.assertEqual(get(2022), ["x", "z", "y"]); self.assertEqual(get(2023), ["c", "a", "d", "b"])      # real order first (c, a), then the rest in stand-in order (the RB moved up 18)
+        self.assertEqual(sorted(o[o.season == 2023].rk), [1, 2, 3, 4]); self.assertEqual(list(ns["order"](d, 0, "1qb").query("season == 2023").sort_values("rk").gid), ["d", "a", "b", "c"])
+
+    def test_nothing_saved_can_name_a_league_or_a_person(self):
+        lg = dict(league_id="123456789012345678", name="Secret League", settings=dict(num_teams=12), roster_positions=["QB", "SUPER_FLEX"], scoring_settings=dict(bonus_rec_te=0.5)); dr = dict(draft_id="876543210987654321", season="2024", settings=dict(rounds=4), start_time=1714867200000, status="complete", creators=["111111111111111111"])
+        r = F33.row(3, lg, dr, [dict(pick_no=1, player_id="11560", picked_by="222222222222222222", roster_id=4, metadata=dict(position="QB", first_name="X"), is_keeper=None)]); t = json.dumps(r); self.assertNotRegex(t, r"\d{17,}"); self.assertNotIn("Secret", t); self.assertEqual(set(r), {"lg", "season", "teams", "sf", "tep", "day", "picks"}); self.assertEqual(r["picks"], [[1, "11560", "QB", False]]); self.assertAlmostEqual(r["day"], 7.0, delta=0.1)
+        self.assertTrue(F33.wanted(dr)); self.assertFalse(F33.wanted(dict(dr, type="auction"))); self.assertFalse(F33.wanted(dict(dr, settings=dict(rounds=25)))); self.assertFalse(F33.wanted(dict(dr, season="2019")))
+
+
+class EndToEnd(unittest.TestCase):
+    """Each lab from its command to its verdict on made-up files, so January isn't the first time a line of it runs."""
+
+    def out(self, f):
+        import contextlib, io
+        b = io.StringIO()
+        with contextlib.redirect_stdout(b): f()
+        return b.getvalue()
+
+    def final(self, d):
+        g = LineDays().games((2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026), 8); g["game_id"] = [f"x{i}" for i in range(len(g))]; g["home_score"], g["location"] = 20.0, "Home"; p = os.path.join(d, "games.csv"); g.to_csv(p, index=False); return g, p
+
+    def test_j39(self):
+        with tempfile.TemporaryDirectory() as d:
+            _, p = self.final(d); a, b = Neutral().rows(1.0); o = os.path.join(d, "o"); os.makedirs(o)
+            for v, x in (("base", a), ("neutral", b), ("codes", a), ("both", b)): x.assign(is_home=0.0 if v in ("neutral", "both") else 1.0).to_pickle(os.path.join(o, v + ".pkl"))
+            t = self.out(lambda: L39.score(d, o)); self.assertIn("stamp:", t); self.assertEqual(t.count("goes in"), 3); self.assertIn("neutral against today's builder", t)
+
+    def test_j34(self):
+        with tempfile.TemporaryDirectory() as d:
+            g, p = self.final(d); r = np.random.default_rng(2); bt = L34.by_team(g); F = ["f1", "is_home"] + L34.LINE; rows = []
+            for t in bt.itertuples():
+                for pos in L34.POS:
+                    for k in range(5): rows.append((f"{t.team}{pos}{k}", t.season, t.week, pos, t.team, t.implied_team_total, t.team_spread, t.total_line, t.opp_implied))
+            T = pd.DataFrame(rows, columns=["player_id", "season", "week", "position", "team", "implied_team_total", "team_spread", "total_line", "opp_implied"]); T["f1"], T["is_home"], T["tier_t"] = r.normal(0, 1, len(T)), 0.0, 1.0
+            T["c_rec"] = (T.implied_team_total * .3 + T.f1 + r.normal(0, 1, len(T))).clip(lower=0); T["ppr"] = T.c_rec + 1
+            for q in ("QB", "RB", "WR"): T["is" + q] = (T.position == q).astype(float)
+            fr = os.path.join(d, "frame.pkl"); pd.to_pickle(dict(train=T, F=F, F_COMP=[], F_TIER=["tier_t"]), fr); A = pd.concat([g[["season", "week", "game_id", "home_team", "away_team", "spread_line", "total_line"]].assign(day=x) for x in L34.DAYS]); m = A.day == "tue"; A.loc[m, "total_line"] += r.normal(0, 12, m.sum()); A.loc[(A.day == "wed") & (A.week == 5) & (A.season == 2022), "total_line"] = np.nan
+            ln = os.path.join(d, "lines.csv"); A.to_csv(ln, index=False); real = L34.step0; L34.step0 = lambda f: None   # step 0 needs the 2024 rows of the real recipe's copy: it has its own run
+            try: t = self.out(lambda: L34.score(fr, ln, p))
+            finally: L34.step0 = real
+            self.assertIn("closing lines equal the training rows' on", t); self.assertIn("2022: fit on 2019-2021", t); self.assertIn("sun: 100% of the lines' gain left", t); self.assertIn("may run when it has a slot", t); self.assertRegex(t, r"2022: .* 80 left out"); self.assertIn("2020, apart", t)
+
+    def test_j33(self):
+        with tempfile.TemporaryDirectory() as d:
+            _, p = self.final(d); r = np.random.default_rng(4); picks, ids, wk = [], [], []
+            for y in range(2015, 2024):
+                for n in range(1, 61): picks.append((y, n * 4, ["WR", "RB", "QB", "TE"][n % 4], f"g{y}-{n}", f"P {y} {n}")); ids.append((y * 100 + n, f"g{y}-{n}", y, ["WR", "RB", "QB", "TE"][n % 4]))
+            pd.DataFrame(picks, columns=["season", "pick", "position", "gsis_id", "pfr_player_name"]).to_csv(os.path.join(d, "draft_picks.csv"), index=False); pd.DataFrame(ids, columns=["sleeper_id", "gsis_id", "draft_year", "position"]).to_csv(os.path.join(d, "ids.csv"), index=False)
+            for y in range(2015, 2027): pd.DataFrame([(q[3], y, w, "REG", max(0, 22 - q[1] / 14 + r.normal(0, 3)), 3, 1) for q in picks if q[0] <= y for w in range(1, 10)], columns=["player_id", "season", "week", "season_type", "fantasy_points_ppr", "receptions", "passing_tds"]).to_csv(os.path.join(d, f"stats_player_week_{y}.csv"), index=False)
+            dr = [dict(lg=i, season=2023, teams=12, sf=True, tep=1.0, day=4.0, picks=[[k + 1, str(202300 + n), "", False] for k, n in enumerate(sorted(range(1, 61), key=lambda n: -n + r.normal(0, 2))[:48])]) for i in range(25)]
+            f = os.path.join(d, "drafts.json"); json.dump(dict(drafts=dr), open(f, "w")); real = L33.step0; L33.step0 = lambda raw: None   # step 0 compares with the live file: it has its own run
+            try: t = self.out(lambda: L33.build(d, f, os.path.join(d, "ids.csv"), os.path.join(d, "o")))
+            finally: L33.step0 = real
+            self.assertIn("sf: classes with a real order [2023]", t); self.assertIn("all in real-order classes: True", t); self.assertRegex(t, r"players who change group: [1-9]"); self.assertIn("1qb: classes with a real order []", t); self.assertIn("  *", t); self.assertIn("Nothing live was changed", t)
+            new = json.load(open(os.path.join(d, "o", "pick-odds.json"))); self.assertEqual(len(new["sf"]), 8)
+
+
+if __name__ == "__main__":
+    unittest.main()

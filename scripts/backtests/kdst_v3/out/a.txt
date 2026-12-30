@@ -1,0 +1,36 @@
+# kdst_v3 test A; 2026-12-23 15:01Z; rows = kdst_v2's table, Weeks 3+, standard scoring, closing lines; pairs = of two teams the same week, the one projected higher scored more; ranges by week clusters, 3,000 draws
+A. Season weights for K2 (R67 (1)); k = 3; scored 2018-2025 (8 seasons), each by a fit on earlier seasons; then 2026 Weeks 3-15
+   weights by the fit through 2025, every season alike: dimp +0.0756, spread +0.0690, dome +0.3668, own_k +0.1914, cold -0.3464, constant -0.0714 (n 11780)
+   newest 10 seasons: dimp +0.0744, spread +0.0521, dome +0.4859, own_k +0.3564, cold -0.2600, constant -0.1590 (n 4637)
+newest 10 seasons, 2018-2025   n  3739 | pairs 56.34% vs 56.21%  +0.13 (boot mean +0.13) [-0.20, +0.46], (98.33% range) better in 5 of 8 seasons | squared error +0.009 [-0.045, +0.061], 3 of 8
+                               mean-matched miss 3.640 vs 3.637, miss 3.643 vs 3.642 | weekly rank corr 0.175 vs 0.171 | top 5 scored 8.52 vs 8.48, top 12 8.35 vs 8.29
+                               rows moved 3739 of 3739 | pairs gain by season 2018:+0.5 2019:+0.0 2020:+0.3 2021:-0.2 2022:-0.1 2023:-0.5 2024:+0.2 2025:+0.8
+newest 10 seasons, 2026 Weeks 3-15 n   384 | pairs 53.56% vs 53.34%  +0.21 (boot mean +0.20) [-0.67, +1.04], (95.00% range) better in 1 of 1 seasons | squared error +0.031 [-0.120, +0.217], 0 of 1
+                               mean-matched miss 3.802 vs 3.808, miss 3.787 vs 3.797 | weekly rank corr 0.095 vs 0.089 | top 5 scored 9.06 vs 8.85, top 12 8.72 vs 8.83
+                               rows moved 384 of 384
+                               range above 0 no, seasons 5 of 8 (needs 6), squared error not worse no, 2026 not vetoed -> does not pass
+newest 10 seasons, 2004-2017 (for the record) n  6275 | pairs 57.05% vs 57.21%  -0.16 (boot mean -0.16) [-0.26, -0.05], (95.00% range) better in 1 of 14 seasons | squared error +0.015 [+0.000, +0.030], 2 of 14
+                               mean-matched miss 3.422 vs 3.421, miss 3.421 vs 3.420 | weekly rank corr 0.189 vs 0.193 | top 5 scored 8.39 vs 8.42, top 12 8.23 vs 8.25
+                               rows moved 3138 of 6275 | pairs gain by season 2004:+0.0 2005:+0.0 2006:+0.0 2007:+0.0 2008:+0.0 2009:+0.0 2010:+0.0 2011:+0.0 2012:-0.1 2013:-0.2 2014:-0.3 2015:-0.5 2016:-0.7 2017:-0.4
+   half-life 6 seasons: dimp +0.0656, spread +0.0674, dome +0.4275, own_k +0.2624, cold -0.3445, constant -0.1288 (n 11780)
+half-life 6 seasons, 2018-2025 n  3739 | pairs 56.42% vs 56.21%  +0.21 (boot mean +0.21) [-0.04, +0.44], (98.33% range) better in 7 of 8 seasons | squared error +0.006 [-0.024, +0.036], 4 of 8
+                               mean-matched miss 3.638 vs 3.637, miss 3.642 vs 3.642 | weekly rank corr 0.175 vs 0.171 | top 5 scored 8.63 vs 8.48, top 12 8.35 vs 8.29
+                               rows moved 3739 of 3739 | pairs gain by season 2018:+0.4 2019:+0.3 2020:+0.3 2021:+0.0 2022:+0.3 2023:-0.3 2024:+0.1 2025:+0.5
+half-life 6 seasons, 2026 Weeks 3-15 n   384 | pairs 53.42% vs 53.34%  +0.08 (boot mean +0.07) [-0.42, +0.51], (95.00% range) better in 1 of 1 seasons | squared error +0.008 [-0.072, +0.101], 0 of 1
+                               mean-matched miss 3.806 vs 3.808, miss 3.791 vs 3.797 | weekly rank corr 0.096 vs 0.089 | top 5 scored 9.02 vs 8.85, top 12 8.65 vs 8.83
+                               rows moved 384 of 384
+                               range above 0 no, seasons 7 of 8 (needs 6), squared error not worse no, 2026 not vetoed -> does not pass
+half-life 6 seasons, 2004-2017 (for the record) n  6275 | pairs 57.13% vs 57.21%  -0.08 (boot mean -0.07) [-0.17, +0.02], (95.00% range) better in 4 of 14 seasons | squared error +0.001 [-0.011, +0.012], 6 of 14
+                               mean-matched miss 3.421 vs 3.421, miss 3.420 vs 3.420 | weekly rank corr 0.191 vs 0.193 | top 5 scored 8.43 vs 8.42, top 12 8.23 vs 8.25
+                               rows moved 6275 of 6275 | pairs gain by season 2004:+0.0 2005:+0.0 2006:-0.1 2007:-0.1 2008:-0.1 2009:-0.1 2010:-0.1 2011:-0.2 2012:-0.1 2013:-0.1 2014:-0.1 2015:+0.1 2016:-0.3 2017:+0.1
+   half-life 10 seasons: dimp +0.0698, spread +0.0670, dome +0.3882, own_k +0.2413, cold -0.3498, constant -0.1002 (n 11780)
+half-life 10 seasons, 2018-2025 n  3739 | pairs 56.32% vs 56.21%  +0.11 (boot mean +0.11) [-0.07, +0.29], (98.33% range) better in 6 of 8 seasons | squared error +0.001 [-0.018, +0.021], 4 of 8
+                               mean-matched miss 3.638 vs 3.637, miss 3.642 vs 3.642 | weekly rank corr 0.173 vs 0.171 | top 5 scored 8.59 vs 8.48, top 12 8.32 vs 8.29
+                               rows moved 3739 of 3739 | pairs gain by season 2018:+0.1 2019:+0.1 2020:+0.1 2021:-0.1 2022:+0.1 2023:-0.2 2024:+0.2 2025:+0.5
+half-life 10 seasons, 2026 Weeks 3-15 n   384 | pairs 53.56% vs 53.34%  +0.21 (boot mean +0.21) [-0.19, +0.55], (95.00% range) better in 1 of 1 seasons | squared error -0.003 [-0.055, +0.059], 1 of 1
+                               mean-matched miss 3.806 vs 3.808, miss 3.793 vs 3.797 | weekly rank corr 0.097 vs 0.089 | top 5 scored 9.02 vs 8.85, top 12 8.76 vs 8.83
+                               rows moved 384 of 384
+                               range above 0 no, seasons 6 of 8 (needs 6), squared error not worse no, 2026 not vetoed -> does not pass
+half-life 10 seasons, 2004-2017 (for the record) n  6275 | pairs 57.16% vs 57.21%  -0.05 (boot mean -0.05) [-0.12, +0.02], (95.00% range) better in 4 of 14 seasons | squared error +0.001 [-0.007, +0.007], 6 of 14
+                               mean-matched miss 3.421 vs 3.421, miss 3.420 vs 3.420 | weekly rank corr 0.192 vs 0.193 | top 5 scored 8.42 vs 8.42, top 12 8.23 vs 8.25
+                               rows moved 6275 of 6275 | pairs gain by season 2004:+0.1 2005:+0.0 2006:-0.1 2007:-0.1 2008:-0.1 2009:+0.0 2010:-0.2 2011:+0.0 2012:-0.1 2013:-0.1 2014:+0.1 2015:+0.1 2016:-0.2 2017:-0.0

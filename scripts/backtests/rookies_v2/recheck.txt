@@ -1,0 +1,4 @@
+WR: 327 rookies with 2+ games, 39 hits. Error 0.1655 (graded run 0.1652). Odds: typical gap 0.12 points, largest 1.25 (Deebo Samuel 2019: 46.4 and 47.7); correlation 0.99994
+RB: 228 rookies with 2+ games, 35 hits. Error 0.2920 (graded run 0.2918). Odds: typical gap 0.17 points, largest 1.29 (Zach Charbonnet 2023: 14.6 and 13.3); correlation 0.99993
+TE: 138 rookies with 2+ games, 13 hits. Error 0.2267 (graded run 0.2275). Odds: typical gap 0.09 points, largest 1.10 (Tyler Eifert 2013: 30.0 and 31.1); correlation 0.99992
+QB: 84 rookies with 2+ games, 29 hits. Error 0.3864 (graded run 0.3846). Odds: typical gap 0.08 points, largest 1.04 (Josh Allen 2018: 55.1 and 56.1); correlation 0.99997

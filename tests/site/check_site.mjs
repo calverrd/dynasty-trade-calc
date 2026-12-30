@@ -9,7 +9,7 @@
 // Usage: node tests/site/check_site.mjs [repo root]. Env: PW_MODULE (path to playwright), OFFLINE=1 + TW_CSS (no network:
 // stub Tailwind's CDN and the NFL schedule), PORT.
 import http from 'http'; import fs from 'fs'; import path from 'path';
-import { buildLeague } from './fixture.mjs';
+import { buildLeague } from './fixture.mjs'; import { forecast } from './moments.mjs';
 
 const ROOT = path.resolve(process.argv[2] || '.');
 const PORT = +(process.env.PORT || 8790), OFFLINE = !!process.env.OFFLINE;
@@ -39,7 +39,7 @@ const srv = http.createServer((q, r) => {
 }).listen(PORT);
 
 const { L, body: SL } = buildLeague(ROOT);
-const TABS = ['calc', 'chart', 'trades', 'league', 'rookies', 'pros', 'draft', 'buckets', 'scout', 'stats', 'report', 'about'];
+const TABS = ['calc', 'chart', 'trades', 'league', 'mine', 'rookies', 'pros', 'draft', 'buckets', 'scout', 'stats', 'report', 'weather', 'about'];
 const PICK = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/pick-odds.json'), 'utf8'));
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});   // CHROME_PATH: local runs
 
@@ -64,6 +64,7 @@ async function openSite(width, query = '') {
       return route.fulfill({ body: JSON.stringify(b !== undefined ? b : []), contentType: 'application/json' });
     }
     if (/api\.fantasycalc\.com|api\.sleeper\.com/.test(u.host)) return route.fulfill({ status: 500, body: 'x' });   // the site falls back to the repo's copies
+    if (/open-meteo/.test(u.host)) return route.fulfill({ body: JSON.stringify(forecast(u.href)), contentType: 'application/json', headers: { 'access-control-allow-origin': '*' } });   // the Weather tab's forecast (Dec 23)
     return route.fulfill({ body: '' });   // fonts, avatars, anything else: empty
   });
   await page.goto(`http://localhost:${PORT}/index.html${query}#calc`);
@@ -157,6 +158,16 @@ try {
         if (errs.length > before) fail(`page errors on ${tab} → ${sub} at ${width}`, errs.slice(before, before + 3).join(' | '));
         await deepCheck(`${tab} → ${sub}`, tab);
       }
+    }
+    if (width === 1280) {   // (Dec 24) How it works, every section with every fold: "undefined →" sat beside Weather in a closed one, where the text on screen doesn't reach
+      await ev(page, `switchTab('about')`); await page.waitForTimeout(800); const bad = [];
+      for (const sub of await page.evaluate(() => [...document.querySelectorAll('#abNlTabs [data-absub]')].map(b => b.dataset.absub))) {
+        await page.evaluate(v => document.querySelector(`#abNlTabs [data-absub="${v}"]`).click(), sub); await page.waitForTimeout(400);
+        const t = await page.evaluate(() => { const c = document.getElementById('abNl').cloneNode(true); c.querySelectorAll('[data-pagecheck="skip"]').forEach(e => e.remove()); return c.textContent.replace(/\s+/g, ' '); }), m = /\bNaN\b|\bundefined\b|\[object |\bnull\b|\$\{/.exec(t);
+        if (t.length < 800) bad.push(`${sub}: only ${t.length} characters`); else if (m) bad.push(`${sub}: …${t.slice(Math.max(0, m.index - 60), m.index + 30)}…`);
+      }
+      const odd = JSON.parse(await ev(page, `JSON.stringify(Object.keys(AB_META).filter(k => !ABOUT_R.some(r => r[0] === k)).concat(ABOUT_R.map(r => r[0]).filter(k => !AB_META[k])))`)); if (odd.length) bad.push(`a rule without its line, or a line without its rule: ${odd.join(', ')}`);   // My Players had its line and no rule, so it never showed
+      if (bad.length) fail('How it works, inside its folds', bad.join(' | ')); else pass('How it works: every section reads clean, inside its closed folds too');
     }
     await ev(page, `switchTab('report')`); await page.waitForTimeout(2500);
     const rf = page.frames().find(fr => fr.url().includes('report.html'));
@@ -357,7 +368,7 @@ try {
       }
     }
     // R37-01: a player who still has Year 2-3 odds gets no age-table panel (it read as a contradiction beside them)
-    const at = JSON.parse(await ev(page, `(() => { const ys = P.filter(p => p && !p.pick && (V[p.id] || 0) > 0 && (lifeStage(p) || {}).stage === 'y2' && sellInfo(p));
+    const at = JSON.parse(await ev(page, `(() => { const ys = P.filter(p => p && !p.pick && (V[p.id] || 0) > 0 && (lifeStage(p) || {}).stage === 'y2' && !((lifeStage(p) || {}).y || {}).settled && sellInfo(p));   // (Dec 22) settled: his Years 2 and 3 are over, so the next-year line is back
       return JSON.stringify({ n: ys.length, shown: ys.filter(p => pmnAgePanel(p) || sellLine(p)).map(p => p.name).slice(0, 4) }); })()`));
     if (!at.n) note('age table on Year 1-3 players', 'no Year 2-3 player with an age-table cell in this data; check skipped');
     else if (at.shown.length) fail('age table on Year 1-3 players', `shown for ${at.shown.join(', ')}`);

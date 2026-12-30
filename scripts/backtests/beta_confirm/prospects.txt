@@ -1,0 +1,59 @@
+
+WR
+ok   the same 513 players as the live file, the 2024 class aside
+ok   results, best seasons and their years: 414 of 414 match
+ok   the live board's odds and tier beside it are the live file's
+ok   odds at 14+: 513 fit again, typical gap 0.05 points, largest 0.11 (Travis Hunter)
+ok   odds at 12+: 513 fit again, typical gap 0.05 points, largest 0.12 (Zay Jones)
+ok   odds at 16+: 513 fit again, typical gap 0.05 points, largest 0.10 (Zay Flowers)
+ok   the same tier for 512 of 513; [('Josh Palmer', 2021, 4.995, 5.0)] sits on the line
+ok   any-year odds: largest gap 0.00 (Zay Jones); at this mark they are the live odds
+ok   projected points: largest gap 0.00
+ok   the tier matrix, both halves and the newer counts, over 414 players
+ok   AUC 14+ / 12+: on B2S 0.822 / 0.839, live odds 0.833 / 0.837, plain draft order 0.820 / 0.846
+ok   2005-2010: 2 of the first 6 picks hit
+ok   "Before the draft" on the player card: the live file's own 14+ flag matches a season in any year of his career for 408 of 414, one in Years 1-3 for 399. The label says any season ever
+
+RB
+ok   the same 339 players as the live file, the 2024 class aside
+ok   results, best seasons and their years: 283 of 283 match
+ok   the live board's odds and tier beside it are the live file's
+ok   odds at 14+: 339 fit again, typical gap 0.05 points, largest 0.14 (Omarion Hampton)
+ok   odds at 12+: 339 fit again, typical gap 0.05 points, largest 0.11 (Jadarian Price)
+ok   odds at 16+: 339 fit again, typical gap 0.05 points, largest 0.10 (Gary Brightwell)
+ok   the same tier for 339 of 339
+ok   any-year odds: largest gap 0.10 (Chase Brown)
+ok   projected points: largest gap 0.00
+ok   the tier matrix, both halves and the newer counts, over 283 players
+ok   AUC 14+ / 12+: on B2S 0.863 / 0.835, live odds 0.870 / 0.838, plain draft order 0.857 / 0.822
+ok   2005-2010: 7 of the first 15 picks hit
+ok   "Before the draft" on the player card: the live file's own 15+ flag matches a season in any year of his career for 282 of 283, one in Years 1-3 for 275. The label says any season ever
+
+TE
+ok   the same 235 players as the live file, the 2024 class aside
+ok   results, best seasons and their years: 183 of 183 match
+ok   the live board's odds and tier beside it are the live file's
+ok   odds at 12+: 235 fit again, typical gap 0.05 points, largest 0.10 (Clive Walford)
+ok   odds at 10+: 235 fit again, typical gap 0.05 points, largest 0.12 (Jace Sternberger)
+ok   odds at 14+: 235 fit again, typical gap 0.05 points, largest 0.10 (Evan Rodriguez)
+ok   the same tier for 235 of 235
+ok   any-year odds: largest gap 0.00 (Zack Kuntz); at this mark they are the live odds
+ok   projected points: largest gap 0.00
+ok   the tier matrix, both halves and the newer counts, over 183 players
+ok   AUC 12+ / 10+: on B2S 0.869 / 0.885, live odds 0.884 / 0.886, plain draft order 0.877 / 0.876
+ok   2005-2010: 2 of the first 4 picks hit
+ok   "Before the draft" on the player card: the live file's own 12+ flag matches a season in any year of his career for 182 of 183, one in Years 1-3 for 176. The label says any season ever
+
+QB
+ok   the same 190 players as the live file, the 2024 class aside
+ok   results, best seasons and their years: 150 of 150 match
+ok   the live board's odds and tier beside it are the live file's
+ok   his odds and tier are the live file's (it already runs on his best season of Years 1-3)
+ok   any-year odds: largest gap 0.10 (Lamar Jackson)
+ok   projected points: largest gap 0.05
+ok   the tier matrix, both halves and the newer counts, over 150 players
+ok   AUC 20+ / 16+: on B2S 0.868 / 0.875, plain draft order 0.861 / 0.857
+ok   2005-2010: 1 of the first 5 picks hit
+ok   "Before the draft" on the player card: the live file's own 20+ flag matches a season in any year of his career for 143 of 150, one in Years 1-3 for 150. The label says any of Years 1-3
+
+Prospects 2.0 Beta, board of 2026-12-14: 49 of 49 checks agree

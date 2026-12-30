@@ -1,0 +1,21 @@
+classes 1999-2010: 395 drafted receivers, 23 with B2S 14+, 39 at 12+; 266 played 2+ games as rookies (23 of the hits)
+points per game: spread game to game 4.0, spread between rookies past the draft slot 2.8, so a rookie year is worth its own number after about 2.1 games
+
+Error at 14+ is log loss; the ladder is the ranked probability score over 10, 12, 14, 16, 18, 20 (lower is better for both)
+  draft slot only                                            all: error at 14+ 0.1880  AUC 0.792  ladder 0.2580 | 2+ games: 0.2660  0.748  0.3744
+  rookie points a game only                                  all: error at 14+ 0.1485  AUC 0.911  ladder 0.2170 | 2+ games: 0.2145  0.869  0.3110
+  slot + points a game                                       all: error at 14+ 0.1479  AUC 0.921  ladder 0.2111 | 2+ games: 0.2152  0.881  0.3048
+  slot + points a game + share of games (the live shape)     all: error at 14+ 0.1445  AUC 0.923  ladder 0.2084 | 2+ games: 0.2126  0.882  0.3019
+  slot + pulled points, per game played                      all: error at 14+ 0.1494  AUC 0.922  ladder 0.2052 | 2+ games: 0.2141  0.887  0.2986
+  slot + pulled points, per healthy game                     all: error at 14+ 0.1452  AUC 0.928  ladder 0.2019 | 2+ games: 0.2110  0.892  0.2942
+  slot + pulled points, per team game                        all: error at 14+ 0.1462  AUC 0.926  ladder 0.2043 | 2+ games: 0.2129  0.887  0.2963
+    + share of games hurt                                    all: error at 14+ 0.1474  AUC 0.925  ladder 0.2034 | 2+ games: 0.2145  0.888  0.2965
+  arithmetic, per game played                                all: error at 14+ 0.1399  AUC 0.928  ladder 0.1995 | 2+ games: 0.2050  0.896  0.2907
+  arithmetic, per healthy game                               all: error at 14+ 0.1344  AUC 0.934  ladder 0.1944 | 2+ games: 0.1981  0.901  0.2831
+  arithmetic, per team game                                  all: error at 14+ 0.1353  AUC 0.934  ladder 0.1959 | 2+ games: 0.2003  0.899  0.2840
+  average of the healthy-game logistic and arithmetic        all: error at 14+ 0.1380  AUC 0.932  ladder 0.1975 | 2+ games: 0.2025  0.898  0.2878
+  arithmetic, healthy, no pull (k = 0.01)                    all: error at 14+ 0.1354  AUC 0.932  ladder 0.1972 | 2+ games: 0.1992  0.900  0.2861
+  arithmetic, healthy, twice the pull (k = 4.5)              all: error at 14+ 0.1343  AUC 0.935  ladder 0.1937 | 2+ games: 0.1980  0.903  0.2823
+  arithmetic, healthy, + share of games hurt                 all: error at 14+ 0.1350  AUC 0.934  ladder 0.1946 | 2+ games: 0.1992  0.901  0.2835
+  arithmetic, healthy, + share of games benched              all: error at 14+ 0.1356  AUC 0.934  ladder 0.1956 | 2+ games: 0.2001  0.901  0.2848
+  arithmetic, healthy, touchdowns half counted               all: error at 14+ 0.1345  AUC 0.935  ladder 0.1945 | 2+ games: 0.1983  0.902  0.2832

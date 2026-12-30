@@ -1,0 +1,78 @@
+   QB: past rookies in the season-end fit 84, hits 25; rookies of 2025 and 2026 with odds 11, live Year 2 odds 14
+   RB: past rookies in the season-end fit 221, hits 35; rookies of 2025 and 2026 with odds 32, live Year 2 odds 21
+   WR: past rookies in the season-end fit 310, hits 54; rookies of 2025 and 2026 with odds 52, live Year 2 odds 25
+   TE: past rookies in the season-end fit 112, hits 21; rookies of 2025 and 2026 with odds 25, live Year 2 odds 10
+   no odds of mine for QB 2026 Ty Simpson ['—', '—', '']
+   no odds of mine for QB 2026 Drew Allar ['—', '—', '']
+   no odds of mine for QB 2026 Cole Payton ['—', '—', '']
+   no odds of mine for QB 2026 Taylen Green ['—', '—', '']
+   no odds of mine for QB 2026 Athan Kaliakmanis ['—', '—', '']
+   no odds of mine for QB 2026 Behren Morton ['—', '—', '']
+   no odds of mine for QB 2026 Garrett Nussmeier ['—', '—', '']
+   no odds of mine for RB 2026 Adam Randall ['—', '—', '']
+   no odds of mine for WR 2026 Elijah Sarratt ['1%', '1%', '0']
+   no odds of mine for WR 2026 De'Zhaun Stribling ['—', '—', '']
+   no odds of mine for WR 2026 Chris Brazzell II ['—', '—', '']
+   no odds of mine for WR 2026 Brenen Thompson ['—', '—', '']
+   no odds of mine for WR 2026 Kaden Wetjen ['—', '—', '']
+   no odds of mine for WR 2026 Kendrick Law ['—', '—', '']
+   no odds of mine for WR 2026 Emmanuel Henderson Jr. ['—', '—', '']
+   no odds of mine for WR 2026 Lewis Bond ['—', '—', '']
+   no odds of mine for WR 2026 Anthony Smith ['—', '—', '']
+   no odds of mine for TE 2026 Riley Nowakowski ['4%', '2%', '0']
+   no odds of mine for TE 2026 Seydou Traore ['3%', '1%', '0']
+   no odds of mine for TE 2026 Carsen Ryan ['2%', '0%', '0']
+   no odds of mine for TE 2026 Justin Joly ['—', '—', '']
+   no odds of mine for TE 2026 Joe Royer ['—', '—', '']
+   no odds of mine for TE 2026 Jaren Kanak ['—', '—', '']
+   no odds of mine for TE 2026 Dallen Bentley ['—', '—', '']
+  MISS 2026 rookies, now: hit odds: 56 compared, 0 the same as printed, typical gap 2.0 points (median 1.0), biggest 11.57 points QB Cade Klubnik (mine 16.57, page 5.00); 5 over 5 points
+        QB Cade Klubnik: mine 16.569, page 5.000, gap +11.569
+        QB Carson Beck: mine 17.406, page 6.000, gap +11.406
+        WR Carnell Tate: mine 74.138, page 82.000, gap -7.862
+        RB Jeremiyah Love: mine 55.222, page 61.000, gap -5.778
+        RB Jonah Coleman: mine 37.451, page 32.000, gap +5.451
+        QB Fernando Mendoza: mine 35.925, page 31.000, gap +4.925
+  MISS 2026 rookies, now: starter odds: 56 compared, 0 the same as printed, typical gap 3.1 points (median 1.9), biggest 21.85 points QB Fernando Mendoza (mine 57.15, page 79.00); 5 over 5 points
+        QB Fernando Mendoza: mine 57.151, page 79.000, gap -21.849
+        QB Carson Beck: mine 24.117, page 6.000, gap +18.117
+        QB Cade Klubnik: mine 22.615, page 5.000, gap +17.615
+        RB Jeremiyah Love: mine 73.795, page 82.000, gap -8.205
+  MISS 2026 rookies, now: projected best season: 56 compared, 0 the same as printed, typical gap 0.662 PPG (median 0.505), biggest 3.29 PPG TE Max Bredeson (mine 0.71, page 4.00); 5 over 1.5 PPG
+        TE Max Bredeson: mine 0.705, page 4.000, gap -3.295
+        TE Max Klare: mine 3.427, page 5.700, gap -2.273
+        TE Tanner Koziol: mine 1.988, page 3.800, gap -1.812
+        TE Bauer Sharp: mine 3.028, page 4.800, gap -1.772
+        TE Kenyon Sadiq: mine 14.111, page 12.400, gap +1.711
+        WR Josh Cameron: mine 6.921, page 5.600, gap +1.321
+   no odds of mine for WR 2025 Jalen Royals ['0%', '0% live 1%', '']
+   no odds of mine for WR 2025 LaJohntay Wester ['1%', '0% live 0%', '0']
+   no odds of mine for TE 2025 Robbie Ouzts ['3%', '1% live 1%', '0']
+  MISS 2025 rookies, end of their rookie year: hit odds: 64 compared, 0 the same as printed, typical gap 3.8 points (median 2.0), biggest 18.59 points QB Cam Ward (mine 44.41, page 63.00); 20 over 5 points
+        QB Cam Ward: mine 44.410, page 63.000, gap -18.590
+        RB Cam Skattebo: mine 44.681, page 58.000, gap -13.319
+        QB Quinn Ewers: mine 16.219, page 3.000, gap +13.219
+        QB Dillon Gabriel: mine 22.507, page 11.000, gap +11.507
+        QB Riley Leonard: mine 18.412, page 7.000, gap +11.412
+        RB Omarion Hampton: mine 59.720, page 71.000, gap -11.280
+  MISS 2025 rookies, end of their rookie year: starter odds: 64 compared, 0 the same as printed, typical gap 5.0 points (median 3.1), biggest 25.16 points QB Cam Ward (mine 63.84, page 89.00); 18 over 5 points
+        QB Cam Ward: mine 63.845, page 89.000, gap -25.155
+        QB Dillon Gabriel: mine 30.097, page 11.000, gap +19.097
+        QB Jaxson Dart: mine 58.553, page 77.000, gap -18.447
+        QB Riley Leonard: mine 25.414, page 7.000, gap +18.414
+  MISS 2025 rookies, end of their rookie year: projected best season: 64 compared, 0 the same as printed, typical gap 0.635 PPG (median 0.451), biggest 2.21 PPG RB Kalel Mullings (mine -2.21, page 0.00); 6 over 1.5 PPG
+        RB Kalel Mullings: mine -2.212, page 0.000, gap -2.212
+        RB Trevor Etienne: mine 2.330, page 4.300, gap -1.970
+        WR Travis Hunter: mine 7.542, page 9.500, gap -1.958
+        QB Quinn Ewers: mine 5.351, page 3.500, gap +1.851
+        QB Cam Ward: mine 17.837, page 19.600, gap -1.763
+        TE Gunnar Helm: mine 9.912, page 8.400, gap +1.512
+  MISS 2025 rookies, live in Year 2: hit odds: 70 compared, 0 the same as printed, typical gap 1.6 points (median 0.7), biggest 17.92 points RB Bhayshul Tuten (mine 36.08, page 54.00); 5 over 5 points
+        RB Bhayshul Tuten: mine 36.077, page 54.000, gap -17.923
+        TE Colston Loveland: mine 71.537, page 63.000, gap +8.537
+        WR Matthew Golden: mine 91.049, page 99.000, gap -7.951
+        TE Oronde Gadsden II: mine 23.742, page 17.000, gap +6.742
+        QB Tyler Shough: mine 45.548, page 40.000, gap +5.548
+        QB Jaxson Dart: mine 10.929, page 6.000, gap +4.929
+        QB Riley Leonard: mine 4.689, page 0.000, gap +4.689
+        QB Dillon Gabriel: mine 5.004, page 1.000, gap +4.004

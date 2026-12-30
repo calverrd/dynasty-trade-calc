@@ -1,0 +1,25 @@
+# kdst_v3 test E; 2026-12-23 15:01Z; rows = kdst_v2's table, Weeks 3+, standard scoring, closing lines; pairs = of two teams the same week, the one projected higher scored more; ranges by week clusters, 3,000 draws
+E. D/ST pulls (P11, P12), one at a time; k = 4; control = the live formula's inputs refit walk-forward (fit from 2000); live = the shipped formula
+control vs live, 2004-2017     n  6276 | pairs 60.11% vs 59.98%  +0.13 (boot mean +0.13) [-0.15, +0.39], (95.00% range) better in 8 of 14 seasons | squared error -0.375 [-0.659, -0.066], 12 of 14
+                               mean-matched miss 5.157 vs 5.179, miss 5.152 vs 5.172 | weekly rank corr 0.275 vs 0.272 | top 5 scored 11.52 vs 11.57, top 12 10.51 vs 10.60
+                               rows moved 6276 of 6276 | pairs gain by season 2004:+0.7 2005:-0.2 2006:+0.0 2007:-0.1 2008:+0.7 2009:-0.0 2010:+0.3 2011:-0.1 2012:+0.5 2013:+0.2 2014:+0.1 2015:-0.1 2016:-0.2 2017:+0.1
+   own pace pull 8: weights by the fit through 2025: dimp_d -0.3717, own_d8 +0.1968, opp_d +0.3150, constant -0.0316 (n 11784)
+own pace pull 8, 2004-2017     n  6276 | pairs 60.10% vs 60.11%  -0.01 (boot mean -0.01) [-0.04, +0.03], (95.00% range) better in 8 of 14 seasons | squared error -0.004 [-0.012, +0.005], 6 of 14
+                               mean-matched miss 5.157 vs 5.157, miss 5.152 vs 5.152 | weekly rank corr 0.275 vs 0.275 | top 5 scored 11.54 vs 11.52, top 12 10.49 vs 10.51
+                               rows moved 6276 of 6276 | pairs gain by season 2004:+0.1 2005:+0.0 2006:+0.0 2007:+0.0 2008:+0.0 2009:-0.0 2010:+0.0 2011:+0.0 2012:-0.0 2013:+0.0 2014:-0.1 2015:-0.1 2016:+0.0 2017:-0.1
+                               stage 1: gain above 0 no, seasons 8 of 14 (needs 9), squared error not worse yes -> stops here; 2018 on not opened for it
+   own pace pull 32: weights by the fit through 2025: dimp_d -0.3723, own_d32 +0.4610, opp_d +0.3141, constant -0.0316 (n 11784)
+own pace pull 32, 2004-2017    n  6276 | pairs 60.10% vs 60.11%  -0.01 (boot mean -0.01) [-0.04, +0.02], (95.00% range) better in 6 of 14 seasons | squared error +0.004 [-0.002, +0.010], 6 of 14
+                               mean-matched miss 5.157 vs 5.157, miss 5.152 vs 5.152 | weekly rank corr 0.275 vs 0.275 | top 5 scored 11.49 vs 11.52, top 12 10.50 vs 10.51
+                               rows moved 6276 of 6276 | pairs gain by season 2004:-0.1 2005:+0.0 2006:+0.0 2007:-0.0 2008:-0.0 2009:+0.1 2010:+0.1 2011:-0.2 2012:+0.0 2013:-0.1 2014:-0.0 2015:+0.0 2016:-0.1 2017:+0.0
+                               stage 1: gain above 0 no, seasons 6 of 14 (needs 9), squared error not worse no -> stops here; 2018 on not opened for it
+   opponent pull 4: weights by the fit through 2025: dimp_d -0.3750, own_d +0.2835, opp_d4 +0.2264, constant -0.0317 (n 11784)
+opponent pull 4, 2004-2017     n  6276 | pairs 60.12% vs 60.11%  +0.01 (boot mean +0.01) [-0.06, +0.07], (95.00% range) better in 8 of 14 seasons | squared error +0.011 [-0.007, +0.028], 5 of 14
+                               mean-matched miss 5.158 vs 5.157, miss 5.153 vs 5.152 | weekly rank corr 0.275 vs 0.275 | top 5 scored 11.54 vs 11.52, top 12 10.51 vs 10.51
+                               rows moved 6276 of 6276 | pairs gain by season 2004:+0.0 2005:+0.1 2006:-0.0 2007:+0.1 2008:-0.1 2009:+0.2 2010:+0.1 2011:-0.2 2012:-0.1 2013:+0.0 2014:-0.1 2015:+0.2 2016:-0.1 2017:+0.1
+                               stage 1: gain above 0 yes, seasons 8 of 14 (needs 9), squared error not worse no -> stops here; 2018 on not opened for it
+   opponent pull 16: weights by the fit through 2025: dimp_d -0.3703, own_d +0.2895, opp_d16 +0.4742, constant -0.0315 (n 11784)
+opponent pull 16, 2004-2017    n  6276 | pairs 60.13% vs 60.11%  +0.02 (boot mean +0.02) [-0.04, +0.07], (95.00% range) better in 8 of 14 seasons | squared error -0.006 [-0.021, +0.010], 8 of 14
+                               mean-matched miss 5.156 vs 5.157, miss 5.151 vs 5.152 | weekly rank corr 0.275 vs 0.275 | top 5 scored 11.50 vs 11.52, top 12 10.48 vs 10.51
+                               rows moved 6276 of 6276 | pairs gain by season 2004:+0.1 2005:-0.0 2006:+0.1 2007:-0.2 2008:+0.1 2009:-0.0 2010:-0.0 2011:+0.1 2012:+0.1 2013:+0.0 2014:-0.0 2015:-0.0 2016:+0.0 2017:+0.0
+                               stage 1: gain above 0 yes, seasons 8 of 14 (needs 9), squared error not worse yes -> stops here; 2018 on not opened for it

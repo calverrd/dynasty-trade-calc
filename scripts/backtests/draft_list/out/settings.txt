@@ -1,0 +1,23 @@
+stamp: plan draft_list/PLAN.md sha256 f84a86cb876d, commit 7b8bfc3 at 2026-12-24T17:18:33-06:00; script sha256 f2335fff5aa8; run started 2026-12-24T17:19:38-06:00
+How far a man in the list's first 36 moves when one setting changes (classes 2021-2023, order only, no results)
+  teams 12 -> 10                       0.16 places on average, most 2
+  teams 12 -> 14                       0.31 places on average, most 3
+  teams 12 -> 24, one QB               0.73 places on average, most 4
+  RB spots 2 -> 1                      0.26 places on average, most 2
+  RB spots 2 -> 1, one QB              0.35 places on average, most 3
+  WR spots 3 -> 2                      0.26 places on average, most 2
+  FLEX 3 -> 1                          0.44 places on average, most 2
+  superflex -> one QB, market held     1.19 places on average, most 7
+  TE premium .5 -> 0                   0.41 places on average, most 4
+  TE premium .5 -> 1                   0.54 places on average, most 6
+  catch 1 -> .5                        0.50 places on average, most 3
+  passing TD 6 -> 4                    0.09 places on average, most 1
+  passing TD 6 -> 4, one QB            0.16 places on average, most 2
+  interception -2 -> -4                0.02 places on average, most 1
+  100-yard bonuses off                 0.06 places on average, most 1
+  .05 -> .04 a passing yard, one QB    0.02 places on average, most 1
+The owner's leagues against the file's nearest row
+  League A: 0.06 places on average, most 1
+  League B: 0.04 places on average, most 1
+  League C: 0.02 places on average, most 1
+  League D: 0.00 places on average, most 0

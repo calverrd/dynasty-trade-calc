@@ -1,0 +1,75 @@
+==== RB: best two seasons average, 14+ ====
+drafted RBs, classes 2011-2023: 283 players, 36 at 14+, 53 at 12+
+
+each class held out (283 players)
+  new          log loss 14+ 0.2549  12+ 0.3405  all marks 0.3281  AUC 14+ 0.874  12+ 0.844
+  draft slot   log loss 14+ 0.2887  12+ 0.3625  all marks 0.3449  AUC 14+ 0.837  12+ 0.808
+  current      log loss 14+ 0.2742  12+ 0.3439  all marks 0.3362  AUC 14+ 0.862  12+ 0.834
+  January plan log loss 14+ 0.2700  12+ 0.3466  all marks 0.3384  AUC 14+ 0.865  12+ 0.827
+  new minus draft slot, 14+: -0.0338 (-11.7%)  90% range -0.0607 to -0.0082  better in 10 of 13 classes
+  new minus draft slot, all: -0.0168 (-4.9%)  90% range -0.0296 to -0.0032  better in 8 of 13 classes
+  new minus current, 14+: -0.0193 (-7.0%)  90% range -0.0381 to -0.0017  better in 10 of 13 classes
+  new minus current, all: -0.0081 (-2.4%)  90% range -0.0156 to -0.0005  better in 8 of 13 classes
+  new minus January plan, 14+: -0.0151 (-5.6%)  90% range -0.0396 to +0.0044  better in 7 of 13 classes
+  new minus January plan, all: -0.0103 (-3.0%)  90% range -0.0185 to -0.0020  better in 9 of 13 classes
+
+forward in time: earlier classes only, 2015 on (189 players)
+  new          log loss 14+ 0.3047  12+ 0.3674  all marks 0.3427  AUC 14+ 0.886  12+ 0.864
+  draft slot   log loss 14+ 0.3352  12+ 0.3989  all marks 0.3625  AUC 14+ 0.839  12+ 0.810
+  current      log loss 14+ 0.3364  12+ 0.3836  all marks 0.3627  AUC 14+ 0.865  12+ 0.851
+  January plan log loss 14+ 0.3160  12+ 0.3774  all marks 0.3547  AUC 14+ 0.867  12+ 0.840
+  new minus draft slot, 14+: -0.0305 (-9.1%)  90% range -0.0511 to -0.0122  better in 7 of 9 classes
+  new minus draft slot, all: -0.0198 (-5.5%)  90% range -0.0312 to -0.0069  better in 7 of 9 classes
+  new minus current, 14+: -0.0318 (-9.4%)  90% range -0.0512 to -0.0154  better in 8 of 9 classes
+  new minus current, all: -0.0200 (-5.5%)  90% range -0.0371 to -0.0077  better in 8 of 9 classes
+  new minus January plan, 14+: -0.0113 (-3.6%)  90% range -0.0274 to +0.0061  better in 6 of 9 classes
+  new minus January plan, all: -0.0120 (-3.4%)  90% range -0.0180 to -0.0060  better in 7 of 9 classes
+
+the older classes, 2005-2010 (121 players, 16 at 14+), never trained on: sealed until the form was fixed; looked at once
+  new          log loss 14+ 0.2812  12+ 0.3171  all marks 0.3219  AUC 14+ 0.887  12+ 0.897
+  draft slot   log loss 14+ 0.3150  12+ 0.3537  all marks 0.3378  AUC 14+ 0.894  12+ 0.905
+  current      log loss 14+ 0.3015  12+ 0.3407  all marks 0.3329  AUC 14+ 0.898  12+ 0.902
+  January plan log loss 14+ 0.3347  12+ 0.3662  all marks 0.3464  AUC 14+ 0.884  12+ 0.888
+  new minus draft slot, 14+: -0.0338 (-10.7%)  90% range -0.0743 to +0.0118  better in 3 of 6 classes
+  new minus draft slot, all: -0.0159 (-4.7%)  90% range -0.0384 to +0.0065  better in 4 of 6 classes
+  new minus current, 14+: -0.0203 (-6.7%)  90% range -0.0454 to +0.0084  better in 3 of 6 classes
+  new minus current, all: -0.0110 (-3.3%)  90% range -0.0258 to +0.0060  better in 4 of 6 classes
+  new minus January plan, 14+: -0.0536 (-16.0%)  90% range -0.0910 to -0.0178  better in 5 of 6 classes
+  new minus January plan, all: -0.0245 (-7.1%)  90% range -0.0478 to -0.0024  better in 4 of 6 classes
+
+tiers, by 14+ odds, each class held out: share of the tier at each mark or more
+  Blue Chip    50%+  n  15  said  73%   10/12/14/16/18/20:  93  93  87  60  47  40   any year: 100 100 100  87  53  47
+  Cornerstone  25%+  n  31  said  35%   10/12/14/16/18/20:  65  42  29  19  13   3   any year:  68  58  39  35  26  19
+  Contributor  10%+  n  50  said  17%   10/12/14/16/18/20:  42  26  16  10   4   0   any year:  62  50  34  18   6   6
+  Upside       5%+  n  46  said   7%   10/12/14/16/18/20:  20  11   7   7   7   0   any year:  33  28  20   9   7   7
+  Longshot     0%+  n 141  said   2%   10/12/14/16/18/20:   9   6   2   1   0   0   any year:  17  13   9   3   1   0
+
+projected points: typical miss 3.49 (draft score alone 3.57), order inside a class 0.654 (0.642)
+
+==== RB: a season, any year of his career, 14+ ====
+drafted RBs, classes 2011-2023: 283 players, 66 at 14+, 90 at 12+
+
+each class held out (283 players)
+  new          log loss 14+ 0.4246  12+ 0.4692  all marks 0.3935  AUC 14+ 0.800  12+ 0.815
+  draft slot   log loss 14+ 0.4400  12+ 0.4843  all marks 0.4112  AUC 14+ 0.762  12+ 0.791
+  current      log loss 14+ 0.4186  12+ 0.4623  all marks 0.3980  AUC 14+ 0.798  12+ 0.818
+  January plan log loss 14+ 0.4256  12+ 0.4781  all marks 0.4065  AUC 14+ 0.786  12+ 0.800
+  new minus draft slot, 14+: -0.0154 (-3.5%)  90% range -0.0381 to +0.0097  better in 8 of 13 classes
+  new minus draft slot, all: -0.0176 (-4.3%)  90% range -0.0344 to +0.0009  better in 8 of 13 classes
+  new minus current, 14+: +0.0060 (+1.4%)  90% range -0.0101 to +0.0231  better in 5 of 13 classes
+  new minus current, all: -0.0044 (-1.1%)  90% range -0.0150 to +0.0065  better in 7 of 13 classes
+  new minus January plan, 14+: -0.0011 (-0.3%)  90% range -0.0215 to +0.0224  better in 9 of 13 classes
+  new minus January plan, all: -0.0130 (-3.2%)  90% range -0.0266 to +0.0026  better in 9 of 13 classes
+
+forward in time: earlier classes only, 2015 on (189 players)
+  new          log loss 14+ 0.4079  12+ 0.4396  all marks 0.3811  AUC 14+ 0.841  12+ 0.863
+  draft slot   log loss 14+ 0.4400  12+ 0.4618  all marks 0.4049  AUC 14+ 0.791  12+ 0.830
+  current      log loss 14+ 0.4177  12+ 0.4454  all marks 0.3958  AUC 14+ 0.838  12+ 0.863
+  January plan log loss 14+ 0.4250  12+ 0.4569  all marks 0.4003  AUC 14+ 0.813  12+ 0.838
+  new minus draft slot, 14+: -0.0321 (-7.3%)  90% range -0.0489 to -0.0118  better in 7 of 9 classes
+  new minus draft slot, all: -0.0238 (-5.9%)  90% range -0.0350 to -0.0111  better in 7 of 9 classes
+  new minus current, 14+: -0.0098 (-2.3%)  90% range -0.0240 to +0.0030  better in 5 of 9 classes
+  new minus current, all: -0.0147 (-3.7%)  90% range -0.0281 to -0.0035  better in 6 of 9 classes
+  new minus January plan, 14+: -0.0171 (-4.0%)  90% range -0.0281 to -0.0058  better in 7 of 9 classes
+  new minus January plan, all: -0.0192 (-4.8%)  90% range -0.0259 to -0.0123  better in 8 of 9 classes
+

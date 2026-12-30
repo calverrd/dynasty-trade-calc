@@ -1,0 +1,878 @@
+yr,fmt,place,pos,pick,source,drafts
+2019,sf,1,QB,1,market values,
+2019,sf,2,RB,24,market values,
+2019,sf,3,RB,53,market values,
+2019,sf,4,WR,32,market values,
+2019,sf,5,QB,15,market values,
+2019,sf,6,RB,73,market values,
+2019,sf,7,WR,51,market values,
+2019,sf,8,WR,64,market values,
+2019,sf,9,WR,25,market values,
+2019,sf,10,QB,42,market values,
+2019,sf,11,QB,104,market values,
+2019,sf,12,WR,59,market values,
+2019,sf,13,TE,8,market values,
+2019,sf,14,WR,36,market values,
+2019,sf,15,QB,6,market values,
+2019,sf,16,WR,56,market values,
+2019,sf,17,WR,62,market values,
+2019,sf,18,RB,87,market values,
+2019,sf,19,QB,133,market values,
+2019,sf,20,RB,70,market values,
+2019,sf,21,WR,103,market values,
+2019,sf,22,WR,57,market values,
+2019,sf,23,TE,20,market values,
+2019,sf,24,QB,100,market values,
+2019,sf,25,QB,178,market values,
+2019,sf,26,RB,113,market values,
+2019,sf,27,RB,74,market values,
+2019,sf,28,TE,50,market values,
+2019,sf,29,QB,166,market values,
+2019,sf,30,WR,66,market values,
+2019,sf,31,RB,102,market values,
+2019,sf,32,WR,206,market values,
+2019,sf,33,WR,93,market values,
+2019,sf,34,TE,75,market values,
+2019,sf,35,RB,214,market values,
+2019,sf,36,RB,122,market values,
+2019,sf,37,WR,67,market values,
+2019,sf,38,RB,112,market values,
+2019,sf,39,WR,76,market values,
+2019,sf,40,RB,211,market values,
+2019,sf,41,RB,140,market values,
+2019,sf,42,TE,69,market values,
+2019,sf,43,RB,182,market values,
+2019,sf,44,WR,126,market values,
+2019,sf,45,TE,231,market values,
+2019,sf,46,TE,137,market values,
+2019,sf,47,RB,204,market values,
+2019,sf,48,RB,154,market values,
+2019,sf,49,TE,96,market values,
+2019,sf,50,RB,234,market values,
+2019,sf,51,WR,174,market values,
+2019,sf,52,TE,86,market values,
+2019,sf,53,RB,194,market values,
+2019,sf,54,RB,218,market values,
+2019,sf,55,RB,128,market values,
+2019,sf,56,TE,254,market values,
+2019,sf,57,RB,152,market values,
+2019,sf,58,WR,149,market values,
+2019,sf,59,WR,239,market values,
+2019,sf,60,WR,171,market values,
+2019,sf,61,TE,52,market values,
+2019,sf,62,TE,176,market values,
+2019,sf,63,TE,121,market values,
+2019,sf,64,TE,224,market values,
+2019,sf,65,RB,186,market values,
+2019,sf,66,WR,184,market values,
+2019,sf,67,TE,141,market values,
+2019,sf,68,WR,236,market values,
+2020,sf,1,QB,1,market values,
+2020,sf,2,RB,32,market values,
+2020,sf,3,QB,5,market values,
+2020,sf,4,RB,41,market values,
+2020,sf,5,RB,35,market values,
+2020,sf,6,WR,17,market values,
+2020,sf,7,RB,55,market values,
+2020,sf,8,WR,15,market values,
+2020,sf,9,QB,6,market values,
+2020,sf,10,RB,52,market values,
+2020,sf,11,WR,21,market values,
+2020,sf,12,WR,22,market values,
+2020,sf,13,WR,12,market values,
+2020,sf,14,QB,26,market values,
+2020,sf,15,RB,76,market values,
+2020,sf,16,QB,53,market values,
+2020,sf,17,WR,59,market values,
+2020,sf,18,WR,34,market values,
+2020,sf,19,WR,33,market values,
+2020,sf,20,WR,25,market values,
+2020,sf,21,WR,42,market values,
+2020,sf,22,RB,86,market values,
+2020,sf,23,WR,81,market values,
+2020,sf,24,RB,62,market values,
+2020,sf,25,RB,66,market values,
+2020,sf,26,RB,93,market values,
+2020,sf,27,WR,46,market values,
+2020,sf,28,WR,49,market values,
+2020,sf,29,TE,43,market values,
+2020,sf,30,RB,124,market values,
+2020,sf,31,RB,112,market values,
+2020,sf,32,TE,105,market values,
+2020,sf,33,WR,57,market values,
+2020,sf,34,WR,92,market values,
+2020,sf,35,WR,142,market values,
+2020,sf,36,TE,91,market values,
+2020,sf,37,WR,80,market values,
+2020,sf,38,RB,144,market values,
+2020,sf,39,WR,161,market values,
+2020,sf,40,RB,222,market values,
+2020,sf,41,RB,120,market values,
+2020,sf,42,RB,172,market values,
+2020,sf,43,RB,245,market values,
+2020,sf,44,TE,118,market values,
+2020,sf,45,WR,166,market values,
+2020,sf,46,WR,168,market values,
+2020,sf,47,WR,151,market values,
+2020,sf,48,QB,122,market values,
+2020,sf,49,WR,173,market values,
+2020,sf,50,WR,187,market values,
+2020,sf,51,WR,220,market values,
+2020,sf,52,TE,136,market values,
+2020,sf,53,QB,167,market values,
+2020,sf,54,TE,101,market values,
+2020,sf,55,TE,115,market values,
+2021,sf,1,QB,1,first 3 days,13
+2021,sf,2,QB,3,first 3 days,13
+2021,sf,3,QB,11,first 3 days,13
+2021,sf,4,RB,24,first 3 days,13
+2021,sf,5,TE,4,first 3 days,13
+2021,sf,6,WR,5,first 3 days,13
+2021,sf,7,QB,2,first 3 days,13
+2021,sf,8,RB,25,first 3 days,13
+2021,sf,9,RB,35,first 3 days,13
+2021,sf,10,WR,10,first 3 days,13
+2021,sf,11,QB,15,first 3 days,13
+2021,sf,12,WR,6,first 3 days,13
+2021,sf,13,WR,27,first 3 days,13
+2021,sf,14,RB,88,first 3 days,13
+2021,sf,15,WR,49,first 3 days,13
+2021,sf,16,WR,34,first 3 days,13
+2021,sf,17,RB,107,first 3 days,13
+2021,sf,18,WR,59,first 3 days,13
+2021,sf,19,WR,20,first 3 days,13
+2021,sf,20,WR,112,first 3 days,13
+2021,sf,21,TE,55,first 3 days,13
+2021,sf,22,WR,82,first 3 days,13
+2021,sf,23,WR,85,first 3 days,13
+2021,sf,24,RB,150,first 3 days,13
+2021,sf,25,WR,56,first 3 days,13
+2021,sf,26,WR,89,first 3 days,13
+2021,sf,27,QB,66,first 3 days,13
+2021,sf,28,RB,126,first 3 days,13
+2021,sf,29,QB,64,first 3 days,13
+2021,sf,30,WR,77,first 3 days,13
+2021,sf,31,WR,131,first 3 days,13
+2021,sf,32,RB,120,first 3 days,13
+2021,sf,33,RB,194,first 3 days,13
+2021,sf,34,TE,83,first 3 days,13
+2021,sf,35,WR,91,first 3 days,13
+2021,sf,36,TE,147,first 3 days,13
+2021,sf,37,WR,109,first 3 days,13
+2021,sf,38,WR,57,first 3 days,13
+2021,sf,39,QB,67,first 3 days,13
+2021,sf,40,TE,81,first 3 days,13
+2021,sf,41,QB,133,first 3 days,13
+2021,sf,42,RB,256,first 3 days,13
+2021,sf,43,WR,181,first 3 days,13
+2021,sf,44,WR,221,first 3 days,13
+2021,sf,45,TE,97,first 3 days,13
+2021,sf,46,WR,157,first 3 days,13
+2021,sf,47,RB,198,first 3 days,13
+2021,sf,48,WR,219,first 3 days,13
+2021,sf,49,RB,244,first 3 days,13
+2021,sf,50,RB,119,first 3 days,13
+2021,sf,51,TE,124,first 3 days,13
+2021,sf,52,TE,127,first 3 days,13
+2021,sf,53,WR,129,first 3 days,13
+2021,sf,54,WR,141,first 3 days,13
+2021,sf,55,TE,145,first 3 days,13
+2021,sf,56,TE,162,first 3 days,13
+2021,sf,57,TE,168,first 3 days,13
+2021,sf,58,RB,196,first 3 days,13
+2021,sf,59,WR,179,first 3 days,13
+2021,sf,60,RB,202,first 3 days,13
+2021,sf,61,WR,187,first 3 days,13
+2021,sf,62,RB,211,first 3 days,13
+2021,sf,63,RB,217,first 3 days,13
+2021,sf,64,WR,203,first 3 days,13
+2021,sf,65,WR,204,first 3 days,13
+2021,sf,66,WR,205,first 3 days,13
+2021,sf,67,WR,209,first 3 days,13
+2021,sf,68,RB,233,first 3 days,13
+2021,sf,69,QB,218,first 3 days,13
+2021,sf,70,WR,229,first 3 days,13
+2021,sf,71,RB,257,first 3 days,13
+2021,sf,72,WR,242,first 3 days,13
+2021,sf,73,WR,249,first 3 days,13
+2021,sf,74,WR,255,first 3 days,13
+2021,sf,75,WR,258,first 3 days,13
+2022,sf,1,RB,36,first 3 days,21
+2022,sf,2,RB,41,first 3 days,21
+2022,sf,3,WR,8,first 3 days,21
+2022,sf,4,WR,18,first 3 days,21
+2022,sf,5,WR,10,first 3 days,21
+2022,sf,6,WR,12,first 3 days,21
+2022,sf,7,WR,11,first 3 days,21
+2022,sf,8,QB,20,first 3 days,21
+2022,sf,9,WR,54,first 3 days,21
+2022,sf,10,WR,34,first 3 days,21
+2022,sf,11,RB,63,first 3 days,21
+2022,sf,12,WR,16,first 3 days,21
+2022,sf,13,WR,52,first 3 days,21
+2022,sf,14,RB,91,first 3 days,21
+2022,sf,15,QB,86,first 3 days,21
+2022,sf,16,QB,74,first 3 days,21
+2022,sf,17,RB,123,first 3 days,21
+2022,sf,18,RB,107,first 3 days,21
+2022,sf,19,WR,44,first 3 days,21
+2022,sf,20,WR,99,first 3 days,21
+2022,sf,21,TE,55,first 3 days,21
+2022,sf,22,WR,53,first 3 days,21
+2022,sf,23,QB,94,first 3 days,21
+2022,sf,24,WR,43,first 3 days,21
+2022,sf,25,RB,151,first 3 days,21
+2022,sf,26,WR,88,first 3 days,21
+2022,sf,27,RB,122,first 3 days,21
+2022,sf,28,RB,93,first 3 days,21
+2022,sf,29,RB,98,first 3 days,21
+2022,sf,30,QB,144,first 3 days,21
+2022,sf,31,TE,73,first 3 days,21
+2022,sf,32,WR,148,first 3 days,21
+2022,sf,33,WR,50,first 3 days,21
+2022,sf,34,RB,201,first 3 days,21
+2022,sf,35,TE,80,first 3 days,21
+2022,sf,36,RB,164,first 3 days,21
+2022,sf,37,RB,127,first 3 days,21
+2022,sf,38,WR,132,first 3 days,21
+2022,sf,39,WR,71,first 3 days,21
+2022,sf,40,RB,131,first 3 days,21
+2022,sf,41,RB,196,first 3 days,21
+2022,sf,42,WR,138,first 3 days,21
+2022,sf,43,WR,105,first 3 days,21
+2022,sf,44,RB,251,first 3 days,21
+2022,sf,45,TE,101,first 3 days,21
+2022,sf,46,TE,106,first 3 days,21
+2022,sf,47,TE,112,first 3 days,21
+2022,sf,48,WR,125,first 3 days,21
+2022,sf,49,TE,128,first 3 days,21
+2022,sf,50,TE,129,first 3 days,21
+2022,sf,51,RB,154,first 3 days,21
+2022,sf,52,QB,137,first 3 days,21
+2022,sf,53,RB,156,first 3 days,21
+2022,sf,54,TE,139,first 3 days,21
+2022,sf,55,TE,143,first 3 days,21
+2022,sf,56,TE,149,first 3 days,21
+2022,sf,57,RB,169,first 3 days,21
+2022,sf,58,WR,162,first 3 days,21
+2022,sf,59,WR,163,first 3 days,21
+2022,sf,60,RB,183,first 3 days,21
+2022,sf,61,TE,170,first 3 days,21
+2022,sf,62,TE,177,first 3 days,21
+2022,sf,63,RB,203,first 3 days,21
+2022,sf,64,WR,191,first 3 days,21
+2022,sf,65,TE,192,first 3 days,21
+2022,sf,66,TE,198,first 3 days,21
+2022,sf,67,WR,202,first 3 days,21
+2022,sf,68,TE,208,first 3 days,21
+2022,sf,69,TE,213,first 3 days,21
+2022,sf,70,TE,218,first 3 days,21
+2022,sf,71,TE,227,first 3 days,21
+2022,sf,72,WR,229,first 3 days,21
+2022,sf,73,RB,250,first 3 days,21
+2022,sf,74,WR,233,first 3 days,21
+2022,sf,75,QB,241,first 3 days,21
+2022,sf,76,RB,260,first 3 days,21
+2022,sf,77,QB,247,first 3 days,21
+2022,sf,78,WR,258,first 3 days,21
+2022,sf,79,QB,262,first 3 days,21
+2023,sf,1,RB,8,first 3 days,41
+2023,sf,2,QB,4,first 3 days,41
+2023,sf,3,QB,1,first 3 days,41
+2023,sf,4,QB,2,first 3 days,41
+2023,sf,5,RB,12,first 3 days,41
+2023,sf,6,WR,20,first 3 days,41
+2023,sf,7,WR,21,first 3 days,41
+2023,sf,8,WR,23,first 3 days,41
+2023,sf,9,WR,22,first 3 days,41
+2023,sf,10,TE,25,first 3 days,41
+2023,sf,11,QB,33,first 3 days,41
+2023,sf,12,RB,52,first 3 days,41
+2023,sf,13,RB,84,first 3 days,41
+2023,sf,14,TE,35,first 3 days,41
+2023,sf,15,RB,71,first 3 days,41
+2023,sf,16,WR,39,first 3 days,41
+2023,sf,17,WR,55,first 3 days,41
+2023,sf,18,TE,34,first 3 days,41
+2023,sf,19,QB,68,first 3 days,41
+2023,sf,20,WR,79,first 3 days,41
+2023,sf,21,WR,63,first 3 days,41
+2023,sf,22,RB,81,first 3 days,41
+2023,sf,23,RB,115,first 3 days,41
+2023,sf,24,WR,73,first 3 days,41
+2023,sf,25,RB,88,first 3 days,41
+2023,sf,26,WR,50,first 3 days,41
+2023,sf,27,TE,42,first 3 days,41
+2023,sf,28,RB,163,first 3 days,41
+2023,sf,29,WR,74,first 3 days,41
+2023,sf,30,WR,187,first 3 days,41
+2023,sf,31,RB,143,first 3 days,41
+2023,sf,32,RB,215,first 3 days,41
+2023,sf,33,TE,93,first 3 days,41
+2023,sf,34,TE,58,first 3 days,41
+2023,sf,35,RB,212,first 3 days,41
+2023,sf,36,WR,69,first 3 days,41
+2023,sf,37,WR,94,first 3 days,41
+2023,sf,38,QB,128,first 3 days,41
+2023,sf,39,RB,172,first 3 days,41
+2023,sf,40,RB,222,first 3 days,41
+2023,sf,41,RB,176,first 3 days,41
+2023,sf,42,TE,78,first 3 days,41
+2023,sf,43,WR,205,first 3 days,41
+2023,sf,44,TE,61,first 3 days,41
+2023,sf,45,WR,133,first 3 days,41
+2023,sf,46,WR,100,first 3 days,41
+2023,sf,47,TE,101,first 3 days,41
+2023,sf,48,WR,125,first 3 days,41
+2023,sf,49,QB,127,first 3 days,41
+2023,sf,50,WR,131,first 3 days,41
+2023,sf,51,QB,135,first 3 days,41
+2023,sf,52,QB,139,first 3 days,41
+2023,sf,53,QB,140,first 3 days,41
+2023,sf,54,TE,147,first 3 days,41
+2023,sf,55,QB,149,first 3 days,41
+2023,sf,56,WR,150,first 3 days,41
+2023,sf,57,WR,159,first 3 days,41
+2023,sf,58,TE,162,first 3 days,41
+2023,sf,59,QB,164,first 3 days,41
+2023,sf,60,TE,171,first 3 days,41
+2023,sf,61,TE,175,first 3 days,41
+2023,sf,62,RB,193,first 3 days,41
+2023,sf,63,WR,177,first 3 days,41
+2023,sf,64,WR,185,first 3 days,41
+2023,sf,65,QB,188,first 3 days,41
+2023,sf,66,WR,191,first 3 days,41
+2023,sf,67,WR,195,first 3 days,41
+2023,sf,68,WR,197,first 3 days,41
+2023,sf,69,WR,206,first 3 days,41
+2023,sf,70,WR,210,first 3 days,41
+2023,sf,71,RB,235,first 3 days,41
+2023,sf,72,WR,219,first 3 days,41
+2023,sf,73,RB,237,first 3 days,41
+2023,sf,74,TE,220,first 3 days,41
+2023,sf,75,WR,228,first 3 days,41
+2023,sf,76,QB,239,first 3 days,41
+2023,sf,77,WR,244,first 3 days,41
+2023,sf,78,TE,247,first 3 days,41
+2023,sf,79,WR,253,first 3 days,41
+2023,sf,80,WR,256,first 3 days,41
+2024,sf,1,QB,1,first 3 days,78
+2024,sf,2,WR,4,first 3 days,78
+2024,sf,3,QB,2,first 3 days,78
+2024,sf,4,WR,6,first 3 days,78
+2024,sf,5,QB,3,first 3 days,78
+2024,sf,6,WR,9,first 3 days,78
+2024,sf,7,QB,10,first 3 days,78
+2024,sf,8,TE,13,first 3 days,78
+2024,sf,9,WR,23,first 3 days,78
+2024,sf,10,WR,28,first 3 days,78
+2024,sf,11,WR,34,first 3 days,78
+2024,sf,12,RB,46,first 3 days,78
+2024,sf,13,QB,12,first 3 days,78
+2024,sf,14,WR,33,first 3 days,78
+2024,sf,15,RB,66,first 3 days,78
+2024,sf,16,QB,8,first 3 days,78
+2024,sf,17,WR,31,first 3 days,78
+2024,sf,18,WR,52,first 3 days,78
+2024,sf,19,WR,32,first 3 days,78
+2024,sf,20,RB,83,first 3 days,78
+2024,sf,21,WR,102,first 3 days,78
+2024,sf,22,WR,37,first 3 days,78
+2024,sf,23,TE,53,first 3 days,78
+2024,sf,24,WR,84,first 3 days,78
+2024,sf,25,RB,120,first 3 days,78
+2024,sf,26,RB,88,first 3 days,78
+2024,sf,27,WR,80,first 3 days,78
+2024,sf,28,TE,101,first 3 days,78
+2024,sf,29,WR,65,first 3 days,78
+2024,sf,30,WR,110,first 3 days,78
+2024,sf,31,WR,92,first 3 days,78
+2024,sf,32,RB,125,first 3 days,78
+2024,sf,33,WR,100,first 3 days,78
+2024,sf,34,RB,128,first 3 days,78
+2024,sf,35,RB,181,first 3 days,78
+2024,sf,36,QB,150,first 3 days,78
+2024,sf,37,WR,113,first 3 days,78
+2024,sf,38,RB,134,first 3 days,78
+2024,sf,39,RB,147,first 3 days,78
+2024,sf,40,WR,225,first 3 days,78
+2024,sf,41,RB,127,first 3 days,78
+2024,sf,42,TE,107,first 3 days,78
+2024,sf,43,RB,129,first 3 days,78
+2024,sf,44,TE,115,first 3 days,78
+2024,sf,45,RB,166,first 3 days,78
+2024,sf,46,RB,208,first 3 days,78
+2024,sf,47,WR,184,first 3 days,78
+2024,sf,48,QB,171,first 3 days,78
+2024,sf,49,TE,123,first 3 days,78
+2024,sf,50,WR,135,first 3 days,78
+2024,sf,51,TE,82,first 3 days,78
+2024,sf,52,TE,121,first 3 days,78
+2024,sf,53,TE,131,first 3 days,78
+2024,sf,54,WR,142,first 3 days,78
+2024,sf,55,RB,165,first 3 days,78
+2024,sf,56,RB,167,first 3 days,78
+2024,sf,57,WR,152,first 3 days,78
+2024,sf,58,RB,173,first 3 days,78
+2024,sf,59,WR,156,first 3 days,78
+2024,sf,60,RB,186,first 3 days,78
+2024,sf,61,WR,170,first 3 days,78
+2024,sf,62,WR,182,first 3 days,78
+2024,sf,63,WR,185,first 3 days,78
+2024,sf,64,WR,187,first 3 days,78
+2024,sf,65,RB,205,first 3 days,78
+2024,sf,66,WR,191,first 3 days,78
+2024,sf,67,QB,193,first 3 days,78
+2024,sf,68,TE,194,first 3 days,78
+2024,sf,69,WR,213,first 3 days,78
+2024,sf,70,WR,216,first 3 days,78
+2024,sf,71,QB,218,first 3 days,78
+2024,sf,72,TE,231,first 3 days,78
+2024,sf,73,WR,235,first 3 days,78
+2024,sf,74,WR,241,first 3 days,78
+2024,sf,75,QB,245,first 3 days,78
+2024,sf,76,TE,246,first 3 days,78
+2024,sf,77,WR,253,first 3 days,78
+2019,1qb,1,RB,24,market values,
+2019,1qb,2,RB,53,market values,
+2019,1qb,3,WR,32,market values,
+2019,1qb,4,RB,73,market values,
+2019,1qb,5,WR,51,market values,
+2019,1qb,6,WR,64,market values,
+2019,1qb,7,WR,25,market values,
+2019,1qb,8,WR,59,market values,
+2019,1qb,9,TE,8,market values,
+2019,1qb,10,WR,36,market values,
+2019,1qb,11,WR,56,market values,
+2019,1qb,12,QB,1,market values,
+2019,1qb,13,WR,62,market values,
+2019,1qb,14,RB,87,market values,
+2019,1qb,15,RB,70,market values,
+2019,1qb,16,WR,103,market values,
+2019,1qb,17,WR,57,market values,
+2019,1qb,18,TE,20,market values,
+2019,1qb,19,RB,113,market values,
+2019,1qb,20,RB,74,market values,
+2019,1qb,21,TE,50,market values,
+2019,1qb,22,WR,66,market values,
+2019,1qb,23,RB,102,market values,
+2019,1qb,24,WR,206,market values,
+2019,1qb,25,WR,93,market values,
+2019,1qb,26,QB,15,market values,
+2019,1qb,27,TE,75,market values,
+2019,1qb,28,RB,214,market values,
+2019,1qb,29,RB,122,market values,
+2019,1qb,30,WR,67,market values,
+2019,1qb,31,RB,112,market values,
+2019,1qb,32,WR,76,market values,
+2019,1qb,33,RB,211,market values,
+2019,1qb,34,RB,140,market values,
+2019,1qb,35,TE,69,market values,
+2019,1qb,36,RB,182,market values,
+2019,1qb,37,WR,126,market values,
+2019,1qb,38,QB,42,market values,
+2019,1qb,39,QB,104,market values,
+2019,1qb,40,RB,204,market values,
+2019,1qb,41,TE,231,market values,
+2019,1qb,42,TE,137,market values,
+2019,1qb,43,QB,6,market values,
+2019,1qb,44,RB,154,market values,
+2019,1qb,45,RB,234,market values,
+2019,1qb,46,TE,96,market values,
+2019,1qb,47,QB,133,market values,
+2019,1qb,48,WR,174,market values,
+2019,1qb,49,RB,194,market values,
+2019,1qb,50,TE,86,market values,
+2019,1qb,51,QB,100,market values,
+2019,1qb,52,RB,218,market values,
+2019,1qb,53,QB,178,market values,
+2019,1qb,54,RB,128,market values,
+2019,1qb,55,WR,149,market values,
+2019,1qb,56,RB,152,market values,
+2019,1qb,57,TE,254,market values,
+2019,1qb,58,TE,141,market values,
+2019,1qb,59,QB,197,market values,
+2019,1qb,60,WR,187,market values,
+2019,1qb,61,RB,220,market values,
+2019,1qb,62,TE,228,market values,
+2019,1qb,63,WR,237,market values,
+2019,1qb,64,WR,236,market values,
+2019,1qb,65,WR,203,market values,
+2019,1qb,66,WR,247,market values,
+2019,1qb,67,QB,167,market values,
+2019,1qb,68,RB,233,market values,
+2019,1qb,69,QB,166,market values,
+2019,1qb,70,WR,239,market values,
+2019,1qb,71,WR,171,market values,
+2019,1qb,72,TE,52,market values,
+2019,1qb,73,WR,184,market values,
+2019,1qb,74,RB,186,market values,
+2019,1qb,75,TE,176,market values,
+2019,1qb,76,TE,121,market values,
+2019,1qb,77,TE,224,market values,
+2020,1qb,1,RB,32,market values,
+2020,1qb,2,RB,41,market values,
+2020,1qb,3,WR,17,market values,
+2020,1qb,4,RB,35,market values,
+2020,1qb,5,WR,15,market values,
+2020,1qb,6,RB,55,market values,
+2020,1qb,7,RB,52,market values,
+2020,1qb,8,WR,21,market values,
+2020,1qb,9,WR,22,market values,
+2020,1qb,10,WR,12,market values,
+2020,1qb,11,RB,76,market values,
+2020,1qb,12,WR,59,market values,
+2020,1qb,13,WR,34,market values,
+2020,1qb,14,WR,33,market values,
+2020,1qb,15,QB,1,market values,
+2020,1qb,16,WR,25,market values,
+2020,1qb,17,WR,42,market values,
+2020,1qb,18,QB,5,market values,
+2020,1qb,19,RB,86,market values,
+2020,1qb,20,WR,81,market values,
+2020,1qb,21,RB,62,market values,
+2020,1qb,22,RB,66,market values,
+2020,1qb,23,WR,46,market values,
+2020,1qb,24,WR,49,market values,
+2020,1qb,25,QB,6,market values,
+2020,1qb,26,RB,93,market values,
+2020,1qb,27,RB,124,market values,
+2020,1qb,28,WR,57,market values,
+2020,1qb,29,RB,112,market values,
+2020,1qb,30,TE,43,market values,
+2020,1qb,31,WR,92,market values,
+2020,1qb,32,WR,142,market values,
+2020,1qb,33,WR,80,market values,
+2020,1qb,34,TE,105,market values,
+2020,1qb,35,WR,161,market values,
+2020,1qb,36,RB,144,market values,
+2020,1qb,37,TE,91,market values,
+2020,1qb,38,RB,222,market values,
+2020,1qb,39,RB,120,market values,
+2020,1qb,40,QB,26,market values,
+2020,1qb,41,QB,53,market values,
+2020,1qb,42,TE,118,market values,
+2020,1qb,43,WR,166,market values,
+2020,1qb,44,WR,168,market values,
+2020,1qb,45,WR,151,market values,
+2020,1qb,46,RB,172,market values,
+2020,1qb,47,WR,173,market values,
+2020,1qb,48,TE,136,market values,
+2020,1qb,49,WR,187,market values,
+2020,1qb,50,RB,245,market values,
+2020,1qb,51,TE,101,market values,
+2020,1qb,52,WR,220,market values,
+2020,1qb,53,TE,115,market values,
+2020,1qb,54,QB,122,market values,
+2020,1qb,55,QB,167,market values,
+2021,1qb,1,WR,5,all summer,7
+2021,1qb,2,RB,24,all summer,7
+2021,1qb,3,TE,4,all summer,7
+2021,1qb,4,RB,25,all summer,7
+2021,1qb,5,RB,35,all summer,7
+2021,1qb,6,WR,10,all summer,7
+2021,1qb,7,WR,6,all summer,7
+2021,1qb,8,QB,1,all summer,7
+2021,1qb,9,RB,88,all summer,7
+2021,1qb,10,WR,27,all summer,7
+2021,1qb,11,RB,107,all summer,7
+2021,1qb,12,WR,59,all summer,7
+2021,1qb,13,QB,3,all summer,7
+2021,1qb,14,QB,11,all summer,7
+2021,1qb,15,WR,34,all summer,7
+2021,1qb,16,QB,2,all summer,7
+2021,1qb,17,WR,49,all summer,7
+2021,1qb,18,TE,55,all summer,7
+2021,1qb,19,WR,20,all summer,7
+2021,1qb,20,WR,112,all summer,7
+2021,1qb,21,RB,150,all summer,7
+2021,1qb,22,WR,85,all summer,7
+2021,1qb,23,WR,82,all summer,7
+2021,1qb,24,WR,89,all summer,7
+2021,1qb,25,RB,120,all summer,7
+2021,1qb,26,RB,126,all summer,7
+2021,1qb,27,WR,56,all summer,7
+2021,1qb,28,QB,15,all summer,7
+2021,1qb,29,RB,194,all summer,7
+2021,1qb,30,WR,77,all summer,7
+2021,1qb,31,WR,109,all summer,7
+2021,1qb,32,WR,57,all summer,7
+2021,1qb,33,WR,131,all summer,7
+2021,1qb,34,RB,256,all summer,7
+2021,1qb,35,QB,64,all summer,7
+2021,1qb,36,WR,91,all summer,7
+2021,1qb,37,TE,147,all summer,7
+2021,1qb,38,WR,157,all summer,7
+2021,1qb,39,RB,198,all summer,7
+2021,1qb,40,RB,217,all summer,7
+2021,1qb,41,WR,221,all summer,7
+2021,1qb,42,TE,83,all summer,7
+2021,1qb,43,RB,244,all summer,7
+2021,1qb,44,QB,67,all summer,7
+2021,1qb,45,WR,204,all summer,7
+2021,1qb,46,TE,81,all summer,7
+2021,1qb,47,TE,97,all summer,7
+2021,1qb,48,RB,119,all summer,7
+2021,1qb,49,QB,66,all summer,7
+2021,1qb,50,TE,124,all summer,7
+2021,1qb,51,TE,127,all summer,7
+2021,1qb,52,WR,129,all summer,7
+2021,1qb,53,WR,141,all summer,7
+2021,1qb,54,TE,145,all summer,7
+2021,1qb,55,TE,162,all summer,7
+2021,1qb,56,TE,168,all summer,7
+2021,1qb,57,QB,133,all summer,7
+2021,1qb,58,RB,196,all summer,7
+2021,1qb,59,WR,179,all summer,7
+2021,1qb,60,WR,181,all summer,7
+2021,1qb,61,RB,202,all summer,7
+2021,1qb,62,WR,187,all summer,7
+2021,1qb,63,RB,211,all summer,7
+2021,1qb,64,WR,203,all summer,7
+2021,1qb,65,WR,205,all summer,7
+2021,1qb,66,WR,209,all summer,7
+2021,1qb,67,RB,233,all summer,7
+2021,1qb,68,WR,219,all summer,7
+2021,1qb,69,WR,229,all summer,7
+2021,1qb,70,RB,257,all summer,7
+2021,1qb,71,WR,242,all summer,7
+2021,1qb,72,WR,249,all summer,7
+2021,1qb,73,WR,255,all summer,7
+2021,1qb,74,QB,218,all summer,7
+2021,1qb,75,WR,258,all summer,7
+2022,1qb,1,RB,36,all summer,10
+2022,1qb,2,RB,41,all summer,10
+2022,1qb,3,WR,18,all summer,10
+2022,1qb,4,WR,8,all summer,10
+2022,1qb,5,WR,10,all summer,10
+2022,1qb,6,WR,12,all summer,10
+2022,1qb,7,WR,11,all summer,10
+2022,1qb,8,WR,54,all summer,10
+2022,1qb,9,RB,63,all summer,10
+2022,1qb,10,WR,34,all summer,10
+2022,1qb,11,WR,16,all summer,10
+2022,1qb,12,WR,52,all summer,10
+2022,1qb,13,RB,107,all summer,10
+2022,1qb,14,RB,91,all summer,10
+2022,1qb,15,RB,123,all summer,10
+2022,1qb,16,WR,99,all summer,10
+2022,1qb,17,WR,44,all summer,10
+2022,1qb,18,WR,53,all summer,10
+2022,1qb,19,RB,151,all summer,10
+2022,1qb,20,RB,122,all summer,10
+2022,1qb,21,TE,55,all summer,10
+2022,1qb,22,WR,88,all summer,10
+2022,1qb,23,WR,43,all summer,10
+2022,1qb,24,RB,98,all summer,10
+2022,1qb,25,QB,20,all summer,10
+2022,1qb,26,RB,93,all summer,10
+2022,1qb,27,TE,73,all summer,10
+2022,1qb,28,QB,86,all summer,10
+2022,1qb,29,WR,148,all summer,10
+2022,1qb,30,RB,201,all summer,10
+2022,1qb,31,WR,50,all summer,10
+2022,1qb,32,QB,74,all summer,10
+2022,1qb,33,RB,164,all summer,10
+2022,1qb,34,WR,132,all summer,10
+2022,1qb,35,RB,131,all summer,10
+2022,1qb,36,TE,80,all summer,10
+2022,1qb,37,QB,94,all summer,10
+2022,1qb,38,RB,127,all summer,10
+2022,1qb,39,WR,71,all summer,10
+2022,1qb,40,WR,138,all summer,10
+2022,1qb,41,QB,144,all summer,10
+2022,1qb,42,RB,154,all summer,10
+2022,1qb,43,RB,169,all summer,10
+2022,1qb,44,RB,156,all summer,10
+2022,1qb,45,TE,101,all summer,10
+2022,1qb,46,WR,105,all summer,10
+2022,1qb,47,TE,106,all summer,10
+2022,1qb,48,TE,112,all summer,10
+2022,1qb,49,WR,125,all summer,10
+2022,1qb,50,TE,128,all summer,10
+2022,1qb,51,TE,129,all summer,10
+2022,1qb,52,TE,139,all summer,10
+2022,1qb,53,TE,143,all summer,10
+2022,1qb,54,TE,149,all summer,10
+2022,1qb,55,WR,162,all summer,10
+2022,1qb,56,WR,163,all summer,10
+2022,1qb,57,RB,183,all summer,10
+2022,1qb,58,TE,170,all summer,10
+2022,1qb,59,QB,137,all summer,10
+2022,1qb,60,TE,177,all summer,10
+2022,1qb,61,RB,196,all summer,10
+2022,1qb,62,RB,203,all summer,10
+2022,1qb,63,WR,191,all summer,10
+2022,1qb,64,TE,192,all summer,10
+2022,1qb,65,TE,198,all summer,10
+2022,1qb,66,WR,202,all summer,10
+2022,1qb,67,TE,208,all summer,10
+2022,1qb,68,TE,213,all summer,10
+2022,1qb,69,TE,218,all summer,10
+2022,1qb,70,TE,227,all summer,10
+2022,1qb,71,WR,229,all summer,10
+2022,1qb,72,RB,250,all summer,10
+2022,1qb,73,WR,233,all summer,10
+2022,1qb,74,RB,251,all summer,10
+2022,1qb,75,RB,260,all summer,10
+2022,1qb,76,WR,258,all summer,10
+2022,1qb,77,QB,241,all summer,10
+2022,1qb,78,QB,247,all summer,10
+2022,1qb,79,QB,262,all summer,10
+2023,1qb,1,RB,8,all summer,9
+2023,1qb,2,RB,12,all summer,9
+2023,1qb,3,WR,20,all summer,9
+2023,1qb,4,WR,21,all summer,9
+2023,1qb,5,WR,23,all summer,9
+2023,1qb,6,TE,25,all summer,9
+2023,1qb,7,WR,22,all summer,9
+2023,1qb,8,RB,52,all summer,9
+2023,1qb,9,QB,4,all summer,9
+2023,1qb,10,RB,84,all summer,9
+2023,1qb,11,TE,35,all summer,9
+2023,1qb,12,RB,71,all summer,9
+2023,1qb,13,WR,39,all summer,9
+2023,1qb,14,QB,1,all summer,9
+2023,1qb,15,WR,55,all summer,9
+2023,1qb,16,RB,115,all summer,9
+2023,1qb,17,QB,2,all summer,9
+2023,1qb,18,WR,79,all summer,9
+2023,1qb,19,WR,63,all summer,9
+2023,1qb,20,RB,81,all summer,9
+2023,1qb,21,RB,88,all summer,9
+2023,1qb,22,TE,34,all summer,9
+2023,1qb,23,WR,50,all summer,9
+2023,1qb,24,RB,163,all summer,9
+2023,1qb,25,WR,73,all summer,9
+2023,1qb,26,RB,143,all summer,9
+2023,1qb,27,RB,215,all summer,9
+2023,1qb,28,TE,42,all summer,9
+2023,1qb,29,WR,74,all summer,9
+2023,1qb,30,WR,187,all summer,9
+2023,1qb,31,QB,33,all summer,9
+2023,1qb,32,WR,69,all summer,9
+2023,1qb,33,RB,212,all summer,9
+2023,1qb,34,TE,58,all summer,9
+2023,1qb,35,TE,93,all summer,9
+2023,1qb,36,RB,172,all summer,9
+2023,1qb,37,WR,94,all summer,9
+2023,1qb,38,WR,133,all summer,9
+2023,1qb,39,RB,222,all summer,9
+2023,1qb,40,RB,176,all summer,9
+2023,1qb,41,QB,68,all summer,9
+2023,1qb,42,TE,78,all summer,9
+2023,1qb,43,WR,177,all summer,9
+2023,1qb,44,WR,195,all summer,9
+2023,1qb,45,WR,205,all summer,9
+2023,1qb,46,TE,61,all summer,9
+2023,1qb,47,WR,100,all summer,9
+2023,1qb,48,TE,101,all summer,9
+2023,1qb,49,WR,125,all summer,9
+2023,1qb,50,WR,131,all summer,9
+2023,1qb,51,TE,147,all summer,9
+2023,1qb,52,WR,150,all summer,9
+2023,1qb,53,WR,159,all summer,9
+2023,1qb,54,TE,162,all summer,9
+2023,1qb,55,QB,127,all summer,9
+2023,1qb,56,QB,128,all summer,9
+2023,1qb,57,TE,171,all summer,9
+2023,1qb,58,QB,135,all summer,9
+2023,1qb,59,TE,175,all summer,9
+2023,1qb,60,RB,193,all summer,9
+2023,1qb,61,QB,139,all summer,9
+2023,1qb,62,QB,140,all summer,9
+2023,1qb,63,WR,185,all summer,9
+2023,1qb,64,QB,149,all summer,9
+2023,1qb,65,WR,191,all summer,9
+2023,1qb,66,WR,197,all summer,9
+2023,1qb,67,QB,164,all summer,9
+2023,1qb,68,WR,206,all summer,9
+2023,1qb,69,WR,210,all summer,9
+2023,1qb,70,RB,235,all summer,9
+2023,1qb,71,WR,219,all summer,9
+2023,1qb,72,RB,237,all summer,9
+2023,1qb,73,TE,220,all summer,9
+2023,1qb,74,QB,188,all summer,9
+2023,1qb,75,WR,228,all summer,9
+2023,1qb,76,WR,244,all summer,9
+2023,1qb,77,TE,247,all summer,9
+2023,1qb,78,WR,253,all summer,9
+2023,1qb,79,WR,256,all summer,9
+2023,1qb,80,QB,239,all summer,9
+2024,1qb,1,WR,4,all summer,11
+2024,1qb,2,WR,6,all summer,11
+2024,1qb,3,WR,9,all summer,11
+2024,1qb,4,QB,1,all summer,11
+2024,1qb,5,TE,13,all summer,11
+2024,1qb,6,WR,28,all summer,11
+2024,1qb,7,RB,46,all summer,11
+2024,1qb,8,WR,23,all summer,11
+2024,1qb,9,RB,66,all summer,11
+2024,1qb,10,WR,33,all summer,11
+2024,1qb,11,WR,34,all summer,11
+2024,1qb,12,RB,83,all summer,11
+2024,1qb,13,QB,2,all summer,11
+2024,1qb,14,WR,31,all summer,11
+2024,1qb,15,WR,52,all summer,11
+2024,1qb,16,RB,120,all summer,11
+2024,1qb,17,WR,32,all summer,11
+2024,1qb,18,RB,88,all summer,11
+2024,1qb,19,QB,10,all summer,11
+2024,1qb,20,TE,53,all summer,11
+2024,1qb,21,WR,102,all summer,11
+2024,1qb,22,WR,84,all summer,11
+2024,1qb,23,WR,37,all summer,11
+2024,1qb,24,RB,134,all summer,11
+2024,1qb,25,QB,3,all summer,11
+2024,1qb,26,WR,65,all summer,11
+2024,1qb,27,WR,80,all summer,11
+2024,1qb,28,TE,101,all summer,11
+2024,1qb,29,RB,181,all summer,11
+2024,1qb,30,WR,100,all summer,11
+2024,1qb,31,QB,12,all summer,11
+2024,1qb,32,RB,147,all summer,11
+2024,1qb,33,QB,8,all summer,11
+2024,1qb,34,RB,125,all summer,11
+2024,1qb,35,WR,110,all summer,11
+2024,1qb,36,RB,128,all summer,11
+2024,1qb,37,RB,166,all summer,11
+2024,1qb,38,WR,92,all summer,11
+2024,1qb,39,TE,107,all summer,11
+2024,1qb,40,WR,113,all summer,11
+2024,1qb,41,WR,225,all summer,11
+2024,1qb,42,RB,129,all summer,11
+2024,1qb,43,RB,127,all summer,11
+2024,1qb,44,RB,208,all summer,11
+2024,1qb,45,TE,115,all summer,11
+2024,1qb,46,TE,82,all summer,11
+2024,1qb,47,TE,121,all summer,11
+2024,1qb,48,TE,123,all summer,11
+2024,1qb,49,TE,131,all summer,11
+2024,1qb,50,WR,135,all summer,11
+2024,1qb,51,WR,142,all summer,11
+2024,1qb,52,RB,165,all summer,11
+2024,1qb,53,RB,167,all summer,11
+2024,1qb,54,WR,152,all summer,11
+2024,1qb,55,RB,173,all summer,11
+2024,1qb,56,WR,156,all summer,11
+2024,1qb,57,RB,186,all summer,11
+2024,1qb,58,WR,170,all summer,11
+2024,1qb,59,WR,182,all summer,11
+2024,1qb,60,WR,184,all summer,11
+2024,1qb,61,WR,185,all summer,11
+2024,1qb,62,WR,187,all summer,11
+2024,1qb,63,RB,205,all summer,11
+2024,1qb,64,QB,150,all summer,11
+2024,1qb,65,WR,191,all summer,11
+2024,1qb,66,TE,194,all summer,11
+2024,1qb,67,QB,171,all summer,11
+2024,1qb,68,WR,213,all summer,11
+2024,1qb,69,WR,216,all summer,11
+2024,1qb,70,TE,231,all summer,11
+2024,1qb,71,QB,193,all summer,11
+2024,1qb,72,WR,235,all summer,11
+2024,1qb,73,WR,241,all summer,11
+2024,1qb,74,TE,246,all summer,11
+2024,1qb,75,WR,253,all summer,11
+2024,1qb,76,QB,218,all summer,11
+2024,1qb,77,QB,245,all summer,11

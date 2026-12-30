@@ -1,0 +1,35 @@
+rows 47501 | rows with s>0 47501
+no game found for 0
+2022 left [1.  1.  0.7] held [0.84 0.93 0.98] squared error -0.068 5919
+2023 left [1.   1.   0.63] held [0.81 0.93 0.97] squared error -0.076 5719
+2024 left [1.   1.   0.54] held [0.92 0.93 0.96] squared error +0.003 5714
+2025 left [0.99 1.   0.81] held [0.83 0.92 0.96] squared error -0.125 5792
+2026 left [0.97 1.   0.82] held [0.74 0.95 0.98] squared error -0.034 4734
+all -0.0612 on 27878 rows; moved 6283; too high before +0.39 after +0.06
+
+by kind of forecast (a game can be in several): rows, games, Proj minus actual before / after, squared error change, change in points for players at 8+
+little    728   33  +0.31 / +0.12   -0.193   8+ points: +0.22 / -0.09 (288)
+rain     1623   74  +0.54 / +0.08   -0.282   8+ points: +0.86 / +0.05 (643)
+heavy     371   17  +0.93 / +0.14   -1.184   8+ points: +1.38 / -0.06 (152)
+snow      109    5  -0.72 / -1.06   +0.845   8+ points: -2.47 / -2.96 (45)
+deep       43    2  +2.72 / +2.23   -8.227   8+ points: +3.67 / +2.86 (14)
+w10      3578  166  +0.43 / +0.19   -0.408   8+ points: +0.66 / +0.25 (1467)
+w20        64    3  +2.01 / +1.33   -3.338   8+ points: +1.96 / +0.77 (26)
+cold      870   40  -0.00 / -0.15   -0.023   8+ points: -0.43 / -0.68 (351)
+bitter    306   14  +0.92 / +0.38   -1.473   8+ points: +1.70 / +0.77 (128)
+hot      1038   49  -0.27 / -0.57   +0.420   8+ points: -0.39 / -0.83 (446)
+none    20467  958  +0.01
+
+biggest moves: the ten games the forecast hit hardest
+                    z    proj   moved    real   n       kinds
+gid                                                          
+2022_16_NO_CLE  -0.14  143.49  123.52   94.38  20  w20+bitter
+2026_02_CLE_TB  -0.13  159.05  138.64  149.90  23   heavy+hot
+2024_10_NE_CHI  -0.13  145.50  125.13  103.26  21   heavy+w10
+2023_18_PIT_BAL -0.12  124.48  110.79  116.42  21   heavy+w10
+2024_05_DAL_PIT -0.11  153.35  133.97  151.72  20       heavy
+2025_07_MIA_CLE -0.11  141.50  125.85   97.84  21   heavy+w10
+2026_05_CLE_NYJ -0.11  153.76  136.15  122.18  22   heavy+w10
+2023_15_ATL_CAR -0.11  130.09  115.52   91.66  20   heavy+w10
+2024_17_TEN_JAX -0.11  140.89  124.26  141.48  23       heavy
+2022_04_JAX_PHI -0.10  171.46  150.27  140.02  21   heavy+w10

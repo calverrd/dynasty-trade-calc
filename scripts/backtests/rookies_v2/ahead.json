@@ -1,0 +1,1363 @@
+{
+ "WR": {
+  "order": {
+   "was": 0.889,
+   "now": 0.9036,
+   "lo": 0.0049,
+   "hi": 0.0246,
+   "better": 11,
+   "classes": 13
+  },
+  "hits": 44,
+  "n": 381,
+  "miss": 2.69,
+  "picked": "mean",
+  "auc": {
+   "ahead": 0.955,
+   "draft": 0.859,
+   "ppg": 0.955
+  },
+  "error": {
+   "early": {
+    "d": -0.0156,
+    "u": -0.0012
+   },
+   "late": {
+    "d": -0.0564,
+    "u": -0.0028
+   },
+   "end": {
+    "d": -0.0734,
+    "u": -0.0027
+   }
+  },
+  "adds": {
+   "late": [
+    -0.0564,
+    -0.074,
+    -0.0407
+   ],
+   "end": [
+    -0.0734,
+    -0.0992,
+    -0.0504
+   ]
+  },
+  "sort": {
+   "draft day": {
+    "projection v odds": {
+     "was": 0.8282,
+     "now": 0.8282,
+     "lo": 0.0,
+     "hi": 0.0,
+     "better": 0,
+     "classes": 12
+    },
+    "points v odds": {
+     "was": 0.8282,
+     "now": 0.8282,
+     "lo": 0.0,
+     "hi": 0.0,
+     "better": 0,
+     "classes": 12
+    },
+    "projection v draft": {
+     "was": 0.8153,
+     "now": 0.8282,
+     "lo": 0.0013,
+     "hi": 0.0234,
+     "better": 9,
+     "classes": 12
+    },
+    "odds v draft": {
+     "was": 0.8153,
+     "now": 0.8282,
+     "lo": 0.0013,
+     "hi": 0.0234,
+     "better": 9,
+     "classes": 12
+    }
+   },
+   "game 1": {
+    "projection v odds": {
+     "was": 0.8363,
+     "now": 0.8341,
+     "lo": -0.0059,
+     "hi": 0.0023,
+     "better": 4,
+     "classes": 12
+    },
+    "points v odds": {
+     "was": 0.8363,
+     "now": 0.836,
+     "lo": -0.0037,
+     "hi": 0.0028,
+     "better": 7,
+     "classes": 12
+    },
+    "projection v draft": {
+     "was": 0.8153,
+     "now": 0.8341,
+     "lo": 0.0022,
+     "hi": 0.0349,
+     "better": 10,
+     "classes": 12
+    },
+    "odds v draft": {
+     "was": 0.8153,
+     "now": 0.8363,
+     "lo": 0.0023,
+     "hi": 0.0393,
+     "better": 9,
+     "classes": 12
+    }
+   },
+   "game 4": {
+    "projection v odds": {
+     "was": 0.867,
+     "now": 0.8666,
+     "lo": -0.0034,
+     "hi": 0.0026,
+     "better": 6,
+     "classes": 12
+    },
+    "points v odds": {
+     "was": 0.867,
+     "now": 0.8675,
+     "lo": -0.0013,
+     "hi": 0.0027,
+     "better": 7,
+     "classes": 12
+    },
+    "projection v draft": {
+     "was": 0.8153,
+     "now": 0.8666,
+     "lo": 0.0352,
+     "hi": 0.0674,
+     "better": 12,
+     "classes": 12
+    },
+    "odds v draft": {
+     "was": 0.8153,
+     "now": 0.867,
+     "lo": 0.0353,
+     "hi": 0.0679,
+     "better": 11,
+     "classes": 12
+    }
+   },
+   "game 8": {
+    "projection v odds": {
+     "was": 0.8842,
+     "now": 0.8821,
+     "lo": -0.0046,
+     "hi": 0.0004,
+     "better": 4,
+     "classes": 12
+    },
+    "points v odds": {
+     "was": 0.8842,
+     "now": 0.8838,
+     "lo": -0.0023,
+     "hi": 0.0012,
+     "better": 6,
+     "classes": 12
+    },
+    "projection v draft": {
+     "was": 0.8153,
+     "now": 0.8821,
+     "lo": 0.0535,
+     "hi": 0.0818,
+     "better": 12,
+     "classes": 12
+    },
+    "odds v draft": {
+     "was": 0.8153,
+     "now": 0.8842,
+     "lo": 0.0552,
+     "hi": 0.0844,
+     "better": 12,
+     "classes": 12
+    }
+   },
+   "game 12": {
+    "projection v odds": {
+     "was": 0.8937,
+     "now": 0.8902,
+     "lo": -0.0076,
+     "hi": 0.0002,
+     "better": 4,
+     "classes": 12
+    },
+    "points v odds": {
+     "was": 0.8937,
+     "now": 0.8928,
+     "lo": -0.0039,
+     "hi": 0.0023,
+     "better": 6,
+     "classes": 12
+    },
+    "projection v draft": {
+     "was": 0.8153,
+     "now": 0.8902,
+     "lo": 0.0558,
+     "hi": 0.0949,
+     "better": 12,
+     "classes": 12
+    },
+    "odds v draft": {
+     "was": 0.8153,
+     "now": 0.8937,
+     "lo": 0.0586,
+     "hi": 0.0988,
+     "better": 12,
+     "classes": 12
+    }
+   },
+   "games 4-15": {
+    "projection v odds": {
+     "was": 0.8855,
+     "now": 0.8847,
+     "lo": -0.0023,
+     "hi": 0.0007,
+     "better": 3,
+     "classes": 12
+    },
+    "points v odds": {
+     "was": 0.8855,
+     "now": 0.8853,
+     "lo": -0.0016,
+     "hi": 0.0008,
+     "better": 6,
+     "classes": 12
+    },
+    "projection v draft": {
+     "was": 0.8153,
+     "now": 0.8847,
+     "lo": 0.052,
+     "hi": 0.0871,
+     "better": 12,
+     "classes": 12
+    },
+    "odds v draft": {
+     "was": 0.8153,
+     "now": 0.8855,
+     "lo": 0.0528,
+     "hi": 0.0881,
+     "better": 12,
+     "classes": 12
+    }
+   },
+   "season end": {
+    "projection v odds": {
+     "was": 0.8938,
+     "now": 0.8958,
+     "lo": -0.0039,
+     "hi": 0.0081,
+     "better": 7,
+     "classes": 12
+    },
+    "points v odds": {
+     "was": 0.8938,
+     "now": 0.8981,
+     "lo": 0.0004,
+     "hi": 0.0087,
+     "better": 9,
+     "classes": 12
+    },
+    "projection v draft": {
+     "was": 0.8153,
+     "now": 0.8958,
+     "lo": 0.0597,
+     "hi": 0.1022,
+     "better": 12,
+     "classes": 12
+    },
+    "odds v draft": {
+     "was": 0.8153,
+     "now": 0.8938,
+     "lo": 0.0559,
+     "hi": 0.102,
+     "better": 12,
+     "classes": 12
+    }
+   }
+  },
+  "slope": 1.0023261261478806,
+  "slope_r": [
+   0.92990275589956,
+   1.056283484843041
+  ],
+  "said": 0.1011588736818093,
+  "did": 0.1010498687664042
+ },
+ "RB": {
+  "order": {
+   "was": 0.8439,
+   "now": 0.8606,
+   "lo": 0.0012,
+   "hi": 0.0335,
+   "better": 8,
+   "classes": 13
+  },
+  "hits": 32,
+  "n": 265,
+  "miss": 3.55,
+  "picked": "mean",
+  "auc": {
+   "ahead": 0.862,
+   "draft": 0.847,
+   "ppg": 0.841
+  },
+  "error": {
+   "early": {
+    "d": -0.0061,
+    "u": -0.0036
+   },
+   "late": {
+    "d": -0.0147,
+    "u": -0.0028
+   },
+   "end": {
+    "d": -0.0175,
+    "u": -0.0044
+   }
+  },
+  "adds": {
+   "late": [
+    -0.0147,
+    -0.0299,
+    -0.0005
+   ],
+   "end": [
+    -0.0175,
+    -0.0297,
+    -0.0055
+   ]
+  },
+  "sort": {
+   "draft day": {
+    "projection v odds": {
+     "was": 0.8318,
+     "now": 0.8318,
+     "lo": 0.0,
+     "hi": 0.0,
+     "better": 0,
+     "classes": 12
+    },
+    "points v odds": {
+     "was": 0.8318,
+     "now": 0.8318,
+     "lo": 0.0,
+     "hi": 0.0,
+     "better": 0,
+     "classes": 12
+    },
+    "projection v draft": {
+     "was": 0.8091,
+     "now": 0.8318,
+     "lo": 0.0024,
+     "hi": 0.043,
+     "better": 9,
+     "classes": 12
+    },
+    "odds v draft": {
+     "was": 0.8091,
+     "now": 0.8318,
+     "lo": 0.0024,
+     "hi": 0.043,
+     "better": 9,
+     "classes": 12
+    }
+   },
+   "game 1": {
+    "projection v odds": {
+     "was": 0.8332,
+     "now": 0.8299,
+     "lo": -0.0063,
+     "hi": 0.001,
+     "better": 3,
+     "classes": 12
+    },
+    "points v odds": {
+     "was": 0.8332,
+     "now": 0.8302,
+     "lo": -0.0051,
+     "hi": -0.0008,
+     "better": 1,
+     "classes": 12
+    },
+    "projection v draft": {
+     "was": 0.8091,
+     "now": 0.8299,
+     "lo": -0.0058,
+     "hi": 0.0514,
+     "better": 6,
+     "classes": 12
+    },
+    "odds v draft": {
+     "was": 0.8091,
+     "now": 0.8332,
+     "lo": -0.0024,
+     "hi": 0.0524,
+     "better": 7,
+     "classes": 12
+    }
+   },
+   "game 4": {
+    "projection v odds": {
+     "was": 0.8521,
+     "now": 0.8484,
+     "lo": -0.0077,
+     "hi": -0.0,
+     "better": 3,
+     "classes": 12
+    },
+    "points v odds": {
+     "was": 0.8521,
+     "now": 0.8483,
+     "lo": -0.0059,
+     "hi": -0.0008,
+     "better": 3,
+     "classes": 12
+    },
+    "projection v draft": {
+     "was": 0.8091,
+     "now": 0.8484,
+     "lo": 0.0164,
+     "hi": 0.0611,
+     "better": 11,
+     "classes": 12
+    },
+    "odds v draft": {
+     "was": 0.8091,
+     "now": 0.8521,
+     "lo": 0.0217,
+     "hi": 0.0641,
+     "better": 10,
+     "classes": 12
+    }
+   },
+   "game 8": {
+    "projection v odds": {
+     "was": 0.8538,
+     "now": 0.8565,
+     "lo": -0.0035,
+     "hi": 0.0076,
+     "better": 9,
+     "classes": 12
+    },
+    "points v odds": {
+     "was": 0.8538,
+     "now": 0.8525,
+     "lo": -0.0052,
+     "hi": 0.004,
+     "better": 3,
+     "classes": 12
+    },
+    "projection v draft": {
+     "was": 0.8091,
+     "now": 0.8565,
+     "lo": 0.0155,
+     "hi": 0.075,
+     "better": 10,
+     "classes": 12
+    },
+    "odds v draft": {
+     "was": 0.8091,
+     "now": 0.8538,
+     "lo": 0.0155,
+     "hi": 0.0702,
+     "better": 11,
+     "classes": 12
+    }
+   },
+   "game 12": {
+    "projection v odds": {
+     "was": 0.856,
+     "now": 0.859,
+     "lo": -0.0042,
+     "hi": 0.0109,
+     "better": 6,
+     "classes": 12
+    },
+    "points v odds": {
+     "was": 0.856,
+     "now": 0.853,
+     "lo": -0.0072,
+     "hi": 0.0013,
+     "better": 2,
+     "classes": 12
+    },
+    "projection v draft": {
+     "was": 0.8091,
+     "now": 0.859,
+     "lo": 0.0185,
+     "hi": 0.078,
+     "better": 10,
+     "classes": 12
+    },
+    "odds v draft": {
+     "was": 0.8091,
+     "now": 0.856,
+     "lo": 0.0175,
+     "hi": 0.0729,
+     "better": 10,
+     "classes": 12
+    }
+   },
+   "games 4-15": {
+    "projection v odds": {
+     "was": 0.8565,
+     "now": 0.8577,
+     "lo": -0.0039,
+     "hi": 0.0051,
+     "better": 7,
+     "classes": 12
+    },
+    "points v odds": {
+     "was": 0.8565,
+     "now": 0.8539,
+     "lo": -0.0051,
+     "hi": 0.0,
+     "better": 5,
+     "classes": 12
+    },
+    "projection v draft": {
+     "was": 0.8091,
+     "now": 0.8577,
+     "lo": 0.0194,
+     "hi": 0.0754,
+     "better": 9,
+     "classes": 12
+    },
+    "odds v draft": {
+     "was": 0.8091,
+     "now": 0.8565,
+     "lo": 0.0208,
+     "hi": 0.0711,
+     "better": 10,
+     "classes": 12
+    }
+   },
+   "season end": {
+    "projection v odds": {
+     "was": 0.8658,
+     "now": 0.8625,
+     "lo": -0.0096,
+     "hi": 0.0022,
+     "better": 5,
+     "classes": 12
+    },
+    "points v odds": {
+     "was": 0.8658,
+     "now": 0.8637,
+     "lo": -0.0058,
+     "hi": 0.0024,
+     "better": 3,
+     "classes": 12
+    },
+    "projection v draft": {
+     "was": 0.8091,
+     "now": 0.8625,
+     "lo": 0.0216,
+     "hi": 0.0821,
+     "better": 10,
+     "classes": 12
+    },
+    "odds v draft": {
+     "was": 0.8091,
+     "now": 0.8658,
+     "lo": 0.0295,
+     "hi": 0.0819,
+     "better": 11,
+     "classes": 12
+    }
+   }
+  },
+  "slope": 1.0279643629598259,
+  "slope_r": [
+   0.8782291293400029,
+   1.2996355631932035
+  ],
+  "said": 0.1250420171809122,
+  "did": 0.12578616352201258
+ },
+ "TE": {
+  "order": {
+   "was": 0.8138,
+   "now": 0.8581,
+   "lo": 0.0149,
+   "hi": 0.0759,
+   "better": 9,
+   "classes": 13
+  },
+  "hits": 20,
+  "n": 168,
+  "miss": 2.66,
+  "picked": "mean",
+  "auc": {
+   "ahead": 0.809,
+   "draft": 0.791,
+   "ppg": 0.79
+  },
+  "error": {
+   "early": {
+    "d": -0.0057,
+    "u": 0.0022
+   },
+   "late": {
+    "d": -0.0107,
+    "u": -0.0023
+   },
+   "end": {
+    "d": -0.0138,
+    "u": -0.0072
+   }
+  },
+  "adds": {
+   "late": [
+    -0.0107,
+    -0.0301,
+    0.008
+   ],
+   "end": [
+    -0.0138,
+    -0.0345,
+    0.0065
+   ]
+  },
+  "sort": {
+   "draft day": {
+    "projection v odds": {
+     "was": 0.8339,
+     "now": 0.8339,
+     "lo": 0.0,
+     "hi": 0.0,
+     "better": 0,
+     "classes": 12
+    },
+    "points v odds": {
+     "was": 0.8339,
+     "now": 0.8339,
+     "lo": 0.0,
+     "hi": 0.0,
+     "better": 0,
+     "classes": 12
+    },
+    "projection v draft": {
+     "was": 0.8292,
+     "now": 0.8339,
+     "lo": -0.0179,
+     "hi": 0.0235,
+     "better": 7,
+     "classes": 12
+    },
+    "odds v draft": {
+     "was": 0.8292,
+     "now": 0.8339,
+     "lo": -0.0179,
+     "hi": 0.0235,
+     "better": 7,
+     "classes": 12
+    }
+   },
+   "game 1": {
+    "projection v odds": {
+     "was": 0.8339,
+     "now": 0.8339,
+     "lo": 0.0,
+     "hi": 0.0,
+     "better": 0,
+     "classes": 12
+    },
+    "points v odds": {
+     "was": 0.8339,
+     "now": 0.8339,
+     "lo": 0.0,
+     "hi": 0.0,
+     "better": 0,
+     "classes": 12
+    },
+    "projection v draft": {
+     "was": 0.8292,
+     "now": 0.8339,
+     "lo": -0.0179,
+     "hi": 0.0235,
+     "better": 7,
+     "classes": 12
+    },
+    "odds v draft": {
+     "was": 0.8292,
+     "now": 0.8339,
+     "lo": -0.0179,
+     "hi": 0.0235,
+     "better": 7,
+     "classes": 12
+    }
+   },
+   "game 4": {
+    "projection v odds": {
+     "was": 0.8339,
+     "now": 0.8339,
+     "lo": 0.0,
+     "hi": 0.0,
+     "better": 0,
+     "classes": 12
+    },
+    "points v odds": {
+     "was": 0.8339,
+     "now": 0.8339,
+     "lo": 0.0,
+     "hi": 0.0,
+     "better": 0,
+     "classes": 12
+    },
+    "projection v draft": {
+     "was": 0.8292,
+     "now": 0.8339,
+     "lo": -0.0179,
+     "hi": 0.0235,
+     "better": 7,
+     "classes": 12
+    },
+    "odds v draft": {
+     "was": 0.8292,
+     "now": 0.8339,
+     "lo": -0.0179,
+     "hi": 0.0235,
+     "better": 7,
+     "classes": 12
+    }
+   },
+   "game 8": {
+    "projection v odds": {
+     "was": 0.8339,
+     "now": 0.8339,
+     "lo": 0.0,
+     "hi": 0.0,
+     "better": 0,
+     "classes": 12
+    },
+    "points v odds": {
+     "was": 0.8339,
+     "now": 0.8339,
+     "lo": 0.0,
+     "hi": 0.0,
+     "better": 0,
+     "classes": 12
+    },
+    "projection v draft": {
+     "was": 0.8292,
+     "now": 0.8339,
+     "lo": -0.0179,
+     "hi": 0.0235,
+     "better": 7,
+     "classes": 12
+    },
+    "odds v draft": {
+     "was": 0.8292,
+     "now": 0.8339,
+     "lo": -0.0179,
+     "hi": 0.0235,
+     "better": 7,
+     "classes": 12
+    }
+   },
+   "game 12": {
+    "projection v odds": {
+     "was": 0.8339,
+     "now": 0.8339,
+     "lo": 0.0,
+     "hi": 0.0,
+     "better": 0,
+     "classes": 12
+    },
+    "points v odds": {
+     "was": 0.8339,
+     "now": 0.8339,
+     "lo": 0.0,
+     "hi": 0.0,
+     "better": 0,
+     "classes": 12
+    },
+    "projection v draft": {
+     "was": 0.8292,
+     "now": 0.8339,
+     "lo": -0.0179,
+     "hi": 0.0235,
+     "better": 7,
+     "classes": 12
+    },
+    "odds v draft": {
+     "was": 0.8292,
+     "now": 0.8339,
+     "lo": -0.0179,
+     "hi": 0.0235,
+     "better": 7,
+     "classes": 12
+    }
+   },
+   "games 4-15": {
+    "projection v odds": {
+     "was": 0.8339,
+     "now": 0.8339,
+     "lo": 0.0,
+     "hi": 0.0,
+     "better": 0,
+     "classes": 12
+    },
+    "points v odds": {
+     "was": 0.8339,
+     "now": 0.8339,
+     "lo": 0.0,
+     "hi": 0.0,
+     "better": 0,
+     "classes": 12
+    },
+    "projection v draft": {
+     "was": 0.8292,
+     "now": 0.8339,
+     "lo": -0.0179,
+     "hi": 0.0235,
+     "better": 7,
+     "classes": 12
+    },
+    "odds v draft": {
+     "was": 0.8292,
+     "now": 0.8339,
+     "lo": -0.0179,
+     "hi": 0.0235,
+     "better": 7,
+     "classes": 12
+    }
+   },
+   "season end": {
+    "projection v odds": {
+     "was": 0.8497,
+     "now": 0.8575,
+     "lo": -0.0068,
+     "hi": 0.0228,
+     "better": 6,
+     "classes": 12
+    },
+    "points v odds": {
+     "was": 0.8497,
+     "now": 0.8616,
+     "lo": 0.0019,
+     "hi": 0.0233,
+     "better": 6,
+     "classes": 12
+    },
+    "projection v draft": {
+     "was": 0.8292,
+     "now": 0.8575,
+     "lo": -0.0062,
+     "hi": 0.0623,
+     "better": 8,
+     "classes": 12
+    },
+    "odds v draft": {
+     "was": 0.8292,
+     "now": 0.8497,
+     "lo": -0.0128,
+     "hi": 0.0551,
+     "better": 8,
+     "classes": 12
+    }
+   }
+  },
+  "slope": 0.9921136845464994,
+  "slope_r": [
+   0.8383437509145443,
+   1.4611488842486327
+  ],
+  "said": 0.10775439065180753,
+  "did": 0.10813492063492063
+ },
+ "QB": {
+  "order": {
+   "was": 0.9012,
+   "now": 0.8807,
+   "lo": -0.0628,
+   "hi": 0.0104,
+   "better": 2,
+   "classes": 13
+  },
+  "hits": 29,
+  "n": 136,
+  "miss": 4.67,
+  "picked": "mean",
+  "auc": {
+   "ahead": 0.884,
+   "draft": 0.818,
+   "ppg": 0.879
+  },
+  "error": {
+   "early": {
+    "d": 0.003,
+    "u": 0.0038
+   },
+   "late": {
+    "d": -0.0096,
+    "u": 0.0014
+   },
+   "end": {
+    "d": -0.0336,
+    "u": -0.0042
+   }
+  },
+  "adds": {
+   "late": [
+    -0.0096,
+    -0.0241,
+    0.0065
+   ],
+   "end": [
+    -0.0336,
+    -0.0506,
+    -0.0157
+   ]
+  },
+  "sort": {
+   "draft day": {
+    "projection v odds": {
+     "was": 0.8848,
+     "now": 0.8848,
+     "lo": 0.0,
+     "hi": 0.0,
+     "better": 0,
+     "classes": 12
+    },
+    "points v odds": {
+     "was": 0.8848,
+     "now": 0.8848,
+     "lo": 0.0,
+     "hi": 0.0,
+     "better": 0,
+     "classes": 12
+    },
+    "projection v draft": {
+     "was": 0.8547,
+     "now": 0.8848,
+     "lo": -0.0273,
+     "hi": 0.0852,
+     "better": 7,
+     "classes": 12
+    },
+    "odds v draft": {
+     "was": 0.8547,
+     "now": 0.8848,
+     "lo": -0.0273,
+     "hi": 0.0852,
+     "better": 7,
+     "classes": 12
+    }
+   },
+   "game 1": {
+    "projection v odds": {
+     "was": 0.8848,
+     "now": 0.8848,
+     "lo": 0.0,
+     "hi": 0.0,
+     "better": 0,
+     "classes": 12
+    },
+    "points v odds": {
+     "was": 0.8848,
+     "now": 0.8848,
+     "lo": 0.0,
+     "hi": 0.0,
+     "better": 0,
+     "classes": 12
+    },
+    "projection v draft": {
+     "was": 0.8547,
+     "now": 0.8848,
+     "lo": -0.0273,
+     "hi": 0.0852,
+     "better": 7,
+     "classes": 12
+    },
+    "odds v draft": {
+     "was": 0.8547,
+     "now": 0.8848,
+     "lo": -0.0273,
+     "hi": 0.0852,
+     "better": 7,
+     "classes": 12
+    }
+   },
+   "game 4": {
+    "projection v odds": {
+     "was": 0.8848,
+     "now": 0.8848,
+     "lo": 0.0,
+     "hi": 0.0,
+     "better": 0,
+     "classes": 12
+    },
+    "points v odds": {
+     "was": 0.8848,
+     "now": 0.8848,
+     "lo": 0.0,
+     "hi": 0.0,
+     "better": 0,
+     "classes": 12
+    },
+    "projection v draft": {
+     "was": 0.8547,
+     "now": 0.8848,
+     "lo": -0.0273,
+     "hi": 0.0852,
+     "better": 7,
+     "classes": 12
+    },
+    "odds v draft": {
+     "was": 0.8547,
+     "now": 0.8848,
+     "lo": -0.0273,
+     "hi": 0.0852,
+     "better": 7,
+     "classes": 12
+    }
+   },
+   "game 8": {
+    "projection v odds": {
+     "was": 0.8848,
+     "now": 0.8848,
+     "lo": 0.0,
+     "hi": 0.0,
+     "better": 0,
+     "classes": 12
+    },
+    "points v odds": {
+     "was": 0.8848,
+     "now": 0.8848,
+     "lo": 0.0,
+     "hi": 0.0,
+     "better": 0,
+     "classes": 12
+    },
+    "projection v draft": {
+     "was": 0.8547,
+     "now": 0.8848,
+     "lo": -0.0273,
+     "hi": 0.0852,
+     "better": 7,
+     "classes": 12
+    },
+    "odds v draft": {
+     "was": 0.8547,
+     "now": 0.8848,
+     "lo": -0.0273,
+     "hi": 0.0852,
+     "better": 7,
+     "classes": 12
+    }
+   },
+   "game 12": {
+    "projection v odds": {
+     "was": 0.9092,
+     "now": 0.9084,
+     "lo": -0.0151,
+     "hi": 0.0119,
+     "better": 4,
+     "classes": 12
+    },
+    "points v odds": {
+     "was": 0.9092,
+     "now": 0.9084,
+     "lo": -0.0153,
+     "hi": 0.0119,
+     "better": 2,
+     "classes": 12
+    },
+    "projection v draft": {
+     "was": 0.8547,
+     "now": 0.9084,
+     "lo": 0.0051,
+     "hi": 0.1086,
+     "better": 8,
+     "classes": 12
+    },
+    "odds v draft": {
+     "was": 0.8547,
+     "now": 0.9092,
+     "lo": -0.0002,
+     "hi": 0.1166,
+     "better": 8,
+     "classes": 12
+    }
+   },
+   "games 4-15": {
+    "projection v odds": {
+     "was": 0.8945,
+     "now": 0.8939,
+     "lo": -0.0046,
+     "hi": 0.0033,
+     "better": 3,
+     "classes": 12
+    },
+    "points v odds": {
+     "was": 0.8945,
+     "now": 0.8947,
+     "lo": -0.0029,
+     "hi": 0.0038,
+     "better": 2,
+     "classes": 12
+    },
+    "projection v draft": {
+     "was": 0.8547,
+     "now": 0.8939,
+     "lo": -0.0142,
+     "hi": 0.0924,
+     "better": 8,
+     "classes": 12
+    },
+    "odds v draft": {
+     "was": 0.8547,
+     "now": 0.8945,
+     "lo": -0.0141,
+     "hi": 0.095,
+     "better": 8,
+     "classes": 12
+    }
+   },
+   "season end": {
+    "projection v odds": {
+     "was": 0.9186,
+     "now": 0.9206,
+     "lo": -0.0002,
+     "hi": 0.0067,
+     "better": 1,
+     "classes": 12
+    },
+    "points v odds": {
+     "was": 0.9186,
+     "now": 0.9183,
+     "lo": -0.0129,
+     "hi": 0.0116,
+     "better": 2,
+     "classes": 12
+    },
+    "projection v draft": {
+     "was": 0.8547,
+     "now": 0.9206,
+     "lo": 0.0098,
+     "hi": 0.1304,
+     "better": 8,
+     "classes": 12
+    },
+    "odds v draft": {
+     "was": 0.8547,
+     "now": 0.9186,
+     "lo": 0.008,
+     "hi": 0.1287,
+     "better": 8,
+     "classes": 12
+    }
+   }
+  },
+  "slope": 0.99884360533488,
+  "slope_r": [
+   0.7501394149030359,
+   1.3407345475163113
+  ],
+  "said": 0.17897116618079068,
+  "did": 0.17892156862745087
+ },
+ "start_out": {
+  "WR": {
+   "lo": 1,
+   "hi": 1,
+   "late": -0.0482,
+   "end": -0.0734
+  },
+  "RB": {
+   "lo": 1,
+   "hi": 4,
+   "late": -0.012,
+   "end": -0.0175
+  },
+  "TE": {
+   "lo": 1,
+   "hi": 7,
+   "late": -0.0076,
+   "end": -0.0138
+  },
+  "QB": {
+   "lo": 2,
+   "hi": 12,
+   "late": -0.0004,
+   "end": -0.0336
+  }
+ },
+ "opens": "h",
+ "top": {
+  "min": 80,
+  "lo": 0.6591251673880107,
+  "hi": 0.962769071112811,
+  "who": 28,
+  "said": 0.8808396351230935,
+  "did": 0.8183333333333332,
+  "made": 22,
+  "pos": {
+   "QB": 6,
+   "RB": 4,
+   "TE": 1,
+   "WR": 17
+  }
+ },
+ "all": [
+  {
+   "lo": 0,
+   "hi": 0.1,
+   "said": 0.027091410663708678,
+   "did": 0.024829210226684606,
+   "who": 911,
+   "r": [
+    0.018758183062167602,
+    0.031446864443065776
+   ]
+  },
+  {
+   "lo": 0.1,
+   "hi": 0.3,
+   "said": 0.17759799007583116,
+   "did": 0.19274434361059797,
+   "who": 621,
+   "r": [
+    0.16123910013640916,
+    0.22870890747782455
+   ]
+  },
+  {
+   "lo": 0.3,
+   "hi": 0.5,
+   "said": 0.3892843237305475,
+   "did": 0.40432974097182833,
+   "who": 355,
+   "r": [
+    0.345879867476304,
+    0.46340095513840374
+   ]
+  },
+  {
+   "lo": 0.5,
+   "hi": 0.7,
+   "said": 0.5917569867616497,
+   "did": 0.56213504262031,
+   "who": 237,
+   "r": [
+    0.490485568989927,
+    0.6357334737575472
+   ]
+  },
+  {
+   "lo": 0.7,
+   "hi": 0.9,
+   "said": 0.7925667132868895,
+   "did": 0.7872335317841367,
+   "who": 146,
+   "r": [
+    0.7028601766440029,
+    0.8664147141566165
+   ]
+  },
+  {
+   "lo": 0.9,
+   "hi": 1,
+   "said": 0.9403042960693122,
+   "did": 0.8927896725440806,
+   "who": 50,
+   "r": [
+    0.7790050177484986,
+    0.975418586087333
+   ]
+  }
+ ],
+ "main": [
+  {
+   "lo": 0,
+   "hi": 0.1,
+   "said": 0.030619035139344903,
+   "did": 0.03238191075696339,
+   "who": 724,
+   "r": [
+    0.018684024763373806,
+    0.04669360925823413
+   ]
+  },
+  {
+   "lo": 0.1,
+   "hi": 0.3,
+   "said": 0.17764345665834305,
+   "did": 0.16908901653880257,
+   "who": 312,
+   "r": [
+    0.13323272939197225,
+    0.20626756409113373
+   ]
+  },
+  {
+   "lo": 0.3,
+   "hi": 0.5,
+   "said": 0.3894888429719772,
+   "did": 0.4179362177534024,
+   "who": 159,
+   "r": [
+    0.3276958336234067,
+    0.5071682179700905
+   ]
+  },
+  {
+   "lo": 0.5,
+   "hi": 0.7,
+   "said": 0.5871367245429668,
+   "did": 0.6480807713298162,
+   "who": 90,
+   "r": [
+    0.5503498218787537,
+    0.7330182675248894
+   ]
+  },
+  {
+   "lo": 0.7,
+   "hi": 0.9,
+   "said": 0.7821317011261815,
+   "did": 0.7095728182715352,
+   "who": 49,
+   "r": [
+    0.5706080702930886,
+    0.858435515784869
+   ]
+  },
+  {
+   "lo": 0.9,
+   "hi": 1,
+   "said": 0.9361123892089869,
+   "did": 0.7707317073170733,
+   "who": 10,
+   "r": [
+    0.4448271443880166,
+    1.0
+   ]
+  }
+ ],
+ "rule": {
+  "1 said and did within 8 points in every band with 20+ rookies": true,
+  "2 the 70-90% band: its range takes in what it said": true,
+  "3 slope between 0.8 and 1.25 at every position": true,
+  "4 WR: beats draft-day odds alone over games 4-15 (-0.0564)": true,
+  "4 RB: beats draft-day odds alone over games 4-15 (-0.0147)": true,
+  "4 TE: beats draft-day odds alone over games 4-15 (-0.0107)": true,
+  "4 QB: beats draft-day odds alone over games 4-15 (-0.0096)": true
+ },
+ "start": {
+  "WR": 1,
+  "RB": 1,
+  "TE": 16,
+  "QB": 12
+ }
+}

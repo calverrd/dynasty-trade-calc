@@ -35,7 +35,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install
-        run: pip install pandas numpy pyarrow scikit-learn openpyxl
+        run: pip install -r scripts/requirements.txt pyarrow==27.0.0 openpyxl==3.1.5
 
       - name: Discover college data sources
         if: github.event_name != 'schedule' && inputs.mode == 'discover'

@@ -27,7 +27,7 @@ function archFor(variant) {   // variant: { line: 'c58', to: 0.55 } or null (shi
   if (variant) { const [pat, from] = LINES[variant.line]; src = src.replace(pat, pat.replace(String(from), String(variant.to))); }
   // HAS_RDV: history has no redraft values, so the page's dynasty-value path (amendment); longOut is only read on the other path
   return (T, owners, activeLeague, P, V) => new Function('T', 'owners', 'activeLeague', 'P', 'V',
-    `let ARCH_CACHE = {}; const HAS_RDV = () => false; const longOut = () => false;\n${SOLVE}\n${src}\nreturn teamArchetype;`)(T, owners, activeLeague, P, V);
+    `let ARCH_CACHE = {}; const HAS_RDV = () => false; const longOut = () => false, DRAFT_DUE = null;\n${SOLVE}\n${src}\nreturn teamArchetype;`)(T, owners, activeLeague, P, V);
 }
 // each line ±3 points, except the 50% line's move down: no record lands in 47-50% (third amendment), so 44% (4-5 after 9 games)
 const VARIANTS = [null, { line: 'c58', to: 0.55 }, { line: 'c58', to: 0.61 }, { line: 'c50', to: 0.44 }, { line: 'c50', to: 0.53 },

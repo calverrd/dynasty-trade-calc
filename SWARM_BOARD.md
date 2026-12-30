@@ -652,7 +652,7 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   - `kdst_log.py:171–174`: Dedupe snapshots by `run` (fixes live duplicate in `2026-w13-kdst.json`).
   - Atomic `.tmp` + `os.replace` writes in `build_proj.py` (`L373, L424`), `build_lines.py` (`L31`), `scorecard.py` (`L317`), and `kdst_log.py` (`L173, L241`).
 - **Weekly Report (`report.html:245`):** Add `Doubtful` to `HURT` (`/^(IR|PUP|NFI|Sus|Out|Doubtful)/i`) to match `write_column.py:41` (`OUTISH`).
-- **Player Cards `#pmn` (`index.html:3899–4357, 12250–12254`):**
+- **Player Cards `#pmn` (`index.html:3899–4357, 12250–12254`):** *(all done: the `pmnPriorTable` labels and the Overview line earlier, the rest Dec 22 in the card audit, log at the end)*
   - `pmnSignalList()` (`L4187–4196`): Sync with Scout's `riserTag()` (`HOLD` / `WATCH` / `WAIT A GAME` / `MOSTLY PRICED` with `VG.up_priced_beat%` and column note).
   - `pmnRangeBlock()` / `frRanges()` (`L4320–4355`): Pass `p`, check `longOut(p.id, null)` (`null` ownerKey so stale manager IR slots on healthy players don't suppress the bar).
   - `pmnPriorTable()` (`L4238, 4277`): `QB` → `any of Years 1–3`; `WR/RB/TE` → `any season`.
@@ -1641,3 +1641,239 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - **Dec 29 (branch `buckets-row`), live as 6ed35998** on the owner's `push`: Profile Buckets on a phone, the tier window's list of every tier: rows 44px (all were 24, not Longshot alone), the range under the name (names were cut off), "n = 237" on one line inside its column. Files: `bucket-explorer.html` (five style rules under 640px), `tests/site/check_tidy.mjs` (`tierRows`, `rowFaults` in `looks4`), `tests/site/README.md`, `NOTES.md`, `index.html` (one line in What changed). No script, no number. `looks4` 15 of 15 at 390 and 360 in Chrome and in Safari's engine, `rest` 2 of 2 at both, `press` on Buckets, check_buckets 73 of 73. Gemini confirmed it twice (four small points between, fixed). GitHub on 674a58b6: all green but `layout (pc)` (Scout in Compact 105px longer than the usual page, 100 allowed; the owner: trim the rows, branch `scout-compact`); its Safari job was cut off by this push. NOTES' row still says it waits for the push: put right with the next one.
 - **Dec 29 (branch `scout-compact`), live as 65666f0e** on the owner's "Push it when ready" (merged with main 537cd122; Gemini confirmed): (1) New layout, Compact: Scout's buy and sell rows take Compact's 6px (the page is 89px shorter than the usual one at 1280, was 70 longer). (2) Trade Chart: no count of hit seasons ("7× 20+") on the rows; the player card keeps it. (3) Stats on a phone: no Forecast / Usage / Box / Market switch and no boxes, the log's Total row has his own position's columns under every filter, room round "Open his card", and a Sort menu in Filters (PPG, total points, Usage, xFP per game, total xFP, ± xFP) with that number on the row. Bugs found on the way: "Under" then One week ran lowest first; Season to Last 4 undid a sort by points; the Filters count kept over / under in One week. Files: `index.html`, `tidy-look.css`, `tidy.js`, `tests/site/check_tidy.mjs` (`statCards`, Scout's rows in `pc` `base`), `tests/site/check_chart.mjs` (10), `tests/site/README.md`, `NOTES.md`. No model, value or ranking changed. Tests on 5288a18d: 46 of 49 parts passed; two failed on a guess in the new Scout check (10 buttons, there are 9; fixed), one on 360 in a wide font ("Season+1040%", fails on the version before too). After two merges with main the parts either change touches ran again: 23 of 23, then 8 of 8. Stats 11 of 11 at 390 and 360, 1,800 cards against the computer's table; Safari's engine 22 of 22. Gemini: not confirmed the first time on the Sort (a list upside down after "Under" then "All vs expected", and after a computer's lowest first in a narrow window), confirmed at 5288a18d.
 - **Dec 30 (branch `scout-compact`), live as 0e91b101** on the owner's `push`: Scout in Compact on a phone: the buy and sell cards have no padding of their own (12px on every side came on top of the heading's and the rows'). Compact against the usual page: 390 +23 to -185, 360 +16 to -185; in a wide font, as on GitHub, 390 +125 to -185. Files: `tidy-look.css` (one style rule), `tests/site/check_tidy.mjs` (no longer at all on a phone; the cards' padding at every width), `NOTES.md`, `index.html` (words of one Updates line). Ten parts that open Scout passed, `pc` `base` 106 of 106 in Chrome and Safari's engine. Gemini confirmed at 374536da, no faults. GitHub on 65666f0e: `layout (pc)` red on this; `check` red on check_data's table of report-card lines since 4c84947c (fix be96268d in another session, not pushed); Safari red, and its notes can be read now: the ten it showed were all the Trade Idea Finder's menus without the light along the top edge. The check asks the browser whether a plain menu keeps a shadow (`flat`) and wants the light only where it does; on a Mac the same failures came back with those menus' shadow taken off, and a stand-in for that browser passes. GitHub on 0e91b101: Safari green (it was red on each of the seven finished runs before it that were looked at), both layout jobs, `moments` and `between` green; only `check` is red, on the two steps be96268d is for. That test change hasn't been checked by Gemini or Fable.
+- (Dec 19, 23:20 CT) Site checks failed on d7d7e39 (main): check_se_roster's D/ST drawer test matched "Floor · P20" case-sensitively, and with the real styles the tile label is upper-case ("FLOOR · P20" in innerText). Reproduced on e00fe0c too (before the Range column), so not caused by it. Fixed with /i; check_se_roster 51/51 with and without the page styles.
+- (Dec 19, 23:45 CT) Trade calculator Hold card (owner): the headline is now the 2-year edge (coloured like Market), with the change from today as a small coloured number beside it; tooltip and subline say which is which. Display only. check_card_log 23/23, check_calc_picks 40/40, check_site all passed. Needs Gemini's confirmation.
+- (Dec 19, 00:05 CT Dec 20) Hold card: "right about 6 in 10" replaced by the share of similar trades ahead after 2 years (HH_ODDS, N154; hold_read/hold_hit_cells.py: by 2-year edge band x Hit, each band within ~5 pts across 2020–24 seasons); glossary line updated. check_card_log, check_calc_picks, check_site passed. Needs Gemini's confirmation.
+- (Dec 20) Hold card tooltip: season-spread wording softened and the untested pick-heavy trades named (Gemini nit on ab2c35b). Wording only.
+- (Dec 20) Pre-draft snapshots: scripts/predraft/snapshot_predraft.py + wr-model.yml step (weekly, N155); tested on today's files (81 players), a not-due week and a post-draft phase (skipped).
+
+### Log — The weekly numbers rebuilt: Projections, Role Forecast, Schedule Edge (Dec 22, branch `models-dec22`; live on main since 2e0feab, Dec 22)
+- Owner: check the usage score, Role Forecast, Schedule Edge and projections for accuracy, and make them better where that's possible.
+- Labs (plans committed before scores): scripts/backtests/stack_lab/, role_v3/, sched_edge_v2/. Full-sample differences, 95% ranges:
+  - Proj against the old fixed mix, squared error: 2022–2025 −0.136 [−0.194, −0.076], 4 of 4; 2026 Weeks 1–15 −0.162 [−0.321, −0.004]. Start / sit pairs 57.0% → 57.3% (Sleeper 56.5%).
+  - Role Forecast miss, 2020–2025: RB 3.328 → 3.207, WR 3.061 → 2.918, TE 2.092 → 1.966, 6 of 6 each; 2026 3.280 → 3.130, 2.929 → 2.744, 2.024 → 1.871.
+  - Schedule Edge, next 4 weeks, rank correlation, 2014–2025: 0.092 → 0.131, 12 of 12 (second look); 2026 0.103 → 0.186.
+- Code: scripts/proj/mix.py + mix_model.json (new), build_proj.py (`build_mix`, `fill_roofs`, snapshot fields 9–10), build_lines.py (`fill_roofs`), build_streamers.py, scorecard.py
+  ("mix" block, repeatable last digit), scripts/build_stats.py (`role_priors`, "rf"), index.html (`projOf`, `usageScore` v3, `rfComp`, `seEdges`, How it works).
+- Tests: new tests/proj/test_mix.py (12), test_role_priors.py (3), tests/site/check_mix.mjs (25), check_role.mjs (24), check_se_edge.mjs (40), each new number checked against the lab's own
+  fitted model; check_jan_staged and check_data updated. Mutation runs: 8 on the mix, 6 on the forecast, 7 on the Edge, all caught.
+- Raw FPA / PAE × Season / Last 4 × six positions × two windows: 1,536 rows identical to the live page. As-of leakage audit: passed.
+- Kickers and D/ST (same day, owner's add): scripts/backtests/kdst_v2/ (plan and both forms committed before any 2018+ score; k = 2).
+  - Scoring against Sleeper's box scores, 2021–2026: kicker points the same in 94.7% → 99.8%, D/ST points allowed 97.6% → 100% (3,166 team-games). build_stats.py `build_def`, `build_k`.
+  - Kicker formula K2 (spread, late-season outdoors): pairs 2004–2025 +0.58 [+0.23, +0.95], 18 of 22; 2018–2025 +0.14, 6 of 8; 2026 not vetoed. index.html `K2_W`, kdst_log.py `K2_W`.
+  - D/ST with the spread: fails (2018–2025 −0.05, 3 of 8). Not built. Sleeper / experts in the mix: no weight helped on 2018–2021, so 2022–2025 wasn't scored.
+  - Taken back out: the dome credit kickers would have got from `fill_roofs` (the Dec 18 roof lab had tested it: N144).
+  - tests/proj/test_kdst.py (9; 11 mutations caught), check_kdst.mjs 51 (page = script for every team-game left).
+- Off, waiting on the owner: the expert consensus inside the mix (N177).
+- Needs Gemini's confirmation: Stats, Player card, How it works, and the small parts of Scout, League and the Weekly Report named in NOTES "Audit status".
+
+### Log — After an outside review of `models-dec22` (Dec 22, same branch; live with it)
+- Fixed: `carry_over` (a played team keeps its mix), `check_inputs` (a missing input switches the mix off for that run and is named), the page's note and comparison when a run made no mix, report cards (Proj against the
+  page before; K and D/ST with 2026; Role Forecast's WR bias), the finish odds' lookup back to v2 on every game.
+- Tests: test_mix.py 19 (was 12), check_mix.mjs 31 (was 25), check_role.mjs updated. New lab files: stack_lab/midweek.py, range2026.py, role_v3/finish_lookup.py, stamp.py.
+- `fixes-dec22` holds the bug fixes alone. The consensus stays off: its publisher's terms want permission first (N177).
+- Needs a confirmation pass on these fixes.
+- After the push: GitHub's first run of the updated tests/site/check_kdst.mjs failed on a missing library (it runs scripts/proj/kdst_log.py, which needs pandas; the job never installed it). site-checks.yml installs it now; reproduced and checked in a clean
+  environment (without: the same error; with: 47 of 47). The other 38 steps passed, and nothing on the site was involved.
+
+### Log — The start/sit and trade numbers, worked out a second time (Dec 22, branch `second-build-dec22`; on main since Dec 23, the owner typed it)
+- Owner: rebuild the numbers behind the weekly and trade advice from the raw data, own code, against what the page prints. Checks existing numbers only; no 2026 look used.
+- Files: scripts/backtests/second_build/ (new: PLAN.md, README.md, code, out/). No live file touched, no number changed.
+- Metrics: 213 comparisons (out/summary.txt). The same to the last digit: projections by the written rule (4,783 in ten scorings), kickers, D/ST in three scorings, the blend (2,892), SELL odds, pick odds, the C: / R: tags once the
+  model check is read as Years 1–3 (5,784). Fitted parts, typical gap: Proj 0.12 PPG, our own number 0.299 on 40 starters, Schedule Edge 0.10, win chances 0.25 points, Year 2–3 odds 0.3 points.
+- Missed: the lineup check's best total (72 of 82), League F's D/ST (0 of 32), the top 150 players' ranges (0.30 / 0.43 / 0.57).
+- Found on the site's side, nothing fixed (README, "What's off"): leftover Out tags; taxi and IR players in the lineup check; "Knocked out" and Title odds before Sleeper fills its bracket; 2,184 training games lost to old team codes; fourth-down stops not scored.
+- Owner, Dec 22: yes to four of the five; live Dec 23 (entries below). The training games wait for January: J30. Found Dec 23 while filing it (impact_ros.py): the Cheat Sheet's model loses 448 rows the same way, and its
+  chance to play moves by itself, 7.4 points at most between two builds of the same week (J31).
+- Needs: Gemini's pass on the code (second_build_review_dec22.zip).
+
+### Log — The player card audited as one piece (Dec 22, branch `card-audit` off main 32553f2)
+- Owner: "Audit the player card on my dynasty site as one piece, and fix the bugs you find." What was wrong and what's left: NOTES, the Player card audit note under "Audit status"; January items J26, J27, J28.
+- Bug fixes only. No model, projection, odds or ranking changed: on the 554 cards of the made-up league, every tab read before and after, no number turned into another one
+  (what left: finish odds on 6 IR cards, "0.0" for a comp with no season, old seasons that weren't his).
+- Changed: index.html (the card: `statsGidOf`, `statsNameSpan`, `statsCanBe`, `valuedElsewhere`, `pmnDrafted`, `pmnWhyBoth`, `pmnResultPanel`, `pmnSeasonLbl`, `pmnLate`; shared: `riserCall`, `rptCurrent`, `y2HitTxt`,
+  `y2ResTxt`, `y2Badge`, `playerByRef`, `schedEdgeNext4`, `loadTradesFrame`), bucket-explorer.html (`wrmStatComps`), NUMBERS.md (N192, N193), NOTES.md, this board.
+- Tests: new tests/site/check_card.mjs, 108 checks (one added after Gemini's pass: no two men share a name, position and class): all pass, 65 of them fail on 32553f2. check_moments.mjs opens one card of each kind (was none): 4,832 passed, 0 failed (32553f2: 4,802 and 30). moments.mjs drops a finished season's `final` at a moment
+  inside it, so these don't go red in January. check_jan_staged.mjs and check_site.mjs follow two wording changes. The other checks: same results as before.
+- Workflow: site-checks.yml runs check_card.mjs (about 2 minutes; the job took 13 of its 20 before).
+- Gemini, Dec 22: no blockers, signed off (the card, and the shared parts of the Value chart, Stats, Scout & Waivers, Profile Buckets and Trade Log named in NOTES "Audit status"). Its points were tested; what came of them is in the NOTES note, and J27 and J28.
+
+### Log — Four fixes from a second build of the numbers (Dec 22, branch `fixes-second-build` off main 32553f2, main 1dc2b36 merged in; pushed Dec 23, the owner typed it)
+- Owner: yes to building fixes 1 to 4 for Gemini to check. Fix 5 of that report (2,184 training games lost to old team codes) waits for January. Details: NOTES, "Four fixes from a second build".
+- 1, old injury tags: index.html (`injLeft`, `injOf`, `projOf`, `projKRows`, the chips, the comparison, the lineup check's labels), scripts/proj/build_proj.py (projlog `back`), N197. check_mix.mjs 43 (was 31), test_mix.py 20 (was 19).
+- 2, IR and taxi: index.html (`offSids`, `muLineupCheck`). New tests/site/check_matchups.mjs (its run is in site-checks.yml's second moments half).
+- 3, playoff rounds Sleeper hasn't settled: index.html (`brFill`, `muBracketNow`, `muIdleOf`, `poRankOf`, `playoffNow`, `renderMatchups`, the snapshot tile). moments.mjs: `blank`, `consol`, and the made-up Toilet Bowl
+  now sends the lower score on, as Sleeper does.
+- 4, fourth-down stops: index.html (`defSc`, `defPoints`), scripts/build_stats.py (`stop4`), scripts/backfill_def.py (`--redo`), data/stats/2026.json. check_kdst.mjs 50 (was 47), test_kdst.py 10 (was 9).
+- Before and after, the owner's leagues on Tuesday evening: 13 of the 23 real games in the four leagues whose bracket gives the pairs moved 5+ points of win chance (the most 46); the best lineup is right in 82 of 82 lineup checks (was 72); Title odds for his three playoff
+  teams 6 / 17 / 16% → 7 / 13 / 28%.
+- Tests on the finished branch: every script in tests/site as on main, check_moments 4,107 of 4,107, check_matchups 126 of 126 (105 fail on main's page). check_prospects_beta fails the same 2 of 484 here on main and on the
+  branch; GitHub's own run of main passed. 24 deliberate breaks of the new code, all caught.
+- Old page against new on three of the owner's leagues, 63 tab readings: 48 the same to the letter, the other 15 are the League tab and Projections.
+- Gemini, Dec 22: no blockers; fix 1 "can't tell" until January. Its points, tested, and what came of them (NOTES, the same section): index.html (`playoffNow`'s `est` and the champion's note; `muFetchWeek` asks for the rosters on a
+  refresh, `muOffOf`, `muLineupCheck`; the card's `pmnPj` and `pmnRangeBlock`), NUMBERS N197 (was N192; main has N192 to N196 now) and N189. check_matchups.mjs 129 (was 126), check_card.mjs 112 (was 108); 6 more deliberate breaks, all caught.
+  January's test of the tag rule is filed as J29.
+- Main's Cheat Sheet (live the same evening) takes its tag from `projOf`: merged as it stood it doubled 28 players' numbers, and no check noticed. It reads Sleeper's own tag now (`csData`), the same numbers
+  as on main for all 3,111 players (the league that pays for fourth-down stops: its 32 D/STs rise with fix 4, as on Projections); check_cheat.mjs 119 (was 115), 2 more deliberate breaks, both caught.
+- With main 8c08231 merged in (87ce9f6), every script in tests/site and tests/proj passes: check_moments 5,024 of 5,024. check_prospects_beta's 2 failures above were the test machine's old offline copy of the styles.
+- Gemini confirmed the changes after its pass on Dec 23 (League tab, How it works, Player card, the Cheat Sheet's two lines). What those pages still wait for is other branches' work: the audit table in NOTES.
+- The old-tag number stays full until January's test (NOTES, "Full or half"). Two gaps in the lineup check's wording found Dec 23: built the same day, next entry.
+- Dec 23, on the morning's data: check_scout_audit.mjs SC-B3 failed here and on main as it was (Jalen Hurts, on the test's made-up team, went on IR at 0 value and took the tested starter's QB slot). The test
+  leaves the depth-chart file's real tags out now; 2 deliberate breaks of the rule it checks are still caught. Every other script passes (the season moments run on GitHub with the push).
+- A stats refresh that started before the push writes data/stats/2026.json without the new column. Take its file and run `python3 scripts/backfill_def.py <fresh nflverse files> data/stats --redo 2026` on it (check_kdst.mjs reads the column).
+
+### Log — The lineup check: "If he plays", who it counts on, empty slots (Dec 23, branch `lineup-check-dec23` off main e318bdb; pushed the same day, the owner typed it)
+- Owner: yes to both fixes. Details: NOTES, "The lineup check, a player who might not play and a slot with nobody in it" (in "Four fixes from a second build").
+- index.html: `muLineupCheck` (words only; no projection, total, order or win chance changes), the Matchups rule, one What changed line. tests/site/check_matchups.mjs 161 (was 129), and it now waits until nothing
+  is still loading: under load it could read the card before the projections were in. NOTES (audit rows: League tab, How it works), tests/site/README.md.
+- Old page against new, the owner's six leagues that morning: 82 lineup checks, 22 the same, 60 that differ only by the new words. 14 deliberate breaks of the new code, all caught.
+- Every script in tests/site passes, check_moments 5,024 of 5,024. Main 484d497 is merged in.
+- Gemini, Dec 23, after the push: B1 to B5 confirmed, no blockers. One gap: "plays first" compared days, not kickoffs. Built the same day, last entry here.
+
+### Log — Kickers and D/ST, a third look (Dec 23, branch `kdst-v3` off main 484d497, replayed on main 3807e8b for the push; shadow, nothing live)
+- Owner: "try to make it better. Look at our notes to see what has been done and if there were flaws or we missed anything."
+- Files: scripts/backtests/kdst_v3/ (PLAN.md, diag_era.py, lab.py, screen2018.py, after_h.py, out/), NOTES (the new section after the Dec 22 rebuild), NUMBERS (R67, N144, P11-P13 notes; new R68-R71).
+- Commits: plan and code before any score (dfe28dc); results of A-G with amendment 1 and test H's code before its score (ce6837e); H's result (c23b5e8); then the notes.
+- kdst_v2's filed runs reproduce. Tests A-F: none passes. Test H (retractable roofs, chosen after looking): does not pass as filed; K2 runs +0.45 a game low there. The owner's call (R68).
+- Amendment 2, test I (the owner's follow-up: kicking by part of the field, as Subvertadown's pages describe): curve.py, out/i_build.txt, out/i.txt; plan and code committed before the score (a38793b). Neither form passes.
+- No file a page reads changed: index.html, scripts/proj and data are untouched; tests/proj/test_kdst.py 10 of 10.
+- Owner, Dec 23, on the roof: "Only if it makes it better." Not shown by the rule K2 passed (+0.11 pairs [-0.04, +0.26], 14 of 22 seasons), so no change; R68 holds it.
+- Gemini, Dec 23: sound, no blocker, hold every candidate. Its four points checked (PLAN.md, last section); notes only changed after its read (PLAN, NOTES, NUMBERS R67).
+- Pushed to GitHub as the branch `kdst-v3` on Dec 23 (the owner typed it), then to main the same morning (he typed it again, asked whether the branch should go to main as well). Lab files and notes only; no file a page reads changed.
+
+### Log — The lineup check's "plays first" by schedule and kickoff (Dec 23, branch `kickoff-dec23` off main c0d7602; pushed the same day, the owner typed it)
+- Owner: yes, now rather than January. Details: NOTES, "Which game comes first" (in "Four fixes from a second build").
+- index.html: `muLineupCheck` (`soon`; `dayOf` from the schedule), `muKoOf` (new; `muLeft` reads kickoffs through it, unchanged), `MU_INACT`; the Matchups rule and one What changed line. NUMBERS N200.
+  check_matchups.mjs 192 (was 161), 9 deliberate breaks, all caught. The owner's six leagues, old page against new: 82 lineup checks, 78 the same, 4 with the new note.
+- Also on this branch: the audit table with Gemini's answer of Dec 23 (League tab, How it works, Player card, the Cheat Sheet's two lines confirmed).
+- Gemini, Dec 23, before the push: all three changes and the 90-minute line confirmed, no blockers (League tab, How it works). What those pages still wait for is other branches' work: the audit table in NOTES.
+- Tests: every script that reads the League tab or its code passes on 8ade32a, check_moments 5,024 of 5,024. After the push, all of GitHub's Site checks passed on 9dc1ff4.
+
+### Log — The rest of the card audit (Dec 23, branch `card-dec23` off main 484d497)
+- Replaces the local branch `card-nosync` (never pushed): its fix for players who changed when a load landed was found on `league-loading` the same night, and that one went live. Brought over: only what the live page still did wrong.
+- Before the first load lands, or while Sleeper doesn't answer: index.html (`poolBuiltIn`, `pmOwnCard`, `ktcMissing`; `syncLiveSleeperAndFC` draws an open search list again; `statsPid`, `pmNoteTxt`, `pmnHeaderHtml`, `pmnRenderValue`,
+  one toast). From a review the owner passed on, checked first (rule 8): `pmnSignalList`, `pmnWhyBoth` (Running hot quotes its record), `STATS_LATE`, `statsGidOf`, `statsNameSpan` (NUMBERS.md N192). No model, projection or ranking.
+- Tests: check_card.mjs 138 (was 112; new: `nosync` 7, `resync` 15, `calls` 2, `ids` 2; 12 of the 26 fail on e318bdb).
+- J27, its own commit: index.html (the Year 2-3 loader, `lifeStage`, `bucketBadge`), bucket-explorer.html (`y2Over`, `y2Res`, `liveMeta`, `renderModalModel`, Compare). It waits for the file: today 0 of 479 players and 0 of 12
+  teams differ; on made-up January files 49 men of the 2024 class do, and nobody else. check_card.mjs 143 (part `settled` 5, 2 fail before), check_buckets.mjs 73 (new: 17, 5 checks, 4 fail before), moments.mjs `finishY2`.
+- Not taken from that review: the Cheat Sheet's two rules for tagged players, because main already had something tested better (NOTES, "The weeks after a tag").
+- Gemini, Dec 23: both commits confirmed, no blockers, J27 can go now. One guard asked for and added after its pass (`pmOwnCard`: a prospect's card can't become a valued namesake's; one check, which fails without it);
+  Gemini confirmed it the same day. Its other two points are J32. The same pass confirmed Prospects' All (32553f2, fdd283e), no blockers.
+- Main de66044 merged in. Pushed Dec 23 (the owner typed it).
+
+### Log — More January plans, and gusts in the weather log (Dec 23, branch `jan-plans-dec23` off main de66044; pushed the same day, the owner typed it)
+- Owner: "yes. write the plans for january."
+- New: scripts/backtests/jan_more/PLANS.md (J33 to J39, drafts, nothing run or registered); NOTES §8, one entry.
+- scripts/proj/weather.py: the shadow log asks for `wind_gusts_10m` and keeps the strongest in the game's window as `gust_mph`. Logged only: no term, page or projection reads it. tests/proj/test_weather.py 15 (was 14).
+- Gemini reviewed the plans Dec 23. Every point was checked; the table is at the end of PLANS.md. J37's rows were wrong beyond its point (day-ahead runs start in 2024, one model's in 2021), and J38 was
+  re-scored with other classes only (a second look at 2022-2026, marked as one).
+- Gemini, second pass, Dec 23: the logger confirmed (nothing reads `gust_mph`), and the revised plans confirmed, J38's wider calibration bar included ("fair").
+- Fable reviewed J33 to J39 on Dec 23: J35 parked, J36 moved to about April, J38's bar and odds changed, J34 scored by build day. Table at the end of PLANS.md.
+- Fable's second read (J33 as rewritten, J38, the redraft site's waiver bids), Gemini agreeing: adopted whole. J33 is a correction only, J38 has two windows, J41 filed. Pushed Dec 23 (the owner typed it).
+- Needs: the scoring code, one plan at a time; and J38's logging task before the NFL draft.
+- Renumbered J32-J38 to J33-J39: main's J32 is a player-card item filed the same day.
+
+### Log — Three fixes from the Dec 23 audits (Dec 23, branch `fix/dec23-top3` off main 77c9fcf)
+- Owner, on building the fixes Gemini had confirmed as bugs, on a copy, packed for its confirmation pass: "yes". A fourth, Schedule Edge's Week 18, was dropped here: it went live the same afternoon from `after-audit`.
+- index.html: `lineupFit`, `pickupPts`, `fitRedraw` (new), `rosLoad`, `projRerender`; the offer check's banner; How it works. scripts/build_stats.py: `offense_pos` (new). data/stats/2026.json: one player's entry (Travis Hunter), the
+  other 618 the same. NOTES (J42, the audit table), NUMBERS (N201, R72). .github/workflows/proj-leakage.yml runs the new test.
+- No model, weight or projection formula changed. All 60 teams of the owner's four leagues: "Starts for you" 228 tags to 108, those that don't raise the team's best projected lineup 120 to 0; fill-ins 19 to 135.
+- Tests: all 41 site checks and 26 other test files pass on 1c03b01 (check_moments 5,024 of 5,024). check_scout_audit 50 (was 36), tests/proj/test_two_way.py 5 (new). Not run here: the six that need raw downloads, a props log or the
+  owner's name list.
+- Gemini, Dec 23, on eb1289d: all three confirmed, no blockers. Main merged in after its pass changed no file a page reads (January plans only). Pushed Dec 23 (the owner typed it).
+
+### Log — Small risers read WATCH everywhere (Dec 23, branch `fix/small-risers` off main 98cad5e)
+- Owner, asked whether small risers should read WATCH or BUY in both places (WATCH recommended): "go with that".
+- index.html: `RISER_BUY` (new), `riserCall`, the Buy card's line, the card's WATCH sentence, two How it works badges, one What changed line. report.html: `upTag` (new), both mover cards. NOTES, NUMBERS (N44: no new number, its 8 is read in two more places).
+- No model, projection, odds or ranking changed. The last four editions: 15 of 29 BUY tags on Scout become WATCH; no other tag on Scout moves.
+- NOTES also files J44 (the audits' model ideas) and the small things they left.
+- Tests: check_scout_audit 58 (was 50), check_report (one new check). Gemini, Dec 23, on 5cae7bd: confirmed, no blockers. All 41 site checks pass. Pushed Dec 23 (the owner typed it).
+
+### Log — Scoring code for J33, J34 part A and J39 with J30 (Dec 23, branch `jan-code-dec23` off main 98cad5e)
+- Owner, on starting the code now and running nothing until Week 18 is over: "yes".
+- New: scripts/backtests/season_final.py (the guard), j33_rookie_order, j34_line_days, j39_neutral (PLAN.md and code in each), tests/proj/test_jan_labs.py. The plans' text moved out of jan_more/PLANS.md. JANUARY_RUNBOOK.md steps 17 to 19; NOTES J33 to J39.
+- No page, builder, model or data file changed. Nothing real was scored. Run on real files, without a score of anything new: J33's and J34's step 0 (both equal today's), J39's row check, and the lines' history.
+- Tests: 25, all passing; 21 deliberate breaks of the code, all caught (two weren't at first, and got better tests).
+- Gemini, the same evening, on 68f55fe: nothing wrong in any of the six points. Not read: the tests, the docs, the plans and the two live builders.
+- Checked against the code, all of it holds. Its note that the Raiders' 2020 "last season" falls back to the league average is right and touches 2020 only, which is reported apart. Its point on ties showed the J33 plan's words were
+  loose: a player taken in exactly half the drafts has no slot either. Words fixed, code the same.
+- Claude's mistake: the bundle asked Gemini for a J7 bar on four Tuesday weeks (it said 3 of 4). JANUARY_PROCESS §7 had stopped week counts on Dec 20. J7's Tuesday reading is its 2022-2025 backtest on Tuesday's lines; live weeks only veto. NOTES, the runbook and
+  the J34 plan now say so.
+- Owner, on writing J7's plan and script next: "yes". New: scripts/backtests/j7_lines_step (PLAN.md, lab.py), tests/proj/test_j7_lab.py (14 tests; 28 deliberate breaks, all caught, two after better tests). Runbook step 20.
+- What changed from the old J7: the yardstick is the learned mix the page has shown since Dec 22, not the blend; it must pass on closing and on Tuesday's lines; 2026 and the live record can only veto.
+- Run on real files: step 0 only (the step equals scorecard.py's on every saved snapshot; the shown number rebuilt equals Dec 22's printout). Nothing scored.
+- Gemini, the same evening, on 372bbfe: nothing wrong in any of the seven points; the Tuesday reading is harder than a real Tuesday, the learned mix is the right yardstick, three vetoes are the right number. Not read: J7's tests, scorecard.py, lines_asof.py
+  (read in the bundle before), confirm.py, slib.py, nocons.py.
+- Checked on the real files, no scores: nobody is on the field twice. At most 55 player-weeks since 2022 (72 of about 216,000 projected points, 0.03%) could be counted twice, men whose Sleeper ID has no match: too few to matter. One reason it
+  gave is off, its conclusion right: the mix's weight on the expert ranks is 0.35, not 0; with the ranks off there is nothing to weigh, so mixed = today's blend.
+- Needs: the owner's `push`.
+
+### Log — Every number on League, Trade Calc and Trade Chart against Sleeper (Dec 24, branch `check-dec24` off main 251b23a)
+- Owner: check every number on the three tabs for the four leagues, bugs only, own branch, no push, a report for Fable and Gemini.
+- index.html: `playoffRun` (new), the draft order in `syncLiveSleeperAndFC`, `noValue` and `freeCuts` (new), the trade card's roster lines, `renderWaiverDrop`, `evalIds` / `calibrateAdj` (a flag), `renderTradeHistory`, the team detail's roster, `renderSellCard`'s words, the header line, the balance chips, the card's games-without-a-snap lines, Ask AI's line on the two scales, two What changed lines.
+- New: scripts/backtests/draft_order, scripts/backtests/roster_cuts, tests/site/check_order_cuts.mjs. Changed: tests/site/moments.mjs (post_season), tests/site/check_new_year.mjs (the new order; two lines that move with the day's data), tests/site/check_ask_ai.mjs (the scale line), scripts/log/card_log.mjs (a field's description), site-checks.yml, tests/site/README.md, NOTES.
+- No model, weight, odds, tier or price changed; no NUMBERS rows. Backtests: draft order 1.93 picks off to 0.40 (60 picks, 9 drafts), 1.30 to 0.32 on 273 other leagues; cut and spot lines wrong 2,633 to 0 of 24,000.
+- Gemini, Dec 24, on f8c046d: no blockers, keep all 13 rows. Its optional guard isn't needed (NOTES).
+- Owner, Dec 24: yes to spare defenses as the first cut; the draft order as built, D's from its three drafts. "Push when ready". Pushed Dec 24.
+- Still to come: Fable's pass.
+
+### Log — Prop logger on Thursdays and Fridays (Dec 24, branch `props-thu-fri-dec24` off main 0828f8f, not pushed)
+- Owner, on adding Thursday and Friday runs so those games' prop lines are saved too: "Yes". For Gemini to check first; nothing goes live until he types `push`.
+- propslog.yml: three cron lines (Thu 22:07 UTC September to December, Thu 15:37 November and December, Fri 15:37 September, November and December) and the comments above them. NUMBERS: N228 (new, run times), N126 (runs a week), the section's branch name.
+- New: tests/proj/test_props_schedule.py (6 tests, by hand, no network). The logger, its other three lines, every page, model and data file are unchanged.
+- Kickoffs since 2020 (2026 as scheduled) with a run in the 48 hours before, old lines then new: Thursday 0 to 129 of 129, Friday 0 to 10 of 10, Saturday 39 to 51 of 51 (the 1pm games). Wednesday (5) and Tuesday (4) games still have none: the manual button.
+- Tests: 6 and the logger's own 22, all passing; 12 deliberate breaks of the schedule, all caught.
+- Found, not changed: a week's file also takes the next week's early games (the 7-day window, N121) and, after Week 18, playoff games; `load_week` in props_implied.py reads them all. Filter by kickoff before the January props lab.
+- Gemini, Dec 24, on 90d99bc: no blockers; the wrong-week filter waits for January. Its one edge case, a 1pm Eastern Saturday game in January, would have no run in its last 48 hours: none since 2020, and the manual button covers it.
+- One correction to its reply: the five Wednesday games since 2020 are 2020 (1), Christmas 2024 (2) and 2026 (2: the opener and Thanksgiving Eve). None is left this season; look again when the 2027 schedule is out.
+- Pushed Dec 24 (the owner typed it).
+
+### Log — J64: when our number and Sleeper's are far apart (Dec 24, branch `jan-gap-dec24` off main 9fd76d6, not pushed)
+- Owner, on writing it up for the January list: "Yes." Plan and code in one commit, before any run on 2022–2025 (rule 10). For Gemini to check first; nothing goes up until he types `push`.
+- New: scripts/backtests/j64_gap (PLAN.md, check.py, peek.py, out/peek.txt), tests/proj/test_j64_gap.py. NOTES J64, JANUARY_RUNBOOK step 21, and the line above that the prop runs were pushed.
+- No page, builder, model, number or data file changed; no NUMBERS rows (the lab's own cuts are in its plan).
+- Run: peek.py only, on 2026 Weeks 13–15, which had been seen. check.py hasn't touched real data: its input is rebuilt in January, and the guard stops it until the season is final.
+- Tests: 12, all passing; 18 deliberate breaks of the check, all caught.
+- Claude's mistake: the first quick look, given to the owner in chat, said Sleeper was closer 32 of 41 times and read it as a warning. On averages the number on the page was about right for those players. The plan reads averages and squared error for that reason.
+- Gemini, Dec 24, on 20ae236: no blockers, all five points confirmed (a check rather than a look; the rule; check.py against the plan; one capped form; worth its place). Checked: the guard does run before step 0 and the bands. The 2% it quotes for a false alarm is Claude's own simulation, not a second one.
+- Pushed Dec 24 (the owner typed it).
+
+### Log — J65, the draft list (Dec 24, branch `draft-list` off main a7d2add)
+- Owner: optimize rookie drafts by league settings; "Back test it. Find something that works."; "Yes. It could be a toggle that just automatically sorts the prospects."; "We better have fable and Gemini double check your work."
+- New: scripts/backtests/draft_list (PLAN.md, lab.py, jan.py, sim.c, market_orders.csv, locked_2024.csv, out/), data/draft-list.json, tests/site/check_draft_list.mjs with its fixture, tests/proj/test_draft_list.py.
+- draft-board.html: `DL`, `DLO`, `dlRow`, `dlCurve`, `dlWorth`, `dlValue`, `dlRank`, `byList`, `dlNote`, `dlNext`; the sort button; the note's box is a div. The three old sorts, ghost picks and odds are unchanged (check_draft_board 46 of 46). NUMBERS N229 to N231, NOTES J65 and the Draft Board entry, runbook step 22, a site-checks step.
+- Result, classes 2011-2023: +17.0% over the market [+8.5, +26.0], up in 12 of 13; superflex 8-9%, one QB 22-28%. Not a clean test (PLAN.md). 2024-2026 results not opened.
+- Tests: 18 page checks, 6 lab tests; the January run rehearsed on scrambled stats outside the repo.
+- Fable's read (Dec 24): its own rebuild gives +17.2%, no leak found, verdict "ship labeled, with the claim cut down first". Rerun here (`lab.py --checks`, out/checks.txt) and taken: item 6's real-draft numbers were the sandbox's and wrong (+16% is +9%); the page no longer quotes a one-QB gain; superflex and one QB judged apart in January; the label stays through the 2025 class; the 14-class clause dropped.
+- Branch pushed Dec 24 (the owner typed it); not on main and not live. Renumbered that afternoon: it was J64, N228 to N230 and step 21 until main took those. Pushed again that evening after the renumbering.
+- Fable's second read, in another chat (S1 to S10), and Gemini's. That chat pushed its own version the same evening (0baf6ee, 4c864f4; the owner typed "Push it"), with the weight and 2005-2010 decided and not run. This branch had the same fixes and ran both, so the merge keeps this one; from the other it takes the fuller runbook step 22. Its open item, check_draft_board stopping after 7 there: all 46 pass here. The page: a rookie with no odds keeps his market place exactly, the note says what was read at the nearest, January's outcome and the off switch come from data/draft-list.json. The weight is 0.75 (the check filed first: +7.9% over the managers' own picks in 162 real drafts); `locked_2024.csv` is the 0.75 lists. older.py: 2005-2010, superflex +3.6%, no better than with draft slot; the RB odds rebuilt to the file on record.
+- Found here, by neither review: "mkt N" was his rank among those left, not the market place his list place came from. Fixed, with a check.
+- Gemini's one condition on the rule (the behind-the-market line has to be prominent): it prints beside "In testing", outside the fold.
+- Tests: 21 page checks, 35 without a browser, 8 lab tests, the board's 46. Needs: Gemini's confirmation of what changed after its read, the 2024 class, the owner's `push`.
+- Live Dec 24, evening. The owner, to the other chat (Fable): "Push everything"; asked whether that meant the draft list merged to main and live now, ahead of the January test, during the playoffs pause and before Gemini's last confirmation: "Yes". Main merged into the branch (the New layout commits, no conflicts), then main moved up to it. Changed in the merge commit: PLAN's status, NOTES (the Draft Board entry and Audit status), this log. No code. Fable also reran the weight's check and the 2005-2010 line in its own code before seeing they were here: the lock, history.json and the fixture came out byte for byte, the older classes' eight figures to the digit, and the replay on a drafts file built that evening +10.2% on 193 drafts (here +7.9% on 162). Its copies were not pushed.
+- Gemini confirmed that night, on a44f658: S10's outcome from the file, the behind-the-market line outside the fold, "mkt N", the weight's words, the older classes' line and the whole note; no blockers. PLAN.md's two 0.5 leftovers it found ("half" for the two parts; the looser room's figures) checked against out/checks.txt and fixed; no code, page or number changed.
+- Still owed: the 2024 class in January, by PLAN's rule.
+
+### Log — Saved prices for the site checks on a push (Dec 24, branch `saved-prices` off main f9d25c6; pushed the same day, the owner typed it)
+- Owner: stop the false alarms in the site checks; saved prices on a push, live on the daily run, tests only, no push until he types it.
+- New: tests/site/prices.mjs (the one place that reads `PRICES`; run, again, save), tests/site/check_prices.mjs (74 checks), tests/site/fixtures/prices-2026-12-24 (22 files, main's own of 3bec943, byte for byte).
+- Changed: .github/workflows/site-checks.yml (every page check through prices.mjs, a group for each kind of run, a last step in each job, a prices box for runs by hand), tests/site/check_data.py (stops on a folder with saved prices), tests/site/check_scout_audit.mjs (SC-B2) and
+  tests/site/check_order_cuts.mjs (B), which could fail on timing; tests/site/check_matchups.mjs (part D: two teams made up whole, so neither prices nor projections move it); tests/site/README.md, NOTES.
+- No page, builder, model, number or data file changed; no NUMBERS rows.
+- Tests: every check on the saved prices with the site's own price files emptied; six other price sets from git; ten faults in the page and 14 in prices.mjs, all caught; five in the workflow file, all caught. Checks that still lean on the day's prices are in the NOTES entry.
+- GitHub, Dec 24, run 51716069345 (on 0df7438, the commit after these): all five jobs passed, 45 steps on the saved prices and none on live. The run before it (51713616867) was cancelled by that push.
+- Owner, Dec 24, asked whether to fix part D before the push: "Yes. Then push." Pushed Dec 24.
+- Still owed: Gemini's pass (it went up ahead of it), and a look at the first daily run on GitHub.
+
+### Log — AGENTS.md points every agent to CLAUDE.md (Dec 25, branch `agents-md` off main a2cfd33; branch pushed the same day, the owner typed it)
+- Owner: add an AGENTS.md at the repo root that tells every agent to read and follow CLAUDE.md; a pull request, then stop for his review. Nothing goes up until he types `push`.
+- New: AGENTS.md. No page, builder, model, number or data file changed; no NUMBERS rows. Wording only, allowed on main before Week 18 ends.
+- Tests: none cover it (rule 9, light: text with no number and no logic).
+- Branch pushed Dec 25 (the owner typed it) and a pull request to main opened. Not merged, not live. Needs: the owner's review and merge.
+
+### Log — Fable's review files start with "fable" (Dec 25, branch `agents-md`, second commit; pushed the same day, the owner typed it)
+- Owner: "anytime you need something reviewed, you start the file name with fable since that is who will be reviewing it." Asked about Gemini: "Gemini still helps. Fable is a last line of defense that gives everything a final look over".
+- CLAUDE.md: rule 11 (new: `fable-<topic>-<mon><day>.zip` with `FABLE_BRIEF.md` inside, kept outside the repo; Fable's look last, after Gemini's), rule 4's bundle line. tests/check_review_zip.py: reads `FABLE_BRIEF.md` for a zip whose name starts with "fable", `FOR_GEMINI.md` otherwise.
+- No page, builder, model, number or data file changed; no NUMBERS rows. Docs and a test tool, allowed on main before Week 18 ends.
+- Tests: 6 of 6 as expected; old checker fails A and F (and reports the wrong reason on B, passes C), on made-up zips outside the repo.
+- Pushed Dec 25 (the owner typed it) to PR #1. Not merged, not live. Needs: the owner's review and merge.

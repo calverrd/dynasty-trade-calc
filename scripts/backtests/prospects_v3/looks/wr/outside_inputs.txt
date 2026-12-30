@@ -1,0 +1,10 @@
+junior-college fix changes 32 of 414
+this model                     2011-2023 error 14+  +0.0%  all  +0.0%  AUC 0.833  top 18  8  order 0.679 (2022-23 0.733) | 2005-2010 14+  +0.0%  all  +0.0%  order 0.533  
++ size (weight)                2011-2023 error 14+  +0.1%  all  +0.3%  AUC 0.833  top 18  8  order 0.686 (2022-23 0.738) | 2005-2010 14+  +0.1%  all  -0.8%  order 0.535  no
++ teammates                    2011-2023 error 14+  -1.8%  all  -0.1%  AUC 0.838  top 18  9  order 0.673 (2022-23 0.710) | 2005-2010 14+  +2.7%  all  +0.6%  order 0.540  no
++ rushing yards, capped        2011-2023 error 14+  +0.6%  all  +0.8%  AUC 0.830  top 18  8  order 0.675 (2022-23 0.736) | 2005-2010 14+  -0.0%  all  +0.2%  order 0.534  no
++ every season, age adjusted   2011-2023 error 14+  +0.9%  all  +0.3%  AUC 0.826  top 18  8  order 0.679 (2022-23 0.734) | 2005-2010 14+  -0.5%  all  -0.9%  order 0.533  no
++ best fantasy points a game   2011-2023 error 14+  +0.6%  all  +0.4%  AUC 0.830  top 18  8  order 0.676 (2022-23 0.732) | 2005-2010 14+  -0.3%  all  -0.6%  order 0.532  no
+early declare for seasons      2011-2023 error 14+  +1.3%  all  +0.8%  AUC 0.821  top 18 10  order 0.682 (2022-23 0.706) | 2005-2010 14+  +1.0%  all  +0.1%  order 0.543  no
+junior college counted         2011-2023 error 14+  -0.1%  all  -0.0%  AUC 0.832  top 18  9  order 0.682 (2022-23 0.751) | 2005-2010 14+  -0.9%  all  +0.4%  order 0.525  no
+all of the outside inputs      2011-2023 error 14+  -1.0%  all  +1.6%  AUC 0.829  top 18 10  order 0.675 (2022-23 0.726) | 2005-2010 14+  +3.0%  all  -0.7%  order 0.536  no

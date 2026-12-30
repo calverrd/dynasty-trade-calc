@@ -1,12 +1,12 @@
 {
  "season": 2027,
- "updated": "2026-12-14",
- "source": "bigboard.cc 2027 consensus big board, position pages (aggregates public analyst boards), 2026-12-14; TEs not on it are Pending in the Prospect Models (no odds until ranked)",
+ "updated": "2026-12-28",
+ "source": "bigboard.cc 2027 consensus big board, position pages (aggregates public analyst boards), 2026-12-28; TEs not on it are Pending in the Prospect Models (no odds until ranked)",
  "note": "rank = OVERALL consensus big-board rank (projected overall pick), never positional rank; null = not ranked, projected from his spot on this list. Add \"pin\": true to a player to hold his rank against the weekly board; everyone else follows it. Edit this file to re-grade the class; the prospect model workflow picks it up the same day.",
  "players": [
   {
    "name": "Trey'Dez Green",
-   "rank": 22,
+   "rank": 26,
    "rank_src": "consensus",
    "posrank": 1
   },
@@ -16,7 +16,7 @@
   },
   {
    "name": "DJ Vonnahme",
-   "rank": 119,
+   "rank": 111,
    "rank_src": "consensus",
    "posrank": 4
   },
@@ -26,15 +26,15 @@
   },
   {
    "name": "Luke Reynolds",
-   "rank": 48,
+   "rank": 49,
    "rank_src": "consensus",
    "posrank": 3
   },
   {
    "name": "Patrick Overmyer",
-   "rank": 237,
+   "rank": 204,
    "rank_src": "consensus",
-   "posrank": 14
+   "posrank": 13
   },
   {
    "name": "Caleb Odom",
@@ -46,7 +46,7 @@
   },
   {
    "name": "Willie Rodriguez",
-   "rank": 150,
+   "rank": 146,
    "rank_src": "consensus",
    "posrank": 6
   },
@@ -56,7 +56,9 @@
   },
   {
    "name": "Eli Finley",
-   "rank": null
+   "rank": 174,
+   "rank_src": "consensus",
+   "posrank": 10
   },
   {
    "name": "Josh Schuchts",
@@ -64,7 +66,7 @@
   },
   {
    "name": "Jamari Johnson",
-   "rank": 28,
+   "rank": 32,
    "rank_src": "consensus",
    "posrank": 2
   },
@@ -74,25 +76,25 @@
   },
   {
    "name": "Jelani Thurman",
-   "rank": 171,
+   "rank": 148,
    "rank_src": "consensus",
    "posrank": 8
   },
   {
    "name": "Benjamin Brahmer",
-   "rank": 182,
-   "rank_src": "consensus",
-   "posrank": 10
-  },
-  {
-   "name": "Jacob Harris",
    "rank": null
   },
   {
-   "name": "Peter Clarke",
-   "rank": 187,
+   "name": "Jacob Harris",
+   "rank": 256,
    "rank_src": "consensus",
-   "posrank": 11
+   "posrank": 15
+  },
+  {
+   "name": "Peter Clarke",
+   "rank": 170,
+   "rank_src": "consensus",
+   "posrank": 9
   },
   {
    "name": "Elija Lofton",
@@ -104,7 +106,7 @@
   },
   {
    "name": "Terrance Carter",
-   "rank": 125,
+   "rank": 121,
    "rank_src": "consensus",
    "posrank": 5
   },
@@ -158,9 +160,9 @@
   },
   {
    "name": "Lawson Luckie",
-   "rank": 168,
+   "rank": 176,
    "rank_src": "consensus",
-   "posrank": 7
+   "posrank": 11
   },
   {
    "name": "Dorian Fleming",
@@ -176,9 +178,9 @@
   },
   {
    "name": "Jeremiah Hasley",
-   "rank": 232,
+   "rank": 246,
    "rank_src": "consensus",
-   "posrank": 13
+   "posrank": 14
   },
   {
    "name": "Luke Harpring",
@@ -210,15 +212,15 @@
   },
   {
    "name": "Andrew Rappleyea",
-   "rank": 178,
+   "rank": 182,
    "rank_src": "consensus",
-   "posrank": 9
+   "posrank": 12
   },
   {
    "name": "Rocky Beers",
-   "rank": 214,
+   "rank": 147,
    "rank_src": "consensus",
-   "posrank": 12
+   "posrank": 7
   },
   {
    "name": "Chris Corbo",

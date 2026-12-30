@@ -1,0 +1,26 @@
+   base seasons 2015-2024: {'RB': 245, 'WR': 342, 'TE': 114} medians {'RB': 14.9, 'WR': 15.0, 'TE': 14.5}
+  MISS every cell's repeats and players: 72 compared, 55 the same as printed, typical gap 0.236 (median 0.000), biggest 1.00 RB bot band 1 players (mine 48.00, page 47.00)
+        RB bot band 1 players: mine 48.000, page 47.000, gap +1.000
+        RB bot band 2 players: mine 48.000, page 47.000, gap +1.000
+        TE bot band 0 players: mine 23.000, page 24.000, gap -1.000
+        TE top band 0 players: mine 35.000, page 34.000, gap +1.000
+  MISS the three medians: 3 compared, 2 the same as printed, typical gap 0.033 (median 0.000), biggest 0.10 TE (mine 14.50, page 14.40)
+        TE: mine 14.500, page 14.400, gap +0.100
+   League A: badges on the chart 13, flagged by me 16; the same badge 13 of 13; only on the page []; only mine ['ajbrown', 'davanteadams', 'joshjacobs']
+  PASS League A: the percent on each badge: 13 compared, 13 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League A: the count beside a thin cell: 10 compared, 10 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+   League B: badges on the chart 13, flagged by me 16; the same badge 13 of 13; only on the page []; only mine ['ajbrown', 'davanteadams', 'joshjacobs']
+  PASS League B: the percent on each badge: 13 compared, 13 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League B: the count beside a thin cell: 10 compared, 10 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+   League C: badges on the chart 13, flagged by me 16; the same badge 13 of 13; only on the page []; only mine ['ajbrown', 'davanteadams', 'joshjacobs']
+  PASS League C: the percent on each badge: 13 compared, 13 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League C: the count beside a thin cell: 10 compared, 10 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+   League D: badges on the chart 13, flagged by me 16; the same badge 13 of 13; only on the page []; only mine ['ajbrown', 'davanteadams', 'joshjacobs']
+  PASS League D: the percent on each badge: 13 compared, 13 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League D: the count beside a thin cell: 10 compared, 10 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+   League E: badges on the chart 13, flagged by me 16; the same badge 13 of 13; only on the page []; only mine ['ajbrown', 'davanteadams', 'joshjacobs']
+  PASS League E: the percent on each badge: 13 compared, 13 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League E: the count beside a thin cell: 10 compared, 10 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+   League F: badges on the chart 13, flagged by me 16; the same badge 13 of 13; only on the page []; only mine ['ajbrown', 'davanteadams', 'joshjacobs']
+  PASS League F: the percent on each badge: 13 compared, 13 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League F: the count beside a thin cell: 10 compared, 10 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00

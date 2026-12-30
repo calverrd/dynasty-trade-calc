@@ -1,0 +1,8 @@
+RB pairs 6754 changed school 553
+   m_rs: per point of schedule -0.0137 (se 0.0042); growth from college year 0,1,2,3 to the next [mean, median, n]: [[0.25, 0.18, 1157.0], [0.12, 0.0, 1633.0], [0.08, 0.0, 1505.0], [0.02, 0.0, 909.0]]
+   m_ry: per point of schedule -0.0130 (se 0.0049); growth from college year 0,1,2,3 to the next [mean, median, n]: [[0.27, 0.15, 1157.0], [0.13, 0.0, 1633.0], [0.06, 0.0, 1505.0], [0.02, 0.0, 909.0]]
+   m_tot: per point of schedule -0.0378 (se 0.0045); growth from college year 0,1,2,3 to the next [mean, median, n]: [[0.2, 0.17, 1157.0], [0.1, 0.08, 1633.0], [0.03, 0.0, 1505.0], [-0.01, 0.0, 909.0]]
+   m_fp: per point of schedule -0.0372 (se 0.0044); growth from college year 0,1,2,3 to the next [mean, median, n]: [[0.21, 0.19, 1157.0], [0.12, 0.11, 1633.0], [0.05, 0.02, 1505.0], [0.0, 0.0, 909.0]]
+REC pairs 4770 changed school 322
+   m_ry: per point of schedule -0.0324 (se 0.0060); growth from college year 0,1,2,3 to the next [mean, median, n]: [[0.23, 0.23, 567.0], [0.15, 0.16, 1088.0], [0.08, 0.08, 1236.0], [0.06, 0.05, 672.0]]
+   m_ppa: per point of schedule -0.0285 (se 0.0054); growth from college year 0,1,2,3 to the next [mean, median, n]: [[0.21, 0.19, 567.0], [0.14, 0.14, 1088.0], [0.08, 0.08, 1236.0], [0.05, 0.05, 672.0]]

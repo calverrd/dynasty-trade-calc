@@ -1,0 +1,5 @@
+League A: 34 drops, 24 by a team with a no-value player: dropped him 7, the lowest-valued man 4
+League B: 60 drops, 19 by a team with a no-value player: dropped him 8, the lowest-valued man 1
+League C: 93 drops, 41 by a team with a no-value player: dropped him 13, the lowest-valued man 9
+League D: 43 drops, 37 by a team with a no-value player: dropped him 15, the lowest-valued man 10
+All: 230 drops, 121 by such a team. Dropped the no-value man 43 times (36%; 10% if it were anyone on the roster), the lowest-valued man, the page's pick before, 24 (20%)

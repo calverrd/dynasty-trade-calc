@@ -8,6 +8,8 @@
 //      finds him under a suffix V, an accented spelling and the board's nickname for him (boardKey; injected)
 //   5. the track record: each tier's count is the card's own finished, settled, not-thin players in that band, and the
 //      site-wide track record (Y2IDX.track) says the same
+//   5b. (Dec 21) the highest-odds line: on every position's card, its counts are the file's own 75%+ players (all positions, settled, not
+//      thin); with every one of them made a hit (injected) it drops "a little lower"; with none it isn't drawn
 //   6. one number everywhere: a Year 2 player's live odds are the same in the tab's file and the site-wide index; QB
 //      PPG and marks say 6-point passing TDs
 //   7. the young-core count: a Years 1-3 player who already hit reads 100% (src 'hit'), and his card's Outlook still
@@ -120,6 +122,15 @@ const TABS = { QB: 'qbs', WR: 'rookies', RB: 'rbs', TE: 'tes' };
         const g = (Y2IDX.track[pos] || { G: [] }).G.find(z => z.lo === lo && !z.split); out.push({ pos, t: t.t, n: t.n, mine: n, track: g ? g.n : null }); }); });
     return { out, thinIn: Object.values(D.pos).some(P => P.players.some(x => x.thin && x.tier)) }; })()`);
   ok(`track record: every tier's count is its finished, settled, not-thin players, and the site-wide record agrees (${t5.out.length} tiers)`, t5.out.length >= 12 && t5.out.every(x => x.n === x.mine && x.track === x.n) && !t5.thinIn, JSON.stringify(t5.out.filter(x => x.n !== x.mine || x.track !== x.n)));
+  // 5b. the highest-odds line
+  const t5b = await J(`(() => { const D = Y2.data, L = []; Object.values(D.pos).forEach(P => P.players.forEach(x => { if (x.settled && x.fin && !x.thin && x.now != null && x.best != null && x.now >= 75) L.push([x.now, x.best >= P.mark]); }));
+      const want = L.filter(x => x[1]).length + ' of ' + L.length + ' (', said = Math.round(L.reduce((a, x) => a + x[0], 0) / L.length) + '% on average';
+      const txt = ['QB', 'WR', 'RB', 'TE'].map(pos => { renderY2(pos); const e = document.querySelector('.rok-y2[data-pos="' + pos + '"] [data-y2top]'); return e ? e.textContent : ''; });
+      const div = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent; }, C = JSON.parse(JSON.stringify(D)), E = JSON.parse(JSON.stringify(D));
+      Object.values(C.pos).forEach(P => P.players.forEach(x => { if (x.now >= 75 && x.best != null) x.best = P.mark; })); Object.values(E.pos).forEach(P => { P.players = P.players.filter(x => !(x.now >= 75)); });
+      return { n: L.length, want, said, txt, allHit: div(y2TopBand(C)), none: y2TopBand(E) }; })()`);
+  ok(`highest-odds line: on all four cards, "${t5b.want.slice(0, -2)}", given ${t5b.said}`, t5b.n > 0 && t5b.txt.every(t => t.includes(t5b.want) && t.includes(t5b.said)), JSON.stringify(t5b).slice(0, 380));
+  ok('highest-odds line, injected: all hits drops "a little lower", no such players draws nothing', /a little lower/.test(t5b.txt[1]) && !/a little lower/.test(t5b.allHit) && t5b.allHit.includes(`${t5b.n} of ${t5b.n}`) && t5b.none === '', JSON.stringify([t5b.allHit, t5b.none]));
   // 6. one number everywhere; QB units
   const n6 = await J(`(() => { const D = Y2.data, live = []; Object.entries(D.pos).forEach(([pos, P]) => P.players.forEach(x => { if (x.s2 != null && x.s2_stage && x.s2_stage !== 'hold') {
       const y = Y2IDX.by[pos + '|' + normName(x.n)]; live.push({ n: x.n, tab: x.s2, idx: y ? y.now : null, on: y ? y.s2on : null }); } }));
@@ -127,6 +138,8 @@ const TABS = { QB: 'qbs', WR: 'rookies', RB: 'rbs', TE: 'tes' };
     return { live: live.length, bad: live.filter(x => x.idx !== x.tab || !x.on).slice(0, 3), qbUnit: qb ? qb.unit : null, qbLive: qb && qb.s2on ? y2Live(qb) : null }; })()`);
   ok(`a Year 2-3 player's live odds are the same in the tab's file and the site-wide index (${n6.live} players)`, n6.live > 5 && !n6.bad.length, JSON.stringify(n6.bad));
   ok(`QB marks and PPG say 6-point passing TDs (${n6.qbUnit}${n6.qbLive ? '; ' + n6.qbLive.slice(0, 60) : ''})`, n6.qbUnit === ' (6-pt passing TDs)' && (!n6.qbLive || /6-pt passing TDs/.test(n6.qbLive)), JSON.stringify(n6));
+  // 7a. (Dec 22) the card's two columns say what they are: before the draft = any season ever (QB: Years 1-3, the model's own window), now = Year 2 or 3
+  for (const [pos, want] of [['WR', 'any season ever'], ['RB', 'any season ever'], ['TE', 'any season ever'], ['QB', 'any of Years 1–3']]) { const t = await ev(`(() => { const x = Y2IDX.by, k = Object.keys(x).find(z => z.startsWith('${pos}|') && x[z].yr === Y2IDX.season && x[z].now != null); return pmnPriorTable({ pos: '${pos}', name: x[k].n }, x[k]); })()`); ok(`${pos} card: before the draft reads "${want}", now "Year 2 or 3 only"`, t.includes(`>${want}<`) && t.includes('>Year 2 or 3 only<'), t.slice(0, 300)); }
   // 7. the young-core count and the card
   const h7 = await J(`(() => { const E = P.filter(p => p && !p.pick && V[p.id] && (lifeStage(p) || {}).early).map(p => { const y = youngOdds(p), L = lifeStage(p);
       return { n: p.name, odds: y && y.odds, src: y && y.src, live: !!(L.y && L.y.s2on), panel: L.y && L.y.s2on ? (pmnLivePanel(p) || '').replace(/<[^>]+>/g, ' ').includes(L.y.s2_stage === 'settled' ? 'Year 2' : Math.round(L.y.now) + '%') : null }; });

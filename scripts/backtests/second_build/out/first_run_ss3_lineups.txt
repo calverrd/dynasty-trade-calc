@@ -1,0 +1,42 @@
+   name not found: League A team 3 Fernando Mendoza / #13295
+82 lineup checks read
+  MISS the set lineup's total: 82 compared, 48 the same as printed, typical gap 0.090 (median 0.000), biggest 3.60 League B team 19 (mine 38.70, page 35.10)
+        League B team 19: mine 38.700, page 35.100, gap +3.600
+        League F team 3: mine 181.200, page 181.400, gap -0.200
+        League E team 3: mine 110.800, page 111.000, gap -0.200
+        League F team 5: mine 113.900, page 113.700, gap +0.200
+  MISS the best lineup's total: 82 compared, 39 the same as printed, typical gap 0.590 (median 0.100), biggest 17.10 League A team 3 (mine 80.30, page 97.40)
+        League A team 3: mine 80.300, page 97.400, gap -17.100
+        League A team 2: mine 119.400, page 126.900, gap -7.500
+        League B team 18: mine 87.500, page 92.000, gap -4.500
+        League B team 8: mine 41.000, page 44.100, gap -3.100
+        League B team 12: mine 62.900, page 65.900, gap -3.000
+        League A team 11: mine 144.800, page 147.600, gap -2.800
+  MISS who goes in: 82 compared, 72 the same as printed, typical gap 0.122 (median 0.000), biggest 1.00 League A team 11 (mine 1.00, page 0.00)
+        League A team 11: mine 1.000, page 0.000, gap +1.000
+        League A team 12: mine 1.000, page 0.000, gap +1.000
+        League A team 2: mine 1.000, page 0.000, gap +1.000
+        League A team 3: mine 1.000, page 0.000, gap +1.000
+        League A team 6: mine 1.000, page 0.000, gap +1.000
+        League A team 9: mine 1.000, page 0.000, gap +1.000
+  MISS each call's gap: 171 compared, 128 the same as printed, typical gap 0.025 (median 0.000), biggest 0.10 Fernando Mendoza over Jayden Daniels (mine 5.70, page 5.60)
+        Fernando Mendoza over Jayden Daniels: mine 5.700, page 5.600, gap +0.100
+        Will Howard over Konata Mumpfield: mine 7.700, page 7.600, gap +0.100
+        Harrison Wallace III over Emanuel Wilson: mine 2.400, page 2.300, gap +0.100
+        Hunter Henry over Tyler Higbee: mine 2.600, page 2.500, gap +0.100
+        J.J. McCarthy over Sam Darnold: mine 2.600, page 2.500, gap +0.100
+        J.K. Dobbins over Courtland Sutton: mine 1.500, page 1.400, gap +0.100
+  MISS each call's percent: 171 compared, 154 the same as printed, typical gap 0.099 points (median 0.000), biggest 1.00 points Braelon Allen over RJ Harvey (1.8) (mine 58.00, page 57.00)
+        Braelon Allen over RJ Harvey (1.8): mine 58.000, page 57.000, gap +1.000
+        Devaughn Vele over Andrei Iosivas (3.3): mine 64.000, page 63.000, gap +1.000
+        Eli Raridon over Jaylen Wright (2.8): mine 62.000, page 61.000, gap +1.000
+        Harrison Wallace III over Emanuel Wilson (2.3): mine 60.000, page 59.000, gap +1.000
+        Hunter Henry over Tyler Higbee (2.5): mine 61.000, page 60.000, gap +1.000
+        Jaylen Warren over Tyler Allgeier (2.8): mine 62.000, page 61.000, gap +1.000
+  MISS each call's word: 102 compared, 96 the same as printed, typical gap 0.059 (median 0.000), biggest 1.00 Ashton Jeanty over Bijan Robinson (0.9, slight lean) (mine 1.00, page 0.00)
+        Ashton Jeanty over Bijan Robinson (0.9, slight lean): mine 1.000, page 0.000, gap +1.000
+        Bo Nix over Patrick Mahomes (1.1, slight lean): mine 1.000, page 0.000, gap +1.000
+        Jared Goff over Spencer Rattler (2.3, lean): mine 1.000, page 0.000, gap +1.000
+        Ladd McConkey over Jalen Coker (1.9, lean): mine 1.000, page 0.000, gap +1.000
+  PASS close calls really are coin flips: 69 compared, 69 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+

@@ -1,0 +1,9 @@
+2026 after Week 15, 2016-2025 at cutoffs [4, 6, 8, 10, 12, 14]
+training rows (a player at a cutoff): 30100 live, 30548 with the codes matched (448 lost: Chargers 2016, Raiders 2016-19)
+codes matched: chance to play moves 1.95 points on average, 7.8 at most, 2+ for 243, 5+ for 29 of 611; full PPR points a game when he plays 0.02, 0.15
+one past player-season left out, draw 1: chance to play moves 0.38 points on average, 9.3 at most, 2+ for 39, 5+ for 5 of 611; full PPR points a game when he plays 0.00, 0.02
+one past player-season left out, draw 2: chance to play moves 0.70 points on average, 7.6 at most, 2+ for 87, 5+ for 7 of 611; full PPR points a game when he plays 0.00, 0.02
+one past player-season left out, draw 3: chance to play moves 0.35 points on average, 6.8 at most, 2+ for 39, 5+ for 4 of 611; full PPR points a game when he plays 0.00, 0.01
+targets a game changed by a billionth: chance to play moves 1.53 points on average, 7.3 at most, 2+ for 175, 5+ for 10 of 611; full PPR points a game when he plays 0.00, 0.00
+the same data again: chance to play moves 0.00 points on average, 0.0 at most, 2+ for 0, 5+ for 0 of 611; full PPR points a game when he plays 0.00, 0.00
+the site's own file, 2026-12-23T03:23Z against 2026-12-23T14:14Z, both through Week 15: chance to play 1.11 on average, 7.4 at most, 2+ for 138, 5+ for 19 of 598; no stat a game moved more than 0.001

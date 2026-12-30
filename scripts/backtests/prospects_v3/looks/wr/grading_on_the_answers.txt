@@ -1,0 +1,6 @@
+414 receivers, 39 hits
+this model                                   graded on players it was fit on: top 18  8, AUC 0.846 | each class held out: top 18  8, AUC 0.833
+draft slot alone                             graded on players it was fit on: top 18  9, AUC 0.822 | each class held out: top 18  7, AUC 0.809
+20 inputs, logistic                          graded on players it was fit on: top 18 10, AUC 0.865 | each class held out: top 18  8, AUC 0.756
+20 inputs, small boosted trees               graded on players it was fit on: top 18 16, AUC 0.937 | each class held out: top 18  5, AUC 0.739
+20 inputs, bigger boosted trees              graded on players it was fit on: top 18 18, AUC 1.000 | each class held out: top 18  4, AUC 0.745
