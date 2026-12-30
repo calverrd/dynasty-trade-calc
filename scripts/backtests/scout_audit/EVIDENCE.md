@@ -14,7 +14,7 @@ Nothing here changes the live site. A change to a recommendation waits until aft
 | **Hold: running hot** | The same | Points dip, but 70% gained on similar men | **Good call.** Keep as a hold, not a sell |
 | **Sell: age** | Share who score 12+ again (2015-2024); J79 for rebuilders | Rebuilders: 48% fewer points than their price usually brings in seasons two and three, 8 of 9 summers. The table's own odds have run too low in 2026 | **Good call for a rebuilder.** Odds refit after Week 18 |
 | ... WR and TE of 28 or older (Trade Chart) | J79 | No difference shown (0%, range too wide to tell) | Not shown. Owner's decision in January |
-| **Young players: live odds** | Old model: the market prices them about right. J81 asked again with the Rookies 2.0 odds (classes 2019-2023) | **Buys work:** 72% of 128 beat similar men a year on, 5 of 5 classes, still 62% when bought six weeks later. Sells don't clear the bar (39% of 96 kept up, 3 of 5 classes) | Today's card is right as worded. **A Rookies 2.0 buy card for backs and receivers goes on the January list**; sells get a link and no call |
+| **Young players: live odds** | Old model: the market prices them about right. J81 asked again with the Rookies 2.0 odds (classes 2019-2023) | **Buys work:** 72% of 128 beat similar men a year on, 5 of 5 classes, still 62% when bought six weeks later. **Early buys did it:** 83% of 81 after Games 4 to 10, 53% of 47 later on (a split seen afterwards). Sells don't clear the bar (39% of 96 kept up, 3 of 5 classes) | Today's card is right as worded. **A Rookies 2.0 buy card for backs and receivers, Games 4 to 10, from the season of 2027** if the class of 2024 doesn't say no in January (PLAN_2.md). Nothing to show this winter; sells get a link and no call |
 | Trade Chart's contender BUY and SELL | J79 | +53% and -33% points against price, 9 of 9 summers | **Good calls** this season. The BUYs cost value later |
 | Trade Chart's rebuilder BUY (young) | J79 | Points not shown; the men gained 21% in price | A bet on price. Its tooltip should say so |
 | Trade Chart's "price ahead of production" SELL | J79 | -38%, 7 of 9 | **Good call** |
@@ -49,7 +49,7 @@ Everything below is one list per question, each line with its record beside it, 
 
 1. **Buy now:** role risers (cheap first), and the back whose starter is out.
 2. **Sell now:** running cold; for rebuilders the age and price-ahead sells.
-3. **Rookies to buy:** backs and receivers whose Rookies 2.0 odds run 10+ points ahead of their price (J81), once the class of 2024 has graded it. Sells: a link to Rookies 2.0 and no call.
+3. **Rookies to buy:** backs and receivers whose Rookies 2.0 odds run 10+ points ahead of their price (J81), in Games 4 to 10, from the season of 2027, once the class of 2024 has graded it. Sells: a link to Rookies 2.0 and no call.
 4. **Up and down this week:** the Weekly Report's Usage 2.0 list, once January has graded it on 2026.
 5. **Waivers:** the better order, if it wins its one unseen look.
 6. **Taken off or reworded:** the starter's age as a reason for a handcuff; the riser chip (J81 failed it).
