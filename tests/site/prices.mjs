@@ -21,7 +21,7 @@ export const PRICE_FILES = ['ktc.json', 'ktc-history.json', 'fc-history.json', '
 export const REAL = ['tests/site/check_data.py', 'tests/site/check_postdraft.py'];
 export const MARK = '.saved-prices';   // lies in the copy only; check_data.py refuses a folder that has it
 // a step's own settings, kept with a failure so `again` runs the check the way the step did (check_prices.mjs holds this list against site-checks.yml)
-export const STEP_ENV = ['OFFLINE', 'PART', 'SHARD', 'JOBS', 'LIVE', 'BROWSER', 'ONLY'];
+export const STEP_ENV = ['OFFLINE', 'PART', 'SHARD', 'JOBS', 'LIVE', 'BROWSER', 'ONLY', 'SELFTEST'];
 const FAILED = path.join(process.env.RUNNER_TEMP || os.tmpdir(), 'site-checks-failed.jsonl');
 
 const die = m => { console.error(`prices.mjs: ${m}`); process.exit(2); };
@@ -57,13 +57,14 @@ function folder(p) {
 }
 
 // what failed, by name: a FAIL line, or a line of a Failed list, without the details after it (they hold the day's numbers)
-export function failLines(txt) {
+export const failLines = txt => [...new Set(failFull(txt).map(s => s.split(' :: ')[0].replace(/\*\*/g, '').trim().slice(0, 200)))];
+function failFull(txt) {
   const out = []; let on = false;
   for (const l of txt.split('\n')) {
     const m = l.match(/^\s*(?:- )?FAIL\s+(.*)/) || l.match(/\bFAILED: (.*)/);
     if (m) out.push(m[1]); else if (/^#+ fail(ed)?\s*$/i.test(l)) on = true; else if (/^(#|\s*$)/.test(l)) on = false; else if (on && /^- /.test(l)) out.push(l.slice(2));
   }
-  return [...new Set(out.map(s => s.split(' :: ')[0].replace(/\*\*/g, '').trim().slice(0, 200)))];
+  return out;
 }
 
 async function go(p, x) {
@@ -74,7 +75,15 @@ async function go(p, x) {
   const stop = () => { kid.kill('SIGKILL'); w.done(); process.exit(1); }; process.once('SIGINT', stop); process.once('SIGTERM', stop);
   const code = await new Promise(r => { kid.on('error', e => { txt += e; console.error(String(e)); r(1); }); kid.on('close', c => r(c ?? 1)); });
   process.off('SIGINT', stop); process.off('SIGTERM', stop); w.done();
-  return { code, real, secs: (Date.now() - t0) / 1000, fails: code ? failLines(txt) : [] };
+  return { code, real, secs: (Date.now() - t0) / 1000, fails: code ? failLines(txt) : [], txt };
+}
+
+// (Dec 29) GitHub shows a job's log only to people signed in, but its error notes to everyone. So each line a check failed on becomes a note too, and a red run says what
+// was wrong without a login. GitHub keeps 10 notes a step
+const NOTES_MAX = 10;
+export function errorNotes(name, txt) {
+  const enc = s => s.replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A'), L = [...new Set(failFull(txt))], last = txt.trim().split('\n').slice(-3).join('\n');
+  return (L.length ? L : [last || 'it stopped without a word']).slice(0, NOTES_MAX).map(l => `::error title=${enc(name).replace(/[:,]/g, ' ')}::${enc(l.trim().slice(0, 1200))}`);
 }
 
 async function run([name, ...args]) {
@@ -85,6 +94,7 @@ async function run([name, ...args]) {
   const x = { file, args: args.map(a => (path.resolve(ROOT, a) === ROOT ? '.' : a)), env: Object.fromEntries(STEP_ENV.filter(k => process.env[k] != null).map(k => [k, process.env[k]])) };
   const p = which(), r = await go(p, x);
   if (r.code && p === 'live' && !r.real) fs.appendFileSync(FAILED, JSON.stringify({ ...x, secs: r.secs, fails: r.fails }) + '\n');
+  if (r.code && process.env.GITHUB_ACTIONS) errorNotes(name, r.txt).forEach(l => console.log(l));
   process.exit(r.code);
 }
 
