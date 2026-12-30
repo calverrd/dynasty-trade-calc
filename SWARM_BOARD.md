@@ -10,6 +10,14 @@
 - [ ] **Shadow-score P-04 hit window:** Switch to Years 1–3 in shadow mode and compare drift on prospects/buckets before promoting.
 
 ## Handoff Log
+### Dec 30, overnight: My Players from scratch, the tags, the handcuffs — Claude (Opus 5.6 builds; Fable 5.2 checks; Gemini Neon confirms)
+- **Nothing below is pushed** except what the owner sent live on Dec 29: the player card's every week (4ff201ca, 7fa1515d), Depth Charts' missing back (de34d793), the Trade Calc notes (4c84947c), hurt receivers on Depth Charts (537cd122). Gemini confirmed them all; it also confirmed the traded-rookie fix (571d9d8f, ab6e5634).
+- **`small-fixes` (9003b6b3), waiting for the owner's push:** the three fixes and tests/site/quick.py (12 checks without a browser, one minute), then two tests brought up to date: check_card with Sleeper down (it had failed since the fix; 9 of 9 now) and a tight end's 16th team game in check_rookies_refresh (69 of 69).
+- **`mine-new`, waiting for Fable, then the owner:** My Players rebuilt to the owner's words (5599bf0c): the best lineup under the league's own slots, the week's news on their players, where each team ranks this week, rest of the season and in dynasty. Then the player card's Overview: his rank this week, for the rest of the season and in value, his game, the weather, how easy the matchup is. Files: index.html, NOTES, NUMBERS, tests/site/check_mine.mjs (new), check_card, check_new_year, check_paths, README.
+  Found by check_moments and mended the same night: with the NFL schedule down the page stuck on "Loading"; then every man read "bye".
+- **Labs:** J77 to J80 run once each, J81 and J82 mended after Fable's "fix first" (REGISTER). Nothing on the site reads them. What they change waits until after Week 18.
+- **Where I'd look hardest for my own error:** the card's new block asks for the forecast on the first card opened (one more request); and My Players' order of teams is not graded until J82 is run.
+
 ### Dec 29, afternoon: the draft-night list (J71), and the weather page's second check — Claude (Opus 5.6 builds; Fable 5.2 checks; Gemini Neon confirms)
 - **`weather-small`, live Dec 29, 4:50 pm, as 3f1311d,** on the owner's `push` (merged with main 4b04962, the same files as tested): wording and small fixes on the weather page; a player card with no games this year loads its projection with no league saved; the tests that turned GitHub's Site checks red on 3f0bfcc. Files: index.html, weather code and tests (check_weather 223, check_card,
   check_new_year, check_tidy), NOTES. Fable confirmed 4cf016c and Gemini the pages; Audit rows say Done.
