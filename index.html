@@ -4983,7 +4983,7 @@
       if (p.pick || !MYP_POS.includes(p.pos) || !NFL_NOW || !NFL_ST || NFL_ST.season_type !== 'regular') return '';
       if (!PROJ.doc && !PROJ.err) projLoad(); const d = PROJ.doc, sid = String(p.sleeperId || ''); if (!d && PROJ.err) return '';
       if (d && Number(NFL_ST.season) !== Number(d.season)) return '';
-      const wk = d ? Number(d.week) : null, sched = d && SCHED.season === Number(d.season) && SCHED.data && SCHED.data.length ? SCHED.data : null; if (d && !sched && !SCHED.loading && !PMN_SCHED.has(Number(d.season))) { PMN_SCHED.add(Number(d.season)); loadSched(Number(d.season)); }
+      const wk = d ? Number(d.week) : null, sched = d && SCHED.season === Number(d.season) && SCHED.data && SCHED.data.length ? SCHED.data : null; if (d && !sched && !SCHED.loading && (!PMN_SCHED.has(Number(d.season)) || (SCHED.season === Number(d.season) && !SCHED.data))) { PMN_SCHED.add(Number(d.season)); loadSched(Number(d.season)); }   // one that failed may be asked for again (loadSched waits a minute)
       if (d) { rosLoad(); wxLoad(); linesLoad(); if (!STATS.index) statsLoad(); }
       const { sc } = statsScoringNow(), pj = pmnPj(p), tm = teamKey((pj && pj.team) || p.team), g = sched ? sched.find(x => Number(x.week) === wk && !/^cancell?ed$/.test(x.status || '') && [teamKey(x.home), teamKey(x.away)].includes(tm)) : null;
       const place = n => (n > 0 ? `${p.pos}${n}` : '—'), wait = !d || ROSP.loading || (!sched && SCHED.loading);
@@ -4995,16 +4995,17 @@
       const v3 = V[p.id] || 0, tile = (k, lab, big, small, tip) => `<div data-pmnrk="${k}" class="min-w-0 rounded-lg bg-[#f6f7f9] dark:bg-[#0c0f13] px-2 py-2 text-center" title="${esc(tip)}"><div class="text-[10px] ${PMN_MUT}">${lab}</div><div class="pmn-mono text-base font-extrabold leading-tight">${big}</div><div class="pmn-mono text-[10.5px] ${PMN_MUT} truncate">${esc(small)}</div></div>`;
       const tiles = `<div class="grid grid-cols-3 gap-2">${tile('week', wk ? `Week ${wk}` : 'This week', d ? place(v1 > 0.05 ? 1 + W.findIndex(x => x.sid === sid) : 0) : '…', why1, `By projected points in ${owners.length ? 'your league\'s' : 'standard PPR'} scoring, as on Stats → Projections`)}${tile('ros', left.length > 1 ? wksTxt(left[0], left[left.length - 1]) : left.length ? `Rest: Week ${left[0]}` : 'Rest of season', wait ? '…' : place(me ? me.rank : 0), why2, 'By projected points in the weeks your league has left, as on the Cheat Sheet')}${tile('dyn', 'Dynasty', place(v3 ? valueRanks()[p.id] : 0), v3 ? fmt(v3) : 'no value', 'By the value the calculator uses, as on the Trade Chart')}</div>`;
       if (sched && !g) return `<div class="pmn-panel p-3.5 space-y-2.5" data-pmnweek>${pmnLbl('Where he ranks')}${tiles}<div class="text-xs"><b>${wk ? `Week ${wk}` : 'This week'}: ${tm ? 'bye' : 'no team'}</b></div></div>`;
-      // the game
-      const home = g && teamKey(g.home) === tm, opp = g ? teamKey(home ? g.away : g.home) : '', X = d ? wxWeek(Date.now()) : null, G = X && X.week === wk ? X.games.find(x => x.h === tm || x.a === tm) : null, hrs = G ? wxHours(G) : null, s = hrs ? wxRead(hrs) : null, sky = s && s.code != null ? WX_SKY[s.code] : null;
+      // the game. Without the NFL schedule, the Weather tab's own list of the week's games has it; with neither, that's said, not left on dots (Dec 30, Gemini)
+      const X = d ? wxWeek(Date.now()) : null, G = X && X.week === wk ? X.games.find(x => x.h === tm || x.a === tm) : null, home = g ? teamKey(g.home) === tm : !!G && G.h === tm, opp = g ? teamKey(home ? g.away : g.home) : G ? (home ? G.a : G.h) : '', miss = !!d && !g && !G && !SCHED.loading && !WX.loading, hrs = G ? wxHours(G) : null, s = hrs ? wxRead(hrs) : null, sky = s && s.code != null ? WX_SKY[s.code] : null;
       const when = G ? wxWhen(G) : g ? new Date(`${g.date}T12:00:00`).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }) : '', on = projBegun(tm), n1 = schedEdgeNext4(p.pos, 1), r1 = n1 && n1[tm], n4 = schedEdgeNext4(p.pos), r4 = n4 && n4[tm];
       const e1 = r1 && r1.lo === wk ? r1 : null, tone = r => (r.rk <= 8 ? ['Easy', 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'] : r.rk > r.nT - 8 ? ['Tough', 'bg-rose-500/15 text-rose-700 dark:text-rose-300'] : ['Average', 'bg-[#eef0f4] dark:bg-[#232933] text-[#5d6672] dark:text-[#98a2ae]']);
       const edge = e1 ? `<span data-pmnedge class="shrink-0 px-2 py-1 rounded-md text-[11px] font-bold whitespace-nowrap ${tone(e1)[1]}" title="Schedule Edge, Week ${wk}: 1 = the easiest matchup for a team's ${p.pos}s${e1.e != null ? `, about ${e1.e < -0.05 ? '−' : '+'}${Math.abs(e1.e).toFixed(1)} points for them together against their own average` : ''}">${tone(e1)[0]} · #${e1.rk} of ${e1.nT}</span>` : '';
-      const sky1 = !G ? (!g || WX.loading ? '…' : '') : G.roof && G.roof !== 'open' ? 'Indoors' : s ? `${sky ? `${wxIcon(s.code, G.ko, G.lon)} ${sky[0]}, ` : ''}${Math.round(hrs[0].temp)}°F, wind ${Math.round(s.wind)} mph${s.pop != null && s.pop >= 30 ? `, ${Math.round(s.pop)}% chance of ${s.white || s.temp <= 34 ? 'snow' : 'rain'}` : ''}` : WX.loading ? 'Loading the forecast…' : on ? '' : 'No forecast right now';
+      const sky1 = miss ? '' : !G ? (!g || WX.loading ? '…' : '') : G.roof && G.roof !== 'open' ? 'Indoors' : s ? `${sky ? `${wxIcon(s.code, G.ko, G.lon)} ${sky[0]}, ` : ''}${Math.round(hrs[0].temp)}°F, wind ${Math.round(s.wind)} mph${s.pop != null && s.pop >= 30 ? `, ${Math.round(s.pop)}% chance of ${s.white || s.temp <= 34 ? 'snow' : 'rain'}` : ''}` : WX.loading ? 'Loading the forecast…' : on ? '' : 'No forecast right now';
       return `<div class="pmn-panel p-3.5 space-y-2.5" data-pmnweek>${pmnLbl('Where he ranks')}${tiles}
-          <div class="flex items-start justify-between gap-2"><div class="min-w-0" data-pmngame><div class="text-sm font-bold">${g ? `Week ${wk} ${home ? 'vs' : 'at'} ${esc(opp)}${on}` : '…'}</div><div class="text-[11px] ${PMN_MUT}">${esc(when) || '…'}</div>${sky1 ? `<div class="text-[11px] ${PMN_MUT}" data-pmnwx>${esc(sky1)} ${pj && !on ? wxChip(pj) : ''}</div>` : ''}</div>${edge}</div>
+          <div class="flex items-start justify-between gap-2"><div class="min-w-0" data-pmngame><div class="text-sm font-bold">${g || G ? `Week ${wk} ${home ? 'vs' : 'at'} ${esc(opp)}${on}` : miss ? `Week ${wk}` : '…'}</div><div class="text-[11px] ${PMN_MUT}">${miss ? 'The NFL schedule didn\'t load. <button type="button" data-pmnsched class="font-semibold underline cursor-pointer">Try again</button>' : esc(when) || '…'}</div>${sky1 ? `<div class="text-[11px] ${PMN_MUT}" data-pmnwx>${esc(sky1)} ${pj && !on ? wxChip(pj) : ''}</div>` : ''}</div>${edge}</div>
           ${e1 ? `<div class="text-[11px] ${PMN_MUT}" data-pmnnext>#1 is the easiest matchup for ${p.pos}s.${r4 && r4.hi > r4.lo ? ` ${wksTxt(r4.lo, r4.hi)} together: ${tone(r4)[0].toLowerCase()}, #${r4.rk} of ${r4.nT}.` : ''}</div>` : ''}</div>`;
     }
+    document.addEventListener('click', e => { if (!e.target.closest('[data-pmnsched]') || SCHED.loading || !PROJ.doc) return; SCHED.season = null; loadSched(Number(PROJ.doc.season)); pmnRedraw(); });
     // inWeek: the panel above has this week's projection and schedule already
     function pmnSeasonPanel(p, inWeek) {
       const S = pmnSeasonAgg(p);
@@ -8863,13 +8864,13 @@
     // Usage = the weekly Stats file for the league's season, joined on Sleeper ID (no name matching), loaded in the
     // background the first time Scout opens. Byes come from Sleeper's NFL schedule; the waiver week is the first week
     // with a game after today (on a Monday-night Monday that's already next week).
-    let SCHED = { season: null, data: null, loading: false };
+    let SCHED = { season: null, data: null, loading: false, at: 0 }; const SCHED_AGAIN = 6e4;   // (Dec 30) one that failed may be asked for again after a minute: it was never tried again until the page was reloaded. Display
     async function loadSched(season) {
-      if (!season || SCHED.loading || SCHED.season === season) return;
+      if (!season || SCHED.loading || (SCHED.season === season && (SCHED.data || Date.now() - SCHED.at < SCHED_AGAIN))) return;
       SCHED.loading = true;
       let data = null;
       try { const r = await fetch(`https://api.sleeper.app/schedule/nfl/regular/${season}`); data = r.ok ? await r.json() : null; } catch (e) { data = null; }
-      SCHED = { season, data: Array.isArray(data) ? data : null, loading: false };
+      SCHED = { season, data: Array.isArray(data) ? data : null, loading: false, at: Date.now() };
       if (st.tab === 'scout') renderScoutTab();
       if (st.tab === 'stats' && STV.sub === 'stream') renderStats();
       if (st.tab === 'stats' && STV.sub === 'proj') { try { renderProj(); } catch (e) { /* not ready */ } }   // (Dec 18) Projections → D/ST waits on the schedule
@@ -9456,20 +9457,23 @@
       const y = Number(PROJ.doc.season), wk = Number(PROJ.wk), end = leagueChampWeek().end;
       if (y !== scoutSeason()) return { why: `No projections for the ${scoutSeason()} season yet` };
       if (SCHED.season !== y) return { wait: 'Loading the NFL schedule…' };
-      return wk > end || (activeWeekNow() || 0) > end ? { why: `${activeLeague.name || 'Your league'}'s season is over` } : { on: true, wk, end };
+      return wk > end || (activeWeekNow() || 0) > end || seasonDone() || (NFL_ST && Number(NFL_ST.season) === y && NFL_ST.season_type === 'post') ? { why: `${activeLeague.name || 'Your league'}'s season is over` } : { on: true, wk, end };
     }
     // one man this week, by Sleeper id. KD: Matchups' kicker and D/ST numbers (muTeamProjFor)
     function mypMan(sid, KD, sc) {
       sid = String(sid); const n = muNameOf(sid) || {}, q = projOf(sid, sc), k = q ? null : KD(sid), def = /^[A-Z]{2,3}$/.test(sid);
-      return { sid, pos: def ? 'DEF' : q ? q.pos : k ? k.pos : n.pos || '', v: q ? q.v : k ? k.v : 0, q, nm: def ? `${sid} D/ST` : n.n && n.n[0] !== '#' ? n.n : `Player ${sid}`, tm: teamKey(def ? sid : (q && q.team) || n.tm || '') };
+      return { sid, pos: def ? 'DEF' : q ? q.pos : k ? k.pos : n.pos || '', v: q ? q.v : k ? k.v : 0, q, nm: def ? `${sid} D/ST` : n.n && n.n[0] !== '#' ? n.n : `Player ${sid}`, tm: teamKey(def ? sid : (q && q.team) || (k && k.team) || n.tm || '') };
     }
+    // has his game started: the league's own copy of the NFL schedule, or the page's when Sleeper didn't answer for that one
+    const mypGameOf = wk => muGameOf(wk) || (SCHED.season === scoutSeason() && SCHED.data && SCHED.data.length ? tm => ((SCHED.data.find(g => Number(g.week) === wk && [teamKey(g.home), teamKey(g.away)].includes(teamKey(tm))) || { status: '' }).status || '') : null);
     // a team's week: { sids, set (the lineup in Sleeper), off (IR slots and the taxi squad), M (everyone, by Sleeper id), cur (who is in each slot now), L (its best lineup) }
+    // Nobody at 0 (out, on a bye, no projection) comes off the bench, not even for an empty slot; one who is set stays if there's nobody better. A man set in a defender's slot plays there
     function mypTeamWeek(o, KD, sc, wk) {
-      const t = T[o], slots = mypSlots(), sids = (t.sids || []).map(String), set = (t.starters || []).map(String), off = new Set((t.offSids || []).filter(s => !set.includes(s))), gameOf = muGameOf(wk) || (() => '');
-      const M = new Map(sids.concat(set.filter(s => s && s !== '0' && !sids.includes(s))).map(s => { const r = mypMan(s, KD, sc), g = r.tm && gameOf(r.tm); r.lock = !!g && g !== 'pre_game'; return [s, r]; }));
+      const t = T[o], slots = mypSlots(), sids = (t.sids || []).map(String), set = (t.starters || []).map(String), off = new Set((t.offSids || []).filter(s => !set.includes(s))), gameOf = mypGameOf(wk);
+      const M = new Map(sids.concat(set.filter(s => s && s !== '0' && !sids.includes(s))).map(s => { const r = mypMan(s, KD, sc), g = r.tm && gameOf && gameOf(r.tm); r.lock = !!g && g !== 'pre_game'; if (gameOf && r.tm && !g) r.v = 0; return [s, r]; }));   // no game this week: no points, whatever a projection says
       const cur = set.length === slots.length ? set.map(s => M.get(s) || null) : null;
       // no list of starting slots to lay his lineup on (an old saved copy, and Sleeper's league page didn't answer): the men who have started for him go in first, in whichever slots fit, since nobody can take their place now; then the best of the rest
-      const L = mypBest(slots, sids.filter(s => !off.has(s)).map(s => { const r = M.get(s); return cur || !r.lock || !set.includes(s) ? r : { ...r, lock: false, v: r.v + 1e6 }; }), cur); L.forEach(x => { if (x.r) x.r = M.get(x.r.sid); });
+      const idp = new Set(cur ? set.filter((s, i) => !mypHas(slots[i])) : []), L = mypBest(slots, sids.filter(s => !off.has(s) && !idp.has(s) && (M.get(s).v > 0 || set.includes(s))).map(s => { const r = M.get(s); return cur || !r.lock || !set.includes(s) ? r : { ...r, lock: false, v: r.v + 1e6 }; }), cur); L.forEach(x => { if (x.r) x.r = M.get(x.r.sid); });
       return { sids, set, off, M, cur, L };
     }
     const mypVal = sid => { const id = SLEEPER_TO_PID.get(String(sid)); return id != null && P[id] && !P[id].pick ? V[id] || 0 : 0; };
@@ -9478,7 +9482,7 @@
     const MYP_GOOD = { ros: 'How good is this order? Tried after Weeks 4 to 14 of nine seasons (2015–2023) in made-up 12-team leagues with rosters left alone, its first team ended the season in the top 3 for points 50% to 71% of the time, the most where teams are furthest apart. Luck gives 25%. Points a game so far ordered teams just as well.',
       dyn: 'How good is this order? Tried on nine summers (2015–2023) in made-up 12-team leagues with rosters left alone, its first team was in the top 3 for points over the next three seasons 33% of the time where teams are about even and 82% where they are far apart. Luck gives 25%.' };
     function mypTeams(tf, D) {
-      const slots = mypSlots(), sum = L => L.reduce((t, x) => t + (x.r ? x.r.v : 0), 0), add = (o, L) => L.forEach(x => { if (x.r) o[x.r.pos] = (o[x.r.pos] || 0) + x.r.v; });
+      const slots = mypSlots(), sum = L => L.reduce((t, x) => t + (x.r && mypHas(x.slot) ? x.r.v : 0), 0), add = (o, L) => L.forEach(x => { if (x.r && mypHas(x.slot)) o[x.r.pos] = (o[x.r.pos] || 0) + x.r.v; });
       const KD = tf === 'week' ? muTeamProjFor(Number(PROJ.wk)) : null, sc = statsScoringNow().sc, weeks = tf === 'ros' ? D.weeks.filter(w => w >= D.w0) : [], R = new Map();
       if (tf === 'ros') CS_POS.forEach(p => D.rows[p].forEach(r => R.set(p === 'DST' ? `D:${r.tm}` : r.sid, { by: r.by, pos: p === 'DST' ? 'DEF' : p })));
       return owners.map(o => {
@@ -9487,7 +9491,7 @@
         else if (tf === 'ros') {   // a man in an IR slot has his chance of being back in his numbers already; the taxi squad can't start
           const pool = sids.filter(s => !(t.taxi && t.taxi.has(s))).map(s => { const r = R.get(/^[A-Z]{2,3}$/.test(s) ? `D:${teamKey(s)}` : s); return r && { sid: s, pos: r.pos, by: r.by }; }).filter(Boolean);
           weeks.forEach(w => { const B = mypBest(slots, pool.map(r => ({ ...r, v: r.by[w] || 0 }))); v += sum(B); add(pos, B); });
-          L = mypBest(slots, pool.map(r => ({ ...r, v: weeks.reduce((a, w) => a + (r.by[w] || 0), 0) })));
+          L = mypBest(slots, pool.map(r => ({ ...r, v: weeks.reduce((a, w) => a + (r.by[w] || 0), 0) })).filter(r => r.v > 0));
         } else {
           const pool = sids.map(s => ({ sid: s, pos: (P[SLEEPER_TO_PID.get(s)] || {}).pos, v: mypVal(s) })).filter(r => r.v > 0);
           L = mypBest(slots, pool); pool.forEach(r => { pos[r.pos] = (pos[r.pos] || 0) + r.v; v += r.v; });
@@ -9515,7 +9519,7 @@
       const LG = mypLeagues(), lgN = activeLeague.name || 'your league';
       if (!LG.length) { el.innerHTML = card('top', top('My players', `No league saved yet. ${link('add', 'Add your Sleeper league')} to see your lineup, your players' news and where your team ranks.`)); return; }
       mypAskRenew(); newsLoad(); muEnsureNames(); if (!DC.data) dcLoad();   // Questionable is only in the depth-chart file, as on the player card
-      if (!PROJ.doc && !PROJ.err) projLoad(); if (PROJ.doc) { rosLoad(); linesLoad(); if (SCHED.season !== Number(PROJ.doc.season)) loadSched(Number(PROJ.doc.season)); if (!STATS.index) statsLoad(); else statsLoad(STATS.index.current); }
+      if (!PROJ.doc && !PROJ.err) projLoad(); if (PROJ.doc) { rosLoad(); linesLoad(); if (SCHED.season !== Number(PROJ.doc.season) || !SCHED.data) loadSched(Number(PROJ.doc.season)); if (!STATS.index) statsLoad(); else statsLoad(STATS.index.current); }
       // your leagues, and any that has moved to its new year
       const ren = LG.filter(l => RENEW.by[l.id] && (l.id !== activeLeague.id || RENEW.no[l.id])).map(l => { const z = RENEW.by[l.id]; return `<p class="text-xs"><b>${esc(l.name || 'League')}</b> has renewed for ${z.season}${l.id === activeLeague.id ? ', so what\'s here is last season\'s roster' : ''}. ${link('renew', `Switch to ${z.season}`, l.id)}</p>`; }).join('');
       const pick = LG.length < 2 ? '' : `<div class="flex flex-wrap gap-1.5" role="group" aria-label="Your leagues">${LG.map(l => `<button type="button" data-myp="open" data-v="${esc(l.id)}" aria-pressed="${l.id === activeLeague.id}" class="min-h-[44px] sm:min-h-0 max-w-full truncate px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${l.id === activeLeague.id ? 'bg-blue-600 text-white' : `${box} ${MUTED}`}">${esc(l.name || 'League')}</button>`).join('')}</div>`;
@@ -9538,12 +9542,13 @@
         const total = best.reduce((a, x) => a + (x.r && !x.as ? x.r.v : 0), 0), gain = cur ? total - cur.reduce((a, r, i) => a + (r && mypHas(slots[i]) ? r.v : 0), 0) : 0, num = v => `<span class="text-right tabular-nums">${v}</span>`, cols = `grid-template-columns: 2.3rem minmax(0, 1fr) ${W.on ? '2.4rem ' : ''}${many ? '2.2rem ' : ''}3rem`;
         const inj = r => (W.on && r.q ? injChip(r.q) : (i => (i && !seasonDone() ? injChip({ inj: i }) : ''))(injNow({ sid: r.sid })));
         const chip = (r, starts) => (!cur || r.lock || set.includes(r.sid) === starts ? '' : starts ? '<span data-mypmove="start" class="text-[9px] font-bold px-1 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 shrink-0" title="On your bench in Sleeper">START</span>' : '<span data-mypmove="sit" class="text-[9px] font-bold px-1 rounded bg-amber-400/20 text-amber-800 dark:text-amber-300 shrink-0" title="In your lineup in Sleeper">SIT</span>');
-        const row = (lab, r, starts, as) => `<li data-mypman="${r ? esc(r.sid) : ''}" class="grid items-center gap-x-1 sm:gap-x-2 py-1.5 min-h-[44px] sm:min-h-0 text-xs" style="${cols}"><span class="text-[10px] font-bold ${MUTED}">${esc(lab)}</span>${r ? `<div class="min-w-0"><div class="text-[15px] leading-5 sm:text-xs" style="overflow-wrap: anywhere">${nameBtn(r.sid, r.nm)}</div><div class="flex flex-wrap items-center gap-x-1.5 text-[10.5px] ${MUTED}">${as ? '' : chip(r, starts)}${inj(r)}<span>${r.pos === 'DEF' ? '' : `${esc(r.pos)} · `}${esc(r.tm || 'FA')}${W.on && (G.size || !r.tm) ? ` · ${r.lock ? 'started' : G.get(r.tm) || (r.tm ? 'bye' : 'no team')}` : ''}</span></div></div>${W.on ? num(as ? '—' : `<b>${pts(r.v)}</b>${r.q && wxChip(r.q) ? `<span class="flex justify-end leading-none">${wxChip(r.q)}</span>` : ''}`) : ''}${many ? num(r.ros == null || as ? '—' : Math.round(r.ros)) : ''}${num(r.val ? fmt(r.val) : '—')}` : `<span class="text-xs text-rose-700 dark:text-rose-300">Nobody on your roster fits</span>${W.on ? num('—') : ''}${many ? num('—') : ''}${num('—')}`}</li>`;
+        const bare = i => (W.on && mypHas(slots[i]) && sids.some(s => !off.has(s) && !inBest.has(s) && mypFits(slots[i], M.get(s).pos)) ? 'Nobody left who projects points' : 'Nobody on your roster fits');
+        const row = (lab, r, starts, as, i) => `<li data-mypman="${r ? esc(r.sid) : ''}" class="grid items-center gap-x-1 sm:gap-x-2 py-1.5 min-h-[44px] sm:min-h-0 text-xs" style="${cols}"><span class="text-[10px] font-bold ${MUTED}">${esc(lab)}</span>${r ? `<div class="min-w-0"><div class="text-[15px] leading-5 sm:text-xs" style="overflow-wrap: anywhere">${nameBtn(r.sid, r.nm)}</div><div class="flex flex-wrap items-center gap-x-1.5 text-[10.5px] ${MUTED}">${as ? '' : chip(r, starts)}${inj(r)}<span>${r.pos === 'DEF' ? '' : `${esc(r.pos)} · `}${esc(r.tm || 'FA')}${W.on && (G.size || !r.tm) ? ` · ${r.lock ? 'started' : G.get(r.tm) || (r.tm ? 'bye' : 'no team')}` : ''}</span></div></div>${W.on ? num(as ? '—' : `<b>${pts(r.v)}</b>${r.q && wxChip(r.q) ? `<span class="flex justify-end leading-none">${wxChip(r.q)}</span>` : ''}`) : ''}${many ? num(r.ros == null || as ? '—' : Math.round(r.ros)) : ''}${num(r.val ? fmt(r.val) : '—')}` : `<span class="text-xs text-rose-700 dark:text-rose-300">${bare(i)}</span>${W.on ? num('—') : ''}${many ? num('—') : ''}${num('—')}`}</li>`;
         const hdr = `<div class="grid gap-x-1 sm:gap-x-2 text-[10px] font-bold ${MUTED}" style="${cols}"><span></span><span></span>${W.on ? `<span class="text-right">Wk ${W.wk}</span>` : ''}${many ? '<span class="text-right">Rest</span>' : ''}<span class="text-right">Value</span></div>`;
         const list = (t, a, lab) => (!a.length ? '' : `<div><h3 class="text-xs font-bold ${MUTED}">${t} (${a.length})</h3><ul class="divide-y divide-[#eef0f3] dark:divide-[#232933]">${a.map(r => row(lab, r, false, !W.on)).join('')}</ul></div>`), left = sids.filter(s => !inBest.has(s)).map(s => M.get(s)).sort((a, b) => b.v - a.v || b.val - a.val || a.nm.localeCompare(b.nm));
         const sub = W.on ? `Your best lineup for Week ${W.wk}: <b class="text-[#1a1f26] dark:text-[#e8ecf1]" data-myptotal>${pts(total)}</b> projected points in ${esc(lgN)}'s slots and scoring${!cur ? '' : gain >= 0.05 ? `, <b class="text-amber-700 dark:text-amber-300" data-mypgain>${pts(gain)} more</b> than the one set in Sleeper` : ', the one you have set in Sleeper'}.` : `${W.wait || `${esc(W.why).replace(/\.$/, '')}. Until there are projections, this is your best lineup by today's dynasty value.`}`;
-        const why = cur ? muLineupCheck({ starters: set, players: sids }, activeLeague) : '', check = why ? `<details data-mypwhy${MYP.why ? ' open' : ''}><summary class="cursor-pointer select-none text-xs font-semibold text-blue-700 dark:text-blue-300">${gain >= 0.05 ? 'Who to start, and how sure each call is' : 'Close calls'}</summary><div class="mt-2">${why}</div></details>` : '';
-        roster = card('lineup', sids.length ? `${top(`${W.on ? `Week ${W.wk} lineup` : 'My lineup'}`, sub)}${check}<div>${hdr}<ul class="divide-y divide-[#eef0f3] dark:divide-[#232933]" data-mypstart>${best.map((x, i) => row(names[i], x.r, true, x.as || !W.on)).join('')}</ul></div>${list('Bench', left.filter(r => !off.has(r.sid)), 'BN')}${list('In an IR slot', left.filter(r => off.has(r.sid) && !taxi.has(r.sid)), 'IR')}${list('Taxi squad', left.filter(r => off.has(r.sid) && taxi.has(r.sid)), 'TX')}`
+        const kd = !cur ? [] : ['K', 'DEF'].flatMap(s => { const at = L => L.filter((r, i) => r && slots[i] === s), a = at(best.map(x => x.r)), b = at(cur), ids = L => new Set(L.map(r => r.sid)), out = b.filter(r => !ids(a).has(r.sid)); return a.filter(r => !ids(b).has(r.sid)).slice(0, out.length).map((r, i) => [r, out[i]]); }), why = cur ? muLineupCheck({ starters: set, players: sids }, activeLeague, { gameOf: mypGameOf(W.wk), kd }) : '', check = why ? `<details data-mypwhy${MYP.why ? ' open' : ''}><summary class="cursor-pointer select-none text-xs font-semibold text-blue-700 dark:text-blue-300">${gain >= 0.05 ? 'Who to start, and how sure each call is' : 'Close calls'}</summary><div class="mt-2">${why}</div></details>` : '';
+        roster = card('lineup', sids.length ? `${top(`${W.on ? `Week ${W.wk} lineup` : 'My lineup'}`, sub)}${check}<div>${hdr}<ul class="divide-y divide-[#eef0f3] dark:divide-[#232933]" data-mypstart>${best.map((x, i) => row(names[i], x.r, true, x.as || !W.on, i)).join('')}</ul></div>${list('Bench', left.filter(r => !off.has(r.sid)), 'BN')}${list('In an IR slot', left.filter(r => off.has(r.sid) && !taxi.has(r.sid)), 'IR')}${list('Taxi squad', left.filter(r => off.has(r.sid) && taxi.has(r.sid)), 'TX')}`
           : top('My players', `Nobody is on your roster in ${esc(lgN)} yet.`));
       }
 
@@ -9555,7 +9560,7 @@
       const can = { week: !!W.on, ros: rosOn, dyn: true }, tf = can[MYP.tf] ? MYP.tf : W.on ? 'week' : 'dyn', whyNo = { week: W.why || W.wait || '', ros: W.on ? (ROSP.loading ? 'Loading' : W.wk <= 4 ? 'Starts once four weeks of the season are in' : 'Not available right now') : W.why || W.wait || '' };
       const offs = [['This week', can.week, whyNo.week], ['Rest of season', can.ros, whyNo.ros]].filter(x => !x[1]).map(x => [x[0], (x[2] || 'Not available right now').replace(/[.…]+$/, '')]), offNote = !offs.length ? '' : `<p class="text-[11px] ${MUTED}" data-mypoff>${offs.length === 2 && offs[0][1] === offs[1][1] ? `This week and Rest of season: ${esc(offs[0][1])}.` : offs.map(x => `${x[0]}: ${esc(x[1])}.`).join(' ')}</p>`;
       const seg = (k, v, on, lab, no = '') => `<button type="button" data-myp="${k}" data-v="${v}" aria-pressed="${on}"${no ? ` disabled title="${esc(no)}"` : ''} class="min-h-[44px] sm:min-h-0 px-3 py-1.5 font-semibold whitespace-nowrap ${no ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'} ${on ? 'bg-blue-600 text-white' : ''}">${lab}</button>`, group = (lab, h) => `<div role="group" aria-label="${lab}" class="inline-flex max-w-full overflow-hidden ${box}">${h}</div>`;
-      const R = mypTeams(tf, D), n = R.length, rk = (f, x) => 1 + R.filter(z => f(z) > f(x) + 1e-9).length, show = v => (tf === 'week' ? pts(v) : fmt(Math.round(v)));
+      const now1 = tf === 'ros' && !many && weeks[0] === W.wk, R = mypTeams(now1 ? 'week' : tf, D), n = R.length, rk = (f, x) => 1 + R.filter(z => f(z) > f(x) + 1e-9).length, show = v => (tf === 'week' || now1 ? pts(v) : fmt(Math.round(v)));   // now1: only the week being played is left, so it's that week's ranking, the games already started in it too (the Cheat Sheet's numbers leave those out)
       const heat = r => (r <= n / 3 ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300' : r > n - n / 3 ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300' : 'bg-[#eef0f4] dark:bg-[#232933]'), badge = (r, a = '') => `<span class="inline-block min-w-[2.1rem] text-center text-[11px] font-bold tabular-nums px-1 py-0.5 rounded ${heat(r)}">${a}${r}</span>`;
       const you = o => (o === me ? ' <span class="text-[10px] px-1 rounded bg-blue-500/15 text-blue-700 dark:text-blue-300">YOU</span>' : ''), mark = o => (o === me ? 'bg-blue-500/10' : ''), topV = R.length ? R[0].v : 0;
       const cols2 = [...MYP_POS, ...(tf === 'dyn' ? [] : ['K', 'DEF'].filter(s => slots.includes(s)))], who = T[MYP.who] ? MYP.who : me || owners[0];
@@ -9564,7 +9569,7 @@
       else if (MYP.by === 'start') {
         const X = R.find(x => x.o === who), av = i => R.reduce((a, z) => a + (z.L[i].r ? z.L[i].r.v : 0), 0) / n, at = i => z => (z.L[i] && z.L[i].r ? z.L[i].r.v : 0);
         body = `<select data-myp="who" aria-label="Whose starters" class="${box} min-h-[44px] sm:min-h-0 w-full sm:w-auto max-w-full px-2 py-1.5 text-xs font-semibold cursor-pointer truncate">${owners.map(o => `<option value="${esc(o)}"${o === who ? ' selected' : ''}>${esc(T[o].n)}${o === me ? ' (you)' : ''}</option>`).join('')}</select>
-          <ul class="divide-y divide-[#eef0f3] dark:divide-[#232933]">${X.L.map((x, i) => (!mypHas(x.slot) || (tf === 'dyn' && /^(K|DEF)$/.test(x.slot)) ? '' : `<li data-mypslot="${i}" class="grid items-center gap-x-2 py-1.5 min-h-[44px] sm:min-h-0 text-xs" style="grid-template-columns: 2.8rem minmax(0, 1fr) auto 3.4rem"><span class="text-[10px] font-bold ${MUTED}">${esc(names[i])}</span><div class="min-w-0">${x.r ? nameBtn(x.r.sid, mypMan(x.r.sid, () => null, sc).nm) : '<span class="text-rose-700 dark:text-rose-300">Nobody fits</span>'}<div class="text-[10.5px] ${MUTED}">league average ${show(av(i))}</div></div><b class="tabular-nums">${x.r ? show(x.r.v) : '—'}</b><span class="text-right">${badge(rk(at(i), X), '#')}</span></li>`)).join('')}</ul>`;
+          <ul class="divide-y divide-[#eef0f3] dark:divide-[#232933]">${X.L.map((x, i) => (!mypHas(x.slot) || (tf === 'dyn' && /^(K|DEF)$/.test(x.slot)) ? '' : `<li data-mypslot="${i}" class="grid items-center gap-x-2 py-1.5 min-h-[44px] sm:min-h-0 text-xs" style="grid-template-columns: 2.8rem minmax(0, 1fr) auto 3.4rem"><span class="text-[10px] font-bold ${MUTED}">${esc(names[i])}</span><div class="min-w-0">${x.r ? nameBtn(x.r.sid, mypMan(x.r.sid, () => null, sc).nm) : '<span class="text-rose-700 dark:text-rose-300">Nobody to start</span>'}<div class="text-[10.5px] ${MUTED}">league average ${show(av(i))}</div></div><b class="tabular-nums">${x.r ? show(x.r.v) : '—'}</b><span class="text-right">${badge(rk(at(i), X), '#')}</span></li>`)).join('')}</ul>`;
       } else body = `<ol class="space-y-1">${R.map(x => { const s = topV > 0 ? 100 * x.v / topV : 0; return `<li data-mypteam="${esc(x.o)}" class="grid items-center gap-x-2 px-1.5 py-1.5 rounded-lg text-xs ${mark(x.o)}" style="grid-template-columns: 1.4rem minmax(0, 1fr) 3.6rem 2.2rem"><b class="tabular-nums ${MUTED}">${rk(z => z.v, x)}</b><div class="min-w-0 space-y-1"><div class="truncate font-semibold">${esc(T[x.o].n)}${you(x.o)}</div><div class="h-1.5 rounded-full bg-[#eef0f4] dark:bg-[#232933] overflow-hidden"><div class="h-full rounded-full ${x.o === me ? 'bg-blue-600' : 'bg-slate-400 dark:bg-slate-500'}" style="width:${s.toFixed(1)}%"></div></div></div><span class="text-right tabular-nums ${MUTED}">${show(x.v)}</span><b class="text-right tabular-nums text-sm">${Math.round(s)}</b></li>`; }).join('')}</ol>`;
       const mine = R.find(x => x.o === me), what = { week: `Each team's best lineup for Week ${W.wk}, by our projections`, ros: many ? `Each team's best lineup in every week left, Weeks ${weeks[0]} to ${weeks[weeks.length - 1]}, by our projections` : `Week ${weeks[0]} is the last week of ${esc(lgN)}'s season, so this is that week`, dyn: 'Every player\'s dynasty value added up, in the values picked at the top of the site (Blend, KTC or FC). No picks: League → Rankings counts those' }[tf];
       const sub = { all: '100 is the league\'s best team.', pos: `Where each team ranks at each position${tf === 'dyn' ? '' : ', by who would start there'}.`, start: `Where each starter ranks against the other teams' men in the same slot${tf === 'dyn' ? ', by dynasty value' : ''}.` }[MYP.by];
@@ -11388,13 +11393,15 @@
     // divisor beat these four, so they stay. The % used to stop at 70 (83 for a QB against another position). It now stops at 90, and at 80 for QB against QB, and reads
     // "90%+" past that: a gap of about 12.5 points (about 9.5 for two QBs). Up to there each 5-point step was within 3 points of what happened; past it there is too little to check.
     function muCall(a, b) { const gap = Math.abs(a.v - b.v), qx = a.pos !== b.pos && (a.pos === 'QB' || b.pos === 'QB'), cap = a.pos === 'QB' && b.pos === 'QB' ? 80 : 90, raw = Math.round(100 * muPhi(gap / (a.pos === b.pos ? (a.pos === 'QB' ? 11.2 : 9.6) : qx ? 9.8 : 9.6))), pct = Math.min(raw, cap); return { gap, pct, more: raw > cap, word: pct < 54 ? 'coin flip' : pct < 58 ? 'slight lean' : pct < 63 ? 'lean' : 'clear call' }; }
-    function muLineupCheck(x, lg) {
+    // o, from My Players: gameOf (its own look at which games have started) and kd, the kickers and D/ST it would change, [in, out] each. (Dec 30, Gemini) The lineup itself is mypBest's, so this box, My Players'
+    // lineup and its START and SIT can't tell him different things: it used to try two orders of the slots, which missed the best lineup in some leagues with both a W/R and a W/T slot
+    function muLineupCheck(x, lg, o = {}) {
       if (!x || !PROJ.doc) return '';
       const sc = lg.sc && Object.keys(lg.sc).length ? lg.sc : null;
       const slots = lg.startSlots && lg.startSlots.length ? lg.startSlots : [];
       const starters = x.starters || [];
       if (!slots.length || !starters.length) return '';
-      const teams = Array.isArray(PROJ.doc.teams) ? new Set(PROJ.doc.teams) : null, gameOf = muGameOf(Number(PROJ.wk));
+      const teams = Array.isArray(PROJ.doc.teams) ? new Set(PROJ.doc.teams) : null, gameOf = o.gameOf || muGameOf(Number(PROJ.wk)), kd = o.kd || [];
       // (Dec 24) with the schedule in, a team with no game this week is on its bye, not under way: a starter on his bye used to count as locked, so he was never benched
       const started = tm => (gameOf ? !!gameOf(tm) && gameOf(tm) !== 'pre_game' : !!teams && !teams.has(MU_TM[tm] || tm)), onBye = p => !!gameOf && !!p.tm && p.tm !== 'FA' && !gameOf(p.tm);
       const info = id => { const q = id && id !== '0' ? projOf(id, sc) : null; const n = muNameOf(id); return { id, q, v: q ? q.v : 0, pos: q ? q.pos : (n && n.pos) || '', name: n ? n.n : id, tm: (q && q.team) || (n && n.tm) || '', locked: (tm => !!tm && started(tm))((q && q.team) || (n && n.tm)) }; };   // his team from Sleeper's player list when he has no projection
@@ -11403,21 +11410,11 @@
       const off = new Set(((T[ME] && T[ME].offSids) || []).filter(id => !starters.includes(id))), pool = (x.players || []).filter(id => !off.has(String(id))).map(info);
       const byId = new Map(pool.map(p => [p.id, p]));
       const cur = starters.map((id, i) => ({ slot: slots[i], p: byId.get(id) || (id && id !== '0' ? info(id) : null) }));
+      [...pool, ...cur.map(c => c.p)].forEach(p => { if (p && onBye(p)) p.v = 0; });   // no game this week: no points, whatever a projection says
       const tot = arr => arr.reduce((t, c) => t + (c.p && MU_ELIG[c.slot] ? c.p.v : 0), 0);
-      const fill = order => {
-        const best = cur.map(c => ({ slot: c.slot, p: null })), used = new Set();
-        // keep K / DEF / unknown slots and locked starters as they are
-        cur.forEach((c, i) => { if (!MU_ELIG[c.slot] || (c.p && c.p.locked)) { best[i].p = c.p; if (c.p) used.add(c.p.id); } });
-        order.forEach(sl => best.forEach(b => {
-          if (b.slot !== sl || b.p) return;
-          const pick = pool.filter(p => !used.has(p.id) && !p.locked && MU_ELIG[sl].includes(p.pos)).sort((a, c) => c.v - a.v)[0];
-          if (pick) { b.p = pick; used.add(pick.id); }
-        }));
-        return best;
-      };
-      // (Dec 21 League audit) W/R and W/T overlap without one holding the other, so a league with both tries each first
-      let best = fill(MU_ORDER);
-      if (slots.includes('WRRB_FLEX') && slots.includes('REC_FLEX')) { const b2 = fill(['QB', 'RB', 'WR', 'TE', 'REC_FLEX', 'WRRB_FLEX', 'FLEX', 'SUPER_FLEX']); if (tot(b2) > tot(best) + 1e-9) best = b2; }
+      // K / DEF / unknown slots and starters whose games have begun stay as they are; nobody at 0 comes off the bench
+      const kept = new Set(cur.filter(c => c.p && !MU_ELIG[c.slot]).map(c => c.p.id)), man = new Map(), asMan = p => { if (!p) return null; if (!man.has(p.id)) man.set(p.id, { sid: p.id, pos: p.pos, v: p.v, lock: p.locked, p }); return man.get(p.id); };
+      const best = mypBest(cur.map(c => (MU_ELIG[c.slot] ? c.slot : '')), pool.filter(p => !kept.has(p.id) && (p.v > 0 || starters.includes(p.id))).map(asMan), cur.map(c => (MU_ELIG[c.slot] ? asMan(c.p) : null))).map((z, i) => ({ slot: cur[i].slot, p: MU_ELIG[cur[i].slot] ? (z.r ? z.r.p : null) : cur[i].p }));
       const allIn = cur.length > 0 && cur.every(c => !MU_ELIG[c.slot] || (c.p && c.p.locked));
       const curT = tot(cur), bestT = tot(best), gain = bestT - curT;
       const curIds = new Set(cur.filter(c => c.p && MU_ELIG[c.slot]).map(c => c.p.id)), bestIds = new Set(best.filter(c => c.p && MU_ELIG[c.slot]).map(c => c.p.id));
@@ -11434,7 +11431,7 @@
       const bareL = [...new Set(bare)].map(sl => { const n = bare.filter(x => x === sl).length, lab = { K: 'kicker', DEF: 'D/ST' }[sl] || esc(sl.replace('IDP_FLEX', 'IDP')), on = spare(sl);
         return `<li><b>${n > 1 ? `${n} ${lab} slots are` : `Your ${lab} slot is`} empty.</b>${on.length ? ` ${andTxt(on)} ${on.length > 1 ? 'are' : 'is'} on your bench.` : ''}</li>`; }).join('');
       const tag = p => `${esc(p.name)} <span class="${MUTED}">${esc(p.pos)} ${p.v.toFixed(1)}${injTxt(p.q) ? ` · ${esc(injTxt(p.q))}` : ''}</span>`;
-      const fix = gain >= 0.1 || empty || !!bareL;
+      const fix = gain >= 0.1 || empty || !!bareL || kd.length > 0, kdL = kd.map(([a, b]) => `<li>${esc(a.nm)} over ${esc(b.nm)}: +${(a.v - b.v).toFixed(1)}${b.v > 0 ? '' : ` <span class="${MUTED}">(${esc(b.nm)} projects 0)</span>`}</li>`).join('');
       const lines = `${bareL}${ins.length ? `<li><b>Start</b> ${ins.map(tag).join(', ')}</li>` : ''}${outs.length ? `<li><b>Bench</b> ${outs.map(tag).join(', ')}</li>` : ''}${empty > unfit ? `<li>${empty - unfit} empty starting slot${empty - unfit > 1 ? 's' : ''} filled</li>` : ''}${
         unfit ? `<li>${unfit > 1 ? `${unfit} starting slots are` : 'A starting slot is'} empty, and nobody on your bench can fill ${unfit > 1 ? 'them' : 'it'}.</li>` : ''}`;
       const zeros = cur.filter(c => c.p && MU_ELIG[c.slot] && c.p.v === 0 && !c.p.locked && bestIds.has(c.p.id)).map(c => c.p);
@@ -11474,11 +11471,11 @@
       const closeL = close.sort((p, q) => p.o.gap - q.o.gap).filter(z => !swapped.has(`${z.a.id}|${z.b.id}`)).filter(z => !seenB.has(z.b.id) && seenB.add(z.b.id)).slice(0, 3);
       return `<div class="rounded-lg border ${fix ? 'border-amber-500/50 bg-amber-500/5' : 'border-emerald-500/40 bg-emerald-500/5'} p-2.5 text-xs space-y-1">
         <div class="flex flex-wrap items-baseline justify-between gap-2"><span class="font-bold">Your lineup check</span><span class="tabular-nums ${MUTED}">Set ${curT.toFixed(1)} · best ${bestT.toFixed(1)}${gain >= 0.1 ? ` <b class="text-amber-700 dark:text-amber-300">(+${gain.toFixed(1)})</b>` : ''}${slots.some(x => x === 'K' || x === 'DEF') ? ' · without K / DEF' : ''}</span></div>
-        ${fix ? `<ul class="list-disc pl-4 space-y-0.5">${lines}${swapL}</ul>` : `<div>${allIn ? 'Every starter\'s game has kicked off, so your lineup is set.' : 'Your starters are already the best projected lineup.'}</div>`}
+        ${fix ? `<ul class="list-disc pl-4 space-y-0.5">${lines}${swapL}${kdL}</ul>` : `<div>${allIn ? 'Every starter\'s game has kicked off, so your lineup is set.' : 'Your starters are already the best projected lineup.'}</div>`}
         ${count.length ? `<div>Counting on ${andTxt(count.map(z => (oneTag ? z[0] : `${z[0]} (${z[1]})`)))} to play${oneTag ? ` (${count[0][1]})` : ''}.</div>` : ''}
         ${closeL.length ? `<div><b>Close call${closeL.length > 1 ? 's' : ''}:</b> ${closeL.map(z => `${esc(z.a.name)}${injTxt(z.a.q) ? ` (${esc(injTxt(z.a.q))})` : ''} over ${esc(z.b.name)}${injTxt(z.b.q) ? ` (${esc(injTxt(z.b.q))})` : ''} (+${z.o.gap.toFixed(1)}, ${z.o.pct}%)`).join('; ')}. Either is fine; go with your read.</div>` : ''}
         ${zeros.length ? `<div class="text-rose-700 dark:text-rose-300">Projected 0: ${zeros.map(p => esc(p.name)).join(', ')} (check status; no better option on the bench).</div>` : ''}
-        <div class="text-[10px] ${MUTED}">From this week's projections in your league's scoring. K / DEF and players whose games have started stay as set, and the Set / best totals leave K / DEF out (Matchups' totals include them). The % is how often the higher projection has scored more at that gap (303,928 same-position pairs of players, 2022–2025, in full PPR, the only scoring tested; 1,014,058 pairs in all): about 52% under 1 point, 57% at 1–2, 60% at 2–3, 67% at 3–5, 75% at 5–8, 84% past 8. It stops at 90%+ (a gap of about 12.5 points), or 80%+ for two QBs (about 9.5).</div>
+        <div class="text-[10px] ${MUTED}">From this week's projections in your league's scoring. ${o.kd ? 'Players whose games have started stay as set. The Set / best totals here leave K / DEF out, and a kicker or D/ST change has no %.' : 'K / DEF and players whose games have started stay as set, and the Set / best totals leave K / DEF out (Matchups\' totals include them).'} The % is how often the higher projection has scored more at that gap (303,928 same-position pairs of players, 2022–2025, in full PPR, the only scoring tested; 1,014,058 pairs in all): about 52% under 1 point, 57% at 1–2, 60% at 2–3, 67% at 3–5, 75% at 5–8, 84% past 8. It stops at 90%+ (a gap of about 12.5 points), or 80%+ for two QBs (about 9.5).</div>
       </div>`;
     }
     // (Dec 5 audit) Matchups: a kicker or team defense in a starting slot counts in the projected totals (they added 0).
@@ -12394,6 +12391,7 @@
       ['Jan 11', 'Scout & Waivers, Rebuild: the "30d riser" chip was tested and isn\'t a reason to add a player. Free players marked like that beat similar ones a year later 44% of the time. It\'s gone; the list\'s order didn\'t change.'],
       ['Dec 30', 'Player card, Overview: a new block says where he ranks at his position this week, for the rest of the season and in dynasty value, then his game: opponent, kickoff, how easy the matchup is (1 of 32 = the easiest) and the forecast. The numbers are the ones already on Stats, the Cheat Sheet, Schedule Edge and Weather.'],
       ['Dec 30', 'My Players is a new page. It shows your whole roster in the open league with the best lineup for the week in that league\'s slots and scoring, who to start and sit against what you have set in Sleeper, and how sure each call is. Under it: the last 7 days of headlines about your players, and where your team ranks, overall, by position or starter by starter, for this week, the rest of the season or dynasty. It replaces the page that put all your leagues side by side; with more than one league saved, buttons at the top switch between them.'],
+      ['Dec 30', 'League, Matchups: your lineup check could miss the best lineup in a league with both a W/R and a W/T slot, and could offer a player who is out or on a bye for an empty slot. Both fixed.'],
       ['Dec 30', 'Stats, Schedule Edge: a receiver, tight end or quarterback who is hurt or ruled out now shows it beside his name, as running backs did.'],
       ['Dec 29', 'When Sleeper is down as the page opens, it still loads player values and says your league didn\'t come. Until now it showed a dozen built-in players.'],
       ['Dec 29', 'Trade Calc and League: How it works, Report card now says what was tested about the Finder\'s goals and the League tab\'s Fit score. No goal passed its test against Closest Value Swaps, and Fit wasn\'t shown to pick the best trade partner. No number changed.'],
