@@ -50,13 +50,16 @@ Fable built the chain and the levels a second time by brute force, matched the r
 - **Rule 6 didn't test the filed model** (a small logistic stood in for it). Now it does. The self-test shows that it bites when careers are in the right hands and doesn't when they are dealt.
 - **Each form alone is printed with a stretch of its own,** and today's update is also held against the number left standing on the men it covers (reported).
 - **"When it moves" left out the season's end and Game 16.**
+- **If a position starts later than Game 4** (said now, after Fable's second read, so that it isn't decided after the result): the page keeps the number before the season until that game. Rules 1 to 5 are read again on the odds as the page would then show them, printed as a report, and the owner is told; the filed rule on the model's own number still decides.
 - **`--jan` has to run before the January refit,** which rewrites `../rookies_v2/<pos>_ahead.csv`, the number left standing.
 
 What Fable counted, left as it is and said here:
-- **Today's update covers 732 of the 950 men** (WR 284 of classes 2011-2022, RB 208, TE 106 of classes 2013-2022, QB 134). 59 of the missing had no rookie season to speak of. Rule 4 is about the ones it covers.
+- **Today's update covers 732 of the 950 men** (WR 284 of classes 2011-2022, RB 208, TE 106 of classes 2013-2022, QB 134). Of the 218 missing, 179 had fewer than two rookie games and 25 are tight ends of 2011 and 2012 (some are both). 59 quarterbacks with fewer than two rookie games are covered: they start from their prospect odds. Rule 4 is about the ones it covers.
 - In Year 3 the site shows a man who already hit in Year 2 as a flat 100; the lab lets today's update use this season's number for him, which is kinder to it. It is held out once at its second small fit, not twice: also kinder.
 - **`left` can be one game off for a man traded in season** (87 man-seasons, and 16 of quarterbacks).
-- **The boxes after Year 1:** before 2016 a season with no roster row counts as "not used"; about 8 of those men were hurt. 427 weeks before a man's first game and 651 weeks with no roster row are "hurt" by the rule that he was playing or hurt just before.
+- **The boxes after Year 1:** before 2016 a season with no roster row counts as "not used"; about 8 of those men were hurt. The 427 weeks (73 seasons) with no roster row before a man's first game of a season also count as "not used"; only the 651 weeks (121 seasons) with no roster row after he was playing or hurt just before count as "hurt".
+
+**Fable's second read (Dec 30, high): RUN IT.** All six points closed, no leak found, each rule can still fail; the three sentences above put right before the run. A limit it named: a milder error at the hit mark alone can pass rule 5, because five marks in six are right. The hit mark's own table is printed and goes to the owner with any pass.
 
 ## What I had seen before filing
 - **A dry run that wasn't blind enough.** To test the road I dealt everybody's Years 2-4 to another man of his class. But I dealt each man's three seasons whole, so everything from the start of Year 2 on was nearly real, and I saw the printout. In it all four spans beat the number left standing by a lot (which means nothing: that
