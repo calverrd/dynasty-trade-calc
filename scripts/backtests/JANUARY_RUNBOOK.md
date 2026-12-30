@@ -17,7 +17,7 @@ RAW = a folder with nflverse `stats_<year>.csv` (weekly player stats, 1999-2026)
 | 2 | Weekly graders (Jan 10) | `bash scripts/backtests/jan_grade/run_jan10.sh RAW` | PropLine Phase 3 only. The script also prints the WR rain grade: skip it, N133 is out of use since Dec 23 (N205 is the live weather) |
 | ~~3~~ | ~~P1 / R4 / R2 + combined~~ | — | **Closed** Dec 28: the owner dropped them ("drop them"). R2 was tested once more first (r2_last2 on `swarm/dec-updates`): it adds almost nothing on top of `last_snap` |
 | 3b | J67 `last_snap`, before the mix refit | `python3 scripts/backtests/j67_jan/j67.py selftest`, then `ours`, then `score` (environment and rebuild steps in its PLAN.md) | j67_jan/PLAN.md: four rules, one run; it stops by itself if 2026 isn't whole |
-| 4 | TE range tail | `jan_prework/gate2_range_blend.py` with 2026 (Sleeper from the projlog) | same PLAN: 17-23% below P20 in 2026 |
+| ~~4~~ | ~~TE range tail~~ | — | **Out** (Dec 30): the script reads 2022-2025 only, and J86 (`range_fix2`) asks the same of every end at every position with 2026 in |
 | 5 | J7 betting-line step | step 20 below. (`jan_prework/j7_betting_line.py` still prints a verdict by the stopped "4 of 5 weeks" rule: don't use it) | j7_lines_step/PLAN.md |
 | ~~6~~ | ~~J13 RB starter odds~~ | — | **Stopped** (Fable, Dec 20: one more season can't decide it; JANUARY_PROCESS.md "Stopped") |
 | 7 | J1 sell table | `python3 -I scripts/age/build_sell_table.py RAW --parity`, then without `--parity` (2011-2025: the 2011 floor, Dec 28; was 2000-2025) | parity must pass; `--write` on the owner's go; R60 first if the layout changes |
@@ -27,7 +27,7 @@ RAW = a folder with nflverse `stats_<year>.csv` (weekly player stats, 1999-2026)
 | ~~11~~ | ~~J17 / R33 Role Forecast~~ | — | **Dropped** (JANUARY_PROCESS.md §7, Dec 22): Role Forecast v3 (N181) replaced both on the current season and is refit with 2026 in. `JAN.j17` stays false |
 | 12 | J5 injury rules | `python3 -I scripts/backtests/jan_prework/j5_injury_cuts.py . OUT --stats RAW/stats_2026.csv --ids RAW/db_playerids.csv` | report only |
 | 13 | J14 signal-log audit (Jan 11) | `python3 -I scripts/backtests/j14_signals/audit.py . OUT --stats RAW/stats_2026.csv --ids RAW/db_playerids.csv` | NOTES J14; 50% fallback beside the 35% grade |
-| 14 | QB start / sit words | `jan_prework/startsit_words.py` on 2026 pairs with `QB=11.2` | R59: 11.2's unseen check, **Weeks 16-18 only**: Weeks 1-15 were read Dec 28 (startsit_shown), and 11.2 stayed |
+| ~~14~~ | ~~QB start / sit words~~ | — | **Out** (Dec 30): the script reads 2022-2025 only, and three weeks can't tell 11.2 from 9.6 (better in 16 of 29 blocks of three weeks already seen: `startsit_shown/blocks.py`). 11.2 stays; ask again after a whole season |
 | 15 | J10 Strong role split, fresh check | `python3 -I scripts/backtests/j10_strong_role/j10.py . OUT --season 2026` | j10_strong_role/PLAN.md: the split holds if 2026's halves keep their order; then set `JAN.j10` true (staged) |
 | 16 | B2S migration (WR / RB / TE) | `python3 -I scripts/backtests/b2s_migration/b2s_dataset.py . RAW --picks RAW/draft_picks.csv --out OUT.csv --lcs 2026`, then the per-mark run (script written from PLAN_permark.md before the run) | b2s_migration/PLAN_permark.md (the single-curve forms in PLAN.md failed the Dec 18 preview); TE's tier rung: 12+ if 2011-2024 hold 15+ TEs there, else today's TE tiers (owner, Dec 18) |
 

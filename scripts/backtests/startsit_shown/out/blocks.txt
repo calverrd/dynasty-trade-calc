@@ -1,0 +1,5 @@
+# Three weeks at a time; 28132 player-games, 2022-2025 and 2026 Weeks 1-15, 1218824 pairs (both projected 6+, QB 12+)
+RB / WR / TE, same position: 29 blocks of about 11499 pairs; won less shown +0.5 points on average, -3.3 to +3.3 block by block
+QB with QB: 29 blocks of about 991 pairs; won less shown -0.1 points on average, -6.7 to +6.6 block by block; 11.2 beats 9.6 (log loss) in 16 of 29 blocks, all together -0.00054
+RB / WR / TE, mixed: 29 blocks of about 18414 pairs; won less shown +0.4 points on average, -2.4 to +3.2 block by block
+a QB with another position: 29 blocks of about 11124 pairs; won less shown +0.0 points on average, -3.5 to +5.1 block by block; 9.8 beats 9.6 (log loss) in 18 of 29 blocks, all together -0.00007

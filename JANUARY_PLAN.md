@@ -94,8 +94,10 @@ After b, whatever it says: `draft_list/lab.py --build RAW data/draft-list.json`,
 Runs beside step 3; the two share nothing. **Order inside it** (Fable, Dec 30): item 2's tests score the number as it was, on lab files built by today's builders. So item 1 is scored on copies, item 2 is run and read, and only then do item 1's fixes go into the builders, in time for item 3's refit.
 1. **The bug fixes, tried on copies:** neutral fields and old team codes (J39, J30: in `ros_model.py` since Dec 30, still to do in the projection's builders: `j39_neutral/lab.py --prep RAW`, `--check RAW`, `--score RAW OUT`; `--prep` practised), two-way
    players (J42), a traded player's new team (J68).
-2. **Tests that need the number as it was:** J67 (`j67_jan/j67.py selftest`, `ours`, `score`), the QB start / sit words on Weeks 16-18 (step 14 of the runbook), J29 (`ros_tags/leftover_count.py --jan`), the ranges (J86: `range_fix2/lab.py --rows ROWS.pkl`, then `--real ROWS.pkl RAW`; the lab under it reads to Week 18 by itself once RAW is whole), ESPN (J24).
-   Also J34 part A, the betting lines on each build day (`j34_line_days`; `--step0` practised). J67, runbook step 4 and the QB words need stack_lab's working files: rebuild those first (its README).
+2. **Tests that need the number as it was:** J67 (`j67_jan/j67.py selftest`, `ours`, `score`), J29 (`ros_tags/leftover_count.py --jan`), the ranges (J86: `range_fix2/lab.py --rows ROWS.pkl`, then `--real ROWS.pkl RAW`; the lab under it reads to Week 18 by itself once RAW is whole), ESPN (J24).
+   Also J34 part A, the betting lines on each build day (`j34_line_days`; `--step0` practised). J67 needs stack_lab's working files: rebuild those first (its README).
+   **Two runbook steps are out (found practising, Dec 30):** step 4, the tight ends' low end, is J86's job now (its rule 2 asks it of every end at every position, 2026 in). Step 14, the start / sit words on Weeks 16-18, can't decide anything: cut into
+   three-week blocks, the seasons already seen give 11.2 over 9.6 in 16 of 29, a coin flip, and the share won strays up to 7 points from the chance shown by luck alone (`startsit_shown/blocks.py`, out/blocks.txt). The words stay; ask again after a whole season.
 3. **The refit, once, with what passed:** stack_lab's README has the order (`fetch.py`, the build steps, `export_model.py`, `role_v3/role_export.py`, `sched_edge_v2/se_final.py`, `kdst_v2/forms.py fit`, then the three fixtures). By the floor,
    `se_final.py` and `forms.py fit` start in 2011. Then R67's leftover, the weather table from 2011 (R79), and the K and D/ST range constants from 2011 (R74).
 4. **The rest-of-season model** from 2011 against 2016 (J83: `ros_start/lab.py RAW OUT --real`), then its refit with 2026 in it.
@@ -130,7 +132,7 @@ Runs beside step 3; the two share nothing. **Order inside it** (Fable, Dec 30): 
 then J33 (`j33_rookie_order`). J50, `winter_types.py --jan`, one look.
 
 ## Step 8. Draft night (JANUARY_PROCESS section 17), live by April 10, practised by April 17
-Built so far, on `draft-live`: the page can work out Prospects 2.0's odds for any pick by itself (`beta-odds.js`, checked against the builder on 296 men). Run `prospects_v3/export_fit.py` after every `make_beta_json.py`, or it stops. Still to do: typing the picks in, live picks, and the practice.
+Built so far, on `draft-live`: the page can work out Prospects 2.0's odds for any pick by itself (`beta-odds.js`, checked against the builder on 296 men). Run `prospects_v3/export_fit.py` after every `make_beta_json.py`, or it stops. Since then, on the same branch: typing the picks in, and the live picks from Wikipedia's page (`draft-feed.js`). Still to do: Fable's and Gemini's checks, the practice on 2026's saved pages after step 5, a look at the 2027 page's template in April.
 
 ## What I'd take off, for Fable's view and the owner's yes
 Each of these improves a model that step 5 retires. None is struck yet.
@@ -157,8 +159,11 @@ Each of these improves a model that step 5 retires. None is struck yet.
 | `scripts/predraft/labels.py` and `p04_lab.py` don't exist, though CLAUDE.md's checklist runs them | This plan |
 | J64's first step needs a file (`wk_page.pkl`) that isn't on this Mac | Closed or rebuilt: "What I'd take off" |
 | The second build for Rookies 2.0 is for the old odds | Step 5, item 4 |
+| Runbook steps 4 and 14 ran two scripts with 2022-2025 written into them: they would have run, said something, and never read 2026 | Both out, step 4.2 |
 
-**Not practised:** J67's dry run, the range check on Sleeper's numbers (runbook 4), the QB words (14), J33 (it downloads), J7, J64's second part, `jan_oneqb.py --dry`, `winter_types.py --jan`, the v3 exams' grading, and every refit in
+**Practised later that day:** J67's self-test and its dry run on 2022-2025 (equals the figure on record, -0.0123 on 23,144 player-games), and `jan_oneqb.py --dry` on the class of 2023 (-24.7 against -23.1 on record, with fewer draws there).
+
+**Not practised:** J33 (it downloads), J7, J64's second part, `winter_types.py --jan` (it needs 2026's finished leagues), the v3 exams' grading, and every refit in
 step 4.3. The practice season was made up, so a surprise in the real files (a new column, a game moved) is still possible.
 
 ## Where I'd look hardest for my own error
