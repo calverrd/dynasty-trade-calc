@@ -5,6 +5,7 @@ Counted from this site's own files; no fit, and nothing is chosen here. These ar
   2. DIR (optional): copies of data/depth-chart.json as it was on Tuesday mornings, named dc_YYYY-MM-DD.json (git show COMMIT:data/depth-chart.json), and games.csv (nflverse) for who
      plays when. It lists players Sleeper gives no points too, so it has more of the ones hurt in their last game.
 Usage: python3 scripts/backtests/ros_tags/leftover_count.py [SEASON] [DIR GAMES_CSV]
+       python3 scripts/backtests/ros_tags/leftover_count.py --jan       # J29 (PLAN_3.md): one rule for both places, read once after Week 18
 """
 import csv
 import glob
@@ -15,7 +16,8 @@ import sys
 from datetime import datetime
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..")
-S = int(sys.argv[1]) if len(sys.argv) > 1 else 2026
+JAN = "--jan" in sys.argv
+S = int(sys.argv[1]) if len(sys.argv) > 1 and not JAN else 2026
 FIX = {"LA": "LAR", "JAC": "JAX", "WSH": "WAS"}
 st = json.load(open(f"{ROOT}/data/stats/{S}.json"))
 C = {c: i for i, c in enumerate(st["cols"])}
@@ -26,6 +28,19 @@ for p in st["players"].values():
     if p.get("sl"):
         PTS.setdefault(str(p["sl"]), {}).update({int(r[C["w"]]): sum((r[C[k]] or 0) * v for k, v in PPR.items()) for r in p["rows"]})
 done = max(st["weeks"]) if isinstance(st["weeks"], list) else int(st["weeks"])
+def verdict(q):
+    """PLAN_3.md, filed Dec 30 2026 (NUMBERS N286): q = [(week, Sleeper's points that Tuesday, points scored)], old Out or Doubtful tags at MOST points and more. One rule for the Cheat Sheet and the other three places"""
+    MOST, FRESH, MEN, TURN = 3, 17, 30, .75                            # 3+ points; weeks nobody has read; fewest men in all; full from here up, half under it
+    q = [r for r in q if r[1] >= MOST]; new = [r for r in q if r[0] >= FRESH]
+    if len(q) < MEN or not new:
+        return f"{len(q)} men, {len(new)} of them in Weeks {FRESH} on: too few, both places stay as they are"
+    a, b = (sum(r[2] for r in x) / sum(r[1] for r in x) for x in (q, new))
+    say = f"{len(q)} men scored {a:.0%} of Sleeper's number; the {len(new)} of Weeks {FRESH} on {b:.0%}. "
+    if (a >= TURN) != (b >= TURN):
+        return say + "The unseen weeks and the whole don't agree: both places stay as they are"
+    return say + ("FULL in both places" if a >= TURN else "HALF in both places")
+
+
 share = lambda q: f"{sum(r['w'] in PTS[r['sid']] for r in q)} of {len(q)}"
 hurt = lambda r: (r["w"] - 1 if r.get("last") is None else r["last"]) in PTS[r["sid"]]
 rows, left = [], 0
@@ -34,6 +49,8 @@ for f in sorted(glob.glob(f"{ROOT}/data/projlog/{S}-w*.json")):
         continue
     d = json.load(open(f)); w, s = int(d["week"]), d["snaps"][0]
     if datetime.strptime(s["run"], "%Y-%m-%dT%H:%MZ").weekday() != 1 or w > done:
+        if JAN:
+            print(f"Week {w}: left out, " + ("no stats yet" if w > done else f"its first run was {s['run']}, not a Tuesday"))
         continue
     i = {k: d["fields"].index(k) for k in ("sleeper_ppr", "status", "team", "pos")}
     for sid, x in s["p"].items():
@@ -42,6 +59,10 @@ for f in sorted(glob.glob(f"{ROOT}/data/projlog/{S}-w*.json")):
                 rows.append(dict(w=w, sid=sid, tag=x[i["status"]], sl=x[i["sleeper_ppr"]] or 0))
             else:
                 left += 1
+if JAN:
+    assert done >= 18, f"stats end at Week {done}: once, after Week 18"
+    print(verdict([(r["w"], r["sl"], PTS[r["sid"]].get(r["w"], 0)) for r in rows if r["tag"] in ("Out", "Doubtful")]))
+    sys.exit()
 out, res = [r for r in rows if r["tag"] in ("Out", "Doubtful")], [r for r in rows if r["tag"] in ("IR", "PUP", "NFI", "Sus")]
 avg = lambda q: (sum(r["sl"] for r in q) / len(q), sum(PTS[r["sid"]].get(r["w"], 0) for r in q) / len(q)) if q else (0, 0)
 print(f"{S}. Sleeper's tags on the first Tuesday run of Weeks {sorted({r['w'] for r in rows})}: players with stats this season ({left} without any left out), whose team plays that week.")

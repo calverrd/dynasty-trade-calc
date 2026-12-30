@@ -36,7 +36,8 @@ and stop. Every test keeps its own PLAN.md, and that file's rule decides the tes
 A rule written after the answer is no test. These have a reason to run and no filed plan yet:
 - [x] **Usage 2.0 against Movers on 2026**: J84, filed Dec 30 (`scripts/backtests/usage_moves/PLAN9.md`, `jan2026.py`). Two looks. Runs in step 4, before the stats files are rebuilt.
 - [x] **2.0 against the originals,** both pages, side by side (step 5), with what would stop the swap: J85, filed Dec 30 (`scripts/backtests/swap_check/`). A check, not a look: it picks nothing.
-- [ ] **Old Out tags** on the Tuesday runs of Weeks 14-18 (J29); **the ranges repair** (J60 with the TE and WR floors); **the weather shares** on the number shown now (J45 a).
+- [x] **Old Out tags** on the Tuesday runs of Weeks 14-18: J29, filed Dec 30 (`scripts/backtests/ros_tags/PLAN_3.md`, `leftover_count.py --jan`). No look: it picks between two rules the site already has.
+- [ ] **The ranges repair** (J60 with the TE and WR floors); **the weather shares** on the number shown now (J45 a).
 - [x] **The rest-of-season model from 2011**: J83, filed Dec 30 (`scripts/backtests/ros_start/`). One look.
 - [ ] A count of the looks these use against the year's eight (REGISTER).
 
