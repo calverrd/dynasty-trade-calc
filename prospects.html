@@ -1135,7 +1135,8 @@
       if (box && sc) box.style.width = sc.clientWidth + 'px';
     }
     window.addEventListener('resize', fitEditor);
-    function backTo(k, [v, m]) { change(() => { delete OV[k]; delete MADE[k]; if (v) OV[k] = v; if (m) MADE[k] = m; }); }
+    // Escape: what he had before. (Dec 30, Fable) If that was a real pick and somebody else was given the number since, on another tab, he doesn't get it back
+    function backTo(k, [v, m]) { change(() => { delete OV[k]; delete MADE[k]; }); const held = m && v && v !== 'u' ? heldBy(k, Number(v)) : ''; if (!held) { change(() => { if (v) OV[k] = v; if (m) MADE[k] = m; }); return; } dqEl('dq').open = true; dqSay(`${nameOf(k)} has no pick now: ${held}`, true); }
     const hint = (t, bad) => { const h = tbEl.querySelector('[data-pk="hint"]'); if (h) { h.textContent = t; h.className = bad ? HINT.bad : HINT.ok; } };
     function closeEditor(undo) {
       if (!st.edit) return;
