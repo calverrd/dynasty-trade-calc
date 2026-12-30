@@ -78,13 +78,13 @@ const EXPECT = `(pos => { const F = STATS.files[STATS.index.current], nm = o => 
     out[tm] = c.map(q => (q.pid != null ? nm(OWN[q.pid] ?? null) : q.sid ? nm(SID_OWNER[q.sid] ?? null) : '—')).concat(mine.map(i => nm(ME))); });
   return out; })`;
 
-// (Dec 30, Gemini) opened straight on receivers or tight ends, no other position looked at first: the injury tags' file is asked for, and the list is drawn again once it's in. Everyone in it is made Out here, and it comes late
+// (Dec 30, Gemini) opened straight on receivers or tight ends, no other position looked at first: the injury tags' file is asked for, and the list is drawn again once it's in. Everyone in it is made Out here, and it comes only when the list is up
 for (const pos of ['WR', 'TE']) {
-  let asked = 0; const { page, errs } = await open(390, p => p.route('**/data/depth-chart.json*', async route => { asked++; const d = await (await route.fetch()).json(), k = d.cols.indexOf('inj');
-    Object.values(d.teams).flat().forEach(r => { r[k] = 'Out'; }); await new Promise(r => setTimeout(r, 1500)); await route.fulfill({ body: JSON.stringify(d), contentType: 'application/json' }).catch(() => {}); }));
+  let asked = 0, go; const up = new Promise(r => { go = r; }); const { page, errs } = await open(390, p => p.route('**/data/depth-chart.json*', async route => { asked++; const d = await (await route.fetch()).json(), k = d.cols.indexOf('inj');
+    Object.values(d.teams).flat().forEach(r => { r[k] = 'Out'; }); await up; await route.fulfill({ body: JSON.stringify(d), contentType: 'application/json' }).catch(() => {}); }));
   const early = asked; await ev(page, `(() => { SF.pos = '${pos}'; STV.sub = 'stream'; SF.preset = 'next4'; SF.open = null; SF.all = true; switchTab('stats'); })()`);
   const outs = `[...document.querySelectorAll('#streamPane [data-player]')].filter(b => /\\bOut\\b/i.test(b.closest('div').innerText)).length`, all = `document.querySelectorAll('#streamPane [data-player]').length`;
-  await page.waitForFunction(q => window.__ev(q) > 0, all, { timeout: 20000 }).catch(() => {}); const first = await ev(page, outs);
+  await page.waitForFunction(q => window.__ev(q) > 0, all, { timeout: 20000 }).catch(() => {}); const first = await ev(page, outs); go();
   await page.waitForFunction(q => window.__ev(q) > 10, outs, { timeout: 8000 }).catch(() => {}); const then = await ev(page, outs), n = await ev(page, all);
   ok(`390 ${pos}: opened first, its injury tags come in on their own`, !early && asked === 1 && first < 10 && then > 10, JSON.stringify({ early, asked, first, then, n })); ok(`390 ${pos}: opened first, no page errors`, !errs.length, errs.join(' | ')); await page.close();
 }
