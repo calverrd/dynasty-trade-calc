@@ -10,6 +10,15 @@
 - [ ] **Shadow-score P-04 hit window:** Switch to Years 1–3 in shadow mode and compare drift on prospects/buckets before promoting.
 
 ## Handoff Log
+### Dec 30, 9:38 p.m.: the lineup box is live; the iPhone scroll fix; one file for what the model numbers mean; the guide's My picks and print sheet - Claude (Opus 5.6 builds)
+- **Live:** the owner typed "Push the lineup box": My Players checks this week's lineup in every saved league. `main` f06983dd, 8:56 p.m.; the public page is the same file. GitHub's checks on it: every job green but Safari's, which was still running when this was written.
+- **`frame-scroll` 391515c4, not pushed:** the owner's recording, "the draft list page keeps glitching and not scrolling right". The framed page was up to 0.41 px taller than its frame, so the frame had a scroll of its own that went nowhere and sprang back. Heights are rounded up, a framed page no longer scrolls by itself, and the hub follows a change of
+  1 px. Files: index.html, draft-board, bucket-explorer, prospects, rookies-beta, new `tests/site/check_frames.mjs` (40 of 40 in Chromium, 33 of 33 in Safari's engine), site-checks.yml, NOTES, README. Fable: not yet on the first commit, five points mended, second read running. Only the owner's phone can show it's gone.
+- **`one-place` 49b77dcc, for the switch after Week 18:** the owner, "How come we don't put our model numbers in one place". New `model-facts.js`, `scripts/model_facts.py`, `tests/site/check_facts.py`, `check_facts_pages.mjs`, `facts.mjs`; six pages and nine builders read it. Nothing on the site changes: 542 views side by side at two widths, the same words
+  and markup; the builders' constants the same. With everything turned to 2.0, no error and no old mark, line or year left. Fable is reading it.
+- **The draft guide:** two more parts drawn (scratch): My picks, and one page to print. ONE_SITE_PLAN has the hand-set numbers they'd bring.
+- **The look the owner wants** for Prospects 2.0 and the Draft Board when they're redone is in JANUARY_PLAN step 5 on `one-place`: a card per position, tier pills all one width, a bar on the hit odds.
+
 ### Dec 30, 9:00 p.m.: a one-line leftover, `reads-fit` f3b5b70b - Claude (Opus 5.6 builds)
 - **tidy-look.css, one rule:** under 375px the calculator's four reads have 2px at their sides instead of 3, so the longest fit at 360 in Verdana as well (nobody's font on the site; it's what check_tidy falls back to on a Mac). check_tidy phone STEP=base is 146 of 146 with it, the first time without a red line on this Mac.
 - **Not pushed, not read by Gemini or Fable yet.** It can go with the next page change; it isn't worth a push of its own.
