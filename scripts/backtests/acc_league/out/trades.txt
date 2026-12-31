@@ -1,0 +1,6 @@
+J98 test 2, commit aecc79c8; real; 837 league-seasons of 395 real dynasty leagues, 2020-2023; Weeks 4-13; trades 6,079, older men for youth or picks 2,373, age or team unknown 18, leagues left out 8
+  deals a team, the average team = 1.00 (bought older men / sold them): top third at the end (3,183 teams, 1304 and 335 deals) 1.67 / 0.43; middle third (3,334 teams, 764 and 590 deals) 0.94 / 0.72; bottom third (3,183 teams, 305 and 1448 deals) 0.39 / 1.86; unlucky (top five in points, out of the top half) (381 teams, 74 and 72 deals) 0.79 / 0.77; the rest out of the top half (4,469 teams, 504 and 1726 deals) 0.46 / 1.58
+  LOOK Bubble: middle third's buying less the top third's: -0.74 of an average team's deals [90% -0.85, -0.63; strict -0.91 to -0.57]; by season 2020 -0.48, 2021 -0.46, 2022 -0.87, 2023 -0.80
+     (and less the bottom third's): +0.55 of an average team's deals [90% +0.47, +0.62; strict +0.43 to +0.66]; by season 2020 +0.60, 2021 +0.50, 2022 +0.44, 2023 +0.62
+  LOOK Unlucky: their selling less that of the rest out of the top half: -0.81 of an average team's deals [90% -1.00, -0.60; strict -1.10 to -0.48]; by season 2020 -0.29, 2021 -0.82, 2022 -0.97, 2023 -0.80
+AS FILED: 'Bubble teams are the likeliest buyers': COUNTED AGAINST: the top third buys more; 'Unlucky: may sell vets': COUNTED AGAINST
