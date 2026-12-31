@@ -197,7 +197,7 @@ for (const width of [1280, 390]) {
     SCOUT_RPT = { ed: { recap: 14, up: [m], hot: [], cold: [], graded: {} }, art: { notes: { [p.name]: { tag: 'BUY', t: 'Role score 50 to 80. Plan on about 13.5 a game.' } } } };
     const card = () => { renderBuySell(); return document.querySelector('[data-bscard="buy"]').textContent.replace(/\\s+/g, ' '); };
     const a = card(); DEPTH.inj[sidOf(p)] = ['Out', '', '']; const b = card(); DEPTH.out[sidOf(p)] = 'IR'; const c = card(); DEPTH = D0; SCOUT_RPT = R0; SCOUT_RPT_TRIED = T0; try { renderBuySell(); } catch (e) { /* */ } return { a, b, c }; })()`);
-  ok(`${width}: SC-B5 healthy riser: expect 13.5, and the note`, /expect 13\.5 PPG next/.test(b5.a) && /Plan on about 13\.5/.test(b5.a), b5.a.slice(-260));
+  ok(`${width}: SC-B5 healthy riser: expect 13.5, and his role score`, /Expect 13\.5 PPG next/.test(b5.a) && /Role score 50 → 80/.test(b5.a), b5.a.slice(-260));
   ok(`${width}: SC-B5 riser ruled out: no points number, still a buy`, /Out now/.test(b5.b) && !/13\.5/.test(b5.b) && /BUY/.test(b5.b), b5.b.slice(-260));
   ok(`${width}: SC-B5 riser on IR: INJURY, no Offer`, /INJURY/.test(b5.c) && !/Offer →/.test(b5.c) && !/13\.5/.test(b5.c), b5.c.slice(-260));
   // SC-B6: the next healthy back is never a Doubtful one (League's handcuffs, the Contender handcuff boost)

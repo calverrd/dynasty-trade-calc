@@ -227,7 +227,7 @@
     cardNow = function () {
       var o = $('#pmnOverview'), old = $('#tidyNums'); q.style.display = lookOn() ? '' : 'none'; if (!lookOn()) { if (old) old.parentNode.removeChild(old); all('[data-tds]', pmn).forEach(function (x) { x.removeAttribute('data-tds'); }); pmn.classList.remove('tidy-notes'); q.setAttribute('aria-expanded', 'false'); return; }
       var tab = ['#pmnOverview', '#pmnValue', '#pmnOutlook', '#pmnStatsWrap'].map(function (i) { return $(i); }).find(function (x) { return x && !x.classList.contains('hidden'); }), any = false;
-      if (tab) all('div, p', tab).forEach(function (d) { if (d.children.length > 3 || d.closest('details, #tidyNums')) return; var t = d.textContent.trim(), n = /text-\[1[01](\.5)?px\]/.test(d.className) && NOTES.some(function (r) { return r.test(t); }); if (n) d.setAttribute('data-tds', 'note'); else if (d.getAttribute('data-tds') === 'note') d.removeAttribute('data-tds'); any = any || n; });
+      if (tab) all('div, p', tab).forEach(function (d) { if (d.children.length > 3 || d.closest('details:not(.pmn-fold), #tidyNums')) return; var t = d.textContent.trim(), n = /text-\[1[01](\.5)?px\]/.test(d.className) && NOTES.some(function (r) { return r.test(t); }); if (n) d.setAttribute('data-tds', 'note'); else if (d.getAttribute('data-tds') === 'note') d.removeAttribute('data-tds'); any = any || n; });
       q.hidden = !any;
       if (tab !== o || old) return;   // drawn once for each time the page draws Overview
       var box = o.firstElementChild, big = box && box.querySelector('.text-2xl'); if (!big || !/^Calculator value/.test(box.textContent.trim())) return;

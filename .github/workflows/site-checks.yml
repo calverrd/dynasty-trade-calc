@@ -381,6 +381,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: node tests/site/prices.mjs run check_first_cuts.mjs
 
+      - name: The five shorter pages (Scout, Outlook, League, Weekly Report, Stats)
+        if: ${{ !cancelled() }}
+        run: node tests/site/prices.mjs run check_shorter.mjs
+
       - name: Schedule Edge rating
         if: ${{ !cancelled() }}
         run: node tests/site/prices.mjs run check_se_edge.mjs
