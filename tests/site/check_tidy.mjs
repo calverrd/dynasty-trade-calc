@@ -911,7 +911,7 @@ if (PART === 'press') for (const [z, a] of [[[390, 844, false, '0', 'thu'], HUB]
 if (RUN('pc') && STEP('build')) await oneBuild();
 if ((RUN('phone') && STEP('finish')) || PART === 'finish') await finish([[390, 844, true, '1', ''], [360, 740, false, '0', 'compact'], [390, 844, false, '1', 'compact'], [360, 740, true, '0', '']]);
 if ((RUN('pc') && STEP('finish')) || PART === 'finish') await finish([[1280, 900, true, '1', ''], [1024, 768, false, '0', 'compact'], [768, 1024, false, '1', ''], [768, 1024, true, '0', 'compact']]);
-if (RUN('rest')) await everywhere([[390, 844, true, '1', ''], [360, 740, false, '0', 'compact'], [1280, 900, false, '1', ''], [1024, 768, true, '0', 'compact']]);
+if (RUN('rest')) await everywhere(SZ([[390, 844, true, '1', ''], [360, 740, false, '0', 'compact'], [1280, 900, false, '1', ''], [1024, 768, true, '0', 'compact']]));   // WIDTH=390, 360, 1280 or 1024 for one of them (about 3 minutes each)
 if (RUN('phone') && STEP('stats')) await statCards(SZ([[390, '0'], [360, '1']]));
 if (RUN('phone') && STEP('late')) await statLate(SZ([[360, '1'], [390, '0']]));
 if (RUN('phone')) { if (STEP('looks')) await looks(SZ([[390, 844, true, '1'], [360, 740, false, '0']])); if (STEP('looks3')) await looks3(SZ([[390, 844, false, '1'], [390, 844, true, '1'], [360, 740, true, '0']])); if (STEP('calc')) await phoneCalc(SZ([[390, 844, true, '1'], [360, 740, false, '0']])); if (STEP('cards')) await tradeCards(SZ([[390, 844, true, '1', ''], [390, 844, false, '0', 'compact'], [360, 740, false, '1', ''], [360, 740, true, '0', 'compact']])); if (STEP('looks4')) await looks4(SZ([[390, 844, true, '1'], [360, 740, false, '0']]));
