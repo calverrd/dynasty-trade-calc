@@ -83,15 +83,18 @@ filed test.
 
 "i want targets, busts, and late round dart throws. JJ's guide is a good example of it" and "the goal is an evolving draft guide over the summer as adp and things change with players."
 
-- **What it is:** the Pre-Season tab grown into a guide: targets, busts and dart throws (the tab's Avoids fell short of their price 61% of the time, which isn't a bust: a bust gets a definition and a grade of its own, or the word stays Avoid), each player with his price, our odds, the reasons in plain words, what would change the call, and
+- **What it is:** the Pre-Season tab grown into a guide: targets, avoids and dart throws (the word stays Avoid: they fell short of their price 61% of the time, and a bust list of its own did no better, J90), each player with his price, our odds, the reasons in plain words, what would change the call, and
   dated notes; tiers and a one-page sheet for draft day; a plan by round; and one page that says what changed since you last looked.
-- **How it moves over the summer:** prices every morning (as now); depth charts, injuries and moves as they come; the expert ranks from June; the lists worked out again each time, with a dated line for every
-  player who joins, leaves or changes. A player is never dropped without a line that says why.
+- **How it moves over the summer (owner, Dec 30: "start having the website update weekly starting in the middle of July"):** prices, teams and injury tags every morning, as now. Calls, odds and lists once a week, dated, every Saturday from July 17 2027 and one last time the day before the season.
+  An edition is kept as it came out. The page says who joined or left each list, when and why, who is close to a line, and what has happened since the last one. A player is never dropped without a line that says why.
+  Built Dec 30 with its tests, not on a page yet: branch `guide-editions` of the redraft site (local), `docs/reports/guide-editions.md` there has the dates and every hand-set number. The numbers get their rows in NUMBERS.md when the pages move in.
 - **What its record is a record of:** the list at kickoff. June's and July's lists are untested, and the guide says so until one summer's dated lists have been saved and graded.
 - **What it must beat:** draft position first, and the guides the owner has used. Their grade on the same results: `scripts/backtests/draft_guide` (J87; the results stay with the owner, the guides are paid).
 - **Dart throws (J89, Dec 30): no edge.** Green lights chosen before the draft gave no more weeks as a starter than the next men by draft position (3.65 against 3.85 a dart, 2012-2026); that is the fourth way tried. So the guide's late rounds go by draft position, with each man's facts beside him and a plain
   sentence that nobody's late list has shown an edge here.
-- **What gets worked on next:** new signals for targets and busts, then what a summer's rise or fall says. Each with its own filed plan, read by Fable
+- **What the labs said (J90, J91, Dec 30):** eight new signals for targets and a bust list of its own did no better than what is there. A whole summer's move by the experts does say something (all seven summers), so it shows beside a player as a fact and stays out of the calls until it is checked on 2027.
+  Calls did about as well at each position. The guide has a page a position.
+- **What gets worked on next:** tiers, a plan by round, what would change a call, the one-page sheet. A new call has its own filed plan, read by Fable
   before it runs. Work from our own data; the guides give ideas, never text, names or numbers.
 
 - **When the guide is done:** the owner wants to go back to the dynasty Draft Board page and update it (Dec 30: "remind me"). Say so in the message that says the guide is finished.

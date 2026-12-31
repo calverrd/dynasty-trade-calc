@@ -10,6 +10,10 @@
 - [ ] **Shadow-score P-04 hit window:** Switch to Years 1–3 in shadow mode and compare drift on prospects/buckets before promoting.
 
 ## Handoff Log
+
+- **Dec 30, 6:37 PM (Opus 5.6): the draft guide's weekly editions, built with tests, on no page yet.** Owner: "start having the website update weekly starting in the middle of July." Calls, odds and lists come out dated on Saturdays from July 17 2027 and once more the day before the season; prices, teams and tags still move every morning. The page will say who joined or left each list, when and why.
+  Code: the redraft site's branch `guide-editions` (local copy, e18cd35: `scripts/preseason/editions.py`, `assets/js/engines/editions.js`, `docs/reports/guide-editions.md`; tests 59 and 44, 22 faults put in, 22 caught; its older tests 92 and 123 still pass). Changed here: `ONE_SITE_PLAN.md` (the guide's section: weekly, Avoids keep their name, what J90 and J91 said).
+  On the summers of 2020 to 2026 with real weekly expert ranks and kickoff prices, 1.8 men join and 1.8 leave a list in a week; no result was read. Not checked by Fable yet.
 ### Dec 30, 6:19 p.m.: J90 run once: the summer move passes, busts and targets don't - Claude (Opus 5.6 builds)
 - Fable's third read: RUN IT (only `missed2` moved). Two more checks and three wordings, 36c0b663, self-test 39, then the run: `scripts/backtests/guide_signals/out/lab.txt`, PLAN.md "Result", REGISTER, N298.
 - **Busts** (seven risk signs on the tab's flop odds): log loss +0.0011 [95% -0.0007, +0.0029], 4 of 11 seasons. **Targets** (eight new signals beside the eleven): correlation 0.165 to 0.157, 4 of 11. **Summer** (the experts' move from June to kickoff): +0.089 [95% +0.059, +0.118], 7 of 7; risers beat the price 57% of 72, fallers 39% of 49 and flopped 39%.
