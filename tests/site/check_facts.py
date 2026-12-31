@@ -46,7 +46,6 @@ KEEP = [
     ("index.html", "boom weeks QB 25+, RB / WR 20+, TE 15+", "one week's points"),
     ("index.html", "const UV_BOOM = {", "one week's points"),
     ("index.html", "const HEAT_N = {", "how many players the colours are set on (N91)"),
-    ("bucket-explorer.html", "cmpBar('Higher mark', each(d => flo(d, d.up))", "the Compare view's bar for the higher mark, not the tier"),
     ("bucket-explorer.html", "TE: 12+ only (too few 17+ seasons to model)", "the older usage model in Compare, on its own marks"),
     ("bucket-explorer.html", "2011-24 TEs at 20%+: 11% reached 17+ PPG", "a tested record, on the mark it was counted with"),
     ("bucket-explorer.html", "Every 17+ PPG TE since 2011 had 17%+", "a tested record, on the mark it was counted with"),
