@@ -2407,8 +2407,8 @@ different filter, and it silently looks like a worse model rather than a wrong t
   pool-based, so the rank stays); R19-09 Split tooltip "either source"; R19-10 "Year 2–3 odds" everywhere (it was
   "Year 2 odds" in about 50 places); R19-12 glossary wording (offer check banners, "more than 20", Schedule Edge
   2016–2025); R19-13 top_down_test names teams_missing. The take-it legend now says value counts about 0.3 points per
-  1% inside the fair range. R19-11, Devon "everywhere": injMark() puts the card's injury chip on Trade Chart (table, phone list, tier grid), calculator, League roster and Stats rows, from depth.json (inj: every position's Out / Doubtful / IR / PUP; out: long-term). Rows leave Questionable out: the daily file has it for RBs only, so it would show for some positions and not others; the card and Scout still show it.
-- **Streamers (Dec 10, patch 102; Devon: "a list of players that you could possibly start in a pinch … across any of
+  1% inside the fair range. R19-11, the owner "everywhere": injMark() puts the card's injury chip on Trade Chart (table, phone list, tier grid), calculator, League roster and Stats rows, from depth.json (inj: every position's Out / Doubtful / IR / PUP; out: long-term). Rows leave Questionable out: the daily file has it for RBs only, so it would show for some positions and not others; the card and Scout still show it.
+- **Streamers (Dec 10, patch 102; the owner: "a list of players that you could possibly start in a pinch … across any of
   the leagues that are synced … a small tag that says if they are available or taken").** Weekly Report → Streamers.
   build_streamers.py: healthy players projected QB13–28, RB25–45, WR30–55, TE10–20 (PPR blend from the newest projlog
   snapshot), tiers by Sleeper's owned % (api.sleeper.app/players/nfl/research/regular/<season>/<week>), reason keys
@@ -2810,7 +2810,7 @@ different filter, and it silently looks like a worse model rather than a wrong t
   untestable (no redraft archive). Brief 30 part 3 (division-league odds) needs the playoff engine exposed as a pure
   function; not built.
 - **Pick odds on the site's marks, strategy-tag rework, Auto fit on uneven trades (Dec 11, patch 113).** Fable brief 31
-  R31-01 / R31-02 and brief 33 item 4; Devon chose "rebuild on site marks". scripts/build_pick_odds.py: Hit = QB 20+
+  R31-01 / R31-02 and brief 33 item 4; the owner chose "rebuild on site marks". scripts/build_pick_odds.py: Hit = QB 20+
   (6-point TDs), WR 14+, RB 15+, TE 12+ (1.5 a catch); Starter only = QB 16+ (both formats; QB_START_1QB gone), WR / RB
   12+, TE 10+; Hit pooled so it never rises later (both tables); both tables written to data/pick-odds.json ("sf",
   "oneQb"); the Nov table on its old marks kept as audit.sfNov2026. Superflex now 83/54/54/33/28/16/6/5 Hit (1-4 ...
@@ -2855,11 +2855,11 @@ different filter, and it silently looks like a worse model rather than a wrong t
   15+ in Years 2-3 and 0 of 5 did (Morris 2012, Stacy 2013, Howard 2016, Mitchell 2021, Pierce 2022; none beat his
   rookie PPG in Years 2-4); every other cell calibrated. Reproduced here from data/rookie-y2.json. A model term doesn't
   clear zero (two-term version exploratory). Current backs it would describe: Jonah Coleman and Emmett Johnson (2026),
-  Bucky Irving (2024). Card note PARKED (Devon, Dec 10): he expects Irving to break it, and Irving is on
+  Bucky Irving (2024). Card note PARKED (the owner, Dec 10): he expects Irving to break it, and Irving is on
   pace (rookie 14.4; Year 2 13.8 in 10 games; Year 3 19.1 through 12 games, 2026). Revisit after the 2026 season with
   Irving counted (classes 2011-2024): if he finishes 15+, the line is 1 of 6, and the case for a note is weaker. (3) WR B2S + draft age on top of the shipped form: rank +0.007 (clears zero), miss -0.014
   (doesn't), walk-forward flat; closed (wr_age.py reproduced exactly). Items 4-6 not reached.
-- **Repeater figures removed site-wide (Dec 10, patch 110, Devon).** Tested first (scripts/backtests/b2s/repeater_lab.py,
+- **Repeater figures removed site-wide (Dec 10, patch 110, the owner).** Tested first (scripts/backtests/b2s/repeater_lab.py,
   classes 2011-2020, each class held out): the tier repeater rate, alone or with the hit odds or the B2S projection,
   added nothing at WR / RB / TE for 2+ hit seasons, a second hit among those with one, or starter-level seasons; hit
   odds alone did best (AUC 0.81-0.85 on 2+ hits). Among players who hit once, nothing pre-draft predicts a second hit
@@ -2879,7 +2879,7 @@ different filter, and it silently looks like a worse model rather than a wrong t
   their projections run about 1-5 PPG at one decimal. Not a draft order: Fable's brief 24 addendum 4 (b2s_order.py)
   found B2S worse than the hit odds in every order form in superflex and nothing beating the draft-week market; B2S as
   the Year 2-3 model's prospect input was also slightly worse than the hit odds at every position (y2_input.py).
-  Same patch (Devon): the Models tier popup's tiles and the share image's tiles run Season >starter, Hit, Season >elite
+  Same patch (the owner): the Models tier popup's tiles and the share image's tiles run Season >starter, Hit, Season >elite
   (low to high; was Hit first). The share image's green value follows the Hit tile (now index 1).
 - **WR B2S projection + early breakout (Dec 10, patch 108).** From Fable's lab note (round 6, after brief 25).
   scripts/predraft/b2s_proj.py WR cols lr + bsp + eb (eb = breakout age 20.0 or younger, already in the WR hit odds).
@@ -2902,7 +2902,7 @@ different filter, and it silently looks like a worse model rather than a wrong t
   1336: WR and QB fit with one column dropped; 1280: QB drops two; 1440: none. R23-03: the TE elite-signal percent is
   floored (14.93% reads 14%, None), table and share image. R23-04: share-image chips, light 7+ = white on #047857
   (5.5:1), dark 4-6 label in the count's colour (6.5:1). R23-05: a tier-colour dot beside each tier name in Models.
-- **Classic look retired (Dec 10, patch 107; Devon: "the new ui is great").** newlook.js always puts html.nl on
+- **Classic look retired (Dec 10, patch 107; the owner: "the new ui is great").** newlook.js always puts html.nl on
   every page; a device with dtc_look = 'classic' is moved to 'new' on load (the storage event carries it to open tabs
   and frames). Gone: the Classic header's "New look" button (#btnLook), the New look header's switch and the phone
   menu's "Back to the Classic look"; the lookBtn() wiring. dtcLook keeps its shape (isNew() is always true; set()
@@ -2912,7 +2912,7 @@ different filter, and it silently looks like a worse model rather than a wrong t
   that are copied across pages (name normalization, team-code fixes like LAR -> LA, the 3+-season "rated" cutoff), and
   split index.html's script into a few plain .js files by tab. The iframes stay unless their trapped popups or
   duplicate fetches start to bother.
-- **Sunday runs after inactives (Dec 10, patch 106; Fable's inactives lab, Devon said build it).** proj-refresh.yml has
+- **Sunday runs after inactives (Dec 10, patch 106; Fable's inactives lab, the owner said build it).** proj-refresh.yml has
   two more Sunday runs, about 11:41am and 3:05pm Eastern (inactive lists post about 90 minutes before kickoff). Each
   window has a daylight-time and a standard-time UTC cron; a gate job runs the one whose name matches that day's Eastern
   offset (by name, not clock, so a late GitHub start still runs). build_proj.py now reads Sleeper's players file once a
@@ -3005,7 +3005,7 @@ different filter, and it silently looks like a worse model rather than a wrong t
   The page check (every tab, both looks) is the other half: a red run means a visible ${, NaN, undefined or
   [object Object], or a page error. The changelog sections carry data-pagecheck="skip" (their text names fixed NaN
   bugs).
-- **Tier rates count only players with 3+ finished seasons (Dec 10, Devon: "a 2025 rookie who hasn't hit 14+ yet isn't
+- **Tier rates count only players with 3+ finished seasons (Dec 10, the owner: "a 2025 rookie who hasn't hit 14+ yet isn't
   a miss; he's unfinished").** "rated" in index.html (MODEL tiers, modelTierStats) and bucket-explorer.html is now
   class year ≤ last completed season − 2 (QBs also when their Years 1–3 flag is set); early hits aren't counted either,
   which would push the rates up. WR Cornerstone: 43.5% (20 of 46) → about 51% (20 of 39).
@@ -3021,14 +3021,14 @@ different filter, and it silently looks like a worse model rather than a wrong t
   players, the Breakout filter, K and D/ST projections (12 recomputed by hand) and the report card's projection
   numbers all matched; R20-01 (the xFP view's "PPG" is before bonuses) fixed in patch 100. Items 1c–3d are still open
   for a later pass.
-- **Strategy call (Dec 10, Devon).** The untested rebuilder rule shows as "R:BUY?" with an "Untested" line in its
+- **Strategy call (Dec 10, the owner).** The untested rebuilder rule shows as "R:BUY?" with an "Untested" line in its
   reason (both removed Dec 11, patch 114, once Fable brief 36 graded it); the chart's note explains the time frames (C: this season's points, R: about a year of trade value, Scout's
   cards 6 weeks to 6 months).
 - **Pace and pass-rate inputs: not added (Fable's lab, re-run here Dec 10).** scripts/backtests/proj_topdown/pace.py:
   4.729 → 4.736 with all 11 inputs (0 of 5 seasons better); no gain on top of the top-down step. Neutral-script pace
   needs play-by-play and wasn't tested.
 
-- **Top-down projection test, live and graded only (Dec 10, patch 99; Fable's lab re-run here, Devon said build).**
+- **Top-down projection test, live and graded only (Dec 10, patch 99; Fable's lab re-run here, the owner said build).**
   Idea: scale each team's projected players toward a team total from the betting line, target = 25.7 + 2.63 × implied
   total (all QB / RB / WR / TE PPR points; fit 2020–25), new = ours × (target ÷ team sum) ^ 0.5. Lab (walk-forward
   2022–26, our half only, scripts/backtests/proj_topdown): −0.028 MAE, 5 of 5 seasons, ranks starters better (0.409 →
@@ -3042,7 +3042,7 @@ different filter, and it silently looks like a worse model rather than a wrong t
   Real Week 13 snapshot, median factor before the share correction: 0.97 (the live sum runs about 6% over the line's
   target, fewer phantoms than the lab's 17%, so tdk may over-correct; played_share will say).
 
-- **Trade-value records restated on KTC's scale (Dec 10, patch 98; Fable C-01, re-measured here, Devon said fix them).**
+- **Trade-value records restated on KTC's scale (Dec 10, patch 98; Fable C-01, re-measured here, the owner said fix them).**
   The Scout / Weekly Report records were measured in DynastyProcess units (DP's value scale is much steeper than KTC's,
   so +20% / +42% for role risers overstated what the calculator would show). Re-run with the site's own pipeline
   (report_audit/market_after.py + t4_helpers.py on the full-history DP repo, flags.csv; ~/sig_check/m3.py, rows_k.csv),
@@ -3054,15 +3054,15 @@ different filter, and it silently looks like a worse model rather than a wrong t
   The records now lead with beat rates; graded.value carries unit: "ktc" and every reader ignores a value block without
   it (report.html GV(), index.html VG, write_column.py). The 2026-w14 edition was re-graded and its column rewritten.
   Not reproduced: Fable's faller drop (−8% / −13%); the site pipeline gives −3.6% / 0% in DP units. The faller card stays
-  retired (Devon, Dec 10). First flag vs repeat flags: inconclusive, no "new this week" mark. C-05 (strategy call
+  retired (the owner, Dec 10). First flag vs repeat flags: inconclusive, no "new this week" mark. C-05 (strategy call
   "untested") was wrong: STRAT_TRACK shows each tag's 2020–25 record; only its value edges (DP units) were dropped.
-- **Take-it 30-day trend lines: notes, no points (Dec 10, patch 98; Fable's take-it lab, Devon's call).** They scored
+- **Take-it 30-day trend lines: notes, no points (Dec 10, patch 98; Fable's take-it lab, the owner's call).** They scored
   ±0.5 for "buying the dip" and against "buying near a 30-day high". On DP weekly history 2020–26 (vs similar players
   that had not moved, worth 1,000+): rose 15%+ -> +4% / +15% over 6 weeks / 6 months (271 cases), fell 15%+ -> −3% / −9%
   (175); 2020–23 strongly so, 2024–26 flat; buying the dip never paid. Sizes are about a third as big on KTC's scale.
   They now show under "Worth knowing (not scored)". The same lab's Hold read (61–66% right) stands on any scale; the
   card says "right about 6 in 10" when Hold moves 3+ points. Its AGE_2Y rebuild was withdrawn by Fable after the
-  scale correction; only a young RB / young WR split is left to re-check (pending, Devon: re-check first).
+  scale correction; only a young RB / young WR split is left to re-check (pending, the owner: re-check first).
 - **Matchups "fit on 71,977 past pairs" has no script in the repo (Fable RT-02, Dec 10).** The divisors (10.5 / 9.75 /
   9.25) and word bands (54 / 58 / 63%) match the code, but nothing here reproduces the fit. Re-derive and commit it, or
   drop the sample size from the rule. Closed in patch 103: refit on 430,299 pairs (scripts/backtests/startsit/), 9.6 /
@@ -3071,12 +3071,12 @@ different filter, and it silently looks like a worse model rather than a wrong t
 - **Words (Dec 10, patch 98).** How it works has a glossary (AB_GLOSS, both looks, in search). The Weekly Report's
   "starter odds" are called top-24 / top-12 odds on the page (the code keeps starter_odds). The two age tables are
   labelled value (AGE_2Y) and points (data/age-curves.json, Team timeline only). Draft Board rail prints the hit mark.
-  Next (patch 99, Devon Dec 10): pick-odds columns Hit / Starter only / Bust; TE hit 12+ and a 10+ starter mark
-  (kept); QB starter 16+ in every format (QB_START_1QB goes) [both done in patch 113, Dec 11]; elite to Devon's ladder:
-  QB 24+, RB 18+, WR 16+ (elite+ 18+), TE 15+ (elite+ 17+, 1.5 a catch), where elite shows [still open]. Devon's tracking: bust under the starter mark (TE under 12
+  Next (patch 99, the owner Dec 10): pick-odds columns Hit / Starter only / Bust; TE hit 12+ and a 10+ starter mark
+  (kept); QB starter 16+ in every format (QB_START_1QB goes) [both done in patch 113, Dec 11]; elite to the owner's ladder:
+  QB 24+, RB 18+, WR 16+ (elite+ 18+), TE 15+ (elite+ 17+, 1.5 a catch), where elite shows [still open]. The owner's tracking: bust under the starter mark (TE under 12
   in his own sheet; the site keeps a 10+ TE starter).
 
-- **Schedule Edge: the betting line and the points edge (Dec 10, patch 96; Fable's lab, re-run here, Devon and
+- **Schedule Edge: the betting line and the points edge (Dec 10, patch 96; Fable's lab, re-run here, the owner and
   Gemini said build it).** scripts/backtests/schedule_edge_lab.py + schedule_edge_line.py (repo stats 2016–25 + nflverse
   games.csv; run from a scratch folder). Week 5–17 ratings frozen from earlier games, scored by rank correlation of the
   rating with each offense's next-game (or next-4) points vs its own average. Season raw FPA (the default) stays: PAE,
@@ -3231,7 +3231,7 @@ different filter, and it silently looks like a worse model rather than a wrong t
   Power rank) = total roster value, picks included. Playoff odds vs Matchups win chance (L-04): two models on purpose
   (season strength vs this week's projections); the card now says so. Which one the swing line should use is the
   owner's call.
-- **One vocabulary, Scout and the Weekly Report (Dec 9, Scout audit S-02 / S-08; Devon didn't object to the proposal,
+- **One vocabulary, Scout and the Weekly Report (Dec 9, Scout audit S-02 / S-08; the owner didn't object to the proposal,
   so it went in as proposed).** Running cold = SELL-LEAN everywhere (report.html, write_column.py's takeaway tag,
   Scout). A riser's Scout tag = the column's note tag when the column gives him one (BUY / HOLD borrowed role / WATCH
   small role, WATCH → WAIT A GAME when his newest game fell off), else the column's own rule (from Dec 23: WAIT A GAME, WATCH under 8, or BUY). The

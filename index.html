@@ -1924,7 +1924,7 @@
           // player) and out of the tier counts, as before.
           if (!r.tier) return;
           [normName(r.n), aliasKey(r.n)].forEach(k => { if (!by[k] || by[k].yr < r.yr) by[k] = r; });
-          // (Dec 10, Devon) rated = 3+ finished NFL seasons (same rule as Profile Buckets): a player still inside his first
+          // (Dec 10, the owner) rated = 3+ finished NFL seasons (same rule as Profile Buckets): a player still inside his first
           // three seasons hasn't missed, he's unfinished, so he isn't counted in a tier's hit rate yet
           if (!r.rated) return;
           const t = tiers[r.tier] || (tiers[r.tier] = { n: 0, hit: 0, starter: 0 });
@@ -4791,7 +4791,7 @@
     }
     // the Year 2 model's odds for this season's rookies: a hit season in Year 2 or Year 3 (the rookie year never counts),
     // after each of his team's games from Game 4. (Dec 8) The Rookies tab's separate 12+ Years 1-3 odds were dropped from
-    // the card (Devon: one live model, Years 2-3).
+    // the card (the owner: one live model, Years 2-3).
     // (Dec 8) pre-draft vs now at the same PPG marks (the hit mark and the starter mark), so the two numbers on a row
     // measure the same thing: pre-draft = the profile model (data/predraft-*.json: a season at the mark, any season; QB Years 1-3), now = the Year 2-3 model.
     // (Dec 22, owner: "How come the old model also says B2S?") the column says which: it read "any of Years 1–3" for everyone, true only for QB.
@@ -4808,7 +4808,7 @@
             ${y.ptier ? `<div class="text-[10.5px] ${PMN_MUT} mt-1.5">Profile tier: <strong class="text-[#14181d] dark:text-[#f3f5f7]">${esc(y.ptier)}</strong></div>` : ''}
           </div>`;
     }
-    // (Dec 9) one line under the odds: how past rookies with odds like his turned out (Devon: the Rookies tab's tier chart is
+    // (Dec 9) one line under the odds: how past rookies with odds like his turned out (the owner: the Rookies tab's tier chart is
     // the track record for this number; put it where the number is)
     function pmnTrackLine(p, y, now) {
       const T = Y2IDX.track && Y2IDX.track[p.pos]; if (!T || now == null || (y && y.thin)) return '';   // (Dec 9 audit) the groups are 6+ game rookies
@@ -10489,7 +10489,7 @@
       if (d && d.players) { BFSH = aliasIndex(d.players); try { all(); } catch (e) { /* not ready */ } }
     }).catch(() => {});
     const INJ_BAD = /^(Questionable|Doubtful|Out|IR|PUP|Sus|NA|COV)/i;
-    // (Dec 10, Fable R19-11, Devon: "everywhere") the same injury chip on chart, calculator, League roster and Stats rows
+    // (Dec 10, Fable R19-11, the owner: "everywhere") the same injury chip on chart, calculator, League roster and Stats rows
     // as on the player card and Scout: today's depth-chart / injury-report status (data/depth.json), indexed once per load
     let INJ_IX = null, INJ_SRC = null;
     function injMark(p) {
@@ -12087,7 +12087,7 @@
       // the same players graded by starter odds (WR / RB 12+, TE 10+), same cut lines
       let trS = '';
       if (P.starter) D.tiers.forEach(([t, lo, hi]) => { const top = hi >= 100 ? 101 : hi, L = pastFin.filter(p => p.now12 != null && p.now12 >= lo && p.now12 < top); trS += rowOf(t, Y2_TIER[t], hi >= 100 ? lo + '%+' : lo + '–' + hi + '%', L.length, overOf(L), `${lo}|${top}|s`); });
-      // (Dec 9) New look: one bar per tier instead of the PPG-mark matrix (Devon: hard to tell what it measured). Green = a
+      // (Dec 9) New look: one bar per tier instead of the PPG-mark matrix (the owner: hard to tell what it measured). Green = a
       // hit (best Year 2-3 season over the hit mark), yellow = over the starter mark but not a hit, red = neither; the check
       // says whether the green share landed inside the tier's own range. The full tables stay one fold down.
       const iHit = MK.indexOf(P.mark), iSt = P.starter ? MK.indexOf(P.starter) : -1;

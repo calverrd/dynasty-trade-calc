@@ -1611,7 +1611,7 @@
         S.rows = d.rows.map((r, i) => {
           const o = Object.fromEntries(F.map((f, j) => [f, r[j]]));
           if (p !== 'WR') { o.p14 = o.ph; o.p12 = o.p2; }   // headline / second odds under the WR field names the chart uses
-          // rated (Dec 10, Devon): counts toward the hit rates = every player with 3+ finished NFL seasons (a player inside
+          // rated (Dec 10, the owner): counts toward the hit rates = every player with 3+ finished NFL seasons (a player inside
           // his first three hasn't missed, he's unfinished); played = at least one finished season (not this
           // year's rookies); settled: his class has played the full window the odds predict
           return Object.assign(o, { idx: B.off + i, pos: p, name: o.n, year: o.yr, isRookie: o.oof === 0, settled: o.up != null, rated: o.yr <= LCS - 2 || (p === 'QB' && o.up != null), played: o.up != null || o.yr <= LCS, norm: normStr(o.n) });
@@ -1712,7 +1712,7 @@
       const c = WRM.compact ?? window.innerWidth < 640, G = 'g', A = 'a';   // phones start compact; read at each draw (at load the frame can still be narrow, and a computer got the phone's table)
       const cb = document.getElementById('wrmCompact'); if (cb) cb.checked = c;
       // Hit rate at each mark, QB's Years 1-3 pair, best two seasons (patch 110: the Repeat column is gone site-wide)
-      // (Dec 10, Devon) phones (Compact): three numbers per tier, a season at the starter / hit / elite line or more, in place of
+      // (Dec 10, the owner) phones (Compact): three numbers per tier, a season at the starter / hit / elite line or more, in place of
       // the hit column. Elite = the popup's line: WR 16, RB 18, TE 17, QB 24
       const eM = WRM.data.elite ?? (WRM.pos === 'TE' ? M.second : m2), eI = M.marks.indexOf(eM);
       const ladder = [[1, 'Starter'], [2, 'Hit'], ...(eI > 2 ? [[eI, 'Elite']] : [])].map(([i, nm]) => { const t = M.marks[i];
@@ -1932,7 +1932,7 @@
         <h2 id="wrmModalTitle" class="text-lg sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">${esc(wm.tier)}</h2>
         <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">n = ${s.n} ${POS}s with 3+ finished NFL seasons (${wrmSpan(lo, hi)})${s.n && s.n < 15 ? ' · small sample' : ''}${rook.length ? ` · ${s.rook.map(([y, n]) => `${n} in the ${y} class (not scored)`).join(', ')}` : ''}${s.early ? ` · ${wrmEarlyTxt(s.early)} (not in the rates yet)` : ''}</p>`;
       const tile = (v, lbl, sub, cls) => `<div class="rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 p-3"><div class="text-xl font-extrabold ${cls}">${v == null ? '—' : pctTxt(v * 100)}</div><div class="text-[11px] font-bold text-slate-700 dark:text-slate-200">${lbl}</div><div class="text-[10px] text-slate-500 dark:text-slate-400">${sub}</div></div>`;
-      // (Dec 10, Devon) low to high: starter level, then the hit line, then elite
+      // (Dec 10, the owner) low to high: starter level, then the hit line, then elite
       // (Dec 11, patch 118) the starter tile carries the tier's average odds at that mark (out of sample for past classes),
       // so both marks have a said / did pair like the Model odds tile's P(hit+) against Hit; TE's starter mark (10) has no
       // odds of its own (its second mark is 17)
