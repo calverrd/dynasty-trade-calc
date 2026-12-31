@@ -216,8 +216,8 @@ async function openBe(width) {
   const c16 = JSON.parse(await ev(`(async () => { const wait = ms => new Promise(r => setTimeout(r, ms)), out = {};
     for (const [pos, tier] of [['QB', 'Blue Chip'], ['QB', 'Upside'], ['WR', 'Cornerstone'], ['TE', 'Cornerstone']]) {
       WRC.mode = 'tier'; WRC.pos = pos; WRC.tier = tier; renderWRMClass(); await wait(200);
-      const td = document.querySelector('#wrmClass td[data-trec="' + pos + '|' + tier + '"]'); if (!td) { out[pos + tier] = { missing: true }; continue; }
-      td.closest('tr').click(); await wait(500);
+      const td = document.querySelector('#wrmClass tr[data-wrcopen="' + pos + '|' + tier + '"]'); if (!td) { out[pos + tier] = { missing: true }; continue; }
+      td.click(); await wait(500);
       const tbl = [...document.querySelectorAll('#wrmModalBody table')].pop(), heads = tbl ? [...tbl.querySelectorAll('thead th')].map(th => th.textContent.replace(/[▼▲]/g, '').trim()) : [];
       const iT = heads.indexOf('Type'), iC = heads.indexOf('Rush-yd share'), iP = heads.findIndex(h => h.startsWith('Pick')), iO = heads.indexOf('Outcome');
       const S = wrmS(pos), bad = []; let n = 0;

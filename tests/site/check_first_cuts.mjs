@@ -12,7 +12,7 @@ const src = f => fs.readFileSync(path.join(ROOT, f), 'utf8'), code = t => t.repl
 const GONE = { 'index.html': ['may pay for vets', 'may sell vets', 'Trade read', '30d riser', 'Spot start', 'Target share vs PPG', 'Role momentum', 'Dynasty value vs opportunity', 'TD-lucky (sell)', 'Due for TDs (buy)', 'likeliest buyers for veterans',
   // the rest of the list (Dec 31, the owner: "You can make the cuts")
   'ixed market</', 'SOURCES DISAGREE', 'PPG AHEAD', 'Young-core edge', 'likely rejected', 'better chance of being accepted', 'holdHitOdds', 'data-mktwhy', 'Proj best', 'Role Forecast vs PPG', 'Breakout profile', 'data-sfmetric="pae"', 'a stash, not a start', '% of the backfield', 'Start Value', 'eek-by-week trend', 'Which source fits', 'relative to the league as a whole'],
-  'draft-board.html': ['costs most'], 'report.html': ['More plays', 'Fewer plays', 'Team trends', 'Throwing more', 'also Running hot', 'also Running cold', 'forecast down', "['DST', 'D/ST']"], 'bucket-explorer.html': ['data-cmpmode', 'Same-tier hits', 'Same-tier misses'] };
+  'draft-board.html': ['costs most'], 'report.html': ['More plays', 'Fewer plays', 'Team trends', 'Throwing more', 'also Running hot', 'also Running cold', 'forecast down', "['DST', 'D/ST']"], 'bucket-explorer.html': ['data-cmpmode', 'Same-tier hits', 'Same-tier misses', 'data-trec', "'Tier record'"] };
 const left = (f, t) => GONE[f].filter(w => code(t).includes(w));
 for (const f of Object.keys(GONE)) ok(`${f}: ${GONE[f].length} things are gone`, !left(f, src(f)).length, left(f, src(f)));
 // the numbers in every sentence that counts the Usage Chart's views (How it works, the glossary, the search; not the dated Updates)
