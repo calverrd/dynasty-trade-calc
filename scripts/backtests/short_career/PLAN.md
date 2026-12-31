@@ -26,3 +26,27 @@ p2_refine (Dec 27) added the count of seasons beside the flag: no pass. The flag
 1. **The "right" count is right for what I could check by hand** (the names above). A man who redshirted but played four games, or a school outside the top division, can still be miscounted; both counts share the under-21.5 half.
 2. It uses 5 games where the site used 6. That is prospects_v3's own rule, not chosen here.
 3. 58 of the 93 are in the graded classes. A difference under about 0.002 can't be told from none.
+
+## Result (Dec 31 2026, once, commit 927dbef3; out/lab.txt, out/after.txt)
+414 drafted receivers of 2011-2023, each class held out, best two seasons of Years 1-3; log loss, right count less the site's, full-sample point differences; the bracket is the 90% range over 20,000 redraws of whole classes.
+
+| | Site's count | Right count | Difference |
+|---|---|---|---|
+| Every mark, 4 to 20 | 0.2994 | 0.2970 | **-0.0024** [-0.0044, -0.0003], better in 10 of 13 classes |
+| 14+ | 0.2519 | 0.2455 | **-0.0064** |
+| Forward in time, 2016-2023, every mark | | | -0.0025 |
+| 2005-2010, every mark | | | +0.0011 |
+| Right order at 14+ (AUC) | 0.822 | 0.836 | |
+
+**The right count goes in with January's refit.** It is the largest gain a receiver input has shown on these classes, and nobody looked for it: it is a mistake mended.
+- Without the three men who gain most (after the run, no rule): -0.0016 and -0.0050.
+- **None of the 53 finished receivers the site wrongly called short was a hit.** The site said 7%, the right count says 3%. Receivers with a short career hit 16% of the time (216), the rest 2% (198); by the site's count 13% and 3%.
+- The five who go the other way (Will Fuller, Marquise Brown among them) didn't hit either; the right count is further off on those.
+- 2005-2010 gets a little worse. Both fits read the right count there, so it says nothing about the count; it is one fit against another on classes neither has seen.
+- The four in Round 1 can't tell anything (21% said, 22%, none hit).
+
+**What it changes** (out/after.txt, odds only): 35 counts and 38 tiers among the 136 receivers of 2024-2027. Four-year men fall, some a long way (Rome Odunze 26% to 9%, Emeka Egbuka 37% to 14%); others rise a point or two. **out/locked_2024_2027.csv holds these odds, written before any result of those classes was read.**
+
+**January** (JANUARY_PLAN.md): the class of 2024 is read once with both sets, the locked one of before and this one; the right count is taken out again only if it is worse there by more than 0.0010 over every mark **and** the owner says so. In place of NOTES F8 for receivers.
+Where: `scripts/backtests/prospects_v3/live_on_b2s.py` `frame("WR")`: the flag from `wr_inputs.csv` (`flag_early_declare`) wherever it has one. Everything that reads the receivers' odds is built again after it (the points order, projected B2S, the Rookies 2.0 starting odds, the Draft Board list, the facts on the page).
+**The checker hasn't read this yet.** It changes a model, so Fable reads it on high before anything is built.
