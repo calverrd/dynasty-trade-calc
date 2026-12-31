@@ -1,0 +1,40 @@
+# Is what goes into the 2.0 prospect odds true?
+
+Dec 31 2026. The owner, Dec 30: "Those are the kinds of things we need to be catching. There are a lot of things that I don't know of they are actually accurate." So every input was held against a second source. `check.py` does it again (its first lines say what it needs). No player's result is read.
+
+| Input | Used by | Against | What it found |
+|---|---|---|---|
+| Pick | all four | the Combine archive and Sleeper, 1,081 men | all the same |
+| Running backs' share of catches | RB | worked out again from the college box scores (245 men of 2011-2022), and those against the play-by-play | true. 208 the same, two three points or more apart (Chris Evans, Demetric Felton). The two college sources agree (correlation .998) |
+| Tight ends' share of yards | TE | the same, 150 men | true. One three or more apart (Ladarius Green, 22.5 against 19.4) |
+| Weight | TE | the Combine archive, 519 men of 2011-2019 | three 8 or more pounds apart |
+| Early breakout | WR | the lab's own count from the box scores, 518 men | 508 the same |
+| **Short college career** | WR | the lab's own count of seasons, 550 men | **93 wrong. Mended in January: the odds get better (J107, `short_career/`)** |
+| **No Combine forty** | RB | the Combine archive, 189 Day 3 backs | **13 wrong. Mended in January: it changes next to nothing (J108, `forty_flag/`)** |
+| Birthday | WR (under 21 and a half; breakout age) | the player-id table and Sleeper, 1,267 men | 11 wrong. **None of them changes an input**; the age shown is off by one month to a year |
+| Quarterbacks' rushing share | QB | | only one source for it: not checked |
+
+**Blank where there is a number:** five backs have no share of catches in our file though the college data has one: LaMichael James 8.4%, Kenneth Gainwell 18.1%, Dan Herron 11.9%, Brandon Wilson 2.0%, Matthew Dayes 12.2%. The model fills a blank with the middle back's. Worth filling in January; Gainwell sat out his last year, which is why his is blank.
+
+**Birthdays to override in January** (the player-id table and Sleeper agree with each other and not with ours). Austin Pettis is the least sure.
+
+| | Ours | Right |
+|---|---|---|
+| Austin Pettis | 1988-02-08 | 1988-05-07 |
+| Bhayshul Tuten | 2002-02-14 | 2003-02-14 |
+| Malcolm Mitchell | 1992-07-20 | 1993-07-20 |
+| Gabe Davis | 1999-03-01 | 1999-04-01 |
+| Clayton Thorson | 1995-06-15 | 1995-12-25 |
+| Kendrick Law | 2004-06-13 | 2003-06-13 |
+| Josh Cuevas | 2002-09-25 | 2003-09-15 |
+| Malik Washington | 2000-10-20 | 2001-01-04 |
+| Tyler Badie | 1999-02-07 | 2000-02-07 |
+| CJ Williams | 2002-10-23 | 2003-10-23 |
+| Austin Proehl | 1995-10-11 | 1996-06-17 |
+
+**Forties of 2011 and 2012 are another time than the archive's** for 70 men (ours are about a tenth faster: hand times, by the look of it). No live odds read the time itself, only whether there is one; a lab that does should leave those two classes out or say so.
+
+## Where I'd look hardest for my own error
+1. Two sources can share a parent. The id table and Sleeper may take birthdays from the same place; the college box scores and the play-by-play are both ESPN's. So "true" here means the counting is right, not that ESPN is.
+2. Matching is by name and class. 20 backs and 18 tight ends weren't found in the college files (small schools, other spellings) and weren't checked.
+3. Early breakout and short career were held against this repo's own second count, by the same hands. Fable reads J107.
