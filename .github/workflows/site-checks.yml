@@ -252,6 +252,19 @@ jobs:
         if: ${{ !cancelled() }}
         run: node tests/site/prices.mjs run check_beta_odds.mjs
 
+      # four checks no job ran (found Dec 31: one had been failing unseen since the model's name moved to model-facts.js). The first two read the page's code without a browser
+      - name: Strategy tag records, and the Hold odds
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/site/prices.mjs run check_strat_track.mjs
+          node tests/site/prices.mjs run check_hold_odds.mjs
+      - name: The calculator's Ask AI prompt
+        if: ${{ !cancelled() }}
+        run: node tests/site/prices.mjs run check_ask_ai.mjs
+      - name: Projections range drawer
+        if: ${{ !cancelled() }}
+        run: node tests/site/prices.mjs run check_proj_ranges.mjs
+
       # the Value chart's pick-odds table (Dec 21, Fable review 8): pooled rows say they're pooled, with each group's own
       # rate in the tooltip, and every row the build pooled sits in a run the page tags (a hit-only pool would fail)
       - name: Pick-odds pooled rows

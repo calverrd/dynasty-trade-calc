@@ -69,4 +69,4 @@ class ColumnOdds(unittest.TestCase):   # WR-A4 and find()
 
 
 if __name__ == "__main__":
-    unittest.main()
+    unittest.main(argv=["test_audit_dec18"])
