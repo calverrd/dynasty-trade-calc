@@ -47,6 +47,8 @@ p2_refine (Dec 27) added the count of seasons beside the flag: no pass. The flag
 
 **What it changes** (out/after.txt, odds only): 35 counts and 38 tiers among the 136 receivers of 2024-2027. Four-year men fall, some a long way (Rome Odunze 26% to 9%, Emeka Egbuka 37% to 14%); others rise a point or two. **out/locked_2024_2027.csv holds these odds, written before any result of those classes was read.**
 
+**It carries into Rookies 2.0** (carry.py, out/carry.txt; after the run, no rule: that page starts from these odds and was not refitted any other way). 381 receivers of 2011-2022, best two seasons of **Years 2-4**, over its six marks, log loss, full-sample point differences: draft day 0.2213, -0.0036 [90% -0.0058, -0.0018], better in 11 of 12 classes; games 1-3 -0.0024; games 4-8 -0.0016; games 9-15 -0.0010; season end 0.1478, -0.0007 [-0.0012, -0.0002], 9 of 12. It fades as his own games take over, as it should.
+
 **January** (JANUARY_PLAN.md): the class of 2024 is read once with both sets, the locked one of before and this one; the right count is taken out again only if it is worse there by more than 0.0010 over every mark **and** the owner says so. In place of NOTES F8 for receivers.
 Where: `scripts/backtests/prospects_v3/live_on_b2s.py` `frame("WR")`: the flag from `wr_inputs.csv` (`flag_early_declare`) wherever it has one. Everything that reads the receivers' odds is built again after it (the points order, projected B2S, the Rookies 2.0 starting odds, the Draft Board list, the facts on the page).
 **The checker hasn't read this yet.** It changes a model, so Fable reads it on high before anything is built.
