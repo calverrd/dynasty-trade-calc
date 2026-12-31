@@ -51,5 +51,5 @@ Sleeper's own weekly stats, another company's count (`tests/site/check_second_so
 | 2024 | 768 (13.6%) | 1 |
 | 2025 | 659 (11.4%) | 2 |
 
-Teams and opponents match in every game. Of eleven counts none differs in more than 0.26% of games (targets, 2026). Lost fumbles that differ: 18 before, 9 after. The check now runs with the daily site checks.
+Teams and opponents match in every game. Of eleven counts none differs in more than 0.26% of games (targets, 2026). Lost fumbles that differ in 2018-2025: 18 before, 5 after. The check now runs with the daily site checks.
 Left as it is: eight men of 2026 have no Sleeper id in the public id table yet (one tight end with 14 games among them), so their lines are found by name and position.
