@@ -125,6 +125,11 @@ jobs:
         if: ${{ !cancelled() }}
         run: python3 -W ignore tests/predraft/test_fetch_board.py
 
+      # the weekly saved copy of the class before its draft holds Prospects 2.0's odds as the page has them (Dec 31): 2027 is graded on it
+      - name: The weekly pre-draft copy
+        if: ${{ !cancelled() }}
+        run: python3 -W ignore tests/predraft/test_snapshot.py
+
       # the player card's News tab (Dec 25, owner): the watcher on made-up feeds, then the tab on a made-up news file: asked for only when opened, what it says when nothing loads, code in a headline, five tabs on small phones
       - name: News watcher
         if: ${{ !cancelled() }}

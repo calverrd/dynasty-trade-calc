@@ -8,7 +8,9 @@ Writes data/archive/predraft-snapshots/<class>/<YYYY-MM-DD>.json when the files 
 (current.phase == "projected") and the newest snapshot for that class is 7+ days old (hand-set: weekly, the board's own
 refresh cadence; NUMBERS N155). One row per upcoming-class player with odds: name, pos, board rank, class rank, tier,
 the two odds each file carries (WR p14 / p12; RB ph 15+ / p2 12+; TE ph 12+ / p2 17+; QB ph / p2) and the projected
-best-two-seasons PPG. A failed read of one position file skips that position and says so; it never writes a partial
+best-two-seasons PPG. Since Dec 31 also `two`: the same class as Prospects 2.0 has it (data/prospects-beta.json, what the
+pages show from the switch on), so 2027 can be graded on what the page said: pick, tier, the odds at his position's three
+marks, any year, the projection, draft slot alone, the two strips, his place in our order. A failed read of one position file skips that position and says so; it never writes a partial
 file for a class whose phase isn't "projected".
 """
 import datetime, glob, json, os, sys
@@ -50,5 +52,13 @@ if have and not FORCE:
     if (today - last).days < EVERY_DAYS:
         print(f"Newest {cls} snapshot is {last} ({(today - last).days} days old): not due."); sys.exit(0)
 path = os.path.join(out, f"{today.isoformat()}.json")
-json.dump({"class": cls, "taken": today.isoformat(), "board": board, "rows": rows}, open(path, "w"), separators=(",", ":"))
+two = None
+try:
+    P = json.load(open(os.path.join(D, "prospects-beta.json"))); KEEP = ["n", "pk", "tier", "h", "s", "t", "any", "pb", "slot", "b6", "c6", "us"]
+    L = [{"pos": p, **{k: r[v["fields"].index(k)] for k in KEEP}} for p, v in P["pos"].items() for r in v["rows"] if r[v["fields"].index("yr")] == cls and r[v["fields"].index("rd")] is None]
+    if P["season"] == cls and L: two = {"version": P["version"], "board": P["board"], "marks": {p: [v["second"], v["head"], v["top"]] for p, v in P["pos"].items()}, "rows": L}
+    print(f"Prospects 2.0: {len(L)} players of {cls} on the board of {P['board']}" if two else f"Prospects 2.0 is on the class of {P['season']}: not in this snapshot")
+except Exception as e:
+    print(f"Prospects 2.0 not read ({e!r}); snapshot goes on without it")
+json.dump({"class": cls, "taken": today.isoformat(), "board": board, "rows": rows, "two": two}, open(path, "w"), separators=(",", ":"))
 print(f"Wrote {path}: {len(rows)} players (" + ", ".join(f"{p} {sum(r['pos'] == p for r in rows)}" for p in ["WR", "RB", "TE", "QB"]) + ")")

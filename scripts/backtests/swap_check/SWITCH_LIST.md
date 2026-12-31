@@ -2,7 +2,7 @@
 
 Owner, Dec 30 2026: "Since the 2.0 prospect models and 2.0 rookie models are basically done, can't everything be switched over and updated once week 18 is over?" and "there will be a lot of things that need to be switched over from the new models (player cards, draft board, etc)".
 
-It goes with JANUARY_PLAN step 5. `readers.py` finds every reader in the code and fails if one isn't in the tables below, or if a row's reader is gone. Run it again the day of the switch: pages change until then. 116 readers on Dec 30, with `one-place` in. 118 on Dec 31 on `cuts-january`: two rows went with the "PPG ahead of odds" mark, which came off the pages (N105, R52). 120 with the two closed lines on the player card (`shorter-pages`).
+It goes with JANUARY_PLAN step 5. `readers.py` finds every reader in the code and fails if one isn't in the tables below, or if a row's reader is gone. Run it again the day of the switch: pages change until then. 116 readers on Dec 30, with `one-place` in. 118 on Dec 31 on `cuts-january`: two rows went with the "PPG ahead of odds" mark, which came off the pages (N105, R52). 120 with the two closed lines on the player card (`shorter-pages`). 124 on `board-job` (four tests).
 
 ## The marks, tier lines, years and words: one line (Dec 30, branch `one-place`)
 They are set once, in `model-facts.js`, for the original models and for 2.0. On the day: put `"two"` for `prospect`, `rookie`, `pick` and `season` in its `use` line, in the same commit as the files behind them. `young` stays `"one"` (gap 1).
@@ -140,7 +140,7 @@ Also: Prospects 2.0 had no refresh job until Dec 31 (`prospects_v3/refresh_board
 | `scripts/predraft/sync_boards.py` | One board rank for every page | Stays |
 | `scripts/predraft/seasons.py` | The dates both 2.0 builds and the draft list go by (N318) | The one file to edit in January (JANUARY_PLAN step 5) |
 | `scripts/predraft/refit.py` | Builds both 2.0 models and the draft list again | Run in January; reads the old rookie file only to compare games |
-| `scripts/predraft/snapshot_predraft.py` | Saves the class as it stood before the draft | Has to save 2.0's odds too, or 2027 can't be graded on what the page said |
+| `scripts/predraft/snapshot_predraft.py` | Saves the class as it stood before the draft | Saves 2.0's odds too since Dec 31 (`two`; `board-job`) |
 | `scripts/snapshot_class.py` | The class's snapshot at the draft | The same |
 | `scripts/y2/y2_model.py` | The old Year 2-3 odds | Gap 1; kept one offseason |
 | `scripts/y2/y2_stage2.py` | Second- and third-year men, week by week | Gap 1 |
@@ -155,6 +155,9 @@ Also: Prospects 2.0 had no refresh job until Dec 31 (`prospects_v3/refresh_board
 | `tests/predraft/check_combine_join.py` |  | Follow their page |
 | `tests/predraft/test_fetch_board.py` |  | Follow their page |
 | `tests/predraft/test_refresh_board.py` |  | Follow their page |
+| `tests/predraft/test_snapshot.py` |  | Follow their page |
+| `tests/site/prices.mjs` | The board the four draft checks run on after the draft | `prices.mjs board` once the files are rebuilt |
+| `tests/site/check_prices.mjs` |  | Follow their page |
 | `tests/proj/test_j7_lab.py` |  | Follow their page |
 | `tests/proj/test_jan_labs.py` |  | Follow their page |
 | `tests/proj/test_refit.py` |  | Follow their page |
