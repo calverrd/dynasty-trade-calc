@@ -1,0 +1,98 @@
+J115. 55309 player-weeks, 13 seasons 2013-2025, RB / WR / TE, Weeks 4 to the last but two, mended files; 5781 player-seasons; shipped files' rows 38423 (2016-2025)
+  mended rows that differ from mended: 0
+  ppg    rows that differ from mended: 55111
+  near   rows that differ from mended: 18222
+  live   rows that differ from mended: 55286
+
+Squared error over the six parts, and how much lower than the base rates at his position and that many weeks left
+   all n  55309 base 0.6464 | live 0.5956 (+7.9%) | mended 0.5619 (+13.1%) | ppg 0.5724 (+11.4%) | near 0.5607 (+13.3%)
+     2 n   4623 base 0.6969 | live 0.6681 (+4.1%) | mended 0.6596 (+5.4%) | ppg 0.6711 (+3.7%) | near 0.6499 (+6.7%)
+     3 n   4618 base 0.6343 | live 0.6070 (+4.3%) | mended 0.5609 (+11.6%) | ppg 0.5685 (+10.4%) | near 0.5615 (+11.5%)
+     4 n   4588 base 0.6004 | live 0.5873 (+2.2%) | mended 0.5237 (+12.8%) | ppg 0.5272 (+12.2%) | near 0.5188 (+13.6%)
+     5 n   4564 base 0.6413 | live 0.5995 (+6.5%) | mended 0.5544 (+13.5%) | ppg 0.5617 (+12.4%) | near 0.5544 (+13.5%)
+   6-9 n  18094 base 0.6425 | live 0.5780 (+10.0%) | mended 0.5499 (+14.4%) | ppg 0.5591 (+13.0%) | near 0.5499 (+14.4%)
+   10+ n  18822 base 0.6531 | live 0.5929 (+9.2%) | mended 0.5608 (+14.1%) | ppg 0.5755 (+11.9%) | near 0.5608 (+14.1%)
+
+LIVE: said and did, in 20-point steps
+     2 weeks left,   4623 player-weeks: NOT HONEST
+        top 6       off  1.1 on average,  5.0 at worst | 3 said 3 did (4314) | 28 said 23 did (231)
+        top 12      off  1.7 on average,  9.3 at worst | 4 said 5 did (3900) | 28 said 30 did (402) | 48 said 39 did (255)
+        top 24      off  1.9 on average,  4.7 at worst | 5 said 7 did (3034) | 29 said 30 did (686) | 47 said 46 did (482) | 68 said 63 did (385)
+        missed half off  8.6 on average, 22.4 at worst | 14 said 21 did (2010) | 28 said 25 did (1729) | 49 said 29 did (741) | 62 said 39 did (143)
+        missed half, men who played in their team's last game (4214): said 25.9, did 20.5
+     3 weeks left,   4618 player-weeks: NOT HONEST
+        top 6       off  0.3 on average,  1.9 at worst | 3 said 3 did (4290) | 28 said 26 did (247)
+        top 12      off  0.7 on average,  2.2 at worst | 4 said 4 did (3887) | 28 said 27 did (398) | 48 said 50 did (267)
+        top 24      off  0.6 on average,  2.7 at worst | 5 said 5 did (3010) | 29 said 29 did (696) | 47 said 48 did (478) | 68 said 70 did (395)
+        missed half off 11.7 on average, 33.3 at worst | 14 said 11 did (2046) | 28 said 15 did (1667) | 49 said 22 did (766) | 61 said 28 did (139)
+        missed half, men who played in their team's last game (4206): said 25.8, did 11.1
+     4 weeks left,   4588 player-weeks: NOT HONEST
+        top 6       off  0.2 on average,  2.1 at worst | 3 said 3 did (4259) | 28 said 30 did (252)
+        top 12      off  0.6 on average,  5.7 at worst | 4 said 4 did (3833) | 28 said 28 did (415) | 48 said 54 did (278)
+        top 24      off  1.5 on average,  7.5 at worst | 5 said 5 did (2990) | 29 said 26 did (662) | 47 said 49 did (505) | 68 said 76 did (401)
+        missed half off 15.2 on average, 41.4 at worst | 14 said 8 did (2043) | 28 said 11 did (1651) | 49 said 16 did (759) | 61 said 20 did (135)
+        missed half, men who played in their team's last game (4210): said 25.8, did 8.2
+     5 weeks left,   4564 player-weeks: NOT HONEST
+        top 6       off  0.2 on average,  2.7 at worst | 3 said 3 did (4233) | 28 said 31 did (250)
+        top 12      off  0.8 on average,  5.1 at worst | 4 said 4 did (3804) | 28 said 30 did (423) | 48 said 53 did (271)
+        top 24      off  1.1 on average,  5.1 at worst | 5 said 5 did (2962) | 29 said 28 did (673) | 47 said 49 did (491) | 68 said 73 did (407)
+        missed half off 10.9 on average, 33.3 at worst | 14 said 11 did (2051) | 28 said 16 did (1646) | 49 said 22 did (728) | 61 said 28 did (139)
+        missed half, men who played in their team's last game (4190): said 25.6, did 12.0
+   6-9 weeks left,  18094 player-weeks: NOT HONEST
+        top 6       off  0.2 on average,  4.0 at worst | 3 said 3 did (16872) | 29 said 29 did (735) | 51 said 55 did (438)
+        top 12      off  0.1 on average,  0.5 at worst | 3 said 3 did (14423) | 27 said 27 did (2306) | 48 said 48 did (867) | 68 said 69 did (422)
+        top 24      off  0.7 on average,  2.5 at worst | 4 said 4 did (11917) | 28 said 26 did (2303) | 48 said 48 did (1954) | 71 said 74 did (1506) | 88 said 87 did (414)
+        missed half off  7.1 on average, 21.6 at worst | 11 said 10 did (8607) | 28 said 19 did (6332) | 46 said 25 did (3103)
+        missed half, men who played in their team's last game (16483): said 22.5, did 12.9
+   10+ weeks left,  18822 player-weeks: NOT HONEST
+        top 6       off  0.3 on average, 11.9 at worst | 2 said 2 did (17307) | 28 said 30 did (866) | 48 said 48 did (480) | 69 said 57 did (169)
+        top 12      off  0.7 on average,  5.8 at worst | 3 said 3 did (15058) | 27 said 26 did (2423) | 48 said 50 did (721) | 67 said 62 did (367) | 83 said 80 did (253)
+        top 24      off  0.6 on average,  1.3 at worst | 5 said 5 did (12840) | 29 said 31 did (1945) | 47 said 47 did (1795) | 69 said 70 did (1390) | 86 said 85 did (852)
+        missed half off  7.3 on average, 26.1 at worst | 12 said 12 did (9693) | 28 said 20 did (5758) | 49 said 23 did (3371)
+        missed half, men who played in their team's last game (17405): said 23.2, did 14.2
+
+The three looks (difference in squared error, below 0 = the first is better; 98.3% range, seasons drawn)
+  1 mended against ppg                     -0.01052 [-0.01324, -0.00774], better in 13 of 13
+  2 near against mended, 2-5 weeks left    -0.00352 [-0.00489, -0.00202], better in 12 of 13
+  3 mended against live                    -0.03369 [-0.03891, -0.02866], better in 13 of 13
+  look 1: the Role Forecast earns its place
+  look 2: passes
+  look 3: January's rebuild goes on the mended files
+
+JANUARY'S BAR (near): said and did, in 20-point steps
+     2 weeks left,   4623 player-weeks: NOT HONEST
+        top 6       off  0.3 on average,  0.3 at worst | 3 said 3 did (4341) | 29 said 29 did (262)
+        top 12      off  0.7 on average,  4.8 at worst | 4 said 5 did (3809) | 28 said 30 did (509) | 47 said 43 did (287)
+        top 24      off  1.1 on average,  3.0 at worst | 6 said 6 did (2988) | 30 said 31 did (699) | 47 said 46 did (516) | 67 said 64 did (415)
+        missed half off  5.1 on average,  7.5 at worst | 14 said 22 did (2792) | 26 said 27 did (1712) | 44 said 46 did (119)
+        missed half, men who played in their team's last game (4214): said 19.1, did 20.5
+     3 weeks left,   4618 player-weeks: HONEST
+        top 6       off  0.0 on average,  0.2 at worst | 3 said 3 did (4326) | 29 said 29 did (230)
+        top 12      off  0.5 on average,  3.0 at worst | 4 said 4 did (3808) | 26 said 24 did (473) | 47 said 50 did (268)
+        top 24      off  0.3 on average,  0.8 at worst | 5 said 6 did (3039) | 29 said 30 did (671) | 48 said 47 did (448) | 69 said 69 did (416)
+        missed half off  2.0 on average,  5.4 at worst | 13 said 12 did (3421) | 26 said 20 did (1117)
+        missed half, men who played in their team's last game (4206): said 16.3, did 11.1
+     4 weeks left,   4588 player-weeks: HONEST
+        top 6       off  0.3 on average,  1.5 at worst | 2 said 3 did (4257) | 28 said 29 did (223) | 48 said 48 did (101)
+        top 12      off  0.3 on average,  4.7 at worst | 4 said 4 did (3871) | 29 said 30 did (383) | 49 said 48 did (219) | 67 said 72 did (111)
+        top 24      off  0.7 on average,  2.4 at worst | 4 said 5 did (2981) | 28 said 28 did (695) | 47 said 46 did (427) | 70 said 72 did (384) | 85 said 87 did (101)
+        missed half off  2.6 on average,  8.0 at worst | 11 said 10 did (3813) | 26 said 18 did (737)
+        missed half, men who played in their team's last game (4210): said 13.5, did 8.2
+     5 weeks left,   4564 player-weeks: HONEST
+        top 6       off  0.2 on average,  1.7 at worst | 2 said 2 did (4197) | 26 said 26 did (229) | 48 said 50 did (136)
+        top 12      off  0.4 on average,  2.0 at worst | 4 said 4 did (3815) | 27 said 29 did (359) | 48 said 48 did (258) | 68 said 66 did (128)
+        top 24      off  0.8 on average,  2.6 at worst | 4 said 5 did (2955) | 29 said 28 did (727) | 48 said 49 did (367) | 70 said 69 did (389) | 85 said 83 did (126)
+        missed half off  2.8 on average,  3.0 at worst | 10 said 13 did (3891) | 27 said 26 did (641)
+        missed half, men who played in their team's last game (4190): said 12.6, did 12.0
+   6-9 weeks left,  18094 player-weeks: HONEST
+        top 6       off  0.2 on average,  3.5 at worst | 3 said 2 did (16834) | 30 said 29 did (748) | 51 said 55 did (423)
+        top 12      off  0.2 on average,  1.8 at worst | 3 said 3 did (14480) | 28 said 28 did (2245) | 50 said 49 did (864) | 70 said 68 did (418)
+        top 24      off  0.3 on average,  4.7 at worst | 4 said 4 did (11787) | 27 said 27 did (2314) | 48 said 48 did (1953) | 71 said 72 did (1399) | 85 said 81 did (641)
+        missed half off  1.8 on average,  2.8 at worst | 11 said 13 did (13823) | 27 said 24 did (3633) | 44 said 44 did (638)
+        missed half, men who played in their team's last game (16483): said 14.8, did 12.9
+   10+ weeks left,  18822 player-weeks: HONEST
+        top 6       off  0.1 on average,  1.6 at worst | 2 said 2 did (17247) | 28 said 28 did (912) | 48 said 47 did (451) | 64 said 65 did (212)
+        top 12      off  0.1 on average,  5.7 at worst | 3 said 4 did (15503) | 28 said 28 did (1970) | 50 said 50 did (733) | 69 said 68 did (425) | 83 said 77 did (191)
+        top 24      off  0.5 on average,  1.7 at worst | 5 said 5 did (12534) | 29 said 30 did (2603) | 50 said 50 did (1461) | 71 said 69 did (1391) | 86 said 86 did (833)
+        missed half off  1.7 on average,  8.0 at worst | 12 said 13 did (13696) | 25 said 24 did (4558) | 45 said 38 did (568)
+        missed half, men who played in their team's last game (17405): said 15.7, did 14.2

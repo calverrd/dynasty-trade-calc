@@ -4920,7 +4920,8 @@
       const LW = F.season >= 2021 ? 18 : 17, W = Number(F.weeks) || 0, left = LW - W;
       if (left < 2) return null;   // (Dec 8, Gemini) Weeks 17-18: too few games left for a range, so no panel
       if (lastW < W - 2) return { out: true, left };
-      const b = left >= 10 ? '10+' : left >= 6 ? '6-9' : '2-5', t = FR.pos[pos][b];
+      const b = Object.keys(FR.bands || {}).find(k => left >= FR.bands[k][0] && left <= FR.bands[k][1]), t = b && FR.pos[pos][b];   // (J115) the file says how many weeks left each of its tables is for
+      if (!t) return null;
       const i = Math.max(0, Math.min(Math.round(((A.usageComp ?? A.usageProjRaw ?? A.usageProj) - t.lo) / FR.step), t.p.length - 1));   // comps were matched on the v2 forecast (rfComp)
       return { p: t.p[i], left, b };
     }
@@ -4937,7 +4938,7 @@
       const pj = pmnPj(p), back = pj && pj.v > 0 && pj.was;   // (Dec 22, Gemini) a tag left over from last week (injOf): the projection above has him playing
       const outNow = /^(Out|Doubtful)/i.test(inj) ? `<div class="text-[11px] font-semibold text-amber-700 dark:text-amber-300" data-pmnout="1">${back ? `Sleeper still lists him ${esc(inj)}, but has him back for Week ${PROJ.doc.week}.` : `He's listed ${esc(inj)}, and these odds don't count that.`}</div>` : '';
       const L = ['Top 6', '7–12', '13–24', '25–36', '37+', 'Missed half'];
-      return `<div class="pt-1.5 space-y-1" title="${esc(`From the 100 past ${pos}s (2016–2025) whose role and scoring were closest to his (${(A.usageComp ?? A.usageProjRaw ?? A.usageProj).toFixed(1)} PPG on the earlier Role Forecast, which this table was built and checked on) with ${r.b} weeks left: where they finished the rest of the season, ranked by PPR PPG among ${pos}s who played at least half the remaining weeks. Missed half = played fewer than half of them (injury, benching). Checked on seasons the table did not use: top-12 odds were within 4–5 points of what happened.`)}">
+      return `<div class="pt-1.5 space-y-1" title="${esc(`From the 100 past ${pos}s (${String(FR.seasons || '').replace('-', '–')}) whose role and scoring were closest to his (${(A.usageComp ?? A.usageProjRaw ?? A.usageProj).toFixed(1)} PPG on the earlier Role Forecast, which this table was built and checked on) with ${r.b} weeks left: where they finished the rest of the season, ranked by PPR PPG among ${pos}s who played at least half the remaining weeks. Missed half = played fewer than half of them (injury, benching). Checked on seasons the table did not use: top-12 odds were within 4–5 points of what happened.`)}">
           <div class="text-[10.5px] font-semibold uppercase tracking-wider ${PMN_MUT}">Rest of season · Weeks ${Number(F.weeks) + 1}–${Number(F.weeks) + r.left} · ${pos} finish (PPR)</div>${outNow}
           <div class="flex h-2.5 rounded-full overflow-hidden">${r.p.map((v, i) => (v ? `<i style="width:${v}%;background:${FR_COL[i]}"></i>` : '')).join('')}</div>
           <div class="flex flex-wrap gap-x-2.5 gap-y-0.5 pmn-mono text-[11px]">${r.p.map((v, i) => `<span class="inline-flex items-center gap-1"><i class="inline-block w-2 h-2 rounded-sm" style="background:${FR_COL[i]}"></i>${L[i]} <b>${v}%</b></span>`).join('')}</div>

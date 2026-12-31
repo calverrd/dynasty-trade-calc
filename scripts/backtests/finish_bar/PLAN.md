@@ -39,3 +39,29 @@ man; it is printed for men who played in their team's last game, not judged. Poi
 **Where I'd look hardest for my own error:** the same man is in a row every week, so rows aren't independent (hence seasons are drawn; 13 is few).
 
 Run: `python3 finish_bar.py OLD_ROOT NEW_ROOT` (roots with data/stats: the shipped files, the mended ones). `--selftest` first.
+
+## Result (one run, Dec 31 2026; out/run.txt)
+55,309 player-weeks, 13 seasons (2013-2025), 5,781 player-seasons, the mended files, every season graded by tables built without it.
+
+| Weeks left | Top 6 / 12 / 24: average miss, live | Missed half: said, did (men who played last game) | January's bar |
+|---|---|---|---|
+| 2 | 1.1 / 1.7 / 1.9 points (48 said, 39 did at top 12) | 26, 21 | not honest: not shown |
+| 3 | 0.3 / 0.7 / 0.6 | 26, 11 | honest |
+| 4 | 0.2 / 0.6 / 1.5 | 26, 8 | honest |
+| 5 | 0.2 / 0.8 / 1.1 | 26, 12 | honest |
+| 6-9 | 0.2 / 0.1 / 0.7 | 23, 13 | honest |
+| 10+ | 0.3 / 0.7 / 0.6 | 23, 14 | honest |
+
+| Look | Difference in squared error | 98.3% range | Better in | Rule |
+|---|---|---|---|---|
+| 1. mended against plain points a game | -0.01052 | -0.01324 to -0.00774 | 13 of 13 | **the Role Forecast earns its place** |
+| 2. near against mended, 2-5 weeks left | -0.00352 | -0.00489 to -0.00202 | 12 of 13 | **passes** |
+| 3. mended against live | -0.03369 | -0.03891 to -0.02866 | 13 of 13 | **January's rebuild goes on the mended files** |
+
+**The finish odds are right; "Missed half" isn't, by about double.** The shipped table was built on files that leave out most games without a touch, so a man who
+played without one counted as missing. It is what makes the live bar fail at every number of weeks left. The mended files put it right.
+**Two weeks left:** the new bar misses the rule by a tenth of a point (missed half 5.1 off on average, 5 allowed). The rule was filed, so it isn't shown there.
+**My guesses:** right on look 1 (by more than "a little") and look 2; wrong on look 3 (not level) and on where the bar is honest: I put the fault at two weeks only.
+
+**January:** `build_ranges.py` builds it this way from Dec 31 on (branch cuts-january): seasons from 2013, 10+ and 6-9 as before, 5, 4 and 3 weeks left each with a table
+of its own, none for 2. It is to be run after the mended season files are in and 2026 is final, with `--grade`, and the card's sentence gets the new numbers.

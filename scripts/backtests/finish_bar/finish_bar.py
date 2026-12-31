@@ -96,7 +96,8 @@ def selftest(old_root, new_root):
     B.ROOT = old_root; got = []; g0 = B.grade; B.grade = lambda rows: got.extend(rows); av = sys.argv; sys.argv = ["x", old_root, "--grade"]
     try: B.main()
     finally: B.grade = g0; sys.argv = av
-    mine = [(r[0], B.band(r[1]), r[2], r[4], r[5]) for y in range(2016, 2026) for r in rows_of(old_root, y)]; got = [r for r in got if r[4] >= 2016]; ok(f"the rows are the builder's own ({len(mine)})", mine == got); print(f"{n} of {n}")
+    mine = [(r[0], B.band(r[1]), r[2], r[4], r[5]) for y in range(2016, 2026) for r in rows_of(old_root, y)]; got = [(r[0], r[1] if isinstance(r[1], str) else B.band(r[1]), *r[2:]) for r in got if r[4] >= 2016];   # (after the run) the builder's rows carry the weeks left since J115
+    ok(f"the rows are the builder's own ({len(mine)})", mine == got); print(f"{n} of {n}")
 if __name__ == "__main__":
     st = "--selftest" in ARGS; A = [os.path.expanduser(a) for a in ARGS if a != "--selftest"]; assert len(A) == 2, __doc__
     (selftest if st else main)(*A)

@@ -51,8 +51,8 @@ async function league(n, sf) {
   for (let i = 1; i <= N; i++) out = out.concat(JSON.parse(await ev(`(() => { try { switchTab('calc'); } catch (e) { /* */ }
     let s = ${i} * 7919 + 13; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, one = a => a[Math.floor(rnd() * a.length)], out = [];
     const RX = /(Take it|Lean yes|Coin flip|Lean no: counter|Pass)/;
-    const read = () => { renderCalc(); const y = document.querySelector('.take-you'); if (!y) return null; const pills = [...document.querySelectorAll('#tradeTake .grid > div > div:first-child > span:last-child')].map(x => x.textContent.trim()).filter(x => RX.test(x));
-      return { t: y.textContent.replace(/\\s+/g, ' ').trim(), me: (y.textContent.replace(/\\s+/g, ' ').match(/\\): (Take it|Lean yes|Coin flip|Lean no: counter|Pass)\\./) || [])[1], them: pills[1], btn: y.querySelector('[data-flipadd]') }; };
+    const read = () => { renderCalc(); const y = document.querySelector('.take-you') || { textContent: '', querySelector: () => null }; const pills = [...document.querySelectorAll('#tradeTake .grid > div > div:first-child > span:last-child')].map(x => x.textContent.trim()).filter(x => RX.test(x));
+      const said = (y.textContent.replace(/\\s+/g, ' ').match(/\\): (Take it|Lean yes|Coin flip|Lean no: counter|Pass)\\./) || [])[1]; return { t: y.textContent.replace(/\\s+/g, ' ').trim(), me: pills[0], same: !said || said === (pills[0].match(RX) || [])[1], them: pills[1], btn: y.querySelector('[data-flipadd]') }; };
     for (let k = 0, tries = 0; k < 40 && tries < 4000; tries++) {
       const a = one(owners), b = one(owners.filter(x => x !== a)), top = o => T[o].ids.map(id => P[id]).filter(p => p && !p.pick && V[p.id] > 1000).sort((x, y) => V[y.id] - V[x.id]).slice(0, 12);
       const ta = top(a), tb = top(b), A = new Set(), B = new Set(), na = 1 + (rnd() < .4), nb = 1 + (rnd() < .4); while (A.size < na) A.add(one(ta).id); while (B.size < nb) B.add(one(tb).id);
@@ -62,7 +62,7 @@ async function league(n, sf) {
       const sum = X => [...X].reduce((t, id) => t + V[id], 0), va = sum(A), vb = sum(B); if (Math.abs(va - vb) > .3 * Math.max(va, vb)) continue;
       k++; ME = a; activeLeague.me = a; st.tA = a; st.tB = b; const set = (X, more = []) => [...X, ...more].map(id => ({ id, via: '' })); st.A = set(A); st.B = set(B);
       const r0 = read(); if (!r0 || !r0.me) continue;
-      const o = { t: r0.t, me: r0.me, old: /flip it to Take it/.test(r0.t), sum: /more value|flip it/.test(r0.t), none: /No single pick they own/.test(r0.t), said: (r0.t.match(/makes it a (Take it|Lean yes) for you/) || [])[1], pass: /Their side then reads as a Pass/.test(r0.t), deal: inDeal ? (P[inDeal].alt ? P[inDeal].tier : 'Mid') : '' };
+      const o = { t: r0.t, me: r0.me, same: r0.same, old: /flip it to Take it/.test(r0.t), sum: /more value|flip it/.test(r0.t), none: /No single pick they own/.test(r0.t), said: (r0.t.match(/makes it a (Take it|Lean yes) for you/) || [])[1], pass: /Their side then reads as a Pass/.test(r0.t), deal: inDeal ? (P[inDeal].alt ? P[inDeal].tier : 'Mid') : '' };
       const copies = x => (T[b].pk || []).filter(([y]) => y === x).length - (inDeal && base(inDeal) === x ? 1 : 0);   // how many of it they still have to give
       const pks = [...new Set((T[b].pk || []).map(([x]) => x))].filter(x => V[x] > 0 && copies(x) > 0).sort((x, y) => V[x] - V[y]);
       if (r0.btn) { const id = +r0.btn.dataset.flipadd; o.v = V[id]; o.left = copies(id); r0.btn.click(); const r1 = read(); o.me1 = r1 && r1.me; o.them1 = r1 && r1.them; o.inTrade = st.B.some(e => e.id === id) && st.B.length === B.size + 1; }
@@ -102,6 +102,7 @@ if (COUNT) {
 const said = g(o => o.said), none = g(o => o.none);
 ok(`A. the card reads what the line promised after the click (${said.length} trades: ${by(said, o => o.said)})`, said.length && said.every(o => o.inTrade && o.me1 === o.said), JSON.stringify(said.find(o => o.me1 !== o.said || !o.inTrade)));
 ok(`A. their side reads as a Pass after it only when the line says so (${said.filter(o => o.pass).length} of ${said.length})`, said.length && said.every(o => (o.them1 === 'Pass') === o.pass), JSON.stringify(said.find(o => (o.them1 === 'Pass') !== o.pass)));
+ok(`A. the sentence and the tile over it give the same call (${all.length} trades)`, all.length && all.every(o => o.same), JSON.stringify(all.find(o => !o.same)));
 const dealt = said.filter(o => o.deal), twice = said.filter(o => !(o.left > 0));
 ok(`D. a pick already in the deal isn't offered again (${dealt.length} offers with one in it: ${by(dealt, o => o.deal)})`, ['Early', 'Mid', 'Late'].every(t => dealt.some(o => o.deal === t)) && !twice.length, JSON.stringify(twice[0]));
 const wrong = said.filter(o => o.all.some(([v, me, them]) => (o.pass ? yes(me) && (v < o.v || them !== 'Pass') : v < o.v && yes(me) && them !== 'Pass')));

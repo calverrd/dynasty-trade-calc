@@ -109,7 +109,8 @@ Runs beside step 3; the two share nothing. **Order inside it** (Fable, Dec 30): 
 3. **The refit, once, with what passed:** stack_lab's README has the order (`fetch.py`, the build steps, `export_model.py`, `role_v3/role_export.py`, `sched_edge_v2/se_final.py`, `kdst_v2/forms.py fit`, then the three fixtures). By the floor,
    `se_final.py` and `forms.py fit` start in 2011. Then R67's leftover, the weather table from 2011 (R79), and the K and D/ST range constants from 2011 (R74).
 4. **The rest-of-season model** from 2011 against 2016 (J83: `ros_start/lab.py RAW OUT --real`), then its refit with 2026 in it.
-5. J84 (`usage_moves/jan2026.py REPO --real RAW/games.csv`), then **rebuild the stats files of 2016-2025** (`scripts/build_stats.py RAW data/stats --rebuild`) and `finish-ranges.json`.
+5. J84 (`usage_moves/jan2026.py REPO --real RAW/games.csv`), then **rebuild the stats files of 2016-2025** (`scripts/build_stats.py RAW data/stats --rebuild`), then the player card's rest-of-season bar (J115, `scripts/backtests/finish_bar/`): `scripts/report/build_ranges.py . --grade`, its numbers into `GRADE` and into
+   index.html's "Rest-of-season finish ranges" line (13.5% / 14.0% on 2013-2025; "Missed half" said against did is in the printout now), then `build_ranges.py .`. **Only on the mended files:** on the old ones "Missed half" runs about double. The page reads the weeks left from the file, so it shows no bar with 2 weeks left.
 6. **Reports, no pass or fail:** the injury rules (J5), the signal log (J14), the Strong role split (J10): runbook steps 12, 13 and 15, all practised. PropLine: step 2, practised.
 
 ## Step 5. The 2.0 pages replace the originals
