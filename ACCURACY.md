@@ -6,12 +6,12 @@ Dec 31 2026. The owner asked for this on the night of Dec 30: "There are a lot o
 
 | | |
 |---|---|
-| Tested | 156 |
-| Partly tested | 139 |
+| Tested | 157 |
+| Partly tested | 138 |
 | Never tested | 31 |
 | Just a fact (a score, a price, a schedule) | 74 |
-| **Keep** | 221 |
-| **Tuck away** (behind a tap) | 125 |
+| **Keep** | 222 |
+| **Tuck away** (behind a tap) | 124 |
 | **Cut** | 54 |
 
 "Keep", "tuck away" and "cut" are advice. **Nothing comes off the site until the owner says yes.**
@@ -35,8 +35,8 @@ Weakest first. Each is on the live site today.
 | Page | What it says | What's true | What I'd do |
 |---|---|---|---|
 | Stats, Projections | The full number beside "was Out" (early in the week) | Players shown this way have scored about half of it: 27 of 45 played. The Cheat Sheet already gives them half. | Keep the tag, use half (decided after Week 18) |
-| Trade Calc | "Ahead about X% after 2 years" | Comes from made-up trades. In 1,287 real ones the side it liked scored more half the time. | Cut the percent |
-| Trade Calc | Take it / Lean yes / Pass | It works, but it isn't the best we have: a plain look at your lineup picked better trades in 7 of 9 summers. | Rebuild it around the lineup in January |
+| Trade Calc | "Ahead about X% after 2 years" | True of price, but it doesn't say so. About points it says nothing: in 1,287 real trades the side it liked scored more half the time. | Cut the percent, keep "edge in 2 years" |
+| Trade Calc | Take it / Lean yes / Pass | Fine for a contender: Take it helped 61 times in 100, Pass 34. For a rebuilder the words say little: 58 and 46. | Show the chance itself (draft ready, for after Week 18) |
 | Trade Calc | "Might be rejected" and "likely rejected" | More than half (57%) of the trades people really accepted cross that line. | Move the line, cut the second one |
 | Trade Calc | Auto adjustment from your league's own trades | It changed the grade on 64% of trades and made it no better. Leagues don't have a price of their own. | Cut, and use one setting |
 | League | Best trade fit, and the 0 to 100 Fit score | No better than picking a team at random for a contender; a lean for a rebuilder. | Cut the score, keep "who needs what" |
@@ -66,6 +66,7 @@ Weakest first. Each is on the live site today.
 | Number | How it did |
 |---|---|
 | The plain stats | About 3.1 million of them rebuilt from the official play-by-play files tonight. More than 99.9% the same: box scores, points, snap shares, ranks, schedules, prices. The ones that were off are at the top of this page. |
+| Trade Calc: edge in 2 years | What a trade will be worth later. On 50,400 made-up trades at past prices it said -24 to +24% and -26 to +26% came true, on average. A single trade can land far off. |
 | Weekly projections | Closer than Sleeper's: right order in 57.3% of close start or sit calls, Sleeper 55.9%. 5 of 5 seasons. |
 | Start or sit percentages | Said 52, 56, 60 and 73%. Happened 52, 56.5, 60 and 73%. |
 | Matchup win chances | Said 71%, it was 71%, and so on up the scale. |
@@ -82,7 +83,7 @@ Weakest first. Each is on the live site today.
 
 ## What hasn't been checked
 
-- Tonight's tests (REGISTER J96 to J100) were each run once, with the plan and the pass rule written down first. The second model hasn't read them yet.
+- Tonight's tests (REGISTER J96 to J100, J102 and J103) were each run once, with the plan and the pass rule written down first. The second model hasn't read them yet.
 - The plain stats were rebuilt from outside files on Dec 31 (what was off: `scripts/backtests/past_games/README.md` on branch `past-seasons`). Not reachable: a man on the field without a stat in 2011 and 2012, live prices, the real leagues.
 - The list itself was made by four readers, one for each part of the site. Their figures were spot-checked against the test records, not all of them.
 - "Tested" means somebody held it against what happened. It doesn't mean it passed: read the result beside it.
@@ -93,25 +94,24 @@ Weakest first on each page.
 
 ## Trade Calc
 
-40 numbers: keep 16, tuck away 16, cut 8.
+40 numbers: keep 17, tuck away 15, cut 8.
 
 | Number | What it tells you | Tested | What the test said | Needed? |
 |---|---|---|---|---|
 | Auto adjustment strength (KTC x1.00, Blend x0.50, FC x0.15, then moved by your league's … | The calculator turns the star bonus up or down to match how your league has traded. | Yes | No difference: Auto 1.217, plain 1.00 1.219 (-0.002 [-0.006, +0.002]). It had moved the grade for 64% of the deals, to anywhere from 0.71 to 1.28. Only 0.2% of the spread between deals is between leagues; | **Cut.** It changes grades from league to league with no gain; the flat setting is as good and easier to explain (already January's candidate). |
-| "in simulated player trades like this, ahead about X% after 2 years" | The chance the deal looks good on price two years from now. | Partly | Held-out log loss 0.6527 vs 0.6549. At a +25% edge the seasons ran 65-73%. On 1,287 real trades the favoured side was ahead on points 50%. | **Cut.** A percent this exact invites trust that real trades did not back up. |
 | "likely rejected" / "a real chance of being accepted" | A guess at whether the other team says yes, from our own score for their side. | No | No result exists. | **Cut.** Two guesses about acceptance on one page, neither testable. |
 | "Safe to send" / "Lopsided your way" / "Split market" / "Might be rejected" | A guess at how the other manager will take your offer. | Partly | 57% of trades people accepted would have been flagged on both sources (50% of the newest 40); 8% were past 50%. A 44% / 36% line would flag 12% of accepted trades. | **Tuck away.** It changes whether you send an offer, on a line most real trades cross. |
 | Playoffs / bye / title odds, before and after | How the trade moves your chance to make the playoffs or win it all. | No | The size of the move is not tested. Base odds against a records-only read: Playoffs +5.6%, Bye +7.1%, Title -0.1%. The lineup term the trade moves could not be backtested. | **Tuck away.** It feels like the strongest reason to trade and is the least tested; drop the title odds. |
 | Rookie pick prices, including 1.01 and rounds 5+ | What a rookie pick costs, read off a line drawn through the early, middle and late price of each round. | Partly | The 1.01 went for 1.36 times the page's price [1.25, 1.50]; 1.03-1.12 for 1.08 [1.02, 1.16]. Future firsts sold at 0.89 [0.85, 0.92] and 0.94 [0.92, 0.97], seconds 0.93 and 0.85. Rounds 5 and later: shape not fitted. | **Keep.** Picks are in most dynasty trades; the 1.01 needs its own price. |
-| The call: Take it / Lean yes / Coin flip / Lean no / Pass (and its score) | Our overall advice: a points total for price, this season, the next two years, team fit, roster spots and age. | Yes | Contenders +0.24 [+0.20, +0.29], but the lineup read alone +0.29 [+0.26, +0.33], better in 7 of 9 summers. | **Keep.** It is the page's main advice, so it should be rebuilt around the part that worked (your lineup). |
 | Check mark: "Passes the offer check under KTC, FantasyCalc and Blend" | The offer is inside our fairness lines on every price list. | Partly | See the offer check: 57% of accepted trades would fail it. | **Cut.** Same weak line a second time. |
 | Playoff odds change per idea | How each idea would move your playoff chances. | No | Not tested; the tooltip says so (8039). | **Cut.** Untested, slow to fill in, and repeats the strip. |
 | FAIR / SLIGHT EDGE / LOPSIDED | A word for the size of the price gap: 5% is fair, past 12% is lopsided. | Partly | 86% of accepted trades are past 12% on KTC's grade, partly because it charges for the best player even one for one (5,000 for 4,800 reads as 19%). 57% of 389 were past it on both sources, 8% past 50%. | **Tuck away.** The headline percent already says it, and the word is too strong at 12%. |
-| Hold (edge in 2 years) and its small change | Who is ahead in two years if players age in value the way past players did. | Yes | Simulated value: 58% / 61% after 1 / 2 years (shuffled ages 51% / 50%). KTC prices: 60% / 62%. Real trades, points: the favoured side scored more 50% (+0.5%). As a part of the card for contenders: +0.020, no sign; | **Tuck away.** It is about resale value, not points, and only a rebuilder needs it. |
 | Reasons with points: positional fit, roster spots, league depth, pick timing, sources … | Why the call came out as it did, each with the points it added or took away. | Partly | Fit +0.059 for contenders (9 of 9), +0.002 for rebuilders (4 of 9). Roster 8 and 7 of 9, depth 4 and 7 of 9: no sign either way. Age +0.261 for rebuilders (9 of 9), +0.251 for contenders (6 of 9, no sign). | **Tuck away.** Fit and age are useful words; the untested parts should lose their points. |
 | Closest / Upgrade Young-Core / Chance at a Hit / Rebuild / Win-Now | What kind of trade you want it to look for. | Partly | Win-Now -0.01 against Closest, Rebuild +0.05: none passed. Chance at a Hit +0.94% for rebuilders against +0.48%, but on the 2.0 odds, not this page's, and the other team lost 0.06%. Upgrade Young-Core was never run. | **Tuck away.** Five choices where the default does as well as any; keep Closest and, once on the 2.0 odds, Chance at a Hit. |
 | Chips: Hold, Hit, Even / Edge / Pay, You / Them verdicts | The verdict card's tiles in small, for each idea. | Partly | See Hold, Hit and the call. Four or more chips an idea. | **Tuck away.** One verdict and the lineup change are enough on a small card. |
+| The call: Take it / Lean yes / Coin flip / Lean no / Pass (and its score) | Our overall advice: a points total for price, this season, the next two years, team fit, roster spots and age. | Yes | For a contender the words mean something: Take it helped his season 61 times in 100, Lean yes 55, Coin flip 48, Lean no 42, Pass 34. For a rebuilder they say little: 58, 58, 51, 49, 46 over the two seasons after. | **Keep.** Show the chance itself in place of the points total (draft ready; decided after Week 18). |
 | Market | The price gap again, from your side. | Partly | One card point of value went with -0.008% real points for contenders (4 of 9 summers) and -0.030 for rebuilders: no sign either way. These were near-even trades. | **Cut.** It repeats the headline a few inches above. |
+| "in simulated player trades like this, ahead about X% after 2 years" | The chance the deal looks good on price two years from now. | Yes | True of price: within 5 in 100 of what happened at every step from 25 to 70 (5 to 11 too sure in 2015 to 2017). It says nothing about points. | **Cut.** The edge above it says the same; two numbers for one thing. |
 | "Young-core edge", expected hits, average odds | The same young-player odds as the Hit tile, with the names. | Partly | Same sum as the Hit tile: works, about 10% low. | **Cut.** The same number twice on one page. |
 | Mixed market | The two price lists disagree by 20 points or more on this trade. | No | No test found of whether a gap between the sources predicts anything. | **Cut.** The source chips already show it. |
 | Average age; "Est. in 2 yrs" | How old each side is, and what it might be worth in two years. | Partly | See the Hold tile | **Tuck away.** The Hold tile already uses it. |
@@ -123,6 +123,7 @@ Weakest first on each page.
 | Value adjustment (+N) | Extra credit to the side getting the single best player, because two good players are not the same as one great one. | Partly | Copying: RMSE 10 points, largest miss 31, none on the wrong side. Best-player side ahead 48% after 1 year, 48-50% after 2 (no lean). | **Keep.** It decides who wins every uneven trade, and the long-run check found no lean. |
 | "X wins by N (x%)" / "Fair Trade (x% gap)" | How far apart the two sides are at today's prices, after the star bonus. | A fact | The market's winner scored more 50% of the time (+1.2%). | **Keep.** It is the calculator's basic answer. |
 | Who wins on each source | The same trade scored three times, once per price list. | Partly | Leagues do not lean to a source: -0.018 on 9,950 pairs. "never scored here: agree, picks" in the trade-card replay. | **Keep.** Seeing both price lists is a real negotiating fact; drop Blend as a third chip. |
+| Hold (edge in 2 years) and its small change | Who is ahead in two years if players age in value the way past players did. | Yes | True of price: over 50,400 made-up trades at past prices it said -24 to +24% and -26 to +26% came true on average. One trade is typically off by about 50 points. It says little about who scores more: 50% in 1,287 real trades. | **Keep.** The one number that says what a deal will be worth. Belongs beside the chance of more points. |
 | "To flip it to Take it, ask for about +N more" / Closest fix | How much more to ask for before our card says yes. | No | No test of its own; it inherits the card's (0.24 / 0.13) and prices "1 point per 1%". | **Keep.** A concrete counter-offer is what a user wants next. |
 | Suggested trades | Trades the page thinks help your team and that the other side might take. | Yes | Rebuilders +0.5% points over the next two seasons (9 of 9 summers), contenders +0.8% this season (8 of 9), against +0.1% and -0.3% for any trade in the same price window. Two summers later 18% ahead at the market. | **Keep.** The one feature that finds trades for you, and it beat chance. |
 | Share bar, raw and adjusted totals | The same price gap drawn as a bar and written as two sums. | A fact | arithmetic on the values above | **Tuck away.** A third way of saying the headline. |
