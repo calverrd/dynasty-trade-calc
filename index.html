@@ -12057,11 +12057,12 @@
       const rankIn = (cat, v) => 1 + owners.filter(o => o !== them && (before[o][cat] || 0) > v).length;
       // their position rooms that climb in the league (kept internal; only the room name reaches the message)
       const ups = ['QB', 'RB', 'WR', 'TE'].map(c => [c, rankIn(c, before[them][c] || 0) - rankIn(c, themAfter[c] || 0)]).filter(([, d]) => d > 0).sort((a, b) => b[1] - a[1]);
-      const nowGain = HAS_RDV() ? (themAfter.NOW || 0) - (before[them].NOW || 0) : 0;
-      const myNowGain = HAS_RDV() && meAfter && before[me] ? (meAfter.NOW || 0) - (before[me].NOW || 0) : 0;
+      // a lineup that gains under 1 in 100 of its redraft value hasn't been "upgraded", and nobody "needs" that spot (Dec 31, N317): 1 in 8 of these lines said so
+      const gain = (was, is) => (HAS_RDV() && was && is && (is.NOW || 0) - (was.NOW || 0) >= 0.01 * (was.NOW || 0) ? (is.NOW || 0) - (was.NOW || 0) : 0), nowGain = gain(before[them], themAfter), myNowGain = gain(before[me], meAfter);
       const arch = teamArchetype(them).archetype;
       const ageOf = ids => { let a = 0, v = 0; ids.forEach(id => { const p = P[id]; if (p && !p.pick && p.age) { a += p.age * (V[id] || 0); v += V[id] || 0; } }); return v ? a / v : null; };
-      const pickIn = recv.some(id => P[id]?.pick), youngIn = ageOf(recv), oldOut = ageOf(mine);
+      // more in picks than he sends: a 3rd for his 1st isn't "future draft capital" (Dec 31: 4 in 10 of those lines were wrong)
+      const pkV = ids => ids.reduce((t, id) => t + (P[id]?.pick ? V[id] || 0 : 0), 0), pickIn = pkV(recv) > pkV(mine), youngIn = ageOf(recv), oldOut = ageOf(mine);
       const younger = youngIn && oldOut ? youngIn < oldOut - 1 : false;
       const pd = playoffData(), state = pd?.state, wk = Number(state?.week) || 0, regEnd = pd?.regEnd || 14;
       const inSeason = state ? state.season_type === 'regular' && wk >= 1 && wk <= regEnd : null;

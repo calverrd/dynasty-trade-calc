@@ -44,4 +44,10 @@ It took any pick that left up to 1.5 times the Fair range, and filled up with pi
 tried in the trade. When nothing it owns gets the deal inside the range it says "Closest", with the gap that piece leaves (60 of 666), or nothing (129, all too far apart for one pick). Without teams it offers picks, as before,
 but only ones that make it fair. The rows of the two columns aren't the same trades to the last one: the second count has one of their picks in the deal one time in three.
 
-`tests/site/check_flip_ask.mjs` holds both (19 checks; in site-checks.yml).
+## "Copy trade note" (the same day)
+The note you paste for the other manager says what the trade does for his team. On 1,080 made-up trades, a pick on either side 6 times in 10:
+
+- "adds future draft capital" stood in 625, and in 238 of them he was sending as much in picks or more. It looked only at whether he got one. Now he has to come out ahead in picks.
+- "gives you an immediate weekly lineup upgrade" (or the same for the stretch run or next season) stood in 344, 43 of them with a lineup less than 1% better. "Filling a spot I need right now": 58 of 398 the same way. Now 1% is the least (N317).
+
+`tests/site/check_flip_ask.mjs` holds all three (20 checks; in site-checks.yml).

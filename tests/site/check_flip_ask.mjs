@@ -6,6 +6,8 @@
 //   C. the line comes up on the trades it's for, both kinds of line turn up, and no sum ("about +N more value") is left
 //   E. "Balance by adding to Side X": every piece offered is one that team owns and doesn't send already, and after a tap the trade reads FAIR; "Closest" comes up only when nothing it owns does that,
 //      with the gap it says; without teams the picks offered do the same
+//   F. "Copy trade note": it says the other team's lineup gets better, its draft capital grows or your lineup fills a need only when the trade does that (1% of the lineup's redraft value or more; more in picks
+//      than they send), on trades with picks both ways
 // Negative control: BASE=1 counts the old line instead (on a tree before Dec 31): the pick it named gave a Take it in about 3 of 10 (scripts/backtests/flip_ask/README.md); A and C fail there.
 // Usage: PW_MODULE=<playwright> [CHROME_PATH=<chrome>] OFFLINE=1 [TEAMS=12] [SF=0] [N=6] node tests/site/check_flip_ask.mjs [repo root]
 import http from 'http'; import fs from 'fs'; import path from 'path';
@@ -75,12 +77,21 @@ async function league(n, sf) {
       out.push(o);
     }
     st.A = []; st.B = []; renderCalc(); return JSON.stringify(out); })()`)));
+  NOTES.push(...JSON.parse(await ev(`(() => { let s = 4242; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, one = a => a[Math.floor(rnd() * a.length)], out = [], pks = o => (T[o].pk || []).map(([x]) => x).filter(x => V[x] > 0);
+    for (let k = 0, tries = 0; k < 150 && tries < 9000; tries++) {
+      const a = one(owners), b = one(owners.filter(x => x !== a)), top = o => T[o].ids.map(id => P[id]).filter(p => p && !p.pick && V[p.id] > 1000).sort((x, y) => V[y.id] - V[x.id]).slice(0, 14), A = new Set([one(top(a)).id]), B = new Set([one(top(b)).id]); if (rnd() < .6) A.add(one(pks(a))); if (rnd() < .6) B.add(one(pks(b)));
+      const sum = X => [...X].reduce((t, id) => t + V[id], 0), va = sum(A), vb = sum(B); if (Math.abs(va - vb) > .12 * Math.max(va, vb)) continue;
+      k++; ME = a; activeLeague.me = a; st.tA = a; st.tB = b; st.A = [...A].map(id => ({ id, via: '' })); st.B = [...B].map(id => ({ id, via: '' }));
+      const now = (o, cut, add) => { const f = L => teamStrength(L, []).NOW || 0, b0 = f(T[o].ids); return (f(T[o].ids.filter(x => !cut.has(x)).concat([...add].filter(x => !P[x].pick))) - b0) / Math.max(b0, 1); }, pv = X => [...X].reduce((t, x) => t + (P[x].pick ? V[x] : 0), 0);
+      out.push({ t: buildPitch(), his: now(b, B, A), mine: now(a, A, B), picks: pv(A) - pv(B) });
+    }
+    st.A = []; st.B = []; renderCalc(); return JSON.stringify(out); })()`)));
   ok(`${n} teams, ${sf ? 'superflex' : '1QB'}: no error while trading`, !errs.length, errs.join(' | '));
   await ctx.close();
   return out;
 }
 const SHAPES = process.env.TEAMS ? [[+process.env.TEAMS, process.env.SF !== '0']] : [[12, true], [12, false], [24, true]];
-let all = [];
+let all = []; const NOTES = [];
 for (const [n, sf] of SHAPES) all = all.concat((await league(n, sf)).map(o => ({ ...o, tag: `${n}${sf ? 'sf' : '1qb'}` })));
 const g = f => all.filter(f), yes = c => c === 'Take it' || c === 'Lean yes', by = (L, f) => JSON.stringify(L.reduce((c, o) => (c[f(o)] = (c[f(o)] || 0) + 1, c), {}));
 if (COUNT) {
@@ -105,6 +116,8 @@ ok('E. each is one that team has to give, on the side that is short', [...on, ..
 ok(`E. "Closest" (${near.length}) only when no pick of theirs makes it fair, with the gap it says`, near.length && near.every(x => x.list.length === 1 && !x.could && x.list[0].b !== 'FAIR' && Math.abs(x.list[0].g - x.list[0].gap) < .06), JSON.stringify(near.find(x => x.could || x.list.length !== 1 || Math.abs(x.list[0].g - x.list[0].gap) >= .06)));
 ok(`E. nothing offered (${E.length - on.length - near.length}): no pick of theirs would do it`, E.filter(x => !x.list.length).every(x => !x.could), JSON.stringify(E.find(x => !x.list.length && x.could)));
 ok(`E. without teams (${Eb.length} trades): the picks offered make it FAIR too`, Eb.some(x => x.list.length && !x.closest) && Eb.filter(x => !x.closest).every(x => x.list.every(c => c.b === 'FAIR')), JSON.stringify(Eb.find(x => !x.closest && x.list.some(c => c.b !== 'FAIR'))));
+const says = (re, f) => { const L = NOTES.filter(o => re.test(o.t)); return [L.length, L.find(o => !f(o))]; }, F1 = says(/stronger for next season|stretch run|weekly lineup/, o => o.his >= .0099), F2 = says(/draft capital/, o => o.picks > 0), F3 = says(/filling a spot I need/, o => o.mine >= .0099);
+ok(`F. ${NOTES.length} trade notes: ${F1[0]} say the other lineup gets better, ${F2[0]} that he gains picks, ${F3[0]} that you fill a need, and each is so`, F1[0] > 20 && F2[0] > 20 && F3[0] > 20 && !F1[1] && !F2[1] && !F3[1], JSON.stringify([F1[1], F2[1], F3[1]]));
 const no = g(o => (o.me.startsWith('Lean no') || o.me === 'Pass')), shown = no.filter(o => o.said || o.none);
 ok(`C. the line comes up on ${shown.length} of ${no.length} trades that are a no for you, with a pick that leaves them content and with one that doesn't`, shown.length >= .5 * no.length && said.some(o => o.pass) && said.some(o => !o.pass), `${shown.length} of ${no.length}`);
 ok('C. no sum is left on the card', all.length && !g(o => o.sum).length, JSON.stringify(g(o => o.sum)[0]));
