@@ -89,6 +89,9 @@ changes in this plan:
   has words. On the redraft Stats page orange also marks "yours", an age band and a tier today: step 1b gives those three another mark, and from then on an orange thing is something to press or something switched on.
 - **One sheet of its own,** loaded only by the redraft and keeper pages. The dynasty sheets aren't edited. A first draft (scratch, Dec 30) was tried on the site's Trade Calc, Trade Chart and Pre-Season tab:
   the pages are plain enough that one sheet does most of it. Position marks and the player rows need small markup changes.
+- **Drawn Dec 31 (branch `orange-look` e67f2813, held).** Two things are not as written above. "Yours" stays orange, as words or a tint, because the dynasty pages mark it in their own blue; the age band
+  and the tier line are violet. And the open section in the bottom bar is a lit block, as on the dynasty phone bar, not orange words. No markup had to change. These pages were always light; they now follow the
+  dynasty pages' light or dark switch (my recommendation, shown to the owner). Safari's engine hasn't drawn it yet.
 - **Always on there,** as Glass is on that site today. The dynasty pages' New layout switch comes out after Week 18; their Glass switch (off unless pressed) is still an open question
   (JANUARY_PROCESS section 19, points 1 and 5). Until it is answered, a redraft league opens in glass and a dynasty one in whatever that switch says, in the same site.
 
