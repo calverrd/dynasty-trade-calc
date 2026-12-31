@@ -56,3 +56,13 @@ Fable got every number of the run again with its own code, and found the pass we
 **The word stays "a lead":** January reads the class of 2024 with exact heights and the same lines.
 
 **The repair checked (Fable, Dec 30 2026: READY).** The 17 changed labels are right, read one by one against the saved tables. It passes as filed with A.J. Green as an alpha (x2.47 [1.32, 5.10]), with Nacua as not one (x1.93 [1.08, 3.36]) and without the sheet-only men who missed (x2.16 [1.11, 4.36]). "The right labels" is a little strong: 43 of 414 still rest on the sheet alone.
+
+## January, the read (filed Dec 31 2026 with its code, `january.py`, before any run; no result of the class of 2024 past its rookie year has been read)
+"Read once on the class of 2024" had no code, no sizes and no rule. Now:
+- **Sizes, exact for all 35** (the owner's three lines, unchanged): each man's own pre-draft table on Wikipedia, Combine or pro day, CC BY-SA. Only the size table was kept; the rest of the page was dropped unread. `out/locked_2024.csv`, sha256 `0d863daaee4c1d76de929c70cb43c1852364f06fe0d0b9ccd61f027cdf674fe2`: 17 alphas, 18 not. **Marvin Harrison Jr. (BMI 25.95) and Jalen McMillan (25.99) miss the line by a hair** and count as not; the printout says what changes with them the other way.
+- **Odds:** the ones locked for J107 (`../short_career/out/locked_2024_both.csv`), the site's count, the same model J92 was read on. The right count is printed beside it.
+- **J92's own thirteen classes** as they stand today, so the rebuild can't move them: `out/rows_2011_2023.csv`, sha256 `e24db916b36c071c6d45e7d5545413a1b110e00a287558406c33d5be4f09d084`.
+- **One read,** in step 3 of JANUARY_PLAN.md, before the rebuild: `python -W ignore scripts/backtests/alpha_filter/january.py RAW`.
+- **The rule: the lead goes on only if** (1) in the class itself alphas come out ahead of the rest beside what 2.0 said, and (2) J92's look still passes with the class in. Anything else: dropped, and not read again. **Going on changes nothing on the site:** it means one more read, on the class of 2025, a year later.
+- **What it can say: very little.** 2.0 expects about three hits in the whole class (1.7 and 1.5). On made-up results the lead goes on in 43% of worlds with nothing in it, and in 71% if alphas' odds really are 2.23 times as good. It is a cheap way to drop a bad lead, not a proof of a good one.
+- The self-test turns the class the wrong way round and checks the lead stops even when the look over all classes passes.

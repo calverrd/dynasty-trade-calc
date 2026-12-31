@@ -26,10 +26,10 @@ def lgt(p): p = np.clip(np.asarray(p, float), .5, 99.5) / 100; return np.log(p /
 
 class Seasons(J65.Lab):
     """J65's scoring and replacement level, on the weekly files this lab has (stats_YYYY.csv)"""
-    def __init__(self, raw):
+    def __init__(self, raw, last=2025):
         c = ["player_id", "position", "season", "week", "season_type", "passing_yards", "passing_tds", "passing_interceptions", "sack_fumbles_lost", "passing_2pt_conversions", "rushing_yards", "rushing_tds",
              "rushing_fumbles_lost", "rushing_2pt_conversions", "receptions", "receiving_yards", "receiving_tds", "receiving_fumbles_lost", "receiving_2pt_conversions", "special_teams_tds"]
-        w = pd.concat([pd.read_csv(f"{raw}/stats_{y}.csv", usecols=c, low_memory=False) for y in range(2010, 2026)], ignore_index=True); w["position"] = w.position.replace({"FB": "RB", "HB": "RB"})
+        w = pd.concat([pd.read_csv(f"{raw}/stats_{y}.csv", usecols=c, low_memory=False) for y in range(2010, last + 1)], ignore_index=True); w["position"] = w.position.replace({"FB": "RB", "HB": "RB"})
         self.w = w[(w.season_type == "REG") & w.position.isin(POS)].fillna(0).reset_index(drop=True); self._s = {}; self._f = {}
 
 
