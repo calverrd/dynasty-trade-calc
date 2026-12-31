@@ -50,6 +50,7 @@ Also: Prospects 2.0 has no refresh job. Prospects works the odds out itself at a
 | `index.html · youngOdds` | The one number everything below asks for | 'Already hit = 100%': gap 2. Labels |
 | `index.html · y2By` | Finds his Year 2-3 row by name | Follows |
 | `index.html · yw` | The words for the years his odds count: a rookie's, or a second- or third-year man's | Follows: both sets of words are in `model-facts.js` |
+| `index.html · ySeasons` | The calendar years those odds are about: "2027 or 2028" | Follows: Years 2-4 give three years, from `model-facts.js` |
 | `index.html · modelRow` | Finds his prospect row by name | Follows |
 | `index.html · y2Live` | Tooltip: this season's points a game behind the live odds | Gap 1; words |
 | `index.html · y2HitTxt` | Card: 'Had a 14+ season in Year 2' | Gap 2; words |
@@ -137,6 +138,8 @@ Also: Prospects 2.0 has no refresh job. Prospects works the odds out itself at a
 | `scripts/predraft/b2s_proj.py` | Projected best two | 2.0's `pb` replaces it |
 | `scripts/predraft/fetch_board.py` | The consensus board | Stays |
 | `scripts/predraft/sync_boards.py` | One board rank for every page | Stays |
+| `scripts/predraft/seasons.py` | The dates both 2.0 builds and the draft list go by (N318) | The one file to edit in January (JANUARY_PLAN step 5) |
+| `scripts/predraft/refit.py` | Builds both 2.0 models and the draft list again | Run in January; reads the old rookie file only to compare games |
 | `scripts/predraft/snapshot_predraft.py` | Saves the class as it stood before the draft | Has to save 2.0's odds too, or 2027 can't be graded on what the page said |
 | `scripts/snapshot_class.py` | The class's snapshot at the draft | The same |
 | `scripts/y2/y2_model.py` | The old Year 2-3 odds | Gap 1; kept one offseason |
@@ -153,6 +156,7 @@ Also: Prospects 2.0 has no refresh job. Prospects works the odds out itself at a
 | `tests/predraft/test_fetch_board.py` |  | Follow their page |
 | `tests/proj/test_j7_lab.py` |  | Follow their page |
 | `tests/proj/test_jan_labs.py` |  | Follow their page |
+| `tests/proj/test_refit.py` |  | Follow their page |
 | `tests/refresh/check_late_game.py` |  | Follow their page |
 | `tests/site/check_buckets.mjs` |  | Follow their page |
 | `tests/site/check_card.mjs` |  | Follow their page |
@@ -163,7 +167,7 @@ Also: Prospects 2.0 has no refresh job. Prospects works the odds out itself at a
 | `tests/site/check_ktc_names.mjs` |  | Follow their page |
 | `tests/site/check_moments.mjs` |  | Follow their page |
 | `tests/site/check_new_year.mjs` |  | Follow their page |
-| `tests/site/check_paths.mjs` |  | Follow their page |
+| `tests/site/dates.mjs` |  | Reads `seasons.py` for the two 2.0 checks |
 | `tests/site/check_pick_pooled.mjs` |  | Follow their page |
 | `tests/site/check_postdraft.py` |  | Follow their page |
 | `tests/site/check_prospects.mjs` |  | Follow their page |
