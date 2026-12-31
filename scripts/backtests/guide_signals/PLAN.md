@@ -54,7 +54,7 @@ Three looks: at 95% each, the chance that one passes on luck alone is a few in a
 
 **How to read it.**
 - The seven seasons lie closer together (0.03 apart) than about 166 men a season should allow (0.08), which is luck and makes the range too narrow. By the noise that size of season has, it is +0.03 to +0.15: still above 0.
-- One look in three passed; look 3 passes on luck alone about 6 times in 100, though seldom by this much.
+- One look in three passed; look 3 passes on luck alone about 6 times in 100 (how often luck alone reaches +0.089 wasn't counted).
 - It is the whole move at kickoff, against the kickoff price. Part of it may be a draft price that is slow to follow the experts in the last weeks. A move part of the way through a summer isn't tested.
 - 72 and 49 men: the size of it is rough.
 - **As filed:** no bust list, the Avoids keep their name, with how often they flopped beside how often they fell short; the eleven signals stay and no smaller set of the eight is tried; the guide shows a summer move with what it has meant, and it isn't added to the call without a test of its own. All of it is graded again on 2027.
