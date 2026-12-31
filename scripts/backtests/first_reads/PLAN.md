@@ -26,3 +26,9 @@ A pass changes nothing by itself: it goes on January's list, to be shown again o
 - Three graded seasons, and the first is learned from one. A small real gain could be missed.
 - First reads rose from 52% to 58% of throws: that may be the charters and not the teams. A share within one team's game should mostly cancel it.
 - A man's games with no target count as a zero share, but games he didn't play aren't there at all.
+
+## Run again, Dec 31 2026: the first run read a wrong file (written before the second run)
+The first run was given `~/more_raw/draft_picks.csv`, a stand-in I had made for a rehearsal on Dec 29, with every draft class moved three years later and nobody drafted after 2022. So "the log of his draft pick in Years 1 to 3" was wrong on **both** sides of the comparison: men in Years 4 to 6 had it, and the rookies of 2023 to 2025 didn't.
+First-read targets themselves, the forecasts and the results were right.
+**The second run changes one thing, the file** (nflverse's draft picks, `~/draft_lab/raw/draft_picks.csv`); the plan and the rule are the same, and lab.py has one line more, which stops it on a draft file without the first two picks of 2025. It counts, whatever it says, and the first run stays in out/run_wrong_file.txt. Seen beforehand: the first run's numbers (neither position passed).
+The stand-in is renamed so that nothing can read it by its name.

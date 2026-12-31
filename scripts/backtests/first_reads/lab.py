@@ -71,6 +71,7 @@ if __name__ == '__main__':
     fr = first_reads(); draft = {}
     for r in csv.DictReader(open(DR)):
         if r['gsis_id']: draft.setdefault(r['gsis_id'], (int(r['pick']), int(r['season'])))
+    assert draft.get('00-0040676') == (1, 2025) and draft.get('00-0040718') == (2, 2025), 'not the real draft file'      # (Dec 31) the first run was given a stand-in with every class three years late
     rows, last = load(fr); W = windows(rows, last, draft); rng = np.random.default_rng(SEED)
     print('forecasts:', {(p, y): sum(r['pos'] == p and r['yr'] == y for r in W) for p in POS for y in YRS}); assert all(r['later'] > r['w'] for r in W)
     miss = sum(not g['charted'] for _, G in rows.values() for g in G); print('player-games with no charting for his team:', miss, 'of', sum(len(G) for _, G in rows.values()))
