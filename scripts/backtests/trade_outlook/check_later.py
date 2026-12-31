@@ -34,6 +34,9 @@ for z in d["D"]: z[11] = -z[11]
 r = Z.judge(d); ok("one league type the other way round is caught by its own point", not r["plain"]["rule"]["3 every league type"], r["plain"]["types"])
 r = Z.judge(cards(lambda a, b, f, o: .45 * Z.root(b), off=lambda k, y: .9 if y % 2 else -.9)); ok("summers that swing widen the low end", r["plain"]["low"] < np.mean(r["plain"]["lead"]) - .2)
 
+r = Z.judge(cards(lambda a, b, f, o: .3 * a * .09 + .3 * Z.root(b) + .02 * f), both=True); ok("part 2: both lineups are the truth: passes, both weights come back", r["both"]["passes"] and abs(r["lines"]["both"]["later"] - .3) < .05 and abs(r["lines"]["both"]["now"] - .3) < .08, [r["both"]["rule"], r["lines"]])
+r = Z.judge(cards(lambda a, b, f, o: .54 * a * .09 * 2 + .02 * f), both=True); ok("part 2: only this season's lineup is the truth: the later one adds nothing, fails", not r["both"]["passes"] and abs(np.mean(r["both"]["lead"])) < .1, r["both"]["lead"])
+
 # one league by hand: a team of one running-back spot; the reading is the sum of the best man in it
 sl = np.array([0, 1, 0, 0, 0, 0], np.int32); pos = np.array([1, 1, 2, 2, 1, 2], np.int32); age = np.array([28., 23., 24., 22., 25., 25.]); E = dict(a=np.array([10., 40., 20., 5., 8., 1.]), b=np.array([10., 10., 30., 5., 8., 1.])); card = lambda x: dict(s=0, s0=0, c=dict(now=x))
 F = dict(kinds=["rebuild", "contender", "retool"], teams=[dict(me=0, raw=[[1, [0], [1], 0, 0, 0], [2, [0], [4], 0, 0, 0]], cards=[[0, card(.9), card(-6.)], [1, card(0.), card(0.)]])]); q = Z.extras(F, [[0, 2], [1, 3], [4, 5]], [], np.array([9., 8., 7., 6., 5., 4.]), E, pos, age, sl)

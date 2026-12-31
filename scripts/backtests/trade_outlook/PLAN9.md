@@ -33,3 +33,12 @@ A pass changes nothing now. It joins PLAN8's January test on the summer of 2024,
 2. The readings are fitted on the same nine summers as the trades. `W.far` keeps out every summer that shares a season with the graded one, for the readings and for the lines; a mistake there would flatter both forms (the self-test changes a summer's neighbours and checks that its readings stay).
 3. "Helped" is graded on rosters that never change again for three years.
 4. The later lineup and the 2-year value line overlap: both hold age. The line may split them oddly from summer to summer.
+
+## Result, part 1 (Dec 31 2026, run once on commit 9d0e3f0e; `out/later.txt`)
+**Both forms FAIL.** Miss x100, lower is better: J102's form 20.91, plain 21.37, full 21.22. Plain is -0.47 [low end -0.81], better in 1 of 9 summers; full -0.31 [-0.59], 1 of 9; every league type down. The one thing they do is what they were built for: with an old running back coming in they said 50 and 51 where 48 happened (J102's form 61). So this season's lineup tells more about seasons two and three than a reading of those seasons does, and it can't be left out.
+
+## Part 2 (filed after part 1's result, before its own run): both lineups in one line
+**The form:** J102's own three parts (this season's lineup, the 2-year line, age, in the card's points) with the plain later lineup beside them. One look; with part 1's two it shares 5% (one-sided 98.33%, t 2.566). The same six points against J102's form.
+**What it is worth:** this form is suggested by two results on the same trades, so a pass only earns it a place in January's test on the summer of 2024, beside J102's. A fail ends the matter: J102's form goes alone and the card says in words what it can't see about old running backs. No third part.
+**Seen before this run:** part 1; one shuffled run of this part (+0.08 [-0.03], fails on point 1 alone). Self-test: 15 of 15.
+
