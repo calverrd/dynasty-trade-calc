@@ -100,6 +100,38 @@ PAGES = [
     ("assets/js/config.js", "'./data/depth-chart.json'", "'../data/depth-chart.json'", 1),
     ("assets/js/config.js", "'./data/lines.json'", "'../data/lines.json'", 1),
 ]
+# The orange Obsidian Glass look (owner, Dec 30 2026: "just replace the blue from the dynasty ui with orange", "keep blue for dynasty"): one more sheet after glass.css (add/obsidian.css), the hub's own
+# light / dark switch, and what the site's tests say about the old solid orange tab
+NL = "assets/js/newlook.js"
+LOOK = [
+    (NL, """      (document.head || h).appendChild(l);
+    }
+    if (!on && l && l.parentNode) l.parentNode.removeChild(l);
+""", """      (document.head || h).appendChild(l);
+      var o = document.createElement('link'); o.id = 'obsidian-css'; o.rel = 'stylesheet'; o.href = './assets/css/obsidian.css?v=0';   // the dynasty pages' surfaces, in orange (owner, Dec 30 2026)
+      (document.head || h).appendChild(o);
+    }
+    if (!on && l && l.parentNode) { l.parentNode.removeChild(l); var ob = document.getElementById('obsidian-css'); if (ob) ob.parentNode.removeChild(ob); }
+""", 1),
+    (NL, "  glass(glassOn());\n  window.addEventListener('scroll'", """  /* Light or dark: the dynasty pages' own switch (the hub saves it in dtv_hub_state_v2), and the device's setting when that says "system" or nothing was ever picked.
+     Until the pages moved in here nothing set the class, so they were always light. */
+  var HUB = 'dtv_hub_state_v2', mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  function theme() {
+    var t = null; try { t = (JSON.parse(localStorage.getItem(HUB) || '{}') || {}).theme; } catch (e) { /* storage blocked, or not ours to read */ }
+    document.documentElement.classList.toggle('dark', t === 'dark' || (t !== 'light' && !!mq && mq.matches));
+  }
+  theme(); if (mq && mq.addEventListener) mq.addEventListener('change', theme);
+  window.addEventListener('storage', function (e) { if (e.key === HUB) theme(); });
+  glass(glassOn());
+  window.addEventListener('scroll'""", 1),
+    # two marks that were the dynasty page's blue and had become orange: orange is "yours" on that chart, and blue isn't used here (check_stats_page.mjs), so violet
+    ("stats.html", "[27, '#B85636', '25–27']", "[27, '#7c3aed', '25–27']", 1), ("stats.html", "['#ef4444', '#D97757', '#22c55e', '#eab308']", "['#ef4444', '#8b5cf6', '#22c55e', '#eab308']", 1),
+    ("tests/site/check_shell.mjs", "=== 'rgb(184, 86, 54)', `${width}: open section in orange`)", "=== 'rgb(15, 23, 42)', `${width}: open section in the page's own ink, on a lit block`)", 1),
+    ("tests/site/check_shell.mjs", "  await page.waitForFunction(() => getComputedStyle(document.querySelector('#tabs a[aria-current=\"page\"]')).backgroundColor === 'rgb(184, 86, 54)', null, { timeout: 5000 }).catch(() => {});\n", "", 1),
+    ("tests/site/check_shell.mjs", "=== 'rgb(184, 86, 54)', `${width}: selected tab is Claude orange`)", "=== 'rgb(255, 255, 255)', `${width}: selected tab is a lit block (check_look.mjs has the rest)`)", 1),
+    ("tests/site/check_shell.mjs", "/\\bacc\\b/.test(orange) && /rgb\\((184, 86, 54|160, 70, 40)\\)$/.test(orange), `${width}: Stats ${sub} draws, its button orange`", "/\\bacc\\b/.test(orange) && /rgb\\(255, 255, 255\\)$/.test(orange), `${width}: Stats ${sub} draws, its button lit`", 1),
+    ("tests/site/check_stamps.mjs", "/glass\\.css\\?v=[0-9a-f]{8}'/.test(read('assets/js/newlook.js')), 'page scripts and the glass sheet are stamped'", "/glass\\.css\\?v=[0-9a-f]{8}'/.test(read('assets/js/newlook.js')) && /obsidian\\.css\\?v=[0-9a-f]{8}'/.test(read('assets/js/newlook.js')), 'page scripts and the two glass sheets are stamped'", 1),
+]
 PY_OURS = """
 
 def ours(p):
@@ -181,12 +213,14 @@ def build(files, own_data):
     files = dict(files)
     for f in DROP:
         if files.pop(f, None) is None: raise SystemExit(f"{f}: not there any more, take it off DROP")
-    edit(files, FLOWS + WHERE)
+    edit(files, FLOWS + WHERE + LOOK)
     for f, names in IMPORTS.items():      # after a first line of its own (#!, a comment), before the file's first import
         s = files[f][0].decode("utf-8"); m = re.search(r"^import ", s, re.M)
         if not m: raise SystemExit(f"{f}: no import to stand before")
         files[f] = ((s[:m.start()] + f"import {{ {names} }} from '{'../' * f.count('/')}where.mjs';\n" + s[m.start():]).encode("utf-8"), files[f][1])
-    files["where.mjs"] = (open(os.path.join(HERE, "scripts/onesite/add/where.mjs"), "rb").read(), 0o644)
+    for f, src in (("where.mjs", "where.mjs"), ("assets/css/obsidian.css", "obsidian.css"), ("tests/site/check_look.mjs", "check_look.mjs")):
+        if f in files: raise SystemExit(f"{f}: it has one of its own now")
+        files[f] = (open(os.path.join(HERE, "scripts/onesite/add", src), "rb").read(), 0o644)
     if not own_data:
         edit(files, PAGES + SCRIPTS)
         for f in [x for x in files if SHARED.match(x)] + OURS:

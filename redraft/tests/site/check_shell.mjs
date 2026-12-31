@@ -88,7 +88,7 @@ for (const width of [1280, 390]) {
     const box = await page.locator('#bar').boundingBox();
     ok(box && box.y + box.height <= 900 && box.x >= 0 && box.x + box.width <= width, `${width}: bottom bar inside the screen`, JSON.stringify(box));
     ok(/blur\(20px\)/.test(await page.evaluate(() => { const c = getComputedStyle(document.getElementById('bar')); return c.backdropFilter || c.webkitBackdropFilter; })), `${width}: bottom bar is frosted glass`);
-    ok(await page.evaluate(() => getComputedStyle(document.querySelector('#bar .on')).color) === 'rgb(184, 86, 54)', `${width}: open section in orange`);
+    ok(await page.evaluate(() => getComputedStyle(document.querySelector('#bar .on')).color) === 'rgb(15, 23, 42)', `${width}: open section in the page's own ink, on a lit block`);
     // nothing ends up under the bar: at the very bottom of a page the footer clears it (Gemini, Dec 19: newlook.css's
     // phone padding had won over index.html's)
     // (the page may still be growing as a tab draws: scroll until the footer is on screen; CI, Dec 19)
@@ -102,8 +102,7 @@ for (const width of [1280, 390]) {
   await page.goto(`${BASE}#chart`);
   await page.waitForFunction(() => document.querySelector('#tabs a[data-tab="chart"]')?.getAttribute('aria-current') === 'page');
   ok(await page.evaluate(() => document.documentElement.classList.contains('glass') && !!document.getElementById('glass-css')), `${width}: glass look on`);
-  await page.waitForFunction(() => getComputedStyle(document.querySelector('#tabs a[aria-current="page"]')).backgroundColor === 'rgb(184, 86, 54)', null, { timeout: 5000 }).catch(() => {});
-  ok(await page.evaluate(() => getComputedStyle(document.querySelector('#tabs a[aria-current="page"]')).backgroundColor) === 'rgb(184, 86, 54)', `${width}: selected tab is Claude orange`);
+  ok(await page.evaluate(() => getComputedStyle(document.querySelector('#tabs a[aria-current="page"]')).backgroundColor) === 'rgb(255, 255, 255)', `${width}: selected tab is a lit block (check_look.mjs has the rest)`);
   ok(await page.evaluate(() => document.querySelectorAll('#tabs a.acc').length) === 1, `${width}: one orange tab`);
   await page.evaluate(() => { document.body.style.minHeight = '3000px'; window.scrollTo(0, 400); });
   await page.waitForFunction(() => document.documentElement.classList.contains('glass-edge'), null, { timeout: 5000 }).catch(() => {});
@@ -242,7 +241,7 @@ for (const width of [1280, 390]) {
       await sf.locator(`[data-statssub="${sub}"]`).click();
       const drawn = await sf.locator(pane).evaluate(el => new Promise(res => { let n = 0; const t = setInterval(() => { if ((!el.classList.contains('hidden') && el.textContent.trim().length > 40 && !/^Loading/.test(el.textContent.trim())) || ++n > 50) { clearInterval(t); res(!el.classList.contains('hidden') && el.textContent.trim().slice(0, 60)); } }, 100); })).catch(e => 'err ' + e.message);
       const orange = await sf.locator(`[data-statssub="${sub}"]`).evaluate(el => [el.className, getComputedStyle(el).backgroundColor].join(' / ')).catch(e => 'err ' + e.message);
-      ok(!!drawn && !/^err/.test(drawn) && !/^Loading/.test(drawn) && /\bacc\b/.test(orange) && /rgb\((184, 86, 54|160, 70, 40)\)$/.test(orange), `${width}: Stats ${sub} draws, its button orange`, `${drawn} | ${orange}`);
+      ok(!!drawn && !/^err/.test(drawn) && !/^Loading/.test(drawn) && /\bacc\b/.test(orange) && /rgb\(255, 255, 255\)$/.test(orange), `${width}: Stats ${sub} draws, its button lit`, `${drawn} | ${orange}`);
     }
     // the Stats page follows the site's light / dark setting (Gemini, Dec 19: the theme message was missing)
     await page.evaluate(() => document.documentElement.classList.add('dark'));

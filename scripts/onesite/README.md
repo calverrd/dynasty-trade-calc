@@ -36,6 +36,21 @@ of them is a job for later.
 - `check_clock.py` with 15 jobs instead of 12. At worst a tick makes 35 calls of 10 seconds, so the clock's own limit went from 5 to 6 minutes. A small fault in its report turned up and is mended: a line that
   rests on some weekdays had its next run, days later, counted as the same work done twice.
 
+## The look (step 1b, drawn ahead of time Dec 31)
+
+The owner, Dec 30: "the ui will need to be update to obsidian glass, just replace the blue from the dynasty ui with orange" and "only orange obsidian for the redraft/keeper. keep blue for dynasty."
+
+- `add/obsidian.css` is one more sheet after that site's `glass.css`. Colours, corners and room only: no order, word or number changes. `?glass=0` in an address takes it off for that visit, as before.
+- It follows DESIGN.md section 3 with orange where the dynasty pages have blue. One of several to pick from is a strip with a lit block, never orange. The button that does the main thing is orange. **Yours**
+  is orange words or an orange tint, on every tab (it was sky blue on five of them).
+- Two marks that were blue on the dynasty page and had become orange are violet: ages 25 to 27 and the second tier line on the Usage Chart. A receiver's mark in the Weekly Report is sky again, as everywhere else.
+- **Light or dark** follows the dynasty pages' own switch, or the device when that says "system". Until now these pages were always light. That is my recommendation; the redraft site's January list calls dark mode the owner's pick.
+- `add/check_look.mjs` (its own job in `redraft-checks.yml`): 17 views, light and dark, 390 and 1280, and dark at 360. Every word at 4.5 to 1 (3 to 1 if it's big), nothing wider than the screen, orange only on a button that
+  does something, the picked one lit, the switch heard by an open page and the page in its frame. Seven breaks on purpose, each caught.
+- **No word moved:** 2,505 views in 139 cases have the same words before and after the look, and the Pre-Season tab's 136 differ only by the guide's shorter page (4 of them read on the same version: the same).
+- Mended on the way: with "Last 4 games" open the Weekly Report was 16 pixels wider than a 360 pixel phone, before the look too.
+- **Not done:** Safari's own engine hasn't drawn it, and nobody but me has read the sheet.
+
 ## Still to do on the day
 
 - **The forecast before kickoffs (the owner's call):** its refresh an hour before each group of games also freshens the weather in `data/proj.json`, which the dynasty Proj reads. Recommended: yes, both get it.

@@ -1,0 +1,127 @@
+/* Obsidian Glass for the redraft and keeper pages: the dynasty site's surfaces (its DESIGN.md section 3, tidy-look.css), with this site's own orange where it has blue.
+   Colours, corners and room only: no order, word or number changes. newlook.js links it after glass.css, and ?glass=0 takes both off. The rule it follows is that section's:
+   one of several to pick from = a strip with a lit block of glass, never orange; the button that does the main thing = orange; switched on, or yours = orange words on an orange tint. */
+html.glass {
+  --ob-canvas: #f6f5f3; --ob-card: #ffffff; --ob-solid: #ffffff; --ob-inset: #f3f2f0; --ob-inset-on: #ebe8e4;
+  --ob-border: rgba(15, 23, 42, .08); --ob-border-on: rgba(150, 84, 60, .28);
+  --ob-highlight: inset 0 1px 0 rgba(255, 255, 255, .9); --ob-shadow: 0 10px 28px -10px rgba(15, 23, 42, .10);
+  --ob-ink: #0f172a; --ob-muted: #5b6472;
+  --ob-track: linear-gradient(180deg, #e3e1de, #ebe9e6); --ob-track-border: rgba(15, 23, 42, .11); --ob-track-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), inset 0 2px 4px rgba(15, 23, 42, .07);
+  --ob-pill: #ffffff; --ob-pill-shadow: inset 0 1px 0 #ffffff, 0 0 0 1px rgba(15, 23, 42, .07), 0 1px 2px rgba(15, 23, 42, .12), 0 3px 8px -3px rgba(15, 23, 42, .22);
+  --ob-ctl: linear-gradient(180deg, #ffffff, #f3f1ee); --ob-ctl-shadow: inset 0 1px 0 #ffffff, 0 1px 2px rgba(15, 23, 42, .07);
+  --ob-act: linear-gradient(180deg, #bb5836, #b85636 60%); --ob-act-on: linear-gradient(180deg, #b85636, #a04628); --ob-act-shadow: inset 0 1px 0 rgba(255, 255, 255, .30), 0 6px 16px -9px rgba(184, 86, 54, .80);
+  --ob-field-shadow: inset 0 1px 3px rgba(15, 23, 42, .08); --ob-on: rgba(184, 86, 54, .12); --ob-on-line: rgba(184, 86, 54, .60); --ob-on-ink: #9a4326; --ob-quiet: #5b6472;
+  --ob-lit: linear-gradient(90deg, transparent 18%, rgba(15, 23, 42, .13), transparent 82%) top / 100% 1px no-repeat;
+  --g-canvas: var(--ob-canvas); --g-grad: radial-gradient(1100px 460px at 50% -120px, rgba(217, 119, 87, .07), transparent 70%);
+}
+html.glass.dark {
+  --ob-canvas: #050507; --ob-solid: #101319; --ob-card: linear-gradient(180deg, rgba(24, 27, 34, .92), rgba(14, 16, 21, .96)); --ob-inset: rgba(255, 255, 255, .035); --ob-inset-on: rgba(255, 255, 255, .065);
+  --ob-border: rgba(255, 255, 255, .08); --ob-border-on: rgba(255, 255, 255, .18);
+  --ob-highlight: inset 0 1px 0 rgba(255, 255, 255, .07); --ob-shadow: 0 16px 40px -12px rgba(0, 0, 0, .65); --ob-ink: #f3f5f8; --ob-muted: #98a2b1;
+  --ob-track: linear-gradient(180deg, #0c0e12, #15181e); --ob-track-border: rgba(255, 255, 255, .11); --ob-track-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), inset 0 3px 7px rgba(0, 0, 0, .45);
+  --ob-pill: linear-gradient(180deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, .12)); --ob-pill-shadow: inset 0 1px 0 rgba(255, 255, 255, .30), inset 0 0 0 1px rgba(255, 255, 255, .06), 0 2px 7px -2px rgba(0, 0, 0, .70);
+  --ob-ctl: linear-gradient(180deg, rgba(255, 255, 255, .11), rgba(255, 255, 255, .05)); --ob-ctl-shadow: inset 0 1px 0 rgba(255, 255, 255, .16);
+  --ob-field-shadow: inset 0 2px 5px rgba(0, 0, 0, .30); --ob-on: rgba(217, 119, 87, .16); --ob-on-line: rgba(224, 138, 106, .55); --ob-on-ink: #e8997c; --ob-quiet: #a3adba;
+  --ob-lit: linear-gradient(90deg, transparent 18%, rgba(255, 255, 255, .42), transparent 82%) top / 100% 1px no-repeat;
+  --g-grad: radial-gradient(1100px 520px at 50% -120px, rgba(217, 119, 87, .20), transparent 70%);
+}
+/* the page's words */
+html.glass body { color: var(--ob-ink); }
+html.glass.dark { color-scheme: dark; } html.glass:not(.dark) { color-scheme: light; }
+html.glass :is(#view, body > header, body > footer) :is([class~="text-slate-500"], [class~="text-slate-600"], [class~="text-slate-400"]) { color: var(--ob-muted) !important; }
+html.glass #view h2 { font-weight: 700; letter-spacing: -.01em; }
+html.glass #view .tabular-nums { font-family: inherit; }
+html.glass ::placeholder { color: var(--ob-muted); opacity: 1; }
+html.glass body > footer :is(div, p, a) { color: var(--ob-muted); }
+/* words that read under 4.5 to 1 */
+html.glass :is(#view-stats, #view-weather) [role="group"] > button [class~="text-[#5d6672]"] { color: inherit; }
+html.glass:not(.dark) :is(#view, #view-stats, #view-weather, #app) [class~="text-red-600"] { color: #b91c1c; }
+html.glass :is(#view-stats, #view-weather) [class~="opacity-75"] { opacity: 1; } html.glass :is(#view-stats, #view-weather) [data-heat] [class~="text-[#5d6672]"], html.glass :is(#view-stats, #view-weather) [style*="--hc"] [class~="text-[#5d6672]"] { color: inherit; }
+html.glass #view label[class~="opacity-75"] { opacity: 1; } html.glass #view label[class~="opacity-75"] [class~="truncate"] { color: var(--ob-muted); }   /* a player who can't be kept: grey words, not see-through ones */
+html.glass.dark #view [class~="text-[#B85636]"] { color: var(--ob-on-ink); } html.glass:not(.dark) :is(#view-stats, #view-weather) [class~="text-rose-600"] { color: #be123c; }
+/* a card: one hairline, a light along its top edge */
+html.glass #view section.rounded.border, html.glass #view :is(.rounded, .rounded-lg).border:is([class~="bg-white"], [class*="bg-slate-50"]):not(input, select, textarea, button, .inline-flex) {
+  background: var(--ob-lit), var(--ob-card) !important; border-color: var(--ob-border) !important; border-radius: 18px; box-shadow: var(--ob-highlight), var(--ob-shadow); padding: 16px; }
+/* a tile set into it */
+html.glass #view section div.rounded:is([class*="bg-slate-50"], [class*="bg-slate-100"]), html.glass #view section :is(.rounded, .rounded-lg).border:not(span, input, select, textarea, button, .inline-flex, [class*="amber"], [class*="red"], [class*="emerald"]) {
+  background: var(--ob-inset) !important; border: 1px solid var(--ob-border) !important; border-radius: 12px; box-shadow: none; padding: 9px 12px; }
+/* a traded player: a row of his own */
+html.glass #view section[aria-label^="Side "] ul { display: grid; gap: 8px; }
+html.glass #view section[aria-label^="Side "] ul > li { background: var(--ob-inset); border: 1px solid var(--ob-border); border-radius: 12px; box-shadow: var(--ob-highlight); padding: 11px 14px; font-weight: 600; font-size: 15px; }
+html.glass #view section[aria-label^="Side "] ul > li + li { margin-top: 0; }
+
+/* ---- one of several to pick from: a strip with a lit block. The tabs, every segmented group, and the rows of position buttons ---- */
+html.glass #tabs, html.glass #view .inline-flex.overflow-hidden.border, html.glass #view div:has(> button.rounded[aria-pressed]):not(:has(> :not(button[aria-pressed]))),
+html.glass :is(#view-stats, #view-weather) :is([role="group"], #stColBar, .uv-lbar):has(> button), html.glass[class].nl :is(.seg, #jump, .n-seg, .n-tog) {
+  background: var(--ob-track) !important; border: 1px solid var(--ob-track-border) !important; border-radius: 13px !important; box-shadow: var(--ob-track-shadow) !important; padding: 4px !important; gap: 4px; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.glass #view div:has(> button.rounded[aria-pressed]):not(:has(> :not(button[aria-pressed]))) { display: inline-flex; flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+html.glass #view div:has(> button.rounded[aria-pressed]):not(:has(> :not(button[aria-pressed])))::-webkit-scrollbar { display: none; }
+html.glass #tabs { width: max-content; min-width: calc(100% - 16px); margin: 2px 8px 10px; }
+html.glass #tabs:not(:has(> li:not([hidden]))) { display: none; }   /* a section with one page has no tabs: no empty strip */
+html.glass #tabs li { flex: 1; } html.glass #tabs .tab { text-align: center; border-radius: 9px; padding: 9px 14px; font-weight: 600; color: var(--ob-muted); white-space: nowrap; }
+html.glass #view .inline-flex.overflow-hidden.border > button, html.glass #view div:has(> button.rounded[aria-pressed]):not(:has(> :not(button[aria-pressed]))) > button,
+html.glass :is(#view-stats, #view-weather) :is([role="group"], #stColBar, .uv-lbar) > button, html.glass[class].nl :is(.seg, #jump, .n-seg, .n-tog) > button {
+  background: none !important; border: 0 !important; border-radius: 9px !important; box-shadow: none; padding-block: 7px; font-weight: 600; color: var(--ob-muted); }
+html.glass #view .inline-flex.overflow-hidden.border > button { padding-inline: 13px; } html.glass #view div:has(> button.rounded[aria-pressed]):not(:has(> :not(button[aria-pressed]))) > button { flex: 1 0 auto; min-width: 40px; padding-inline: 10px; }
+html.glass #tabs .tab.acc, html.glass #view .inline-flex.overflow-hidden.border > button.acc, html.glass #view div:has(> button.rounded[aria-pressed]):not(:has(> :not(button[aria-pressed]))) > button.acc,
+html.glass :is(#view-stats, #view-weather) :is([role="group"], #stColBar, .uv-lbar) > button:is(.acc, [class~="bg-white"]), html.glass[class].nl :is(.seg, #jump, .n-seg, .n-tog) > button:is([aria-pressed="true"], [aria-selected="true"], .on, .on-up, .on-dn, .on-am) {
+  background: var(--ob-pill) !important; box-shadow: var(--ob-pill-shadow) !important; color: var(--ob-ink) !important; }
+@media (hover: hover) { html.glass #tabs .tab:not(.acc):hover, html.glass #view .inline-flex.overflow-hidden.border > button:not(.acc):hover { background: var(--ob-inset-on) !important; color: var(--ob-ink); } }
+
+/* ---- a box to type in or pick from ---- */
+html.glass :is(#view, #view-stats, #view-weather, #app, body > header) :is(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea) { background-color: var(--ob-inset) !important; border-color: var(--ob-border-on) !important; border-radius: 11px; color: var(--ob-ink); }
+html.glass :is(#view, #view-stats, #view-weather) :is(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea) { box-shadow: var(--ob-field-shadow); }
+html.glass #view :is(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea).border { min-height: 44px; }
+html.glass.dark select option { background: #101319; color: #f3f5f8; }
+
+/* ---- the button that does the main thing, and any other button ---- */
+html.glass #view button.rounded.acc:not([aria-pressed]) { background: var(--ob-act) !important; border: 0 !important; border-radius: 12px; box-shadow: var(--ob-act-shadow); font-weight: 700; min-height: 44px; padding-inline: 18px; }
+html.glass #view button.rounded.acc:not([aria-pressed]):hover { background: var(--ob-act-on) !important; }
+html.glass #view button.border:not(.acc) { background: var(--ob-ctl) !important; border-color: var(--ob-border-on) !important; border-radius: 12px; box-shadow: var(--ob-ctl-shadow); }
+html.glass #view button.border[aria-pressed="true"]:not(.acc) { background: var(--ob-on) !important; border-color: var(--ob-on-line) !important; color: var(--ob-on-ink); }
+/* yours: orange, as on Stats (it was the dynasty blue's cousin, sky, in five places). A receiver's own sky stays: his mark and his square on the draft board */
+html.glass #view :is(tr, li):is([class~="bg-sky-50"], [class~="bg-sky-100"]) { background: var(--ob-on) !important; } html.glass #view :is(tr, li):is([class~="bg-sky-50"], [class~="bg-sky-100"]) > :first-child { box-shadow: inset 2px 0 0 var(--ob-on-line); }
+html.glass #view li[class~="bg-sky-100"] [class~="text-sky-700"] { color: var(--ob-on-ink) !important; }
+html.glass:not(.dark) #view :is(tr, li):is([class~="bg-sky-50"], [class~="bg-sky-100"]) [class*="text-slate-"] { color: #475160 !important; } html.glass:not(.dark) #view [class~="text-amber-700"] { color: #92400e; }
+html.glass #view :is([class~="border-sky-400"], [class~="border-sky-300"]) { border-color: var(--ob-on-line) !important; }
+/* a table on its own is a card; one inside a card is not */
+html.glass #view .overflow-x-auto:has(> table):not(section.rounded.border *) { background: var(--ob-lit), var(--ob-card); border: 1px solid var(--ob-border); border-radius: 16px; box-shadow: var(--ob-highlight), var(--ob-shadow); padding: 4px 8px; }
+html.glass #view thead :is(tr, th) { background: none; } html.glass #view thead { color: var(--ob-muted); }
+/* a note in amber, green or red keeps its colour and gets the corners */
+html.glass #view div.rounded.border:is([class*="border-amber"], [class*="border-emerald"], [class*="border-red"], [class*="border-rose"]) { border-radius: 14px; padding: 12px 14px; }
+/* tables */
+html.glass #view :is(tr, td, th, li, div)[class*="border-slate-"]:is(.border-t, .border-b), html.glass #view :is(tr, td, th).border-t { border-color: var(--ob-border) !important; }
+html.glass #view :is(td, th).sticky { background: var(--ob-solid) !important; }
+
+/* ---- header and bottom bar ---- */
+html.glass.dark body > header { --g-rgb: 10, 12, 16; } html.glass body > header h1 { font-weight: 700; font-size: 22px; letter-spacing: -.01em; }
+html.glass #bar .bar-item.on { color: var(--ob-ink); }
+html.glass.dark #bar { background: rgba(18, 21, 27, .92); border-color: rgba(255, 255, 255, .12); }
+html.glass.dark #bar .bar-item.on { background: linear-gradient(180deg, rgba(255, 255, 255, .20), rgba(255, 255, 255, .11)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22); color: var(--ob-ink); }
+html.glass #bar .bar-item:not(.on):hover { color: var(--ob-ink); }
+
+/* ---- Stats and Weather (stats.html, in a frame) ---- */
+html.glass :is(#view-stats, #view-weather) [class~="border"]:is([class*="rounded-xl"], [class*="rounded-2xl"]):is([class~="bg-white"]):not(button, input, select, [role="group"], #view-stats > div:first-child) { background: var(--ob-lit), var(--ob-card) !important; border-color: var(--ob-border) !important; border-radius: 16px; box-shadow: var(--ob-highlight), var(--ob-shadow); }
+html.glass :is(#view-stats, #view-weather) :is(#stCards > div, .pj-rows > div[class~="border"]:not([role="group"])) { background: var(--ob-lit), var(--ob-card) !important; border-color: var(--ob-border) !important; border-radius: 16px; box-shadow: var(--ob-highlight); }
+html.glass :is(#view-stats, #view-weather) div[class~="border"][class~="rounded-lg"][class~="bg-white"] { background: var(--ob-inset) !important; border-color: var(--ob-border) !important; }
+html.glass.in-frame #view-stats > div:first-child { box-shadow: none; }
+html.glass :is(#view-stats, #view-weather) .acc:not(button) { background: var(--ob-on) !important; box-shadow: inset 0 0 0 1px var(--ob-on-line); color: var(--ob-on-ink) !important; }   /* "You", "Mine", a count of filters on */
+html.glass :is(#view-stats, #view-weather) button[class~="border"]:not(.acc, [role="group"] > *, [class~="text-left"]) { background: var(--ob-ctl) !important; border-color: var(--ob-border-on) !important; box-shadow: var(--ob-ctl-shadow); }
+html.glass.dark .stats-tbl .st-pin { background: var(--ob-solid); box-shadow: inset -1px 0 rgba(255, 255, 255, .10); } html.glass .stats-tbl :is(td, th) { border-bottom-color: var(--ob-border) !important; }
+@media (max-width: 374px) { html.glass #view-weather .overflow-x-auto > table :is(td, th) { padding-inline: 1px !important; letter-spacing: -.05em; } }   /* the table of what weather does, seven numbers across a 360px phone */
+html.glass.nl #statsScoring { background: var(--ob-inset) !important; border-color: var(--ob-border) !important; }
+
+html.glass:is(:has(#view-stats), :has(#app)) body :not(svg, svg *) { font-family: inherit !important; } html.glass :is(#view-stats, #view-weather) :is(td, .tabular-nums, .font-mono) { font-variant-numeric: tabular-nums; }
+
+/* ---- the Weekly Report (report.html, in a frame) ---- */
+html.glass[class].nl { --nl-bg: transparent; --nl-card: var(--ob-solid); --nl-panel: var(--ob-inset); --nl-ink: var(--ob-ink); --nl-mut: var(--ob-muted); --nl-line: var(--ob-border); --nl-tab: var(--ob-inset); --nl-acc: var(--ob-on-ink); --nl-shadow: var(--ob-highlight), var(--ob-shadow); }
+html.glass[class].nl :is(#app :is(.n-card, .card), main > header:has(#ed)) { background: var(--ob-lit), var(--ob-card) !important; }
+html.glass[class].nl .n-mono, html.glass[class].nl .n-tbl td { font-family: inherit; }
+html.glass[class].nl :is(.n-acc, .n-more, .n-link) { color: var(--ob-on-ink); }
+html.glass[class].nl :is(.n-own.me, .sm-lg.me) { background: var(--ob-on); border-color: var(--ob-on-line); color: var(--ob-on-ink); }
+html.glass[class].nl .n-more { background: var(--ob-ctl); border-color: var(--ob-border-on); box-shadow: var(--ob-ctl-shadow); color: var(--ob-ink); }
+html.glass[class].nl :is(.n-grid2, .n-pair) > * { min-width: 0; } html.glass[class].nl .n-log { overflow-x: auto; }   /* "Last 4 games" open made the page 16px too wide on a 360px phone (before this look too) */
+html.glass[class].nl .n-pos { min-width: 28px; height: 22px; padding: 0 5px; border: 1px solid color-mix(in srgb, currentColor 40%, transparent); border-radius: 7px; font-family: inherit; }
+html.glass[class].nl .n-pos.WR { background: rgba(2, 132, 199, .14); color: #075985; } html.glass[class].nl.dark .n-pos.WR { background: rgba(56, 189, 248, .15); color: #7dd3fc; }   /* a receiver is sky here as on every other page: orange is this site's own colour, not his */
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { html.glass.dark { --ob-card: #101319; --ob-inset: #171b22; } html.glass { --ob-border: rgba(15, 23, 42, .30); } html.glass.dark { --ob-border: rgba(255, 255, 255, .30); } }

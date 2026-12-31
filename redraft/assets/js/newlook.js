@@ -64,11 +64,22 @@
     if (on && !l) {
       l = document.createElement('link'); l.id = 'glass-css'; l.rel = 'stylesheet'; l.href = './assets/css/glass.css?v=0b1ff73f';
       (document.head || h).appendChild(l);
+      var o = document.createElement('link'); o.id = 'obsidian-css'; o.rel = 'stylesheet'; o.href = './assets/css/obsidian.css?v=a0153a6b';   // the dynasty pages' surfaces, in orange (owner, Dec 30 2026)
+      (document.head || h).appendChild(o);
     }
-    if (!on && l && l.parentNode) l.parentNode.removeChild(l);
+    if (!on && l && l.parentNode) { l.parentNode.removeChild(l); var ob = document.getElementById('obsidian-css'); if (ob) ob.parentNode.removeChild(ob); }
     vfit(on);
     edge();
   }
+  /* Light or dark: the dynasty pages' own switch (the hub saves it in dtv_hub_state_v2), and the device's setting when that says "system" or nothing was ever picked.
+     Until the pages moved in here nothing set the class, so they were always light. */
+  var HUB = 'dtv_hub_state_v2', mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  function theme() {
+    var t = null; try { t = (JSON.parse(localStorage.getItem(HUB) || '{}') || {}).theme; } catch (e) { /* storage blocked, or not ours to read */ }
+    document.documentElement.classList.toggle('dark', t === 'dark' || (t !== 'light' && !!mq && mq.matches));
+  }
+  theme(); if (mq && mq.addEventListener) mq.addEventListener('change', theme);
+  window.addEventListener('storage', function (e) { if (e.key === HUB) theme(); });
   glass(glassOn());
   window.addEventListener('scroll', edge, { passive: true });
   window.addEventListener('storage', function (e) {

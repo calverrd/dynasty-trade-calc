@@ -62,6 +62,25 @@ jobs:
       - run: python3 tests/report/test_report_redraft.py
       - run: python3 tests/preseason/test_preseason.py
       - run: python3 tests/preseason/test_editions.py
+  # the orange look on every tab, light and dark, phone and computer: every word readable, orange only on a button that does something. About a minute a part
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix: { part: ["390d", "390l", "360d", "1280d", "1280l", "S", "self-test"] }
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - if: matrix.part != 'self-test'
+        run: node tests/site/check_look.mjs
+        env: { PART: "${{ matrix.part }}" }
+      - if: matrix.part == 'self-test'
+        run: node tests/site/check_look.mjs
+        env: { SELFTEST: '1' }
   # every tab at 69 moments of a season (games on, playoff weeks, ties, odd leagues),
   # with 54 kinds of missing or old data, and at phone width for 14 of them. About 20 minutes in all, so its own job in two halves; free on a public repo.
   moments:
