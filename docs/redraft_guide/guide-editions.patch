@@ -1,7 +1,7 @@
 From 853ffed97a044e28e8fe0088834fae8e5a353f89 Mon Sep 17 00:00:00 2001
 From: calverrd <360054749+calverrd@users.noreply.github.com>
 Date: Wed, 30 Dec 2026 18:36:06 -0600
-Subject: [PATCH 01/10] Draft guide: a dated edition every week from the middle
+Subject: [PATCH 01/11] Draft guide: a dated edition every week from the middle
  of July (engine, build step, tests; not on a page yet)
 
 Calls, odds and lists come out on Saturdays and once more the day before the season, and stay as they came out.
@@ -589,7 +589,7 @@ index 0000000..b12ae8c
 From e18cd35c132bf157f6ff90fcbd44a76b3222f3d8 Mon Sep 17 00:00:00 2001
 From: calverrd <360054749+calverrd@users.noreply.github.com>
 Date: Wed, 30 Dec 2026 18:37:02 -0600
-Subject: [PATCH 02/10] Editions: a close change is called a close call
+Subject: [PATCH 02/11] Editions: a close change is called a close call
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_016rdbNwhen2xJHZ4txo7z3k
@@ -645,7 +645,7 @@ index e35012f..5d9945b 100644
 From 870839d8b11d7a63744996dabb634dbf878648b0 Mon Sep 17 00:00:00 2001
 From: calverrd <360054749+calverrd@users.noreply.github.com>
 Date: Wed, 30 Dec 2026 19:01:19 -0600
-Subject: [PATCH 03/10] Editions: only from a whole morning, reasons that are
+Subject: [PATCH 03/11] Editions: only from a whole morning, reasons that are
  the reason, lists that stand still
 
 After Fable's check. A short answer from Sleeper or FantasyPros makes no edition (red, the
@@ -1300,7 +1300,7 @@ index b12ae8c..5e85923 100644
 From af8650ece9c0f3d62b84244d2a2bb1562e14df11 Mon Sep 17 00:00:00 2001
 From: calverrd <360054749+calverrd@users.noreply.github.com>
 Date: Wed, 30 Dec 2026 19:02:06 -0600
-Subject: [PATCH 04/10] Stamps up to date (check_stamps failed since
+Subject: [PATCH 04/11] Stamps up to date (check_stamps failed since
  editions.js came in)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -1329,7 +1329,7 @@ index cea9327..f483850 100644
 From 770eeaecba3067e1fd6f1ec7f5e1d476dcb03fc7 Mon Sep 17 00:00:00 2001
 From: calverrd <360054749+calverrd@users.noreply.github.com>
 Date: Wed, 30 Dec 2026 19:15:53 -0600
-Subject: [PATCH 05/10] Editions: each holds what every change did to a man on
+Subject: [PATCH 05/11] Editions: each holds what every change did to a man on
  its own; the log names only that
 
 After Fable's second read. moves (editions.py): his call and his odds of starting with only
@@ -1921,7 +1921,7 @@ index 5e85923..87aa3a5 100644
 From 1e6633d0615098cddfa8bac93350b4925f43d169 Mon Sep 17 00:00:00 2001
 From: calverrd <360054749+calverrd@users.noreply.github.com>
 Date: Wed, 30 Dec 2026 19:26:28 -0600
-Subject: [PATCH 06/10] Editions: no place that isn't there, no reason that did
+Subject: [PATCH 06/11] Editions: no place that isn't there, no reason that did
  nothing
 
 After Fable's third read. A man the experts dropped the week his price slipped read "QB4 to
@@ -2117,7 +2117,7 @@ index a249923..845aeb4 100644
 From dd2584674a0d2635cff696b24a56bc8417adad4f Mon Sep 17 00:00:00 2001
 From: calverrd <360054749+calverrd@users.noreply.github.com>
 Date: Wed, 30 Dec 2026 21:40:46 -0600
-Subject: [PATCH 07/10] The draft guide: My picks and the one-page sheet, the
+Subject: [PATCH 07/11] The draft guide: My picks and the one-page sheet, the
  engine and its tests
 
 Facts by round for one spot in a snake draft, and a printable sheet. No new call, no page yet. 37 checks; every hand-set number does something and is written down in docs/reports/guide-my-picks.md.
@@ -2325,7 +2325,7 @@ index 0000000..ef8daac
 From 31a846f80bba5b2c655bc293a998e488ff975525 Mon Sep 17 00:00:00 2001
 From: calverrd <360054749+calverrd@users.noreply.github.com>
 Date: Wed, 30 Dec 2026 21:56:13 -0600
-Subject: [PATCH 08/10] The guide's My picks: the faults the first check found,
+Subject: [PATCH 08/11] The guide's My picks: the faults the first check found,
  mended
 
 Three planted faults the tests let through are caught now (37 tests to 47, 13 of 13 faults). Picks 12 and 13 show the same chances, a target isn't dropped for his position, a spot must be a whole number, and those who can wait are worth this pick.
@@ -2501,7 +2501,7 @@ index ef8daac..5cdc98d 100644
 From 7de6820f0b9fefe0000e13710798889753191f50 Mon Sep 17 00:00:00 2001
 From: calverrd <360054749+calverrd@users.noreply.github.com>
 Date: Wed, 30 Dec 2026 23:46:08 -0600
-Subject: [PATCH 09/10] The draft guide page: targets, avoids, late round,
+Subject: [PATCH 09/11] The draft guide page: targets, avoids, late round,
  positions, my picks, what changed, and a sheet to print
 
 Reads the dated editions; opens first on the pre-season tab, with the full board one tap away. Checks: guide page 201, engines 80 and 52, preseason page 212, shell 254.
@@ -3319,7 +3319,7 @@ index 215e2e8..a115735 100644
 From e080e763f5f90c662b4a3b831186e1451aad8642 Mon Sep 17 00:00:00 2001
 From: calverrd <360054749+calverrd@users.noreply.github.com>
 Date: Wed, 30 Dec 2026 23:46:47 -0600
-Subject: [PATCH 10/10] The guide page in its report
+Subject: [PATCH 10/11] The guide page in its report
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_016rdbNwhen2xJHZ4txo7z3k
@@ -3353,6 +3353,35 @@ index 00d003a..ec37ec9 100644
  ## First check (Fable, December 30, stopped on its usage limit before a verdict)
  
  Its notes held three faults the 37 tests let through: the late list starting a round late, men out for the season counted in what waiting costs, and slips read at the wrong pick. There are 47 tests now, and all three are caught, with ten others put in by hand.
+-- 
+2.50.1 (Apple Git-155)
+
+
+From c0f50a07a799a2e0504a9739b097f8ef790dad3f Mon Sep 17 00:00:00 2001
+From: calverrd <360054749+calverrd@users.noreply.github.com>
+Date: Thu, 31 Dec 2026 03:07:29 -0600
+Subject: [PATCH 11/11] Guide history: "Hollywood Brown" finds Marquise Brown
+ too (one row, 2019, round 16; goes in with the spring refit)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_016rdbNwhen2xJHZ4txo7z3k
+---
+ scripts/preseason/history.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/scripts/preseason/history.py b/scripts/preseason/history.py
+index 026b81b..5682dc1 100644
+--- a/scripts/preseason/history.py
++++ b/scripts/preseason/history.py
+@@ -36,7 +36,7 @@ STATUS_FROM = 2016    # nflverse's Week 1 roster status is the end-of-season one
+ ALIAS = {'trentonrichardson': ['trentrichardson'], 'chrisbeaniewells': ['beaniewells', 'chriswells'], 'stevejohnson': ['steviejohnson'], 'timwright': ['timothywright'],
+          'williamfuller': ['willfuller'], 'robertkelley': ['robkelley'], 'mitchelltrubisky': ['mitchtrubisky'], 'nyheimmillerhines': ['nyheimhines'],
+          'robbieanderson': ['robbyanderson', 'robbiechosen', 'chosenanderson'], 'robbyanderson': ['robbieanderson', 'robbiechosen', 'chosenanderson'],
+-         'marquisebrown': ['hollywoodbrown'], 'jeffwilson': ['jefferywilson', 'jeffrywilson'], 'benwatson': ['benjaminwatson'], 'scottmiller': ['scottymiller'],
++         'marquisebrown': ['hollywoodbrown'], 'hollywoodbrown': ['marquisebrown'], 'jeffwilson': ['jefferywilson', 'jeffrywilson'], 'benwatson': ['benjaminwatson'], 'scottmiller': ['scottymiller'],
+          'ptwalker': ['phillipwalker'], 'demetriusthomas': ['demaryiusthomas'], 'ceceliashorts': ['cecilshorts'], 'zachertz': ['zacharyertz'],
+          'christophergodwin': ['chrisgodwin'], 'dukejohnson': ['randyjohnson'], 'joshcribbs': ['joshuacribbs'], 'chrisherndon': ['christopherherndon'],
+          'kennygainwell': ['kennethgainwell'], 'camskattebo': ['cameronskattebo'], 'camward': ['cameronward']}
 -- 
 2.50.1 (Apple Git-155)
 
