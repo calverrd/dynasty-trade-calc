@@ -93,6 +93,13 @@ Free agents past the top 30 QB, 60 RB, 72 WR, 24 TE, after Weeks 4-16 of 2011-20
 ## Slips, all of them
 1. Part 1's first trial showed the real game-day table (no rule on it). 2. Part 2's first planted trial showed the real figures; that part isn't blind. 3. Part 4's trial count was filed before I had it and was wrong; corrected in PLAN.md. No rule, cut-off or row changed after any of them. No shut week or held-back class was opened; 2026 wasn't read.
 
+## Early read (Dec 31 2026; a second Opus, own code; not the official check)
+"Was Out" rebuilt: 30.1% play, 24.5% of the full number, 3,520 times. The need boost rebuilt: -1.00 [-1.76, -0.36]. What it changes:
+- **The need boost: part 4's first bullet says too much.** Any boost swaps in men the list rates lower. The same x1.25 given to as many men by lot costs nearly as much: -0.73 by its code, -0.82 by mine (`need` less `lot` -0.23 [-0.54, +0.11], 5 of 15 seasons). So about a point a game is the PRICE of a boost; whether filling a hole earns it back wasn't asked. Counting only points above the man he would replace on a short team, the reader's rough check (in hindsight) has the lifted men ahead by +0.38 [+0.09, +0.67]. **"Cut it" doesn't follow; "untested for a short team" does.** NUMBERS N148 now says so.
+- **Team trends:** "nothing about a player" should read "not shown": the range for "Throwing more" reaches +0.74 a game.
+- **Schedule Edge:** 0.134 (rest of season) sits beside 0.130 (four weeks), which use different seasons and weights. Like for like the rest of the season is 0.154.
+- **"Was Out": the page shows its full number only for men Sleeper has back.** For those the figures are J29's (27 of 45 played, 47% of the number, Weeks 14-16 of 2026), not the 25% here, which is every man ever ruled out the week before.
+
 ## Where I'd look hardest for my own error
 - **Part 2 first:** it isn't blind, and "Throwing more" misses its bar by one season.
 - **Part 4, look 1:** one exchange rate for RB, WR and TE stands in for FantasyCalc's prices, which have no history. Another rate would move other men.

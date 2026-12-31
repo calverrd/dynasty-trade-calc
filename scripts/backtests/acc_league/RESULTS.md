@@ -31,5 +31,10 @@
 ## Slips
 Both are in PLAN.md ("Seen before filing"): one planted run printed the Bubble flag's share by real final place, and the first shuffle of test 4 showed the real hit totals. So the "all groups" half of the sum test wasn't fresh. No shut week and no class after 2022 was scored in test 4. Tests 1 and 3 hold no man drafted after 2023.
 
+## Early read (Dec 31 2026; a second Opus, own code; not the official check)
+The buying rates rebuilt: 1.67 and 0.94. What it changes:
+- **Bubble can be said more firmly.** By LAST season's place, which this season's deals can't have made: the top third bought 1.24 times an average team's, the middle 0.97 (gap -0.27 [-0.46, -0.10]). In Weeks 10 to 13 alone: 1.75 and 0.95. The flag as it stood on the day is still untested.
+- **Unlucky: "can't tell", not "counted against".** A team that sells its veterans scores less and drops out of "top five in points", so the group is picked partly by the answer. In Weeks 12 and 13 alone the gap is -0.33 [-1.04, +0.57], on 17 deals.
+
 ## Where I'd look hardest for my own error
 The made-up leagues. Nobody trades, picks up or gives up in them, so how sure the page should be about the last place in a real league is still open. Then the stand-in for Win Now: with it the win/loss chances run too sure, without it they don't, and I can't say which the page is closer to.

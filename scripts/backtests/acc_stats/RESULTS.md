@@ -46,6 +46,12 @@ Points are a game, less similar men. Prices are the share that beat similar men,
 - **Three looks sit on the bar.** With five other sets of draws the strict end is +0.1 to +0.4 of a point of % for look 9, -0.00 to +0.02 for look 13 and -0.02 to -0.06 for look 15. Treat all three as "about there", not as two passes and a fail.
 - **Counted a second way** (a line on points a game inside each week and position, no matching) the points looks come out the same: TD-lucky -1.39, due +0.93, over -1.44, under +1.10, rising +0.55, fading -0.35, waivers +0.86.
 
+## Early read (Dec 31 2026; a second Opus, own code; not the official check)
+TD-lucky and due rebuilt: -1.25 and +0.84, 15 of 15 seasons each. WOPR's miss rebuilt: 3.578, the other four 3.474 to 3.531. No leak found. What it corrects:
+- **"TD-lucky says something beyond ± xFP" is shakier than written.** Mine is -0.72; it gets -0.51 [-1.13, +0.12] by matching and -0.48 [-0.87, -0.19] by a line. "Should score less" stands; that it adds to ± xFP is a lean.
+- **"Early season."** The page's words are "best early-season predictor". After Week 4 alone target share does beat points a game (3.575 against 3.598 over four weeks, 2.862 against 2.901 over the rest); the printout has it and I left it out. Expected points a game leads both there too (3.517, 2.826), so "best" is still false.
+- **Four looks sit on the bar, not three:** look 8, the only "runs against", rests on 63 men and its strict end is -0.7 to -2.8.
+
 ## Where I'd look hardest for my own error
 1. **Look 9.** It holds by a fraction of a point, on six seasons, one thin. The prices are expert ranks, and six weeks is about how long a slow expert takes to catch up. By six months it is 53%.
 2. **Looks 7 and 8 have few men** (96 and 63), and most of the marked men with no similar man are the dearest.

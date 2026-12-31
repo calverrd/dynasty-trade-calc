@@ -1,0 +1,12 @@
+== 6. real, code de6f4ad2, site 304e74c7, 2.0 odds 43db5ab4, 2026-12-30; full-sample differences, ranges 96.7% from leaving out each class in turn (part 4: whole men drawn again)
+  Drafted QBs of classes 2011-2023 with a label and odds: 142 (Pocket 74, Scramble 41, Konami 27)
+  Drafted men of all four positions with a tier and a best-two average: 1030
+  a 20+ season: his label (Pocket 0, Scramble 1, Konami 2) on top of his NFL draft slot: one step multiplies his chance by 1.86 [0.93, 3.73]; held-out error lower by +0.0113, in 8 of 13 classes -> does not add
+    by label: Konami 12 of 27, typical pick 86; Pocket 10 of 74, typical pick 123; Scramble 14 of 41, typical pick 66
+  'Konami QBs in Blue Chip: x of y had a 20+ season' read as his chance, against his tier's own rate, other classes only: squared error 0.1492 against 0.1266 (slot alone 0.1216, his odds 0.1214); lower by -0.0226 [-0.0437, -0.0015], 4 of 13 classes -> does not add
+  'Best 2 yrs avg (tier)' read as his own best two seasons, against a line on his draft slot, other classes only:
+    WR: 414 men; off by 3.34 points a game, the slot line 3.39, a line on his odds 3.27
+    RB: 283 men; off by 3.80 points a game, the slot line 3.73, a line on his odds 3.70
+    TE: 183 men; off by 2.74 points a game, the slot line 2.57, a line on his odds 2.70
+    QB: 150 men; off by 4.64 points a game, the slot line 4.41, a line on his odds 4.69
+    all four: closer than the slot line by -0.06 [-0.23, +0.10], 3 of 13 classes -> not closer
