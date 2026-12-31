@@ -64,7 +64,7 @@
     if (on && !l) {
       l = document.createElement('link'); l.id = 'glass-css'; l.rel = 'stylesheet'; l.href = './assets/css/glass.css?v=0b1ff73f';
       (document.head || h).appendChild(l);
-      var o = document.createElement('link'); o.id = 'obsidian-css'; o.rel = 'stylesheet'; o.href = './assets/css/obsidian.css?v=a0153a6b';   // the dynasty pages' surfaces, in orange (owner, Dec 30 2026)
+      var o = document.createElement('link'); o.id = 'obsidian-css'; o.rel = 'stylesheet'; o.href = './assets/css/obsidian.css?v=4ee51d7b';   // the dynasty pages' surfaces, in orange (owner, Dec 30 2026)
       (document.head || h).appendChild(o);
     }
     if (!on && l && l.parentNode) { l.parentNode.removeChild(l); var ob = document.getElementById('obsidian-css'); if (ob) ob.parentNode.removeChild(ob); }

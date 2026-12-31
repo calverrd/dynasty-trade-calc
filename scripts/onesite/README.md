@@ -49,7 +49,10 @@ The owner, Dec 30: "the ui will need to be update to obsidian glass, just replac
   does something, the picked one lit, the switch heard by an open page and the page in its frame. Seven breaks on purpose, each caught.
 - **No word moved:** 2,505 views in 139 cases have the same words before and after the look, and the Pre-Season tab's 136 differ only by the guide's shorter page (4 of them read on the same version: the same).
 - Mended on the way: with "Last 4 games" open the Weekly Report was 16 pixels wider than a 360 pixel phone, before the look too.
-- **Not done:** Safari's own engine hasn't drawn it, and nobody but me has read the sheet.
+- **Safari's engine has drawn it (Dec 31, WebKit 27.2 on a Mac):** `check_look.mjs` with `ENGINE=webkit` passes at 390 dark and light and at 1280 light. It found one thing: a plain drop-down menu there is 22 pixels high whatever height it is
+  given, so every menu now draws its own arrow, and the check asks for it. A real iPhone hasn't been tried.
+- **The owner, Dec 31: "I like the new redraft glass".** It stays, and is part of `one-site` from here on.
+- **Not done:** nobody but the builder has read the sheet.
 
 ## Still to do on the day
 

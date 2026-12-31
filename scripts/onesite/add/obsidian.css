@@ -73,6 +73,8 @@ html.glass :is(#view, #view-stats, #view-weather, #app, body > header) :is(input
 html.glass :is(#view, #view-stats, #view-weather) :is(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea) { box-shadow: var(--ob-field-shadow); }
 html.glass #view :is(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea).border { min-height: 44px; }
 html.glass.dark select option { background: #101319; color: #f3f5f8; }
+/* a menu draws its own arrow: Safari on a Mac gives a plain menu its own 22 px box and ignores the height and padding it is given */
+html.glass :is(#view, #view-stats, #view-weather, #app, body > header) select:not([multiple], [size]), html.glass[class].nl #ed { -webkit-appearance: none; appearance: none; padding-right: 26px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23838b99' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.7 6 7.7l3-3'/%3E%3C/svg%3E") !important; background-repeat: no-repeat !important; background-position: right 8px center !important; background-size: 12px 12px !important; }
 
 /* ---- the button that does the main thing, and any other button ---- */
 html.glass #view button.rounded.acc:not([aria-pressed]) { background: var(--ob-act) !important; border: 0 !important; border-radius: 12px; box-shadow: var(--ob-act-shadow); font-weight: 700; min-height: 44px; padding-inline: 18px; }
