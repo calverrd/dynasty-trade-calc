@@ -1,6 +1,7 @@
 """J102. "Would you take it?" as a chance: how often each word comes true, and whether a card of only the parts that passed says it better. PLAN8.md has the forms and the rule.
   python calls.py RAW TRADE_LAB [--shuffle] [--procs N] [--worth]      -> out/calls.txt, out/calls.json. --shuffle deals results as whole.py does (nothing is written)
 --worth: part 2, what the trades were worth at the market two summers later (summers to 2021) -> out/calls_worth.txt
+--lines: part 1's lines fitted on all nine summers -> out/lines.json
 The same leagues, trades and grading as J74 (leagues/, finds/, whole.py, team.py): each card's both sides, in the side's own horizon."""
 import json, os, subprocess, sys, time
 from concurrent.futures import ProcessPoolExecutor
@@ -112,6 +113,16 @@ def worth(D, h):
     top = float(np.nanmean(by(P >= .55, np.mean))); ok = top >= 0 and np.mean(C["chance"]) >= 0; say(f"  chances of 55 and up: {top:+.1f}% => " + ("the chance may speak alone" if ok else "the chance may NOT speak alone: the word asks for the worth too")); return dict(top=top, alone=bool(ok), order=C)
 
 
+def lines(raw, lab, procs):
+    """part 1's two lines fitted on all nine summers (12-team types, every summer and type the same): what a January card would use. No test. -> out/lines.json"""
+    with ProcessPoolExecutor(procs) as ex: D = dict(ex.map(one, [(raw, lab, k, False) for k in J.LG]))
+    ks = np.concatenate([[k] * len(r) for k, r in D.items()]); A = np.concatenate([np.array(r, float) for r in D.values()]); o = {}
+    for j, h in enumerate(J.HOR):
+        q = (A[:, 3] == j) & np.isin(ks, [k for k in D if J.LG[k]["teams"] < 20]); X = A[q][:, [COL[c] for c in READS[h]]]; _, inv, n = np.unique([f"{y:.0f}{k}" for y, k in zip(A[q, 0], ks[q])], return_inverse=True, return_counts=True); f, b = fitted(X, won(A[q, 11]), 1. / n[inv]); p0 = float(f(np.zeros((1, X.shape[1])))[0])
+        o[h] = dict(base=round(float(np.log(p0 / (1 - p0))), 4), **{c: round(float(v), 4) for c, v in zip(READS[h], b)}, summers=[YEARS[0], YEARS[-1]], sides=int(q.sum())); print(h, o[h])
+    json.dump(o, open(os.path.join(HERE, "out", "lines.json"), "w"))
+
+
 def main(raw, lab, shuffle, procs, part2=False):
     import hashlib
     git = lambda *a: subprocess.run(["git", "-C", HERE, *a], capture_output=True, text=True).stdout.strip(); sha = lambda f: hashlib.sha256(open(os.path.join(HERE, f), "rb").read()).hexdigest()[:12] if os.path.exists(os.path.join(HERE, f)) else "not written"; t0 = time.time(); mine = ("PLAN8.md", "calls.py", "whole.py", "team.py", "lineup.c", "lab.py")
@@ -127,6 +138,7 @@ def main(raw, lab, shuffle, procs, part2=False):
 if __name__ == "__main__":
     a = sys.argv[1:]; p = 4
     if "--procs" in a: i = a.index("--procs"); p = int(a[i + 1]); del a[i:i + 2]
-    s, w = "--shuffle" in a, "--worth" in a; a = [x for x in a if x not in ("--shuffle", "--worth")]
+    s, w, ln = "--shuffle" in a, "--worth" in a, "--lines" in a; a = [x for x in a if x not in ("--shuffle", "--worth", "--lines")]
     if len(a) != 2 or any(x.startswith("-") for x in a): sys.exit(__doc__)
+    if ln: lines(a[0], a[1], p); sys.exit()
     main(a[0], a[1], s, p, w)

@@ -71,3 +71,20 @@ Eleven kinds of points could be two chances. **One line for each horizon, the sa
 **What follows a pass:** the January card shows every team the same three lines: its chance this season, its chance in the two seasons after, and value today with the 2-year change. A contender's word goes by the first, a rebuilder's by the second (part 1's lines, N305); **an in-between team gets both chances and no word of its own**, because no horizon has been graded as its goal. The other lines become words without points. A fail: part 1's forms stand, for contenders and rebuilders only.
 **Seen before this run:** parts 1 and 2; and shuffled runs of this part. The first, with straight percentages, said 45 where 38 happened for small losses. Four shapes were tried on those same shuffled rows: straight (furthest apart 6.7 points), square root of the lineup change (3.1), of both (3.1), power 0.7 (4.4). The square root of both was kept: one shape for both, best or level on every line. With it the shuffled run passes, just (the rebuilders' low end is +0.00). So the shape was chosen on shuffled data, never on a real result, and **a pass says that the chance is honest and as good as the long form, not that it knows more than the prices do**: prices carry most of it.
 **Where I'd look hardest here:** the shuffled rows keep what a price leads to, so choosing a shape on them isn't blind to everything real; a lineup change under 1% is shown as 0 by the page and so here; and "scaled" means the page's own scale for a league's size (`lineupScale`).
+
+## Result, part 3 (Dec 31 2026, run once on commit d17cb177; `out/chance.txt`)
+**FAILS, on point 1 alone and by a hair.** Rebuilders: over today's total +0.48, low end -0.01, 7 of 9 summers, every league type up; contenders +0.45 [+0.10], 8 of 9. Its miss is level with part 1's form (20.02 against 20.06; 20.96 against 20.91). Points 2 and 3 hold: said and happened in fifths, all six rows, never more than 2.7 apart:
+
+| | This season | Seasons two and three |
+|---|---|---|
+| Contender | 32-30, 40-40, 50-49, 54-53, 64-63 | 38-39, 45-46, 50-51, 55-54, 62-61 |
+| In between | 33-33, 43-43, 50-50, 58-57, 68-68 | 39-39, 46-45, 51-52, 56-53, 63-61 |
+| Rebuilder | 34-37, 45-47, 54-55, 62-62, 71-72 | 38-39, 46-47, 52-51, 57-56, 64-64 |
+
+So by the rule part 1's forms stand, for contenders and rebuilders only (`calls.py --lines` fits them on all nine summers, `out/lines.json`; no test in it), and an in-between team's card stays as it is.
+
+## Once more, on a summer nobody has read (January 2027; filed now)
+All of J73 to J79 and this plan read the summers of 2015 to 2023. **The summer of 2024 is the first unseen one:** its seasons two and three are 2025 and 2026, over on Jan 10. Its leagues hold the draft class of 2024, so it waits until that class's one-time tests are done (JANUARY_PLAN step 3), and it is graded before March 1.
+- 27 made-up leagues a type at the summer of 2024's prices, drawn and run through the page as J74's were (`leagues.py`, `finder.mjs`), more drafts instead of more summers, no line fitted again: part 1's lines from `out/lines.json` and part 3's from `out/chance.json`.
+- **Part 1's forms go live only if** their miss is below today's total's in both horizons and no fifth is more than 8 points off (one summer is noisier: 8 is judgement). **Part 3's form takes their place if** its miss is no more than 0.1 above theirs in both horizons and its six rows are within 8 points too.
+- One summer can't show an edge by itself; it can stop one that was luck.
