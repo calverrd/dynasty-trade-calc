@@ -400,6 +400,10 @@ The rookie drafts of 2025 and 2026 in the same public 12-team superflex leagues,
   - Revision 1 (Fable 8c): W per input estimated in each fold, scrimmage plays only for B, incumbent refit
     walk-forward.
   - Block C (spread, total, pace) is not run: Fable's Dec 9–10 kicker check already stopped it.
+- **J116, Dec 31 2026, pass and run defenses (the owner's question; scripts/backtests/def_split/PLAN.md on `cuts-january`; filed with its code before its run, 22159dd7).** Expected points a play given up, corrected for the
+  offenses met, as an added input to the shown number; 2022-2025, 2026 Weeks 1-15 as a used veto; **k = 4** (QB, WR, TE by the pass, RB by the run), 98.75% ranges. **None passes:** QB +0.0479 [-0.0333, +0.1330], WR +0.0184
+  [-0.0696, +0.1104], TE -0.0707 [-0.3812, +0.2318], RB +0.0202 [-0.0444, +0.0927]; lower in 1, 2, 3 and 2 of 4 seasons. No second form on these seasons. The facts beside it, 2011-2025: the best 8 defenses cost a QB 1.2
+  points, a WR 0.4, a TE 0.7 and an RB 0.9 against his own average so far; the shown number takes off 1.1, 0.3, 0.5 and 0.4 of them (2022-2025, where they cost 1.2, 0.3, 0.9 and 0.7).
 
 ## Role Forecast windows 2016-2025 (its own dataset; section started Dec 21 2026, scored in 2026)
 - Earlier: v2 blend; Lab 55 (xFP as an input); Lab 57 (WR curve); role_util_lab (HV, EFF, STAB, ALL); last-season PPG (Dec 9-10).
