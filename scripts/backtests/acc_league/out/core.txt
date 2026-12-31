@@ -1,0 +1,12 @@
+J98 test 4, commit 4336114e; real; classes 2011-2022, summers 2012-2022; 1079 rows of 693 men; the page's pick table rebuilt: the same
+  already hit: 40, said 40.0, came true 40
+  rookie: 648, said 133.5, came true 159
+  second year: 349, said 74.3, came true 79
+  second year, pre-draft odds: 42, said 8.2, came true 6
+  26,400 groups of 5.5 men on average: hits per hit promised 1.10 [90% 1.04, 1.18]; the two highest sums of each twelve 1.07 [1.01, 1.14] (promised 2.41 each, got 2.59); a group's sum is off by 0.67 hits on average; by summer 2012 0.93, 2013 0.96, 2014 1.04, 2015 1.05, 2016 1.04, 2017 1.41, 2018 1.29, 2019 1.24, 2020 1.21, 2021 0.96, 2022 1.07
+  without the men who had already hit: 1.12 [1.04, 1.21]; the two highest sums 1.09 [1.01, 1.17]
+LOOK the sum comes true: DOES NOT PASS (within 15% and a range that includes 1, all groups and the top two)
+LOOK the sum over price, summers 2015-2022: rank match with hits inside a dozen, odds 0.620, superflex price 0.544, 1QB price 0.521, head count 0.395; odds less price +0.075 [90% +0.051, +0.100], strict low end +0.033, 8 of 8 summers => PASSES
+CLOCKS, the share of a kind's hits that had come by the end of Year 3: already hit 100%, rookie 82%, second year 100%, second year, pre-draft odds 83%, pick 79%
+  22,000 made-up trades of one to three pieces a side; the page names a leader (0.3 hits or more) in 56%; on one clock the leader changes in 0.0% of those and 5.2% of the closer ones => the mix does not matter much (line 5%)
+  where the page names a leader and one side did get more hits by Year 3 (7,724): the page's sum had it 90%, one clock 90%, more pieces 80% (of those with unequal counts)
