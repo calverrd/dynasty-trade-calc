@@ -1,0 +1,5 @@
+The point off for a missed last practice, 2022-2025: the lab's flag 138 games, the live site's rule 113, both 113
+as filed: cut 2+ and played, n 409; his points less ours, 95% range at 20,000 draws, four seeds: +0.766 [+0.007, +1.544]; +0.766 [-0.007, +1.530]; +0.766 [+0.001, +1.537]; +0.766 [+0.007, +1.525]
+   the middle game -0.12 | by season 2022 -0.38 (138), 2023 +2.03 (58), 2024 +0.46 (55), 2025 +1.41 (158) | by position QB +0.93 (159), RB +2.76 (60), TE +0.17 (35), WR -0.04 (155)
+the live rule: cut 2+ and played, n 407; his points less ours, 95% range at 20,000 draws, four seeds: +0.738 [-0.020, +1.510]; +0.738 [-0.025, +1.498]; +0.738 [-0.018, +1.509]; +0.738 [-0.011, +1.498]
+   the middle game -0.12 | by season 2022 -0.38 (138), 2023 +2.08 (57), 2024 +0.46 (55), 2025 +1.33 (157) | by position QB +0.93 (159), RB +2.82 (59), TE +0.17 (35), WR -0.13 (154)

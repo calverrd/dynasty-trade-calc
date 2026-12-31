@@ -43,3 +43,5 @@ Report only: the same with calls from earlier seasons only, 2016-2026.
 - A coin between the same men -0.76 [-1.81, +0.30] and -1.86 [-3.38, -0.34]. So the two rules know something a coin doesn't, but not more than the order already does.
 
 **What the guide does:** the sentence "When a tier is about to run out, take from it" goes, as filed. Tiers stay as a picture. The plan by round goes by the order: who is likely to be there at your picks, and who the next man would be. The draft board's "what waiting costs" line can stay as the fact it is.
+
+**Checked (Fable, Dec 30 2026: READY).** The run came out again to the digit. Two runs of the checker's own: with hindsight the same choices could gain 9.8 a week [8.2, 11.4], so there was room to find something; and letting the rules look past the round comes out the same (+0.31 and +0.44).

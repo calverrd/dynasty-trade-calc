@@ -29,4 +29,11 @@ If A says too low, or two or more tails in B are off the same way, a January tes
 - The other end leans the same way: raised 2+ points, 120 games, +2.04 [+0.48, +3.51].
 **B. His kinds hold; our floors are a bit low nearly everywhere.** Touchdown-heavy men 17.3% under and 19.9% over, backs under 11 touches 15.4% and 18.2%: ours are wide enough for both, if anything too wide. Five floors and one ceiling are off by the rule, all five floors the same way; short-target receivers most (13.6% under). Some of that is the rows: only games with a stat line are read, and a game without one would land under the floor (`dec24_day` part Y).
 
-**What follows:** nothing changes now. For January: (1) one form for the biggest corrections (give back part of a cut or raise past 2 points), its size picked on 2022-2025 and scored on 2026, which decides; (2) floors by kind of player join J60, the ranges repair already on the list, with every game he was active for.
+*(What followed from this is put right in the next section.)*
+
+## Put right after the check (Fable, Dec 30 2026: the arithmetic right, the words not; `live_point.py`, out/live_point.txt)
+**A holds. It isn't "too low".** The run took the missed-practice point off 138 games; the live site's own rule (`mix.missed_last_practice`: Questionable on the final report) takes it off 113 of them. With the live rule: 407 games, +0.74 [95% -0.02, +1.50], so by the filed rule it holds. Even as filed the low end sat on zero: between -0.007 and +0.007 over four seeds at 20,000 draws.
+- What lean there is comes from a few games: the middle game is -0.12; 2022 is -0.38 (138 games) and 2023 +2.08 (57); backs +2.82 (59 games), receivers -0.13 (154).
+**B. The floors are nearer than the table says.** It leaves out 167 games of men projected 5+ who had a snap and no stat line, 153 of them receivers and tight ends. Counted as under the floor, all kinds together go from 16.8% to 17.8%, inside the 17-23 bar. Short-target receivers (13.6%) are probably still low; the split by kind hasn't been done again.
+
+**What follows:** nothing changes now. A is closed: no January test for the biggest corrections. The floors by kind stay part of J60, the ranges repair already on the January list, with every game he was active for.
