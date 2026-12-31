@@ -36,7 +36,7 @@ Dec 31 2026. The owner, Dec 30: "Those are the kinds of things we need to be cat
 
 ## The class of 2027
 Its shares were held against this season's play-by-play: backs and tight ends agree once the games a man missed are allowed for. Two things to mend in January:
-- **Nicknames.** `rec_share_current` and `te_yard_share` (scripts/predraft/rbte_model.py) look a man up under our spelling only, so one listed by another name in the college files gets no share and is filled with the middle back's. Four backs: Daylan "Hollywood" Smothers (181st on the board; 4.3% of the catches in his six games at Texas), and three not on it, Tre (Quintrevion) Wisner, Matt (Matthew) Fuller and Cam (Camryn) Edwards. Try `sync_boards.ALIAS` both ways, and add these.
+- **Nicknames.** `rec_share_current` and `te_yard_share` (scripts/predraft/rbte_model.py) look a man up under our spelling only, so one listed by another name in the college files gets no share and is filled with the middle back's. Four backs: Daylan "Hollywood" Smothers (181st on the board; 9.1% by the model's own rule, his six games at Texas), and three not on it, Tre (Quintrevion) Wisner, Matt (Matthew) Fuller and Cam (Camryn) Edwards. Try `sync_boards.ALIAS` both ways, and add these.
 - **Receivers' short career** is still the site's count for this class (`short_career/PLAN.md`, last section).
 
 ## The result itself: what is a game? (`label.py`)
