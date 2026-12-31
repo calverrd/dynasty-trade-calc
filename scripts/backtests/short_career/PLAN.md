@@ -38,7 +38,7 @@ p2_refine (Dec 27) added the count of seasons beside the flag: no pass. The flag
 | 2005-2010, every mark | | | +0.0011 |
 | Right order at 14+ (AUC) | 0.822 | 0.836 | |
 
-**The right count goes in with January's refit.** It is the largest gain a receiver input has shown on these classes, and nobody looked for it: it is a mistake mended.
+**The right count goes in with January's refit.** It is a mistake mended, not a proven gain: over every mark the 95% range is [-0.0047, +0.0001] (90%, as filed, just clears zero); at 14+ it is clear, [-0.0098, -0.0028]. (This line said "the largest gain a receiver input has shown". False, an early reader's catch: expected points added per target had -0.0037 on these classes, and didn't pass.)
 - Without the three men who gain most (after the run, no rule): -0.0016 and -0.0050.
 - **None of the 53 finished receivers the site wrongly called short was a hit.** The site said 7%, the right count says 3%. Receivers with a short career hit 16% of the time (216), the rest 2% (198); by the site's count 13% and 3%.
 - The five who go the other way (Will Fuller, Marquise Brown among them) didn't hit either; the right count is further off on those.

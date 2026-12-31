@@ -12,7 +12,7 @@ read: it is January's unseen season.
 
 **The price** is his place in one-QB dynasty leagues, all positions together (log of the place, 320 if he isn't on the list).
 - **Look 1, January:** the experts' list nearest the end of the season (the last between Dec 20 and Feb 10). Base seasons 2019 to 2024, all there is: 6.
-- **Look 2, late August**, the last word before the next season: startup drafts 2015 to 2023 (`trade_outlook/prices.py`), the same
+- **Look 2, late August** (in fact the summer: the 2016, 2019 and 2020 averages start in late May or June, the rest in August), the last word before the next season: startup drafts 2015 to 2023 (`trade_outlook/prices.py`), the same
   experts' list for 2024 and 2025. Base seasons 2014 to 2024: 11.
 
 **The form, one for both looks.** Odds = a line on today's page's odds (as a logit), the log of his place, and a start for each position;
@@ -54,6 +54,8 @@ Both miss on the range; look 1 on the seasons too. One season does most of the h
 
 - **Receivers: no use.** Their formula already ranks them as well as with the price.
 - **Backs and tight ends:** the page's table ranks them seven to nine pairs in 100 worse than the same table with the price beside it, at both moments.
+  **Too big, an early reader's catch (Dec 31):** those pairs mix seasons, and each season is scored by a table that left it out, which pulls the page's order down. Among men of the same season (`same_season.py`, after the run, no rule)
+  the gain is **5 to 7**: backs 73.6 → 78.6 in January and 72.4 → 78.2 in August, tight ends 72.5 → 79.9 and 71.3 → 77.6 (65 and 125 men), receivers nothing. The reader's 95% ranges on the table above: backs +2.5 to +13.4 and +4.4 to +13.0, tight ends -0.2 to +17.8 and +1.5 to +16.6.
   The price alone does about as well.
 - **No second look on these seasons**, and no form for backs and tight ends picked from this table.
 
@@ -61,7 +63,7 @@ Both miss on the range; look 1 on the seasons too. One season does most of the h
 
 The one season nobody has read: base season 2025, whose outcome is 2026. The same two lines as tested, all three positions fitted together on every
 season above, are used for **backs and tight ends only**; receivers keep their formula. `freeze.py … --jan`, once, when 2026 is final
-and after the locked reads of the class of 2024 (this one shows their second seasons). It holds if the log loss is lower and more pairs are in the right order.
+and after the locked reads of the class of 2024 (this one shows their second seasons). It holds if the log loss is lower and more pairs are in the right order. (Both already held in 5 of 6 and 10 of 11 of the past seasons, so a "holds" adds little; only a miss would say much.)
 About 35 men, so it can stop the idea but not prove it. Then the owner decides, with both facts in front: it failed on all
 positions together, and what the one unseen season said. The steps were tried on base season 2024 with lines that hadn't seen it
 (out of the run above, not new evidence).

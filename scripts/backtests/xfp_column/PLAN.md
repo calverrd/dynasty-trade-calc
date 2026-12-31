@@ -35,7 +35,8 @@ but also what he does with his chances, which xFP leaves out.
 
 - xFP/G by itself is as good a guide as points a game, not a better one. It is the better one after Week 4 (3.01 against 3.10, 10 of 12
   seasons) and for tight ends (2.59 against 2.70, 10 of 12), the worse one after Week 12 and for quarterbacks and backs.
-- Read together they beat either at receiver, tight end and back. At quarterback it adds next to nothing.
+- Read together they beat points a game alone at receiver, tight end and back, and xFP/G alone at receiver and back (at tight end the two together are only 0.014 better than xFP/G by itself, which is luck's size). At quarterback it adds next to nothing.
 - So the column stays, and the page's own use of it is right: beside points a game, not in its place.
 - **Where I'd look hardest for my own error:** games with a snap and no stat aren't in these files, so a low man's points a game run a
-  bit high in both columns; J112 repeats look 2 on the site's own files, where they are, and says the same.
+  bit high in both columns; J112 repeats look 2 on the site's own files, where they are: there it clears the bar at receiver and comes close at back and tight end.
+- **"The weeks ahead" means if he keeps playing.** A man who plays fewer than three more games isn't graded: 13% of the rows, 22% after Week 12 (an early reader's count).
