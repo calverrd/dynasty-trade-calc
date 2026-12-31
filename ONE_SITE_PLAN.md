@@ -29,7 +29,7 @@ The projections, box scores, lines, stadiums, names and injuries are built once 
 | The owner wants | On the redraft site today | Missing |
 | --- | --- | --- |
 | The same engine | Copies of our projections, kicker and D/ST numbers, Schedule Edge and usage score. They drift: of the 22 files in its `scripts/proj`, 12 are the same as ours, 6 differ and 4 exist only there | One copy (steps 1 and 4) |
-| Trade Calc with picks and keepers | Redraft: players only. Keeper: next year's picks or auction dollars, and what keeping a player saves | Trading this year's picks before a redraft league's draft; the weeks between a keeper league's renewal and its draft (January list, item 1) |
+| Trade Calc with picks and keepers | Redraft: players only. Keeper: next year's picks or auction dollars, and what keeping a player saves | Trading this year's picks before a redraft league's draft. Built Dec 31, held on `one-site`: the weeks between a keeper league's renewal and its draft, picks priced at their own spot, auction prices, next season's order |
 | My Team | League tab: standings, playoff odds, best lineup, power ranking | My Players, and the box over all your leagues, for these leagues too |
 | Scout and waivers | Waiver Wire with bids; Buy & Sell | Nothing until tested |
 | A Draft tab that syncs keepers | A live board for snake and auction drafts, with the Keepers tab's keepers placed at their cost, and the odds a player is still there at your pick | Strategy for your next pick, on the board itself; auction prices for superflex and keeper leagues (tested Dec 24, passed, not built) |
