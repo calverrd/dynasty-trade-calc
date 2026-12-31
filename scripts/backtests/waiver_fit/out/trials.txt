@@ -1,0 +1,28 @@
+J101 | deal 1.0 | code 9ad0577d | 2026-12-31 00:09
+162 made-up 12-team leagues, summers 2015-2023 (9 seasons), 19,440 team-weeks after Weeks 4-13; lineup points a week over the next 4 weeks from adding one of the first 3 men (each alone, averaged). Full-sample means; 98.3% t ranges over seasons.
+Short at RB, WR or TE by the page's rule: 12,360 team-weeks (64%). The boost changes the first 3 in 40% of them; the lineup order in 11% of all. A free man would start for 30% of teams.
+
+Look 1. The boost against no boost, teams that are short: +0.003 [-0.001, +0.007] (95%: +0.000, +0.006), 7 of 9 seasons  => not shown
+   by season: +0.01 +0.00 +0.01 +0.01 +0.00 +0.00 +0.00 -0.00 +0.00
+
+Look 2. By what he adds to your lineup against the page's number, all teams: +0.002 [-0.001, +0.004] (95%: -0.000, +0.004), 9 of 9 seasons  => not shown
+   by season: +0.00 +0.00 +0.00 +0.00 +0.01 +0.00 +0.00 +0.00 +0.00
+
+Look 3. By what he adds against the boost, teams that are short: -0.001 [-0.006, +0.003] (95%: -0.005, +0.002), 3 of 9 seasons  => not shown
+   by season: -0.01 +0.00 -0.00 -0.01 +0.01 -0.00 -0.00 +0.00 -0.00
+took 53 s
+
+
+J101 | plant 3.0 | code 9ad0577d | 2026-12-31 00:10
+162 made-up 12-team leagues, summers 2015-2023 (9 seasons), 19,440 team-weeks after Weeks 4-13; lineup points a week over the next 4 weeks from adding one of the first 3 men (each alone, averaged). Full-sample means; 98.3% t ranges over seasons.
+Short at RB, WR or TE by the page's rule: 12,360 team-weeks (64%). The boost changes the first 3 in 65% of them; the lineup order in 11% of all. A free man would start for 30% of teams.
+
+Look 1. The boost against no boost, teams that are short: +0.009 [+0.000, +0.018] (95%: +0.003, +0.016), 7 of 9 seasons  => PASSES
+   by season: +0.02 -0.00 +0.01 +0.01 +0.02 +0.01 +0.00 +0.02 -0.00
+
+Look 2. By what he adds to your lineup against the page's number, all teams: +0.003 [-0.001, +0.006] (95%: +0.000, +0.005), 7 of 9 seasons  => not shown
+   by season: +0.00 -0.00 +0.00 +0.00 +0.01 +0.00 +0.00 +0.00 -0.00
+
+Look 3. By what he adds against the boost, teams that are short: -0.006 [-0.012, +0.001] (95%: -0.011, -0.001), 3 of 9 seasons  => not shown
+   by season: -0.02 +0.00 -0.01 -0.01 -0.00 -0.01 +0.00 -0.01 +0.00
+took 52 s
