@@ -2246,7 +2246,7 @@
       const fr = document.getElementById('buckets-frame');
       const n = Math.ceil(Number(h) || 0);
       if (fr && fr.dataset.fullOn) { if (n > 200) fr.dataset.fullH = String(n); return; }   // a popup is open full screen: apply on close
-      if (fr && n > 200 && Math.abs(parseFloat(fr.style.height) - n) > 1) fr.style.height = `${n}px`;
+      if (fr && n > 200 && Math.abs(parseFloat(fr.style.height) - n) >= 1) fr.style.height = `${n}px`;
     }
     // (Dec 8) Profile Buckets' popups (tier, bucket, player outcomes) open full screen: while one is open its frame is lifted
     // over the header and tabs (fixed, the whole window) and the frame's place in the page is held, so nothing moves when
@@ -2360,9 +2360,9 @@
       if (!fr || !fr.getAttribute('src')) return;
       const dark = document.documentElement.classList.contains('dark');
       try { fr.contentDocument.documentElement.classList.toggle('dark', dark); fr.contentDocument.documentElement.classList.toggle('light', !dark); } catch (e) {}
-      // the frame grows with its list, so the page scrolls instead of a box inside the page
+      // the frame grows with its list, so the page scrolls instead of a box inside the page; once it's that tall it has no scroll of its own (draft-board.html, Dec 30)
       // (the body's own height, which shrinks again when a search leaves two cards; one observer per loaded document)
-      try { const d = fr.contentDocument, fit = () => { fr.style.height = Math.max(700, Math.ceil(d.body.getBoundingClientRect().height)) + 'px'; }; fit(); if (!d.body.dataset.ro) { d.body.dataset.ro = '1'; new ResizeObserver(fit).observe(d.body); } } catch (e) {}
+      try { const d = fr.contentDocument, fit = () => { fr.style.height = Math.max(700, Math.ceil(d.body.getBoundingClientRect().height)) + 'px'; }; fit(); d.documentElement.style.overflow = 'hidden'; if (!d.body.dataset.ro) { d.body.dataset.ro = '1'; new ResizeObserver(fit).observe(d.body); } } catch (e) {}
     }
     const TRADE_TABS = ['calc', 'chart', 'trades'];
     function lastTradeTab() { try { const t = localStorage.getItem('dtv_trade_tab'); return TRADE_TABS.includes(t) ? t : 'calc'; } catch (e) { return 'calc'; } }
@@ -2494,10 +2494,10 @@
     // Embedded pages may post { type: 'dtc-height', height, frame } (draft / report / pros)
     window.addEventListener('message', e => {
       if (e.origin !== location.origin || !e.data || e.data.type !== 'dtc-height') return;
-      if (e.data.frame === 'draft') { const fr = document.getElementById('draft-frame'); const n = Math.ceil(Number(e.data.height) || 0); if (fr && n > 200 && Math.abs(parseFloat(fr.style.height) - n) > 1) fr.style.height = `${n}px`; }
-      else if (e.data.frame === 'report') { const fr = document.getElementById('report-frame'); const n = Math.ceil(Number(e.data.height) || 0); if (fr && n > 200 && Math.abs(parseFloat(fr.style.height) - n) > 1) fr.style.height = `${n}px`; }
+      if (e.data.frame === 'draft') { const fr = document.getElementById('draft-frame'); const n = Math.ceil(Number(e.data.height) || 0); if (fr && n > 200 && Math.abs(parseFloat(fr.style.height) - n) >= 1) fr.style.height = `${n}px`; }
+      else if (e.data.frame === 'report') { const fr = document.getElementById('report-frame'); const n = Math.ceil(Number(e.data.height) || 0); if (fr && n > 200 && Math.abs(parseFloat(fr.style.height) - n) >= 1) fr.style.height = `${n}px`; }
       else if (e.data.frame === 'pros') { const fr = document.getElementById('pros-frame'); const n = Math.ceil(Number(e.data.height) || 0); if (fr && n > 200) fr.style.height = `${n}px`; }
-      else if (e.data.frame === 'rookbeta') { const fr = document.getElementById('rookbeta-frame'); const n = Math.ceil(Number(e.data.height) || 0); if (fr && n > 200 && Math.abs(parseFloat(fr.style.height) - n) > 1) fr.style.height = `${n}px`; }
+      else if (e.data.frame === 'rookbeta') { const fr = document.getElementById('rookbeta-frame'); const n = Math.ceil(Number(e.data.height) || 0); if (fr && n > 200 && Math.abs(parseFloat(fr.style.height) - n) >= 1) fr.style.height = `${n}px`; }
       else resizeBucketsFrame(e.data.height);
     });
 
@@ -12439,7 +12439,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
-      ['Dec 30', 'On an iPhone, the Draft Board could spring back to the same spot on every swipe instead of scrolling. Its box was a hair shorter than the page inside it, so it tried to scroll by itself. Fixed there, and on Prospects, Profile Buckets, Real trades and Rookies 2.0, which are shown the same way.'],
+      ['Dec 30', 'On an iPhone, the Draft Board could spring back to the same spot on every swipe instead of scrolling. Its box could be a hair shorter than the page inside it, and the box then tried to scroll by itself. The box now always fits and leaves the scrolling to the page. Prospects, Profile Buckets, Real trades and Rookies 2.0 work the same way.'],
       ['Dec 30', 'My Players: with more than one league saved, a new box at the top checks this week\'s lineup in all of them. It lists only the leagues that need a change: a starter who is out or on a bye, an empty slot, or a clearly better player on your bench, and what the change is worth. Tap a league to open it. "Check again" asks Sleeper for the newest lineups and injuries.'],
       ['Dec 30', 'New layout is the look for everybody now, on phones and computers, also if you had switched it off before. The numbers are the same in both. The old look is going away after this season. Until then you can switch back: on a phone, More, then New layout; on a computer, the settings button in the header, then New layout.'],
       ['Dec 30', 'Stats: expected points (xFP) can come out after a week\'s box scores. When they do, the line over the list now names the last week xFP has, and on a phone a player\'s xFP number says how many of his games it covers, since PPG and total points count them all. Sort offers only what a season has: no xFP before 2006, and no Usage or ± xFP before 2013, when snap counts start. No number changed.'],

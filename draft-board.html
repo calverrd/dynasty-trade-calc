@@ -1445,7 +1445,7 @@
       try { window.parent.postMessage({ type: 'dtc-height', frame: 'draft', height: Math.ceil(document.body.getBoundingClientRect().height) }, location.origin); } catch (e) {}
     }
     if (EMBEDDED) {
-      // (Dec 30, owner's phone: the draft list sprang back on every swipe) this frame is as tall as its page, so the hub does the scrolling. The height was cut to a whole pixel, up to 0.31 short, enough to
+      // (Dec 30, owner's phone: the draft list sprang back on every swipe) this frame is as tall as its page, so the hub does the scrolling. The height was rounded to the nearest pixel, up to half a pixel short, enough to
       // give the frame a scroll of its own with nowhere to go: rounded up now, and the frame never scrolls (as report.html since Dec 9; tests/site/check_frames.mjs)
       document.documentElement.style.overflow = 'hidden';
       window.addEventListener('message', e => {

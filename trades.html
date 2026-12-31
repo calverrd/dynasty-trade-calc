@@ -1148,7 +1148,6 @@
   let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(syncFilterMount, 100); });
   window.addEventListener('storage', e => { if (e.key === 'dtc_look') setTimeout(() => { syncFilterMount(); renderHeader(); render(); }); });   // look switched in another tab or the hub
   if (new URLSearchParams(location.search).get('embed')) document.documentElement.classList.add('embed');
-  if (IN_HUB) document.documentElement.style.overflow = 'hidden';   // the hub does the scrolling: see draft-board.html (Dec 30)
   syncFilterMount();
   start();
 })();
