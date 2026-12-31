@@ -37,6 +37,12 @@ B = {k: A.benches(D, k[2], 1) for k, D in real.items()}; ok("nobody drafted in 2
 ros = A.deal(real[m], "SF", np.random.default_rng(3), 26); ok("a deal: 12 teams, nobody twice, no team past a cap", len(ros) == 12 and len({x for r in ros for x in r}) == sum(map(len, ros)) == 312 and all(collections.Counter(real[m].pos.values[r])[p] <= A.CAPS["SF"][p] for r in ros for p in A.POS))
 ok("both depths are dealt", {z for _, _, z in B[m]} == set(A.SPOTS))
 
+al = [(k, A.men(L, who, bio, play, P, k)) for k in M]; ok("every team on every list is known, 32 of them, and every man has games left", all(set(D.team) - set(A.NONE) <= {t for (y, t) in play if y == k[0]} and len(set(D.team) - set(A.NONE)) == 32 and (D.left > 0).all() for k, D in al), f"{len(al)} lists")
+try: A.club("XYZ", 2021, play); bad_club = False
+except SystemExit: bad_club = True
+ok("an unknown team stops it", bad_club and A.club("KCC", 2021, play) == "KC" and A.club(np.nan, 2021, play) == "")
+tot = pd.concat([D[(D.place <= 120)] for _, D in al]); ok("usage is there for the men everybody plays", (tot.pts > 0).mean() > .85 and tot[~tot.team.isin(A.NONE)].groupby("team").pts.apply(lambda z: (z > 0).mean()).min() > .5, f"{(tot.pts > 0).mean() * 100:.0f}% of the first 120 scored in the last four games")
+
 # what happened later, on made-up lists: a year on, two years on, no list, off the list, and points
 ids = [f"m{i}" for i in range(400)]; d0 = dt.date(2021, 10, 5); mk = ("dynasty-overall", "redraft-overall")
 def world(last=True):

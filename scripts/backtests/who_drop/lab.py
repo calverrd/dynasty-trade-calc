@@ -48,7 +48,11 @@ def read(raw):
     return L, who, bio
 
 
-FIX = {"JAC": "JAX", "LAR": "LA", "WSH": "WAS", "OAK": "LV", "SD": "LAC", "STL": "LA"}
+FIX = {"JAC": "JAX", "LAR": "LA", "WSH": "WAS", "OAK": "LV", "SD": "LAC", "STL": "LA", "KCC": "KC", "NEP": "NE", "TBB": "TB", "SFO": "SF", "NOS": "NO", "GBP": "GB", "LVR": "LV"}; NONE = ("FA", "")      # a man without a team: every week counts
+def club(t, y, play):
+    t = "" if t != t or t is None else FIX.get(t, t)
+    if t not in NONE and (y, t) not in play: sys.exit(f"unknown team {t!r} in {y}")
+    return t
 def games(raw):
     g = pd.read_csv(f"{raw}/games.csv", low_memory=False); g = g[(g.game_type == "REG") & g.season.isin(SEASONS)]; g = g.assign(day=pd.to_datetime(g.gameday).dt.date); first = g.groupby(["season", "week"]).day.min().to_dict(); play = collections.defaultdict(set)
     for y, w, h, a in zip(g.season, g.week, g.home_team, g.away_team): play[(y, FIX.get(h, h))].add(w); play[(y, FIX.get(a, a))].add(w)
@@ -82,7 +86,7 @@ def men(L, who, bio, play, P, m):
     """one row a man on the list that day: his prices, age and usage; the two later answers are put in by `later`"""
     y, w, f, day, nxt = m; dyn, red = L[LISTS[f][0]][day], L["redraft-overall"][day]; R = []
     for i, n in dyn.items():
-        p, t, name = who[(day, i)]; g, born, year, ovr = bio.get(i, (None, None, np.nan, np.nan)); t = FIX.get(t, t); mine = play.get((y, t), set()); last = sorted(k for k in mine if k < nxt)[-4:]; x = [P.get((y, g, k), (0, 0)) for k in last]
+        p, t, name = who[(day, i)]; g, born, year, ovr = bio.get(i, (None, None, np.nan, np.nan)); t = club(t, y, play); mine = play[(y, t)] if t not in NONE else set(range(1, 19)); last = sorted(k for k in mine if k < nxt)[-4:]; x = [P.get((y, g, k), (0, 0)) for k in last]
         old = (day - dt.date.fromisoformat(born)).days / 365.25 if isinstance(born, str) else np.nan; d, r = np.exp(B * n), np.exp(B * red[i]) if i in red else 0.
         R.append(dict(m=m, i=i, g=g, name=name, pos=p, team=t, place=n, dyn=d, red=r, old=old, shut=year >= SHUT or (year != year and n <= KEEP), exp=y - year if year == year else 9., ovr=ovr if ovr == ovr else 260., pts=np.mean([a for a, _ in x]) if x else 0., opp=np.mean([b for _, b in x]) if x else 0.,
                       left=len([k for k in mine if nxt <= k <= (16 if y == 2020 else 17)])))

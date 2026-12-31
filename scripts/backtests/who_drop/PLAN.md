@@ -26,10 +26,14 @@ Whole men are drawn again 4,000 times; four looks share the 5%, so 98.75% each, 
 - **Looks 2 and 4 pass:** the same, and missed at least 2 times in 100 less often. Then the learned order is a January candidate for the line and the card, after Fable's read and a run on the class of 2024 and the season of 2026.
 - **1 or 3 fails:** the line for that kind of team goes on the owner's cut list.
 
-## What the trials showed (nothing real was scored)
-- Results dealt to any bench man (50 trials, before the "2 in 100" was added): 1 look of 200 passed. The rules don't pass by luck.
-- Results dealt among twelve men of one position and nearly one price (100): that keeps what price and position say. The page beat the fewest points in 199 of 200 (about +4 and +1.7 of 100): **so I know looks 1 and 3 lean to a pass**; what the real run adds is whether recent points know
-  something a price doesn't. The learned order led by about +1.1 and +0.2 there and passed 31 and 13 of 100 without the "2 in 100": price and position weighed better than the page does, a real but small gain. That is why the bar of 2 was added: under it a new model isn't worth its upkeep.
+## The first run is void (Dec 31, 6cfbbc47; kept as out/void_lab.txt)
+The lists spell seven teams another way (KCC, NEP, TBB, SFO, NOS, GBP, LVR). The code didn't know them and read "no games": 3,083 of 13,648 rows had no recent points, and their whole rest of the season counted as one game. 354 men without a team had the same second fault. The self-test
+looked at made-up lists only, so it missed it. Now an unknown team stops the script, a man without a team is counted by weeks, and the self-test reads every real list. **I have seen the void run's results** (looks 1 and 3 passed, 2 and 4 failed). No rule, line, input or list was changed after it; only the team codes.
+
+## What the trials showed (nothing real was scored; repeated on the mended code)
+- Results dealt to any bench man (50 trials, before anything real): the four looks passed 3, 0, 1 and 0 times.
+- Results dealt among twelve men of one position and nearly one price (100): that keeps what price and position say. The page beat the fewest points every time (about +6.4 and +3.1 of 100): **so I know looks 1 and 3 lean to a pass**; what the real run adds is whether recent points know
+  something a price doesn't. The learned order led by about +0.8 and +0.2 there and never passed. (On the first code it led by +1.1 and passed 31 of 100, which is why the bar of 2 was added before the first run: under it a new model isn't worth its upkeep.)
 
 ## Where I'd look hardest for my own error
 1. **The men named are the last ones on a roster** (middle place about 300 of the list). If few are ever missed, every way looks alike.
