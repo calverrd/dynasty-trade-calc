@@ -35,12 +35,12 @@ def _one(a):
     return k, c, sd, np.mean(out, axis=0)
 
 
-def slot_odds(L):
+def slot_odds(L, classes=None):
     """F1's check (draft_list/lab.py --checks): our odds swapped for what the NFL pick alone says, same buckets"""
-    D = L.D; t = L.tier(); P = L.P.copy(); lp = (np.log(D.pick.values) - 4.5)[:, None]
+    classes = classes or C13; D = L.D; t = L.tier(); P = L.P.copy(); lp = (np.log(D.pick.values) - 4.5)[:, None]
     for p in J.POS:
-        for c in C13:
-            tr, te = ((D.pos == p) & (D.yr != c) & (D.yr <= 2023)).values, ((D.pos == p) & (D.yr == c)).values; q = np.maximum.accumulate(np.array([LogisticRegression(C=1).fit(lp[tr], (t[tr] <= i) * 1).predict_proba(lp[te])[:, 1] for i in (0, 1, 2)])); P[te] = np.column_stack([q[0], q[1] - q[0], q[2] - q[1], 1 - q[2]])
+        for c in classes:
+            tr, te = ((D.pos == p) & (D.yr != c) & (D.yr <= classes[-1])).values, ((D.pos == p) & (D.yr == c)).values; q = np.maximum.accumulate(np.array([LogisticRegression(C=1).fit(lp[tr], (t[tr] <= i) * 1).predict_proba(lp[te])[:, 1] for i in (0, 1, 2)])); P[te] = np.column_stack([q[0], q[1] - q[0], q[2] - q[1], 1 - q[2]])
     return P
 
 

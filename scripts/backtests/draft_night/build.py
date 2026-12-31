@@ -1,5 +1,6 @@
 """J71: the numbers the page needs from the four looks (PLAN.md, "What the four looks say, for the page") -> ../../drafts/draft_night_fit.json, and cases for the page's own maths to match -> tests/site/fixtures/draft_night_cases.json.
   python build.py RAW DRAFTS.json FPECR.parquet
+  python build.py --cases RAW                     # the cases alone, after the odds or data/draft-list.json were built again: the same men at the same prices, their odds and values worked out anew
 Fitted on where men were taken, classes 2021-2026: no result of any class is read for the fit. The cases use the class of 2023 (its odds and worths, as ../draft_list --cases)."""
 import json, os, sys
 
@@ -31,10 +32,20 @@ def premium4(L, DR, FR):
     c = fit(None, 1); print("P4 with the TE shift: closer by", np.round(g, 2), "mean", round(float(np.mean(g)), 3), "; none x%.2f, full x%.2f" % tuple(np.exp(c[7:]))); return c, np.mean(g) > 0 and sum(v > 0 for v in g) >= 4
 
 
+def recase(raw):
+    L = J.Lab(raw, J.LAST); D = L.D; at = {(p, k): i for i, y, p, k in zip(D.index, D.yr, D.pos, D.pick) if y == 2023}; C, d, f = (json.load(open(x)) for x in (CASES, os.path.join(ROOT, "data", "draft-list.json"), FIT))
+    for c in C:
+        fm = f["forms"][c["kind"]]; row = d["rows"]["|".join(f"{v:g}" for v in c["row"])]; w, b = np.array(row[:16], float).reshape(4, 4), np.array(row[16:19], float); i = np.array([at[(m["pos"], m["pick"])] for m in c["men"]]); assert [D.name[j] for j in i] == [m["n"] for m in c["men"]]
+        s = np.log(np.arange(1, len(i) + 1)); s = M.slid(s, c["made"], fm["slide"]) if fm["slide"] else s; own = np.array([max(1., float(L.P[j] @ w[J.POS.index(D.pos[j])])) for j in i]); v = J.F(b, np.exp(s)) ** fm["w"] * own ** (1 - fm["w"])
+        for m, j, z in zip(c["men"], i, v): m.update(odds=[float(D.t[j]), float(D.h[j]), float(D.s[j])], value=round(float(z), 3))
+    json.dump(C, open(CASES, "w")); print(len(C), "cases,", os.path.getsize(CASES), "bytes")
+
+
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["--cases"] and len(sys.argv) == 3: recase(sys.argv[2]); sys.exit()
     if len(sys.argv) != 4: sys.exit(__doc__)
     import contextlib, io
-    raw, dj, fp = sys.argv[1:]; L = J.Lab(raw, 2025); J.load_ids(L, raw); DR = json.load(open(dj))["drafts"]; E = N.experts(L, fp, raw)
+    raw, dj, fp = sys.argv[1:]; L = J.Lab(raw, J.LAST); J.load_ids(L, raw); DR = json.load(open(dj))["drafts"]; E = N.experts(L, fp, raw)
     with contextlib.redirect_stdout(io.StringIO()):
         R, FR, order, _ = N.part1(L, DR, E, "sf", 3, True); R1, FR1, ord1, _ = N.part1(L, DR, E, "1qb", 200, False); _, e, _ = K.partA(R, FR, order, "sf"); _, f, _ = K.partA(R1, FR1, ord1, "1qb")
     n = [int((L.D.yr == y).sum()) for y in M.C13]; sd = {"sf": K.spread_for(e, n), "oneqb": K.spread_for(f, n)}; premium4(L, DR, FR)      # printed for the record: it does not pass on top of P4 (Dec 29), so the page has no TE shift
