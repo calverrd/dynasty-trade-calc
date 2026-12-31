@@ -115,6 +115,7 @@ html.nl.tidy-pc .tp-link:hover { text-decoration: underline; }
 html.nl.tidy-pc:not(.tp-open-league) [data-tpmore="league"] > .tp-b, html.nl.tidy-pc.tp-open-league [data-tpmore="league"] > .tp-a, html.nl.tidy-pc:not(.tp-open-calc) [data-tpmore="calc"] > .tp-b, html.nl.tidy-pc.tp-open-calc [data-tpmore="calc"] > .tp-a, html.nl.tidy-pc:not(.tp-open-proj) [data-tpmore="proj"] > .tp-b, html.nl.tidy-pc.tp-open-proj [data-tpmore="proj"] > .tp-a { display: none; }
 html.nl.tidy-pc .tp-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 html.nl.tidy-pc .tp-two { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 6px; }
+html.nl.tidy-pc .tp-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 html.nl.tidy-pc .tp-tiles > div { padding: 6px 10px; border: 1px solid rgba(37, 99, 235, .3); border-radius: 8px; background: rgba(37, 99, 235, .05); }
 html.nl.tidy-pc .tp-tiles span { display: block; font-size: 11px; font-weight: 600; opacity: .8; }
 html.nl.tidy-pc .tp-tiles b { font-size: 14px; font-weight: 800; }
@@ -122,12 +123,11 @@ html.nl.tidy-pc .tp-tiles i { font-style: normal; font-size: 11px; opacity: .8; 
 html.nl.tidy-pc #view-league div:has(> [data-tpmore="league"]) { display: flex; flex-wrap: wrap; align-items: center; column-gap: 16px; flex: 1 1 0; min-width: 0; }
 html.nl.tidy-pc #leagueFilterBar { flex: none; }   /* it ran 34px past the card at 768 */
 html.nl.tidy-pc #view-league div:has(> [data-tpmore="league"]) > h2 { flex: 0 0 100%; }
-/* League: 12 columns of 17. One the table is sorted by stays */
+/* League: 12 columns of 16. One the table is sorted by stays */
 html.nl.tidy-pc:not(.tp-open-league) #view-league [data-lgsec="rankings"] table:not(:has(> thead th:nth-child(5) > .lsort-arrow:not(:empty))) > * > tr > :is(th, td):nth-child(5),
 html.nl.tidy-pc:not(.tp-open-league) #view-league [data-lgsec="rankings"] table:not(:has(> thead th:nth-child(10) > .lsort-arrow:not(:empty))) > * > tr > :is(th, td):nth-child(10),
 html.nl.tidy-pc:not(.tp-open-league) #view-league [data-lgsec="rankings"] table:not(:has(> thead th:nth-child(13) > .lsort-arrow:not(:empty))) > * > tr > :is(th, td):nth-child(13),
-html.nl.tidy-pc:not(.tp-open-league) #view-league [data-lgsec="rankings"] table:not(:has(> thead th:nth-child(14) > .lsort-arrow:not(:empty))) > * > tr > :is(th, td):nth-child(14),
-html.nl.tidy-pc:not(.tp-open-league) #view-league [data-lgsec="rankings"] table:not(:has(> thead th:nth-child(15) > .lsort-arrow:not(:empty))) > * > tr > :is(th, td):nth-child(15)
+html.nl.tidy-pc:not(.tp-open-league) #view-league [data-lgsec="rankings"] table:not(:has(> thead th:nth-child(14) > .lsort-arrow:not(:empty))) > * > tr > :is(th, td):nth-child(14)
 { display: none !important; }
 html.nl.tidy-pc:not(.tp-open-league) #view-league [data-lgsec="rankings"] tr[data-openrow] > td { padding-block: 6px; }
 html.nl.tidy-pc:not(.tp-open-league) #view-league [data-lgsec="rankings"] tr[data-openrow] > td:last-child, html.nl.tidy-pc:not(.tp-open-league) #view-league [data-lgsec="rankings"] thead th { white-space: nowrap; }

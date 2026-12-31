@@ -3,9 +3,8 @@
 //   ARCH  teamArchetype's lineup leg fills an empty starting slot at waiver level (waiverFill('rdv')), as the Power
 //         Rankings' Win Now does: every team's lineup leg equals Win Now, and one team with its QBs taken away (failure
 //         injection) reads higher with the fill than without it (the code before 493310f).
-//   CAL   calibrateAdj's "How each source grades your league's trades" grades each source at its own adjustment (srcAdj(m)), as
-//         the trade analysis does, on a set of made-up uneven trades from the league's rosters; on Auto, at least one
-//         source's median differs from grading every source at the slider's adjustment (the code before).
+//   CAL   calibrateAdj's best fit for each source is the setting with the smallest median gap on the uneven trades, worked out
+//         again here from evalIds. (Its "Which source fits your league best" line came out Dec 31, the accuracy list.)
 // The made-up league has no FantasyCalc redraft values offline; when none are loaded the check gives each player a
 // stand-in (0.6 x his dynasty value) so the redraft branch runs, and says so.
 // Usage: PW_MODULE=<playwright> [CHROME_PATH=<chrome>] [OFFLINE=1 TW_JS=<file>] node tests/site/check_arch_cal.mjs [repo root]
@@ -78,7 +77,7 @@ for (const width of [1280, 390]) {
   ok(`ARCH ${width}: a team with no QB reads higher with the waiver fill than without (injected)`, inj.withFill > inj.noFill && inj.inStarts,
      `with ${inj.withFill.toFixed(0)}, without ${inj.noFill.toFixed(0)}`);
 
-  // CAL: each source at its own adjustment, on made-up uneven trades
+  // CAL: the best fit for each source, on made-up uneven trades
   const c = await ev(page, `(() => {
     const prevAuto = st.adjAuto; st.adjAuto = true;
     const pool = P.filter(p => p && !p.pick && V[p.id] > 500).sort((x, y) => V[y.id] - V[x.id]);
@@ -89,14 +88,13 @@ for (const width of [1280, 390]) {
     const cal = calibrateAdj(g);
     const med = arr => { const a = arr.slice().sort((x, y) => x - y), m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; };
     const at = (m, k) => med(g.map(t => evalIds(t.sides[0].got.map(x => x.id), t.sides[1].got.map(x => x.id), m, k).gapPct));
-    const rows = (cal.sources || []).map(s => ({ m: s.m, med: s.med, own: at(s.m, srcAdj(s.m)), slider: at(s.m, st.adj), k: srcAdj(s.m) }));
+    const best = m => { let b = null; for (let k = 0; k <= 1.5001; k += 0.05) { const x = at(m, k); if (!b || x < b.x - 1e-9) b = { k: Math.round(k * 100) / 100, x }; } return b; };
+    const rows = [['ktc', cal.bestK], ['fc', cal.bestF], ['blend', cal.bestB]].map(([m, k]) => ({ m, k, want: best(m), off: at(m, 0) }));
     st.adjAuto = prevAuto;
-    return { n: g.length, adj: st.adj, rows };
+    return { n: g.length, uneven: cal.uneven, rows };
   })()`);
-  ok(`CAL ${width}: every source's median is graded at its own adjustment`, c.rows.length === 3 && c.rows.every(r => Math.abs(r.med - r.own) < 1e-9),
-     c.rows.map(r => `${r.m} x${r.k.toFixed(2)} ${r.med.toFixed(1)}`).join(', ') + `; ${c.n} trades`);
-  ok(`CAL ${width}: on Auto, at least one source differs from grading at the slider's x${c.adj.toFixed(2)} (the code before)`,
-     c.rows.some(r => Math.abs(r.own - r.slider) > 1e-9), c.rows.map(r => `${r.m} ${(r.own - r.slider).toFixed(3)} pts`).join(', '));
+  ok(`CAL ${width}: each source's best fit is the setting with the smallest median gap`, c.uneven === c.n && c.rows.every(r => r.k === r.want.k), c.rows.map(r => `${r.m} x${r.k} (${r.want.x.toFixed(1)}%)`).join(', ') + `; ${c.n} trades`);
+  ok(`CAL ${width}: and it beats no adjustment for at least one source`, c.rows.some(r => r.want.x < r.off - 1e-9), c.rows.map(r => `${r.m} ${r.off.toFixed(1)}% off`).join(', '));
   ok(`${width}: no page errors`, !errs.length, errs.slice(0, 2).join(' | '));
   await page.close();
 }

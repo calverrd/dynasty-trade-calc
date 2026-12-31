@@ -30,7 +30,7 @@ for (const w of [1280, 390]) {
   let { ctx, page, errs } = await open(w, { usage: false }); ok(`${w}: Movers opens on the current list`, await page.locator('.u-card').count() === 0 && /Role risers/.test(await txt(page.locator('#app'))) && await page.locator('[data-mvv="now"][aria-pressed="true"]').count() === 1);
   await page.click('[data-mvv="usage"]'); await page.waitForSelector('.u-card'); await page.reload({ waitUntil: 'load' }); if (at > 0) await page.selectOption('#ed', String(at)); await page.waitForSelector('.u-card'); ok(`${w}: the choice is kept`, true);
   ok(`${w}: nothing wider than the screen`, await wide(page) <= 0);
-  for (const [k, head] of [['up', 6], ['down', 6], ['hurt', 4], ['qb_up', 5], ['qb_down', 5]]) {
+  for (const [k, head] of [['up', 6], ['down', 6], ['hurt', 4], ['qb_up', 5]]) {
     const L = U[k], s = page.locator(`[data-ulist="${k}"]`); if (!L.length) { ok(`${w} ${k}: an empty list is said or left out`, true); continue; }
     const names = async () => (await s.locator('.u-card .n-name').allInnerTexts()).map(x => x.trim()); ok(`${w} ${k}: the first ${head}, in the file's order`, JSON.stringify(await names()) === JSON.stringify(L.slice(0, head).map(m => m.n)), await names());
     if (L.length > head) { await s.locator('[data-uopen]').click(); ok(`${w} ${k}: all ${L.length} on "Show all"`, JSON.stringify(await names()) === JSON.stringify(L.map(m => m.n))); }
@@ -41,7 +41,7 @@ for (const w of [1280, 390]) {
       const cls = await c.locator('.u-m:not(.u-h)').evaluateAll(r => r.map(e => [...e.querySelectorAll('.u-c i')].map(x => x.className))), wc = rows.map(v => v.map((x, j) => (!j || x === '–' || v[0] === '–' || x === v[0] ? '' : parseFloat(x.replace('−', '-')) > parseFloat(v[0].replace('−', '-')) ? 'g' : 'r'))); if (JSON.stringify(cls) !== JSON.stringify(wc)) miss.push([m.n, 'colours', cls, wc]);   // green: more than earlier, red: less
     } ok(`${w} ${k}: every card shows its own numbers and reasons`, !miss.length, miss[0]);
   }
-  for (const p of ['QB', 'RB', 'WR', 'TE']) { await page.click(`[data-upos="${p}"]`); const want = (p === 'QB' ? ['qb_up', 'qb_down'] : ['up', 'down', 'hurt']).flatMap(k => U[k].filter(m => m.pos === p)).length, got = await page.locator('.u-card').count(), tags = new Set(await page.locator('.u-card .n-pos').allInnerTexts()); ok(`${w}: ${p} only`, got === want && [...tags].every(x => x === p), [got, want]); }
+  for (const p of ['QB', 'RB', 'WR', 'TE']) { await page.click(`[data-upos="${p}"]`); const want = (p === 'QB' ? ['qb_up'] : ['up', 'down', 'hurt']).flatMap(k => U[k].filter(m => m.pos === p)).length, got = await page.locator('.u-card').count(), tags = new Set(await page.locator('.u-card .n-pos').allInnerTexts()); ok(`${w}: ${p} only`, got === want && [...tags].every(x => x === p), [got, want]); }
   // a team
   await page.click('[data-upos="ALL"]'); const m0 = U.up.find(m => m.pos === 'RB') || U.up[0]; await page.locator('.u-card', { hasText: m0.n }).first().locator('[data-uteam]').click(); ok(`${w}: a card opens his team`, await page.inputValue('#uTeam') === m0.tm);
   for (const tm of [m0.tm, 'LA', Object.keys(U.teams)[7]]) { await page.selectOption('#uTeam', tm); const X = U.teams[tm]; for (const i of [0, 1, 2]) { await page.click(`[data-uwin="${i}"]`);

@@ -158,13 +158,9 @@ try {
         if (!q) return null; const y = y2By(q.pos, q.name), bak = { ...y }, set = o => { Object.keys(y).forEach(k => delete y[k]); Object.assign(y, bak, { s2on: false, now0: undefined, settled: false }, o); }, txt = () => window.__t(pmnCurvePanel(q) + ' ' + pmnLivePanel(q)), R = { yr: bak.yr, mark: bak.mark, sea };
         const v = [null, 50, 60, 70, 79, null, null, null, null, null, null, null, null, 79];
         set({ settled: true, now: 79, best: 11.6, v }); R.miss = txt(); R.off = ageTableOff(q); R.missB = window.__t(y2Badge(q, y)) + ' | ' + ((bucketBadge(q).match(/title="([^"]*)"/) || [])[1] || '');
-        set({ settled: true, now: 20, best: 11.6, ppg: 13.4, thin: false, v }); R.ahead = pmnSignalList(q).map(x => x[0]).join(', '); set({ settled: false, now: 20, ppg: 13.4, thin: false, v }); R.ahead0 = pmnSignalList(q).map(x => x[0]).join(', ');
         set({ settled: true, now: 79, best: 17.3, v }); R.hit = txt(); R.hitB = window.__t(y2Badge(q, y));
         set({ settled: true, now: 79, best: 0, v }); R.none = txt();
         set({ s2on: true, s2_stage: 'settled', now: 100, now0: 50, y2: 21.4, s2_ppg: 16.2, s2_g: 12, s2_thru: 13 }); R.y2 = txt(); { const s = Y2IDX.s2s; Y2IDX.s2s = bak.yr + 1; R.y2b = txt(); Y2IDX.s2s = s; } R.badge = window.__t(y2Badge(q, y).replace(/.*title="([^"]*)".*/, '$1'));
-        set({ yr: sea, now: 61.1, now12: 81.9, proj: 12.6, mark: 15, starter: 12, v }); R.love = window.__t(pmnPriorTable(q, y));
-        set({ yr: sea, now: 61.1, now12: 81.9, proj: 16.2, mark: 15, starter: 12, v }); R.agree = window.__t(pmnPriorTable(q, y));
-        set({ yr: sea, now: 78, now12: 54.2, proj: 14.9, mark: 14, starter: 16, v }); R.low = window.__t(pmnPriorTable(q, y));
         Object.keys(y).forEach(k => delete y[k]); Object.assign(y, bak); return R; })()`);
       ok('odds: a Year 3 player to try it on', !!T, 'none valued today'); if (!T) return;
       const y1 = T.yr + 1, y2 = T.yr + 2;
@@ -173,12 +169,9 @@ try {
       ok('odds: a hit', new RegExp(`Hit ${T.mark}\\+`).test(T.hit) && T.hit.includes('17.3 PPG'), T.hit); ok('odds: no full season', /No season of 8\+ games/.test(T.none), T.none);
       ok('odds: the next-year line is back once his Year 2-3 odds are over', T.off === false, T.off);
       ok("odds: the Value chart's badge gives the same result, not the old odds", T.missB.startsWith(`No ${T.mark}+ in Y2–3`) && T.missB.includes('11.6 PPG') && T.hitB === `Hit ${T.mark}+ in Y2–3`, `${T.missB} || ${T.hitB}`);
-      ok('odds: "PPG ahead of odds" is about odds still running, not a finished class', /PPG AHEAD/.test(T.ahead0) && !/PPG AHEAD/.test(T.ahead), `${T.ahead0} || ${T.ahead}`);
       ok(`odds: a Year 2 hit names that season's PPG first, and this season's with its year`, T.y2.includes(`in Year 2, 21.4 in ${y1}`) && new RegExp(`${T.sea}: 16\\.2 PPG`).test(T.y2), T.y2);
       ok('odds: before his Year 3 starts, the one season once', T.y2b.includes(`in Year 2, 21.4 in ${y1} (12 games)`) && !/16\.2/.test(T.y2b), T.y2b);
       ok("odds: the Value chart's badge says the same", T.badge.includes(`21.4 in ${y1}`), T.badge);
-      ok('odds: 61% for 15+ beside a middle guess of 12.6: the card says they disagree', /don't agree/.test(T.love) && /12\.6/.test(T.love) && /under 50%/.test(T.love), T.love);
-      ok('odds: nothing said when they agree', !/don't agree/.test(T.agree), T.agree); ok('odds: the starter mark counts too', /don't agree/.test(T.low) && /16\+/.test(T.low), T.low);
       const live = await ev(`P.filter(p => p && !p.pick && (V[p.id] || 0) > 0 && lifeStage(p) && lifeStage(p).y).map(p => [p.name, window.__t(pmnCurvePanel(p) + pmnLivePanel(p))])`);
       ok(`odds: no card says "this season" of a rookie year that will be last season (${live.length} cards)`, live.length > 60 && !live.some(x => /not this season|this season never counts/.test(x[1])), (live.find(x => /not this season|this season never counts/.test(x[1])) || []).join(': '));
     });

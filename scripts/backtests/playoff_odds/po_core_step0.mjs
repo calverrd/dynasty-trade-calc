@@ -2,7 +2,8 @@
 // site in headless Chromium with the made-up 12-team league (tests/site/fixture.mjs), reads the page's inputs and
 // results through the same test hook check_site.mjs uses, and compares field by field. Scenarios: the league as it is;
 // division quotas (League B's rules) and a fixed division bracket (League C's rules), with divisions set on the made-up
-// teams; median game + two-week rounds + reseeding + Max PF draft order; and "as of" Weeks 3, 6 and 9 (the trend).
+// teams; median game + two-week rounds + reseeding + Max PF draft order; and "as of" Weeks 3, 6 and 9
+// (the labs' own records: right against the standings, and one win and one loss a game).
 // Usage: PW_MODULE=<playwright index.mjs> CHROME_PATH=<chrome> OFFLINE=1 node scripts/backtests/playoff_odds/po_core_step0.mjs [repo root]
 import http from 'http'; import fs from 'fs'; import path from 'path';
 import { buildLeague } from '../../../tests/site/fixture.mjs';
@@ -45,15 +46,16 @@ const ev = s => page.evaluate(x => window.__ev(x), s);
 for (let i = 0; i < 40; i++) { let ok = false; try { ok = await ev('owners.length >= 12 && !!playoffData()'); } catch (e) { /* */ } if (ok) break; await page.waitForTimeout(500); }
 
 // the page's inputs and its own result, read in one go
+const PICK = `m => m && ({ base: m.base, mu: Array.from(m.mu), sd: m.sd, G: m.G, left: m.left, pt: m.pt, byes: m.byes, quota: m.quota, bracket: m.bracket, reseed: m.reseed, maxpf: m.maxpf, median: m.median, hideLast: m.hideLast })`;
 const READ = `(() => { PO_MODEL = { key: '', m: null };
-  const pick = m => m && ({ base: m.base, mu: Array.from(m.mu), sd: m.sd, G: m.G, left: m.left, pt: m.pt, byes: m.byes, quota: m.quota, bracket: m.bracket, reseed: m.reseed, maxpf: m.maxpf, median: m.median, hideLast: m.hideLast });
+  const pick = ${PICK};
   const lg = activeLeague, d = playoffData();
   const inp = { league: { id: lg.id, season: lg.season, playoffTeams: lg.playoffTeams, playoffType: lg.playoffType, playoffReseed: lg.playoffReseed, median: lg.median, draftOrder: lg.draftOrder },
     owners: owners.slice(), T: Object.fromEntries(owners.map(k => [k, { r: T[k].r, pf: T[k].pf, mpf: T[k].mpf, div: T[k].div, rid: T[k].rid }])),
     winNow: Object.fromEntries(owners.map(k => [k, winNowOf(T[k].ids)])), data: d, rules: LEAGUE_RULES[lg.id] || null };
   const live = pick(playoffModel());
-  const asOf = [3, 6, 9].map(g => { const r = rebuildRecords(d, g); PO_MODEL = { key: '', m: null }; return { g, r, m: pick(playoffModel({ G: g, w: r.w, pf: r.pf, N: 500 })) }; });
-  return JSON.parse(JSON.stringify({ inp, live, asOf })); })()`;
+  return JSON.parse(JSON.stringify({ inp, live })); })()`;
+const AS_OF = (g, r) => `(() => { PO_MODEL = { key: '', m: null }; const m = playoffModel({ G: ${g}, w: ${JSON.stringify(r.w)}, pf: ${JSON.stringify(r.pf)}, N: 500 }), pick = ${PICK}; return JSON.parse(JSON.stringify(pick(m))); })()`;
 const SETUP = {
   'as is': `(() => { delete LEAGUE_RULES[activeLeague.id]; owners.forEach(k => { T[k].div = 0; }); })()`,
   'division quotas (League B rules)': `(() => { LEAGUE_RULES[activeLeague.id] = QUOTA_LOTTERY_RULES; owners.forEach((k, i) => { T[k].div = i < 6 ? 2 : 1; }); })()`,
@@ -70,9 +72,12 @@ for (const [name, setup] of Object.entries(SETUP)) {
   const P = await ev(READ);
   const live = pick(playoffOdds(P.inp));
   const okLive = same(JSON.parse(JSON.stringify(live)), P.live);
+  // the labs' records: at the live week they are the standings (a median league's made-up standings don't count that game), and every game gives out one win
+  const teams = P.inp.owners, live0 = playoffOdds.records(P.inp, P.live.G), won = r => teams.reduce((a, k) => a + r.w[k], 0), stand = P.inp.league.median || teams.every(k => { const [w = 0, , t = 0] = String(P.inp.T[k].r).split('-').map(Number); return Math.abs(live0.w[k] - (w + 0.5 * t)) < 1e-9; });
+  P.asOf = []; for (const g of [3, 6, 9]) P.asOf.push({ g, m: await ev(AS_OF(g, playoffOdds.records(P.inp, g))) });
   const rows = P.asOf.map(a => {
     const r = playoffOdds.records(P.inp, a.g), m = pick(playoffOdds({ ...P.inp, asOf: { G: a.g, w: r.w, pf: r.pf, N: 500 } }));
-    return { g: a.g, rec: same(r, a.r), odds: same(JSON.parse(JSON.stringify(m)), a.m) };
+    return { g: a.g, rec: stand && Math.abs(won(r) - teams.length * a.g * (P.inp.league.median ? 1 : 0.5)) < 1e-9, odds: same(JSON.parse(JSON.stringify(m)), a.m) };
   });
   // negative control: the same week-6 run with the Win Now term zeroed must NOT match (else the comparison is blind)
   const r6 = playoffOdds.records(P.inp, 6), ctl = pick(playoffOdds({ ...P.inp, winNow: {}, asOf: { G: 6, w: r6.w, pf: r6.pf, N: 500 } }));

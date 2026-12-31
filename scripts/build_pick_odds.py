@@ -21,7 +21,7 @@ Method (the same as the superflex table that has been on the Trade Chart since N
     The report lists the other shifts tried.
   * Outcome = best completed regular season (8+ games), on the site's own marks (Dec 11 2026, patch 113; Fable R31-01):
     Hit = QB 20+, WR 14+, RB 15+, TE 12+ PPG; Starter only = QB 16+, WR / RB 12+, TE 10+ (short of Hit); Bust =
-    neither. QB Starter is 16+ in both formats (Devon, Dec 10; the 1QB table used 18+ before). Scoring as everywhere else on the site: PPR, TEs +0.5 per catch, QBs 6 points a passing TD. Until Dec 11
+    neither. QB Starter is 16+ in both formats (the owner, Dec 10; the 1QB table used 18+ before). Scoring as everywhere else on the site: PPR, TEs +0.5 per catch, QBs 6 points a passing TD. Until Dec 11
     the table used its own marks (its "Elite" was TE 17+ and QBs at 4-point TDs; its Starter was TE 12+), so its "elite"
     was the site's Hit only for WRs and RBs; that version is kept in the audit block (sfNov2026).
   * Best completed season means older classes have had more seasons (2015: up to eleven; 2023: three). Fable's check
@@ -129,7 +129,7 @@ def outcome(r, te_prem):
         return "hit" if b >= HIT[r.position] else "starter" if b >= START[r.position] else "bust"
     src = best_tep if (te_prem and r.position == "TE") else best_qb6 if r.position == "QB" else best_ppr
     b = src.get(r.gid, 0) or 0
-    st = START[r.position]   # one site-wide Starter mark (QB 16+ in 1QB too, Devon Dec 10)
+    st = START[r.position]   # one site-wide Starter mark (QB 16+ in 1QB too, the owner Dec 10)
     return "hit" if b >= HIT[r.position] else "starter" if b >= st else "bust"
 
 

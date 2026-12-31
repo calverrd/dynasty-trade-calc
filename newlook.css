@@ -140,7 +140,7 @@ html.nl #nlNav .nl-mob{display:flex}
 @media (min-width:768px){html.nl #nlNav .nl-desk{display:flex}html.nl #nlNav .nl-mob{display:none}}
 html:not(.nl) :is(#nlBackdrop,#nlBar,#nlSheet,#nlPalette){display:none!important}
 html.nl #nlBar{height:calc(58px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom)}
-/* (Dec 10, Devon) phones: the bottom bar is the menu, so the header's tab-pill row and the theme button (both in the
+/* (Dec 10, the owner) phones: the bottom bar is the menu, so the header's tab-pill row and the theme button (both in the
    bar's sheets: Weekly / My Team / Models, More → Search and Light / dark) are hidden */
 @media (max-width:767px){html.nl #hdrTabs,html.nl #btnTheme{display:none!important}}
 @media (max-width:767px){html.nl #nlBar{display:flex}html.nl body{padding-bottom:calc(60px + env(safe-area-inset-bottom))}html.nl #toast{bottom:calc(72px + env(safe-area-inset-bottom))}}
