@@ -224,6 +224,7 @@
     if (EMBED) {
       host.classList.remove('px-3', 'sm:px-5', 'py-4');      // the hub has its own margins
       window.addEventListener('message', e => { if (e.origin !== location.origin || !e.data) return; if (e.data.type === 'dtc-theme') document.documentElement.classList.toggle('dark', e.data.theme === 'dark'); if (e.data.type === 'dtc-rookpos' && POS.includes(e.data.pos)) { if (!K.d) K.pos = e.data.pos; else if (e.data.pos !== K.pos) setPos(e.data.pos); } });
+      document.documentElement.style.overflow = 'hidden';   // the hub does the scrolling: see draft-board.html (Dec 30)
       const post = () => { try { window.parent.postMessage({ type: 'dtc-height', frame: 'rookbeta', height: Math.ceil(document.documentElement.getBoundingClientRect().height) }, location.origin); } catch (e) { /* not in the hub */ } };
       if ('ResizeObserver' in window) { const ro = new ResizeObserver(post); ro.observe(document.documentElement, { box: 'border-box' }); ro.observe(document.body, { box: 'border-box' }); }
       window.addEventListener('load', post); try { document.fonts && document.fonts.ready.then(post); } catch (e) { /* no font API */ }

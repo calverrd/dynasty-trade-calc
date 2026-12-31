@@ -1257,6 +1257,7 @@
       });
       // (Dec 9 audit PD-05) the whole document's height (body margins included), watched on the border box so a padding
       // change also re-posts, and once more after web fonts settle: the first size was 58 px short on one phone load
+      document.documentElement.style.overflow = 'hidden';   // the hub does the scrolling: see draft-board.html (Dec 30)
       const post = () => { try { window.parent.postMessage({ type: 'dtc-height', frame: 'pros', height: Math.ceil(document.documentElement.getBoundingClientRect().height) }, location.origin); } catch (e) {} };
       if ('ResizeObserver' in window) { const ro = new ResizeObserver(post); ro.observe(document.documentElement, { box: 'border-box' }); ro.observe(document.body, { box: 'border-box' }); }
       window.addEventListener('load', post);

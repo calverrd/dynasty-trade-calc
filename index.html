@@ -2255,7 +2255,7 @@
       const fr = document.getElementById('buckets-frame');
       const n = Math.ceil(Number(h) || 0);
       if (fr && fr.dataset.fullOn) { if (n > 200) fr.dataset.fullH = String(n); return; }   // a popup is open full screen: apply on close
-      if (fr && n > 200 && Math.abs(parseFloat(fr.style.height) - n) > 1) fr.style.height = `${n}px`;
+      if (fr && n > 200 && Math.abs(parseFloat(fr.style.height) - n) >= 1) fr.style.height = `${n}px`;
     }
     // (Dec 8) Profile Buckets' popups (tier, bucket, player outcomes) open full screen: while one is open its frame is lifted
     // over the header and tabs (fixed, the whole window) and the frame's place in the page is held, so nothing moves when
@@ -2285,7 +2285,7 @@
       try {
         const d = fr.contentDocument;
         if (!d || !d.body) return;
-        const measure = () => resizeBucketsFrame(d.body.offsetHeight);
+        const measure = () => resizeBucketsFrame(d.body.getBoundingClientRect().height);
         measure();
         if ('ResizeObserver' in window) new ResizeObserver(measure).observe(d.body);
         fr.contentWindow.addEventListener('load', measure);
@@ -2369,9 +2369,9 @@
       if (!fr || !fr.getAttribute('src')) return;
       const dark = document.documentElement.classList.contains('dark');
       try { fr.contentDocument.documentElement.classList.toggle('dark', dark); fr.contentDocument.documentElement.classList.toggle('light', !dark); } catch (e) {}
-      // the frame grows with its list, so the page scrolls instead of a box inside the page
+      // the frame grows with its list, so the page scrolls instead of a box inside the page; once it's that tall it has no scroll of its own (draft-board.html, Dec 30)
       // (the body's own height, which shrinks again when a search leaves two cards; one observer per loaded document)
-      try { const d = fr.contentDocument, fit = () => { fr.style.height = Math.max(700, d.body.offsetHeight) + 'px'; }; fit(); if (!d.body.dataset.ro) { d.body.dataset.ro = '1'; new ResizeObserver(fit).observe(d.body); } } catch (e) {}
+      try { const d = fr.contentDocument, fit = () => { fr.style.height = Math.max(700, Math.ceil(d.body.getBoundingClientRect().height)) + 'px'; }; fit(); d.documentElement.style.overflow = 'hidden'; if (!d.body.dataset.ro) { d.body.dataset.ro = '1'; new ResizeObserver(fit).observe(d.body); } } catch (e) {}
     }
     const TRADE_TABS = ['calc', 'chart', 'trades'];
     function lastTradeTab() { try { const t = localStorage.getItem('dtv_trade_tab'); return TRADE_TABS.includes(t) ? t : 'calc'; } catch (e) { return 'calc'; } }
@@ -2503,10 +2503,10 @@
     // Embedded pages may post { type: 'dtc-height', height, frame } (draft / report / pros)
     window.addEventListener('message', e => {
       if (e.origin !== location.origin || !e.data || e.data.type !== 'dtc-height') return;
-      if (e.data.frame === 'draft') { const fr = document.getElementById('draft-frame'); const n = Math.ceil(Number(e.data.height) || 0); if (fr && n > 200 && Math.abs(parseFloat(fr.style.height) - n) > 1) fr.style.height = `${n}px`; }
-      else if (e.data.frame === 'report') { const fr = document.getElementById('report-frame'); const n = Math.ceil(Number(e.data.height) || 0); if (fr && n > 200 && Math.abs(parseFloat(fr.style.height) - n) > 1) fr.style.height = `${n}px`; }
+      if (e.data.frame === 'draft') { const fr = document.getElementById('draft-frame'); const n = Math.ceil(Number(e.data.height) || 0); if (fr && n > 200 && Math.abs(parseFloat(fr.style.height) - n) >= 1) fr.style.height = `${n}px`; }
+      else if (e.data.frame === 'report') { const fr = document.getElementById('report-frame'); const n = Math.ceil(Number(e.data.height) || 0); if (fr && n > 200 && Math.abs(parseFloat(fr.style.height) - n) >= 1) fr.style.height = `${n}px`; }
       else if (e.data.frame === 'pros') { const fr = document.getElementById('pros-frame'); const n = Math.ceil(Number(e.data.height) || 0); if (fr && n > 200) fr.style.height = `${n}px`; }
-      else if (e.data.frame === 'rookbeta') { const fr = document.getElementById('rookbeta-frame'); const n = Math.ceil(Number(e.data.height) || 0); if (fr && n > 200 && Math.abs(parseFloat(fr.style.height) - n) > 1) fr.style.height = `${n}px`; }
+      else if (e.data.frame === 'rookbeta') { const fr = document.getElementById('rookbeta-frame'); const n = Math.ceil(Number(e.data.height) || 0); if (fr && n > 200 && Math.abs(parseFloat(fr.style.height) - n) >= 1) fr.style.height = `${n}px`; }
       else resizeBucketsFrame(e.data.height);
     });
 
@@ -12500,6 +12500,7 @@
       ['Jan 11', 'Scout & Waivers, Signals: new cards for the buys and sells that held up when we tested the Trade Chart\'s tags on nine summers. Contenders see who scores more this season than he costs, and who is priced for later; rebuilders see who is priced ahead of what he does. Everyone with a synced league sees the free running back who is next in line behind a starter who\'s out. The tags that didn\'t hold up have no card.'],
       ['Jan 11', 'Scout & Waivers, Rebuild: the "30d riser" chip was tested and isn\'t a reason to add a player. Free players marked like that beat similar ones a year later 44% of the time. It\'s gone; the list\'s order didn\'t change.'],
       ['Dec 30', 'Prospects and Draft Board: during the NFL draft the real picks come in by themselves, from Wikipedia\'s page, and you can enter them yourself in the box at the top of Prospects. Every pick moves his odds and tier on both Prospects lists and his place on the Draft Board\'s draft list. A what-if pick you saved earlier now moves the 2.0 odds and the draft list too; Reset all pick edits takes it back.'],
+      ['Dec 30', 'On an iPhone, the Draft Board could spring back to the same spot on every swipe instead of scrolling. Most likely its box was a hair shorter than the page inside it, so the box tried to scroll by itself. The box now always fits and leaves the scrolling to the page. Prospects, Profile Buckets, Real trades and Rookies 2.0 work the same way.'],
       ['Dec 30', 'My Players: with more than one league saved, a new box at the top checks this week\'s lineup in all of them. It lists only the leagues that need a change: a starter who is out or on a bye, an empty slot, or a clearly better player on your bench, and what the change is worth. Tap a league to open it. "Check again" asks Sleeper for the newest lineups and injuries.'],
       ['Dec 30', 'New layout is the look for everybody now, on phones and computers, also if you had switched it off before. The numbers are the same in both. The old look is going away after this season. Until then you can switch back: on a phone, More, then New layout; on a computer, the settings button in the header, then New layout.'],
       ['Dec 30', 'Stats: expected points (xFP) can come out after a week\'s box scores. When they do, the line over the list now names the last week xFP has, and on a phone a player\'s xFP number says how many of his games it covers, since PPG and total points count them all. Sort offers only what a season has: no xFP before 2006, and no Usage or ± xFP before 2013, when snap counts start. No number changed.'],
