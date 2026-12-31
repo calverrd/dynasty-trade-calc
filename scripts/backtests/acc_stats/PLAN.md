@@ -57,7 +57,7 @@ For each number: does it come true, does it beat what a person already has on th
 - Counts of who is flagged, and runs with later games and prices dealt to other men (seeds 1 to 5, 100 to 111, 200 to 203). No real result was printed.
 - **The deal keeps points a game meaning what they mean** (it deals among the 12 men nearest in points). So it showed one real thing: looks 11 and 12 "hold" in every deal, about +3.7 and -1.6 points a game. Cheap men have more points a game than others at their price, and that alone does it.
 - The first deal gave the ≈ PPG a head start of 0.024 in look 19, by blurring points a game. The deal for part 5 was changed; it now comes out level. The scoring didn't change.
-- **Empty deals:** 0 of 156 looks held. **Planted effects, 4 deals each:** 1 point a game and 22% of price were found 58 times of 60; half a point and 11% of price about half the time (32 of 60, looks 11 and 12 among them). So "can't tell" means an effect under about 1 point a game or 20% of price, not none.
+- **Empty deals:** 0 of 156 looks held. **Planted effects, 4 deals each:** 1 point a game and 22% of price were found 58 times of 60; half a point and 11% of price about half the time (35 of 60, looks 11 and 12 among them; filed as 32, an adding mistake put right after the run). So "can't tell" means an effect under about 1 point a game or 20% of price, not none.
 
 ## Where I'd look hardest for my own error
 1. **Prices are expert ranks,** not trades. If experts read the same box scores late, a price move is their catching up.

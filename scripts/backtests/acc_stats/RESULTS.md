@@ -38,7 +38,7 @@ Points are a game, less similar men. Prices are the share that beat similar men,
 - **Dynasty value vs opportunity: cut.** The filed rule asked for both halves and only "cheap" held, for six weeks. Points beside price say as much about his scoring.
 - **Role momentum: cut.** Rising is right by 0.7 points a game, but his last four games' points say most of it, and fading isn't shown.
 - **Waiver Breakouts: tuck away.** It leans the right way and missed the bar by 0.01. The name promises more than is shown. It wasn't compared with Scout's waiver order.
-- **WOPR vs PPG and Target share vs PPG: cut both, and the "best predictor" lines first.** xFP a game does the same job a little better.
+- **WOPR vs PPG and Target share vs PPG: cut both, and the "best predictor" lines first.** xFP a game does the same job at least as well (clearly better than WOPR over 4 weeks; level with target share).
 - **≈ PPG: keep.** The page may say it is closer than his season average.
 - **KTC against FantasyCalc: can't be tested.** FantasyCalc's history starts Nov 25 2026. Fine as a fact in one place, not as a signal.
 
@@ -52,3 +52,4 @@ Points are a game, less similar men. Prices are the share that beat similar men,
 3. **The expected points model has seen later seasons,** which flatters looks 1, 2, 5 and 6 a little.
 4. **Due and ▼ men drop out more** (13% and 15% play too few games after, against 10 to 11% of the rest). Those who stay may be the healthier ones.
 5. **Waiver Breakouts:** 347 of 856 listed places could be graded, nearly all WR and TE. At QB and RB most of the list comes from the page's fallback steps.
+6. **Seen that needn't have been:** while checking the file's shape I counted 2026's rows by week, Week 16 among them. A count only: no points, no names, and 2026 isn't in any test here.
