@@ -13,7 +13,7 @@ The owner, Dec 30: "i want targets, busts, and late round dart throws"; "the goa
 Picks 1-200, seasons **2012-2026 (15; prices start in 2012)**, 2,541 player seasons, QB, RB, WR and TE; men out before Week 1 left out, as on the tab; Weeks 1-15, PPR. Each season is called from the seasons before it, 2016-2026 graded (11), as the tab's record is. 2026 is Weeks 1-15; Weeks 16-18 stay shut. J87's rows, rebuilt there 66 of 66. Everything new goes in at once; nothing is picked or dropped after a look.
 
 **Look 1, busts.** The tab's own flop odds, moved by seven signs of risk, each set against what is normal at his position and price, one weight each with a smaller one by position, pulled toward none (ridge 200, NUMBERS.md N298):
-how far the experts disagree on him for his rank · age · share of games missed over the last two seasons (a season he was in the league for and never played: all of it) · a back's touches a game · share of his points from touchdowns · how much his weeks swing · rookie.
+how far the experts disagree on him for his rank · age · share of games missed over the last two seasons (a season since he was drafted in which he never played, on a roster or not: all of it) · a back's touches a game · share of his points from touchdowns · how much his weeks swing · rookie.
 The bust list: the highest odds in rounds 1-5 and in 6-10, as many as the tab has Avoids there. All of it has to hold:
 1. A lower error (log loss) than the tab's flop odds on picks 1-120, the 95% range over seasons wholly below 0.
 2. In 8 or more of the 11 seasons.
@@ -64,11 +64,13 @@ Rookies and young players of the 2024 to 2026 draft classes are among these rows
 No leak found, the grade fair to the tab (its flop odds here equal the published path), rule 5 right and enough (0 of 40 passes for a wrong level by position, a bent price curve or season swings), the eleven's calls unchanged to the last digit after a fit with nineteen. Mended before the run:
 1. The power figures now give the share that passes **every** rule beside the share that passes the rules on the error.
 2. Each list's make-up by position is printed, and rule 3 says what it's worth.
-3. 40 men who weren't rookies and had missed all of last season (24 in picks 1-120) read as "unknown" on missed games; they count as having missed it. The same for the season before.
+3. 40 men who weren't rookies and had missed all of last season (24 in picks 1-120) read as "unknown" on missed games; they count as having missed it. The same for the season before: 36 more men (22 in picks 1-120). "In the league" goes by his years since he was drafted, on a roster or not: of the 40, 15 were on no team that season. A year out of football isn't "unknown".
 4. The self-test runs the whole road, all three looks and the rules, on dealt signs and made-up results; it now catches a sign fed by the same season's weekly sums or totals, a rise turned round, a band that is off, a grade that takes in picks after 120. `--run` writes each line as it's printed, so a crash can't leave a result seen and nothing filed. It stops if the draft file ends before 2026.
 5. N298 has the bands, 9 of 14 and 6 of 7, and the numbers inside the signs are marked at their lines.
 
 An idea of Fable's for a later lab: ask the bust question in two parts, will he miss games and will he score too little when he plays.
 
+**Fable's third read (the mends): RUN IT.** Old and new code grade the same to the last digit on made-up worlds; only `missed2` moved.
+
 ## Files
-`lab.py --selftest` (38), `--count`, `--power`, `--run` once: `out/lab.txt`.
+`lab.py --selftest` (39), `--count`, `--power`, `--run` once: `out/lab.txt`.
