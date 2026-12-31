@@ -19,11 +19,16 @@ second (made-up leagues of 12 teams superflex, 12 teams one QB, 24 teams superfl
 | Pass | 2 | 109 |
 
 **Now.** Each pick the other team owns is put into the trade and read by the card itself, cheapest first (about 4 thousandths of a second for a dozen picks). The line names the first that makes it a Take it or a Lean yes for
-you without making it a Pass for them; if there is none, the first that is a yes for you at all, and it says their side then reads as a Pass; if none does it, it says so. The new layout's row reads "Lean yes with
+you without making it a Pass for them, and says so; if there is none, the first that is a yes for you at all, and it says their side then reads as a Pass; if none does it, it says so. The new layout's row reads "Lean yes with
 + Ask for 2029 1st" where it read "Closest fix".
 
 **The same trades after it:** 280 offers, all 280 read what the line promised after the click (144 Take it, 136 Lean yes); 151 of them say that their side then passes; 47 trades where no single pick does it, and none does.
 
 **Not claimed.** That the other team says yes, or that the trade works out better for you: the card's own record is what it was (TRADE CALC records, J102, J103). Only picks are tried, not players.
 
-`tests/site/check_flip_ask.mjs` holds it (12 checks; in site-checks.yml).
+**After an early read** (another model, 690 made-up trades of its own; all 216 offers read as promised). It found two faults, both mended. A pick already in the deal and set to Early or Late there was offered a second time,
+because its number differs from the pick on the team's list; the page's own `dropPicks` now decides what is left to give. And "the cheapest pick they own" was untrue in 2 of its 216: a cheaper one did it for you but made
+them pass, and was skipped without a word; the line now reads "the cheapest pick they own that makes it a Lean yes for you and not a Pass for them". The check's trades now have one of their picks in the deal one time in
+three, on each tier: 334 offers, all as promised, none offered twice (on the page before the mend the new check fails).
+
+`tests/site/check_flip_ask.mjs` holds it (14 checks; in site-checks.yml).

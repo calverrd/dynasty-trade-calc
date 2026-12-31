@@ -2,6 +2,7 @@
 // within 30% of even, the page's own functions:
 //   A. after a click on the button the card reads what the line promised (Take it or Lean yes), and their side reads as a Pass only when the line says so
 //   B. no cheaper pick they own would have done it (each is put in the trade and drawn), and where the line says no single pick does, none does
+//   D. a pick already in the deal is never offered again, also when it's set to Early or Late there (one trade in three has one of theirs in it, as Early, Mid or Late)
 //   C. the line comes up on the trades it's for, both kinds of line turn up, and no sum ("about +N more value") is left
 // Negative control: BASE=1 counts the old line instead (on a tree before Dec 31): the pick it named gave a Take it in about 3 of 10 (scripts/backtests/flip_ask/README.md); A and C fail there.
 // Usage: PW_MODULE=<playwright> [CHROME_PATH=<chrome>] OFFLINE=1 [TEAMS=12] [SF=0] [N=6] node tests/site/check_flip_ask.mjs [repo root]
@@ -51,12 +52,16 @@ async function league(n, sf) {
     for (let k = 0, tries = 0; k < 40 && tries < 4000; tries++) {
       const a = one(owners), b = one(owners.filter(x => x !== a)), top = o => T[o].ids.map(id => P[id]).filter(p => p && !p.pick && V[p.id] > 1000).sort((x, y) => V[y.id] - V[x.id]).slice(0, 12);
       const ta = top(a), tb = top(b), A = new Set(), B = new Set(), na = 1 + (rnd() < .4), nb = 1 + (rnd() < .4); while (A.size < na) A.add(one(ta).id); while (B.size < nb) B.add(one(tb).id);
+      // one trade in three has one of their picks in it already, on its own tier or set to Early or Late
+      const base = x => P[x].alt ? P[x].baseId : x; let inDeal = 0;
+      if (rnd() < .34) { const pool = [...new Set((T[b].pk || []).map(([x]) => x))].filter(x => V[x] > 1500 && !(P[x].slot > 0)); if (pool.length) { const p0 = one(pool), q = P[p0], tier = one(['E', 'M', 'L']), alt = tier === 'M' ? undefined : PICK_LOOKUP[q.year + '_' + q.rd + '_' + tier]; inDeal = alt === undefined ? p0 : alt; if (B.size > 1) B.delete([...B][0]); B.add(inDeal); } }
       const sum = X => [...X].reduce((t, id) => t + V[id], 0), va = sum(A), vb = sum(B); if (Math.abs(va - vb) > .3 * Math.max(va, vb)) continue;
       k++; ME = a; activeLeague.me = a; st.tA = a; st.tB = b; const set = (X, more = []) => [...X, ...more].map(id => ({ id, via: '' })); st.A = set(A); st.B = set(B);
       const r0 = read(); if (!r0 || !r0.me) continue;
-      const o = { t: r0.t, me: r0.me, old: /flip it to Take it/.test(r0.t), sum: /more value|flip it/.test(r0.t), none: /No single pick they own/.test(r0.t), said: (r0.t.match(/makes it a (Take it|Lean yes) for you/) || [])[1], pass: /Their side then reads as a Pass/.test(r0.t) };
-      const pks = [...new Set((T[b].pk || []).map(([x]) => x))].filter(x => V[x] > 0).sort((x, y) => V[x] - V[y]);
-      if (r0.btn) { const id = +r0.btn.dataset.flipadd; o.v = V[id]; r0.btn.click(); const r1 = read(); o.me1 = r1 && r1.me; o.them1 = r1 && r1.them; o.inTrade = st.B.some(e => e.id === id) && st.B.length === B.size + 1; }
+      const o = { t: r0.t, me: r0.me, old: /flip it to Take it/.test(r0.t), sum: /more value|flip it/.test(r0.t), none: /No single pick they own/.test(r0.t), said: (r0.t.match(/makes it a (Take it|Lean yes) for you/) || [])[1], pass: /Their side then reads as a Pass/.test(r0.t), deal: inDeal ? (P[inDeal].alt ? P[inDeal].tier : 'Mid') : '' };
+      const copies = x => (T[b].pk || []).filter(([y]) => y === x).length - (inDeal && base(inDeal) === x ? 1 : 0);   // how many of it they still have to give
+      const pks = [...new Set((T[b].pk || []).map(([x]) => x))].filter(x => V[x] > 0 && copies(x) > 0).sort((x, y) => V[x] - V[y]);
+      if (r0.btn) { const id = +r0.btn.dataset.flipadd; o.v = V[id]; o.left = copies(id); r0.btn.click(); const r1 = read(); o.me1 = r1 && r1.me; o.them1 = r1 && r1.them; o.inTrade = st.B.some(e => e.id === id) && st.B.length === B.size + 1; }
       if (o.said || o.none) { o.all = pks.map(x => { st.B = set(B, [x]); const r = read(); return [V[x], r && r.me, r && r.them]; }); }
       out.push(o);
     }
@@ -77,8 +82,12 @@ if (COUNT) {
 const said = g(o => o.said), none = g(o => o.none);
 ok(`A. the card reads what the line promised after the click (${said.length} trades: ${by(said, o => o.said)})`, said.length && said.every(o => o.inTrade && o.me1 === o.said), JSON.stringify(said.find(o => o.me1 !== o.said || !o.inTrade)));
 ok(`A. their side reads as a Pass after it only when the line says so (${said.filter(o => o.pass).length} of ${said.length})`, said.length && said.every(o => (o.them1 === 'Pass') === o.pass), JSON.stringify(said.find(o => (o.them1 === 'Pass') !== o.pass)));
+const dealt = said.filter(o => o.deal), twice = said.filter(o => !(o.left > 0));
+ok(`D. a pick already in the deal isn't offered again (${dealt.length} offers with one in it: ${by(dealt, o => o.deal)})`, ['Early', 'Mid', 'Late'].every(t => dealt.some(o => o.deal === t)) && !twice.length, JSON.stringify(twice[0]));
 const wrong = said.filter(o => o.all.some(([v, me, them]) => (o.pass ? yes(me) && (v < o.v || them !== 'Pass') : v < o.v && yes(me) && them !== 'Pass')));
-ok('B. no cheaper pick they own would have done it', said.length && !wrong.length, JSON.stringify(wrong[0]));
+ok('B. no cheaper pick they own would have done what the line says', said.length && !wrong.length, JSON.stringify(wrong[0]));
+const skip = said.filter(o => !o.pass && o.all.some(([v, me]) => v < o.v && yes(me)));
+ok(`B. where a cheaper one makes them Pass, the line says it's the cheapest that doesn't (${skip.length} trades)`, said.every(o => o.pass === !/not a Pass for them/.test(o.t)), JSON.stringify(said.find(o => o.pass === /not a Pass for them/.test(o.t))));
 const missed = none.filter(o => o.all.some(([, me]) => yes(me)));
 ok(`B. where no single pick does it, none does (${none.length} trades)`, none.length && !missed.length, JSON.stringify(missed[0]));
 const no = g(o => (o.me.startsWith('Lean no') || o.me === 'Pass')), shown = no.filter(o => o.said || o.none);
