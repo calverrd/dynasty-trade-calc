@@ -26,3 +26,15 @@ below best two, and neither rises with the mark. Classes 2011 to 2023, each by a
 - Quarterbacks and tight ends have few players at the top marks.
 
 Run: `python lab.py --selftest`, then `python lab.py > out/run.txt`.
+
+## Result (Dec 31, 2026, one run; `out/run.txt`): both strips pass
+
+1,019 players of the 13 classes 2011 to 2023, six marks each, every class by a fit without it.
+
+| Strip | own odds, Brier | his tier's record | difference [97.5%] | classes lower | said against did, by band |
+|---|---|---|---|---|---|
+| Best two of Years 1-3 (QB: best one) | 0.0661 | 0.0685 | -0.0025 [-0.0045, -0.0006] | 10 of 13 | within 2.7 points in all five |
+| Any year so far | 0.0987 | 0.1039 | -0.0052 [-0.0073, -0.0033] | 12 of 13 | within 2.5 points in all five |
+
+By position the gain is largest at receiver (-0.0041 and -0.0075) and next to nothing for quarterbacks on the first strip (-0.0001). So a card's strips show his own odds. The page's second strip needs the fit at the other five marks in
+`data/prospects-beta-fit.json` (`any`), written by the same export as the rest, so a changed pick moves the strips too. The owner has seen a mock-up of the cards beside the table of Dec 30; which one the page gets isn't decided. In with the 2.0 switch after Week 18.

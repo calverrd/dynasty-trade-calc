@@ -421,6 +421,23 @@ The rookie drafts of 2025 and 2026 in the same public 12-team superflex leagues,
   winters 2019-2025 against the August draft after each, in dollars of a one-QB $200 room; k = 3, 98.33% ranges. **Two pass:** 0.2 redraft / 0.8 dynasty by position at the usual August places, against 0.6 / 0.4 as it stood: $6.01 to $5.50
   a player (-0.51 [-0.91, -0.18], 7 of 7); from late January the experts' new draft list against that: $5.30 to $4.45 (-0.85 [-1.23, -0.36], 6 of 7). **One fails:** two summers ahead, dynasty alone against 0.35 / 0.65: +0.09
   [-0.04, +0.26], 2 of 6. The first two are built, held until after Week 18. No other weights, windows or dates on these winters.
+- **J127, Dec 31 2026: a prospect's own odds at six marks (`strip_odds/`; filed with its code before its run).** The 2.0 model as it is, fit at every mark, for best two seasons of Years 1-3 and for any year so far, against his tier's record; classes 2011-2023
+  held out, 97.5% ranges by class. **Both pass:** -0.0025 in Brier [-0.0045, -0.0006], 10 of 13 classes; -0.0052 [-0.0073, -0.0033], 12 of 13; every band within 2.7 points. For the owner's card with two strips (mock-up shown Dec 31), after Week 18.
+  No other marks, forms or smoothing on these classes.
+- **J122, Dec 31 2026: what managers of real keeper leagues pay for a player now with a pick of next year, by week (`redraft/scripts/backtests/pick_season/PLAN.md` on `one-site`; filed with its code before a price was looked at).** Not this
+  dataset: 941 trades of rentals in 285 public one-quarterback Sleeper keeper leagues, 2020-2026 (ids and names not kept; the trades stay on the owner's Mac). Three forms, 98.33% ranges: the share of the season left against a whole one +0.066
+  [-0.002, +0.135], 2 of 7 seasons; a fitted slope by week against a level -0.011 [-0.023, +0.001]; a fitted level against today -0.021 [-0.042, +0.000]. **None passes:** managers hardly count the weeks (Weeks 10-12: 1.19 of players for picks
+  priced 1.00, where the weeks left say 2.43). By the filed rule the calc goes by the points (J123). No other lists, filters or forms on these trades.
+- **J123, Dec 31 2026: does a player bought in midseason still bring a season's points (the keeper Trade Calc; `redraft/scripts/backtests/pick_season/PLAN_POINTS.md` on `one-site`; filed with its code before its run).** Not this
+  dataset. The 100 most valuable men on the experts' weekly lists, 2020-2025, against what draft spots of the same price returned; one form, the share of the season left, against counting a whole season every week. **Passes:** -0.47 in
+  miss [-0.56, -0.37], 6 of 6 seasons (Week 10: they bring 49% of the picks' points, 47% of the season is left). In, held until after Week 18; no other number of men, scale or weeks on these lists.
+- **J124, Dec 31 2026: rest-of-season numbers after Weeks 1 to 3 (the redraft site; `redraft/scripts/backtests/early_weeks/` on `one-site`; filed with its code before its run).** That site's model trained on Weeks 1-3 of 2011 on,
+  with run 4's last step: his August place, or the experts' place after the week. PPR points a team game left, two baselines each, 98.75% ranges. **Both pass:** with the August place 3.26 against 4.06 for points so far (-0.80
+  [-0.94, -0.66]) and 3.50 for the August place alone (-0.24 [-0.32, -0.15]), 9 of 9 seasons (2018-2026); with the experts' place 3.15 (-0.94, -0.38), 5 of 5 (2022-2026). A check of the build, not a second form: as known on a Tuesday
+  3.30, 9 of 9. In that site's build, held, live by September 2027; trade values, finder and playoff odds don't use it before Week 4. No other weeks, forms or pools on these seasons.
+- **J125, Dec 31 2026: men without an NFL team in the redraft site's rest-of-season numbers (`redraft/scripts/backtests/no_team/`; filed with its code before its run).** One form: their old rate x one share learned from earlier such men.
+  459 rows of 224 player-seasons after Weeks 4 to 14, 2018-2026. **Passes:** they scored 0.39 a team game, the site said 0.84; miss 0.96 to 0.57 (-0.39 [-0.48, -0.30]), 9 of 9 seasons. The share is 0.31. In, held until after Week 18. This
+  site's Cheat Sheet has such men at 0 already. No other share, cutoffs or definition on these seasons.
 - **Summer 2020's draft positions (Dec 31 2026).** Sleeper's 2020 feed lacks 21 of that summer's top 150; the draft guide's table now takes that summer from the consensus file. J119 and the guide's whole refit run again on the mended
   table say the same (targets 57%, avoids 61%, darts 24%, the order better in 8 of 11 summers; before: 58, 61, 24, 7 of 11). The guide's own file changes with the spring refit.
 
