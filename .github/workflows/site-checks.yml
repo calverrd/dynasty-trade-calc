@@ -68,6 +68,14 @@ jobs:
         if: ${{ !cancelled() }}
         run: python3 tests/site/check_data.py .
 
+      # (Dec 31) our box scores against Sleeper's own, the newest season and one finished one a day in turn: a hole in ours can't be seen in our own files (past seasons had left out one game in eight).
+      # Sleeper not answering is a note, never red
+      - name: Box scores against a second source
+        if: ${{ !cancelled() }}
+        run: |
+          python3 tests/site/check_second_source.py . --selftest
+          python3 tests/site/check_second_source.py .
+
       # (Dec 24) every library a job installs has its version named, so a release can't move a number or stop a Sunday build
       - name: Library versions
         if: ${{ !cancelled() }}

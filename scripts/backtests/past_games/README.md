@@ -38,3 +38,18 @@ before 2020. The usage score reads the same number and was fitted on it, so that
 
     python3 rebuild.py RAW REPO [--write]        # RAW: build_stats.py's download folder, filled
     python3 scripts/refresh/build_missed.py RAW2 data/stats --seasons=2016,...,2025
+
+## A second source agrees (Dec 31 2026)
+Sleeper's own weekly stats, another company's count (`tests/site/check_second_source.py`, all of 2018-2026). A game is missing when Sleeper has him on the field on offence and we have no line. Its 2018 and 2019 lists have no snaps, so missing games can't be counted there.
+
+| Season | Missing before | Missing after |
+|---|---|---|
+| 2020 | 707 (13.2%) | 25 (0.4%) |
+| 2021 | 741 (13.1%) | 0 |
+| 2022 | 762 (13.6%) | 0 |
+| 2023 | 785 (13.9%) | 0 |
+| 2024 | 768 (13.6%) | 1 |
+| 2025 | 659 (11.4%) | 2 |
+
+Teams and opponents match in every game. Of eleven counts none differs in more than 0.26% of games (targets, 2026). Lost fumbles that differ: 18 before, 9 after. The check now runs with the daily site checks.
+Left as it is: eight men of 2026 have no Sleeper id in the public id table yet (one tight end with 14 games among them), so their lines are found by name and position.
