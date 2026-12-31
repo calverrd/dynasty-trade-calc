@@ -123,6 +123,7 @@ Runs beside step 3; the two share nothing. **Order inside it** (Fable, Dec 30): 
    not read by Fable yet): they are set once, in `model-facts.js`, for the original models and for 2.0. The six pages and nine scripts read it; `check_facts.py` fails on a page or a script that types in its own. With the old numbers in it nothing on the site changed by a word or a pixel. At the switch its `use` line
    goes to `"two"`, together with the data files; SWITCH_LIST's second section says what that covers and what it doesn't. It can't spare the rules
    built on an odds number (the BUY line, the report's 10, 25 and 40): when the meaning changes, those are tested again.
+   **Done for Prospects 2.0 on Dec 30, on `one-place`** (check_prospects_beta.mjs; the owner has seen the picture); the Draft Board's is still to do.
    **The look of the new Prospects page and of the Draft Board when it's redone** (owner, Dec 30, about a graphic made from a table of Prospects 2.0: "This graphic is really clean. When we update, we should do something a little closer to this. It's easier to read and we'd just need to out a hit rate bar on it."): a count tile for
    each tier; one card per position; six short columns, rank, player, pick, tier (pills all one width), hit odds with a bar, B2S; one clean value in a cell. The colours and marks stay DESIGN.md's.
 6. **The Hold card** adds up the old Year 2-3 odds. Years 2-4 is a different sum: refit it in the same commit.
