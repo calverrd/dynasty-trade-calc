@@ -1,6 +1,7 @@
 // The first cuts from the accuracy list (Dec 31 2026): what came off is gone, what stayed still works, and nothing that ranks or values a player moved.
 //   1. the words that said nothing true aren't on any page (League's buyer and seller flags, Scout's "30d riser" and "Spot start", three Usage Chart views, buy / sell on TD regression, "costs most");
 //   2. every view left in the Usage Chart's menu draws at every position, whole season and last four, with no page error and no "undefined" or "NaN", on 1280 and 390;
+//      and every sentence that counts the views says the menu's number;
 //   3. Waiver Breakouts still opens on WOPR for receivers and tight ends;
 //   4. League's playoff odds: the same teams in the same order with the same chances, no "Trade read" column and no empty one.
 // Usage: node tests/site/check_first_cuts.mjs [repo root]. Env: PW_MODULE, CHROME_PATH, PORT (default 9731). SELFTEST=1: each check has to fail on a planted fault.
@@ -11,6 +12,9 @@ const src = f => fs.readFileSync(path.join(ROOT, f), 'utf8'), code = t => t.repl
 const GONE = { 'index.html': ['may pay for vets', 'may sell vets', 'Trade read', '30d riser', 'Spot start', 'Target share vs PPG', 'Role momentum', 'Dynasty value vs opportunity', 'TD-lucky (sell)', 'Due for TDs (buy)', 'likeliest buyers for veterans'], 'draft-board.html': ['costs most'], 'report.html': ['More plays', 'Fewer plays'] };
 const left = (f, t) => GONE[f].filter(w => code(t).includes(w));
 for (const f of Object.keys(GONE)) ok(`${f}: ${GONE[f].length} things are gone`, !left(f, src(f)).length, left(f, src(f)));
+// the numbers in every sentence that counts the Usage Chart's views (How it works, the glossary, the search; not the dated Updates)
+const WORD = { seven: 7, eight: 8, nine: 9, ten: 10 }, counted = t => code(t).split('\n').filter(l => /Usage Chart/.test(l)).flatMap(l => [...l.matchAll(/\b(\d+|seven|eight|nine|ten) (?:usage )?views\b/gi)].map(m => WORD[m[1].toLowerCase()] || +m[1]));
+if (SELF) ok('self-test: a sentence that still counts ten is caught', counted(`${src('index.html')}\n<li>Usage Chart (10 views in one menu)</li>\n'Usage Chart': 'Ten usage views'`).filter(x => x === 10).length === 2);
 if (SELF) for (const f of Object.keys(GONE)) for (const w of GONE[f]) ok(`self-test: "${w}" put back in ${f} is caught`, left(f, `${src(f)}<p>${w}</p>`).includes(w));
 const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]), f = path.join(ROOT, u === '/' ? '/index.html' : u); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
   let b = fs.readFileSync(f); if (u === '/index.html') b = b.toString('utf8').replace('    function all() {', '    window.__ev = s => eval(s);\n    function all() {');
@@ -26,6 +30,7 @@ for (const w of [1280, 390]) {
   const ev = s => page.evaluate(x => window.__ev(x), s), until = s => page.waitForFunction(x => { try { return !!window.__ev(x); } catch (e) { return false; } }, s, { timeout: 30000, polling: 200 });
   await ev("(switchTab('stats'), 1)"); await until('STATS.index && STATS.index.current'); await ev("(() => { STV.sub = 'usage'; renderStats(); return 1; })()"); await until("document.querySelector('#uvView')"); await until("owners.length === 12 && ME && document.querySelector('#uvBody svg circle')");
   const views = await page.$$eval('#uvView option', o => o.map(x => x.value)); ok(`${w}: the Usage Chart's menu has ${views.length} views`, views.join() === 'xfp,role,wopr,split,floor,td,team', views.join());
+  ok(`${w}: the ${counted(src('index.html')).length} sentences that count the Usage Chart's views say ${views.length}`, counted(src('index.html')).length >= 3 && counted(src('index.html')).every(x => x === views.length), counted(src('index.html')).join());
   const out = await ev(`(() => { const R = []; for (const v of ${JSON.stringify(views)}) for (const pos of ['WR', 'TE', 'RB', 'QB']) for (const win of ['season', 'last4']) { Object.assign(UV, { view: v, pos, win, roster: 'all', wb: false, rook: false, bo: false }); renderUsage(); const b = document.getElementById('uvBody'); R.push([v, pos, win, b ? b.querySelectorAll('svg circle').length : 0, /undefined|NaN/.test(b ? b.innerHTML : 'undefined')]); } return R; })()`);
   const thin = out.filter(x => x[3] < (x[0] === 'team' ? 30 : 8) || x[4]); ok(`${w}: every view draws at every position, season and last four (${out.length} charts, ${Math.min(...out.map(x => x[3]))} to ${Math.max(...out.map(x => x[3]))} dots)`, out.length === views.length * 8 && !thin.length, JSON.stringify(thin.slice(0, 6)));
   const td = await ev("(() => { Object.assign(UV, { view: 'td', pos: 'WR', win: 'season' }); renderUsage(); return document.getElementById('uvBody').textContent; })()"); ok(`${w}: TD regression says points, and that it isn't a buy or sell`, /TD-lucky: likely to score less/.test(td) && /likely to score more/.test(td) && /isn't a buy or sell/.test(td), td.slice(0, 300));
