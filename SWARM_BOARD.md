@@ -11,6 +11,8 @@
 
 ## Handoff Log
 
+- **Dec 30, 6:49 PM (Opus 5.6): the draft guide's code is backed up here, not on the redraft site.** Owner: "Back up the guide". The redraft site's GitHub refused the push (403: the Mac's key covers this repository only). So the branch is kept as a patch, `docs/redraft_guide/guide-editions.patch`, with how to restore it; restored once in a clean copy, same files, tests 59 and 44 pass. Nothing on either site uses it.
+
 - **Dec 30, 6:37 PM (Opus 5.6): the draft guide's weekly editions, built with tests, on no page yet.** Owner: "start having the website update weekly starting in the middle of July." Calls, odds and lists come out dated on Saturdays from July 17 2027 and once more the day before the season; prices, teams and tags still move every morning. The page will say who joined or left each list, when and why.
   Code: the redraft site's branch `guide-editions` (local copy, e18cd35: `scripts/preseason/editions.py`, `assets/js/engines/editions.js`, `docs/reports/guide-editions.md`; tests 59 and 44, 22 faults put in, 22 caught; its older tests 92 and 123 still pass). Changed here: `ONE_SITE_PLAN.md` (the guide's section: weekly, Avoids keep their name, what J90 and J91 said).
   On the summers of 2020 to 2026 with real weekly expert ranks and kickoff prices, 1.8 men join and 1.8 leave a list in a week; no result was read. Not checked by Fable yet.

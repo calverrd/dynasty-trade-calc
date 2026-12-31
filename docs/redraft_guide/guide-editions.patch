@@ -1,0 +1,643 @@
+From 853ffed97a044e28e8fe0088834fae8e5a353f89 Mon Sep 17 00:00:00 2001
+From: calverrd <360054749+calverrd@users.noreply.github.com>
+Date: Wed, 30 Dec 2026 18:36:06 -0600
+Subject: [PATCH 1/2] Draft guide: a dated edition every week from the middle
+ of July (engine, build step, tests; not on a page yet)
+
+Calls, odds and lists come out on Saturdays and once more the day before the season, and stay as they came out.
+The log says who joined and left each list and why. Prices, teams and tags still move every morning.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_016rdbNwhen2xJHZ4txo7z3k
+---
+ .github/workflows/checks.yml         |   2 +
+ assets/js/engines/editions.js        | 152 +++++++++++++++++++++++++++
+ docs/reports/guide-editions.md       |  38 +++++++
+ scripts/preseason/build_preseason.py |  11 +-
+ scripts/preseason/editions.py        |  72 +++++++++++++
+ tests/engines/check_editions.mjs     | 100 ++++++++++++++++++
+ tests/preseason/test_editions.py     | 103 ++++++++++++++++++
+ 7 files changed, 477 insertions(+), 1 deletion(-)
+ create mode 100644 assets/js/engines/editions.js
+ create mode 100644 docs/reports/guide-editions.md
+ create mode 100644 scripts/preseason/editions.py
+ create mode 100644 tests/engines/check_editions.mjs
+ create mode 100644 tests/preseason/test_editions.py
+
+diff --git a/.github/workflows/checks.yml b/.github/workflows/checks.yml
+index 7d4baa1..dfd1f5e 100644
+--- a/.github/workflows/checks.yml
++++ b/.github/workflows/checks.yml
+@@ -21,6 +21,7 @@ jobs:
+       - run: node tests/engines/check_phase3.mjs
+       - run: node tests/engines/check_phase4.mjs
+       - run: node tests/engines/check_preseason.mjs
++      - run: node tests/engines/check_editions.mjs
+       - run: node tests/engines/check_availability.mjs
+       - run: node tests/engines/check_keepers.mjs
+       - run: node tests/engines/check_moments_engine.mjs
+@@ -41,6 +42,7 @@ jobs:
+       - run: node scripts/build_edges.mjs "$RUNNER_TEMP/edges.json"   # the daily build runs stats.html's script outside a browser: it must still load when the page gains something new
+       - run: python3 tests/report/test_report_redraft.py
+       - run: python3 tests/preseason/test_preseason.py
++      - run: python3 tests/preseason/test_editions.py
+   # (Dec 22, owner: "Normal audits read the site on an ordinary day") every tab at 69 moments of a season (games on, playoff weeks, ties, odd leagues),
+   # with 54 kinds of missing or old data, and at phone width for 14 of them. About 20 minutes in all, so its own job in two halves; free on a public repo.
+   moments:
+diff --git a/assets/js/engines/editions.js b/assets/js/engines/editions.js
+new file mode 100644
+index 0000000..72041ae
+--- /dev/null
++++ b/assets/js/engines/editions.js
+@@ -0,0 +1,152 @@
++// The draft guide's weekly editions (data/preseason/editions/{season}.json, scripts/preseason/editions.py): who joined and
++// left each list, when and why; who is close to a line; what has happened since the last one came out. Prices are this
++// morning's; calls, odds and lists are the latest edition's. An edition is never worked out again: only the league it is
++// read for (its size, one quarterback or two) can change what its lists say.
++import { rankBoard, draftLists, canList, QB_TE, TARGET_ROUNDS } from './preseason.js';
++
++// Judgement, all six, set against the summers of 2020 to 2026 with each week's expert ranks and the prices of kickoff (no summer's
++// weekly prices are kept anywhere free, so a real summer moves more than that)
++export const PICKS = 1;           // a price that moved less than this many picks didn't move
++export const CLOSE = 0.10;        // points a week from a list's line: near enough to name
++export const CLOSE_MAX = 3;       // names shown a side, a list. Of those shown, about 1 in 6 changed sides the next week
++export const JUST = 0.03;         // points a week: over the line by less than this is "only just": 8 of 10 weekly moves of a call are smaller
++export const JUMP = 0.2;          // since the edition: a price that moved a fifth, up or down...
++export const JUMP_PICKS = 3;      // ...and at least this many picks
++
++const obj = (fields, row) => Object.fromEntries(fields.map((f, i) => [f, row[i]]));
++/** The file as the page uses it: each edition's players as objects, reasons in words, undefined where there is no odds. */
++export function readEditions(file) {
++  if (!file?.editions) return [];
++  return file.editions.map(e => ({ ...e, signals: file.signals, players: e.p.map(r => { const o = obj(file.fields, r); o.reasons = (o.reasons || []).map(i => file.words[i]); if (typeof o.beat !== 'number') delete o.beat; if (!o.inj) delete o.inj; return o; }) }));
++}
++
++/** The next edition's day after `today` ('YYYY-MM-DD'), or null after the last. */
++export const nextDay = (file, today) => (file?.dates || []).find(d => d > today && !file.editions.some(e => e.due === d)) || null;
++
++const roundsOf = (price, N) => { const r = Math.ceil(price / N); return r <= 5 ? 'early' : r <= TARGET_ROUNDS ? 'mid' : 'late'; };
++/** What a list is cut by, and among whom: the call, within rounds 1-5 or 6-10; for the late list the odds of a weekly
++ *  starter's points, within a position. */
++const cutBy = (list, r) => (list === 'dart' ? r.start : r.call), groupOf = (list, r, N) => (list === 'dart' ? r.pos : roundsOf(r.price, N)), SIDE = { target: 1, avoid: -1, dart: 1 };
++/** One edition for a league: its ranked board, its lists, and the line each list was cut at in each group ('target early',
++ *  'dart WR'): on, the last one on it; off, the first one off it; cut, halfway. */
++export function editionFor(ed, curves, settings) {
++  const N = settings.numTeams, ranked = rankBoard(ed.players, curves, settings), lists = draftLists(ranked, N), by = new Map(ranked.map(r => [r.id, r])), lines = {};
++  for (const r of ranked) {
++    if (!canList(r)) continue; const late = roundsOf(r.price, N) === 'late';
++    for (const list of late ? ['dart'] : ['target', 'avoid']) {
++      const l = lines[`${list} ${groupOf(list, r, N)}`] ||= { on: null, off: null }, v = cutBy(list, r), s = SIDE[list];
++      if (lists.get(r.id) === list) { if (l.on === null || v * s < l.on * s) l.on = v; } else if (l.off === null || v * s > l.off * s) l.off = v;
++    }
++  }
++  for (const l of Object.values(lines)) l.cut = l.on === null || l.off === null ? l.on ?? l.off : (l.on + l.off) / 2;
++  return { ed, ranked, lists, by, lines, N };
++}
++
++const part = (p, signals, s) => { const v = p?.parts?.[signals.indexOf(s)]; return typeof v === 'number' ? v : null; };
++/** Why he joined or left `list` between two editions (a, b: editionFor; w, n: him in each, or undefined). The first is the
++ *  reason; the rest are what else moved. Each: {k, ...}. He is the reason himself when his own number moved the right way
++ *  by at least as much as the line did; otherwise the players around him are. */
++export function why(a, b, w, n, list, joined) {
++  if (!n) return [{ k: 'gone' }];
++  if (n.inj && !w?.inj) return [{ k: 'out', tag: n.inj }];
++  if (!w) return [{ k: 'new' }];
++  const out = [], S = b.ed.signals, from = roundsOf(w.price, a.N), to = canList(n) || n.inj ? roundsOf(n.price, b.N) : 'none';
++  if (w.inj && !n.inj) out.push({ k: 'back', tag: w.inj });
++  const basis = a.ed.basis && b.ed.basis ? Object.keys(b.ed.basis).filter(k => a.ed.basis[k] !== b.ed.basis[k]) : [];
++  if (basis.length) out.push({ k: 'basis', parts: basis });
++  if (from !== to) out.push({ k: 'rounds', from, to, was: w.price, now: n.price });
++  if ((w.team || '') !== (n.team || '')) out.push({ k: 'team', from: w.team || 'FA', to: n.team || 'FA' });
++  const d = SIDE[list] * (joined ? 1 : -1), own = (cutBy(list, n) - cutBy(list, w)) * d, g = `${list} ${groupOf(list, n, b.N)}`, line = from === to && a.lines[g] && b.lines[g] ? (a.lines[g].cut - b.lines[g].cut) * d : 0;
++  if (own > 0 && own >= line) {
++    const ex = ((part(n, S, 'expert') ?? 0) - (part(w, S, 'expert') ?? 0)) * d, call = (n.call - w.call) * d, said = w.experts_place && n.experts_place && w.experts_place !== n.experts_place;
++    const price = Math.abs(n.price - w.price) >= PICKS && from === to ? { k: 'price', from: w.price, to: n.price } : null, experts = said && ex > 0 ? { k: 'experts', from: w.experts_place, to: n.experts_place } : null;
++    out.push(...(experts && (!price || ex >= call / 2) ? [experts, price] : [price, experts]).filter(Boolean));
++  }
++  return out.length ? out : [{ k: 'others' }];
++}
++
++const justOver = (b, n, list) => { const l = n && canList(n) && list !== 'dart' && b.lines[`${list} ${roundsOf(n.price, b.N)}`]; return !!l && Math.abs(n.call - l.cut) < JUST; };
++/** Every change of list between two editions of the same league, by price: [{id, name, pos, team, list, joined, other (the
++ *  list he came from or went to), price, was, just (over the line by next to nothing), why}]. A man who goes from one list to another is one change, on the new one. */
++export function changes(a, b) {
++  const out = [];
++  for (const id of new Set([...a.lists.keys(), ...b.lists.keys()])) {
++    const was = a.lists.get(id) || null, now = b.lists.get(id) || null; if (was === now) continue;
++    const w = a.by.get(id), n = b.by.get(id), p = n || w, list = now || was, joined = !!now;
++    out.push({ id, name: p.name, pos: p.pos, team: p.team, list, joined, other: now ? was : null, price: p.price, was: w?.price ?? null, call: n?.call ?? null, callWas: w?.call ?? null, just: justOver(b, n, list), why: why(a, b, w, n, list, joined) });
++  }
++  // where the players around him are the reason: who went the other way on the same list, in the same group
++  const N = b.N, group = c => { const r = b.by.get(c.id) || a.by.get(c.id); return groupOf(c.list, r, N); };
++  for (const c of out) if (c.why[0].k === 'others') c.why[0].by = out.filter(o => o !== c && o.list === c.list && o.joined !== c.joined && group(o) === group(c)).map(o => o.name);
++  return out.sort((x, y) => x.price - y.price);
++}
++
++/** The guide's log for a league, newest edition first: [{no, due, last, first, changes}]. The first edition has nothing to
++ *  be compared with. */
++export function editionLog(eds, curves, settings) {
++  const all = eds.map(e => editionFor(e, curves, settings));
++  return all.map((e, i) => ({ no: e.ed.no, due: e.ed.due, last: e.ed.last, first: i === 0, changes: i ? changes(all[i - 1], e) : [], sizes: ['target', 'avoid', 'dart'].map(k => [...e.lists.values()].filter(v => v === k).length) })).reverse();
++}
++
++/** How long he has been on the list he is on now: {list, since (the edition's day), weeks, all (since the first), times (how
++ *  often he joined it)}, or null. all: editionFor() of every edition, oldest first. */
++export function onList(all, id) {
++  const on = all.map(e => e.lists.get(id) || null), now = on[on.length - 1]; if (!now) return null;
++  let i = on.length - 1; while (i > 0 && on[i - 1] === now) i--;
++  return { list: now, since: all[i].ed.due, weeks: on.length - i, all: i === 0, times: on.filter((v, j) => v === now && (j === 0 || on[j - 1] !== now)).length };
++}
++
++/** Who is close to a line in the latest edition: for Targets and Avoids, `off` the nearest men not on it, `on` the men
++ *  on it with the least to spare, nearest first, within CLOSE points a week of the line. */
++export function closeCalls(e, max = CLOSE_MAX, near = CLOSE) {
++  const out = {};
++  for (const list of ['target', 'avoid']) {
++    const row = { on: [], off: [] };
++    for (const r of e.ranked) {
++      const l = canList(r) && e.lines[`${list} ${roundsOf(r.price, e.N)}`]; if (!l || l.on === null || l.off === null) continue;
++      const on = e.lists.get(r.id) === list, short = Math.abs(r.call - l.cut); if (short <= near) row[on ? 'on' : 'off'].push({ ...r, short });
++    }
++    out[list] = { on: row.on.sort((a, b) => a.short - b.short).slice(0, max), off: row.off.sort((a, b) => a.short - b.short).slice(0, max) };
++  }
++  return out;
++}
++
++/** This morning's board with the latest edition's calls: prices, teams and tags are today's, everything the model says is
++ *  the edition's. A man who wasn't in it has no call yet (fresh). */
++export function withEdition(players, ed) {
++  const by = new Map(ed.players.map(p => [p.id, p]));
++  return players.map(p => { const e = by.get(p.id); if (!e) return { id: p.id, name: p.name, pos: p.pos, team: p.team, adp: p.adp, adp_sf: p.adp_sf, age: p.age, rookie: p.rookie, inj: p.inj, call: 0, reasons: [], fresh: true };
++    const o = { ...p, call: e.call, beat: e.beat, flop: e.flop, start: e.start, reasons: e.reasons }; if (typeof o.beat !== 'number') { delete o.beat; delete o.flop; delete o.start; } return o; });
++}
++
++/** What has happened since the latest edition, for the men on its lists and anyone else in the top `top`: out (tagged since:
++ *  off his list at once), moved (his price jumped), team, gone, fresh. e: editionFor(); players: this morning's board. */
++export function sinceEdition(players, e, settings, top = 200) {
++  const curves0 = Object.fromEntries(QB_TE.map(p => [p, null])), now = new Map(rankBoard(players, curves0, settings).map(r => [r.id, r])), out = { out: [], moved: [], team: [], gone: [], fresh: [] };
++  for (const w of e.ranked) {
++    const n = now.get(w.id), list = e.lists.get(w.id) || null; if (!list && w.price > top) continue;
++    if (!n) { out.gone.push({ ...w, list }); continue; }
++    const row = { ...n, list, from: w.price };
++    if (n.inj && !w.inj) out.out.push(row);
++    if ((n.team || '') !== (w.team || '')) out.team.push({ ...row, fromTeam: w.team || 'FA' });
++    if (Math.abs(n.price - w.price) >= JUMP_PICKS && (n.price <= w.price * (1 - JUMP) || n.price >= w.price / (1 - JUMP))) out.moved.push(row);
++  }
++  for (const r of now.values()) if (r.price <= top && !e.by.has(r.id)) out.fresh.push({ ...r, list: null });
++  for (const k in out) out[k].sort((a, b) => (a.price ?? a.adp) - (b.price ?? b.adp));
++  return out;
++}
++
++const NAMES = { target: 'Targets', avoid: 'Avoids', dart: 'late-round list' }, PART = { early: 'rounds 1 to 5', mid: 'rounds 6 to 10', late: 'the late rounds', none: 'past the top 200' };
++const pick = x => String(Math.round(x));
++/** One reason of a change (c of ch.why) as a sentence. */
++export function sentence(c, ch) {
++  const pos = ch.pos;
++  const he = { gone: () => 'Nobody is drafting him now.', out: () => `He is on ${c.tag}.`, back: () => `He is off ${c.tag}.`, new: () => 'New to the board.', others: () => !c.by?.length ? 'Little changed for him. The line moved.' : c.by.length === 1 ? `Little changed for him: ${c.by[0]} ${ch.joined ? 'made room' : 'took his place'}.` : `Little changed for him: ${c.by.slice(0, -1).join(', ')} and ${c.by[c.by.length - 1]} ${ch.joined ? 'made room' : 'came in'}.`,
++    rounds: () => c.to === 'none' ? `His price fell ${PART.none}, from pick ${pick(c.was)} to ${pick(c.now)}.` : `His price ${c.now < c.was ? 'rose' : 'fell'} from pick ${pick(c.was)} to ${pick(c.now)}, into ${PART[c.to]}, where he is compared with other players.`,
++    price: () => `His price ${c.to < c.from ? 'rose' : 'fell'} from pick ${pick(c.from)} to ${pick(c.to)}.`,
++    experts: () => `The experts moved him ${c.to < c.from ? 'up' : 'down'} from ${pos}${c.from} to ${pos}${c.to}.`, team: () => c.from === 'FA' ? `He signed with ${c.to}.` : c.to === 'FA' ? `${c.from} let him go.` : `He went from ${c.from} to ${c.to}.`,
++    basis: () => c.parts.includes('model') ? 'The model was fit again, which moved every call.' : c.parts.includes('routes') ? 'First downs per route joined the calls, which moved many of them.' : 'The expert ranks came or went for everyone, which moved every call.' };
++  return he[c.k]();
++}
++/** A change as the log shows it: {head: 'Joined Targets', why: 'sentence. sentence.'} */
++export const words = ch => ({ head: ch.joined ? (ch.other ? `Went from ${NAMES[ch.other]} to ${NAMES[ch.list]}` : `Joined ${NAMES[ch.list]}`) : `Left ${NAMES[ch.list]}`, why: ch.why.slice(0, 2).map(c => sentence(c, ch)).join(' ') + (ch.just ? ' Only just.' : '') });
+diff --git a/docs/reports/guide-editions.md b/docs/reports/guide-editions.md
+new file mode 100644
+index 0000000..c6d3863
+--- /dev/null
++++ b/docs/reports/guide-editions.md
+@@ -0,0 +1,38 @@
++# The draft guide's weekly editions
++
++The owner, December 30 2026: "start having the website update weekly starting in the middle of July."
++
++From the middle of July the calls, the odds and the lists come out once a week, dated. An edition is kept as it came out. Prices, teams and injury tags go on moving every morning, and the page says what has happened since the edition.
++Why once a week: a list that shifts every day can't be explained or graded. Each dated edition can be, after the season.
++
++- `scripts/preseason/editions.py` makes them, called by the daily board build. File: `data/preseason/editions/{season}.json`.
++- `assets/js/engines/editions.js` reads them: the log of who joined and left each list and why, who is close to a line, what has happened since. Not on a page yet.
++- Tests: `tests/preseason/test_editions.py`, `tests/engines/check_editions.mjs`. 22 faults put in on purpose, 22 caught (December 30).
++
++**2027's days:** July 17, 24, 31, August 7, 14, 21, 28, September 4 and 8 (the day before the first game, which is September 9 if the league keeps to the Thursday after Labor Day).
++
++## The numbers, all set by hand
++
++| Number | Value | Where it comes from |
++|---|---|---|
++| First edition | first Saturday from July 15 | the owner's "middle of July" |
++| Day of the week | Saturday | judgement. FantasyPros' weekly ranks reach us on Fridays, and most drafts are on weekends |
++| `FRESH`, `WAIT` | 7 days, 2 days | judgement: an edition waits up to two days for that week's expert ranks, then comes out and says it has the old ones |
++| `MAX_ADP` | 300 | as many players as the expert places are counted among |
++| `CLOSE`, `CLOSE_MAX` | 0.10 points a week, 3 names | judgement. Of the names shown, 93 of 540 (17%) changed sides the next week in the summers below |
++| `JUST` | 0.03 points a week | 8 of 10 weekly moves of a call are smaller, same summers |
++| `PICKS` | 1 pick | judgement: a smaller move of a price isn't a reason |
++| `JUMP`, `JUMP_PICKS` | a fifth, and 3 picks | judgement: a price that moved this much since the edition is pointed out |
++
++## What a summer looks like
++
++Seven summers, 2020 to 2026, 12 teams, one quarterback, with each week's expert ranks and the prices of kickoff. No results were read, and all seven use the 2026 model, so this counts changes and grades nothing.
++
++- 1.8 men join a list and 1.8 leave one in a week with new expert ranks (158 changes in 45 weeks, half of them joining).
++- 148 of 160 Targets, 146 of 160 Avoids and 99 of 112 late-round names on the first edition are still on the last.
++- In 103 of the 158 changes the man himself was moved by the experts; in 55 someone passed him.
++- **A real summer moves more.** Nobody keeps past summers' weekly prices free, so prices stand still here.
++
++## Not known
++
++Whether July's lists do as well as the ones at kickoff. The tab's record is of lists at kickoff. The guide says so until the 2027 editions are graded.
+diff --git a/scripts/preseason/build_preseason.py b/scripts/preseason/build_preseason.py
+index d0ee7b2..923aa48 100644
+--- a/scripts/preseason/build_preseason.py
++++ b/scripts/preseason/build_preseason.py
+@@ -9,6 +9,8 @@ waiting file: a short answer from Sleeper is treated as a hiccup (exit 1, yester
+ model fit for that season in data/preseason_model.json (fit only on earlier seasons) and last season's stats.
+ Each ready board also adds a weekly snapshot to data/preseason/history/{season}.json (the changes tracker: prices, teams,
+ who was on which list, and what the calls rested on).
++From the middle of July it also brings out the draft guide's weekly edition when one is due (editions.py,
++data/preseason/editions/{season}.json): the calls as they stand that day, kept as they are from then on.
+ Also writes data/preseason/index.json (the seasons the tab can show) and K / DST ADP for each board.
+ FantasyPros' PPR consensus (DynastyProcess's weekly scrape, db_fpecr_latest.csv; offseason only) is kept as snapshots in
+ data/preseason/fp_history.json for the experts signal (preseason.expert_ranks); a failed fetch keeps the old snapshots
+@@ -17,6 +19,7 @@ and the board is built without anything new.
+ import csv, hashlib, io, json, os, sys, urllib.request
+ from datetime import date, datetime, timedelta, timezone
+ sys.path.insert(0, os.path.dirname(__file__))
++import editions
+ from preseason import POS, norm, season_totals, board_entry, team_code, add_places, expert_ranks, FP_FROM
+ 
+ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+@@ -204,6 +207,11 @@ def build_board(target, built, state, model_file, fp_hist=()):
+     write(path, dict(season=target, built=built, kind='upcoming', status='ready', adp_source='Sleeper PPR ADP (live)', notes=notes, basis=basis,
+                      players=entries, kdst=kdst(target)))
+     update_history(target, entries, built, basis)
++    try:
++        e = editions.update(ROOT, target, built, rows, entries, model, fp_hist[-1]['date'] if experts else None, basis)
++        if e: print(f"edition {e['no']} for {e['due']}: {len(e['p'])} players, expert ranks of {e['experts']}")
++    except Exception as x:   # the board and its history are written by now; the run shows red, and tomorrow tries again
++        print(f'ERROR {target}: no edition ({x})', file=sys.stderr); return False
+     return True
+ 
+ def main():
+@@ -223,7 +231,8 @@ def main():
+     for s in seasons:
+         b = json.load(open(os.path.join(ROOT, f'data/preseason/{s}.json')))
+         boards.append(dict(season=s, kind=b.get('kind'), status=b.get('status', 'ready'), players=len(b.get('players', [])),
+-                           history=os.path.exists(os.path.join(ROOT, f'data/preseason/history/{s}.json'))))
++                           history=os.path.exists(os.path.join(ROOT, f'data/preseason/history/{s}.json')),
++                           editions=os.path.exists(os.path.join(ROOT, f'data/preseason/editions/{s}.json'))))
+     write(os.path.join(ROOT, 'data/preseason/index.json'), dict(built=built, boards=boards))
+     print('boards:', boards)
+     if not ok: sys.exit(1)   # the run shows red; the other data still commits (the workflow's last step runs either way)
+diff --git a/scripts/preseason/editions.py b/scripts/preseason/editions.py
+new file mode 100644
+index 0000000..fc2c698
+--- /dev/null
++++ b/scripts/preseason/editions.py
+@@ -0,0 +1,72 @@
++"""The draft guide's weekly editions: from the middle of July the calls and the lists come out once a week, dated, and are
++never changed afterwards. Prices, injury tags and teams go on moving every morning (build_preseason.py); a call moves only
++with an edition, so the guide can say what changed, when and why, and every edition can be graded after the season.
++
++  data/preseason/editions/{season}.json   {season, signals, fields, words, dates, editions: [{no, due, built, experts, basis, last, p}]}
++    dates     every edition's day, so the page can say when the next one comes
++    p         one row a player drafted in the top MAX_ADP, in the order of `fields`. reasons: places in `words`.
++              parts: how much of the call each signal is, in points a week, in the order of `signals` (null: not known)
++
++The lists aren't in the file: which rounds a pick falls in depends on the league, so the page works them out from an
++edition's own numbers (assets/js/engines/editions.js).
++
++build_preseason.py calls update() after each good board. Nothing here fetches anything.
++"""
++import json, os, sys
++from datetime import date, timedelta
++sys.path.insert(0, os.path.dirname(__file__))
++from preseason import SIGNALS, MAXADP, predict
++
++FIRST = (7, 15)     # month, day. The owner, Dec 30 2026: "start having the website update weekly starting in the middle of July"
++WEEKDAY = 5         # Saturday (Monday is 0). Judgement: FantasyPros' weekly ranks reach us on Fridays (June 19 to September 11, 2026,
++                    # between 02:00 and 11:20 UTC, some after our own morning build), and most drafts are on weekends
++FRESH = 7           # days: an edition waits for expert ranks no older than this on its day (judgement: they come weekly)
++WAIT = 2            # days it waits for them, then comes out with the ones there are, and says so (judgement)
++MAX_ADP = 300       # players an edition keeps: as many as the expert places are counted among (preseason.add_places)
++FIELDS = ('id', 'name', 'pos', 'team', 'adp', 'adp_sf', 'call', 'beat', 'flop', 'start', 'inj', 'experts_place', 'price_place', 'reasons', 'parts')
++
++
++def kickoff(season):
++    """The Thursday after Labor Day, as build_preseason.kickoff."""
++    d = date(season, 9, 1); return d + timedelta(days=(7 - d.weekday()) % 7 + 3)
++
++def dates(season):
++    """Every edition's day: the Saturdays from the middle of July on, and a last one the day before the season's first
++    game (Wednesday: in 2012 and 2026 that was already game day, so the morning's build still comes first)."""
++    d = date(season, *FIRST); d += timedelta(days=(WEEKDAY - d.weekday()) % 7); last = kickoff(season) - timedelta(days=1); out = []
++    while d < last: out.append(d.isoformat()); d += timedelta(days=7)
++    return out + [last.isoformat()]
++
++def due(season, today, have, experts=None):
++    """The day of the edition to bring out today, or None. have: the editions already out. experts: the date of the expert
++    ranks in today's calls. One that was missed for a whole week is skipped, never made up afterwards."""
++    past = [d for d in dates(season) if d <= today]
++    if not past or today > kickoff(season).isoformat() or any(e['due'] >= past[-1] for e in have): return None
++    day = date.fromisoformat(past[-1]); old = experts is None or (day - date.fromisoformat(experts)).days > FRESH
++    return None if old and (date.fromisoformat(today) - day).days < WAIT else past[-1]
++
++def make(no, day, built, rows, entries, model, words, experts=None, basis=None, last=False):
++    """One edition. rows: build_board's rows (with the places add_places gave them); entries: the same players as they are on
++    the board. words: the file's list of reasons, added to when a new one turns up."""
++    at = {r['id']: r for r in rows}; p = []
++    for e in entries:
++        if e['adp'] > MAX_ADP: continue
++        r = at[e['id']]; parts = predict(r, model)[1] if r['adp'] <= MAXADP else {}
++        for w in e['reasons']:
++            if w not in words: words.append(w)
++        row = dict(e, inj=e.get('inj'), experts_place=r.get('expert_place'), price_place=r.get('adp_place'), reasons=[words.index(w) for w in e['reasons']],
++                   parts=[round(parts[s][0], 3) if s in parts else None for s in SIGNALS] if parts else None)
++        p.append([row.get(f) for f in FIELDS])
++    return dict(no=no, due=day, built=built, experts=experts, basis=basis, last=last, p=p)
++
++def update(root, season, built, rows, entries, model, experts=None, basis=None):
++    """Adds today's edition to the season's file if one is due. The ones already out are written back as they were read."""
++    path = os.path.join(root, f'data/preseason/editions/{season}.json')
++    f = json.load(open(path)) if os.path.exists(path) else dict(season=season, signals=list(SIGNALS), fields=list(FIELDS), words=[], dates=dates(season), editions=[])
++    day = due(season, built[:10], f['editions'], experts)
++    if not day: return None
++    if f['fields'] != list(FIELDS) or f['signals'] != list(SIGNALS): raise ValueError(f'{path}: its columns are not the ones written today; the editions already out would be read wrong')
++    e = make(len(f['editions']) + 1, day, built, rows, entries, model, f['words'], experts, basis, last=day == f['dates'][-1]); f['editions'].append(e)
++    os.makedirs(os.path.dirname(path), exist_ok=True); tmp = path + '.new'
++    with open(tmp, 'w') as o: json.dump(f, o, separators=(',', ':'))
++    os.replace(tmp, path); return e
+diff --git a/tests/engines/check_editions.mjs b/tests/engines/check_editions.mjs
+new file mode 100644
+index 0000000..e35012f
+--- /dev/null
++++ b/tests/engines/check_editions.mjs
+@@ -0,0 +1,100 @@
++// The draft guide's weekly editions, offline: node tests/engines/check_editions.mjs
++import fs from 'node:fs';
++import { readEditions, nextDay, editionFor, why, changes, editionLog, onList, closeCalls, withEdition, sinceEdition, sentence, words, CLOSE, CLOSE_MAX, JUST } from '../../assets/js/engines/editions.js';
++import { rankBoard, draftLists, canList, QB_TE } from '../../assets/js/engines/preseason.js';
++import { DEFAULT_SETTINGS } from '../../assets/js/engines/vorp.js';
++
++let pass = 0; const fails = [];
++const ok = (c, name, extra = '') => { if (c) pass++; else fails.push(`${name}${extra ? ` (${extra})` : ''}`); };
++const read = p => JSON.parse(fs.readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8'));
++const M = read('data/preseason_model.json'), B = read('data/preseason/2026.json'), C = M.curves['2026'], SET = { ...DEFAULT_SETTINGS, numTeams: 12 };
++const FIELDS = ['id', 'name', 'pos', 'team', 'adp', 'adp_sf', 'call', 'beat', 'flop', 'start', 'inj', 'experts_place', 'price_place', 'reasons', 'parts'], SIG = M.signals;
++// an edition file made from the real 2026 board. The whole call is put on 'expert', so a test can move it with the places
++const seen = {}, base = B.players.filter(p => p.adp <= 300).map(p => { seen[p.pos] = (seen[p.pos] || 0) + 1; const top = typeof p.beat === 'number'; return { ...p, inj: undefined, experts_place: seen[p.pos], price_place: seen[p.pos], reasons: [0], parts: top ? SIG.map(s => (s === 'expert' ? p.call : 0)) : null }; });
++const file = (...eds) => ({ season: 2026, signals: SIG, fields: FIELDS, words: ['big target share for his price ▲', 'new team ▲'], dates: ['2026-07-18', '2026-07-25', '2026-08-01'],
++  editions: eds.map((players, i) => ({ no: i + 1, due: `2026-0${7 + (i > 1)}-${['18', '25', '01'][i]}`, built: 'x', experts: 'x', basis: { model: 'a', experts: true, routes: true }, last: false, p: players.map(p => FIELDS.map(f => p[f] ?? null)) })) });
++const change = (id, f) => base.map(p => (p.id === id ? { ...p, ...(typeof f === 'function' ? f(p) : f) } : p));
++const E = (...eds) => readEditions(file(...eds)).map(e => editionFor(e, C, SET));
++const callTo = (p, call, more = {}) => ({ call, parts: SIG.map(s => (s === 'expert' ? call : 0)), ...more });
++
++// ---------- reading, and the lists ----------
++const R = readEditions(file(base)); const [a] = E(base);
++ok(R[0].players.length === base.length && R[0].players[0].reasons[0] === 'big target share for his price ▲' && R[0].players.every(p => !('inj' in p)) && R[0].players.some(p => !('beat' in p)), 'read: reasons in words, no empty tag, no odds past the top 200');
++ok(readEditions(null).length === 0 && readEditions({}).length === 0, 'no file: no editions');
++const L = draftLists(rankBoard(B.players.map(p => ({ ...p, inj: undefined })), C, SET), 12);
++ok([...a.lists].sort().join() === [...L].sort().join(), "an edition's lists are the board's own (the same draftLists)");
++ok(nextDay(file(base), '2026-07-18') === '2026-07-25' && nextDay(file(base), '2026-07-25') === '2026-08-01' && nextDay(file(base, base, base), '2026-08-01') === null && nextDay(null, 'x') === null, 'the next edition\'s day');
++for (const [k, l] of Object.entries(a.lines)) {
++  const [list, g] = k.split(' '), s = list === 'avoid' ? -1 : 1, v = r => (list === 'dart' ? r.start : r.call), rd = r => Math.ceil(r.price / 12), pool = a.ranked.filter(r => canList(r) && (list === 'dart' ? r.pos === g && rd(r) > 10 : g === 'early' ? rd(r) <= 5 : rd(r) > 5 && rd(r) <= 10));
++  const on = pool.filter(r => a.lists.get(r.id) === list).map(v), off = pool.filter(r => a.lists.get(r.id) !== list).map(v);
++  ok(on.length && off.length && l.on === (s > 0 ? Math.min(...on) : Math.max(...on)) && l.off === (s > 0 ? Math.max(...off) : Math.min(...off)) && l.on * s >= l.off * s && l.cut === (l.on + l.off) / 2, `the line of ${k}`);
++}
++ok(Object.keys(a.lines).length === 8, 'eight lines: two lists in two groups, one late list in four');
++
++// ---------- why ----------
++const on = (list, g, last = true) => { const r = a.ranked.filter(r => a.lists.get(r.id) === list && (g === 'early' ? r.price <= 60 : g === 'mid' ? r.price > 60 && r.price <= 120 : r.pos === g)).sort((x, y) => (list === 'avoid' ? y.call - x.call : x.call - y.call)); return last ? r[0] : r[r.length - 1]; };
++const off = (list, g) => a.ranked.filter(r => canList(r) && !a.lists.has(r.id) && (g === 'early' ? r.price <= 60 : r.price > 60 && r.price <= 120)).sort((x, y) => (list === 'avoid' ? x.call - y.call : y.call - x.call))[0];
++const go = players => changes(a, E(base, players)[1]), of = (cs, id) => cs.find(c => c.id === id);
++ok(go(base).length === 0, 'nothing moved: no change');
++{ const t = on('target', 'early', false), cs = go(change(t.id, p => callTo(p, -0.1, { experts_place: p.experts_place + 9 }))), c = of(cs, t.id), j = cs.find(x => x.joined && x.list === 'target');
++  ok(c && !c.joined && c.list === 'target' && c.why[0].k === 'experts' && words(c).why.startsWith(`The experts moved him down from ${t.pos}${t.experts_place} to ${t.pos}${t.experts_place + 9}.`), 'a Target the experts drop', JSON.stringify(c));
++  ok(j && j.why[0].k === 'others' && j.why[0].by.join() === t.name && words(j).why.startsWith(`Little changed for him: ${t.name} made room.`) && words(j).head === 'Joined Targets', 'and the one who takes his place says whose it was', JSON.stringify(j)); }
++{ const p0 = off('avoid', 'mid'), cs = go(change(p0.id, p => callTo(p, -2, { experts_place: p.experts_place + 5 }))), c = of(cs, p0.id), l = cs.find(x => !x.joined && x.list === 'avoid');
++  ok(c?.joined && c.list === 'avoid' && c.why[0].k === 'experts' && !c.just && l?.why[0].k === 'others' && words(l).why.startsWith(`Little changed for him: ${p0.name} took his place.`), 'an Avoid: the same the other way round', JSON.stringify([c, l])); }
++{ const t = a.ranked.find(r => a.lists.get(r.id) === 'target' && r.price > 85 && r.price <= 120), n = Math.round(t.price) - 14, cs = go(change(t.id, p => ({ ...callTo(p, -0.1), parts: SIG.map(s => (s === 'targets' ? -0.1 : 0)), adp: n }))), c = of(cs, t.id);
++  ok(c && c.why[0].k === 'price' && words(c).why.startsWith(`His price rose from pick ${Math.round(t.price)} to ${n}.`) && c.why.length === 1, 'his price ran away: the price, and no word of the experts, whose place for him is the same', JSON.stringify(c)); }
++{ const t = on('target', 'early', false), cs = go(change(t.id, { adp: 90 })), c = of(cs, t.id);
++  ok(!c || c.why[0].k === 'rounds', 'other rounds'); const d = on('dart', 'WR'), cs2 = go(change(d.id, { adp: 100 })), e = of(cs2, d.id);
++  ok(e && !e.joined && e.why[0].k === 'rounds' && e.why[0].to === 'mid' && words(e).why.includes('into rounds 6 to 10') && words(e).head === 'Left late-round list', 'a late man whose price climbs out of the late rounds', JSON.stringify(e)); }
++{ const d = on('dart', 'WR', false), c = of(go(change(d.id, { adp: 230, beat: null, flop: null, start: null, call: 0, parts: null })), d.id); ok(c && c.why[0].k === 'rounds' && c.why[0].to === 'none' && words(c).why.includes('past the top 200'), 'a late man who falls out of the top 200', JSON.stringify(c)); }
++{ const t = on('target', 'mid'), c = of(go(change(t.id, { inj: 'PUP' })), t.id); ok(c && !c.joined && c.why.length === 1 && words(c).why === 'He is on PUP.', 'a tag takes him off', JSON.stringify(c));
++  const b = E(change(t.id, { inj: 'PUP' }), base), d = of(changes(b[0], b[1]), t.id); ok(d?.joined && d.why[0].k === 'back' && words(d).why.startsWith('He is off PUP.'), 'and off the tag he is back', JSON.stringify(d)); }
++{ const t = on('avoid', 'mid'), c = of(go(base.filter(p => p.id !== t.id)), t.id); ok(c && !c.joined && c.why[0].k === 'gone' && c.name === t.name && c.price === t.price, 'nobody drafts him any more');
++  const b = E(base.filter(p => p.id !== t.id), base), d = of(changes(b[0], b[1]), t.id); ok(d?.joined && d.why[0].k === 'new' && d.was === null, 'new to the board'); }
++{ const t = on('target', 'early', false), c = of(go(change(t.id, p => ({ ...callTo(p, -0.1), team: 'NYJ', parts: SIG.map(s => (s === 'moved' ? -0.1 : 0)) }))), t.id); ok(c && c.why[0].k === 'team' && words(c).why.startsWith(`He went from ${t.team} to NYJ.`), 'a trade', JSON.stringify(c));
++  ok(sentence({ k: 'team', from: 'FA', to: 'KC' }, { pos: 'WR' }) === 'He signed with KC.' && sentence({ k: 'team', from: 'KC', to: 'FA' }, { pos: 'WR' }) === 'KC let him go.', 'signed and released'); }
++{ const f = file(base, change(on('target', 'mid').id, p => callTo(p, -1))); f.editions[1].basis = { model: 'b', experts: true, routes: true }; const [x, y] = readEditions(f).map(e => editionFor(e, C, SET)); ok(changes(x, y).every(c => c.why[0].k === 'basis' && words(c).why.startsWith('The model was fit again')), 'a new fit is named before anything about the player'); }
++{ // the line moved, not him: ten men climb over the last Target; his own call went down a hair, far less than the line rose
++  const t = on('target', 'mid'), up = a.ranked.filter(r => canList(r) && r.price > 60 && r.price <= 120 && !a.lists.has(r.id)).slice(0, 3).map(r => r.id), cs = go(base.map(p => (up.includes(p.id) ? { ...p, ...callTo(p, 3), experts_place: 1 } : p.id === t.id ? { ...p, ...callTo(p, p.call - .001), experts_place: p.experts_place + 1 } : p))), c = of(cs, t.id);
++  ok(c && c.why[0].k === 'others' && c.why[0].by.length === 3 && / and .* came in\.$/.test(words(c).why.replace(' Only just.', '')), 'passed by three others: says who', JSON.stringify(c)); }
++{ // two swaps the same week, one early and one in the middle rounds: each names its own
++  const e = on('target', 'early', false), m = on('target', 'mid', false), cs = go(base.map(p => (p.id === e.id || p.id === m.id ? { ...p, ...callTo(p, -.05), experts_place: p.experts_place + 9 } : p))), j = cs.filter(c => c.joined && c.list === 'target');
++  ok(j.length === 2 && j[0].why[0].by.join() === e.name && j[1].why[0].by.join() === m.name, 'the one who made room is from the same rounds', JSON.stringify(j)); }
++{ // both his price and the experts moved: whichever moved the call more comes first
++  const t = a.ranked.find(r => a.lists.get(r.id) === 'target' && r.price > 85 && r.price <= 120), two = (x, y) => of(go(change(t.id, p => ({ ...p, adp: p.adp - 10, experts_place: p.experts_place + 2, call: p.call - x - y, parts: SIG.map(s => (s === 'expert' ? p.call - x : s === 'targets' ? -y : 0)) }))), t.id).why.map(c => c.k).join();
++  ok(two(.2, .9) === 'price,experts' && two(.9, .2) === 'experts,price', 'the bigger reason first', two(.2, .9) + ' ' + two(.9, .2)); }
++{ const t = on('target', 'mid'), l = a.lines['target mid'], c = of(go(change(t.id, p => callTo(p, l.off - .001, { experts_place: p.experts_place + 1 }))), t.id); ok(c?.just && words(c).why.endsWith('Only just.'), 'by a hair: says so', JSON.stringify([c, l])); ok(!of(go(change(t.id, p => callTo(p, l.off - 3 * JUST - .2))), t.id).just, 'by a mile: does not'); }
++
++// ---------- random summers: the log adds up ----------
++let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, nrm = () => rnd() + rnd() + rnd() + rnd() - 2; let nChanges = 0, bad = 0, silent = 0, wrongWay = 0;
++for (let k = 0; k < 12; k++) {
++  let now = base; const eds = [base]; for (let w = 0; w < 2; w++) { now = now.map(p => { if (typeof p.beat !== 'number') return p; const d = nrm() * .15; return { ...p, adp: Math.max(1, p.adp * (1 + nrm() * .05)), experts_place: Math.max(1, p.experts_place - Math.sign(d)), call: p.call + d, start: Math.min(1, Math.max(0, p.start + d / 9)), parts: SIG.map(s => (s === 'expert' ? p.call + d : 0)), inj: rnd() < .01 ? 'IR' : undefined }; }); eds.push(now); }
++  for (const set of [SET, { ...SET, numTeams: 10 }, { ...SET, starterSlots: [...SET.starterSlots, { count: 1, eligible: ['QB', 'RB', 'WR', 'TE'] }] }]) {
++    const all = readEditions(file(...eds)).map(e => editionFor(e, C, set)), log = editionLog(readEditions(file(...eds)), C, set);
++    if (log.map(l => l.no).join() !== '3,2,1' || !log[2].first || log[2].changes.length) bad++;
++    let lists = new Map(all[0].lists);
++    for (const l of [...log].reverse()) for (const c of l.changes) { nChanges++; if (c.joined) lists.set(c.id, c.list); else lists.delete(c.id); const w = words(c); if (!w.why || /undefined|null|NaN/.test(w.why + w.head)) silent++;
++      const y = all[l.no - 1].by.get(c.id), x = all[l.no - 2].by.get(c.id); if (c.why[0].k === 'experts' && Math.sign(c.why[0].from - c.why[0].to) !== Math.sign((y.call - x.call)) ) wrongWay++; }
++    if ([...lists].sort().join() !== [...all[2].lists].sort().join()) bad++;
++    for (const [id, list] of all[2].lists) { const o = onList(all, id), hist = all.map(e => e.lists.get(id) || null); if (o.list !== list || hist.slice(3 - o.weeks).some(v => v !== list) || (o.weeks < 3 && hist[2 - o.weeks] === list) || o.since !== all[3 - o.weeks].ed.due) bad++; }
++    const cc = closeCalls(all[2]); for (const list of ['target', 'avoid']) for (const side of ['on', 'off']) { const x = cc[list][side]; if (x.length > CLOSE_MAX || x.some((r, i) => r.short > CLOSE || (all[2].lists.get(r.id) === list) !== (side === 'on') || r.inj || (i && r.short < x[i - 1].short))) bad++; }
++  }
++}
++ok(nChanges > 300 && bad === 0, 'first lists plus every change in the log are the last lists, in three kinds of league', `${nChanges} changes, ${bad} bad`);
++ok(silent === 0, 'every change has a reason in words', String(silent)); ok(wrongWay === 0, 'the experts are never given as the reason when they moved him the other way', String(wrongWay));
++ok(onList([{ lists: new Map([['1', 'target']]), ed: { due: 'a' } }, { lists: new Map(), ed: { due: 'b' } }, { lists: new Map([['1', 'target']]), ed: { due: 'c' } }], '1').times === 2 && onList([a], 'nobody') === null, 'back on a list: the second time');
++
++// ---------- between editions ----------
++const today = B.players.map(p => ({ ...p, call: 9, beat: .99, flop: .01, start: .99, reasons: ['today'], inj: undefined })), ed = readEditions(file(base))[0];
++{ const w = withEdition([...today, { id: 'new', name: 'New Man', pos: 'RB', team: 'KC', adp: 40, call: 3, beat: .9 }], ed), x = w.find(p => p.id === base[0].id), n = w.find(p => p.id === 'new');
++  ok(x.call === base[0].call && x.beat === base[0].beat && x.reasons[0] !== 'today' && w.filter(p => p.adp > 200 && p.adp <= 300).every(p => !('beat' in p)), "this morning's prices with the edition's calls");
++  ok(n.fresh && n.call === 0 && !('beat' in n) && !canList(n), 'a man the edition did not know has no call and is on no list'); }
++{ const t = on('target', 'early'), u = on('avoid', 'mid'), v = a.ranked.find(r => !a.lists.has(r.id) && r.price > 30 && r.price < 40), z = a.ranked.find(r => !a.lists.has(r.id) && r.price > 40 && r.price < 50), same = sinceEdition(today, a, SET);
++  ok(Object.values(same).every(x => x.length === 0), 'nothing happened: nothing said', JSON.stringify(same).slice(0, 200));
++  const s = sinceEdition([...today.filter(p => p.id !== z.id).map(p => (p.id === t.id ? { ...p, inj: 'IR' } : p.id === u.id ? { ...p, adp: p.adp * .7 } : p.id === v.id ? { ...p, team: 'NYJ', adp: p.adp + 2 } : p)), { id: 'new', name: 'New Man', pos: 'RB', team: 'KC', adp: 40 }], a, SET);
++  ok(s.out.map(r => r.id + r.list).join() === t.id + 'target' && s.moved.map(r => r.id).join() === u.id && s.moved[0].from === u.price && s.team.map(r => r.fromTeam).join() === (v.team || 'FA') && s.gone.map(r => r.id).join() === z.id && s.fresh.map(r => r.id).join() === 'new', 'out, moved, new team, gone, new', JSON.stringify(s).slice(0, 400));
++  const hurt = E(change(t.id, { inj: 'IR' }))[0], again = sinceEdition(today.map(p => (p.id === t.id ? { ...p, inj: 'IR' } : p.id === u.id ? { ...p, adp: p.adp * 1.4 } : p)), hurt, SET);
++  ok(again.out.length === 0 && again.moved.map(r => r.id).join() === u.id, 'a tag the edition knew is not news; a price that fell far is', JSON.stringify(again).slice(0, 300));
++  const early = a.ranked.find(r => r.price < 4 && r.price > 1.5); ok(sinceEdition(today.map(p => (p.id === early.id ? { ...p, adp: p.adp + 2 } : p)), a, SET).moved.length === 0, 'two picks at the top of the draft are no jump'); }
++ok(QB_TE.length === 4 && why.length === 6, 'the shapes this test leans on');
++console.log(`${pass} passed, ${fails.length} failed`); for (const f of fails) console.log('FAIL:', f); process.exit(fails.length ? 1 : 0);
+diff --git a/tests/preseason/test_editions.py b/tests/preseason/test_editions.py
+new file mode 100644
+index 0000000..b12ae8c
+--- /dev/null
++++ b/tests/preseason/test_editions.py
+@@ -0,0 +1,103 @@
++"""The draft guide's weekly editions: python3 tests/preseason/test_editions.py"""
++import contextlib, copy, io, json, os, shutil, sys, tempfile
++sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', 'scripts', 'preseason'))
++import build_preseason as bp, editions as E
++from preseason import SIGNALS, add_places, board_entry, predict
++
++passed, failed = 0, []
++def ok(c, name):
++    global passed
++    if c: passed += 1
++    else: failed.append(name)
++M = json.load(open(os.path.join(bp.ROOT, 'data/preseason_model.json'))); model, coef = M['models']['2027'], M['odds']['2027']
++
++# ---------- when they come out ----------
++ok(E.dates(2027) == ['2027-07-17', '2027-07-24', '2027-07-31', '2027-08-07', '2027-08-14', '2027-08-21', '2027-08-28', '2027-09-04', '2027-09-08'], '2027: Saturdays from July 17, and the day before the first game')
++for y in range(2020, 2041):
++    d = E.dates(y); ok('07-15' <= d[0][5:] <= '07-21' and all(E.date.fromisoformat(x).weekday() == 5 for x in d[:-1]) and d == sorted(set(d)) and (bp.kickoff(y) - E.date.fromisoformat(d[-1])).days == 1, f'{y}: first in the middle of July, Saturdays, last the day before the season')
++ok(all(E.kickoff(y) == bp.kickoff(y) for y in range(2010, 2040)), 'the same kickoff as the board')
++out = lambda *d: [dict(due=x) for x in d]
++for today, have, experts, want, name in [
++    ('2027-07-16', [], '2027-07-16', None, 'the day before the first'), ('2027-07-17', [], '2027-07-16', '2027-07-17', 'the first'),
++    ('2027-07-17', out('2027-07-17'), '2027-07-16', None, 'out already: a second build that day adds nothing'), ('2027-07-20', out('2027-07-17'), '2027-07-16', None, 'between two'),
++    ('2027-07-26', out('2027-07-17'), '2027-07-23', '2027-07-24', 'Saturday and Sunday failed: Monday brings it out'), ('2027-08-02', out('2027-07-17'), '2027-07-30', '2027-07-31', 'a whole week missed is skipped'),
++    ('2027-07-24', out('2027-07-17'), '2027-07-16', None, "Friday's ranks didn't come: wait"), ('2027-07-25', out('2027-07-17'), '2027-07-16', None, 'wait a second day'),
++    ('2027-07-26', out('2027-07-17'), '2027-07-16', '2027-07-24', 'then come out with the old ones'), ('2027-07-17', [], None, None, 'no ranks at all: wait'), ('2027-07-19', [], None, '2027-07-17', 'then come out without'),
++    ('2027-07-24', out('2027-07-17'), '2027-07-17', '2027-07-24', 'ranks a week old will do'),
++    ('2027-09-08', out('2027-09-04'), '2027-09-03', '2027-09-08', 'the last, with the ranks of the Friday before'), ('2027-09-09', out('2027-09-04'), '2027-09-03', '2027-09-08', 'the last, a day late'), ('2027-09-10', out('2027-09-04'), '2027-09-03', None, 'the season has started'),
++    ('2027-03-01', [], None, None, 'spring')]:
++    ok(E.due(2027, today, have, experts) == want, name)
++i = E.date(2027, 6, 1); have = []
++while i < E.date(2027, 10, 1):      # a whole summer of mornings, ranks every Friday but one
++    t = i.isoformat(); fri = [(i - E.timedelta(days=k)).isoformat() for k in range(0, 21) if (i - E.timedelta(days=k)).weekday() == 4 and (i - E.timedelta(days=k)).isoformat() != '2027-08-13']; d = E.due(2027, t, have, fri[0])
++    if d: have.append(dict(due=d, on=t))
++    i += E.timedelta(days=1)
++ok([h['due'] for h in have] == E.dates(2027) and [h['on'] for h in have if h['on'] != h['due']] == ['2027-08-16'], 'a summer: nine editions, the one whose ranks were missing two days late')
++
++# ---------- what one holds ----------
++def players(shift=0, n=60):
++    rows = []
++    for k in range(n):
++        pos = ('QB', 'RB', 'WR', 'TE')[k % 4]; prev = dict(g=14 + k % 4, games=17, fp=150.0 + k, l6=10 + k % 7, tsh_avg=.1 + (k % 9) / 60, rec=30 + k, tgt=60 + k, team_last='DET', ptd=20 if pos == 'QB' else 0, att=400 if pos == 'QB' else 0, ry=100, rtd=2, cfd=30, rt=400, cy=500, ctd=4)
++        rows.append(dict(id=str(k), name=f'P{k}', pos=pos, team='DET' if k % 5 else None, adp=round(1 + k * 6.1, 1), adp_sf=None, season=2027, prev=None if k % 11 == 10 else prev, yexp=0 if k % 11 == 10 else 3, ecr=1.0 + (k * 7 + shift) % n, age=25, routes_unpublished=False, inj='IR' if k == 8 else None))
++    add_places(rows); ent = []
++    for r in rows:
++        e = board_entry(r, model, coef)
++        if r['inj']: e['inj'] = r['inj']
++        ent.append(e)
++    return rows, ent
++rows, ent = players(); words = ['kept from before ▲']; ed = E.make(3, '2027-07-31', '2027-07-31T09:30:00Z', rows, ent, model, words, '2027-07-30', dict(model='a', experts=True, routes=True)); got = [dict(zip(E.FIELDS, p)) for p in ed['p']]; by = {e['id']: e for e in ent}
++ok(len(got) == sum(e['adp'] <= E.MAX_ADP for e in ent) < len(ent), 'drafted in the top 300 only')
++ok(all(all(g[k] == by[g['id']].get(k) for k in ('name', 'pos', 'team', 'adp', 'adp_sf', 'call', 'beat', 'flop', 'start', 'inj')) and [words[i] for i in g['reasons']] == by[g['id']]['reasons'] for g in got), "every number and reason is the board's, to the last decimal")
++ok(all(g['parts'] is None if g['adp'] > 200 else len(g['parts']) == len(SIGNALS) and abs(sum(x or 0 for x in g['parts']) - g['call']) < .006 for g in got), 'the parts add up to the call')
++ok(all((g['parts'][0] is None) == (g['experts_place'] is None) for g in got if g['parts']) and any(g['parts'] and None in g['parts'] for g in got), "a signal nobody knows is null, not 0")
++ok(words[0] == 'kept from before ▲' and len(set(words)) == len(words), 'new reasons are added at the end, none twice')
++ok([g['id'] for g in got if g['inj']] == ['8'] and got[0]['price_place'] == 1, 'a tag and the places are kept')
++
++# ---------- the file: added to, never changed ----------
++tmp = tempfile.mkdtemp()
++try:
++    path = os.path.join(tmp, 'data/preseason/editions/2027.json'); basis = dict(model='a', experts=True, routes=True)
++    ok(E.update(tmp, 2027, '2027-07-12T09:30:00Z', rows, ent, model, '2027-07-09', basis) is None and not os.path.exists(path), 'before the first: no file')
++    a = E.update(tmp, 2027, '2027-07-17T09:30:00Z', rows, ent, model, '2027-07-16', basis); one = open(path).read(); f1 = json.loads(one)
++    ok(a['no'] == 1 and f1['dates'] == E.dates(2027) and f1['fields'] == list(E.FIELDS) and not a['last'], 'the first makes the file')
++    ok(E.update(tmp, 2027, '2027-07-17T17:00:00Z', *players(9), model, '2027-07-16', basis) is None and open(path).read() == one, 'the same day again: not a byte moves')
++    b = E.update(tmp, 2027, '2027-07-24T09:30:00Z', *players(9), model, '2027-07-23', basis); f2 = json.load(open(path))
++    ok(b['no'] == 2 and f2['editions'][0] == f1['editions'][0] and f2['words'][:len(f1['words'])] == f1['words'] and f2['editions'][1]['p'] != f1['editions'][0]['p'], 'the next is added; the one before is as it was, its reasons still the same words')
++    c = E.update(tmp, 2027, '2027-09-08T09:30:00Z', *players(4), model, '2027-09-03', basis); ok(c['last'] and c['no'] == 3 and json.load(open(path))['editions'][:2] == f2['editions'], 'the last one says so; missed weeks leave no hole in the numbers')
++    was = open(path).read(); bad = json.loads(was); bad['fields'] = bad['fields'][:-1]; json.dump(bad, open(path, 'w')); keep = open(path).read(); os.environ.pop('X', None)
++    try: json.loads(keep)['editions'].pop(); E.update(tmp, 2027, '2027-09-09T09:30:00Z', rows, ent, model, '2027-09-03', basis); stopped = False
++    except ValueError: stopped = True
++    ok(not stopped and open(path).read() == keep, 'nothing due: an odd file is left alone')
++    bad['editions'].pop(); json.dump(bad, open(path, 'w')); keep = open(path).read()
++    try: E.update(tmp, 2027, '2027-09-08T09:30:00Z', rows, ent, model, '2027-09-03', basis); stopped = False
++    except ValueError: stopped = True
++    ok(stopped and open(path).read() == keep and not os.path.exists(path + '.new'), 'other columns than today\'s: it stops before writing')
++    open(path, 'w').write('{"season": 2027, "edit'); 
++    try: E.update(tmp, 2027, '2027-09-08T09:30:00Z', rows, ent, model, '2027-09-03', basis); stopped = False
++    except ValueError: stopped = True
++    ok(stopped and open(path).read() == '{"season": 2027, "edit', 'a broken file is never written over')
++finally: shutil.rmtree(tmp)
++
++# ---------- through the daily build ----------
++tmp = tempfile.mkdtemp(); keep = (bp.ROOT, bp.adp_for, bp.get_json, bp.season_totals)
++try:
++    os.makedirs(os.path.join(tmp, 'data/stats')); json.dump(dict(players={}), open(os.path.join(tmp, 'data/stats/2026.json'), 'w')); json.dump(dict(fields=['gsis'], p={}), open(os.path.join(tmp, 'data/players.json'), 'w'))
++    rows, _ = players(n=200); sl = {r['id']: dict(position=r['pos'], full_name=r['name'], team=r['team'], gsis_id='g' + r['id'], years_exp=3, birth_date='2001-01-01', injury_status='IR' if r['id'] == '4' else None) for r in rows}
++    bp.ROOT, bp.adp_for, bp.get_json, bp.season_totals = tmp, lambda y, pos: [dict(player_id=r['id'], stats=dict(adp_ppr=1 + int(r['id']) * 1.4)) for r in rows] if 'QB' in pos else [], lambda url: sl, lambda d: {'g' + r['id']: r['prev'] for r in rows if r['prev']}
++    snap = lambda d, k=0: dict(date=d, p={r['id']: [1.0 + (int(r['id']) * 7 + k) % 200, 1.0] for r in rows}); mdl = dict(models={'2027': model}, odds={'2027': coef}); st = dict(season='2027', season_type='off'); path = os.path.join(tmp, 'data/preseason/editions/2027.json'); err = io.StringIO()
++    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
++        r = [bp.build_board(2027, '2027-07-16T09:30:00Z', st, mdl, [snap('2027-07-09')]), os.path.exists(path)]
++        r += [bp.build_board(2027, '2027-07-17T09:30:00Z', st, mdl, [snap('2027-07-09'), snap('2027-07-16')])]; f = json.load(open(path)); board = json.load(open(os.path.join(tmp, 'data/preseason/2027.json')))
++    ok(r == [True, False, True] and len(f['editions']) == 1 and f['editions'][0]['experts'] == '2027-07-16', 'the build brings it out on its day, with the newest ranks')
++    e = [dict(zip(f['fields'], p)) for p in f['editions'][0]['p']]; ok({x['id']: x['call'] for x in e} == {p['id']: p['call'] for p in board['players'] if p['adp'] <= 300} and not any(x['inj'] for x in e), "the same calls as that morning's board; no injury tags in July")
++    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
++        r = bp.build_board(2027, '2027-08-07T09:30:00Z', st, mdl, [snap('2027-07-16')]); n = len(json.load(open(path))['editions'])      # ranks three weeks old: not in the calls (FP_MAX_AGE), so it waits
++        r2 = bp.build_board(2027, '2027-08-09T09:30:00Z', st, mdl, [snap('2027-07-16')]); f = json.load(open(path))
++    ok(r is True and n == 1 and r2 is True and len(f['editions']) == 2 and f['editions'][1]['experts'] is None and f['editions'][1]['basis']['experts'] is False, 'no fresh ranks: two days of waiting, then out without them, and it says so')
++    ok([p[0] for p in f['editions'][1]['p'] if p[E.FIELDS.index('inj')]] == ['4'], 'injury tags from August on')
++    open(path, 'w').write('broken'); os.remove(os.path.join(tmp, 'data/preseason/2027.json'))
++    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err): r = bp.build_board(2027, '2027-08-14T09:30:00Z', st, mdl, [snap('2027-08-13')])
++    ok(r is False and open(path).read() == 'broken' and os.path.exists(os.path.join(tmp, 'data/preseason/2027.json')) and 'no edition' in err.getvalue(), "an edition that can't be written: the board still comes out, and the run shows red")
++finally: bp.ROOT, bp.adp_for, bp.get_json, bp.season_totals = keep; shutil.rmtree(tmp)
++print(f'{passed} passed, {len(failed)} failed'); [print('  FAIL', x) for x in failed]; sys.exit(bool(failed))
+-- 
+2.50.1 (Apple Git-155)
+
+
+From e18cd35c132bf157f6ff90fcbd44a76b3222f3d8 Mon Sep 17 00:00:00 2001
+From: calverrd <360054749+calverrd@users.noreply.github.com>
+Date: Wed, 30 Dec 2026 18:37:02 -0600
+Subject: [PATCH 2/2] Editions: a close change is called a close call
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_016rdbNwhen2xJHZ4txo7z3k
+---
+ assets/js/engines/editions.js    | 4 ++--
+ tests/engines/check_editions.mjs | 4 ++--
+ 2 files changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/assets/js/engines/editions.js b/assets/js/engines/editions.js
+index 72041ae..6fd1897 100644
+--- a/assets/js/engines/editions.js
++++ b/assets/js/engines/editions.js
+@@ -9,7 +9,7 @@ import { rankBoard, draftLists, canList, QB_TE, TARGET_ROUNDS } from './preseaso
+ export const PICKS = 1;           // a price that moved less than this many picks didn't move
+ export const CLOSE = 0.10;        // points a week from a list's line: near enough to name
+ export const CLOSE_MAX = 3;       // names shown a side, a list. Of those shown, about 1 in 6 changed sides the next week
+-export const JUST = 0.03;         // points a week: over the line by less than this is "only just": 8 of 10 weekly moves of a call are smaller
++export const JUST = 0.03;         // points a week: over the line by less than this is "a close call": 8 of 10 weekly moves of a call are smaller
+ export const JUMP = 0.2;          // since the edition: a price that moved a fifth, up or down...
+ export const JUMP_PICKS = 3;      // ...and at least this many picks
+ 
+@@ -149,4 +149,4 @@ export function sentence(c, ch) {
+   return he[c.k]();
+ }
+ /** A change as the log shows it: {head: 'Joined Targets', why: 'sentence. sentence.'} */
+-export const words = ch => ({ head: ch.joined ? (ch.other ? `Went from ${NAMES[ch.other]} to ${NAMES[ch.list]}` : `Joined ${NAMES[ch.list]}`) : `Left ${NAMES[ch.list]}`, why: ch.why.slice(0, 2).map(c => sentence(c, ch)).join(' ') + (ch.just ? ' Only just.' : '') });
++export const words = ch => ({ head: ch.joined ? (ch.other ? `Went from ${NAMES[ch.other]} to ${NAMES[ch.list]}` : `Joined ${NAMES[ch.list]}`) : `Left ${NAMES[ch.list]}`, why: ch.why.slice(0, 2).map(c => sentence(c, ch)).join(' ') + (ch.just ? ' A close call.' : '') });
+diff --git a/tests/engines/check_editions.mjs b/tests/engines/check_editions.mjs
+index e35012f..5d9945b 100644
+--- a/tests/engines/check_editions.mjs
++++ b/tests/engines/check_editions.mjs
+@@ -56,14 +56,14 @@ ok(go(base).length === 0, 'nothing moved: no change');
+ { const f = file(base, change(on('target', 'mid').id, p => callTo(p, -1))); f.editions[1].basis = { model: 'b', experts: true, routes: true }; const [x, y] = readEditions(f).map(e => editionFor(e, C, SET)); ok(changes(x, y).every(c => c.why[0].k === 'basis' && words(c).why.startsWith('The model was fit again')), 'a new fit is named before anything about the player'); }
+ { // the line moved, not him: ten men climb over the last Target; his own call went down a hair, far less than the line rose
+   const t = on('target', 'mid'), up = a.ranked.filter(r => canList(r) && r.price > 60 && r.price <= 120 && !a.lists.has(r.id)).slice(0, 3).map(r => r.id), cs = go(base.map(p => (up.includes(p.id) ? { ...p, ...callTo(p, 3), experts_place: 1 } : p.id === t.id ? { ...p, ...callTo(p, p.call - .001), experts_place: p.experts_place + 1 } : p))), c = of(cs, t.id);
+-  ok(c && c.why[0].k === 'others' && c.why[0].by.length === 3 && / and .* came in\.$/.test(words(c).why.replace(' Only just.', '')), 'passed by three others: says who', JSON.stringify(c)); }
++  ok(c && c.why[0].k === 'others' && c.why[0].by.length === 3 && / and .* came in\.$/.test(words(c).why.replace(' A close call.', '')), 'passed by three others: says who', JSON.stringify(c)); }
+ { // two swaps the same week, one early and one in the middle rounds: each names its own
+   const e = on('target', 'early', false), m = on('target', 'mid', false), cs = go(base.map(p => (p.id === e.id || p.id === m.id ? { ...p, ...callTo(p, -.05), experts_place: p.experts_place + 9 } : p))), j = cs.filter(c => c.joined && c.list === 'target');
+   ok(j.length === 2 && j[0].why[0].by.join() === e.name && j[1].why[0].by.join() === m.name, 'the one who made room is from the same rounds', JSON.stringify(j)); }
+ { // both his price and the experts moved: whichever moved the call more comes first
+   const t = a.ranked.find(r => a.lists.get(r.id) === 'target' && r.price > 85 && r.price <= 120), two = (x, y) => of(go(change(t.id, p => ({ ...p, adp: p.adp - 10, experts_place: p.experts_place + 2, call: p.call - x - y, parts: SIG.map(s => (s === 'expert' ? p.call - x : s === 'targets' ? -y : 0)) }))), t.id).why.map(c => c.k).join();
+   ok(two(.2, .9) === 'price,experts' && two(.9, .2) === 'experts,price', 'the bigger reason first', two(.2, .9) + ' ' + two(.9, .2)); }
+-{ const t = on('target', 'mid'), l = a.lines['target mid'], c = of(go(change(t.id, p => callTo(p, l.off - .001, { experts_place: p.experts_place + 1 }))), t.id); ok(c?.just && words(c).why.endsWith('Only just.'), 'by a hair: says so', JSON.stringify([c, l])); ok(!of(go(change(t.id, p => callTo(p, l.off - 3 * JUST - .2))), t.id).just, 'by a mile: does not'); }
++{ const t = on('target', 'mid'), l = a.lines['target mid'], c = of(go(change(t.id, p => callTo(p, l.off - .001, { experts_place: p.experts_place + 1 }))), t.id); ok(c?.just && words(c).why.endsWith('A close call.'), 'by a hair: says so', JSON.stringify([c, l])); ok(!of(go(change(t.id, p => callTo(p, l.off - 3 * JUST - .2))), t.id).just, 'by a mile: does not'); }
+ 
+ // ---------- random summers: the log adds up ----------
+ let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, nrm = () => rnd() + rnd() + rnd() + rnd() - 2; let nChanges = 0, bad = 0, silent = 0, wrongWay = 0;
+-- 
+2.50.1 (Apple Git-155)
+
