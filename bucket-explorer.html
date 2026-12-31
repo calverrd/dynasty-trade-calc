@@ -2380,9 +2380,10 @@
         }
       });
       try { window.parent.postMessage({ type: 'dtc-ready' }, location.origin); } catch (e) {}
-      // Report content height so the parent frame grows/shrinks with filters, expanded busts, etc.
+      // Report content height so the parent frame grows/shrinks with filters, expanded busts, etc. Rounded up, and no scroll of the frame's own: see draft-board.html (Dec 30); the popups have their own scroll
+      document.documentElement.style.overflow = 'hidden';
       const post = () => {
-        try { window.parent.postMessage({ type: 'dtc-height', height: document.body.offsetHeight }, location.origin); } catch (e) {}
+        try { window.parent.postMessage({ type: 'dtc-height', height: Math.ceil(document.body.getBoundingClientRect().height) }, location.origin); } catch (e) {}
       };
       if ('ResizeObserver' in window) new ResizeObserver(post).observe(document.body);
       window.addEventListener('load', post);

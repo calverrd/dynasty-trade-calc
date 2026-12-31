@@ -265,6 +265,11 @@ jobs:
         if: ${{ !cancelled() }}
         run: python3 tests/site/check_trades.py .
 
+      # (Dec 30) every page shown in a frame is as tall as what's in it and has no scroll of its own: the owner's iPhone sprang back on every swipe of the draft list. Under a minute
+      - name: Framed pages
+        if: ${{ !cancelled() }}
+        run: node tests/site/prices.mjs run check_frames.mjs   # Tailwind from its CDN: the heights are the point
+
       # (Dec 17, swarm Pass 2) the Trade Log page on made-up files: a card's ?pid= link matches that id only (two players with
       # one name), a hand-edited box is a name search again, the Updated stamp with or without seconds
       - name: Trade Log page
@@ -550,6 +555,12 @@ jobs:
         env:
           BROWSER: webkit
         run: node tests/site/prices.mjs run check_tidy.mjs
+
+      - name: Framed pages, in Safari's engine
+        if: ${{ !cancelled() }}
+        env:
+          BROWSER: webkit
+        run: node tests/site/prices.mjs run check_frames.mjs
 
       # (Dec 24) after a daily run: each check that failed here, once more on the saved prices, while there is time. Says which it was in the Summary
       - name: A price move, or something else?
