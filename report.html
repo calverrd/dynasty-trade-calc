@@ -388,13 +388,12 @@
     }
     function teams() {
       if (!ED.teams || !ED.teams.length) return '';
-      const T = ED.teams.map(t => ({ tm: t[0], pg: t[1], pg3: t[2], oe: t[3], oe3: t[4], d: t[4] - t[3], dp: t[2] - t[1] }));
+      const T = ED.teams.map(t => ({ tm: t[0], oe: t[3], oe3: t[4], d: t[4] - t[3] }));
       const tb = (L, f) => `<table style="margin-top:6px"><thead><tr><th>Team</th><th>Season</th><th>Last 3</th><th>Chg</th></tr></thead><tbody>${L.map(t => `<tr><td><span class="n">${esc(TM(t.tm))}</span></td>${f(t)}</tr>`).join('')}</tbody></table>`;
-      const oe = t => `<td class="mute">${sg(t.oe)}%</td><td><b>${sg(t.oe3)}%</b></td><td class="${t.d >= 0 ? 'pos' : 'neg'}">${sg(t.d)}</td>`, pg = t => `<td class="mute">${f1(t.pg)}</td><td><b>${f1(t.pg3)}</b></td><td class="${t.dp >= 0 ? 'pos' : 'neg'}">${sg(t.dp)}</td>`;
+      const oe = t => `<td class="mute">${sg(t.oe)}%</td><td><b>${sg(t.oe3)}%</b></td><td class="${t.d >= 0 ? 'pos' : 'neg'}">${sg(t.d)}</td>`;
       const by = (k, n) => [...T].sort((a, b) => b[k] - a[k]).slice(0, n), lo = (k, n) => [...T].sort((a, b) => a[k] - b[k]).slice(0, n);
-      return `<section class="card"><h2>Team trends</h2><p class="hint">Last 3 weeks against the season. Pass rate over expected: how much more (+) or less (&minus;) a team throws than the situation calls for. Plays are offensive plays a game.</p>
-        <div class="two" style="margin-top:10px"><div><h3 class="sm">Throwing more</h3>${tb(by('d', 5), oe)}</div><div><h3 class="sm">Running more</h3>${tb(lo('d', 5), oe)}</div>
-        <div><h3 class="sm">More plays</h3>${tb(by('dp', 5), pg)}</div><div><h3 class="sm">Fewer plays</h3>${tb(lo('dp', 5), pg)}</div></div></section>`;
+      return `<section class="card"><h2>Team trends</h2><p class="hint">Last 3 weeks against the season. Pass rate over expected: how much more (+) or less (&minus;) a team throws than the situation calls for. About a fifth of a three-week swing lasts another three weeks (2011&ndash;2025). It wasn't shown to lift the players on these teams.</p>
+        <div class="two" style="margin-top:10px"><div><h3 class="sm">Throwing more</h3>${tb(by('d', 5), oe)}</div><div><h3 class="sm">Running more</h3>${tb(lo('d', 5), oe)}</div></div></section>`;
     }
     function how() {
       const g = ED.graded || {}, m = g.mae || { up: [], down: [] };
@@ -626,12 +625,12 @@
           <section class="n-card"><h2 class="n-h2">Year 2 and 3: live odds</h2><p class="n-hint">Where this season has moved a second- or third-year player's odds from his end-of-rookie-year number (a QB who sat as a rookie: from his pre-draft odds). Moves of 25 points or more. A third-year line covers this season only; a second-year line covers Year 2 or 3.</p>${lv.length ? `<div class="n-list" style="margin-top:6px">${lv.map(x => row(x, x.was, x.now, 'was')).join('')}</div>` : nNone}</section></div>`;
       }
       if (ED.teams && ED.teams.length) {
-        const T = ED.teams.map(t => ({ tm: t[0], pg: t[1], pg3: t[2], oe: t[3], oe3: t[4], d: t[4] - t[3], dp: t[2] - t[1] }));
+        const T = ED.teams.map(t => ({ tm: t[0], oe: t[3], oe3: t[4], d: t[4] - t[3] }));
         const by = (k, n) => [...T].sort((a, b) => b[k] - a[k]).slice(0, n), lo = (k, n) => [...T].sort((a, b) => a[k] - b[k]).slice(0, n);
         const box = (title, L, f) => `<div class="n-panel"><div class="n-kick" style="font-size:10.5px;margin-bottom:4px">${title}</div>${L.map(t => `<div class="n-r"><b>${esc(TM(t.tm))}</b>${f(t)}</div>`).join('')}</div>`;
-        const oe = t => `<span class="n-mono"><b class="${t.d >= 0 ? 'n-up' : 'n-dn'}">${sg(t.oe3)}%</b> <span class="n-mut">season ${sg(t.oe)}%</span></span>`, pg = t => `<span class="n-mono"><b class="${t.dp >= 0 ? 'n-up' : 'n-dn'}">${f1(t.pg3)}</b> <span class="n-mut">season ${f1(t.pg)}</span></span>`;
-        h += `<section class="n-card"><h2 class="n-h2">Team trends</h2><p class="n-hint">Last 3 weeks against the season. Pass rate over expected: how much more (+) or less (&minus;) a team throws than the situation calls for. Plays are offensive plays a game.</p>
-          <div class="n-teams">${box('Throwing more', by('d', 5), oe)}${box('Running more', lo('d', 5), oe)}${box('More plays', by('dp', 5), pg)}${box('Fewer plays', lo('dp', 5), pg)}</div></section>`;
+        const oe = t => `<span class="n-mono"><b class="${t.d >= 0 ? 'n-up' : 'n-dn'}">${sg(t.oe3)}%</b> <span class="n-mut">season ${sg(t.oe)}%</span></span>`;
+        h += `<section class="n-card"><h2 class="n-h2">Team trends</h2><p class="n-hint">Last 3 weeks against the season. Pass rate over expected: how much more (+) or less (&minus;) a team throws than the situation calls for. About a fifth of a three-week swing lasts another three weeks (2011&ndash;2025). It wasn't shown to lift the players on these teams.</p>
+          <div class="n-teams">${box('Throwing more', by('d', 5), oe)}${box('Running more', lo('d', 5), oe)}</div></section>`;
       }
       return h || '<section class="n-card"><div class="n-empty">No odds or team trends in this edition.</div></section>';
     }

@@ -332,6 +332,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: node tests/site/prices.mjs run check_role.mjs
 
+      - name: What came off the site on Dec 31
+        if: ${{ !cancelled() }}
+        run: node tests/site/prices.mjs run check_first_cuts.mjs
+
       - name: Schedule Edge rating
         if: ${{ !cancelled() }}
         run: node tests/site/prices.mjs run check_se_edge.mjs
