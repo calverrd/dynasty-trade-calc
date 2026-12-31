@@ -10,6 +10,10 @@
 - [ ] **Shadow-score P-04 hit window:** Switch to Years 1–3 in shadow mode and compare drift on prospects/buckets before promoting.
 
 ## Handoff Log
+### Dec 30, 9:00 p.m.: a one-line leftover, `reads-fit` f3b5b70b - Claude (Opus 5.6 builds)
+- **tidy-look.css, one rule:** under 375px the calculator's four reads have 2px at their sides instead of 3, so the longest fit at 360 in Verdana as well (nobody's font on the site; it's what check_tidy falls back to on a Mac). check_tidy phone STEP=base is 146 of 146 with it, the first time without a red line on this Mac.
+- **Not pushed, not read by Gemini or Fable yet.** It can go with the next page change; it isn't worth a push of its own.
+
 
 - **Dec 30, 8:27 PM Central, Claude (Opus 5.6): the January work on the old models is struck.** The owner: "Yes. Drop January work on the old models. Everything will be switched over to 2.0". CLAUDE.md's checklist, JANUARY_PROCESS (a note at the top, section 16) and, on `january-merge`, JANUARY_PLAN and the runbook say so. **One thing 2.0 has nothing for:** odds that move for second- and third-year players (J88 tried and didn't pass), so the old update keeps running for them until the owner says otherwise.
 - **Dec 30, 8:10 PM Central, Claude (Opus 5.6): the owner's list of Year 2 ideas.** Read against the register; one was new (yards a route by receivers on the field) and is 98% the plain number, so no test was used on it (`rookies_v4/personnel.py`, REGISTER). Not checked by Fable.
