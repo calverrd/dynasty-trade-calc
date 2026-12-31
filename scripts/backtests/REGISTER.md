@@ -412,6 +412,11 @@ The rookie drafts of 2025 and 2026 in the same public 12-team superflex leagues,
   runs of 10+ yards and carries from inside the 10, as added inputs to the shown number; 2022-2025, 2026 Weeks 1-15 as a used veto; **k = 1**, in one family of 8 with J116 and J117, 99.375% range. **Doesn't pass:** +0.1912
   [+0.0295, +0.3422] (worse), lower in 0 of 4 seasons. No second form on these seasons. Beside it, 2011-2025: a point a game of each in Weeks 1-9 is worth 0.70 (catches), 0.67 (long runs) and 0.32 (near the goal line) from
   Week 10 on.
+- **J119 and J120, Dec 31 2026: the keeper pages' prices (the owner's question; the redraft site's repo, `scripts/backtests/pick_prices/` and `scripts/backtests/auction_keepers/`, here as `redraft/scripts/backtests/...` on `one-site`;
+  each filed with its code before its run).** Listed so nobody runs them again; not this dataset. **J119**, does the Trade Calc price a draft spot as spots have paid off: summers 2012-2025, k = 2, 97.5% ranges. The prices are about
+  right (fair swaps: the earliest spot's side got back 0.20 points a week less [-0.30, -0.10]) and a curve from results doesn't pass; nothing changes, no second curve on these summers. **J120**, what a keeper would go for if thrown
+  back: the straight line against the Draft tab's auction prices on one real 12-team auction keeper league's eight auctions, 2019-2026, one other form, 97.5% range. **Passes:** the miss fell from $5.59 to $4.47 a player
+  (-1.12 [-1.45, -0.80], 8 of 8 summers; keep-or-not calls right 876 of 941 against 865). In, held until after Week 18; no second curve on these summers.
 
 ## Role Forecast windows 2016-2025 (its own dataset; section started Dec 21 2026, scored in 2026)
 - Earlier: v2 blend; Lab 55 (xFP as an input); Lab 57 (WR curve); role_util_lab (HV, EFF, STAB, ALL); last-season PPG (Dec 9-10).
