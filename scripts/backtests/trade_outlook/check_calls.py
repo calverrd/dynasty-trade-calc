@@ -47,4 +47,10 @@ q = C.rows(F, [[0, 1], [2, 3], []], [], np.zeros(4), pts, 2015, 0); ok("a team i
 ok("each side carries its own card", q[0][5:8] == [-3, -2, -3] and q[1][5:8] == [2, 3, 2], [q[0], q[1]]); ok("a trade that changes nothing is half a yes", list(C.won(np.array([1., 0., -1.]))) == [1, .5, 0])
 A = np.array([[y, 0, 0, 0, 0, 0, 0, x, 0, 0, 0, x] for y in C.YEARS for x in (-1., 1.)]); p0, _ = C.forecast(A, np.array(["A"] * len(A)), [7], ["A"]); A2 = A.copy(); z = np.isin(A2[:, 0], (2018, 2019, 2020, 2021, 2022)); A2[z, 11] *= -1; p1, _ = C.forecast(A2, np.array(["A"] * len(A)), [7], ["A"]); at = A[:, 0] == 2020
 ok("a summer's own results and its neighbours' never reach its chances", np.allclose(p0[at], p1[at]) and not np.allclose(p0, p1))
+q = C.rows(F, [[0, 1], [2, 3], []], [], np.zeros(4), pts, 2015, 0, lambda a_, b_: 100. * (sum(b_) - sum(a_))); ok("part 2: the worth is from each side's own seat", q[0][12] == 200 and q[1][12] == -200, [q[0][12], q[1][12]])
+def priced(sign):
+    d = cards(lambda q: .15 * q["now"], j=1); rng = np.random.default_rng(5)
+    for k in d: d[k] = [r + [sign * r[7] + rng.normal(0, 3) if r[0] <= 2021 else np.nan] for r in d[k]]
+    return d
+ok("part 2: chances that keep their worth may speak alone", C.worth(priced(1), "long")["alone"]); x = C.worth(priced(-1), "long"); ok("part 2: chances bought with worth may not", not x["alone"] and x["top"] < 0 and np.mean(x["order"]["chance"]) < 0, x)
 print(f"\n{n - bad} of {n} passed"); sys.exit(bool(bad))

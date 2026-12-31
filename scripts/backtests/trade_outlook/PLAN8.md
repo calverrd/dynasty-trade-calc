@@ -32,3 +32,25 @@ The same 108 made-up leagues, cards and grading as J74 (`whole.py`, `team.py`, `
 3. **Summer trades only.** The lineup number in October is a rest-of-season number; how often it's right then hasn't been counted.
 4. **Both sides of a trade are in the table.** They aren't independent; only the nine summers count as separate.
 5. "Helped" says nothing of how much. The average gain is printed beside it.
+
+## Result, part 1 (Dec 31 2026, run once on commit 54813830; `out/calls.txt`)
+**Both pass.** Miss x100, lower is better:
+
+| | Today's total | The tested parts alone | Better by | Summers | Said and happened, in fifths |
+|---|---|---|---|---|---|
+| Contenders, this season | 20.46 | 20.06 | +0.41 [low end +0.07] | 7 of 9 | 30-30, 43-40, 48-48, 50-52, 61-63 |
+| Rebuilders, seasons two and three | 21.44 | 20.91 | +0.53 [+0.14] | 7 of 9 | 39-39, 47-46, 52-51, 56-56, 65-64 |
+
+Every league type is up in both, the 24-team one too. How often today's words came true (12-team types, 90% range over summers):
+
+| | Take it | Lean yes | Coin flip | Lean no | Pass |
+|---|---|---|---|---|---|
+| Contender | 61% [59, 63] | 55% [53, 58] | 48% [46, 49] | 42% [41, 44] | 34% [30, 37] |
+| Rebuilder | 58% [56, 59] | 58% [57, 60] | 51% [49, 54] | 49% [46, 52] | 46% [43, 50] |
+
+So a contender's words are in the right order and mean something. A rebuilder's say little: his Take it is no better than his Lean yes, and a Pass still helped 46 times in 100. What the total gets wrong for him is this season's lineup, which it counts at 15%: the men who make a lineup better now are mostly the ones who still score in seasons two and three.
+
+## Part 2 (filed after part 1's result, before its own run): is a chance bought with trade value?
+Part 1 grades points alone, and a rebuilder also has to own something afterwards (PLAN2's point 9). The same chances against the market two summers later, by the page's formula, on the summers whose later prices are in the table (2015-2021, 7).
+**Rule, each horizon:** the chance may set the word alone if (1) trades with a chance of 55 or more aren't behind at that market on average and (2) within a team's own trades the chance's order doesn't run against that worth (rank correlation not under 0 on average). If either fails, the word needs both: the chance and the 2-year value line. No look at a new form: it only decides what stands beside the chance.
+**Seen before this run:** one shuffled run (contenders +2.2% and +0.03, rebuilders +3.5% and +0.01: both may speak alone), and J74's figures on the lists (a list picked by price alone was 5.5% behind after two summers, today's Finder 18% ahead), which say this isn't settled. Self-test: three more checks, 19 in all; part 1's output is the same to the digit after the change to `calls.py` (the shuffled run, compared).

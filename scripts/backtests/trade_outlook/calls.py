@@ -1,5 +1,6 @@
 """J102. "Would you take it?" as a chance: how often each word comes true, and whether a card of only the parts that passed says it better. PLAN8.md has the forms and the rule.
-  python calls.py RAW TRADE_LAB [--shuffle] [--procs N]      -> out/calls.txt, out/calls.json. --shuffle deals results as whole.py does (nothing is written)
+  python calls.py RAW TRADE_LAB [--shuffle] [--procs N] [--worth]      -> out/calls.txt, out/calls.json. --shuffle deals results as whole.py does (nothing is written)
+--worth: part 2, what the trades were worth at the market two summers later (summers to 2021) -> out/calls_worth.txt
 The same leagues, trades and grading as J74 (leagues/, finds/, whole.py, team.py): each card's both sides, in the side's own horizon."""
 import json, os, subprocess, sys, time
 from concurrent.futures import ProcessPoolExecutor
@@ -17,17 +18,20 @@ def word(s): return 0 if s >= 5 else 1 if s >= 1.5 else 2 if s > -1.5 else 3 if 
 
 
 def one(a):
-    """a league type: rows of [summer, seed, team, horizon, side, score, score before its caps, now, fit, fut, age, real gain in %]"""
-    raw, lab, k, shuffle = a; l, d, _, _, _, _, _, _, _, m, _ = J.load(raw, lab, k, shuffle); wk = M.Weekly(J.Seasons(raw), l); who = W.dealt(d, m, shuffle); pn = [J.POS.index(p) for p in d.pos]; res = []
+    """a league type: rows of [summer, seed, team, horizon, side, score, score before its caps, now, fit, fut, age, real gain in %, my edge at the market two summers later in % (nan after 2021)]"""
+    raw, lab, k, shuffle = a; l, d, _, _, _, _, _, _, _, m, _ = J.load(raw, lab, k, shuffle); wk = M.Weekly(J.Seasons(raw), l); who = W.dealt(d, m, shuffle); pn = [J.POS.index(p) for p in d.pos]; res = []; V2 = {(i, z): v for i, z, v in zip(d.id, d.yr, d.v)}; TOP = d.groupby("yr").v.max()
     for f in sorted(f for f in os.listdir(f"{lab}/finds") if f[0] == k and f.endswith(".json")):
         L, F = (json.load(open(f"{lab}/{q}/{f}")) for q in ("leagues", "finds")); y = L["yr"]; row, teams, free, val = W.league(L, F)
         def points(t):
             p = [wk.points([(who(row[i], int(z > y)), pn[row[i]]) for i in t], z) for z in (y, y + 1, y + 2)]; return p[0], p[1] + p[2]
-        res += rows(F, teams, free, val, points, y, L["seed"])
+        def later(a_, b_):
+            """whole.py's: what came in against what went out by the page's formula at the prices of two summers later; a man off that list is worth nothing"""
+            v2 = lambda q: [V2.get((who(row[i], 1), y + 2), 0.) for i in q]; return W.edge(v2(b_), v2(a_), TOP[y + 2]) if y + 2 <= YEARS[-1] else np.nan
+        res += rows(F, teams, free, val, points, y, L["seed"], later)
     return k, res
 
 
-def rows(F, teams, free, val, points, y, seed):
+def rows(F, teams, free, val, points, y, seed, later=lambda a_, b_: np.nan):
     size = len(teams[0]); memo = {}; kinds = F["kinds"]; res = []
     def real(t):
         q = tuple(sorted(t))
@@ -39,7 +43,7 @@ def rows(F, teams, free, val, points, y, seed):
             for side, (tm, s_, g_, c) in enumerate(((t["me"], a_, b_, A), (o, b_, a_, B))):
                 if kinds[tm] not in W.KIND: continue      # a team in between has no horizon of its own
                 j = J.HOR.index(W.KIND[kinds[tm]]); b = real(teams[tm])[j]; r = real(M.settle(teams[tm], s_, g_, size, val, free))[j]; p = c["c"]
-                res.append([y, seed, tm, j, side, c["s"], c["s0"], p.get("now", 0.), p.get("fit", 0.), p.get("fut", 0.), p.get("age", 0.), 100 * (r - b) / b])
+                res.append([y, seed, tm, j, side, c["s"], c["s0"], p.get("now", 0.), p.get("fit", 0.), p.get("fut", 0.), p.get("age", 0.), 100 * (r - b) / b, later(s_, g_)])
     return res
 
 
@@ -89,20 +93,40 @@ def judge(D, h):
     return dict(passes=bool(ok), rule={k: bool(v) for k, v in rule.items()}, lead=[float(x) for x in lead], low=float(low), types=types, calibration=cal, words=rec, weights=[float(x) for x in P["new"][1].mean(0)], miss={k: float(100 * v.mean()) for k, v in b.items()})
 
 
-def main(raw, lab, shuffle, procs):
+def worth(D, h):
+    """part 2: does a trade picked for its chance keep its price? Summers to 2021, whose prices two summers later are in the table"""
+    j = J.HOR.index(h); ks = np.concatenate([[k] * len(r) for k, r in D.items()]); A = np.concatenate([np.array(r, float) for r in D.values()]); q = A[:, 3] == j; A, ks = A[q], ks[q]; main = [k for k in D if J.LG[k]["teams"] < 20]; P, _ = forecast(A, ks, [COL[c] for c in READS[h]], main); old = YEARS[:-2]; e = A[:, 12]
+    by = lambda m, f: [np.mean([f(e[(A[:, 0] == z) & (ks == k) & m]) for k in main if ((A[:, 0] == z) & (ks == k) & m).any()] or [np.nan]) for z in old]; f7 = lambda v: f"{np.nanmean(v):+.1f}% ({W.up(v)} of {len(v)} summers above 0)"
+    say(f"\n{W.NAME[h]}: worth at the market two summers later, my side less theirs in % of the bigger (page's formula), summers {old[0]}-{old[-1]}")
+    for lo, hi in ((0, .4), (.4, .45), (.45, .55), (.55, .6), (.6, 1.01)): m = (P >= lo) & (P < hi); say(f"  chance {100 * lo:.0f} to {min(100, 100 * hi):.0f}: {f7(by(m, np.mean))}, {int((m & np.isin(ks, main) & (A[:, 0] <= old[-1])).sum()):,} sides")
+    wd = np.array([word(s) for s in A[:, 5]])
+    for i, n in enumerate(WORDS): say(f"  today's {n}: {f7(by(wd == i, np.mean))}")
+    C = {n: [] for n in ("chance", "total", "fut")}; ids = np.array([f"{a:.0f}{k}{b:.0f}-{c:.0f}-{s:.0f}" for a, k, b, c, s in zip(A[:, 0], ks, A[:, 1], A[:, 2], A[:, 4])])
+    for z in old:
+        c = {n: [] for n in C}
+        for t in np.unique(ids[(A[:, 0] == z) & np.isin(ks, main) & (A[:, 4] == 0)]):
+            m = ids == t
+            for n, v in (("chance", P), ("total", A[:, 6]), ("fut", A[:, 9])): c[n].append(W.rank_corr(v[m], e[m]))
+        for n in C: C[n].append(float(np.nanmean(c[n])))
+    say("  order within a team's own trades against that worth (rank correlation): " + "; ".join(f"{dict(chance='the chance', total='today' + chr(39) + 's total', fut='the 2-year line alone')[n]} {W.fmt(v)} summers above 0" for n, v in C.items()))
+    top = float(np.nanmean(by(P >= .55, np.mean))); ok = top >= 0 and np.mean(C["chance"]) >= 0; say(f"  chances of 55 and up: {top:+.1f}% => " + ("the chance may speak alone" if ok else "the chance may NOT speak alone: the word asks for the worth too")); return dict(top=top, alone=bool(ok), order=C)
+
+
+def main(raw, lab, shuffle, procs, part2=False):
     import hashlib
     git = lambda *a: subprocess.run(["git", "-C", HERE, *a], capture_output=True, text=True).stdout.strip(); sha = lambda f: hashlib.sha256(open(os.path.join(HERE, f), "rb").read()).hexdigest()[:12] if os.path.exists(os.path.join(HERE, f)) else "not written"; t0 = time.time(); mine = ("PLAN8.md", "calls.py", "whole.py", "team.py", "lineup.c", "lab.py")
     if not shuffle and (git("status", "--porcelain", "--", *[os.path.join(HERE, f) for f in mine]) or not os.path.exists(os.path.join(HERE, "PLAN8.md"))): sys.exit("the plan and the code must be committed before a real run")
-    if not shuffle and os.path.exists(os.path.join(HERE, "out", "calls.txt")): sys.exit("it has been run")
+    name = "calls_worth" if part2 else "calls"
+    if not shuffle and os.path.exists(os.path.join(HERE, "out", name + ".txt")): sys.exit("it has been run")
     say(f"stamp: {', '.join(f'{f} {sha(f)}' for f in mine[:3])}, commit {git('log', '-1', '--format=%h at %cI')}; " + ("SHUFFLED RESULTS" if shuffle else "real results") + f"; summers {YEARS[0]}-{YEARS[-1]} ({len(YEARS)}), results through 2025; players only; each summer's chances from summers that share no season with it")
     with ProcessPoolExecutor(procs) as ex: D = dict(ex.map(one, [(raw, lab, k, shuffle) for k in J.LG]))
-    o = {h: judge(D, h) for h in J.HOR}; say(f"\n{time.time() - t0:.0f} seconds")
-    if not shuffle: open(os.path.join(HERE, "out", "calls.txt"), "w").write("\n".join(out_) + "\n"); json.dump(o, open(os.path.join(HERE, "out", "calls.json"), "w"))
+    o = {h: (worth if part2 else judge)(D, h) for h in J.HOR}; say(f"\n{time.time() - t0:.0f} seconds")
+    if not shuffle: open(os.path.join(HERE, "out", name + ".txt"), "w").write("\n".join(out_) + "\n"); json.dump(o, open(os.path.join(HERE, "out", name + ".json"), "w"))
 
 
 if __name__ == "__main__":
     a = sys.argv[1:]; p = 4
     if "--procs" in a: i = a.index("--procs"); p = int(a[i + 1]); del a[i:i + 2]
-    s = "--shuffle" in a; a = [x for x in a if x != "--shuffle"]
+    s, w = "--shuffle" in a, "--worth" in a; a = [x for x in a if x not in ("--shuffle", "--worth")]
     if len(a) != 2 or any(x.startswith("-") for x in a): sys.exit(__doc__)
-    main(a[0], a[1], s, p)
+    main(a[0], a[1], s, p, w)

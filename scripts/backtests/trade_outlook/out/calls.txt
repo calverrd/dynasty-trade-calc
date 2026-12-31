@@ -1,0 +1,29 @@
+stamp: PLAN8.md 58f0003e1b80, calls.py 1065a51c29c3, whole.py 6a53a5b8b386, commit 54813830 at 2026-12-31T01:06:47-06:00; real results; summers 2015-2023 (9), results through 2025; players only; each summer's chances from summers that share no season with it
+
+CONTENDERS, this season: 70,707 sides of trades, 540 teams; 12% change nothing (half a yes)
+  today's word, how often the trade really helped (12-team types; 90% range over summers), what it did on average, how many sides:
+    Take it   61% [59, 63], +0.74% of the team's points, 3,622
+    Lean yes  55% [53, 58], +0.46% of the team's points, 14,729
+    Coin flip 48% [46, 49], -0.09% of the team's points, 13,032
+    Lean no   42% [41, 44], -0.51% of the team's points, 10,243
+    Pass      34% [30, 37], -1.16% of the team's points, 11,298
+  the miss (Brier, x100; 25 = a coin): today's score 20.46 (before its caps), the tested parts alone (now, fit) 20.06
+  the tested parts over today's: +0.41 [low end +0.07], 7 of 9 (2015 +0.82, 2016 +0.86, 2017 +0.44, 2018 -0.46, 2019 +0.43, 2020 +0.23, 2021 -0.04, 2022 +0.57, 2023 +0.82); by type A +0.59, B +0.33, C +0.38, D +0.26
+  said and happened, in fifths: 30% 30%; 43% 40%; 48% 48%; 50% 52%; 61% 63%
+  one card point moves the odds by: now +0.152, fit +0.016
+  => PASSES
+
+REBUILDERS, seasons two and three: 70,938 sides of trades, 540 teams; 11% change nothing (half a yes)
+  today's word, how often the trade really helped (12-team types; 90% range over summers), what it did on average, how many sides:
+    Take it   58% [56, 59], +0.52% of the team's points, 8,824
+    Lean yes  58% [57, 60], +0.61% of the team's points, 11,904
+    Coin flip 51% [49, 54], +0.16% of the team's points, 4,615
+    Lean no   49% [46, 52], +0.02% of the team's points, 3,925
+    Pass      46% [43, 50], -0.20% of the team's points, 23,744
+  the miss (Brier, x100; 25 = a coin): today's score 21.44 (before its caps), the tested parts alone (now, fut, age) 20.91
+  the tested parts over today's: +0.53 [low end +0.14], 7 of 9 (2015 +0.78, 2016 +1.41, 2017 -0.33, 2018 -0.04, 2019 +0.69, 2020 +0.70, 2021 +0.89, 2022 +0.44, 2023 +0.28); by type A +0.57, B +0.55, C +0.58, D +0.46; summers apart +0.46
+  said and happened, in fifths: 39% 39%; 47% 46%; 52% 51%; 56% 56%; 65% 64%
+  one card point moves the odds by: now +0.538, fut +0.016, age +0.069
+  => PASSES
+
+25 seconds
