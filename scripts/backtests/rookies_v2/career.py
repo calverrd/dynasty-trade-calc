@@ -5,13 +5,15 @@
 THIS SEASON (`season`). What he has scored is known, so only the team games left are open, Week 18 included. Does he play each of them? A chance worked out from whether he played the last one and the share he has played, on every rookie game
 of the other classes. How many points? His points a game so far, pulled toward what his draft-day odds say by as many games as the spread of the data asks for; each game's spread grows with his average, and a short record is less sure of the average.
 Every number of games he could still play is counted. A finished season is known: 1 or 0.
-A LATER ONE (`later`). An ordinary logistic on draft-day odds and points shown, fit on classes to 2020 whose rookie year wasn't one: later classes haven't had the time.
+A LATER ONE (`later`). An ordinary logistic on draft-day odds and points shown, fit on classes to LAST whose rookie year wasn't one: later classes haven't had the time.
 Until Amendment 3 the number was that logistic on everyone, which doesn't know a season is about to end as a hit.
 """
 from math import erf, sqrt
 import numpy as np, pandas as pd
+import os, sys; sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "predraft"))
 import forms as F
-NEED = 8; LAST = 2020      # NUMBERS.md N170: the live page's season rule. N171: the newest class with time for a career number
+from seasons import SIX
+NEED = 8; LAST = SIX      # NUMBERS.md N170: the live page's season rule. N171: the newest class with time for a career number
 
 
 def states(R, W, S, ks):

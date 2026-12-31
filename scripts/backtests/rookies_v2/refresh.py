@@ -20,6 +20,7 @@ Everything but the building itself needs only the standard library, so the site 
 """
 import ast, collections, csv, hashlib, io, json, os, subprocess, sys, time, urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.append(os.path.join(HERE, "..", "..", "refresh")); import check_games as LIVE
+sys.path.append(os.path.join(HERE, "..", "..", "predraft")); import seasons as DATES
 STAMP = os.path.join(HERE, "source_check.json"); PAGE = os.path.join(HERE, "..", "..", "..", "data", "rookies-beta.json"); POS = ["wr", "rb", "te", "qb"]
 # NUMBERS.md N174
 ROSTER = 40      # roster rows for a team in a finished game; the fewest in any since 2002 is 51
@@ -31,8 +32,8 @@ EVERY = [("games.csv", "schedules/games.csv"), ("players.csv", "players/players.
 
 
 def constants():
-    """build.py's own team codes, address and seasons, read without importing it (it needs pandas)"""
-    out = {}
+    """build.py's own team codes, address and first season, read without importing it (it needs pandas), and the season under way"""
+    out = dict(NOW=DATES.NOW)
     for n in ast.parse(open(os.path.join(HERE, "build.py"), encoding="utf-8").read()).body:
         if isinstance(n, ast.Assign):
             try: v = ast.literal_eval(n.value)

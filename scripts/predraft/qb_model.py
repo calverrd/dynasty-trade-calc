@@ -26,6 +26,7 @@ from datetime import date, datetime, timezone
 import numpy as np, pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import seasons  # noqa: E402
 from wr_model import P, CACHE, NFLV, model_facts, norm, csv, class_ranks  # noqa: E402
 from rbte_model import UNDRAFTED  # noqa: E402
 from sklearn.linear_model import LogisticRegression  # noqa: E402
@@ -210,7 +211,7 @@ def ladder(hist):
 
 def main():
     today = date.today()
-    lcs = today.year - (1 if today.month >= 3 else 2)   # last completed NFL season
+    lcs = seasons.last_finished(today)   # last completed NFL season
     settled_max = lcs - 2                                # three NFL seasons played (targets use Years 1-3)
     b2s_max = lcs - 2
     dp = draft_picks()

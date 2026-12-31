@@ -14,7 +14,7 @@ Hand-set numbers that aren't in wr_build_inputs.py (all set without NFL results,
 """
 import argparse, json, os, sys
 import numpy as np, pandas as pd
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import wr_build_inputs as B
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import wr_build_inputs as B, seasons
 SOS_YDS, SOS_REC, SOS_TE, AGE = .037, .013, .030, .15
 # draft-file name (class) -> college-file name; None = the only name match is a different player
 NAMES = {('Beanie Wells', 2009): 'Chris Wells', ('Anthony Dixon', 2010): 'Boobie Dixon', ('LaMichael James', 2012): 'LaMike James', ('Dan Herron', 2012): 'Daniel Herron', ('Terrance Ganaway', 2012): 'Terrance Omar Ganaway',
@@ -92,7 +92,7 @@ def build(pos, raw, P, HS, HR, repo, last_college, last_nfl):
     W['no_forty'] = W.forty.isna() * 1.0; C = W[W.yr >= 2005].copy(); PR = P[P.link]; C['aid'] = link(C, PR, pos); by = dict(list(P.groupby('athlete_id')))
     hb = C.birth.dt.year + 18 + (C.birth.dt.month >= 9); hr = C.aid.map(HS); C['hs'] = hr.where(hr.notna() & ((hr - hb).abs().fillna(0) < 2), hb).fillna(hr)
     C = pd.concat([C.reset_index(drop=True), pd.DataFrame([career(by[int(r.aid)], r.yr, r.birth, r.hs, pos) if pd.notna(r.aid) and int(r.aid) in by else {} for r in C.itertuples()])], axis=1)
-    C['hs'] = C.hs.fillna(C.hs_used); C['age'] = (pd.to_datetime(C.yr.astype(str) + '-04-28') - C.birth).dt.days / 365.25; C['status'] = np.where(C.yr + 2 <= last_nfl, 'finished', 'drafted')
+    C['hs'] = C.hs.fillna(C.hs_used); C['age'] = (pd.to_datetime(C.yr.astype(str) + '-04-28') - C.birth).dt.days / 365.25; C['status'] = np.where(C.yr <= min(last_nfl - 2, seasons.THREE), 'finished', 'drafted')
     # the upcoming class: his consensus-board rank as his pick
     b = json.load(open(os.path.join(repo, 'data', f'{pos.lower()}-board.json'))); Y = int(b['season']); Q = P[(P.season == last_college) & P.fbs].assign(nk=lambda x: x.name.map(B.norm), yd=lambda x: z0(x.ryd) + (z0(x.uyd) if pos == 'RB' else 0)); rows = []
     for r in sorted((r for r in b['players'] if r.get('rank')), key=lambda r: r['rank']):
@@ -116,13 +116,13 @@ def build(pos, raw, P, HS, HR, repo, last_college, last_nfl):
     # the site's own inputs for this position, as its files have them
     j = json.load(open(os.path.join(repo, 'data', f'predraft-{pos.lower()}.json'))); L = pd.DataFrame([dict(zip(j['fields'], r)) for r in j['rows']]); L['pick'] = L.pk.where(L.pk.notna(), L.bd).astype(float); L = L[L.pick.notna()]
     C = C.merge(L[['yr', 'pick', 'rs', 'ms', 'nf', 'wt', 'ph', 'p2', 'tier']].rename(columns={'rs': 'site_rs', 'ms': 'site_ms', 'nf': 'site_nf', 'wt': 'site_wt', 'ph': 'site_ph', 'p2': 'site_p2', 'tier': 'site_tier'}).drop_duplicates(['yr', 'pick']), on=['yr', 'pick'], how='left'); C['site_rs'] = C.site_rs.astype(float) / 100
-    done = (C.yr + 2 <= last_nfl).values; q2, q1 = ppg(raw, last_nfl, 'two', pos == 'TE'), ppg(raw, last_nfl, 'any', pos == 'TE'); C['best_two'] = np.where(done, B.outcome(q2, C.gsis, C.yr, 'two'), np.nan)
+    done = (C.yr <= min(last_nfl - 2, seasons.THREE)).values; q2, q1 = ppg(raw, last_nfl, 'two', pos == 'TE'), ppg(raw, last_nfl, 'any', pos == 'TE'); C['best_two'] = np.where(done, B.outcome(q2, C.gsis, C.yr, 'two'), np.nan)
     peak = [max(((q1.get((g, y), 0.0), -y) for y in range(int(d), last_nfl + 1)), default=(0.0, 0)) for g, d in zip(C.gsis, C.yr)]; C['best_any'] = np.where(done, [c[0] for c in peak], np.nan); C['best_any_year'] = np.where(done & (C.best_any > 0), [-c[1] for c in peak], np.nan)
     return C.drop(columns=['hs_used', 'birth'], errors='ignore')
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument('--raw', default='raw'); ap.add_argument('--repo', default='.'); ap.add_argument('--out', default='.'); ap.add_argument('--pool', default='pool.parquet'); ap.add_argument('--last-college', type=int, default=2026); ap.add_argument('--last-nfl', type=int, default=2025); a = ap.parse_args(); raw = B.Raw(a.raw)
+    ap = argparse.ArgumentParser(); ap.add_argument('--raw', default='raw'); ap.add_argument('--repo', default='.'); ap.add_argument('--out', default='.'); ap.add_argument('--pool', default='pool.parquet'); ap.add_argument('--last-college', type=int, default=seasons.NOW); ap.add_argument('--last-nfl', type=int, default=seasons.DONE); a = ap.parse_args(); raw = B.Raw(a.raw)
     P = pd.read_parquet(a.pool); fbs = set(P[P.fbs].team_id); P['t_ply'] = P.t_att + P.t_car; P['link'] = (P.team_id.isin(fbs) | (P.tg > 1)) & P.team.notna() & ~P.team.astype(str).str.contains(r'All-Star|^National$|^American$')
     HS = B.high_school_class(P[P.team_id.isin(fbs) | (P.tg > 1)], B.recruits(raw, a.last_college))
     HR = recruit_rank(raw, P[P.team_id.isin(fbs) | (P.tg > 1)], a.last_college)

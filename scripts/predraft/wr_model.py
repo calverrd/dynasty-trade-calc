@@ -22,7 +22,7 @@ import numpy as np
 import pandas as pd
 from sklearn.linear_model import LogisticRegression
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import mended  # noqa: E402
+import mended, seasons  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 P = lambda *a: os.path.join(ROOT, *a)
@@ -228,7 +228,7 @@ def main():
         U[col] = m.predict_proba((U[COLS].values - mu) / sd)[:, 1] * 100
         model[t] = dict(coef=np.round(m.coef_[0], 4).tolist(), intercept=round(float(m.intercept_[0]), 4))
         model["mu"], model["sd"] = np.round(mu, 4).tolist(), np.round(sd, 4).tolist()
-    lcs = date.today().year - (1 if date.today().month >= 3 else 2)   # last completed NFL season
+    lcs = seasons.last_finished(date.today())   # last completed NFL season
     SC = season_counts(2011, lcs)
     for D in (S, U):
         full = [SC.get(g, [0] * 10) if isinstance(g, str) else [0] * 10 for g in D.gsis]

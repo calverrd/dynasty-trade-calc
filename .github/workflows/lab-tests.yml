@@ -39,6 +39,7 @@ jobs:
           python3 tests/proj/test_j7_lab.py
           python3 tests/proj/test_j64_gap.py
           python3 tests/proj/test_draft_list.py
+          python3 tests/proj/test_refit.py
       - name: Age and next-year odds
         if: ${{ !cancelled() }}
         run: |

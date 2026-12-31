@@ -2,7 +2,7 @@
 
     python3 scripts/backtests/prospects_v3/export_fit.py [repo root]      # after live_on_b2s.py and make_beta_json.py, on the same files
 
-No choice is made here: the forms, inputs and strengths are live_on_b2s.position()'s, fit once more on the same finished classes (2011-2023) and written down instead of applied. The last step works every player of the
+No choice is made here: the forms, inputs and strengths are live_on_b2s.position()'s, fit once more on the same finished classes and written down instead of applied. The last step works every player of the
 class on the boards out again from the written weights alone (`work`, the page's sums: beta-odds.js) and stops if any number differs from live_on_b2s.csv by more than `NEAR` allows.
 tests/site/check_beta_odds.mjs holds beta-odds.js to `work` at every pick.
 What a form is: inputs in `cols`; a missing one is `fill`; (x - mu) / sd; then `int` + the sum of `coef` times those. WR, TE and QB: one per mark, through the logistic. RB: one score, then a logistic a mark.
@@ -13,9 +13,7 @@ from sklearn.linear_model import LogisticRegression
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.abspath(os.path.join(HERE, "..", "..", "..")); sys.argv = sys.argv[:1] + [ROOT]; sys.path.insert(0, HERE)
 import live_on_b2s as L
 RT, BP, PM, W = L.RT, L.BP, L.PM, L.W; LASTPICK = 262      # the longest draft since 1994 had 262 picks; a later pick reads the last one's number
-# how far a number may be from the file's, in points: .002 for the sums themselves, .051 where the file copies a live board's odds, which are kept to one decimal (WR and TE "any year"), .055 for the projection (one decimal in the file, from inputs that are rounded there too), .12 for QB, whose
-# odds are copied from the live file while these are the same form fit again (live_on_b2s.py prints that gap; .07 today)
-NEAR = {"WR": dict(any=.051), "TE": dict(any=.051), "QB": dict(h=.12, s=.12, t=.12, any=.12)}
+NEAR, NEAR_PB = .002, .051      # how far a number may be from the file's, in points: the sums themselves; the projection, which the file keeps to one decimal
 COLS = dict(WR=["lr", "ed", "eb"], RB=["lp", "rs", "nfd3"], TE=["lp", "heavy", "ms"], QB=["lp", "cs"])
 f = lambda x: [float(f"{v:.10g}") for v in np.asarray(x, float).ravel()]; num = lambda v: None if v is None or pd.isna(v) else float(f"{float(v):.10g}")
 sig = lambda v: 1 / (1 + np.exp(-v))
@@ -83,21 +81,18 @@ def raw(pos, r):
     """a live-file row's inputs that don't move with the pick, as live_on_b2s.frame builds them, and the facts his row on the page shows (make_beta_json.FACTS)"""
     v = lambda k: None if r.get(k) is None else float(r[k]); pc = lambda k, by: None if v(k) is None else float(f"{v(k) / by:.10g}"); r1 = lambda x: None if x is None else round(x, 1)
     if pos == "WR": return dict(ed=v("ed"), eb=v("eb"), bsp=v("bsp")), dict(ed=r["ed"], bo=r1(v("bo")))
-    if pos == "RB": return dict(rs=pc("rs", 100), rs100=v("rs"), nf=v("nf")), dict(rs=r1(v("rs")), nf=r["nf"])
+    if pos == "RB": return dict(rs=pc("rs", 100), nf=v("nf")), dict(rs=r1(v("rs")), nf=r["nf"])
     if pos == "TE": wt, ms = v("wt"), v("ms"); return dict(heavy=None if wt is None else max(0.0, wt - L.RT.TE_HEAVY), ms=None if ms is None else min(L.RT.TE_CAP, ms), msfull=ms), dict(ms=None if ms is None else r1(100 * ms), wt=r["wt"])
     return dict(cs=pc("cs", 100)), dict(ru=r1(v("cs")), ty=r["ty"])
 
 
 def position(pos):
     D, d = L.frame(pos); S = L.SPEC[pos]; h, marks = S["head"], [S["second"], S["head"], S["top"]]; A = D[D.yr.between(L.FIRST, L.LAST)].sort_values(["yr", "pick"], kind="stable").reset_index(drop=True); m = d["model"]; now = D.yr.max(); N = D[D.yr > L.LAST].reset_index(drop=True)      # every class the fit never saw: the ones drafted since (their odds are checked, at their real picks) and the one on the boards (the page gets those men)
-    two = forms(pos, A, "two", sorted({*marks, *L.SIX[pos]})); one = lambda q: dict(marks={str(h): dict(cols=[dict(log_rank="lr", early_declare="ed", early_breakout="eb", log_pick="lp", lbs_over_258="heavy").get(c, c) for c in q["cols"]], fill=q["fill"], mu=q["mu"], sd=q["sd"], coef=q["coef"], int=q["intercept"])})
-    any_ = one(dict(m["up"], cols=m["cols"], mu=m["mu"], sd=m["sd"], fill=[0.0, 0.0, 0.0])) if pos == "WR" else one(dict(m["calib"]["safe"], fill=m["calib"]["safe"]["impute"])) if pos == "TE" else forms(pos, A, "any", [h])      # WR and TE: the live board's own weights, as live_on_b2s copies its odds
-    if pos == "QB": g = BP.fit(np.stack(A.X.values), A.best_two.values); b2 = dict(cols=["lp", "cs"], fill=f(g[1]), mu=f(g[2]), sd=f(g[3]), coef=f(g[0].coef_), int=num(g[0].intercept_))
-    else: b = json.load(open(os.path.join(ROOT, "data", "predraft-b2s.json")))["pos"][pos]; b2 = dict(cols=[dict(rs="rs100", ms="msfull").get(c, c) for c in b["cols"]], fill=b["model"]["impute"], mu=b["model"]["mu"], sd=b["model"]["sd"], coef=b["model"]["coef"], int=b["model"]["intercept"])
+    two, any_ = forms(pos, A, "two", sorted({*marks, *L.SIX[pos]})), forms(pos, A, "any", [h]); g = BP.fit(L.b2_inputs(pos, A), A.best_two.values); b2 = dict(cols=dict(WR=["lr", "bsp", "eb"], RB=["lp", "rs"], TE=["lp", "msfull"], QB=["lp", "cs"])[pos], fill=f(g[1]), mu=f(g[2]), sd=f(g[3]), coef=f(g[0].coef_), int=num(g[0].intercept_))
     who = {}      # the inputs that stay as they are, by class and name
     for r in N.to_dict("records"):
         g = lambda *k: next((r[c] for c in k if c in r and not pd.isna(r[c])), None)
-        who[(r["yr"], r["n"])] = {k: num(v) for k, v in dict(WR=lambda: dict(ed=r["X"][1], eb=r["X"][2], bsp=g("bsp")), RB=lambda: dict(rs=r["X"][1], rs100=g("rs_l", "rs"), nf=g("nf")), TE=lambda: dict(heavy=r["X"][1], ms=r["X"][2], msfull=g("ms_l", "ms")), QB=lambda: dict(cs=r["X"][1]))[pos]().items()}
+        who[(r["yr"], r["n"])] = {k: num(v) for k, v in dict(WR=lambda: dict(ed=r["X"][1], eb=r["X"][2], bsp=g("bsp")), RB=lambda: dict(rs=r["X"][1], nf=g("nf")), TE=lambda: dict(heavy=r["X"][1], ms=r["X"][2], msfull=g("ms_l", "ms")), QB=lambda: dict(cs=r["X"][1]))[pos]().items()}
     P = dict(marks=marks, six=L.SIX[pos], tiers=S["tiers"], bywr=pos == "WR", two=two, any=any_, b2=b2, slot=slots(pos, A), who={n: x for (y, n), x in who.items() if y == now})
     # the class's players no board lists (171 of 2027 on Dec 28): the page's list leaves them out, but one can still be drafted, so his inputs and the facts his row shows are here, built from the live file as the listed ones' are
     P["more"] = {}
@@ -112,9 +107,8 @@ def position(pos):
     for r in N.to_dict("records"):
         o, t = work(P, who[(r["yr"], r["n"])], r["pick"], r.get("rk") if pos == "WR" else None, r["st"] != "proj"), T.loc[(r["yr"], r["n"])]; assert t["pick"] == r["pick"]
         for k, c in dict(h="p_head", s="p_second", t="p_top", any="p_any", x="points", slot="slot", pb="projected").items():
-            if r["st"] == "oof" and k in ("any", "pb"): continue      # a class the live board holds out of its own fit (2024 now): its copied live odds and projection are from another fit
             worst[k] = max(worst.get(k, 0), abs(o[k] - t[c]))
-    far = {k: v for k, v in worst.items() if not v <= dict(pb=.055, **NEAR.get(pos, {})).get(k, .002)}; assert not far, f"{pos}: the written weights don't give the file's numbers: {far}"
+    far = {k: v for k, v in worst.items() if not v <= (NEAR_PB if k == "pb" else NEAR)}; assert not far, f"{pos}: the written weights don't give the file's numbers: {far}"
     return P, worst, int(now), N.groupby("yr").size().to_dict()
 
 

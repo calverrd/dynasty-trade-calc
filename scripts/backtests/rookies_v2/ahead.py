@@ -154,7 +154,7 @@ def setup(shuffle=False):
 
 def ORDER(B, OUT, say):
     """Amendment 9: which number the tab opens sorted by, and how that order does against the order they were drafted in. Classes with a finished Year 4, every drafted rookie, the odds as the page shows them"""
-    say("\nThe order: pairs of one class in the right order, counted by the points between them, classes 2011-2022, 95% ranges by redrawing classes"); al = {}
+    say("\nThe order: pairs of one class in the right order, counted by the points between them, classes 2011-{LEARN}, 95% ranges by redrawing classes"); al = {}
     for d, Y, p, mid in B:
         pos = d.pos.iloc[0]; S = F.SPEC[pos]; v = SET[pos]["learn"]; pk = SET[pos]["R"].pick.values.astype(float); o = np.r_[S["rungs"][0], np.diff(S["rungs"])]; h = S["rungs"].index(S["head"]); sc = {"projection": mid, "odds": p[:, h], "points": p @ o, "draft": -pk[d.i.values]}; OUT[pos]["sort"] = {}
         def one_k(s, k): g = (d.k == k).values; i = d.i.values[g]; return pairs(sc[s][g], v[i], SET[pos]["yr"][i], np.ones(g.sum(), bool))
@@ -214,7 +214,7 @@ def main():
     late = {p: float((d.Lm - d.Ld)[(d.pos == p) & (d.k.between(4, 15))].mean()) for p in P}
     for p in P: R1[f"4 {p}: beats draft-day odds alone over games 4-15 ({late[p]:+.4f})"] = late[p] < 0
     say("\nTHE RULE"); [say(f"  {n}: {'holds' if o else 'FAILS'}") for n, o in R1.items()]; [say(f"  {n}: {'holds' if o else 'FAILS'}") for n, o in R0.items()]; say("  5 by position (Amendment 8; it replaces 6): " + ", ".join(f"{p} after game {k}" for p, k in begin.items())); OUT.update(rule=R1, start=begin)
-    if not shuffle: json.dump(OUT, open(os.path.join(PUT, "ahead.json"), "w"), indent=1); open(os.path.join(PUT, "ahead.txt"), "w").write(f"PLAN.md Amendments 6 to 11, form '{HOW}'. python3 ahead.py. The first run, before the plain form was one of the choices: ahead_first.txt. Classes 2011-2022 are graded (2023 has no Year 4 yet), each by fits that never saw it. Error: log loss averaged over the six marks\n" + "\n".join(L) + "\n")
+    if not shuffle: json.dump(OUT, open(os.path.join(PUT, "ahead.json"), "w"), indent=1); open(os.path.join(PUT, "ahead.txt"), "w").write(f"PLAN.md Amendments 6 to 11, form '{HOW}'. python3 ahead.py. The first run, before the plain form was one of the choices: ahead_first.txt. Classes 2011-{LEARN} are graded ({LEARN + 1} has no Year 4 yet), each by fits that never saw it. Error: log loss averaged over the six marks\n" + "\n".join(L) + "\n")
 
 
 if __name__ == "__main__": main()

@@ -1,0 +1,32 @@
+"""The dates the 2.0 models are built on, in one place (built ahead Dec 31 2026 for January; JANUARY_PLAN step 5). Until now ten files had them typed in, and a rebuild that moved nine would have run.
+
+Four are set by hand; the rest follow from them. Nothing here reads a clock: a model moves on when somebody moves it, after the tests that come first.
+When the 2026 season is final and step 3's one-time tests are read:       DONE = 2026, SHUT = 2025, HELD = ()
+When the 2027 season starts (the first Tuesday refresh, September 2027):  NOW = 2027 and nothing else. DONE stays 2026 until that season is over: season.py fills in a rookie's Year 1 by itself in December
+Standard library only: refresh.py and the site checks import it."""
+NOW = 2026         # the season being played, or just played: this season's rookies and weekly files. The next draft class is NOW + 1
+DONE = 2025        # the last NFL season that is over and may be learned from: NOW - 1 while it is played, NOW once it is final
+SHUT = 2024        # the first draft class whose Years 2 and on stay blank (its one-time tests aren't read yet)
+HELD = (2024,)     # classes left off both pages altogether until then
+
+FLOOR = 2011       # the owner, Dec 28 2026: no class or season before it is learned from or graded (CLAUDE.md rule 5)
+THREE = min(DONE - 2, SHUT - 1)      # the newest class with Years 1-3 on file: what Prospects 2.0 learns from
+FOUR = min(DONE - 3, SHUT - 1)       # the newest class with Years 2-4 on file: what Rookies 2.0 learns from
+SIX = min(DONE - 5, SHUT - 1)        # the newest class with six seasons: what the career number learns from (NUMBERS.md N171: 2020 in December 2026, when that class had six)
+
+
+def last_finished(today):
+    """the last finished season for the builders that go by the calendar (scripts/predraft/*_model.py, build.py): from March on, last year's; before March the year before that, unless DONE already says more"""
+    return max(today.year - (1 if today.month >= 3 else 2), DONE)
+
+
+def wrong():
+    """what can't be right about the four, or nothing"""
+    bad = []
+    if DONE not in (NOW - 1, NOW): bad.append(f"DONE is {DONE}: it is NOW - 1 or NOW ({NOW})")
+    if not FLOOR < SHUT <= DONE: bad.append(f"SHUT is {SHUT}: a class drafted after {DONE} has no Year 2 to shut")
+    if any(c < SHUT for c in HELD): bad.append(f"HELD {HELD} has a class that is open (SHUT is {SHUT})")
+    return bad
+
+
+assert not wrong(), wrong()

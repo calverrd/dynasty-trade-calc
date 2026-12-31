@@ -19,12 +19,13 @@ from career import career, moves, states
 from nextup import future
 from ladder import GRIDS, SHOWS, careers, curve
 from season import NOW, put
+from seasons import HELD
 from sklearn.linear_model import LogisticRegression
 warnings.filterwarnings("ignore"); HERE = G.HERE; LOCK = []
 
 
 def converted(A, S, tr, label="hit", more=()):
-    """the live rookie model converted (forms.pooled), fit once on every class to 2023 over the games in A: {game: odds for the rows not in tr}. more: other games to read off the same fit"""
+    """the live rookie model converted (forms.pooled), fit once on every class to G.LAST over the games in A: {game: odds for the rows not in tr}. more: other games to read off the same fit"""
     P = pd.concat([A[k].assign(i=range(len(A[k]))) for k in A]); X = lambda d: (lambda x, t: np.hstack([x, x * t, t, t * t]))(d[S["live"]].values.astype(float), d.t.values[:, None]); T = P[P.i.isin(np.where(tr)[0]) & (P.gP >= 2) & (P.yr >= S["first"])]; z = F.z_(X(T)); out = {}
     M = [(lambda y: LogisticRegression(C=S["C"], max_iter=4000).fit(z(X(T)), y) if y.nunique() > 1 else float(y.mean()))((T[label] >= r - 1e-9).astype(int)) for r in S["rungs"]]      # a mark nobody has reached (the projection asks up to 30) is a plain 0
     for k, D in {**A, **dict(more)}.items(): Q = D[~tr]; p = np.minimum.accumulate(np.column_stack([np.full(len(Q), m) if isinstance(m, float) else m.predict_proba(z(X(Q)))[:, 1] for m in M]), 1); p[Q.gP.values < 2] = np.nan; out[k] = p
@@ -42,7 +43,7 @@ for pos, S in F.SPEC.items():
         """his odds over Years 2-4 at the draft, after each game to his last one, and where he stands now"""
         q = D[(D.i == i) & (D.k <= last if last != F.FINAL else D.k < 16) | (D.i == i) & (D.k == last)].sort_values("k"); p, mid = go(q, first, True); k = q.k.values; o = {f"y24_{g}": round(100 * p[-1, a], 4) for a, g in enumerate(S["rungs"])}; o.update({f"y24_d{g}": round(100 * flat[i, a], 4) for a, g in enumerate(S["rungs"])}); o.update(y24_d=round(100 * flat[i, j], 4), y24_dproj=round(flat_mid[i], 4), y24_proj=round(mid[-1], 4), **{f"y24_g{x}": round(100 * p[k == x][0, j], 4) for x in range(1, 17) if (k == x).any()}); return o
     fine = {**S, "rungs": GRIDS[SHOWS[pos]]}; ff, lf, cm = (F.paths(fine, ("main",)), None, careers(S, moves(W[W.yr <= G.LAST]))) if SHOWS[pos] == "new" else (None, converted(A, fine, tr, "hit", more), careers(S, moves(W[W.yr <= G.LAST])))
-    for y in (NOW,) if ONE else (2024, 2025, NOW):
+    for y in (NOW,) if ONE else range(G.LAST + 1, NOW + 1):
         q = (R.yr == y).values; wait = y == NOW and not over; ks = sorted(k for k in B if k <= own.max()) if wait else G.KS; new = {k: f(B[k][tr], B[k][q]) for k in ks}; car = {k: c(B[k][tr], B[k][q])["career"][:, 0] for k in ks}; w = np.where(q[~tr])[0]; E = {k: list(B[k][q].itertuples()) for k in ks}
         at = sorted(int(k) for k in own.unique()) if wait else [F.FINAL]; floor = 0.0 if wait else R.y1.values[q].astype(float) * (1 if S["kind"] == "one" else .5); PJ = {k: curve(ff(B[k][tr], B[k][q])["main"] if ff else lf[k][w], floor, fine["rungs"]) for k in at}; CM = {k: cm(B[k][tr], B[k][q])["c"] for k in at}
         for i, r in enumerate(E[ks[-1]]):
@@ -53,10 +54,10 @@ for pos, S in F.SPEC.items():
             o.update(ahead(np.where(q)[0][i], e)); rows.append(o)
     O = pd.DataFrame(rows); O = O.astype({n: "Int64" for n in O if n.startswith("gp_g")}); p = os.path.join(HERE, f"{pos.lower()}_current.csv")
     if ONE: put(p, O)
-    else: O[O.yr > 2024].to_csv(p, index=False); LOCK.append(O[["name", "yr", "pick", "team_games", "games", "draft_day", "next", "career"] + [f"{m}{g}" for m in ("new", "live") for g in S["rungs"]]].rename(columns={f"{m}{g}": f"{m}_mark{a + 1}" for m in ("new", "live") for a, g in enumerate(S["rungs"])}).assign(pos=pos))
+    else: O[~O.yr.isin(HELD)].to_csv(p, index=False); LOCK.append(O[["name", "yr", "pick", "team_games", "games", "draft_day", "next", "career"] + [f"{m}{g}" for m in ("new", "live") for g in S["rungs"]]].rename(columns={f"{m}{g}": f"{m}_mark{a + 1}" for m in ("new", "live") for a, g in enumerate(S["rungs"])}).assign(pos=pos))
     print(f"{pos}: {NOW} rookies {'at the end of the rookie year' if over else f'after {own.mode().max()} team games'}"); print(O[O.yr == NOW].sort_values(f"new{S['head']}", ascending=False)[["name", "pick", "games", "hurt", "ppg", "draft_day", f"new{S['head']}", f"live{S['head']}", "next", "career"]].head(10).to_string(index=False))
 if ONE: sys.exit()
 p = os.path.join(HERE, "locked_2024_2026.csv"); now = pd.concat(LOCK, ignore_index=True)
 if not os.path.exists(p): now.to_csv(p, index=False); h = hashlib.sha256(open(p, "rb").read()).hexdigest(); open(os.path.join(HERE, "locked.sha256"), "w").write(f"{h}  locked_2024_2026.csv\n"); print("locked", h)
 else:      # a lock is written once. A rerun only says how far today's odds are from it
-    old = pd.read_csv(p); m = old.merge(now, on=["pos", "yr", "pick"], suffixes=("_o", "_n")); d = (m.new_mark3_o - m.new_mark3_n).abs(); assert len(m) == len(old) == len(now); print(f"the lock stands ({hashlib.sha256(open(p, 'rb').read()).hexdigest()[:8]}): {(d > .05).sum()} of {len(m)} rookies' odds at the hit mark have moved since, by {d.max():.1f} points at most")
+    old = pd.read_csv(p); m = old.merge(now, on=["pos", "yr", "pick"], suffixes=("_o", "_n")); d = (m.new_mark3_o - m.new_mark3_n).abs(); shut = old.yr > G.LAST; assert len(m) == shut.sum() == len(now), (len(m), len(old), len(now)); print(f"the lock stands ({hashlib.sha256(open(p, 'rb').read()).hexdigest()[:8]}): {(d > .05).sum()} of the {len(m)} rookies still shut at the hit mark have moved since, by {d.max():.1f} points at most")

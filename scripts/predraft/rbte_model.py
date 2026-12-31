@@ -30,7 +30,7 @@ import numpy as np, pandas as pd
 from sklearn.linear_model import LogisticRegression, Ridge
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import mended  # noqa: E402
+import mended, seasons  # noqa: E402
 from wr_model import P, CACHE, NFLV, model_facts, norm, csv, class_ranks  # noqa: E402
 
 TIERS = model_facts.tiers("one", "prospect", "RB")   # backs: the same lines as receivers'
@@ -400,7 +400,7 @@ def build(pos, ds, drafted):
     w["oof"] = settled.astype(int)
     w.loc[settled, "st"] = "oof"
     w.loc[U & (w.st.fillna("") == ""), "st"] = "fit"
-    lcs = date.today().year - (1 if date.today().month >= 3 else 2)
+    lcs = seasons.last_finished(date.today())
     SC = season_counts(2011, lcs, cfg["marks"], cfg["tep"])
     w["sc6"] = [SC.get(g, [0] * 6) if isinstance(g, str) else [0] * 6 for g in w.gsis]
     TT = TE_TIERS if pos == "TE" else TIERS

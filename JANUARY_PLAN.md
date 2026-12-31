@@ -112,9 +112,10 @@ Runs beside step 3; the two share nothing. **Order inside it** (Fable, Dec 30): 
 6. **Reports, no pass or fail:** the injury rules (J5), the signal log (J14), the Strong role split (J10): runbook steps 12, 13 and 15, all practised. PropLine: step 2, practised.
 
 ## Step 5. The 2.0 pages replace the originals
-1. **Rebuild the lab on the finished season.** `rookies_v2/build.py` has three dates in it: `NOW = 2026` (the season), `done`, worked out as `NOW - 1` (the last finished season), and `SHUT = 2024` (the first class whose results stay blank). After
-   step 3, `SHUT` becomes 2025, and the line that works out `done` has to change to say 2026 while `NOW` stays (a date, not a sum). **It goes back to `NOW - 1` the day `NOW` moves to 2027**: the weekly job (`season.py`) finishes a rookie's Year 1 in December by setting `NOW` one later, so with 2026 written in, the class of 2027's first year would never fill in, without a word (Fable, Dec 30). Do both in that one edit: a `DONE` beside `NOW`, which `season.py` sets too. Both `make_beta_json.py` files have 2024 written in as well: `held` and the Years 2-4 cut in `rookies_v2`'s, `DONE = 2023` and `HELD = [2024]` in
-   `prospects_v3`'s. The classes of 2025 and 2026 stay shut. The file's hash changes, so every grader that checks it has to be finished first.
+1. **Rebuild the lab on the finished season: one file to edit, one command** (built ahead Dec 31 on `step-five`, off `inputs-mended`; not read by Fable yet). Ten files had the dates typed in; now `scripts/predraft/seasons.py` has them all. Once step 3's three tests on the class of 2024 are read:
+   `NOW = 2026`, `DONE = 2026`, `SHUT = 2025`, `HELD = ()`, then `python3 scripts/predraft/refit.py RAW --dry` and `python3 scripts/predraft/refit.py RAW` (two minutes; it needs what `refresh.py fetch` brings). It runs every step of both models in order and won't start while the season isn't final, a raw file is short, or one of the three tests' answers is missing.
+   Prospects 2.0 then learns from 2011-2024, Rookies 2.0 from 2011-2023, the career number from 2011-2021. The classes of 2025 and 2026 stay shut. The files' hashes change, so every grader that checks them has to be finished first. **In September set `NOW = 2027` and nothing else** (`season.py` fills in a rookie's Year 1 in December by itself; Fable's point of Dec 30).
+   **Practised from start to finish on made-up data** (`inputs_check/HELD.md`, "The rebuild, practised"): it found one step that stopped dead and one number still borrowed from the original model.
    **The owner's rule for a game (Dec 21), which this plan had lost:** a back, receiver or tight end has played when he had an offensive snap. `rookies_v2/build.py` `rule()` and `prospects_v3`'s results still ask for a stat line. Change both in this rebuild, and the points a game the Rookies page prints with them (20 of this season's 42 rookie receivers and tight ends
    read 0.3 or more off their player card). No hit changes at 14+ (12+ for tight ends) on the finished classes (`inputs_check/label.py`).
    **All of item 1's rule and item 2's mends are built ahead on `inputs-mended`** (`inputs_check/HELD.md`: what, where, the order to run it in, and what it did on a copy; not read by Fable yet).
@@ -193,7 +194,7 @@ Year 3 on Dec 30), labeled as the old question. So `y2_model.py`, `y2_stage2.py`
 **Practised later that day:** J67's self-test and its dry run on 2022-2025 (equals the figure on record, -0.0123 on 23,144 player-games), and `jan_oneqb.py --dry` on the class of 2023 (-24.7 against -23.1 on record, with fewer draws there).
 
 **Not practised:** J33 (it downloads), J7, J64's second part, `winter_types.py --jan` (it needs 2026's finished leagues), the v3 exams' grading, and every refit in
-step 4.3. The practice season was made up, so a surprise in the real files (a new column, a game moved) is still possible.
+step 4.3 (step 5's was, on Dec 31). The practice season was made up, so a surprise in the real files (a new column, a game moved) is still possible.
 
 ## Where I'd look hardest for my own error
 1. **What was struck.** I read each plan for what it feeds; a page I missed that still reads an old file would be left with a stale number. Step 5, item 5 is a search of the code for the file names, not a reading of every line.

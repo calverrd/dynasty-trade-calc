@@ -8,7 +8,7 @@ When the weeks a hit counts are over (17 for WR, RB and TE; 18 for QB), his Year
 """
 import builtins, importlib.util, io, os, sys, tempfile
 import pandas as pd
-HERE = os.path.dirname(os.path.abspath(__file__)); _s = importlib.util.spec_from_file_location("rookies_build", os.path.join(HERE, "build.py")); B = importlib.util.module_from_spec(_s); _s.loader.exec_module(B); NOW = B.NOW      # by its path: scripts/predraft has a build.py too
+HERE = os.path.dirname(os.path.abspath(__file__)); _s = importlib.util.spec_from_file_location("rookies_build", os.path.join(HERE, "build.py")); B = importlib.util.module_from_spec(_s); _s.loader.exec_module(B); NOW, DONE = B.NOW, B.DONE      # by its path: scripts/predraft has a build.py too
 
 
 def put(path, D):
@@ -24,7 +24,7 @@ def through(raw):
 
 def main():
     raw = os.path.abspath(sys.argv[1]); week = through(raw); tmp = tempfile.mkdtemp(); os.symlink(os.path.join(HERE, "..", "prospects_v3"), os.path.join(tmp, "prospects_v3")); B.HERE = os.path.join(tmp, "rookies_v2"); os.mkdir(B.HERE)
-    B.FIRST, B.NOW, B.range = NOW, NOW + (week >= 17), lambda a, *b: [NOW] if a > 1900 else builtins.range(a, *b)      # a NOW one later: this season is done, so Year 1 is known
+    B.FIRST, B.DONE, B.range = NOW, NOW if week >= 17 else DONE, lambda a, *b: [NOW] if a > 1900 else builtins.range(a, *b)      # this season is done, so Year 1 is known
     sys.argv = ["build.py", raw]; B.main()
     for p in ("wr", "rb", "te", "qb"):
         R, W = (pd.read_csv(os.path.join(B.HERE, f"{p}_{n}.csv")) for n in ("rookies", "weeks")); assert len(R) and (R.yr == NOW).all() and (W.yr == NOW).all(), p

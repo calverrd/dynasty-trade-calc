@@ -7,9 +7,9 @@ What those files have wrong is put right in frame(), from scripts/predraft/mende
   WR  one L2 logistic a mark (C 0.2) on log(rank in the class + 2), early declare, early breakout                       hit = B2S 14+
   RB  ridge on log(1 + B2S) from log pick, reception share and the Day 3 no-forty flag, turned into odds a mark at a time    hit = B2S 14+
   TE  one L2 logistic a mark (C 0.3) on log pick and pounds over 258; marks above 12 add yard share, capped at 22%      hit = B2S 12+ (1.5 a catch)
-  QB  unchanged. The live model already runs on his best single season of Years 1-3, so its odds are copied from the live file
-B2S = his best two seasons of Years 1-3 averaged (7+ games, weeks 1-17, a shorter season = 0). Trained on classes 2011-2023; those get odds from a fit without their class. No result of a 2024-2026 player is read.
-"Any year" is the live odds where the live mark is the same (WR 14+, TE 12+); RB (live mark 15+) and QB (live window Years 1-3) are the same forms fit to any year at the tab's mark. Never below the B2S odds.
+  QB  one L2 logistic a mark (C 0.3) on log pick and rushing share, as the original model, which already ran on his best single season of Years 1-3
+B2S = his best two seasons of Years 1-3 averaged (7+ games, weeks 1-17, a shorter season = 0). Trained on classes 2011 to LAST (scripts/predraft/seasons.py; 2023 in December 2026); those get odds from a fit without their class. No later class's result is read.
+"Any year" is the same form fit to his best season so far at the tab's mark. Never below the B2S odds.
 points: the order the tab opens on since Dec 28 (plans/order.md, order.py): his odds at the position's six marks, each times the points it adds. An order, not a projection.
 Projected points: the live projection (data/predraft-b2s.json). QB's is the same ridge aimed at his best single season of Years 1-3.
 """
@@ -20,7 +20,8 @@ from sklearn.metrics import roc_auc_score
 warnings.filterwarnings("ignore"); HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "scripts", "predraft")); import mended, rbte_model as RT, b2s_proj as BP      # the live code
 import pos_model as PM, wr_model_v3 as W
-FIRST, LAST, OLD = 2011, 2023, (2005, 2010)
+from seasons import FLOOR as FIRST, THREE as LAST
+OLD = (2005, 2010)
 SPEC = {"QB": dict(head=20, second=16, top=24, tiers=PM.SPEC["QB"]["tiers"]), "RB": dict(head=14, second=12, top=16, tiers=PM.SPEC["RB"]["tiers"]),
         "WR": dict(head=14, second=12, top=16, tiers=W.TIERS), "TE": dict(head=12, second=10, top=14, tiers=PM.SPEC["TE"]["tiers"])}
 SIX = {"QB": [16, 18, 20, 22, 24, 26], "RB": [10, 12, 14, 16, 18, 20], "WR": [10, 12, 14, 16, 18, 20], "TE": [8, 10, 12, 14, 16, 18]}      # the tier matrix's six marks (make_beta_json.MARKS); `points` adds up what his odds at each are worth: the first mark's points, then the step to each next one (NUMBERS.md N255)
@@ -65,25 +66,29 @@ def odds(pos, T, Q, label, marks):
     return np.minimum.accumulate(np.column_stack(P), 1)
 
 
+def b2_inputs(pos, D):
+    """what projected B2S goes by (scripts/predraft/b2s_proj.py's inputs, for its ridge): his place among the receivers, Breakout Score and early breakout; pick and share of the catches, the yards, the rushing. A quarterback's is aimed at his best single season"""
+    X = np.stack(D.X.values); return np.column_stack({"WR": lambda: [np.log(D.rk.astype(float) + 2), D.bsp.astype(float), D.eb.astype(float)], "RB": lambda: [X[:, 0], X[:, 1]], "TE": lambda: [X[:, 0], D.share.astype(float)], "QB": lambda: [X[:, 0], X[:, 1]]}[pos]())
+
+
 def held(A, f): return np.vstack([f(A[A.yr != y], A[A.yr == y]) for y in sorted(A.yr.unique())])
 
 
 def position(pos):
     S = SPEC[pos]; h, s2, t = S["head"], S["second"], S["top"]; M = [s2, h, t]; D, d = frame(pos); A = D[D.yr.between(FIRST, LAST)].sort_values(["yr", "pick"], kind="stable").reset_index(drop=True); N, O = D[D.yr > LAST].reset_index(drop=True), D[D.yr.between(*OLD)].reset_index(drop=True); F = pd.concat([A, N], ignore_index=True); f = lambda label, m: lambda T, Q: odds(pos, T, Q, label, m)
     two, any_ = np.vstack([held(A, f("two", M)), f("two", M)(A, N)]), np.vstack([held(A, f("any", [h])), f("any", [h])(A, N)])[:, 0]; col = {k: 100 * two[:, j] for j, k in enumerate(M)}
-    if pos == "QB": gap = max(np.abs(col[k] - F[c]).max() for k, c in ((h, "ph"), (s2, "p2"), (t, "pe"))); cap = F.now_tier.map({n: ([100.1] + list(S["tiers"].values()))[i] for i, n in enumerate(S["tiers"])}); col[h], col[s2], col[t] = F.ph.where(F.ph < cap, F.ph - .1).values, F.p2.values, F.pe.values; say(f"QB: the refit form is within {gap:.2f} points of the live file; the live file's odds and tiers are what the tab shows")      # cap: the live tiers are cut on unrounded odds, so a 49.96% the file rounds to 50.0 is a Cornerstone; shown as 49.9
-    if pos in ("WR", "TE"): any_ = F.now.values / 100
+    # (Dec 31) the odds, the "any year" odds and the projection are this file's own fits, all three. Until then the quarterbacks' odds, the receivers' and tight ends' "any year" and everybody's projection were copied from the original model's
+    # files, so they learned from other classes than the rest once DONE moved, and what mended.py puts right never reached them
+    if pos == "QB": say(f"QB: this fit is within {np.abs(col[h] - F.ph.values).max():.2f} points of the original model's file (the same form; that one learned from classes to {d['last_b2s']})")
     slot = W.draft_only if pos == "WR" else PM.others(pos)["draft slot"]; Z = lambda B: (W.on(W.load(os.path.join(HERE, "wr_inputs.csv")), "two") if pos == "WR" else PM.on(PM.load(pos), "two")).merge(B[["yr", "pick"]], on=["yr", "pick"]).sort_values(["yr", "pick"], kind="stable").reset_index(drop=True); ja = (W.MARKS if pos == "WR" else PM.SPEC[pos]["marks"]).index(h); m = (N.st == "proj").values; a0, o0 = Z(A), Z(O); n0 = N.loc[~m, ["yr", "pick"]].merge(Z(N[~m]), on=["yr", "pick"], how="left")
     # (Dec 25, Gemini) a class still on the mock boards: his pick and rank as they are now. The inputs file has them as they were, and anyone who had moved got the middle rookie's odds
     up = N.loc[m, ["yr", "pick"]].assign(rank=N.rk[m].astype(float)); up["lp"], up["lr"], up["sq"] = np.log(up.pick), np.log(up["rank"] + 2), np.sqrt(up.pick); assert (np.diff(m * 1) >= 0).all(); n0 = pd.concat([n0, up], ignore_index=True)
     sl = np.r_[(W.held_out if pos == "WR" else PM.held_out)(a0, slot)[:, ja], slot(a0, n0)[:, ja]]
-    if pos == "QB":      # the live projection's form (ridge, alpha 1, on log pick and rushing share) aimed at the best single season
-        g = lambda T, Q: BP.pred(BP.fit(np.stack(T.X.values), T.best_two.values), np.stack(Q.X.values)).clip(0); pb = np.r_[np.concatenate([g(A[A.yr != y], A[A.yr == y]) for y in sorted(A.yr.unique())]), g(A, N)].round(1)
-    else: b = {(n, y): v for n, y, v in json.load(open(os.path.join(ROOT, "data", "predraft-b2s.json")))["pos"][pos]["rows"]}; gone = [n for n, y in zip(F.n, F.yr) if (n, y) not in b]; assert not gone, (pos, "no projection in data/predraft-b2s.json (run scripts/predraft/b2s_proj.py first)", gone); pb = np.array([b[(n, y)] for n, y in zip(F.n, F.yr)])      # not left blank: the page can't draw a row without one
+    g = lambda T, U: BP.pred(BP.fit(b2_inputs(pos, T), T.best_two.values), b2_inputs(pos, U)).clip(0); pb = np.r_[np.concatenate([g(A[A.yr != y], A[A.yr == y]) for y in sorted(A.yr.unique())]), g(A, N)].round(1); assert np.isfinite(pb).all(), pos      # projected B2S: each finished class by a fit without it
     R = pd.DataFrame(dict(pos=pos, yr=F.yr, name=F.n, pick=F.pick, rd=F.rd_l if "rd_l" in F else F.rd, school=[next((x for x in q if isinstance(x, str)), "") for q in zip(F.last_college, F.college)], status=F.status, best_two=F.best_two, best_any=F.best_any, best_any_year=F.best_any_year, tier=[next(n for n, c in S["tiers"].items() if x >= c) for x in col[h]], p_head=col[h], p_second=np.maximum(col[s2], col[h]), p_top=np.minimum(col[t], col[h]), p_any=np.maximum(100 * any_, col[h]), projected=pb, slot=100 * sl, now=F.now, now_tier=F.now_tier, points=np.vstack([held(A, f("two", SIX[pos])), f("two", SIX[pos])(A, N)]) @ np.r_[SIX[pos][0], np.diff(SIX[pos])]))
     if pos == "TE": F["ms100"] = 100 * F.share
     for k, c in {"WR": dict(rk="rk", ed="ed", bo="bo"), "RB": dict(rs="rs_l" if "rs_l" in F else "rs", nf="nf"), "TE": dict(ms="ms100", wt="wt"), "QB": dict(ru="cs", ty="ty")}[pos].items(): R[k] = F[c].values      # what an opened row shows: the live inputs
-    # how it does: classes 2011-2023 held out, and the older classes
+    # how it does: classes 2011 to LAST held out, and the older classes
     y, yo, n = A.best_two.values, O.best_two.values, len(A); e = lambda y, p: float(PM.loss((y >= h - 1e-9) * 1.0, p).mean()); auc = lambda y, p, k: round(roc_auc_score(y >= k - 1e-9, p), 3); o2 = f("two", M)(A, O)[:, M.index(h)]; os_ = slot(a0, o0)[:, ja]; order = O.sort_values(["yr", "pick"], kind="stable").index; o2 = o2[order]; yo = yo[order]
     G = dict(auc=dict(b2s=[auc(y, R.p_head[:n], h), auc(y, R.p_second[:n], s2)], now=[auc(y, A.now, h), auc(y, A.now, s2)], slot=[auc(y, -(A.rk if pos == "WR" else A.pick), k) for k in (h, s2)]), n=n)      # draft order with no fit, the site's own rule since Dec 9 (How it works: a receiver's slot among receivers, else his pick). A fit a class lost it up to .022: each one moves its whole class up or down
     if pos == "QB": del G["auc"]["now"]
@@ -94,7 +99,7 @@ def position(pos):
 
 
 if __name__ == "__main__":
-    say("The live prospect models retrained on B2S (QB: unchanged). live_on_b2s.py, Dec 22 2026"); T = pd.concat([position(p) for p in SPEC], ignore_index=True)
-    for c in ("p_head", "p_second", "p_top", "p_any", "slot"): T[c] = T[c].round(3)
+    say("The live prospect models retrained on B2S . live_on_b2s.py"); T = pd.concat([position(p) for p in SPEC], ignore_index=True)
+    for c in ("p_head", "p_second", "p_top", "p_any", "slot"): T[c] = T[c].round(6)      # (Dec 31) six places, not three: the page rounds down, and a 3.29959 saved as 3.3 showed 3.3 where the add-a-prospect box, which works it out itself, had 3.2
     T["points"] = T.points.round(4)
     T.to_csv(os.path.join(HERE, "live_on_b2s.csv"), index=False); json.dump(OUT, open(os.path.join(HERE, "live_on_b2s.json"), "w"), indent=1); open(os.path.join(HERE, "live_on_b2s.txt"), "w").write("\n".join(lines) + "\n")
