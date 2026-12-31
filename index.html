@@ -2343,7 +2343,7 @@
       if (fr.getAttribute('src') && q == null && pid == null) return;
       if (!fr.dataset.bound) { fr.dataset.bound = '1'; fr.addEventListener('load', syncTradesFrameTheme); }
       const url = freshSrc(fr.dataset.src) + '&embed=1' + (q ? `&q=${encodeURIComponent(q)}` : '') + (pid ? `&pid=${encodeURIComponent(pid)}&all=1` : '');
-      // (Dec 22, card audit) a new src on a loaded frame adds a history entry, so after "See his trades" the first Back only undid the search inside the frame
+      // (Dec 22, card audit) a new src on a loaded frame adds a history entry, so after "Trade Log" on the card the first Back only undid the search inside the frame
       if (fr.getAttribute('src')) { try { fr.contentWindow.location.replace(new URL(url, location.href).href); return; } catch (e) { /* set src instead */ } }
       fr.src = url;
     }
@@ -4526,7 +4526,7 @@
       // New look: a colored chip (no tile background; label inherits the heat text color)
       const chipH = (v, l, h, tip) => (h ? `<div class="px-2.5 py-1.5 rounded-lg border border-transparent"${h}${tip || ''}><div class="text-sm font-extrabold">${v}</div><div class="text-[10px] opacity-80">${l}</div></div>` : chip(v, l));
       const chip = (v, l) => `<div class="px-2.5 py-1.5 rounded-lg bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039]"><div class="text-sm font-extrabold">${v}</div><div class="text-[10px] ${MUTED}">${l}</div></div>`;
-      const sum = `<div class="flex flex-wrap gap-2">${chip(A.g, 'Games')}${hz ? chipH(statsFmt('ppg', A.ppg), 'PPG', hz.heat(A, 'ppg')) : chip(statsFmt('ppg', A.ppg), 'PPG')}${chip(statsFmt('pts', A.pts), 'Points')}${hz && A.usage != null ? chipH(pmnUsageVal(A, true), F.final || pmnSeasonLbl(sel).last ? `Role Fcst → PPR PPG, end of ${sel}` : 'Role Fcst → PPR PPG, next 4', hz.heat(A, 'usage'), pmnUsageTip(A)) : ''}${A.xfpg ? (hz ? chipH(statsFmt('xfpg', A.xfpg), 'xFP/G', hz.heat(A, 'xfpg')) : chip(statsFmt('xfpg', A.xfpg), 'xFP/G')) : ''}${A.dxp != null && (A.dxBase === 'usage' || A.xfp > 0) ? chip(statsFmt('dxp', A.dxp), A.dxBase === 'usage' ? '± Usage (PPR)' : '± xFP (before bonuses)') : ''}</div>`;
+      const sum = `<div class="flex flex-wrap gap-2">${chip(A.g, 'Games')}${hz ? chipH(statsFmt('ppg', A.ppg), 'PPG', hz.heat(A, 'ppg')) : chip(statsFmt('ppg', A.ppg), 'PPG')}${chip(statsFmt('pts', A.pts), 'Points')}${hz && A.usage != null ? chipH(pmnUsageVal(A, true), F.final || pmnPast(sel) ? `Role Fcst → PPR PPG, end of ${sel}` : 'Role Fcst → PPR PPG, next 4', hz.heat(A, 'usage'), pmnUsageTip(A)) : ''}${A.xfpg ? (hz ? chipH(statsFmt('xfpg', A.xfpg), 'xFP/G', hz.heat(A, 'xfpg')) : chip(statsFmt('xfpg', A.xfpg), 'xFP/G')) : ''}${A.dxp != null && (A.dxBase === 'usage' || A.xfp > 0) ? chip(statsFmt('dxp', A.dxp), A.dxBase === 'usage' ? '± Usage (PPR)' : '± xFP (before bonuses)') : ''}</div>`;
       const wks = statsWeeks(F, pl.rows, miss);
       const body = wks.map(o => { if (!o.x) return statsOffRow(o, cols.length, 'px-2 py-1', 'border-t border-[#eef0f4] dark:border-[#232933]'); const x = o.x, a = statsAgg(pl, [x], sc, ps); return `<tr class="border-t border-[#eef0f4] dark:border-[#232933]"><td class="px-2 py-1 font-semibold">${x.w}</td><td class="px-2 py-1">${esc(teamKey(x.opp))}</td><td class="${th} font-bold"${hz ? hz.game(a, 'ppg') : ''}>${statsFmt('pts', a.pts)}</td>${cols.map(c => `<td class="${th}"${hz && c[3] ? hz.game(a, c[0]) : ''}${NL && c[0] === 'usage' ? pmnUsageTip(a) : ''}>${NL && c[0] === 'usage' ? pmnUsageVal(a) : statsFmt(c[0], a[c[0]])}</td>`).join('')}</tr>`; }).join('')
         + `<tr class="font-bold border-t-2 border-[#d6dbe3] dark:border-[#2e3540]"><td class="px-2 py-1">Total</td><td class="px-2 py-1">${A.g} G</td><td class="${th}"${hz ? hz.heat(A, 'ppg') + ` title="${statsFmt('ppg', A.ppg)} PPG"` : ''}>${statsFmt('pts', A.pts)}</td>${cols.map(c => `<td class="${th}"${hz ? hz.line(A, c) : ''}${hz && c[0] === 'usage' ? pmnUsageTip(A) : ''}>${hz && c[0] === 'usage' ? pmnUsageVal(A) : statsFmt(c[0], A[c[0]])}</td>`).join('')}</tr>`;
@@ -4604,10 +4604,9 @@
           : 'Positional rank is the player’s rank among KTC players at his position in your league’s format (lower is better).') + srcNote;
     }
     // ---- (Dec 8) New look player card (#pmn): Gemini's unified card, one snapshot of everything the site knows ----
-    // Overview = the snapshot (value, Contender / Rebuilder, signals, the young-player odds curve, this season, his
-    // record, his profile tier, next-year odds); Value = market numbers and the value / rank graphs; Stats = the same
+    // Overview = the snapshot (value, Contender / Rebuilder, signals); Value = market numbers and the value / rank graphs; Stats = the same
     // tables as Classic (renderPmStats). (Dec 8) Each panel on one tab: Overview = now (value, strategy call, Scout
-    // signals, this season); Outlook = later (Year 2-3 odds, profile tier, comps, seasons by PPG, next-year age odds). Picks: Value only; players
+    // signals, the rest of this season); Outlook = later (Year 2-3 odds, profile tier, comps, seasons by PPG, next-year age odds). Picks: Value only; players
     // with stats but no value: Stats only. Classic keeps #playerModal.
     const PMN_MUT = 'text-[#697480] dark:text-[#98a3af]';
     const PMN_TONE = { up: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300', down: 'bg-rose-500/15 text-rose-700 dark:text-rose-300', amber: 'bg-amber-500/15 text-amber-800 dark:text-amber-300', flat: 'bg-[#e9ecf0] dark:bg-[#232933] text-[#697480] dark:text-[#98a3af]', blue: 'bg-blue-600/15 text-blue-700 dark:text-blue-300' };
@@ -4697,7 +4696,8 @@
       const src = st.src === 'blend' ? `Blend (${st.w}% KTC)` : SRC_NAME[st.src];
       const d = t7 && t7.delta ? pmnChip(`${t7.delta > 0 ? '+' : '−'}${fmt(Math.abs(t7.delta))} ${t7.full ? '7d' : `since ${shortDate(t7.from)}`}`, t7.delta > 0 ? 'up' : 'down') : '';
       const in2 = !p.pick && p.age ? in2Of(p.id) : null;
-      return `<div class="pmn-panel p-3.5 flex items-center justify-between gap-2">
+      const S = p.pick ? null : pmnSeasonAgg(p);   // his points a game, for the four numbers the New layout puts at the top of the card (tidy.js); the Stats tab has the season
+      return `<div class="pmn-panel p-3.5 flex items-center justify-between gap-2"${S && !S.none ? ` data-ppg="${statsFmt('ppg', S.A.ppg)}" data-ppgl="${pmnPast(S.y) ? 'a game last season' : 'a game'}"` : ''}>
           <div class="min-w-0">${pmnLbl(`Calculator value · ${esc(src)}`)}<div class="flex items-baseline gap-2 mt-0.5 flex-wrap"><span class="pmn-mono text-2xl font-extrabold">${fmt(V[p.id])}</span>${d}</div></div>
           ${in2 != null ? `<div class="text-right shrink-0" title="His value in about 2 years from the age curve (share of today's value kept 2 years out, by position and age; DynastyProcess consensus history, players worth 3,000+)">${pmnLbl('Est. in 2 yrs')}<div class="pmn-mono text-sm font-extrabold mt-0.5">${fmt(in2)}</div></div>` : ''}
         </div>`;
@@ -4867,7 +4867,7 @@
       const big = s2 === 'settled' ? `Hit ${m}+ in Year 2` : `${r}%`, tone = s2 === 'settled' || r >= 50 ? 'text-emerald-600 dark:text-emerald-400' : r >= 25 ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400';
       return `<div class="pmn-panel p-3.5 space-y-1">${pmnLbl(`${s2 === 'y3' ? 'This season' : s2 === 'offseason' ? 'Year 3' : 'Year 2–3'} hit odds · ${m}+ PPG (live)`)}${pre}<div class="pmn-mono text-2xl font-extrabold ${tone}">${big}</div><div class="text-[11px] ${PMN_MUT} leading-snug">${esc(tip)}</div></div>`;
     }
-    // this season's line from the Stats tab files (league scoring)
+    // his season so far, from the Stats tab's files (league scoring)
     function pmnSeasonAgg(p) {
       if (!STATS.index) { statsLoad(); return null; }
       const yrs = STATS.index.seasons.filter(x => x.weeks > 0).map(x => x.season).sort((a, b) => b - a), y = yrs[0];
@@ -4904,48 +4904,34 @@
       return { p: t.p[i], left, b };
     }
     const pmnPj = p => { try { return PROJ.doc && p.sleeperId ? projOf(String(p.sleeperId), statsScoringNow().sc) : null; } catch (e) { return null; } };   // his row on Projections, in this league's scoring
-    function pmnRangeBlock(pos, A, F, lastW, p) {
+    // (Dec 31, owner: "The box in red can probably be removed from the player cards"; "I kind of like the rest of season bar to stay") Overview's "This season" box is gone: every number in it is on the
+    // Stats tab, and his points a game are still at the top of the card (data-ppg, tidy.js). The bar stood in it for RB / WR / TE and has a panel of its own now
+    function pmnFinishPanel(p) {
       frLoad();
-      if (!['RB', 'WR', 'TE'].includes(pos)) return '';
-      const r = frRanges(pos, A, F, lastW);
+      const S = pmnSeasonAgg(p);
+      if (!S || S.none || !['RB', 'WR', 'TE'].includes(S.pos) || pmnPast(S.y)) return '';
+      const { pos, A, F, lastW } = S, r = frRanges(pos, A, F, lastW);
       if (!r) return '';
       // (Dec 22, card audit) the odds come from his role and scoring alone: a man on IR kept them until he had missed three games (Tucker Kraft, David
       // Montgomery), and one ruled out this week had no word about it
       const inj = String(injNow(p) || '').split(' ')[0], ir = /^(IR|PUP|NFI|Sus)/i.test(inj);
-      if (r.out || ir) return `<div class="text-[11px] ${PMN_MUT}">${ir ? `${/^Sus/i.test(inj) ? 'Suspended' : `On ${esc(inj)}`}: rest` : 'Rest'}-of-season odds show once he is playing again.</div>`;
+      if (r.out || ir) return `<div class="pmn-panel p-3.5 space-y-1" data-pmnfinish="none">${pmnLbl('Rest of season')}<div class="text-xs ${PMN_MUT}">${ir ? `${/^Sus/i.test(inj) ? 'Suspended' : `On ${esc(inj)}`}: rest` : 'Rest'}-of-season odds show once he is playing again.</div></div>`;
       const pj = pmnPj(p), back = pj && pj.v > 0 && pj.was;   // (Dec 22, Gemini) a tag left over from last week (injOf): the projection above has him playing
       const outNow = /^(Out|Doubtful)/i.test(inj) ? `<div class="text-[11px] font-semibold text-amber-700 dark:text-amber-300" data-pmnout="1">${back ? `Sleeper still lists him ${esc(inj)}, but has him back for Week ${PROJ.doc.week}.` : `He's listed ${esc(inj)}, and these odds don't count that.`}</div>` : '';
       const L = ['Top 6', '7–12', '13–24', '25–36', '37+', 'Missed half'];
-      return `<div class="pt-1.5 space-y-1" title="${esc(`From the 100 past ${pos}s (2016–2025) whose role and scoring were closest to his (${(A.usageComp ?? A.usageProjRaw ?? A.usageProj).toFixed(1)} PPG on the earlier Role Forecast, which this table was built and checked on) with ${r.b} weeks left: where they finished the rest of the season, ranked by PPR PPG among ${pos}s who played at least half the remaining weeks. Missed half = played fewer than half of them (injury, benching). Checked on seasons the table did not use: top-12 odds were within 4–5 points of what happened.`)}">
-          <div class="text-[10.5px] font-semibold uppercase tracking-wider ${PMN_MUT}">Rest of season · Weeks ${Number(F.weeks) + 1}–${Number(F.weeks) + r.left} · ${pos} finish (PPR)</div>${outNow}
+      return `<div class="pmn-panel p-3.5 space-y-2" data-pmnfinish="odds" title="${esc(`From the 100 past ${pos}s (2016–2025) whose role and scoring were closest to his (${(A.usageComp ?? A.usageProjRaw ?? A.usageProj).toFixed(1)} PPG on the earlier Role Forecast, which this table was built and checked on) with ${r.b} weeks left: where they finished the rest of the season, ranked by PPR PPG among ${pos}s who played at least half the remaining weeks. Missed half = played fewer than half of them (injury, benching). Checked on seasons the table did not use: top-12 odds were within 4–5 points of what happened.`)}">
+          ${pmnLbl(`Rest of season · Weeks ${Number(F.weeks) + 1}–${Number(F.weeks) + r.left} · ${pos} finish (PPR)`)}${outNow}
           <div class="flex h-2.5 rounded-full overflow-hidden">${r.p.map((v, i) => (v ? `<i style="width:${v}%;background:${FR_COL[i]}"></i>` : '')).join('')}</div>
           <div class="flex flex-wrap gap-x-2.5 gap-y-0.5 pmn-mono text-[11px]">${r.p.map((v, i) => `<span class="inline-flex items-center gap-1"><i class="inline-block w-2 h-2 rounded-sm" style="background:${FR_COL[i]}"></i>${L[i]} <b>${v}%</b></span>`).join('')}</div>
           <div class="text-[10px] ${PMN_MUT}">From the 100 past ${pos}s closest to him in role and scoring. Top 12: ${r.p[0] + r.p[1]}% · top 24: ${r.p[0] + r.p[1] + r.p[2]}%${r.p[5] < 100 ? ` (${Math.round(100 * (r.p[0] + r.p[1] + r.p[2]) / (100 - r.p[5]))}% of those who played half the rest)` : ''}.</div>
         </div>`;
     }
     // (Dec 22, card audit) the stats files' season against the season it is now (Sleeper's; the calendar if Sleeper is down, a new one from March).
-    // From spring to the Tuesday after the next Week 1 the files are still last season's, and the card called them "This season".
-    function pmnSeasonLbl(y) {
-      const s = NFL_ST && Number(NFL_ST.season), d = new Date(), now = s || d.getFullYear() - (d.getMonth() < 2 ? 1 : 0), F = STATS.files[y];
-      if (y < now) return { t: `Last season · ${y}`, last: true, note: NFL_ST && NFL_ST.season_type === 'regular' ? `${now} stats start with Tuesday's update.` : '' };
-      return { t: `This season · ${y}${F && F.final ? ', final' : F && F.weeks ? `, through Week ${F.weeks}` : ''}`, last: false, note: '' };
-    }
+    // From spring to the Tuesday after the next Week 1 the files are still last season's: the card's points a game say so
+    const pmnPast = y => { const s = NFL_ST && Number(NFL_ST.season), d = new Date(); return y < (s || d.getFullYear() - (d.getMonth() < 2 ? 1 : 0)); };
     // a season's schedule for the card, asked for when it isn't the one in. One the page has had already comes back at once and with no redraw, so it's looked at again after asking (Dec 30, Gemini:
     // in Week 1 the card kept what it saw before, and said the schedule didn't load). loadSched itself never asks twice in a minute
     const pmnSched = y => { const at = () => (SCHED.season === y && SCHED.data && SCHED.data.length ? SCHED.data : null); if (!at()) loadSched(y); return at(); };
-    // (Dec 17, swarm Pass 2) this week's projection (Stats → Projections' blend, your league's scoring) and his Schedule Edge chip
-    // (Dec 29) its own function: a man with no game yet this season has a projection too, and the panel stopped at "No 2026 regular-season games" before it got here
-    function pmnProjLine(p, S, SL) {
-      // (Dec 22, card audit) in the words Projections uses: played / playing now once his game has kicked off, and last season's projections
-      // say so (January and February: the season is over). The card loads what it needs (it showed a projection only if another tab had fetched one).
-      if (NFL_NOW && !PROJ.doc && !PROJ.err) projLoad();   // once: a failed load redraws the card
-      const ps = PROJ.doc ? Number(PROJ.doc.season) : null, live = ps != null && NFL_NOW && NFL_NOW.season === ps;
-      if (live) pmnSched(ps);
-      const pj = pmnPj(p);
-      const old = ps != null && (NFL_ST ? Number(NFL_ST.season) > ps : SL.last), over = !old && ps != null && NFL_ST && NFL_ST.season_type !== 'regular';
-      const se = live && ps !== S.y ? '' : (() => { try { return schedEdgeChip(p); } catch (e) { return ''; } })();   // one season's schedule at a time: the projections' comes first
-      return pj && pj.v > 0 ? `<div class="pmn-mono text-[11px] flex flex-wrap items-center gap-1.5"><b>${old ? "Last season's " : ''}Week ${PROJ.doc.week} proj ${pj.v.toFixed(1)}${old ? '' : over ? ' · season over' : projBegun(pj.team || p.team)}</b>${pj.was && !old && !over ? injChip(pj) : ''}${!old && !over ? wxChip(pj) : ''}${se}</div>` : se ? `<div class="text-[11px]">${se}</div>` : '';
-    }
     // WR1, QB2, ...: his place at his position by current value, among everyone there. Pure KTC / FC: only players that source prices. The Trade Chart and the player card both show it
     function valueRanks() {
       const out = {}, seen = {};
@@ -4983,25 +4969,6 @@
           ${e1 ? `<div class="text-[11px] ${PMN_MUT}" data-pmnnext>#1 is the easiest matchup for ${p.pos}s.${r4 && r4.hi > r4.lo ? ` ${wksTxt(r4.lo, r4.hi)} together: ${tone(r4)[0].toLowerCase()}, #${r4.rk} of ${r4.nT}.` : ''}</div>` : ''}</div>`;
     }
     document.addEventListener('click', e => { if (!e.target.closest('[data-pmnsched]') || SCHED.loading || !PROJ.doc) return; SCHED.season = null; delete SCHED_ALL[Number(PROJ.doc.season)]; loadSched(Number(PROJ.doc.season)); pmnRedraw(); });
-    // inWeek: the panel above has this week's projection and schedule already
-    function pmnSeasonPanel(p, inWeek) {
-      const S = pmnSeasonAgg(p);
-      if (!S) return `<div class="pmn-panel p-3.5">${pmnLbl('This season')}<div class="text-xs ${PMN_MUT} mt-1">${STATS.index ? statsWait(STATS.index.current) : STATS.err || 'Loading stats…'}</div></div>`;
-      const SL = pmnSeasonLbl(S.y), snote = SL.note ? `<div class="text-[10.5px] ${PMN_MUT}">${SL.note}</div>` : '';
-      if (S.none) { const line = pmnProjLine(p, S, SL);   // asked first either way: it's what loads the projections (with no league saved nothing else has)
-        return `<div class="pmn-panel p-3.5">${pmnLbl(SL.t)}<div class="text-xs ${PMN_MUT} mt-1">No ${S.y} regular-season games.</div>${snote}${!inWeek && (pmnPj(p) || {}).v > 0 ? line : ''}</div>`; }   // no projection: no line, so no Schedule Edge chip by itself either
-      const A = S.A, f = statsFmt;
-      const dx = A.dxp != null && (A.dxBase === 'usage' || A.xfp > 0) ? ` (${f('dxp', A.dxp)} ${A.dxBase === 'usage' ? '± usage' : '± xFP before bonuses'})` : '';
-      const U = { RB: [['snpp', 'Snaps'], ['rshp', 'Rush share'], ['tsh', 'Target share']], WR: [['tsh', 'Target share'], ['aysh', 'Air-yards share'], ['snpp', 'Snaps']], TE: [['tsh', 'Target share'], ['aysh', 'Air-yards share'], ['snpp', 'Snaps']], QB: [['epag', 'EPA/G'], ['ry', 'Rush yd'], ['snpp', 'Snaps']] }[S.pos] || [];
-      const use = U.filter(([k]) => A[k] != null && A[k] !== '').map(([k, l]) => `${l} ${f(k, A[k])}`).join(' · ');
-      return `<div class="pmn-panel p-3.5 space-y-1.5">${pmnLbl(SL.t)}
-          <div class="pmn-mono text-xs font-bold"><span title="Games with an offensive snap">${A.g} G</span> · ${f('ppg', A.ppg)} PPG · ${f('pts', A.pts)} pts${A.xfpg ? ` · ${f('xfpg', A.xfpg)} xFP/G${dx}` : ''}</div>
-          ${use ? `<div class="pmn-mono text-[11px] ${PMN_MUT}">${use}</div>` : ''}
-          ${snote}${inWeek ? '' : pmnProjLine(p, S, SL)}
-          <div class="text-[10px] ${PMN_MUT}">Regular season, nflverse · points in ${owners.length ? 'your league’s' : 'standard PPR'} scoring · week by week on the Stats tab.</div>
-          ${SL.last ? '' : pmnRangeBlock(S.pos, A, S.F, S.lastW, p)}
-        </div>`;
-    }
     const PMN_UNIT = { WR: 'PPR', RB: 'PPR', TE: '1.5 TEP', QB: '6-pt passing TDs' };
     // his seasons at each of the model's six PPG marks (8+ games, since his rookie year)
     function pmnLadderPanel(p) {
@@ -5012,7 +4979,7 @@
       // (Dec 22, card audit) the counts come from the model file, which takes a season in the March after it ends (its lcs stamp). A rookie read "No
       // completed season yet" from his last game to the next September, and "since 2025" sat beside a Year 2 hit the file hadn't counted yet
       if (r.yr > lcs) {
-        const S = pmnSeasonAgg(p), A = S && !S.none && S.y === r.yr ? S.A : null, g = A ? `${Number(A.ppg).toFixed(1)} PPG in ${A.g} game${A.g === 1 ? '' : 's'}` : '', over = !!(S && (S.y > r.yr || (STATS.files[S.y] || {}).final || pmnSeasonLbl(S.y).last));
+        const S = pmnSeasonAgg(p), A = S && !S.none && S.y === r.yr ? S.A : null, g = A ? `${Number(A.ppg).toFixed(1)} PPG in ${A.g} game${A.g === 1 ? '' : 's'}` : '', over = !!(S && (S.y > r.yr || (STATS.files[S.y] || {}).final || pmnPast(S.y)));
         return `<div class="pmn-panel p-3.5 space-y-1" data-pmnladder="none">${pmnLbl('Seasons at each PPG level (8+ games)')}<div class="text-xs font-semibold">${over ? `His ${r.yr} season${g ? ` (${g})` : ''} joins this count in March ${r.yr + 1}` : `No finished season yet${g ? ` (${g} so far in ${r.yr})` : ''}`}</div></div>`;
       }
       const more = !p.mrow && STATS.index && STATS.index.current > lcs ? ` · finished seasons only, ${lcs + 1} joins in March ${lcs + 2}` : '';
@@ -5183,7 +5150,8 @@
           <div class="${PMN_MUT}">${lineChartSvg(ser.filter(x => x.r).map(x => ({ d: x.d, y: x.r })), { invert: true, color: '#7c3aed', label: `${posLbl} rank`, fmtY: v => '#' + v })}</div></div>
         <p class="text-[11px] ${PMN_MUT} leading-relaxed">${esc(pmNoteTxt(p, gm, gName))}</p>`;
     }
-    // Real trades: how many Trade Log trades include him (data/trades/counts.json, rebuilt by the daily crawl)
+    // his real trades: one button to the Trade Log (Dec 31, owner: "You can probably remove that box and just have a button that says trade log"). data/trades/counts.json, rebuilt by the
+    // daily crawl, only says whether there is a trade to show
     let TRADE_COUNTS = null, TRADE_COUNTS_TRIED = false;
     function tradeCountsLoad() {
       if (TRADE_COUNTS || TRADE_COUNTS_TRIED) return;
@@ -5194,13 +5162,9 @@
       if (!p || p.pick) return '';
       const sid = String(p.sleeperId || p.sid || '');
       if (!sid) return '';
-      if (!TRADE_COUNTS) { tradeCountsLoad(); return ''; }
-      const c = TRADE_COUNTS.c[sid] || [0, 0], from = TRADE_COUNTS.from ? shortDate(TRADE_COUNTS.from) + ` ${TRADE_COUNTS.from.slice(0, 4)}` : '';
-      return `<div class="pmn-panel p-3.5 space-y-2">${pmnLbl('Real trades · Trade Log')}
-          <div class="text-xs"><span class="pmn-mono font-extrabold">${fmt(c[0])}</span> of ${fmt(TRADE_COUNTS.trades)} logged trades include him${from ? ` (since ${esc(from)})` : ''} · <span class="pmn-mono font-bold">${fmt(c[1])}</span> in the 30 days ${TRADE_COUNTS.built ? `to ${esc(shortDate(String(TRADE_COUNTS.built).slice(0, 10)))}` : 'before the last update'}</div>
-          <div class="text-[10.5px] ${PMN_MUT}">Completed trades in public Sleeper dynasty leagues; a log, not a value source.</div>
-          ${c[0] ? `<a href="./trades.html?pid=${encodeURIComponent(sid)}&amp;all=1" data-trq="" data-trqpid="${esc(sid)}" class="pmn-h44 flex items-center justify-center rounded-xl pmn-tile text-xs font-bold text-blue-700 dark:text-blue-300">See his trades →</a>` : ''}
-        </div>`;
+      if (!TRADE_COUNTS) tradeCountsLoad();
+      else if (!(TRADE_COUNTS.c[sid] || [0])[0]) return '';
+      return `<a href="./trades.html?pid=${encodeURIComponent(sid)}&amp;all=1" data-trq="" data-trqpid="${esc(sid)}" class="pmn-h44 flex items-center justify-center rounded-xl pmn-tile text-xs font-bold text-blue-700 dark:text-blue-300">Trade Log →</a>`;
     }
     function pmnFootHtml(p, kind) {
       if (kind !== 'player' && kind !== 'pick') return '';
@@ -5311,7 +5275,7 @@
       [['pmnOverview', 'overview'], ['pmnValue', 'value'], ['pmnOutlook', 'outlook'], ['pmnStatsWrap', 'stats'], ['pmnNews', 'news']].forEach(([id, t]) => document.getElementById(id).classList.toggle('hidden', tab !== t));
       if (tab === 'overview') document.getElementById('pmnOverview').innerHTML = (kind === 'prospect' ? [pmnProspectPanel(p), pmnTierPanel(p), pmnCompsPanel(p)]
         : kind === 'hist' ? [pmnLadderPanel(p), pmnTierPanel(p), pmnCompsPanel(p)]
-        : (w => [pmnValuePanel(p), w, pmnStratPanel(p), pmnSignalsPanel(p, true), pmnSeasonPanel(p, !!w)])(pmnWeekPanel(p))).filter(Boolean).join('');
+        : [pmnValuePanel(p), pmnWeekPanel(p), pmnStratPanel(p), pmnSignalsPanel(p, true), pmnFinishPanel(p)]).filter(Boolean).join('');
       if (tab === 'value') pmnRenderValue(p);
       // hist cards (past players) keep their three record panels on Overview and have no Outlook tab
       if (tab === 'outlook') document.getElementById('pmnOutlook').innerHTML = [pmnCurvePanel(p), pmnLivePanel(p), pmnTierPanel(p), pmnCompsPanel(p), pmnLadderPanel(p), pmnAgePanel(p)].filter(Boolean).join('')
@@ -12227,7 +12191,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
-      ['Dec 31', 'Fewer things to read. We held every number and tag on the site against what really happened, and took off the ones that said nothing true, or said again what stands beside them. No ranking, projection, value, grade or call changed. Trade Calc: the Market tile, the two guesses at whether an offer gets accepted, Mixed market, the Young-core edge line, and the Finder\'s check marks and playoff-odds line. Trade Chart: the ⚡ beside the price gap (the KTC vs FC column stays). Player card: PPG ahead of odds, Sources disagree, and the projected best Year 2–3 season. Stats: the WOPR column, four Usage Chart views (Role Forecast, whose column in the table stays, target share, role momentum, dynasty value), the breakout filter, the kicker range and PAE. TD regression no longer says buy or sell. Scout & Waivers: the "30d riser" chip, "% of the backfield" and the filler notes (the expected points stay). League: the two buyer and seller flags (in 2,373 real trades the teams on top bought the most veterans, not the ones in the middle), Start Value, Title %, the week-by-week trend, the percents in the Team timeline and "Which source fits your league best". Weekly Report: Team trends, "also Running hot / cold", the list of quarterbacks forecast down, and D/ST in Streamers (Stats has them in your league\'s scoring). Profile Buckets: the same-tier hits and misses and the Safe / Upside switch. Draft Board: "costs most" (the costs stay).'],
+      ['Dec 31', 'Fewer things to read. We held every number and tag on the site against what really happened, and took off the ones that said nothing true, or said again what stands beside them. No ranking, projection, value, grade or call changed. Trade Calc: the Market tile, the two guesses at whether an offer gets accepted, Mixed market, the Young-core edge line, and the Finder\'s check marks and playoff-odds line. Trade Chart: the ⚡ beside the price gap (the KTC vs FC column stays). Player card: PPG ahead of odds, Sources disagree, the projected best Year 2–3 season, and the "This season" line on Overview (the Stats tab has all of it; the rest-of-season bar stays); on Value, the count of real trades is now one button to the Trade Log. Stats: the WOPR column, four Usage Chart views (Role Forecast, whose column in the table stays, target share, role momentum, dynasty value), the breakout filter, the kicker range and PAE. TD regression no longer says buy or sell. Scout & Waivers: the "30d riser" chip, "% of the backfield" and the filler notes (the expected points stay). League: the two buyer and seller flags (in 2,373 real trades the teams on top bought the most veterans, not the ones in the middle), Start Value, Title %, the week-by-week trend, the percents in the Team timeline and "Which source fits your league best". Weekly Report: Team trends, "also Running hot / cold", the list of quarterbacks forecast down, and D/ST in Streamers (Stats has them in your league\'s scoring). Profile Buckets: the same-tier hits and misses and the Safe / Upside switch. Draft Board: "costs most" (the costs stay).'],
       ['Dec 31', 'Wording: a check of what the site says against its own tests found a dozen lines that were out of date. Among them: risers gain about 4% in six weeks, not 20%; the 2-year Hold read held up on prices but not on points; Contender and Rebuild tags and the ⚑ on future firsts have been tested, and the tooltips now say how they did; WOPR and target share aren\'t the best predictors the Usage Chart called them; and the number beside "was Out" is what to expect if he plays: so far those players have scored about half of it. No number, order or call changed.'],
       ['Dec 30', 'On an iPhone, the Draft Board could spring back to the same spot on every swipe instead of scrolling. Most likely its box was a hair shorter than the page inside it, so the box tried to scroll by itself. The box now always fits and leaves the scrolling to the page. Prospects, Profile Buckets, Real trades and Rookies 2.0 work the same way.'],
       ['Dec 30', 'My Players: with more than one league saved, a new box at the top checks this week\'s lineup in all of them. It lists only the leagues that need a change: a starter who is out or on a bye, an empty slot, or a clearly better player on your bench, and what the change is worth. Tap a league to open it. "Check again" asks Sleeper for the newest lineups and injuries.'],
@@ -12755,7 +12719,7 @@
         note: 'Since Dec 24 the ≈ number also leans toward Sleeper\'s projection for his next game, which knows about injuries and starters coming back: a 2% smaller miss, graded on Sleeper\'s kickoff numbers moved back by a typical week\'s changes. Before that, Dec 22: a 4–6% smaller miss from last season\'s PPG, draft pick, NFL year and his last game or two, and from counting games one way: the version before was fit on files that left out most games without a touch, so this season it ran high, by 0.2 PPG at RB and 0.5 at TE. What\'s left: WRs ran 0.2 high on 2020–2025, most of it on forecasts of 4 to 10 PPG (said 5.0 / 7.0 / 9.0, did 4.5 / 6.5 / 8.4), and TEs run 0.4 high this season.' },
       // index.html finish ranges (patch 63)
       { name: 'Rest-of-season finish ranges', test: 'seasons', tab: '', metric: '10.0–10.3%', lbl: 'Brier skill over base rates', vs: 'top-12 odds within 4–5 points', pop: 'Held-out check, 2016–2025 player-weeks', verdict: 'Calibrated', cls: AB_GOOD,
-        note: 'On the player card\'s Overview for RB / WR / TE. One known miss: when the table said 90%+ for a top-24 finish, 82% happened (said 92, 147 player-weeks), so read the top-24 odds of 90%+ as about 10 points high.' }
+        note: 'On the player card\'s Overview for RB / WR / TE. One known miss: when the table said 90%+ for a top-24 finish, 82% happened (said 92, 147 player-weeks), so read the top-24 odds of 90%+ as about 10 points high. And "Missed half" reads too high, about double with three or more weeks left (checked again Dec 31 on 2013–2025: said 23–26%, happened 8–14%; the finish odds held up). January\'s rebuild mends it.' }
     ];
     // Badges & tags, one glossary (colors as on the pages that show them)
     const AB_BADGES = [
