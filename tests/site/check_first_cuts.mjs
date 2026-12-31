@@ -13,7 +13,7 @@ const GONE = { 'index.html': ['may pay for vets', 'may sell vets', 'Trade read',
   // the rest of the list (Dec 31, the owner: "You can make the cuts")
   'ixed market</', 'SOURCES DISAGREE', 'PPG AHEAD', 'Young-core edge', 'likely rejected', 'better chance of being accepted', 'holdHitOdds', 'data-mktwhy', 'Proj best', 'Role Forecast vs PPG', 'Breakout profile', 'data-sfmetric="pae"', 'a stash, not a start', '% of the backfield', 'Start Value', 'eek-by-week trend', 'Which source fits', 'relative to the league as a whole',
   // the ten that waited for after Week 18, since a call, a grade or a list moves with them
-  'autoAdjFor', 'calibrateAdj', 'AUTO_FIT', 'data-useadj', 'Value adjustment check', 'rbuy_ir', 'rsell_gap', 'STRAT_COIN', 'pmnWhyBoth', 'Both can be right', 'WOPR vs PPG', "'wopr', 'WOPR", 'RISER_BUY', 'Best trade fit', 'data-lsort="fit"', 'scores how well', 'Fit <b'],
+  'autoAdjFor', 'calibrateAdj', 'AUTO_FIT', 'data-useadj', 'Value adjustment check', 'rbuy_ir', 'rsell_gap', 'STRAT_COIN', 'WOPR vs PPG', "'wopr', 'WOPR", 'RISER_BUY', 'Best trade fit', 'data-lsort="fit"', 'scores how well', 'Fit <b'],
   'draft-board.html': ['costs most'], 'report.html': ['(Number(m.exp) || 0) < 8', 'More plays', 'Fewer plays', 'Team trends', 'Throwing more', 'also Running hot', 'also Running cold', 'forecast down', "['DST', 'D/ST']"], 'bucket-explorer.html': ['· Fit $', 'data-cmpmode', 'Same-tier hits', 'Same-tier misses', 'data-trec', "'Tier record'", 'data-wrm-share', 'Share image'] };
 const left = (f, t) => GONE[f].filter(w => code(t).includes(w));
 for (const f of Object.keys(GONE)) ok(`${f}: ${GONE[f].length} things are gone`, !left(f, src(f)).length, left(f, src(f)));

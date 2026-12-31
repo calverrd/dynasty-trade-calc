@@ -4723,18 +4723,36 @@
           ${in2 != null ? `<div class="text-right shrink-0" title="His value in about 2 years from the age curve (share of today's value kept 2 years out, by position and age; DynastyProcess consensus history, players worth 3,000+)">${pmnLbl('Est. in 2 yrs')}<div class="pmn-mono text-sm font-extrabold mt-0.5">${fmt(in2)}</div></div>` : ''}
         </div>`;
     }
-    // (Dec 22, card audit; owner: 11 cards had a SELL badge over a contender BUY, "if both are right, the card should say why".) Dec 31 2026, the
-    // owner's yes to the accuracy list: the line that explained it is gone, and each call names its own time frame instead (the SELL badge and
-    // the Scout signals name theirs already), so two calls that differ read as answers to two questions
+    // (Dec 22, card audit; owner: 11 cards had a SELL badge over a contender BUY, "if both are right, the card should say why") each call on the
+    // card answers its own question. When two point opposite ways, one line says what each is about; only the ones that disagree are named.
+    // Words that hold all year: the SELL odds are for the year after the PPG season (2027 from one September to the next), so it names the year.
+    function pmnWhyBoth(p, t, sig) {
+      const si = sellInfo(p), has = k => (sig || []).some(x => x[0].startsWith(k)), own = [], tiles = [];   // [direction, its name, the question it answers]
+      if (si && si.flag) own.push(['SELL', 'SELL badge', `${PPG_SEASON + 1}, by his age`]);
+      if (has('ROLE RISER · BUY')) own.push(['BUY', 'Role riser', 'his trade value over the next six weeks']);
+      // (Dec 23, review) it said "his trade value usually beats similar players'" with no look at the record. It quotes the edition's own number now, and only
+      // while more than half of them gained: on half or fewer, or with no record, a hot call says nothing about his value, so nothing here needs explaining
+      const hb = Number(((sig || []).find(x => x[0].startsWith('RUNNING HOT')) || [])[3]) || 0;
+      if (hb > 50) own.push(['BUY', 'Running hot', `his points may dip, but ${hb}% like him gained on similar players' trade values`]);
+      if (has('RUNNING COLD')) own.push(['SELL', 'Running cold', 'his trade value over the next six weeks']);
+      // a HOLD under a SELL badge reads as a disagreement too
+      if (t && (t.c !== 'HOLD' || (si && si.flag))) tiles.push([t.c === 'HOLD' ? 'BUY' : t.c, `Contender ${t.c}`, 'win-now points for his price']);
+      if (t && t.r !== 'HOLD') tiles.push([t.r, `Rebuild ${t.r}`, "what he'll be worth later"]);
+      // Contender against Rebuild alone needs no line: the two tiles are the two answers
+      const L = [...own.filter(o => [...own, ...tiles].some(x => x[0] !== o[0])), ...tiles.filter(x => own.some(o => o[0] !== x[0]))];
+      if (L.length < 2) return '';
+      return `<div class="text-[11px] ${PMN_MUT} leading-snug" data-pmnwhy="${L.length}"><strong class="text-[#14181d] dark:text-[#f3f5f7]">${L.length === 2 ? 'Both can be right.' : 'These can all be right.'}</strong> ${L.map(x => `${esc(x[1])}: ${esc(x[2])}.`).join(' ')}</div>`;
+    }
     function pmnStratPanel(p) {
       const m = !p.pick ? strategyTagMap() : null, t = m && m.get(p.id);
       if (!t) return '';
       const cls = x => x === 'BUY' ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30' : x === 'SELL' ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30' : 'bg-[#e9ecf0] dark:bg-[#232933] text-[#697480] dark:text-[#98a3af] border-[#d6dbe3] dark:border-[#2e3540]';
-      const tile = (l, when, x) => `<div class="pmn-tile px-3 py-2 flex items-center justify-between gap-2"><span class="min-w-0"><span class="pmn-lbl block">${l}</span><span class="block text-[10.5px] ${PMN_MUT}">${when}</span></span><span class="px-2 py-0.5 rounded-md border text-[11px] font-extrabold ${cls(x)}">${x}</span></div>`;
+      const tile = (l, x) => `<div class="pmn-tile px-3 py-2 flex items-center justify-between gap-2"><span class="pmn-lbl">${l}</span><span class="px-2 py-0.5 rounded-md border text-[11px] font-extrabold ${cls(x)}">${x}</span></div>`;
       const trC = t.kc ? stratTrack(t.kc) : '', trR = t.kr ? stratTrack(t.kr) : '';
       return `<div class="pmn-panel p-3.5 space-y-2">
           <div class="flex items-center justify-between">${pmnLbl('Strategy call')}<span class="px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-800 dark:text-amber-300 text-[9.5px] font-bold">BETA</span></div>
-          <div class="grid grid-cols-2 gap-2">${tile('Contender', seasonDone() ? 'next season' : 'this season', t.c)}${tile('Rebuild', 'value in a year', t.r)}</div>
+          <div class="grid grid-cols-2 gap-2">${tile('Contender', t.c)}${tile('Rebuild', t.r)}</div>
+          ${pmnWhyBoth(p, t, pmnSignalList(p))}
           <details class="text-[11px] ${PMN_MUT}"><summary class="pmn-h44 flex items-center font-semibold select-none">Reasons &amp; track record</summary>
             <div class="mt-1 space-y-1.5 leading-relaxed">
               <div><strong class="text-[#14181d] dark:text-[#f3f5f7]">Contender:</strong> ${esc(t.whyC)}${trC ? `<div class="text-[10.5px] opacity-80">${esc(trC)}</div>` : ''}</div>
@@ -4765,15 +4783,15 @@
         else if (call === 'INJURY') out.push(['ROLE RISER · INJURY', `${role}, so he isn't a buy while he's out`, 'down']);
         else if (call && call !== 'BUY') out.push([`ROLE RISER · ${call}`, `${wkT}${rptNoteTxt(u) || role.slice(wkT.length) + '.'}`, 'amber']);
         else if (u) out.push(['ROLE RISER · BUY', `${role}${VG ? `; ${VG.up_beat}% of risers gained on similar players' trade values over six weeks (${VG.up_cheap_beat}% of those valued under ${VG.cheap.toLocaleString()}, ${VG.up_priced_beat}% of pricier ones; ${VG.seasons})` : ''}${ul ? `. ${ul}` : ''}`, 'up']);
-        if (h) out.push(['RUNNING HOT · HOLD', `${wkT}${h[4].toFixed(1)} PPR PPG on ${aNum(h[5].toFixed(1))}-point PPR workload: plan on fewer points${VG ? `, but don't sell on it (${VG.hot_beat}% gained on similar players' trade values over six weeks)` : ''}`, 'amber']);
+        if (h) out.push(['RUNNING HOT · HOLD', `${wkT}${h[4].toFixed(1)} PPR PPG on ${aNum(h[5].toFixed(1))}-point PPR workload: plan on fewer points${VG ? `, but don't sell on it (${VG.hot_beat}% gained on similar players' trade values over six weeks)` : ''}`, 'amber', VG ? VG.hot_beat : null]);   // its record goes along: pmnWhyBoth quotes it
         if (c) out.push(['RUNNING COLD · SELL-LEAN', `${wkT}${c[4].toFixed(1)} PPR PPG on ${aNum(c[5].toFixed(1))}-point PPR workload${VG ? `; only ${VG.cold_beat}% kept up with similar players' trade values over six weeks` : ''}`, 'down']);
       }
       return out;
     }
     function pmnSignalsPanel(p, onlyIfAny) {
-      const L = pmnSignalList(p);
+      const L = pmnSignalList(p), tags = strategyTagMap(), why = tags && tags.get(p.id) ? '' : pmnWhyBoth(p, null, L);   // with a strategy call, the line sits there
       if (!L.length && onlyIfAny) return '';
-      return `<div class="pmn-panel p-3.5 space-y-2">${pmnLbl('Scout signals')}${L.length ? `<div class="space-y-1.5">${L.map(([k, txt, tone]) => `<div class="flex items-start gap-2 text-[11px]"><span class="shrink-0 px-2 py-0.5 rounded-md font-extrabold text-[10.5px] ${PMN_TONE[tone]}">${k}</span><span class="${PMN_MUT} leading-snug pt-0.5">${esc(txt)}</span></div>`).join('')}</div>` : `<div class="text-xs ${PMN_MUT}">No Scout signals on him right now.</div>`}</div>`;
+      return `<div class="pmn-panel p-3.5 space-y-2">${pmnLbl('Scout signals')}${L.length ? `<div class="space-y-1.5">${L.map(([k, txt, tone]) => `<div class="flex items-start gap-2 text-[11px]"><span class="shrink-0 px-2 py-0.5 rounded-md font-extrabold text-[10.5px] ${PMN_TONE[tone]}">${k}</span><span class="${PMN_MUT} leading-snug pt-0.5">${esc(txt)}</span></div>`).join('')}</div>${why}` : `<div class="text-xs ${PMN_MUT}">No Scout signals on him right now.</div>`}</div>`;
     }
     // the Tate-style line chart: gridlines, soft fill, labeled first / last point
     function pmnCurveSvg(pts, opts = {}) {
@@ -12119,7 +12137,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
-      ['Jan 11', 'The last ten cuts from the list of things we checked. These waited for the season to end, because a call, a grade or a list moves with them. Trade Calc: the value adjustment is one setting for every league (KTC ×1.00, FantasyCalc ×0.15); it used to follow your league\'s own trades, and on 330 leagues those said nothing about what a league paid next, so a FantasyCalc or Blend grade can move a little. Trade Chart and player card: no rebuilder BUY on a hurt young star, and no rebuilder SELL on a receiver or tight end of 28 and up who is dearer this season: both did no better than a coin flip. The card\'s two calls now say what they are about (this season; value in a year) instead of explaining themselves when they differ. Scout and the Weekly Report: no more WATCH for a role that is still small; those risers gained as often as the BUYs. Usage Chart: WOPR vs PPG is gone, and Waiver Breakouts uses expected points at every position (as good a list for receivers and tight ends, 2011–2025). League: no 0–100 Fit score and no "Best trade fit", since the score did not pick the better partner; who has what the other needs is still there in words, and the Finder lists the teams by name.'],
+      ['Jan 11', 'The last nine cuts from the list of things we checked. These waited for the season to end, because a call, a grade or a list moves with them. Trade Calc: the value adjustment is one setting for every league (KTC ×1.00, FantasyCalc ×0.15); it used to follow your league\'s own trades, and on 330 leagues those said nothing about what a league paid next, so a FantasyCalc or Blend grade can move a little. Trade Chart and player card: no rebuilder BUY on a hurt young star, and no rebuilder SELL on a receiver or tight end of 28 and up who is dearer this season: both did no better than a coin flip. Scout and the Weekly Report: no more WATCH for a role that is still small; those risers gained as often as the BUYs. Usage Chart: WOPR vs PPG is gone, and Waiver Breakouts uses expected points at every position (as good a list for receivers and tight ends, 2011–2025). League: no 0–100 Fit score and no "Best trade fit", since the score did not pick the better partner; who has what the other needs is still there in words, and the Finder lists the teams by name.'],
       ['Jan 11', 'Scout & Waivers, Signals: new cards for the buys and sells that held up when we tested the Trade Chart\'s tags on nine summers. Contenders see who scores more this season than he costs, and who is priced for later; rebuilders see who is priced ahead of what he does. Everyone with a synced league sees the free running back who is next in line behind a starter who\'s out. The tags that didn\'t hold up have no card.'],
       ['Jan 11', 'Scout & Waivers, Rebuild: the "30d riser" chip was tested and isn\'t a reason to add a player. Free players marked like that beat similar ones a year later 44% of the time. It\'s gone; the list\'s order didn\'t change.'],
       ['Dec 31', 'Fewer things to read. We held every number and tag on the site against what really happened, and took off the ones that said nothing true, or said again what stands beside them. No ranking, projection, value, grade or call changed. Trade Calc: the Market tile, "ahead about X%", the two guesses at whether an offer gets accepted, Mixed market, the Young-core edge line, and the Finder\'s check marks and playoff-odds line. Trade Chart: the ⚡ beside the price gap (the KTC vs FC column stays). Player card: the dynasty place (it\'s in the header), PPG ahead of odds, Sources disagree, and the projected best Year 2–3 season. Stats: the WOPR column, four Usage Chart views (Role Forecast, target share, role momentum, dynasty value), the breakout filter, the kicker range and PAE. TD regression no longer says buy or sell. Scout & Waivers: the "30d riser" chip, "% of the backfield" and the filler notes (the expected points stay). League: the two buyer and seller flags (in 2,373 real trades the teams on top bought the most veterans, not the ones in the middle), Start Value, Title %, the week-by-week trend, the percents in the Team timeline and "Which source fits your league best". Weekly Report: Team trends, "also Running hot / cold", the list of quarterbacks forecast down, and D/ST in Streamers (Stats has them in your league\'s scoring). Profile Buckets: the Tier record column, the same-tier hits and misses, the Safe / Upside switch and the share image. Draft Board: "costs most" (the costs stay).'],
