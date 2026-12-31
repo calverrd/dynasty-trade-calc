@@ -1,0 +1,231 @@
+{
+ "season": 2027,
+ "updated": "2026-12-28",
+ "source": "bigboard.cc 2027 consensus big board, position pages (aggregates public analyst boards), 2026-12-28; TEs not on it are Pending in the Prospect Models (no odds until ranked)",
+ "note": "rank = OVERALL consensus big-board rank (projected overall pick), never positional rank; null = not ranked, projected from his spot on this list. Add \"pin\": true to a player to hold his rank against the weekly board; everyone else follows it. Edit this file to re-grade the class; the prospect model workflow picks it up the same day.",
+ "players": [
+  {
+   "name": "Trey'Dez Green",
+   "rank": 26,
+   "rank_src": "consensus",
+   "posrank": 1
+  },
+  {
+   "name": "Luke Dehnicke",
+   "rank": null
+  },
+  {
+   "name": "DJ Vonnahme",
+   "rank": 111,
+   "rank_src": "consensus",
+   "posrank": 4
+  },
+  {
+   "name": "Kari Ashley",
+   "rank": null
+  },
+  {
+   "name": "Luke Reynolds",
+   "rank": 49,
+   "rank_src": "consensus",
+   "posrank": 3
+  },
+  {
+   "name": "Patrick Overmyer",
+   "rank": 204,
+   "rank_src": "consensus",
+   "posrank": 13
+  },
+  {
+   "name": "Caleb Odom",
+   "rank": null
+  },
+  {
+   "name": "Eric Olsen",
+   "rank": null
+  },
+  {
+   "name": "Willie Rodriguez",
+   "rank": 146,
+   "rank_src": "consensus",
+   "posrank": 6
+  },
+  {
+   "name": "Hogan Hansen",
+   "rank": null
+  },
+  {
+   "name": "Eli Finley",
+   "rank": 174,
+   "rank_src": "consensus",
+   "posrank": 10
+  },
+  {
+   "name": "Josh Schuchts",
+   "rank": null
+  },
+  {
+   "name": "Jamari Johnson",
+   "rank": 32,
+   "rank_src": "consensus",
+   "posrank": 2
+  },
+  {
+   "name": "Cade Keith",
+   "rank": null
+  },
+  {
+   "name": "Jelani Thurman",
+   "rank": 148,
+   "rank_src": "consensus",
+   "posrank": 8
+  },
+  {
+   "name": "Benjamin Brahmer",
+   "rank": null
+  },
+  {
+   "name": "Jacob Harris",
+   "rank": 256,
+   "rank_src": "consensus",
+   "posrank": 15
+  },
+  {
+   "name": "Peter Clarke",
+   "rank": 170,
+   "rank_src": "consensus",
+   "posrank": 9
+  },
+  {
+   "name": "Elija Lofton",
+   "rank": null
+  },
+  {
+   "name": "Ethan Davis",
+   "rank": null
+  },
+  {
+   "name": "Terrance Carter",
+   "rank": 121,
+   "rank_src": "consensus",
+   "posrank": 5
+  },
+  {
+   "name": "Hunter Tipton",
+   "rank": null
+  },
+  {
+   "name": "Matt Wagner",
+   "rank": null
+  },
+  {
+   "name": "Decker DeGraaf",
+   "rank": null
+  },
+  {
+   "name": "Walker Lyons",
+   "rank": null
+  },
+  {
+   "name": "Cole Keller",
+   "rank": null
+  },
+  {
+   "name": "Randy Pittman Jr",
+   "rank": null
+  },
+  {
+   "name": "Brett Norfleet",
+   "rank": null
+  },
+  {
+   "name": "Garrett Oakley",
+   "rank": null
+  },
+  {
+   "name": "Mason Mini",
+   "rank": null
+  },
+  {
+   "name": "Benji Blackburn",
+   "rank": null
+  },
+  {
+   "name": "Hunter Andrews",
+   "rank": null
+  },
+  {
+   "name": "Dylan Wade",
+   "rank": null
+  },
+  {
+   "name": "Lawson Luckie",
+   "rank": 176,
+   "rank_src": "consensus",
+   "posrank": 11
+  },
+  {
+   "name": "Dorian Fleming",
+   "rank": null
+  },
+  {
+   "name": "Christian Bentancur",
+   "rank": null
+  },
+  {
+   "name": "Jeron Askren",
+   "rank": null
+  },
+  {
+   "name": "Jeremiah Hasley",
+   "rank": 246,
+   "rank_src": "consensus",
+   "posrank": 14
+  },
+  {
+   "name": "Luke Harpring",
+   "rank": null
+  },
+  {
+   "name": "Jaden Reddell",
+   "rank": null
+  },
+  {
+   "name": "Landen Thomas",
+   "rank": null
+  },
+  {
+   "name": "Dorian Thomas",
+   "rank": null
+  },
+  {
+   "name": "Jayvontay Conner",
+   "rank": null
+  },
+  {
+   "name": "Jaleel Skinner",
+   "rank": null
+  },
+  {
+   "name": "Juice Vereen",
+   "rank": null
+  },
+  {
+   "name": "Andrew Rappleyea",
+   "rank": 182,
+   "rank_src": "consensus",
+   "posrank": 12
+  },
+  {
+   "name": "Rocky Beers",
+   "rank": 147,
+   "rank_src": "consensus",
+   "posrank": 7
+  },
+  {
+   "name": "Chris Corbo",
+   "rank": null,
+   "added": "2026-12-10"
+  }
+ ]
+}

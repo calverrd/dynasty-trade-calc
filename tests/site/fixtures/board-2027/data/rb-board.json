@@ -1,0 +1,319 @@
+{
+ "season": 2027,
+ "updated": "2026-12-28",
+ "source": "bigboard.cc 2027 consensus big board, position pages (aggregates public analyst boards), 2026-12-28; RBs not on it are Pending in the Prospect Models (no odds until ranked)",
+ "note": "rank = OVERALL consensus big-board rank (projected overall pick), never positional rank; null = not ranked, projected from his spot on this list. Add \"pin\": true to a player to hold his rank against the weekly board; everyone else follows it. Edit this file to re-grade the class; the prospect model workflow picks it up the same day.",
+ "players": [
+  {
+   "name": "Jadan Baugh",
+   "rank": 19,
+   "rank_src": "consensus",
+   "posrank": 1
+  },
+  {
+   "name": "J'Koby Williams",
+   "rank": 200,
+   "rank_src": "consensus",
+   "posrank": 18
+  },
+  {
+   "name": "Wayshawn Parker",
+   "rank": 77,
+   "rank_src": "consensus",
+   "posrank": 3
+  },
+  {
+   "name": "Ahmad Hardy",
+   "rank": 83,
+   "rank_src": "consensus",
+   "posrank": 4
+  },
+  {
+   "name": "Kewan Lacy",
+   "rank": 57,
+   "rank_src": "consensus",
+   "posrank": 2
+  },
+  {
+   "name": "Jahiem White",
+   "rank": null
+  },
+  {
+   "name": "Dylan Riley",
+   "rank": 104,
+   "rank_src": "consensus",
+   "posrank": 8
+  },
+  {
+   "name": "Antwan Raymond",
+   "rank": 173,
+   "rank_src": "consensus",
+   "posrank": 14
+  },
+  {
+   "name": "Turbo Richard",
+   "rank": null
+  },
+  {
+   "name": "Isaac Brown",
+   "rank": 95,
+   "rank_src": "consensus",
+   "posrank": 6
+  },
+  {
+   "name": "Cameron Dickey",
+   "rank": null
+  },
+  {
+   "name": "Micah Ford",
+   "rank": null
+  },
+  {
+   "name": "Dilin Jones",
+   "rank": null
+  },
+  {
+   "name": "Jeremy Payne",
+   "rank": null
+  },
+  {
+   "name": "Cam Cook",
+   "rank": 189,
+   "rank_src": "consensus",
+   "posrank": 16
+  },
+  {
+   "name": "Chauncey Bowens",
+   "rank": null
+  },
+  {
+   "name": "DeSean Bishop",
+   "rank": 128,
+   "rank_src": "consensus",
+   "posrank": 10
+  },
+  {
+   "name": "Wayne Knight",
+   "rank": 196,
+   "rank_src": "consensus",
+   "posrank": 17
+  },
+  {
+   "name": "Rodney Fields Jr",
+   "rank": null
+  },
+  {
+   "name": "Mark Fletcher Jr",
+   "rank": 127,
+   "rank_src": "consensus",
+   "posrank": 9
+  },
+  {
+   "name": "Fluff Bothwell",
+   "rank": null
+  },
+  {
+   "name": "Nate Frazier",
+   "rank": 100,
+   "rank_src": "consensus",
+   "posrank": 7
+  },
+  {
+   "name": "Justice Haynes",
+   "rank": 152,
+   "rank_src": "consensus",
+   "posrank": 11
+  },
+  {
+   "name": "LJ Martin",
+   "rank": 94,
+   "rank_src": "consensus",
+   "posrank": 5
+  },
+  {
+   "name": "Jamal Roberts",
+   "rank": 257,
+   "rank_src": "consensus",
+   "posrank": 21
+  },
+  {
+   "name": "Adam Mohammed",
+   "rank": null
+  },
+  {
+   "name": "Fame Ijeboi",
+   "rank": null
+  },
+  {
+   "name": "Xavier Robinson",
+   "rank": null
+  },
+  {
+   "name": "Yasin Willis",
+   "rank": null
+  },
+  {
+   "name": "Daylan Smothers",
+   "rank": 181,
+   "rank_src": "consensus",
+   "posrank": 15
+  },
+  {
+   "name": "Kendrick Raphael",
+   "rank": null
+  },
+  {
+   "name": "Will Henderson III",
+   "rank": null
+  },
+  {
+   "name": "Nykahi Davenport",
+   "rank": null
+  },
+  {
+   "name": "Jordan Marshall",
+   "rank": null
+  },
+  {
+   "name": "Kam Davis",
+   "rank": null
+  },
+  {
+   "name": "Darius Taylor",
+   "rank": null
+  },
+  {
+   "name": "Khobie Martin",
+   "rank": null
+  },
+  {
+   "name": "Caleb Komolafe",
+   "rank": null
+  },
+  {
+   "name": "Telly Johnson Jr",
+   "rank": null
+  },
+  {
+   "name": "Sire Gaines",
+   "rank": null
+  },
+  {
+   "name": "Jai'Den Thomas",
+   "rank": null
+  },
+  {
+   "name": "Cole Tabb",
+   "rank": 154,
+   "rank_src": "consensus",
+   "posrank": 12
+  },
+  {
+   "name": "Matthew Fuller",
+   "rank": null
+  },
+  {
+   "name": "Kamari Moulton",
+   "rank": null
+  },
+  {
+   "name": "Aneyas Williams",
+   "rank": null
+  },
+  {
+   "name": "Evan Dickens",
+   "rank": null
+  },
+  {
+   "name": "Jekail Middlebrook",
+   "rank": null
+  },
+  {
+   "name": "Peyton Lewis",
+   "rank": null
+  },
+  {
+   "name": "Aiden Flora",
+   "rank": null
+  },
+  {
+   "name": "King Miller",
+   "rank": null
+  },
+  {
+   "name": "Joe Jackson",
+   "rank": null
+  },
+  {
+   "name": "Kaden Feagin",
+   "rank": null
+  },
+  {
+   "name": "CJ Baxter",
+   "rank": null
+  },
+  {
+   "name": "Dylan Edwards",
+   "rank": null
+  },
+  {
+   "name": "Duke Watson",
+   "rank": null
+  },
+  {
+   "name": "Dwight Phillips Jr",
+   "rank": null
+  },
+  {
+   "name": "Raleek Brown",
+   "rank": 169,
+   "rank_src": "consensus",
+   "posrank": 13
+  },
+  {
+   "name": "Tre Wisner",
+   "rank": null
+  },
+  {
+   "name": "Jayden Scott",
+   "rank": null
+  },
+  {
+   "name": "Carson Hansen",
+   "rank": null
+  },
+  {
+   "name": "Keyjuan Brown",
+   "rank": 241,
+   "rank_src": "consensus",
+   "posrank": 20
+  },
+  {
+   "name": "Malachi Hosley",
+   "rank": null
+  },
+  {
+   "name": "Camryn Edwards",
+   "rank": null
+  },
+  {
+   "name": "Jeremiah Cobb",
+   "rank": null
+  },
+  {
+   "name": "Jason Patterson",
+   "rank": null
+  },
+  {
+   "name": "Bryson Donelson",
+   "rank": null
+  },
+  {
+   "name": "Eli Gillman",
+   "rank": 223,
+   "rank_src": "consensus",
+   "posrank": 19,
+   "added": "2026-12-24"
+  }
+ ]
+}

@@ -26,6 +26,8 @@ What the Summary's table says about a check that failed on a daily run:
 
 **Which look.** Since Dec 30 2026 New layout is on for everybody, so a check opens the pages that way too. `LOOK=old` in front runs any check with it switched off (`look.mjs`). `check_header.mjs` part D always does: it measures the phone's old header.
 
+**The board before the draft:** `check_draft_live`, `check_draft_night`, `check_draft_board` and `check_prospects` type picks into a board. Once the class has a real pick they run on the last board before it, in `fixtures/board-<year>`, on either kind of prices. `node tests/site/prices.mjs board` saves it: after any rebuild of the 2.0 files, and by the week of the draft (it refuses afterwards).
+
 **Moving the saved prices up:** `node tests/site/prices.mjs save`, then commit the `fixtures/prices-<day>` folder. It refuses a set from mixed days. Do it when the 2027 rookies join KTC (around Feb 17), and whenever
 the Summary of a run says the saved day is missing players that matter. `save <commit>` takes an older day's.
 
