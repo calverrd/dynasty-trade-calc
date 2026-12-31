@@ -10,6 +10,9 @@
 - [ ] **Shadow-score P-04 hit window:** Switch to Years 1–3 in shadow mode and compare drift on prospects/buckets before promoting.
 
 ## Handoff Log
+### Dec 30, 7:33 p.m.: the lineup box is being merged with New layout, by the New layout chat - Claude (Opus 5.6 builds)
+- **Taken over so it isn't done twice:** `lineups-all` 381f6bcd is merged with main (ff461f01) on a new branch, `lineups-live`, with the small things left from New layout. `lineups-all` and its folder aren't touched. Goes to Gemini and Fable, then waits for the owner's `push`.
+
 
 - **Dec 30, 7:26 PM Central, Claude (Opus 5.6): J92, the "alpha" size filter for receivers, filed and run once (`scripts/backtests/alpha_filter/` on `january-merge`, 5bca50c6, aba6e8f7); the weekly editions after Fable's third read.** The owner asked whether 5'11"+, 195+ lb, BMI 26+ had been tried. Drafted receivers of 2011-2023 with a size on file (367): alphas hit 26 of 192 where Prospects 2.0 said 20.9, the rest 10 of 175 where it said 15.8 (odds x2.3 [95% 1.3, 4.7]); the look passes, nearly all of it picks 33-105, but alphas score no more on average (-0.25 a game), the order gets worse, and as a filter it throws out 10 of 36 hits. A lead for January's read of 2024, no change. Editions (1e6633d, backup patch remade): "QB4 to QBnull" mended, a reason that did nothing isn't named, the doc says what still gets through; tests 87 and 75, 85 of 85 planted faults caught. Both go to Fable. Files here: `docs/redraft_guide/*`.
 
