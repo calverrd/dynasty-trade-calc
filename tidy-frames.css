@@ -98,7 +98,7 @@ html.nl[class].tidy-fr.tidy :is(#wrmYlo, #wrmYhi) { flex: 1 1 auto; min-width: m
 html.nl[class].tidy-fr .bk-fold { border-color: var(--ob-border); background: var(--ob-inset); }
 html.nl[class].tidy-fr :is(#wrmModalPanel, #outcomeModalPanel) { border: 1px solid var(--ob-border) !important; background: var(--ob-lit), var(--ob-solid) !important; box-shadow: var(--ob-highlight), var(--ob-shadow) !important; }
 
-html.nl[class].tidy-fr #rows .pk-edit { border-color: transparent; background: var(--ob-inset); }
+html.nl[class].tidy-fr :is(#rows, #btRows) .pk-edit { border-color: transparent; background: var(--ob-inset); }
 /* ---- Prospects' and Rookies 2.0's rows, on a phone ---- */
 @media (max-width: 1023.98px) { html.nl[class].tidy-fr :is(.bt-list tr.bt-row, .rk-list tr.rk-row) { border-color: var(--ob-border); background: var(--ob-inset); } }
 @media (max-width: 639.98px) { html.nl[class].tidy-fr :is(#rows > tr[data-open], #wrmOut tbody > tr, #wrmClass tbody > tr) { border-color: var(--ob-border) !important; background: var(--ob-inset) !important; } }

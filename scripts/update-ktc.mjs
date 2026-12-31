@@ -394,6 +394,13 @@ export function parseCsv(text) {
 }
 export const nnDraft = (s) => String(s || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
   .replace(/['’.]/g, "").replace(/\b(jr|sr|ii|iii|iv|v)\b/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+// Is the draft all there? The pages count a player the file lacks as undrafted once it is, so a file saved with the first Round 7 pick in it mustn't say so (Fable, Dec 30 2026). Yes once Round 7 is in and the
+// last pick is the same as in the file saved before it (the next run settles it). A file from before `last` was written counts as whole when it has a Round 7 pick
+export function draftWhole(now, prev) {
+  if (now.rounds < 7) return false; if (!prev || Number(prev.season) !== now.season) return false;
+  if (prev.last == null) return Object.values(prev.picks || {}).some((v) => v && v.rd >= 7);
+  return prev.last === now.last;
+}
 async function writeDraft() {
   try {
     const res = await fetch(DRAFT_CSV, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(TIMEOUT_MS) });
@@ -402,16 +409,19 @@ async function writeDraft() {
     const h = rows[0], ix = (k) => h.indexOf(k);
     const data = rows.slice(1).filter((r) => r.length >= h.length - 1);
     const season = Math.max(...data.map((r) => Number(r[ix("season")]) || 0));
-    const picks = {};
+    const picks = {}; let last = 0, rounds = 0;
     for (const r of data) {
+      if (Number(r[ix("season")]) === season) { last = Math.max(last, Number(r[ix("pick")]) || 0); rounds = Math.max(rounds, Number(r[ix("round")]) || 0); }
       if (Number(r[ix("season")]) !== season || !["QB", "RB", "WR", "TE"].includes(r[ix("position")])) continue;
       picks[`${nnDraft(r[ix("pfr_player_name")])}|${r[ix("position")]}`] = { pick: Number(r[ix("pick")]), rd: Number(r[ix("round")]) };
     }
     const n = Object.keys(picks).length;
     // nflverse can list a new year with only a few rows early; keep the old file until the draft is really there
     if (n < MIN_DRAFT_PICKS) { console.warn(`Skipped ${DRAFT_OUT}: the ${season} draft has only ${n} QB/RB/WR/TE picks`); return; }
-    writeAtomic(DRAFT_OUT, JSON.stringify({ season, updatedAt: new Date().toISOString(), picks }) + "\n");
-    console.log(`Wrote ${DRAFT_OUT}: ${season} draft, ${Object.keys(picks).length} QB/RB/WR/TE picks`);
+    let prev = null; try { prev = JSON.parse(readFileSync(DRAFT_OUT, "utf8")); } catch { /* the first one */ }
+    const whole = draftWhole({ season, last, rounds }, prev);
+    writeAtomic(DRAFT_OUT, JSON.stringify({ season, updatedAt: new Date().toISOString(), last, whole, picks }) + "\n");
+    console.log(`Wrote ${DRAFT_OUT}: ${season} draft, ${Object.keys(picks).length} QB/RB/WR/TE picks, the last #${last}${whole ? "" : " (not settled yet)"}`);
   } catch (e) {
     console.warn(`Draft picks download failed (${e.message}); keeping the old ${DRAFT_OUT}`);
   }

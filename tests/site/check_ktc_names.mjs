@@ -3,7 +3,8 @@
 // build_context.py), (2) the six spellings that left KTC players
 // without a Sleeper ID on Dec 13 2026 now match, (3) ordinary players still match, (4) two-way players get a names-file
 // entry under their offensive position, (5) yesterday's IDs fill today's misses only while Sleeper still lists them at that
-// position (Dec 14, TC-C3), (6) the names file's 5th column, a rookie's class (Dec 24). Usage: node tests/site/check_ktc_names.mjs [repo root]
+// position (Dec 14, TC-C3), (6) the names file's 5th column, a rookie's class (Dec 24). (7) when the draft file
+// counts as the whole draft (Dec 30): Round 7 is in and nothing was added since the file before. Usage: node tests/site/check_ktc_names.mjs [repo root]
 import fs from 'fs'; import path from 'path'; import { pathToFileURL } from 'url';
 const ROOT = path.resolve(process.argv[2] || '.');
 const job = await import(pathToFileURL(path.join(ROOT, 'scripts/update-ktc.mjs')).href);
@@ -71,6 +72,12 @@ const kept = typeof job.keepPrevIds === 'function' ? job.keepPrevIds(miss, prev,
 check('yesterday\'s ID kept when today\'s list still has it at his position (TE; the two-way WR)', kept && miss[0].sleeperId === 's1' && miss[1].sleeperId === 's6', JSON.stringify(miss.slice(0, 2)));
 check('yesterday\'s ID dropped when it is gone from today\'s list, or there under another position (IDP only)', kept && !miss[2].sleeperId && !miss[3].sleeperId && kept.dropped === 2, JSON.stringify({ kept, a: miss[2].sleeperId, b: miss[3].sleeperId }));
 check('a match found today is never replaced by yesterday\'s', miss[4].sleeperId === 's11' && kept && kept.filled === 2, JSON.stringify({ id: miss[4].sleeperId, kept }));
+
+// 7. the draft file: is the draft all there?
+{ const now = (last, rounds) => ({ season: 2027, last, rounds }), was = (last, x = {}) => ({ season: 2027, last, whole: false, picks: {}, ...x }), W = job.draftWhole;
+  check('the draft file isn\'t whole before Round 7, nor the first time Round 7 is in, nor while picks are still being added', !W(now(180, 5), was(180)) && !W(now(230, 7), null) && !W(now(230, 7), { season: 2026, last: 230, whole: true, picks: {} }) && !W(now(230, 7), was(224)) && !W(now(255, 7), was(230, { whole: true })), 'one of them counted as whole');
+  check('... and is once a run finds nothing added', W(now(255, 7), was(255)) && W(now(255, 7), was(255, { whole: true })), 'not whole');
+  check('a file from before this was written: whole with a Round 7 pick, not without', W({ season: 2026, last: 257, rounds: 7 }, { season: 2026, picks: { 'a b|WR': { pick: 250, rd: 7 } } }) && !W({ season: 2026, last: 257, rounds: 7 }, { season: 2026, picks: { 'a b|WR': { pick: 100, rd: 3 } } }), 'wrong'); }
 
 console.log(`## KTC name matching: ${fails.length ? `${fails.length} failed` : `all ${ok.length} passed`}`);
 fails.forEach(f => console.log(`- FAIL ${f}`));

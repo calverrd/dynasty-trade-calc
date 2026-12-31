@@ -60,10 +60,11 @@
   /* (Dec 23) Here because every page loads this file before it asks for anything. One request lost on a weak signal left
      its part of the page empty, or saying there was nothing to show ("No completed trades found"). A read gets two more
      tries, after 0.7 and then 2 seconds, when the connection drops, the server is busy (429, 5xx), or nothing has come
-     back in 20 seconds (a phone leaving its Wi-Fi: "Loading" stayed up until the browser gave up). A 404 is an answer. */
+     back in 20 seconds (a phone leaving its Wi-Fi: "Loading" stayed up until the browser gave up). A 404 is an answer.
+     (Dec 30) A caller with a clock of its own says `once: true` and gets one try: draft-feed.js, which waits five minutes when Wikipedia says no. */
   var ask = window.fetch;
   if (ask) window.fetch = function (u, o) {
-    var read = !(o && o.method && !/^(get|head)$/i.test(o.method)), left = read ? 2 : 0;
+    var read = !(o && (o.once || o.method && !/^(get|head)$/i.test(o.method))), left = read ? 2 : 0;
     function later() { return new Promise(function (z) { setTimeout(z, left-- === 2 ? 700 : 2000); }).then(go); }
     function go() {
       var c = read && !(o && o.signal) && window.AbortController ? new AbortController() : null;

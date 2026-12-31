@@ -26,6 +26,9 @@
 <script src="./newlook.js"></script>
 <script src="./tidy-frames.js"></script>
 <script src="./beta-classes.js"></script>
+<script src="./draft-picks.js"></script>
+<script src="./draft-feed.js"></script>
+<script src="./beta-odds.js"></script>
   <style>
     body { font-family: 'Montserrat', system-ui, -apple-system, sans-serif; }
     button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
@@ -54,10 +57,13 @@
     /* (Dec 21, owner: "nest this under the prospects tab as a Prospects 2.0 Beta") the beta tab: its own section, New look
        only, and the rest of the page hidden while it is open. Everything in it is prefixed bt- so no live rule reaches it */
     #beta { display: none; }
-    html.nl main[data-prsub="beta"] > :not(header):not(#prNlTabs):not(#beta) { display: none; }
+    html.nl main[data-prsub="beta"] > :not(header):not(#prNlTabs):not(#beta):not(#dq) { display: none; }
     html.nl main[data-prsub="beta"] > #beta { display: block; }
     #beta :is(select, input, .bt-btn) { min-height: 44px; border-radius: 12px; }
     #beta .bt-name { min-height: 44px; }
+    html.nl tr[data-editor] :is(button, input[type="number"]) { min-height: 44px; }
+    #dq :is(button, input:not([type="checkbox"])) { min-height: 44px; } #dq [data-dq] { min-width: 44px; }
+    main[data-prsub="tiers"] #dq { display: none; }
     .bt-heat td { text-align: right; padding: 8px; font-variant-numeric: tabular-nums; }
     .bt-heat td.bt-t { text-align: left; min-width: 15rem; padding-left: 2px; }
     .bt-heat .bt-gap { border-left: 6px solid #fff; } .dark .bt-heat .bt-gap { border-left-color: #0f172a; }
@@ -75,6 +81,9 @@
       .bt-list td[data-c="b2"]::before { content: 'Proj best 2 '; font-size: 11px; color: #64748b; } :is(.bt-list, .bt-list tr)[data-one] td[data-c="b2"]::before { content: 'Proj best season '; }
       .dark .bt-list td[data-c="b2"]::before { color: #94a3b8; }
       .bt-list .pr-esbwrap { width: 100%; }
+      .bt-list .pk-edit { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 12px; margin: 0; border: 1px solid #d6dbe3; border-radius: 12px; background: #fff; text-decoration: none; }
+      .dark .bt-list .pk-edit { border-color: #2e3540; background: #111418; }
+      .bt-list tr[data-editor], .bt-list tr[data-editor] > td { display: block; }
       .bt-list tr.bt-more, .bt-list tr.bt-more > td { display: block; }
       .bt-heat tr { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); padding: 12px 0 6px; }
       .bt-heat td { padding: 6px 2px; text-align: center; } .bt-heat .bt-gap, .dark .bt-heat .bt-gap { border-left: 0; }
@@ -102,19 +111,21 @@
       html.nl #rows > tr[data-open] > td[data-c="b2"] { grid-area: b2; text-align: right; }
       html.nl #rows > tr[data-open] > td[data-c="post"] { grid-area: post; }
       html.nl #rows > tr[data-open] > td[data-c="res"] { grid-area: res; }
-      html.nl #rows > tr[data-open]:not([data-past]) > td[data-c="post"], html.nl #rows > tr[data-past] > td[data-c="odds"] { display: none; }
+      html.nl #rows > tr[data-open]:not([data-past], [data-made]) > td[data-c="post"], html.nl #rows > tr:is([data-past], [data-made]) > td[data-c="odds"] { display: none; }
       html.nl #rows > tr[data-open] > td[data-c="b2"]::before { content: 'Proj best 2 '; font-size: 10px; color: #64748b; }
       html.nl #rows:not([data-drafted="1"]) > tr[data-open]:not([data-past]) > td[data-c="odds"]::before { content: 'Pre-draft odds (move with the board)'; display: block; font-size: 10px; font-weight: 700; color: #64748b; margin-bottom: 2px; }
       html.nl #rows > tr[data-past] > td[data-c="post"]::before { content: 'Post-draft odds (locked at the pick)'; display: block; font-size: 10px; font-weight: 700; color: #64748b; margin-bottom: 2px; }
+      html.nl #rows > tr[data-made] > td[data-c="post"]::before { content: 'Odds at his real pick'; display: block; font-size: 11px; font-weight: 700; color: #64748b; margin-bottom: 2px; }
       html.nl #rows td[data-c="tier"] > div { display: none; }
       /* (Dec 14) phones: the odds bar gets its own full-width row in the card */
       html.nl #rows > tr[data-open] { grid-template-areas: "pos name name" "odds odds odds" "tier b2 pick"; }
       html.nl #rows > tr[data-past] { grid-template-areas: "pos name name" "post post post" "tier b2 pick" "res res res"; }
+      html.nl #rows > tr[data-made] { grid-template-areas: "pos name name" "post post post" "tier b2 pick"; }
       html.nl #rows > tr[data-open] > td[data-c="odds"] { text-align: left; }
       html.nl #rows .pr-esbwrap { width: 100%; }
-      html.nl #rows .pk-edit { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; margin: 0; border: 1px solid #d6dbe3; border-radius: 12px; background: #fff; text-decoration: none; }
+      html.nl #rows .pk-edit { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 12px; margin: 0; border: 1px solid #d6dbe3; border-radius: 12px; background: #fff; text-decoration: none; }
       html.nl.dark #rows .pk-edit { border-color: #2e3540; background: #111418; }
-      html.nl #rows [data-reset] { min-width: 44px; min-height: 44px; }   /* (Dec 14, Gemini) 44 px like every other control */
+      html.nl :is(#rows, #btRows) :is([data-reset], .pk-small) { min-width: 44px; min-height: 44px; }   /* (Dec 14, Gemini) 44 px like every other control */
       html.nl #rows > tr[data-editor], html.nl #rows > tr[data-detail] { margin-top: 4px; border-radius: 12px; }
       html.nl #rows > tr[data-detail] > td { padding: 12px !important; }
     }
@@ -134,6 +145,30 @@
         <p><strong>Tiers:</strong> Blue Chip 70%+, Cornerstone 40&ndash;70%, Contributor 20&ndash;40%, Upside 10&ndash;20%, Longshot under 10%. TEs and QBs use four: Blue Chip 50%+, Cornerstone 25&ndash;50%, Upside 10&ndash;25%, Longshot under 10%.</p>
         <p><strong>Pending</strong> means the consensus big board does not place him inside the draft yet, so the model has no slot to work with. Tap <em>No board slot</em> to give him a pick and see his odds.</p>
         <p><strong>Tap a projected pick to change it.</strong> The odds are recalculated with the model's own formula; a WR's odds also depend on how many WRs go before him, so moving one WR can move the others. Edits stay in this browser only. Under a QB's name is the model's rushing type (Pocket, Scramble or Konami); it doesn't change the odds.</p>
+      </div>
+    </details>
+
+    <!-- (Dec 30, owner: "Can I have the option of updating player draft picks as the draft goes on?") the real picks, typed in as they're made; one rule for both lists here and the Draft Board (draft-picks.js) -->
+    <details id="dq" class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm">
+      <summary class="cursor-pointer px-4 py-3 font-bold">Draft night: enter the real picks <span id="dqSum" class="ml-1 text-xs font-normal text-slate-500 dark:text-slate-400"></span> <span id="dqLook" class="text-xs font-semibold text-amber-700 dark:text-amber-300"></span></summary>
+      <div class="px-4 pb-4 space-y-3">
+        <p class="text-xs text-slate-600 dark:text-slate-300">Set the pick number, type a few letters of his name and tap him. Both lists here and the Draft Board work his odds out again right away. What you enter stays on this device. With this box open it works without a signal, until the page is reloaded.</p>
+        <p id="dqSave" class="text-xs font-semibold text-rose-600 dark:text-rose-400" hidden>This browser isn’t saving what you enter: it counts while the page stays open, and a reload will lose it.</p>
+        <div id="dqLive" class="text-xs text-slate-600 dark:text-slate-300 space-y-1" hidden><p id="dqLiveSay"></p><p id="dqLost" hidden></p>
+          <label class="flex items-start gap-2"><input id="dqFeed" type="checkbox" class="mt-0.5 w-5 h-5 shrink-0"><span><strong>Use the live picks.</strong> From <a id="dqWiki" class="underline" target="_blank" rel="noopener">Wikipedia</a>’s page for the draft (CC BY-SA). Anyone can edit it, so a wrong pick can turn up there: enter the right one and yours counts.</span></label></div>
+        <p id="dqFile" class="text-xs text-slate-600 dark:text-slate-300" hidden></p>
+        <div class="flex flex-wrap items-end gap-2">
+          <div><label for="dqN" class="block text-xs font-semibold mb-1">Pick</label><div class="flex gap-1">
+            <button type="button" data-dq="-1" aria-label="One pick earlier" class="rounded-lg border border-slate-300 dark:border-slate-700 font-bold">−</button>
+            <input id="dqN" type="number" inputmode="numeric" min="1" step="1" class="w-16 px-2 rounded-lg text-base tabular-nums text-center bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700">
+            <button type="button" data-dq="1" aria-label="One pick later" class="rounded-lg border border-slate-300 dark:border-slate-700 font-bold">+</button></div></div>
+          <div class="flex-1 min-w-[11rem]"><label for="dqQ" class="block text-xs font-semibold mb-1">Player</label><input id="dqQ" type="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="A few letters of his name" class="w-full px-3 rounded-lg text-base bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700"></div>
+        </div>
+        <div id="dqHits" class="space-y-1.5"></div>
+        <p id="dqSay" role="status" class="text-xs font-semibold"></p>
+        <label class="flex items-start gap-2 text-xs"><input id="dqAll" type="checkbox" class="mt-0.5 w-5 h-5 shrink-0"><span><strong>I’m entering every pick.</strong> A man I haven’t entered is still there, so once his projected pick has passed he counts as going next. Leave it off if you only enter some of them.</span></label>
+        <div id="dqOverRow" hidden><label class="flex items-start gap-2 text-xs"><input id="dqOver" type="checkbox" class="mt-0.5 w-5 h-5 shrink-0"><span><strong>The draft is over.</strong> <span id="dqOverSay"></span></span></label></div>
+        <div id="dqLog"></div>
       </div>
     </details>
 
@@ -311,7 +346,7 @@
     }
     // Odds at a given pick with the file's own model. WR: rank among the class's WRs (the file's log_rank is log(rank + 2)).
     // Returns [headline %, second %] or null. Checked against every row the file scored itself (see the patch handoff).
-    function pmOdds(pos, r, pick, wrRank) {
+    function pmOdds(pos, r, pick, wrRank, made) {
       const P = PM[pos]; if (!P || P.bad || !r || !pick) return null; const M = P.d.model;
       const lin = (m, zs) => m.intercept + m.coef.reduce((t, c, i) => t + c * zs[i], 0), zz = xs => xs.map((x, i) => (x - M.mu[i]) / M.sd[i]);
       if (pos === 'WR') { if (!wrRank) return null; const z = zz([Math.log(wrRank + 2), r.ed ? 1 : 0, r.eb ? 1 : 0]);
@@ -321,7 +356,7 @@
       if (pos === 'RB') {   // (Dec 9) a third input when the file has it: no Combine forty (1) / ran one (0), Day 3 picks only (after model.d3_from); before the Combine, its expected value at this pick
         const nf0 = r.nf != null ? r.nf : M.nf ? sig(M.nf.intercept + M.nf.coef * Math.log(pick)) : 0;
         // drafted (r.pk): Day 3 or not. A projected pick fades in over model.d3_ramp (90-120), as in rbte_model.py (R15-03)
-        const rp = M.d3_ramp, d3 = r.pk == null && rp ? Math.min(1, Math.max(0, (pick - rp[0]) / (rp[1] - rp[0]))) : (pick > (M.d3_from || 105) ? 1 : 0);
+        const rp = M.d3_ramp, d3 = r.pk == null && !made && rp ? Math.min(1, Math.max(0, (pick - rp[0]) / (rp[1] - rp[0]))) : (pick > (M.d3_from || 105) ? 1 : 0);
         const nf = (M.cols || []).includes('nf_d3') ? nf0 * d3 : null;
         const z = zz([Math.log(pick), r.rs != null ? r.rs / 100 : M.impute[1], ...(nf != null ? [nf] : [])]), s = lin(M, z); return [100 * sig(M.calib.up.coef * s + M.calib.up.intercept), 100 * sig(M.calib.safe.coef * s + M.calib.safe.intercept)]; }
       if (pos === 'QB') { const z = zz([Math.log(pick), r.cs != null ? r.cs / 100 : M.impute[1]]); return [100 * sig(lin(M.up, z)), 100 * sig(lin(M.safe, z))]; }
@@ -338,38 +373,48 @@
       return null;
     }
     const tierOf = (pos, v) => { const t = PM[pos] && PM[pos].tiers.find(t => v >= t.min && (v < t.max || t.max >= 100)); return t ? t.name : null; };
-    // pick overrides (this browser only)
-    // (Dec 14, Gemini Prospects audit) saved as { season, picks }, and read back only for the class on the page, so a player
-    // who goes back to school (or a later prospect with the same name) never inherits last year's edit. A flat object is
-    // from before Dec 14, when the page had only ever shown the 2027 class (it opened Nov 24, 2026), so it counts as 2027.
-    const OV_KEY = 'dtc_pros_pick_v1', OV_LEGACY_SEASON = 2027;
-    let OV = {};
-    try { const o = JSON.parse(localStorage.getItem(OV_KEY) || '{}') || {}; const flat = !('picks' in o) && !('season' in o);
-      OV = (flat ? OV_LEGACY_SEASON : o.season) === SEASON ? ((flat ? o : o.picks) || {}) : {}; } catch (e) { OV = {}; }
-    const saveOV = () => { try { localStorage.setItem(OV_KEY, JSON.stringify({ season: SEASON, picks: OV })); } catch (e) {} };
-    const okey = p => p.pos + '|' + nnk(p.n);
-    function nnk(x) { return nn(x); }
-    const nn = s => String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/['’.]/g, '').replace(/\b(jr|sr|ii|iii|iv|v)\b/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
-    let WR_EDS = [];   // the WRs with an edited pick, set in computeDC (so recompute() alone keeps it current)
+    // The picks typed on this device (draft-picks.js: what-ifs, and the real ones on draft night), kept per class so a player who goes back to school, or a later prospect with the same name, never
+    // inherits last year's edit (Dec 14, Gemini Prospects audit). ST: where each man of the class stands, worked out again in computeDC; the Draft Board reads the same file and the same rule.
+    const DP = window.draftPicks, OV_KEY = DP.KEY, nn = DP.nn, okey = p => DP.key(p.pos, p.n);
+    let { picks: OV, made: MADE, all: ALL, over: OVER } = DP.read(SEASON), ST = null, SAVED = true, LOST = [], FEED = null;
+    // one change at a time, each made on what the browser holds now, not on this tab's older copy: with the page open twice, the tab that was busy when the other saved used to write its own list over the other's picks (Fable, Dec 30).
+    // A browser that won't save has nothing newer to read, so there the page's own copy goes on
+    const newest = () => { if (SAVED) ({ picks: OV, made: MADE, all: ALL, over: OVER } = DP.read(SEASON)); };
+    const change = f => { newest(); f(); SAVED = DP.write(SEASON, { picks: OV, made: MADE, all: ALL, over: OVER }); };
+    // the live picks (draft-feed.js), matched to every name of the class these lists have
+    const FD = window.draftFeed;
+    function liveNow() {
+      LOST = []; const feed = FEED = FD && FD.read(SEASON); if (!feed) return null; const men = D.pros.map(p => ({ pos: p.pos, k: ck(p.n) }));
+      Object.entries(PM).forEach(([pos, P]) => Object.values(P.cur).forEach(r => men.push({ pos, k: ck(r.n) }))); if (BT.d) Object.entries(BT.d.pos).forEach(([pos, v]) => [...v.file.filter(r => r.yr === SEASON).map(r => r.n), ...Object.keys((BT.fit && BT.fit.pos[pos].more) || {})].forEach(n => men.push({ pos, k: ck(n) })));
+      const m = FD.match(feed, men, ck); LOST = m.lost.filter(([n]) => !Object.keys(MADE).some(q => MADE[q] === 1 && OV[q] === n)); return { feed, picks: m.picks };
+    }
+    const standNow = () => DP.stand({ picks: OV, made: MADE, all: ALL, over: OVER }, DRAFT, ck, liveNow());
+    // two men can't hold one real pick: who else has it, in words, or '' (the box and both row editors ask before they save)
+    const nameOf = k => { const p = D.pros.find(x => okey(x) === k || `${x.pos}|${ck(x.n)}` === k); return p ? p.n : k.slice(k.indexOf('|') + 1).replace(/\b[a-z]/g, c => c.toUpperCase()); };
+    // (Dec 30, Gemini) the live list never stops you: yours counts, and its man gives the number up (draft-picks.js). Nor does a name in the file that nobody here has: that's most likely your man, spelled another way
+    const onLists = k => D.pros.some(x => okey(x) === k || `${x.pos}|${ck(x.n)}` === k) || Object.entries((BT.fit && BT.fit.pos) || {}).some(([pos, P]) => k.startsWith(`${pos}|`) && [P.who, P.more].some(o => o && Object.keys(o).some(n => `${pos}|${ck(n)}` === k)));
+    const heldBy = (k, n) => { newest(); const h = n ? standNow().holder(k, n) : null; return !h || h.live || (h.file && !onLists(h.k)) ? '' : h.file ? `Pick ${n} is ${nameOf(h.k)} in the draft file. If that’s wrong, enter him where he really went first.` : `Pick ${n} is already ${nameOf(h.k)}. Change the number, or undo that one first.`; };
+    // one man's pick, by his key: a number (real: it happened), 'u' for undrafted, null to go back to the board. A what-if on the board's own number is no edit; a real pick there still is
+    function putPick(k, v, cons, real) { change(() => { delete OV[k]; delete MADE[k]; if (v === 'u') MADE[k] = 'u'; else if (v != null && (real || v !== cons)) { OV[k] = v; if (real) MADE[k] = 1; } }); }
+    let WR_MOVED = false, WR_EDS = [];   // the WRs with an edited pick, set in computeDC (so recompute() alone keeps it current)
     function computeDC() {
+      ST = standNow();
       D.pros.forEach(p => {
-        const a = DRAFT && DRAFT.picks[ck(p.n) + '|' + p.pos];
         const mr = PM[p.pos] && PM[p.pos].cur[ck(p.n)];      // the rank the models were actually graded at
-        p.dcCons = mr && mr.bd != null ? mr.bd : null; p.dcRd = null;
-        if (a) { p.dcPick = a.pick; p.dcRd = a.rd || null; p.dcSrc = 'drafted'; }
-        else if (DRAFT) { p.dcPick = null; p.dcSrc = 'undrafted'; }
-        else if (OV[okey(p)]) { p.dcPick = OV[okey(p)]; p.dcSrc = 'edit'; }
+        p.dcCons = mr && mr.bd != null ? mr.bd : null;
+        const a = ST.at(p.pos, p.n, p.dcCons); p.dcRd = a && a.rd || null; p.made = !!(a && a.made); p.typed = !!(a && a.src === 'typed'); p.other = a && a.other || null; p.src = a ? a.src : null; p.by = a && a.by;
+        if (a) { p.dcPick = a.gone ? null : a.pick; p.dcSrc = a.gone ? 'undrafted' : a.src === 'file' || a.src === 'live' ? 'drafted' : a.src; }   // typed (a real pick you entered), drafted (the draft file's or the live list's), edit (a what-if), wait (his number has passed and he's still there)
         else if (p.dcCons) { p.dcPick = p.dcCons; p.dcSrc = 'proj'; }
         else { p.dcPick = null; p.dcSrc = 'out'; }
       });
       // WR class rank among WRs with a pick (projected or real), plus real-draft WRs not on the board
       // (Dec 14, Gemini Prospects audit) ties: a WR edited onto another WR's slot ranks just after him (the one already
       // there keeps his rank), then the board's order, then by name, so two WRs never share a class rank
-      const wrs = D.pros.filter(p => p.pos === 'WR' && p.dcPick).map(p => { const mr = PM.WR && PM.WR.cur[ck(p.n)]; return { pick: p.dcPick, p, ed: p.dcSrc === 'edit' ? 1 : 0, n: ck(p.n), rk: mr && mr.rk }; });
-      if (DRAFT) Object.entries(DRAFT.picks).forEach(([k, v]) => { if (k.endsWith('|WR') && !D.pros.some(p => p.pos === 'WR' && ck(p.n) + '|WR' === k)) wrs.push({ pick: v.pick, ed: 0, n: k }); });
+      const wrs = D.pros.filter(p => p.pos === 'WR' && p.dcPick).map(p => { const mr = PM.WR && PM.WR.cur[ck(p.n)]; return { pick: p.dcPick, p, ed: p.dcSrc === 'edit' ? 1 : p.made ? -1 : 0, n: ck(p.n), rk: mr && mr.rk }; });
+      const listed = new Set(D.pros.filter(p => p.pos === 'WR').map(p => `WR|${ck(p.n)}`)), extra = ST.others('WR', k => listed.has(k)); extra.forEach(o => wrs.push({ pick: o.pick, ed: -1, n: o.k }));
       // (Dec 9 Prospects audit PD-01) a board WR this list doesn't carry still takes a place in the class: the model file
       // has every board WR at his board slot, so the rank here matches the board's own WR rank (the file's rk)
-      if (!DRAFT && PM.WR) Object.values(PM.WR.cur).forEach(r => { if (r.st === 'proj' && r.bd && !D.pros.some(p => p.pos === 'WR' && ck(p.n) === ck(r.n))) wrs.push({ pick: r.bd, ed: 0, n: ck(r.n), rk: r.rk }); });
+      if (!ST.done && PM.WR) Object.values(PM.WR.cur).forEach(r => { if (r.st !== 'proj' || !r.bd || listed.has(`WR|${ck(r.n)}`)) return; const a = ST.at('WR', r.n, r.bd); if (!a || !(a.made || a.gone)) wrs.push({ pick: a ? a.pick : r.bd, ed: 0, n: ck(r.n), rk: r.rk }); });
       wrs.sort((a, b) => a.pick - b.pick || a.ed - b.ed || (a.rk || 999) - (b.rk || 999) || (a.n < b.n ? -1 : a.n > b.n ? 1 : 0));
       // (Dec 14, Gemini's v2.1 review: ripple) the class rank is the WR model's first input, and the How-to says moving one
       // WR can move the others. With no WR edited, every board WR keeps the file's own rank (the board's, patch 90).
@@ -378,7 +423,9 @@
       // only the edited WR moved, so he could share a number with a WR he passed, or leave a number empty. A model file
       // that failed the shape guard keeps the file's ranks (recalculating the others would blank them).
       WR_EDS = D.pros.filter(p => p.pos === 'WR' && p.dcSrc === 'edit');   // (Dec 14, Gemini's v3 review) for the note below
-      const ripple = !DRAFT && !(PM.WR && PM.WR.bad) && WR_EDS.length > 0;
+      // (Dec 30) the same once a receiver has really gone (typed or on file), or is still there past his number
+      WR_MOVED = extra.length > 0 || D.pros.some(p => p.pos === 'WR' && !['proj', 'edit', 'out'].includes(p.dcSrc));
+      const ripple = !(PM.WR && PM.WR.bad) && (WR_EDS.length > 0 || WR_MOVED);
       D.pros.forEach(p => { const mr = p.pos === 'WR' && PM.WR ? PM.WR.cur[ck(p.n)] : null;   // (Gemini, patch 90) at his board slot, the file's own rank (the board's)
         p.dcRank = p.pos === 'WR' && p.dcPick ? (!ripple && p.dcSrc === 'proj' && mr && mr.bd === p.dcPick && mr.rk ? mr.rk : wrs.findIndex(w => w.p === p) + 1) : null; });
     }
@@ -392,19 +439,20 @@
       else if (p.dcSrc === 'undrafted') { p.why = 'Not drafted'; }
       else if (!r) { p.why = 'Not in the model file'; }
       else if (P.bad && r && p.dcPick && (r.st === 'proj' ? !(p.dcSrc === 'proj' && r.bd === p.dcPick && (p.pos !== 'WR' || r.rk === p.dcRank)) : r[hk] == null)) { p.why = `The ${p.pos} model file's ${P.bad} changed: the page can't recalculate this pick (the file's own odds show at his board slot)`; }
-      else if (r.st !== 'proj' && r[hk] != null) { p.hit = r[hk]; p.second = r[sk]; p.why = 'From the model file (real draft slot)'; }
+      else if (r.st !== 'proj' && r[hk] != null && !(p.typed && p.dcPick !== r.pk)) { p.hit = r[hk]; p.second = r[sk]; p.why = 'From the model file (real draft slot)'; }
       else if (p.dcSrc === 'proj' && r[hk] != null && r.bd === p.dcPick && (p.pos !== 'WR' || r.rk === p.dcRank)) { p.hit = r[hk]; p.second = r[sk]; p.why = `From the model file at board #${r.bd}${p.pos === 'WR' ? ` (WR${r.rk})` : ''}`; }
       // (Dec 14, Gemini's v4 review) the WR rank note only when a WR pick is edited: a board WR whose file row has no
       // rank takes his place in the class list (computeDC) and is recalculated, and isn't 'moved' by anyone's edit
-      else if (p.dcPick) { const o = pmOdds(p.pos, r, p.dcPick, p.dcRank);
-        if (o) { p.hit = Math.round(o[0] * 10) / 10; p.second = o[1] == null ? null : Math.round(o[1] * 10) / 10; p.calc = true; p.why = `${p.dcSrc === 'proj' && p.pos === 'WR' && WR_EDS.length ? `${WR_EDS.length === 1 ? `${WR_EDS[0].n}'s edit` : 'Edited WR picks'} moved his class rank: r` : 'R'}ecalculated with the model's formula at ${p.dcSrc === 'edit' ? 'your edited ' : ''}pick #${p.dcPick}${p.pos === 'WR' ? ` (WR${p.dcRank})` : ''}`; }
+      else if (p.dcPick) { const o = pmOdds(p.pos, r, p.dcPick, p.dcRank, p.made);
+        if (o) { p.hit = Math.round(o[0] * 10) / 10; p.second = o[1] == null ? null : Math.round(o[1] * 10) / 10; p.calc = true; p.why = `${p.dcSrc === 'proj' && p.pos === 'WR' && (WR_MOVED || WR_EDS.length) ? `${WR_MOVED ? 'The receivers already taken' : WR_EDS.length === 1 ? `${WR_EDS[0].n}'s edit` : 'Edited WR picks'} moved his class rank: r` : 'R'}ecalculated with the model's formula at ${{ edit: 'your edited ', typed: 'the real pick you entered, ', drafted: 'his real pick, ' }[p.dcSrc] || ''}pick #${p.dcPick}${p.dcSrc === 'wait' ? `, the next one: he's still there after #${ST.last}` : ''}${p.pos === 'WR' ? ` (WR${p.dcRank})` : ''}`; }
         else p.why = p.pos === 'TE' && r.wt > 258 ? 'Weight over 258 lb: the page cannot rescale his odds; see Profile Buckets after the next model run' : 'No odds at this pick'; }
       else p.why = 'Pending: the consensus board does not place him inside the draft, so no slot yet. Tap "No board slot" to try one.';
       if (p.hit != null) p.mtier = tierOf(p.pos, p.hit);
+      p.post = p.made ? p.hit : null;   // the Post-draft column's sort
       p.b2 = null;
       if (r && p.hit != null && B2 && B2[p.pos]) {
         const fv = (B2ROWS[p.pos] || {})[ck(p.n) + '|' + r.yr];
-        if (fv != null && (r.st !== 'proj' || (p.dcSrc === 'proj' && r.bd === p.dcPick && (p.pos !== 'WR' || r.rk === p.dcRank)))) p.b2 = fv;
+        if (fv != null && ((r.st !== 'proj' && !(p.typed && p.dcPick !== r.pk)) || (p.dcSrc === 'proj' && r.bd === p.dcPick && (p.pos !== 'WR' || r.rk === p.dcRank)))) p.b2 = fv;
         else if (p.dcPick) { const v = b2Calc(p.pos, r, p.dcPick, p.dcRank); p.b2 = v == null ? null : Math.round(v * 10) / 10; }
       }
       const ti = p.mtier && P ? P.tiers.findIndex(t => t.name === p.mtier) : -1;
@@ -446,9 +494,18 @@
         <div class="overflow-x-auto"><table class="w-full text-xs mt-2 max-w-xl"><thead><tr class="text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400"><th class="text-left py-1 pr-2">Proj PPG</th><th class="text-right py-1 px-2">n</th><th class="text-right py-1 px-2" title="Average projection in the band">Avg proj</th><th class="text-right py-1 px-2" title="What they actually averaged">Actual</th><th class="text-right py-1 pl-2" title="Share whose actual best-2 average reached 10+ PPG">10+</th></tr></thead><tbody>${rows}</tbody></table></div>
         <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">"Orders each class" = rank correlation with what they actually averaged, inside each class, then averaged (1 = perfect order). The projection is mostly draft capital: it orders a class ${same ? 'about as well as' : 'a little better than'} draft pick alone and lands ${g.mae < g.mae_pick ? 'a little closer in points' : 'about as close in points'}; most of its value is putting a points number on the slot.</p>`;
     }
+    // (Dec 30, owner: "updating player draft picks as the draft goes on") the pick cell once the draft has started, on both lists: a pick you entered, one from the draft file, a man whose number has passed, one who went undrafted
+    function pickNow(o) {
+      const sub = t => `<div class="text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap">${t}</div>`, small = (a, t, l) => `<button type="button" ${a}="${esc(o.id)}" class="pk-small ml-0.5 font-bold text-sky-700 dark:text-sky-300 hover:underline" aria-label="${esc(l)}">${t}</button>`;
+      const undo = o.typed ? small('data-reset', '↺', `Take back what you entered for ${o.n}`) : '', was = o.cons && o.cons !== o.pick ? ` · board #${o.cons}` : '', wr = o.rank ? `WR${o.rank} · ` : '', real = o.src === 'typed' || o.src === 'drafted';
+      return `<div class="font-semibold tabular-nums whitespace-nowrap ${real ? 'text-emerald-700 dark:text-emerald-300' : ''}"><button type="button" data-edit="${esc(o.id)}" class="pk-edit rounded px-1 -mx-1 hover:bg-slate-100 dark:hover:bg-slate-800 underline decoration-dotted decoration-slate-400 underline-offset-2" aria-label="Change the pick for ${esc(o.n)}">${o.src === 'undrafted' ? 'Undrafted' : `#${o.pick}${real ? ' <span aria-hidden="true">✓</span>' : ''}`}</button></div>`
+        + (o.src === 'undrafted' ? sub(`${{ typed: 'you entered it', live: 'not on the live list', over: 'never entered' }[o.from] || 'not in the draft file'} ${undo}`) : o.src === 'wait' ? sub(`still there${was}`) : sub(`${wr}${o.rd ? `Rd ${o.rd}` : o.typed ? 'entered' : 'picked'}${o.from === 'live' ? ' · live' : ''}${was} ${undo}`))
+        + (o.other ? sub(`the ${o.by === 'live' ? 'live list' : 'draft file'} has #${o.other} ${small('data-usefile', 'Use it', `Use the ${o.by === 'live' ? 'live list' : 'draft file'}'s pick for ${o.n}, #${o.other}`)}`) : '');
+    }
     function pickCell(p) {
-      const ed = !DRAFT && (p.dcSrc === 'proj' || p.dcSrc === 'edit' || p.dcSrc === 'out');
+      const ed = !ST.full || p.typed;      // locked once the draft file has the whole draft; a man the live list or "the draft is over" leaves out can still be entered
       const btn = (inner, extra = '') => ed ? `<button type="button" data-edit="${esc(p.n)}" class="pk-edit rounded px-1 -mx-1 hover:bg-slate-100 dark:hover:bg-slate-800 underline decoration-dotted decoration-slate-400 underline-offset-2 ${extra}" aria-label="Change projected pick for ${esc(p.n)}">${inner}</button>` : inner;
+      if (!['edit', 'proj', 'out'].includes(p.dcSrc) && ed) return pickNow({ id: p.n, n: p.n, src: p.dcSrc, pick: p.dcPick, rd: p.dcRd, cons: p.dcCons, other: p.other, by: p.by, from: p.src, typed: p.typed, rank: p.dcRank });
       if (p.dcSrc === 'edit') {
         return `<div class="font-semibold tabular-nums whitespace-nowrap text-amber-700 dark:text-amber-300">${btn(`#${p.dcPick} <span aria-hidden="true">✎</span>`)}</div><div class="text-[10px] text-slate-500 dark:text-slate-400 whitespace-nowrap">${p.dcRank ? `WR${p.dcRank} · ` : ''}edited${p.dcCons ? ` · was #${p.dcCons}` : ''} <button type="button" data-reset="${esc(p.n)}" class="ml-0.5 font-bold text-sky-700 dark:text-sky-300 hover:underline" aria-label="Reset ${esc(p.n)} to the consensus pick" title="Reset to consensus">↺</button></div>`;
       }
@@ -458,26 +515,30 @@
       }
       return `<div class="text-[10px] text-slate-500 dark:text-slate-400 whitespace-nowrap">${p.dcSrc === 'undrafted' ? 'Undrafted' : btn('No board slot')}</div>`;
     }
-    function editorRow(p) {
-      const v = p.dcPick || p.dcCons || 120;
-      const id = 'pk' + Math.abs([...p.n].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7));
-      return `<tr data-editor="${esc(p.n)}" class="bg-amber-50 dark:bg-amber-500/10"><td colspan="5" class="px-0 py-3">
+    const HINT = { ok: 'text-slate-500 dark:text-slate-400', bad: 'font-semibold text-rose-600 dark:text-rose-400' };
+    // the editor under a row, on both lists. o: { id, n, v (the number shown), cons, real (it happened), gone, cols, hint }
+    function editorHtml(o) {
+      const id = 'pk' + Math.abs([...o.n].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7)), b = 'min-h-[36px] px-2.5 py-1.5 rounded-lg border font-semibold ', tog = on => b + (on ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300 dark:border-slate-700');
+      return `<tr data-editor="${esc(o.id)}" class="bg-amber-50 dark:bg-amber-500/10"><td colspan="${o.cols}" class="px-0 py-3">
         <div data-pk="box" class="sticky left-0 px-3">
         <div class="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs">
-          <label for="${id}n" class="font-semibold">Projected pick for ${esc(p.n)}</label>
-          <input id="${id}n" data-pk="num" type="number" inputmode="numeric" min="1" max="257" step="1" value="${v}" class="w-20 px-2 py-1.5 rounded-lg text-sm tabular-nums bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700" />
-          <label for="${id}r" class="sr-only">Projected pick slider, 1 to 257</label>
-          <input id="${id}r" data-pk="range" type="range" min="1" max="257" step="1" value="${v}" class="flex-1 min-w-[10rem] accent-sky-600" />
-          <span class="text-slate-500 dark:text-slate-400" data-pk="hint">${p.dcCons ? `Consensus #${p.dcCons}` : 'Not on the consensus board'}</span>
-          <span class="flex gap-2 ml-auto">
-            <button type="button" data-pk="reset" class="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 font-semibold">${p.dcCons ? 'Reset to consensus' : 'Clear'}</button>
-            <button type="button" data-pk="done" class="px-2.5 py-1.5 rounded-lg bg-sky-600 text-white font-semibold">Done</button>
+          <label for="${id}n" class="font-semibold">${o.real ? 'Real' : 'Projected'} pick for ${esc(o.n)}</label>
+          <input id="${id}n" data-pk="num" type="number" inputmode="numeric" min="1" max="${DP.LAST}" step="1" value="${o.v}" class="w-20 px-2 py-1.5 rounded-lg text-sm tabular-nums bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700" />
+          <label for="${id}r" class="sr-only">Pick slider, 1 to ${DP.LAST}</label>
+          <input id="${id}r" data-pk="range" type="range" min="1" max="${DP.LAST}" step="1" value="${o.v}" class="flex-1 min-w-[10rem] accent-sky-600" />
+          <span class="${HINT.ok}" role="status" data-pk="hint">${o.hint || (o.cons ? `Consensus #${o.cons}` : 'Not on the consensus board')}</span>
+          <span class="flex flex-wrap gap-2 ml-auto">
+            <button type="button" data-pk="real" aria-pressed="${!!o.real}" class="${tog(o.real)}">He really went here</button>
+            <button type="button" data-pk="gone" aria-pressed="${!!o.gone}" class="${tog(o.gone)}">Undrafted</button>
+            <button type="button" data-pk="reset" class="${b}border-slate-300 dark:border-slate-700">${o.cons ? 'Reset to consensus' : 'Clear'}</button>
+            <button type="button" data-pk="done" class="${b}border-sky-600 bg-sky-600 text-white">Done</button>
           </span>
         </div>
-        <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-1.5">Enter or Done keeps the pick; Escape undoes this edit. Rows don't re-sort until you close this.</div>
+        <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">Enter or Done keeps the pick; Escape undoes this edit. A number by itself is a what-if. Rows don't re-sort until you close this.${SAVED ? '' : ' <strong class="text-rose-600 dark:text-rose-400">This browser isn’t saving: a reload will lose it.</strong>'}</div>
         </div>
       </td></tr>`;
     }
+    const editorRow = p => editorHtml({ id: p.n, n: p.n, v: p.dcPick || p.dcCons || 120, cons: p.dcCons, real: p.made, gone: p.dcSrc === 'undrafted', cols: ST.done ? 6 : 7 });
     const posTag = p => `<span class="inline-block w-8 text-center text-[10px] font-extrabold rounded px-1 py-0.5 ${{ QB: 'bg-rose-500/15 text-rose-600 dark:text-rose-300', RB: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300', WR: 'bg-sky-500/15 text-sky-700 dark:text-sky-300', TE: 'bg-amber-500/20 text-amber-700 dark:text-amber-300' }[p] || ''}">${p}</span>`;
     const HEAT = [[230, 124, 115], [255, 214, 102], [87, 187, 138]];
     const heat = v => { const t = Math.max(0, Math.min(1, v)) * 2, i = Math.min(1, Math.floor(t)), f = t - i; return `rgb(${HEAT[i].map((c, k) => Math.round(c + (HEAT[i + 1][k] - c) * f)).join(',')})`; };
@@ -530,7 +591,7 @@
             ${P.b2m.map(m => cell(b2set.length ? b2set.filter(r => r.b2s >= m - 1e-9).length / b2set.length : null, b2set.length)).join('')}</tr>`;
         });
         const pend = D.pros.filter(x => x.pos === pos && !x.mtier).length;   // (Dec 14, Gemini's v3 review) after the draft: not drafted
-        h += `</tbody></table></div><p class="pt-1 text-[10px] text-slate-500 dark:text-slate-400">${pos} marks run ${M[0]}+ to ${M[M.length - 1]}+ PPG${unit(pos)}; the headline odds on the list below are for a ${P.head}+ season ${TGT[pos] ? 'in Years 1–3' : 'at any point so far (8+ games)'} and the second number for ${P.second}+; ${TGT[pos] ? 'the Hit rates columns count any season of his career, the amber pair only Years 1–3.' : `the Hit rates columns count the same kind of season, so the underlined ${P.head}+ column is what the odds predict.`}${pend ? ` ${pend} ${pos}${pend > 1 ? 's' : ''} in this class ${DRAFT ? 'went undrafted (no tier).' : 'have no tier yet (waiting for a big-board rank).'}` : ''}</p></div>`;
+        h += `</tbody></table></div><p class="pt-1 text-[10px] text-slate-500 dark:text-slate-400">${pos} marks run ${M[0]}+ to ${M[M.length - 1]}+ PPG${unit(pos)}; the headline odds on the list below are for a ${P.head}+ season ${TGT[pos] ? 'in Years 1–3' : 'at any point so far (8+ games)'} and the second number for ${P.second}+; ${TGT[pos] ? 'the Hit rates columns count any season of his career, the amber pair only Years 1–3.' : `the Hit rates columns count the same kind of season, so the underlined ${P.head}+ column is what the odds predict.`}${pend ? ` ${pend} ${pos}${pend > 1 ? 's' : ''} in this class ${ST.done ? 'went undrafted (no tier).' : 'have no tier yet (waiting for a big-board rank).'}` : ''}</p></div>`;
       });
       host.innerHTML = h;
     }
@@ -638,27 +699,44 @@
         facts: (r, past) => [['Share of team’s catches, final season', r.rs == null ? 'Unknown' : `${r.rs}%`], ['Combine forty (counts on Day 3)', r.nf == null ? (past ? 'Unknown' : 'Not yet') : r.nf ? 'Didn’t run' : 'Ran']] },
       WR: { ...BT_B2S, many: 'receivers', one: 'receiver',
         good: BT_SAME, now: 'Live board today, a 14+ season ever',
-        facts: r => [[r.yr < BT.d.season ? 'Draft rank among receivers' : 'Board rank among receivers', `WR${r.rk}`], ['Short college career (3 seasons or fewer, or under age 21.5)', r.ed ? 'Yes' : 'No'], ['Breakout age (20.0 or younger counts)', r.bo == null ? 'None found' : r.bo.toFixed(1)]] },
+        facts: r => [[r.yr < BT.d.season ? 'Draft rank among receivers' : r.mv ? 'Place among receivers now' : 'Board rank among receivers', `WR${r.rk}`], ['Short college career (3 seasons or fewer, or under age 21.5)', r.ed ? 'Yes' : 'No'], ['Breakout age (20.0 or younger counts)', r.bo == null ? 'None found' : r.bo.toFixed(1)]] },
       TE: { ...BT_B2S, many: 'tight ends', one: 'tight end', odds: h => `${BT_B2S.odds(h).replace('PPR points a game', 'points a game')}, with 1.5 points a catch`,
         good: `${BT_SAME} That’s on only 14 hits.`, now: 'Live board today, a 12+ season ever',
         facts: (r, past) => [['Weight (over 258 counts against him)', r.wt == null ? (past ? 'Unknown' : 'Not yet') : `${r.wt} lb`], ['Share of team’s receiving yards (counts for 14+)', r.ms == null ? 'Unknown' : `${r.ms}%`]] } };
     // (Dec 28, owner: "check it with draft capital") the order a position opens on is his odds at all six marks added up (x, plans/order.md); All stays on the odds: points don't compare across positions
     const btOpens = () => (BT.pos === 'ALL' ? 'h' : 'x');
-    const btVs = r => { const d = r.dk - r.us, n = `${r.p}${r.us}`; return `<div class="bt-vs text-[11px] text-slate-500 dark:text-slate-400 mt-0.5" title="His place among the ${BTP[r.p].many} of his class: in our order, and by ${r.yr < BT.d.season ? 'draft pick' : 'the consensus board'}">Ours <strong class="tabular-nums text-slate-700 dark:text-slate-300">${n}</strong> · ${r.yr < BT.d.season ? 'Draft' : 'Board'} <span class="tabular-nums">${r.p}${r.dk}</span> ${d ? `<strong role="img" aria-label="${Math.abs(d)} ${Math.abs(d) === 1 ? 'place' : 'places'} ${d > 0 ? 'above' : 'below'} his ${r.yr < BT.d.season ? 'draft' : 'board'} spot" class="tabular-nums ${d > 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}">${d > 0 ? '▲' : '▼'}${Math.abs(d)}</strong>` : 'same'}</div>`; };
+    const btVs = r => { const d = r.dk - r.us, n = `${r.p}${r.us}`; return `<div class="bt-vs text-[11px] text-slate-500 dark:text-slate-400 mt-0.5" title="His place among the ${BTP[r.p].many} of his class: in our order, and by ${r.yr < BT.d.season ? 'draft pick' : BT.moved ? 'where they stand now' : 'the consensus board'}">Ours <strong class="tabular-nums text-slate-700 dark:text-slate-300">${n}</strong> · ${r.yr < BT.d.season ? 'Draft' : BT.moved ? 'Picks' : 'Board'} <span class="tabular-nums">${r.p}${r.dk}</span> ${d ? `<strong role="img" aria-label="${Math.abs(d)} ${Math.abs(d) === 1 ? 'place' : 'places'} ${d > 0 ? 'above' : 'below'} his ${r.yr < BT.d.season ? 'draft' : 'board'} spot" class="tabular-nums ${d > 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}">${d > 0 ? '▲' : '▼'}${Math.abs(d)}</strong>` : 'same'}</div>`; };
     const btDraft = (g, w, c) => { const p = x => `${(100 * x).toFixed(1)}%`, gap = 100 * (g.ours - g.draft); return `<div class="${btCard} mb-4 text-sm leading-relaxed"><h2 class="font-bold">Our order against the draft</h2>
           <p id="btDraft" class="mt-1 text-slate-700 dark:text-slate-300">Take two ${w.many === 'prospects' ? 'players at one position' : w.many} from one past class. Our order had the better one higher <strong>${p(g.ours)}</strong> of the time, and draft order <strong>${p(g.draft)}</strong> (bigger gaps count more; classes ${c[0]}&ndash;${c[1]}, each by a fit that never saw it). Ours was ahead in ${g.better} of ${g.classes} classes. ${g.hi < 0 ? 'Draft order does better here.' : g.lo > 0 ? 'The gap is small, and this order was picked on these same classes, so call it about level with the draft until a new class says otherwise.' : 'Luck alone could make a gap that size, so call it level with the draft.'}${g.hits ? ` ${g.hits} ${w.many} hit: our top ${g.hits} had ${g.top} of them, the first ${g.hits} drafted had ${[...new Set(g.first)].join(' or ')}${new Set(g.first).size > 1 ? ' (some went at the same pick, right at that cutoff)' : ''}.` : ''}</p></div>`; };
     function betaShow() {
       const host = document.getElementById('beta'); if (!host || BT.state === 'ok' || BT.state === 'loading') return;
       BT.state = 'loading'; host.innerHTML = '<p class="text-sm text-slate-500 dark:text-slate-400 py-4">Loading the beta odds…</p>';
-      fetch('./data/prospects-beta.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
-        for (const [p, v] of Object.entries(d.pos)) v.list = v.rows.map(x => ({ p, ...Object.fromEntries(v.fields.map((f, i) => [f, x[i]])) })).map(r => ({ ...r, up: r.dk - r.us }));      // up: places above where he was drafted
+      // the weights, to work a man's odds out again when his pick moves (beta-odds.js). Without them, or from another build, the list shows the file's numbers and says a pick can't be changed here
+      const fit = fetch('./data/prospects-beta-fit.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null);
+      Promise.all([fetch('./data/prospects-beta.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }), fit]).then(([d, w]) => {
+        BT.fit = d.season === SEASON && window.betaOdds && window.betaOdds.fits(d, w) ? w : null;
+        for (const [p, v] of Object.entries(d.pos)) v.list = v.file = v.rows.map(x => ({ p, ...Object.fromEntries(v.fields.map((f, i) => [f, x[i]])) })).map(r => ({ ...r, up: r.dk - r.us }));      // up: places above where he was drafted
         const L4 = Object.values(d.pos); BT.all = { list: L4.flatMap(v => v.list), tiers: ['Blue Chip', 'Cornerstone', 'Contributor', 'Upside', 'Longshot'].filter(n => L4.some(v => v.tiers.some(t => t.name === n))).map(name => ({ name })) };
         { const L = Object.values(d.pos).flatMap(v => v.list), ys = q => [...new Set(L.filter(q).map(r => r.yr))].sort((a, b) => b - a); BT.cls = CL.make(d.season, d.held, ys(() => true), ys(r => r.b2s != null)); }
-        BT.d = d; BT.state = 'ok'; betaPos(host, BT.pos);
+        BT.d = d; BT.state = 'ok'; btWork(); betaPos(host, BT.pos);
       }).catch(e => { BT.state = 'failed'; host.innerHTML = '<p class="text-sm text-slate-500 dark:text-slate-400 py-4">The beta odds didn’t load. ' + (CL ? 'Open the tab again' : 'Reload the page') + ' to retry.</p>'; console.warn('Prospects 2.0 Beta: data file', e); });
     }
+    // Every list of the class on the page, with each man where he stands now (ST, draft-picks.js): his own pick moved, a receiver's place in the class, or neither, and then the file's numbers stay. Men the file's list
+    // leaves out (on no mock board) join once they have a pick; the undrafted leave it, because the model has only ever seen drafted players
+    function btWork() {
+      const d = BT.d; if (!d) return; BT.gone = []; BT.moved = false;
+      if (BT.fit) for (const [p, v] of Object.entries(d.pos)) {
+        const P = BT.fit.pos[p], at = r => ST.at(p, r.n, r.pk), mine = v.file.filter(r => r.yr === d.season), more = Object.entries(P.more || {}).map(([n, f]) => ({ p, n, yr: d.season, pk: null, rd: null, sc: '', now: null, nt: null, b2s: null, bs: null, bsy: null, rk: null, dk: 999, ...f }));
+        const known = [...mine, ...more], keys = new Set(known.map(r => `${p}|${ck(r.n)}`)), left = known.map(r => [r, at(r)]).filter(([r, a]) => (r.pk != null || a) && !(a && a.gone)), old = new Map(mine.map(r => [r.n, r]));
+        BT.gone.push(...known.map(r => [r, at(r)]).filter(([r, a]) => a && a.gone && (r.pk != null || a.src === 'typed')).map(([r, a]) => ({ p, n: r.n, typed: a.src === 'typed', other: a.src === 'typed' ? a.other : null, by: a.by })));
+        const now = window.betaOdds.move(P, left.map(([r]) => r), at, p === 'WR' ? ST.others('WR', k => keys.has(k)).map(o => o.pick) : [], left.length < known.filter(r => r.pk != null).length);
+        v.list = [...now.map((r, i) => ({ ...r, at: left[i][1], file: old.get(r.n) || null })), ...v.file.filter(r => r.yr !== d.season)]; BT.moved = BT.moved || now.some(r => r.mv);
+      }
+      BT.all.list = Object.values(d.pos).flatMap(v => v.list);
+    }
+    const btId = r => `${r.yr}-${'file' in r ? (r.file ? r.file.pk : nn(r.n).replace(/ /g, '-')) : r.pk}`;   // a row's own name on the page: the pick in the file, so it stays his when he moves
     function betaPos(host, pos, focus) {   // the classes, the tier (where the position has it) and the search stay when the position changes; the sort and open rows don't
-      BT.pos = pos; BT.v = pos === 'ALL' ? BT.all : BT.d.pos[pos]; if (!BT.v.tiers.some(t => t.name === BT.tier)) BT.tier = ''; BT.k = btOpens(); BT.dir = -1; BT.n = BT.max; BT.open.clear(); betaFrame(host); betaRows(); if (focus) host.querySelector(`[data-btp="${pos}"]`).focus();
+      BT.pos = pos; BT.v = pos === 'ALL' ? BT.all : BT.d.pos[pos]; if (!BT.v.tiers.some(t => t.name === BT.tier)) BT.tier = ''; BT.k = btOpens(); BT.dir = -1; BT.n = BT.max; BT.open.clear(); BT.edit = BT.froz = null; betaFrame(host); betaRows(); if (focus) host.querySelector(`[data-btp="${pos}"]`).focus();
     }
     const btMost = () => (BT.pos === 'ALL' ? 130 : 60);   // the longest list Show all opens in one tap; past it, 50 more at a time
     const btCard = 'rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4';
@@ -667,7 +745,7 @@
       const th = (k, l, cls = 'text-left') => `<th class="${cls} py-2 px-2 whitespace-nowrap"><button type="button" data-btk="${k}" class="font-bold uppercase hover:text-sky-600 cursor-pointer" aria-pressed="${BT.k === k}">${l}</button></th>`;
       host.innerHTML = `<div class="${btCard} mb-4 text-sm leading-relaxed">
           <h2 class="font-bold">Prospects 2.0 <span class="ml-1 align-middle text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">Beta</span></h2>
-          <p class="mt-1 text-slate-700 dark:text-slate-300">The live prospect models with one change: a hit is now <strong>B2S</strong>, his best two seasons in Years 1&ndash;3, averaged. The inputs are the same. Quarterbacks already run on their best season in Years 1&ndash;3, so their odds match the live board. The other three run lower here, because averaging two seasons at the mark is harder than reaching it once. This is a side test, not a preview of the board’s next update. Nothing else on the site uses this tab: the board, player cards and trade tags still show the live odds.</p>
+          <p class="mt-1 text-slate-700 dark:text-slate-300">The live prospect models with one change: a hit is now <strong>B2S</strong>, his best two seasons in Years 1&ndash;3, averaged. The inputs are the same. Quarterbacks already run on their best season in Years 1&ndash;3, so their odds match the live board. The other three run lower here, because averaging two seasons at the mark is harder than reaching it once. This is a side test, not a preview of the board’s next update. The Draft Board’s draft list reads these odds; the board, player cards and trade tags still show the live ones.</p>
         </div>
         <div class="${btCard} mb-4 space-y-3">
           <div class="bt-pos grid grid-cols-5 gap-1 p-1 rounded-xl bg-slate-200/70 dark:bg-slate-800/70 text-xs font-bold" role="group" aria-label="Beta position">${['ALL', 'QB', 'RB', 'WR', 'TE'].filter(p => p === 'ALL' || d.pos[p]).map(p => `<button type="button" data-btp="${p}" aria-pressed="${p === BT.pos}" class="bt-btn ${p === BT.pos ? 'bg-blue-600 text-white' : 'text-slate-600 dark:text-slate-300'}">${p === 'ALL' ? 'All' : p}</button>`).join('')}</div>
@@ -687,8 +765,9 @@
             </tr></thead>
             <tbody id="btRows" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
           </table>
+          <p id="btGone" class="text-[11px] text-slate-600 dark:text-slate-300" hidden></p>
           <button type="button" id="btMore" class="bt-btn w-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/40 text-xs font-bold text-blue-600 dark:text-blue-400"></button>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400">Tap a prospect for more on him. ${all ? 'Each position has its own order: a prospect’s odds at all six marks, added up. Those sums don’t compare across positions, so this list opens on the odds.' : `The list opens in our order: his odds at every mark from ${v.marks[0]}+ to ${v.marks[5]}+, added up. Tiers come from his ${v.head}+ odds alone, so a lower tier can sit above a higher one.`} The arrow is how many places above or below his draft spot we have him. ${all ? 'Odds are his chance of a hit at his own position (the table below). “Any year” is his chance of one season at that mark at any point.' : `Odds are his chance of ${w.odds(v.head)}. “Any year” is his chance of one ${v.head}+ season at any point.`} Odds for finished classes come from a fit that never saw that class. Results run through the ${d.season - 2} season and are scored at the position he was drafted at. ${d.season} picks are the consensus board from ${(x => isNaN(x) ? esc(d.board) : x.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }))(new Date(d.board + 'T12:00:00Z'))}${BT.pos === 'WR' ? ', and those ages are estimated' : all ? ', and receivers’ ages are estimated' : ''}. This tab doesn’t update when the board does.</p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Tap a prospect for more on him. ${all ? 'Each position has its own order: a prospect’s odds at all six marks, added up. Those sums don’t compare across positions, so this list opens on the odds.' : `The list opens in our order: his odds at every mark from ${v.marks[0]}+ to ${v.marks[5]}+, added up. Tiers come from his ${v.head}+ odds alone, so a lower tier can sit above a higher one.`} The arrow is how many places above or below his draft spot we have him. ${all ? 'Odds are his chance of a hit at his own position (the table below). “Any year” is his chance of one season at that mark at any point.' : `Odds are his chance of ${w.odds(v.head)}. “Any year” is his chance of one ${v.head}+ season at any point.`} Odds for finished classes come from a fit that never saw that class. Results run through the ${d.season - 2} season and are scored at the position he was drafted at. ${d.season} picks are the consensus board from ${(x => isNaN(x) ? esc(d.board) : x.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }))(new Date(d.board + 'T12:00:00Z'))}${BT.pos === 'WR' ? ', and those ages are estimated' : all ? ', and receivers’ ages are estimated' : ''}. This tab doesn’t update when the board does.${BT.fit ? ' Tap a pick to change it; on draft night, enter the real ones in the box at the top.' : ' The numbers behind the odds didn’t load, so a pick can’t be changed on this list.'}</p>
         </div>
         ${btDraft(all ? d.order : g.order, w, all ? d.pos.WR.grade.classes : g.classes)}
         ${all ? betaMarks() : `<div class="${btCard} mb-4">
@@ -717,7 +796,29 @@
       host.querySelector('#btQ').addEventListener('input', e => { BT.q = e.target.value; betaRows(); });
       host.querySelector('#btMore').addEventListener('click', () => { BT.n = CL.next(Math.min(BT.n, BT.total), BT.total, BT.max, btMost()); betaRows(); });
       host.querySelectorAll('[data-btk]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.btk; BT.dir = BT.k === k ? -BT.dir : k === 'pk' ? 1 : -1; BT.k = k; betaRows(); }));
+      { // his pick: the same editor as the board's (what-if, or he really went here)
+        const tb = host.querySelector('#btRows'), row = id => BT.v.list.find(r => btId(r) === id), key = r => DP.key(r.p, r.n), num = () => +tb.querySelector('[data-pk="num"]').value || null, cons = r => (r.file ? r.file.pk : null);
+        const shut = back => { const r = row(BT.edit), id = BT.edit; if (back) backTo(BT.ek, BT.was); BT.edit = BT.froz = null; render(); tb.querySelector(`[data-edit="${CSS.escape(id)}"]`)?.focus(); };
+        const start = id => { const r = row(id); BT.edit = id; BT.ek = key(r); BT.was = [OV[BT.ek], MADE[BT.ek]]; BT.froz = [...tb.querySelectorAll('tr.bt-row')].map(x => x.dataset.id); render(); btFit(); const i = tb.querySelector('[data-pk="num"]'); if (i) { i.focus({ preventScroll: true }); i.select(); } };
+        tb.addEventListener('click', e => {
+          const b = e.target.closest('[data-edit], [data-reset], [data-usefile], [data-pk]'); if (!b || b.tagName !== 'BUTTON') return; const s = b.dataset;
+          if (s.edit) { const was = BT.edit; if (was) shut(false); if (was !== s.edit) start(s.edit); return; }
+          if (s.reset || s.usefile) { const r = row(s.reset || s.usefile); if (r) putPick(key(r), null); BT.edit = BT.froz = null; render(); return; }
+          const r = row(BT.edit); if (s.pk === 'done') shut(false); else if (r) { const real = !!(r.at && r.at.made), held = s.pk === 'real' && !real ? heldBy(BT.ek, num()) : ''; if (held) { btHint(held, true); return; } if (s.pk === 'reset') putPick(BT.ek, null); else putPick(BT.ek, s.pk === 'gone' ? 'u' : num(), cons(r), s.pk === 'real' && !real); if (s.pk === 'gone') { BT.edit = BT.froz = null; render(); } else { render(); btFit(); tb.querySelector(`[data-pk="${s.pk}"]`)?.focus(); } }
+        });
+        tb.addEventListener('input', e => { const t = e.target.closest('[data-pk="num"], [data-pk="range"]'), v = parseInt(t && t.value, 10), r = row(BT.edit); if (!t || !r || !Number.isFinite(v)) return; const n = Math.max(1, Math.min(DP.LAST, v)), o = tb.querySelector(`[data-pk="${t.dataset.pk === 'num' ? 'range' : 'num'}"]`); if (o) o.value = n; const real = !!(r.at && r.at.made), held = real ? heldBy(BT.ek, n) : ''; if (held) { btHint(held, true); return; } putPick(BT.ek, n, cons(r), real); btPatch(); });
+        tb.addEventListener('keydown', e => { if (!e.target.closest('tr[data-editor]') || !['Enter', 'Escape'].includes(e.key) || (e.key === 'Enter' && e.target.tagName === 'BUTTON')) return; e.preventDefault(); shut(e.key === 'Escape'); });
+        host.querySelector('#btGone').addEventListener('click', e => { const b = e.target.closest('[data-ungone]'); if (b) { putPick(b.dataset.ungone, null); render(); } });
+      }
       host.querySelector('#btRows').addEventListener('click', e => { const b = e.target.closest('[data-bt]'); if (!b) return; BT.open.has(b.dataset.bt) ? BT.open.delete(b.dataset.bt) : BT.open.add(b.dataset.bt); betaRows(b.dataset.bt); });
+    }
+    const btHint = (t, bad) => { const h = document.querySelector('#btRows [data-pk="hint"]'); if (h) { h.textContent = t; h.className = bad ? HINT.bad : HINT.ok; } };
+    const btFit = () => { const b = document.querySelector('#btRows [data-pk="box"]'); if (b) { b.classList.remove('sticky'); b.style.width = ''; } };
+    // while a number is being typed: every row on screen is drawn again but the editor's own, so the keyboard and the caret stay where they are
+    function btPatch() {
+      recompute(); btWork(); renderTop(); const at = new Map(BT.v.list.map(r => [btId(r), r])), tb = document.getElementById('btRows');
+      [...tb.querySelectorAll('tr.bt-row')].forEach(tr => { const r = at.get(tr.dataset.id); if (!r) return; const box = document.createElement('tbody'); const was = BT.edit; BT.edit = null; box.innerHTML = betaRow(r); BT.edit = was; let more = tr.nextElementSibling; if (more && more.dataset.editor != null) more = more.nextElementSibling; if (more && more.classList.contains('bt-more') && box.children[1]) more.replaceWith(box.children[1]); if (tr.querySelector('td[data-c="res"]').hidden) box.children[0].querySelector('td[data-c="res"]').hidden = true; tr.replaceWith(box.children[0]); });
+      const h = document.getElementById('btHeat'); if (h) h.innerHTML = BT.v.matrix.map(betaTier).join(''); const r = at.get(BT.edit); if (r) btHint(`${r.file ? `Board #${r.file.pk}` : 'On no mock board'} · now ${r.tier}, ${Math.floor(r.h)}%`);
     }
     // All's own card: a tier is a cut on the odds, and both the mark and the cuts differ by position, so a Blue Chip tight end can have lower odds than a Cornerstone quarterback
     function betaMarks() {
@@ -739,28 +840,35 @@
       const v = BT.v, t = v.tiers.find(x => x.name === m.tier), iH = v.marks.indexOf(v.head), iS = v.marks.indexOf(v.second), h = 100 * m.b2s[iH] / m.n, s2 = 100 * (m.b2s[iS] - m.b2s[iH]) / m.n;
       const cells = (key, label) => `<td class="bt-lab text-slate-500 dark:text-slate-400">${label}</td>` + m[key].map((k, i) => `<td data-m="${v.marks[i]}+" class="${key === 'any' && !i ? 'bt-gap' : ''} ${key === 'b2s' && i === iH ? 'font-extrabold' : ''}" style="background:${heat(k / m.n)};color:#111827" title="${k} of ${m.n}">${btPct(k, m.n)}</td>`).join('');
       return `<tr data-tier="${esc(m.tier)}"><td class="bt-t"><div class="flex items-center gap-2"><span class="font-bold text-sm">${esc(m.tier)}</span><span class="w-24 h-2.5 rounded overflow-hidden flex shrink-0" role="img" aria-label="${v.head}+ ${btPct(m.b2s[iH], m.n)}, ${v.second} to ${v.head} ${Math.round(s2)}%, under ${v.second} ${Math.round(100 - h - s2)}%"><i class="pr-e block h-full" style="width:${h}%"></i><i class="pr-s block h-full" style="width:${s2}%"></i><i class="pr-b block h-full" style="width:${100 - h - s2}%"></i></span></div>
-        <div class="flex flex-wrap items-center gap-1 mt-1 text-[11px]"><span class="px-1.5 rounded font-bold ${TIER_CLS[m.tier] || ''}">${t.max >= 100 ? '\u2265' + t.min + '%' : t.min === 0 ? '<' + t.max + '%' : t.min + '\u2013' + t.max + '%'}</span><span class="text-slate-500 dark:text-slate-400">${m.b2s[iH]}/${m.n}</span>${m.n < 15 ? '<span class="px-1 rounded border border-amber-400/60 text-amber-600 dark:text-amber-400">small sample</span>' : ''}${Object.entries(m.now).filter(x => x[1]).map(([y, n]) => `<span class="px-1 rounded bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 font-bold">${n} in '${y.slice(2)}</span>`).join('')}</div></td>
+        <div class="flex flex-wrap items-center gap-1 mt-1 text-[11px]"><span class="px-1.5 rounded font-bold ${TIER_CLS[m.tier] || ''}">${t.max >= 100 ? '\u2265' + t.min + '%' : t.min === 0 ? '<' + t.max + '%' : t.min + '\u2013' + t.max + '%'}</span><span class="text-slate-500 dark:text-slate-400">${m.b2s[iH]}/${m.n}</span>${m.n < 15 ? '<span class="px-1 rounded border border-amber-400/60 text-amber-600 dark:text-amber-400">small sample</span>' : ''}${Object.entries(m.now).map(([y, n]) => [y, +y === BT.d.season && BT.moved ? v.list.filter(r => r.yr === +y && r.tier === m.tier).length : n]).filter(x => x[1]).map(([y, n]) => `<span class="px-1 rounded bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 font-bold">${n} in '${y.slice(2)}</span>`).join('')}</div></td>
         ${cells('b2s', BTP[BT.pos].two)}${cells('any', 'A season at each mark, any year')}</tr>`;
     }
+    const btPick = (r, id) => { const a = r.at, cons = r.file ? r.file.pk : null; if (!BT.fit || (ST.full && !(a && a.src === 'typed'))) return `<div class="font-semibold tabular-nums">#${r.pk}</div><div class="text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap">${a && a.rd ? `Rd ${a.rd} · ${r.yr}` : a && a.made ? 'picked' : 'projected'}</div>`;
+      if (a && a.src !== 'edit') return pickNow({ id, n: r.n, src: a.src === 'file' || a.src === 'live' ? 'drafted' : a.src, from: a.src, by: a.by, pick: r.pk, rd: a.rd, cons, other: a.other, typed: a.src === 'typed', rank: r.p === 'WR' ? r.rk : null });
+      return `<div class="font-semibold tabular-nums whitespace-nowrap ${a ? 'text-amber-700 dark:text-amber-300' : ''}"><button type="button" data-edit="${esc(id)}" class="pk-edit rounded px-1 -mx-1 hover:bg-slate-100 dark:hover:bg-slate-800 underline decoration-dotted decoration-slate-400 underline-offset-2" aria-label="Change the pick for ${esc(r.n)}">#${r.pk}${a ? ' <span aria-hidden="true">✎</span>' : ''}</button></div><div class="text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap">${a ? `edited${cons ? ` · was #${cons}` : ''} <button type="button" data-reset="${esc(id)}" class="pk-small ml-0.5 font-bold text-sky-700 dark:text-sky-300 hover:underline" aria-label="Put ${esc(r.n)} back on the board’s pick">↺</button>` : 'projected'}</div>`; };
+    const btEditor = (r, id) => editorHtml({ id, n: r.n, v: r.pk || 120, cons: r.file ? r.file.pk : null, real: !!(r.at && r.at.made), gone: false, cols: 8 });
     function betaRow(r) {
-      const v = BT.d.pos[r.p], w = BTP[r.p], all = BT.pos === 'ALL', past = r.yr < BT.d.season, mixed = BT.q || BT.cls.mode !== 'one', id = `${r.yr}-${r.pk}`, open = BT.open.has(id), lvl = r.b2s == null ? -1 : r.b2s >= v.head ? 2 : r.b2s >= v.second ? 1 : 0;
+      const v = BT.d.pos[r.p], w = BTP[r.p], all = BT.pos === 'ALL', past = r.yr < BT.d.season, mixed = BT.q || BT.cls.mode !== 'one', id = btId(r), a = r.at, real = !!(a && a.made), open = BT.open.has(id), lvl = r.b2s == null ? -1 : r.b2s >= v.head ? 2 : r.b2s >= v.second ? 1 : 0;
       const any = `<div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Any year ${v.head}+ <strong class="tabular-nums text-slate-700 dark:text-slate-300">${Math.floor(r.any)}%</strong></div>`;
-      const bar = `<td class="py-2 px-2" data-c="odds">${oddsBar({ hit: r.h, second: r.s }, v)}${any}</td>`, none = `<td class="py-2 px-2 text-[11px] text-slate-500 dark:text-slate-400" data-c="none">${past ? `Not saved for ${r.yr}` : 'Locks at the draft'}</td>`;
+      const bar = `<td class="py-2 px-2" data-c="odds">${oddsBar({ hit: r.h, second: r.s }, v)}${any}</td>`, none = `<td class="py-2 px-2 text-[11px] text-slate-500 dark:text-slate-400" data-c="none">${past ? `Not saved for ${r.yr}` : real ? (r.file ? `At board #${r.file.pk}: ${Math.floor(r.file.h)}%` : 'On no mock board') : 'Locks at the draft'}</td>`;
       const res = !past ? '' : lvl < 0 ? `<span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold ${RES_CLS.wait}">In progress</span>`
         : `<span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap ${[RES_CLS.bust, RES_CLS.st, RES_CLS.hit][lvl]}">${['Bust', `Starter (${v.second}+)`, `Hit (${v.head}+)`][lvl]} · ${down1(r.b2s)} PPG</span><div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${r.bs ? `Best season ${down1(r.bs)} in ${r.bsy}` : 'No 8-game season'}</div>`;
       const fact = ([l, x]) => `<div><dt class="text-[11px] text-slate-500 dark:text-slate-400 leading-tight">${l}</dt><dd class="font-bold tabular-nums">${x}</dd></div>`, pc = x => `${Math.floor(x)}%`;
-      const facts = [[`Draft slot alone, ${v.head}+`, pc(r.slot)], ...(w.now ? [[w.now, r.now == null ? 'No odds' : `${pc(r.now)} · ${esc(r.nt)}`]] : []), [`Starter, ${v.second}+`, pc(Math.max(r.s, r.h))], [`Top tier, ${v.top}+`, pc(r.t)], ...w.facts(r, past)];
-      return `<tr class="bt-row" data-id="${id}"${all && r.p === 'QB' ? ' data-one' : ''}><td class="py-2 pr-2" data-c="name"><button type="button" data-bt="${id}" aria-expanded="${open}" class="bt-name text-left cursor-pointer font-semibold"><span class="text-slate-500 dark:text-slate-400 mr-1">${open ? '▾' : '▸'}</span>${esc(r.n)}<span class="block text-[11px] font-normal text-slate-500 dark:text-slate-400">${esc(r.sc)}${past || mixed ? ` · ${r.yr} class` : ''}</span></button>${btVs(r)}</td>
-        <td class="py-2 px-2" data-c="pos">${posTag(r.p)}</td><td class="py-2 px-2 whitespace-nowrap" data-c="tier">${all ? `<span class="lg:hidden mr-1">${posTag(r.p)}</span>` : ''}${tierPill(r.tier)}</td>${past ? none + bar : bar + none}
+      const lp = r.mv ? D.pros.find(x => x.pos === r.p && ck(x.n) === ck(r.n)) : null, lv = lp ? { now: lp.hit, nt: lp.mtier } : r;   // the live board's own odds at the same moved pick
+      const facts = [[`Draft slot alone, ${v.head}+`, pc(r.slot)], ...(r.mv && r.file ? [[`At the board’s #${r.file.pk}, ${v.head}+`, pc(r.file.h)]] : []), ...(w.now ? [[w.now, lv.now == null ? 'No odds' : `${pc(lv.now)} · ${esc(lv.nt)}`]] : []), [`Starter, ${v.second}+`, pc(Math.max(r.s, r.h))], [`Top tier, ${v.top}+`, pc(r.t)], ...w.facts(r, past)];
+      return `<tr class="bt-row" data-id="${id}"${all && r.p === 'QB' ? ' data-one' : ''}><td class="py-2 pr-2" data-c="name"><button type="button" data-bt="${id}" aria-expanded="${open}" class="bt-name text-left cursor-pointer font-semibold"><span class="text-slate-500 dark:text-slate-400 mr-1">${open ? '▾' : '▸'}</span>${esc(r.n)}<span class="block text-[11px] font-normal text-slate-500 dark:text-slate-400">${[r.sc && esc(r.sc), (past || mixed) && `${r.yr} class`, 'file' in r && !r.file && 'on no mock board'].filter(Boolean).join(' · ')}</span></button>${btVs(r)}${r.lost ? '<div class="text-[11px] text-amber-700 dark:text-amber-300">These odds are still for the board’s pick: his inputs aren’t on file</div>' : ''}</td>
+        <td class="py-2 px-2" data-c="pos">${posTag(r.p)}</td><td class="py-2 px-2 whitespace-nowrap" data-c="tier">${all ? `<span class="lg:hidden mr-1">${posTag(r.p)}</span>` : ''}${tierPill(r.tier)}</td>${past || real ? none + bar : bar + none}
         <td class="py-2 px-2 text-right whitespace-nowrap" data-c="b2"><span class="tabular-nums font-semibold">${r.pb.toFixed(1)}</span> <span class="text-[11px] text-slate-500 dark:text-slate-400">PPG</span>${all ? `<div class="hidden lg:block text-[11px] text-slate-500 dark:text-slate-400">${r.p === 'QB' ? 'best season' : 'best 2'}</div>` : ''}</td>
-        <td class="py-2 px-2 text-right" data-c="pick"><div class="font-semibold tabular-nums">#${r.pk}</div><div class="text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap">${past ? `Rd ${r.rd} · ${r.yr}` : 'projected'}</div></td>
-        <td class="py-2 px-2" data-c="res">${res}</td></tr>${open ? `<tr class="bt-more bg-slate-50 dark:bg-slate-800/40"><td colspan="8" class="px-3 py-3"><dl class="grid gap-3" style="grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr))">${facts.map(fact).join('')}</dl></td></tr>` : ''}`;
+        <td class="py-2 px-2 text-right" data-c="pick">${past ? `<div class="font-semibold tabular-nums">#${r.pk}</div><div class="text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap">Rd ${r.rd} · ${r.yr}</div>` : btPick(r, id)}</td>
+        <td class="py-2 px-2" data-c="res">${res}</td></tr>${BT.edit === id ? btEditor(r, id) : ''}${open ? `<tr class="bt-more bg-slate-50 dark:bg-slate-800/40"><td colspan="8" class="px-3 py-3"><dl class="grid gap-3" style="grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr))">${facts.map(fact).join('')}</dl></td></tr>` : ''}`;
     }
     function betaRows(focus) {
       const d = BT.d, w = BTP[BT.pos], q = nn(BT.q), base = BT.v.list.filter(r => (q ? nn(r.n).includes(q) : CL.has(BT.cls, r.yr)));
       if (BT.k === 'b2s' && !base.some(r => r.b2s != null)) { BT.k = btOpens(); BT.dir = -1; }   // nobody in view has a result yet
-      const rows = base.filter(r => !BT.tier || r.tier === BT.tier)
+      let rows = base.filter(r => !BT.tier || r.tier === BT.tier)
         .sort((a, b) => (a[BT.k] == null) - (b[BT.k] == null) || BT.dir * ((a[BT.k] ?? 0) - (b[BT.k] ?? 0)) || (BT.k === 'x' && a.yr === b.yr ? -BT.dir * (a.us - b.us) : 0) || b.h - a.h || a.pk - b.pk);
+      if (BT.edit && !BT.v.list.some(r => btId(r) === BT.edit)) BT.edit = BT.froz = null;      // (Dec 30, Gemini) the man being changed has left the list (Clear on one who was only here for his pick): with his editor gone, nothing let go of the rows
+      if (BT.froz) { const at = new Map(BT.v.list.map(r => [btId(r), r])); rows = BT.froz.map(k => at.get(k)).filter(Boolean); }   // nothing moves or leaves while a pick is being changed
       const past = rows.some(r => r.yr < d.season), list = document.querySelector('.bt-list'), more = document.getElementById('btMore'), srt = document.getElementById('btSort');
       srt.value = BT.k; srt.querySelector('[value="b2s"]').disabled = !base.some(r => r.b2s != null);
       list.toggleAttribute('data-past', past); list.querySelectorAll('thead th')[7].hidden = !past;
@@ -769,6 +877,8 @@
       if (!past) document.querySelectorAll('#btRows td[data-c="res"]').forEach(c => { c.hidden = true; });
       document.querySelectorAll('#beta [data-btk]').forEach(b => b.setAttribute('aria-pressed', b.dataset.btk === BT.k));
       document.getElementById('btCount').textContent = q ? `${rows.length} found` : BT.cls.mode === 'one' ? `${rows.length} of ${base.length} ${BT.cls.one === d.season ? `on the ${BT.cls.one} board` : `drafted ${w.many} in ${BT.cls.one}`}` : base.length ? `${rows.length} of ${base.length} ${w.many}, ${CL.say(BT.cls)}` : 'No class picked';
+      const out = BT.gone.filter(g => BT.pos === 'ALL' || g.p === BT.pos), here = CL.has(BT.cls, d.season) && !q, gn = document.getElementById('btGone'); gn.hidden = !out.length || !here;
+      gn.innerHTML = gn.hidden ? '' : `<strong>Undrafted, so off this list</strong> (the model has only ever seen drafted players): ${out.map(g => `${esc(g.n)}${g.typed ? ` <button type="button" data-ungone="${esc(DP.key(g.p, g.n))}" class="font-bold text-sky-700 dark:text-sky-300 hover:underline" aria-label="${esc(g.n)} was drafted after all">undo</button>${g.other ? ` <span class="font-semibold text-amber-700 dark:text-amber-300">(${g.by === 'live' ? 'the live list' : 'the draft file'} has him at #${g.other})</span>` : ''}` : ''}`).join(', ')}.`;
       more.hidden = rows.length <= BT.max; more.textContent = CL.more(Math.min(BT.n, rows.length), rows.length, btMost());
       if (focus) document.querySelector(`#btRows [data-bt="${focus}"]`)?.focus();
     }
@@ -807,12 +917,14 @@
     const C = {
       // phones: the odds column sits off-screen until you scroll sideways, so the headline odds repeat under the tier pill
       tier: p => (PM[p.pos] ? tierPill(p.mtier, p.dcSrc === 'undrafted' ? 'Undrafted' : 'Pending') + (p.hit != null ? `<div class="sm:hidden text-[10px] font-bold tabular-nums mt-0.5 ${oddsCls(p.hit)}">${Math.floor(p.hit)}% <span class="font-normal text-slate-500 dark:text-slate-400">${PM[p.pos].head}+</span></div>` : '') : '<span class="text-slate-500 dark:text-slate-400">—</span>'),
-      odds: p => { const P = PM[p.pos]; if (p.hit == null || !P) return `<span class="text-slate-500 dark:text-slate-400 text-[11px]">${p.dcSrc === 'undrafted' ? 'Not drafted' : p.dcSrc === 'out' || !p.dcPick ? 'No odds until ranked' : '—'}</span>`;
+      odds: p => (p.made && !ST.done ? C.pre(p) : C.now(p)),   // while the draft is on, a man already picked has both: the board's odds here, his real ones under Post-draft
+      pre: p => { const P = PM[p.pos], [hk, sk] = HEADKEY(p.pos), r = p.r; return P && r && r.st === 'proj' && r[hk] != null && r.bd ? oddsBar({ hit: r[hk], second: r[sk] }, P) : '<span class="text-slate-500 dark:text-slate-400 text-[11px]">No board slot</span>'; },
+      now: p => { const P = PM[p.pos]; if (p.hit == null || !P) return `<span class="text-slate-500 dark:text-slate-400 text-[11px]">${p.dcSrc === 'undrafted' ? 'Not drafted' : p.dcSrc === 'out' || !p.dcPick ? 'No odds until ranked' : '—'}</span>`;
         return `${oddsBar(p, P)}${p.calc ? ' <span class="text-[9px] font-extrabold px-1 rounded bg-amber-400/20 text-amber-800 dark:text-amber-300" title="Recalculated here with the model formula">CALC</span>' : ''}`; },
       pick: p => pickCell(p),
       // (Dec 20, owner: the prospect page mockup) the odds at his real pick, which lock at the draft; and his projected
       // best two seasons in their own column (they used to sit under the odds bar)
-      post: p => (p.past ? C.odds(p) : '<span class="text-slate-500 dark:text-slate-400 text-[11px] whitespace-nowrap" title="The odds lock at his real NFL pick on draft night">Locks at the draft</span>'),
+      post: p => (p.past ? C.odds(p) : p.made ? C.now(p) : '<span class="text-slate-500 dark:text-slate-400 text-[11px] whitespace-nowrap" title="The odds lock at his real NFL pick on draft night">Locks at the draft</span>'),
       b2: p => (p.b2 != null ? `<span class="tabular-nums font-semibold">${p.b2.toFixed(1)}</span> <span class="text-[10px] text-slate-500 dark:text-slate-400">PPG</span>` : '<span class="text-slate-500 dark:text-slate-400">—</span>'),
       res: p => resCell(p)
     };
@@ -864,23 +976,23 @@
     }
     const byName = n => D.pros.find(p => p.n === n);
     function rowHtml(p) {
-      return `<tr class="cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/40" data-open="${esc(p.n)}">
+      return `<tr class="cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/40" data-open="${esc(p.n)}"${p.made && !ST.done ? ' data-made' : ''}>
         <td class="py-2 pr-2 font-semibold whitespace-nowrap" data-c="name"><span class="text-slate-500 dark:text-slate-400 mr-1">${st.open.has(p.n) ? '▾' : '▸'}</span>${esc(p.n)}${p.pos === 'QB' && p.typeLbl ? `<div class="text-[10px] font-normal text-slate-500 dark:text-slate-400">${esc(p.typeLbl)}</div>` : ''}</td>
         <td class="py-2 px-2" data-c="pos">${posTag(p.pos)}</td>
         <td class="py-2 px-2 whitespace-nowrap" data-c="tier">${C.tier(p)}</td>
         <td class="py-2 pl-2" data-c="odds" title="${esc(p.why || '')}">${C.odds(p)}</td>
-        ${DRAFT ? '' : `<td class="py-2 px-2" data-c="post">${C.post(p)}</td>`}
+        ${ST.done ? '' : `<td class="py-2 px-2" data-c="post">${C.post(p)}</td>`}
         <td class="py-2 px-2 text-right whitespace-nowrap" data-c="b2">${C.b2(p)}</td>
         <td class="py-2 px-2 text-right" data-c="pick">${C.pick(p)}</td></tr>${st.edit === p.n ? editorRow(p) : ''}${st.open.has(p.n) ? detail(p) : ''}`;
     }
     function syncResetAll() {
-      const n = DRAFT ? 0 : D.pros.filter(p => OV[okey(p)]).length;
+      const n = ST.done ? 0 : D.pros.filter(p => OV[okey(p)] && !MADE[okey(p)]).length;   // the what-ifs; real picks are taken back one by one, or in the draft-night box
       const b = document.getElementById('resetAll');
       b.hidden = !n; b.textContent = `Reset all pick edits (${n})`;
     }
     function render() {
       recompute();
-      { const o = tierSel.querySelector('option[value="Pending"]'); if (o) o.textContent = st.cls ? 'No tier' : DRAFT ? 'Undrafted' : 'Pending'; }   // (Gemini, Dec 20) past classes: as the pills say   // (Dec 14) after the draft, no tier = not drafted
+      { const o = tierSel.querySelector('option[value="Pending"]'); if (o) o.textContent = st.cls ? 'No tier' : ST.done ? 'Undrafted' : 'Pending'; }   // (Gemini, Dec 20) past classes: as the pills say   // (Dec 14) after the draft, no tier = not drafted
       fillTypes(); syncHead();
       if (st.cls) { renderPast(); return; }
       let rows = D.pros.filter(p => (!st.pos || p.pos === st.pos) && (!st.tier || (st.tier === 'Pending' ? !p.mtier : p.mtier === st.tier)) && (!st.type || (p.pos === 'QB' && p.typeLbl === st.type)) && (!st.q || nn(p.n).includes(st.q)))
@@ -895,17 +1007,85 @@
       st.shown = rows.map(p => p.n);
       document.getElementById('count').textContent = PM_SETTLED ? `${rows.length} of ${D.pros.length} prospects` : 'Loading the model files…';
       document.getElementById('rows').innerHTML = rows.map(rowHtml).join('');
-      syncResetAll(); renderTop(); renderB2Grade(); prNl(all);
+      syncResetAll(); renderTop(); renderB2Grade(); prNl(all); after();
     }
+    // ---- draft night: the box at the top. The next free pick is filled in; one tap on a name saves it, one on Undo takes it back
+    const DQ = { n: null, mine: false, q: '', all: false, sure: false }, dqBtn = 'px-3 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold', dqEl = id => document.getElementById(id);
+    // everyone of the class who has been entered: { k, pos, n, pick } by pick, then the undrafted. A receiver who's on neither list is kept under the name typed for him
+    const dqSeven = () => ST.rd >= 7 || !!(ST.live && ST.live.seven);      // a pick of Round 7 is in, so "The draft is over" may be ticked
+    const dqIn = () => Object.keys(MADE).map(k => { const [pos, n] = k.split('|'), p = D.pros.find(x => okey(x) === k); return { k, pos, n: p ? p.n : n.replace(/\b[a-z]/g, c => c.toUpperCase()), pick: MADE[k] === 1 ? OV[k] : null }; }).sort((a, b) => (a.pick || 999) - (b.pick || 999));
+    // the next number to fill in: the first free one after the last that's known. The file and the live list know every pick up to theirs, the linemen too. A number you set yourself stays (DQ.mine)
+    const dqKnown = () => Math.max(ST.filed, ST.live ? ST.live.run : 0);
+    function dqNext(from) { let n = from; while (n < DP.LAST && ST.holder('', n)) n++; return Math.max(1, Math.min(DP.LAST, n)); }
+    function dqHits() {
+      const q = nn(DQ.q), host = dqEl('dqHits'); if (!q) { host.innerHTML = ''; return; }
+      const hit = D.pros.filter(p => nn(p.n).includes(q)).sort((a, b) => (a.made || a.typed) - (b.made || b.typed) || !nn(a.n).split(' ').some(w => w.startsWith(q)) - !nn(b.n).split(' ').some(w => w.startsWith(q)) || (a.dcCons || 999) - (b.dcCons || 999) || a.n.localeCompare(b.n)).slice(0, 5);
+      host.innerHTML = hit.map(p => `<div class="flex gap-1.5"><button type="button" data-dqin="${esc(okey(p))}" class="flex-1 min-w-0 flex items-center gap-2 px-3 rounded-lg border border-slate-300 dark:border-slate-700 py-1 text-left">${posTag(p.pos)}<span class="min-w-0 sm:flex sm:items-baseline sm:gap-2"><span class="block font-semibold truncate">${esc(p.n)}</span><span class="block text-xs text-slate-500 dark:text-slate-400">${p.dcSrc === 'undrafted' ? 'undrafted' : p.made ? `picked #${p.dcPick}` : p.dcCons ? `board #${p.dcCons}` : 'no board slot'}</span></span></button><button type="button" data-dqout="${esc(okey(p))}" class="${dqBtn}" aria-label="${esc(p.n)} went undrafted">Undrafted</button></div>`).join('')
+        + (hit.length ? '' : `<div class="text-xs text-slate-600 dark:text-slate-300">Nobody on these lists matches.${q.length > 2 ? ` If he’s a receiver he still takes a place ahead of the ones picked after him: <button type="button" data-dqnew="1" class="${dqBtn}">Count him as a receiver at #${DQ.n}</button>` : ''}</div>`);
+    }
+    function dqSay(t, bad) { const e = dqEl('dqSay'); e.textContent = t; e.className = `text-xs font-semibold ${bad ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-300'}`; }
+    function dqPut(k, v, name) {
+      const cons = (D.pros.find(p => okey(p) === k) || {}).dcCons, held = v === 'u' ? '' : heldBy(k, v); if (held) { dqSay(held, true); return; }
+      putPick(k, v, cons, v !== 'u'); st.edit = null; st.frozen = null; BT.edit = BT.froz = null; DQ.q = dqEl('dqQ').value = ''; render(); if (v !== 'u') { DQ.n = dqNext(Math.max(v, dqKnown()) + 1); DQ.mine = false; dqShow(); }
+      dqSay(SAVED ? (v === 'u' ? `${name}: undrafted.` : `${name} in at #${v}.${(c => (c ? ` ${c[0].toUpperCase()}${c.slice(1)} there; yours counts.` : ''))(dqClash({ k, n: name, pick: v }))}`) : `${name} counts, but this browser won’t save it: a reload will lose it.`, !SAVED); if (window.innerWidth > 1023) dqEl('dqQ').focus();
+    }
+    // the live list in the box: how far it is, and who's on it that these lists don't have (a name spelled another way would leave him "still there")
+    function dqFeed() {
+      const w = FD && !ST.full ? FD.say(SEASON) : null, box = dqEl('dqLive'); box.hidden = !w; dqEl('dqLook').textContent = [w && w.warn && 'check the live picks', ST.live && LOST.length && `${LOST.length} on the live list under a name we don’t have`].filter(Boolean).map(t => `· ${t}`).join(' ');      // in the closed box's title
+      if (!w) return; const f = FD.read(SEASON), t = dqEl('dqLiveSay'); t.textContent = w.t; t.className = w.warn ? 'font-semibold text-amber-700 dark:text-amber-300' : '';
+      dqEl('dqFeed').checked = !(f && f.off); dqEl('dqWiki').href = `https://en.wikipedia.org/wiki/${encodeURIComponent(FD.DRAFTS[SEASON].title.replace(/ /g, '_'))}`;
+      const l = dqEl('dqLost'); l.hidden = !LOST.length; l.textContent = LOST.length ? `Picked, but not on our lists by that name: ${LOST.slice(-12).map(([n, name, pos]) => `#${n} ${name} (${pos})`).join(', ')}. If one of them is here under another spelling, enter him yourself.` : '';
+    }
+    // somebody else at a number you entered: also one you typed, or a man at any position on the live list (a lineman there may be right, and yours a slip)
+    function dqClash(x) {
+      if (!x.pick) return ''; const h = ST.holder(x.k, x.pick); if (h) return `${h.live ? 'the live list has' : h.file ? 'the draft file has' : 'you also have'} ${nameOf(h.k)}`;
+      const r = ST.live && FEED.rows.find(r => r[0] === x.pick); return r && ck(r[2]) !== ck(x.n) ? `the live list has ${r[2]}${r[3] ? ` (${r[3]})` : ''}` : '';
+    }
+    function dqShow() {
+      if (DQ.n == null) DQ.n = dqNext(Math.max(ST.last, ...dqIn().map(x => x.pick || 0)) + 1); else if (!DQ.mine && !DQ.q && DQ.n <= dqKnown()) DQ.n = dqNext(dqKnown() + 1);      // the live list has passed the number that was waiting here
+      const inn = dqIn(), picks = inn.filter(x => x.pick), out = inn.filter(x => !x.pick), n = dqEl('dqN'); if (document.activeElement !== n) n.value = DQ.n; n.max = DP.LAST; dqEl('dqAll').checked = !!ALL; dqEl('dqOver').checked = !!OVER; dqEl('dqOverRow').hidden = ST.full || !!(ST.live && ST.live.whole) || !(ALL || OVER || dqSeven());   // the file or the live list has every pick: nothing left to say here (Dec 30, Gemini)
+      dqEl('dqOverSay').textContent = `Anyone ${ST.live ? 'I haven’t entered and who isn’t on the live list' : ST.rd ? 'I haven’t entered and who isn’t in the draft file' : 'I haven’t entered'} went undrafted.`; dqEl('dqSave').hidden = SAVED; dqFeed();
+      dqEl('dqSum').textContent = [picks.length && `${picks.length} in, through #${picks[picks.length - 1].pick}`, out.length && `${out.length} undrafted`, ST.live && ST.live.run && (ST.live.whole ? 'live: every pick' : `live through #${ST.live.run}`), !SAVED && 'not being saved', DRAFT && (ST.full ? 'the draft file is in' : `the draft file has Round${ST.rd > 1 ? 's 1–' + ST.rd : ' 1'}${ST.rd >= 7 ? ', maybe not all of it' : ''}`)].filter(Boolean).map(t => `· ${t}`).join(' ');
+      const f = dqEl('dqFile'), at = DRAFT && new Date(DRAFT.updatedAt); f.hidden = !DRAFT; f.textContent = !DRAFT ? '' : `The draft file has ${ST.full ? 'the whole draft' : `the real picks through Round ${ST.rd}${ST.rd >= 7 ? ', which may not be the end of it' : ''}`}${at && !isNaN(at) ? ` (${at.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })})` : ''}. What you enter counts ahead of it.`;
+      const list = [...picks].reverse().concat(out), show = DQ.all ? list : list.slice(0, 5);
+      dqEl('dqLog').innerHTML = list.length ? `<h3 class="text-xs font-bold mb-1">Entered so far</h3><ul class="divide-y divide-slate-100 dark:divide-slate-800">${show.map(x => `<li class="flex items-center gap-2 text-sm"><span class="w-20 shrink-0 tabular-nums font-semibold">${x.pick ? `#${x.pick}` : 'Undrafted'}</span>${posTag(x.pos)}<span class="min-w-0"><span class="block truncate">${esc(x.n)}</span>${(t => (t ? `<span class="block text-xs font-semibold text-amber-700 dark:text-amber-300">${esc(t)} there</span>` : ''))(dqClash(x))}</span><button type="button" data-dqun="${esc(x.k)}" class="ml-auto px-2 text-xs font-bold text-sky-700 dark:text-sky-300 hover:underline" aria-label="Undo ${esc(x.n)}">Undo</button></li>`).join('')}</ul>
+        <div class="flex flex-wrap gap-2 mt-2">${list.length > 5 ? `<button type="button" data-dq="all" class="${dqBtn}">${DQ.all ? 'Show the last 5' : `Show all ${list.length}`}</button>` : ''}<button type="button" data-dq="clear" class="${dqBtn}${DQ.sure ? ' border-rose-500 text-rose-700 dark:text-rose-300' : ''}">${DQ.sure ? `Tap again to clear all ${list.length}` : 'Clear them all'}</button></div>` : '';
+      dqHits();
+    }
+    { const box = dqEl('dq');
+      box.addEventListener('input', e => { if (e.target.id === 'dqN') { const v = parseInt(e.target.value, 10); if (Number.isFinite(v)) { DQ.n = Math.max(1, Math.min(DP.LAST, v)); DQ.mine = true; } dqHits(); } else if (e.target.id === 'dqQ') { DQ.q = e.target.value; dqSay(''); dqHits(); } });
+      box.addEventListener('change', e => { if (e.target.id === 'dqAll') { const on = e.target.checked ? 1 : 0; change(() => { ALL = on; if (!on && !dqSeven()) OVER = 0; }); render(); } else if (e.target.id === 'dqOver') { const on = e.target.checked ? 1 : 0; change(() => { OVER = on; }); render(); } else if (e.target.id === 'dqFeed') { FD.turn(SEASON, e.target.checked); render(); } else if (e.target.id === 'dqN') e.target.value = DQ.n; });
+      box.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.target.id !== 'dqQ') return; e.preventDefault(); const b = box.querySelector('[data-dqin]'); if (b) b.click(); });
+      box.addEventListener('click', e => {
+        const b = e.target.closest('button'); if (!b) return; const s = b.dataset, name = k => { const x = D.pros.find(p => okey(p) === k); return x ? x.n : k.slice(3); };
+        if (s.dq !== 'clear') DQ.sure = false;
+        if (s.dqin) dqPut(s.dqin, DQ.n, name(s.dqin)); else if (s.dqout) dqPut(s.dqout, 'u', name(s.dqout)); else if (s.dqnew) dqPut(DP.key('WR', DQ.q), DQ.n, DQ.q.trim());
+        else if (s.dqun) { const v = OV[s.dqun], n = name(s.dqun); putPick(s.dqun, null); if (v) { DQ.n = v; DQ.mine = true; } render(); dqSay(`${n} taken back.`); }
+        else if (s.dq === 'all') { DQ.all = !DQ.all; dqShow(); } else if (s.dq === 'clear') { if (!DQ.sure) { DQ.sure = true; dqShow(); return; } DQ.sure = false; change(() => { Object.keys(MADE).forEach(k => { delete MADE[k]; delete OV[k]; }); OVER = 0; }); DQ.n = null; DQ.mine = false; render(); dqSay('All cleared.'); }
+        else if (s.dq) { DQ.mine = true; DQ.n = Math.max(1, Math.min(DP.LAST, DQ.n + +s.dq)); dqEl('dqN').value = DQ.n; dqHits(); }
+      });
+      box.addEventListener('toggle', () => { if (box.open && NLON()) betaShow(); });      // the 2.0 list's files come in now, so its odds can follow with no signal later
+      // the same page open twice, or the hub's own copy: what the other one saves is taken in at once. While a pick is being changed here nothing is drawn again, and Escape goes back to what the other one entered for that man
+      const other = () => { if (!st.edit && !BT.edit) { render(); return; } dqShow(); };
+      window.addEventListener('storage', e => {
+        if (e.key === OV_KEY || e.key === null) { const k = st.edit ? okey(byName(st.edit)) : BT.edit ? BT.ek : '', was = `${OV[k]},${MADE[k]}`; newest(); if (k && `${OV[k]},${MADE[k]}` !== was) st.edit ? st.editPrev = [OV[k], MADE[k]] : BT.was = [OV[k], MADE[k]]; ST = standNow(); other(); }
+        else if (FD && e.key === FD.KEY) fed();
+      });
+      // a new version of the live list: everything is worked out again; the same version once more only changes the line in the box
+      let seen = null; const fed = () => { const f = FD.read(SEASON), now = f ? `${f.rev}|${f.off}|${f.run}|${f.top}` : ''; if (now === seen) { dqFeed(); return; } seen = now; ST = standNow(); other(); };
+      if (FD) { const f = FD.read(SEASON); seen = f ? `${f.rev}|${f.off}|${f.run}|${f.top}` : ''; FD.watch(SEASON, fed); }
+    }
+    // what follows every redraw: the 2.0 list on the same picks, and the draft-night box
+    function after() { if (BT.state === 'ok') { btWork(); if (document.getElementById('btRows')) { betaRows(); const h = document.getElementById('btHeat'); if (h) h.innerHTML = BT.v.matrix.map(betaTier).join(''); } } dqShow(); }
     // the header follows the view: an upcoming class before the draft has both odds columns (post-draft reads "Locks at
     // the draft"); after its draft the one odds column is the locked one; a past class adds what happened
     function syncHead() {
       const past = !!st.cls, pre = document.getElementById('thPre'), post = document.querySelector('th[data-k="post"]');
-      pre.textContent = !past && DRAFT ? 'Post-draft odds' : 'Pre-draft odds';
-      post.hidden = !past && !!DRAFT;
+      pre.textContent = !past && ST.done ? 'Post-draft odds' : 'Pre-draft odds';
+      post.hidden = !past && ST.done;
       document.getElementById('thRes').hidden = !past; document.getElementById('resNote').hidden = !past;
-      document.getElementById('thPick').textContent = past || DRAFT ? 'Draft pick' : 'Proj. pick';
-      document.getElementById('rows').dataset.drafted = DRAFT ? '1' : '';
+      document.getElementById('thPick').textContent = past || ST.done ? 'Draft pick' : DRAFT || ST.typed || ST.gone ? 'Pick' : 'Proj. pick';
+      document.getElementById('rows').dataset.drafted = ST.done ? '1' : '';
     }
     function renderPast() {
       const base = pastList(), cmp = (a, b) => {
@@ -920,7 +1100,7 @@
       document.getElementById('count').textContent = `${rows.length} of ${base.length} drafted players${st.cls === 'all' ? '' : ` in ${st.cls}`}`;
       document.getElementById('rows').innerHTML = rows.length ? rows.map(pastRowHtml).join('') : '<tr><td colspan="8" class="py-4 text-center text-xs text-slate-500 dark:text-slate-400">No drafted players match.</td></tr>';
       document.getElementById('resetAll').hidden = true;
-      renderTop(); renderB2Grade(); prNl(all);
+      renderTop(); renderB2Grade(); prNl(all); after();
     }
     const clsSel = document.getElementById('clsf');
     // filled once the model files are in: every class they hold, newest first, and all finished classes together
@@ -939,17 +1119,18 @@
       (st.shown || []).forEach(n => {
         const p = byName(n), tr = tb.querySelector(`tr[data-open="${CSS.escape(n)}"]`);
         if (!p || !tr) return;
+        tr.toggleAttribute('data-made', p.made && !ST.done);
         Object.keys(C).forEach(k => { const td = tr.querySelector(`[data-c="${k}"]`); if (td) td.innerHTML = C[k](p); });
         const od = tr.querySelector('[data-c="odds"]'); if (od) od.title = p.why || '';
         const dt = tb.querySelector(`tr[data-detail="${CSS.escape(n)}"]`);
         if (dt) dt.outerHTML = detail(p);
       });
-      const ep = st.edit && byName(st.edit), hint = tb.querySelector('[data-pk="hint"]');
-      if (ep && hint) hint.textContent = `${ep.dcCons ? `Consensus #${ep.dcCons}` : 'Not on the consensus board'} · now ${ep.mtier || 'no tier'}${ep.hit != null ? `, ${Math.floor(ep.hit)}%` : ''}`;
+      const ep = st.edit && byName(st.edit);
+      if (ep) hint(`${ep.dcCons ? `Consensus #${ep.dcCons}` : 'Not on the consensus board'} · now ${ep.mtier || 'no tier'}${ep.hit != null ? `, ${Math.floor(ep.hit)}%` : ''}`);
       syncResetAll(); renderTop();
     }
     function openEditor(n) {
-      st.edit = n; st.editPrev = OV[okey(byName(n))] || null; st.frozen = (st.shown || []).slice();
+      const k = okey(byName(n)); st.edit = n; st.editPrev = [OV[k], MADE[k]]; st.frozen = (st.shown || []).slice();
       render();
       fitEditor();
       const inp = document.querySelector('tr[data-editor] [data-pk="num"]'); if (inp) { inp.focus({ preventScroll: true }); inp.select(); }
@@ -960,24 +1141,28 @@
       if (box && sc) box.style.width = sc.clientWidth + 'px';
     }
     window.addEventListener('resize', fitEditor);
+    // Escape: what he had before. (Dec 30, Fable) If that was a real pick and somebody else was given the number since, on another tab, he doesn't get it back
+    function backTo(k, [v, m]) { change(() => { delete OV[k]; delete MADE[k]; }); const held = m && v && v !== 'u' ? heldBy(k, Number(v)) : ''; if (!held) { change(() => { if (v) OV[k] = v; if (m) MADE[k] = m; }); return; } dqEl('dq').open = true; dqSay(`${nameOf(k)} has no pick now: ${held}`, true); }
+    const hint = (t, bad) => { const h = tbEl.querySelector('[data-pk="hint"]'); if (h) { h.textContent = t; h.className = bad ? HINT.bad : HINT.ok; } };
     function closeEditor(undo) {
       if (!st.edit) return;
       const p = byName(st.edit), n = st.edit;
-      if (undo && p) { if (st.editPrev) OV[okey(p)] = st.editPrev; else delete OV[okey(p)]; saveOV(); }
+      if (undo && p) backTo(okey(p), st.editPrev);
       st.edit = null; st.frozen = null; render();
       const b = document.querySelector(`[data-edit="${CSS.escape(n)}"]`); if (b) b.focus();
     }
     function setPick(p, v) {
-      if (!p) return;
-      if (v == null || v === p.dcCons) delete OV[okey(p)]; else OV[okey(p)] = v;
-      saveOV(); patch();
+      if (!p) return; const held = p.made && v != null ? heldBy(okey(p), v) : ''; if (held) { hint(held, true); return; }      // a number that's somebody else's: his own last one stays
+      putPick(okey(p), v, p.dcCons, p.made); patch();   // while a man counts as picked, another number is another real pick
     }
+    // the editor's two switches: "He really went here" and "Undrafted". Pressed again, the number stays as a what-if
+    const realOr = (k, w, v, cons, on) => putPick(k, w === 'gone' && !on ? 'u' : v, cons, w === 'real' && !on);
     const tbEl = document.getElementById('rows');
     tbEl.addEventListener('input', e => {
       const t = e.target.closest('[data-pk="num"], [data-pk="range"]'); if (!t || !st.edit) return;
       const raw = parseInt(t.value, 10);
       if (!Number.isFinite(raw)) return;
-      const v = Math.max(1, Math.min(257, raw));
+      const v = Math.max(1, Math.min(DP.LAST, raw));
       const ed = t.closest('tr[data-editor]');
       const other = ed.querySelector(t.dataset.pk === 'num' ? '[data-pk="range"]' : '[data-pk="num"]');
       if (other) other.value = v;
@@ -988,7 +1173,7 @@
       if (e.key === 'Enter') { e.preventDefault(); closeEditor(false); }
       else if (e.key === 'Escape') { e.preventDefault(); closeEditor(true); }
     });
-    document.getElementById('resetAll').addEventListener('click', () => { OV = {}; saveOV(); st.edit = null; st.frozen = null; render(); });
+    document.getElementById('resetAll').addEventListener('click', () => { change(() => Object.keys(OV).forEach(k => { if (!MADE[k]) delete OV[k]; })); st.edit = null; st.frozen = null; render(); });
     document.querySelectorAll('.pos-btn').forEach(b => b.addEventListener('click', () => {
       st.pos = b.dataset.pos; st.edit = null; st.frozen = null; st.more = 1;
       document.querySelectorAll('.pos-btn').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
@@ -1002,11 +1187,13 @@
       const eb = e.target.closest('[data-edit]');
       if (eb) { e.stopPropagation(); st.edit === eb.dataset.edit ? closeEditor(false) : (st.edit && closeEditor(false), openEditor(eb.dataset.edit)); return; }
       const rb = e.target.closest('[data-reset]');
-      if (rb) { e.stopPropagation(); const p = byName(rb.dataset.reset); if (p) { delete OV[okey(p)]; saveOV(); } st.edit = null; st.frozen = null; render(); return; }
+      if (rb) { e.stopPropagation(); const p = byName(rb.dataset.reset); if (p) putPick(okey(p), null); st.edit = null; st.frozen = null; render(); return; }
+      const uf = e.target.closest('[data-usefile]'); if (uf) { e.stopPropagation(); const p = byName(uf.dataset.usefile); if (p) putPick(okey(p), null); render(); return; }
       const pk = e.target.closest('[data-pk]');
       if (pk) {
         if (pk.dataset.pk === 'done') closeEditor(false);
-        else if (pk.dataset.pk === 'reset') { const p = byName(st.edit); setPick(p, null); const ed = pk.closest('tr[data-editor]'); const v = (p && (p.dcCons || 120)); ed.querySelectorAll('[data-pk="num"], [data-pk="range"]').forEach(i => { i.value = v; }); }
+        else if (pk.dataset.pk === 'real' || pk.dataset.pk === 'gone') { const p = byName(st.edit), w = pk.dataset.pk, v = +pk.closest('tr[data-editor]').querySelector('[data-pk="num"]').value || null, held = p && w === 'real' && !p.made ? heldBy(okey(p), v) : ''; if (held) { hint(held, true); return; } if (p) realOr(okey(p), w, v, p.dcCons, w === 'real' ? p.made : p.dcSrc === 'undrafted'); render(); fitEditor(); tbEl.querySelector(`[data-pk="${w}"]`)?.focus(); }
+        else if (pk.dataset.pk === 'reset') { const p = byName(st.edit); if (p) putPick(okey(p), null); render(); fitEditor(); tbEl.querySelector('[data-pk="reset"]')?.focus(); }
         return;
       }
       if (e.target.closest('tr[data-editor]')) return;
@@ -1050,7 +1237,7 @@
       render();
     });
     fetch(`./draft_latest.json?t=${Date.now()}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(d => {
-      if (d && d.season === Math.max(...D.pros.map(p => p.yr)) && d.picks) {
+      if (d && d.season === SEASON && d.picks) {
         // (Dec 14, Gemini Prospects audit) a nickname in the draft file is re-keyed to the name this list uses (one key per
         // pick, so the WR class rank never counts a player twice)
         const picks = {}; Object.entries(d.picks).forEach(([k, v]) => { const i = k.lastIndexOf('|'), a = PROS_ALIAS[k.slice(0, i)]; const kk = a ? a + k.slice(i) : k; if (!(kk in picks) || !a) picks[kk] = v; });

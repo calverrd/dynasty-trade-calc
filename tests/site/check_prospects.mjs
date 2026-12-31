@@ -331,16 +331,16 @@ let PROS = [], HIST = {};
   // the single-row reset, then Reset all with two edits
   await pg.click(`[data-reset="${B.n}"]`); await sleep(200);
   ok('the single-row reset puts the file\'s odds back', await J(`(() => { const p = byName(${JSON.stringify(B.n)}); return p.dcSrc === 'proj' && p.hit === ${B.hit} && !Object.keys(OV).length; })()`));
-  await ev(`OV[okey(byName(${JSON.stringify(A.n)}))] = 90; OV[okey(byName(${JSON.stringify(B.n)}))] = 91; saveOV(); render()`); await pg.fill('#search', ''); await sleep(200);
+  await ev(`putPick(okey(byName(${JSON.stringify(A.n)})), 90); putPick(okey(byName(${JSON.stringify(B.n)})), 91); render()`); await pg.fill('#search', ''); await sleep(200);
   ok('Reset all shows the edit count', (await J(`document.getElementById('resetAll').textContent`)).includes('(2)'));
   await pg.click('#resetAll'); await sleep(200);
   ok('Reset all clears every edit', await J(`!Object.keys(OV).length && document.getElementById('resetAll').hidden && JSON.parse(localStorage.getItem(OV_KEY)).season === ${SEASON}`));
   // 6. kept across a reload
-  await ev(`OV[okey(byName(${JSON.stringify(B.n)}))] = 77; saveOV()`);
+  await ev(`putPick(okey(byName(${JSON.stringify(B.n)})), 77)`);
   await pg.reload(); await css(pg);
   await pg.waitForFunction(() => { try { return window.__ev('PM_SETTLED'); } catch (e) { return false; } }, null, { timeout: 20000 }); await sleep(200);
   ok('an edit is kept across a reload', await J(`(() => { const p = byName(${JSON.stringify(B.n)}); return p.dcSrc === 'edit' && p.dcPick === 77; })()`));
-  await ev(`OV = {}; saveOV()`);
+  await ev(`change(() => { OV = {}; })`);
   const LS1 = await J('Object.keys(localStorage).sort()');
   const extra = LS1.filter(k => !LS0.includes(k) && !['dtc_pros_pick_v1', 'dtc_prsub'].includes(k));
   ok('the page writes only its edits and sub-tab to localStorage', !extra.length, extra.join(', '));
@@ -367,7 +367,7 @@ let PROS = [], HIST = {};
   const nick = rows.find(r => r.n === 'Daylan Smothers');
   const pickList = rows.slice(0, 70).filter(r => r !== nick); if (nick) pickList.push(nick);
   pickList.splice(2, 0, { n: 'Made Up Receiver', pos: 'WR', offBoard: true });   // (Dec 14, Gemini) a real draft takes some players no board lists
-  const picks = {}; pickList.forEach((r, i) => { picks[`${nnDraft(r === nick ? 'Hollywood Smothers' : r.n)}|${r.pos}`] = { pick: i + 1, rd: Math.ceil((i + 1) / 32) }; });
+  const picks = {}; pickList.forEach((r, i) => { picks[`${nnDraft(r === nick ? 'Hollywood Smothers' : r.n)}|${r.pos}`] = { pick: i + 1, rd: Math.ceil((i + 1) / 11) }; });   // (Dec 30) rounds of 11, so the file has all seven: one without a Round 7 pick was saved partway, and nobody in it is "undrafted" yet (check_draft_live.mjs)
   const wrOrder = pickList.map((r, i) => [r, i + 1]).filter(([r]) => r.pos === 'WR'), wantRank = Object.fromEntries(wrOrder.filter(([r]) => !r.offBoard).map(([r], i) => [r.n, wrOrder.findIndex(([x]) => x === r) + 1]));
   const draft = { season: SEASON, updatedAt: 'test', picks };
   const dp = await openPage({ ovr: { '/draft_latest.json': JSON.stringify(draft) }, label: 'draft file' });
@@ -397,7 +397,8 @@ let PROS = [], HIST = {};
 {
   const FX = path.join(ROOT, 'tests/site/fixtures/postdraft'), fx = f => fs.readFileSync(path.join(FX, f), 'utf8'), fxDraft = JSON.parse(fx('draft_latest.json'));
   ok(`the post-draft fixture is for this class (${fxDraft.season}; when the class changes, rebuild it with tests/site/fixtures/make_postdraft.py)`, fxDraft.season === SEASON);
-  const ovr = { '/draft_latest.json': fx('draft_latest.json') };
+  for (const v of Object.values(fxDraft.picks)) v.rd = Math.ceil(v.pick / 10);   // (Dec 30) the made-up draft ends at pick 64: spread over all seven rounds, so the file reads as a finished one
+  const ovr = { '/draft_latest.json': JSON.stringify(fxDraft) };
   for (const k of ['wr', 'rb', 'te', 'qb', 'b2s']) ovr[`/data/predraft-${k}.json`] = fx(`predraft-${k}.json`);
   // the board-added players, from the repo's own board files and hand list (the page's two sources)
   const hand = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, 'prospects.html'), 'utf8').match(/const D = (\{.*?\});\n/s)[1]).pros.map(p => `${nnDraft(p.n)}|${p.pos}`));
@@ -439,10 +440,10 @@ let PROS = [], HIST = {};
   ok(`phones: 25 cards a page, nothing scrolls sideways (${P1.sw}px)`, P1.shown === 25 && P1.sw <= 390 && P1.disp !== 'table-row', JSON.stringify(P1));
   const w = await J(`D.pros.find(p => p.pos === 'WR' && p.dcSrc === 'proj').n`);
   // (Dec 14) his card must be on the page: at pick 120 he can sort past the first 25 cards (it did after the Dec 14 regrade)
-  await ev(`OV[okey(byName(${JSON.stringify(w)}))] = 120; saveOV(); st.more = 99; render()`); await sleep(200);
+  await ev(`putPick(okey(byName(${JSON.stringify(w)})), 120); st.more = 99; render()`); await sleep(200);
   const bx = await pg.locator(`[data-reset="${w}"]`).first().boundingBox({ timeout: 5000 }).catch(() => null);
   ok(`phones: the single-row reset is a 44 px target (${bx ? `${Math.round(bx.width)}x${Math.round(bx.height)}` : 'missing'})`, bx && bx.width >= 44 && bx.height >= 44);
-  await ev(`OV = {}; saveOV(); st.more = 1; render()`);
+  await ev(`change(() => { OV = {}; }); st.more = 1; render()`);
   await pg.click('#prNlTabs [data-prsub="tiers"]'); await sleep(250);
   const before = await J(`document.getElementById('tierTbl').innerHTML`), btns = await J(`[...document.querySelectorAll('#tierTbl [data-prmark]')].map(b => b.dataset.prmark)`);
   const other = await J(`([...document.querySelectorAll('#tierTbl [data-prmark]')].find(b => !b.className.includes('bg-blue-600')) || {}).dataset?.prmark || null`);   // (Dec 14, Gemini) not the one already on
@@ -657,7 +658,7 @@ for (const width of [1280, 390]) {
         if (p.b2 != null) n++; if (t !== (p.b2 != null ? p.b2.toFixed(1) + ' PPG' : '—')) bad.push(p.n + ': ' + t); }); return { n, bad }; })()`);
       ok(`board class: Proj best 2 column = each prospect's best-two number (${b2c.n} with one)`, b2c.n > 30 && !b2c.bad.length, b2c.bad.slice(0, 3).join(' | '));
       // after the draft: one locked odds column
-      const dr = await J(`(() => { DRAFT = { picks: {} }; render(); const o = { pre: document.getElementById('thPre').textContent, post: document.querySelector('th[data-k="post"]').hidden, cells: document.querySelectorAll('#rows [data-c="post"]').length, pick: document.getElementById('thPick').textContent }; DRAFT = null; render(); return o; })()`);
+      const dr = await J(`(() => { DRAFT = { picks: { 'nobody|WR': { pick: 250, rd: 7 } } }; render(); const o = { pre: document.getElementById('thPre').textContent, post: document.querySelector('th[data-k="post"]').hidden, cells: document.querySelectorAll('#rows [data-c="post"]').length, pick: document.getElementById('thPick').textContent }; DRAFT = null; render(); return o; })()`);
       ok('after the draft: the odds header reads Post-draft, the extra odds column and its cells go, the pick header reads Draft pick', dr.pre === 'Post-draft odds' && dr.post && dr.cells === 0 && dr.pick === 'Draft pick', JSON.stringify(dr));
     } else {
       const sw = await J(`({ sw: document.documentElement.scrollWidth, vw: window.innerWidth })`);
