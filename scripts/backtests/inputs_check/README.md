@@ -34,6 +34,13 @@ Dec 31 2026. The owner, Dec 30: "Those are the kinds of things we need to be cat
 
 **Forties of 2011 and 2012 are another time than the archive's** for 70 men (ours are about a tenth faster: hand times, by the look of it). No live odds read the time itself, only whether there is one; a lab that does should leave those two classes out or say so.
 
+## The result itself: what is a game? (`label.py`)
+The owner settled this on Dec 21: a back, receiver or tight end has played when he had an offensive snap, with or without a stat line. JANUARY_PROCESS section 1 has it, for the labels of the old models. **It never reached the 2.0 plan:** both 2.0 models still count a game when he has a stat line, so a game on the field without a touch is left out of his average, and a tackle on a kick counts as one.
+- **No hit changes at the marks the pages lead with**, for either model: receivers and backs at 14+, tight ends at 12+ (classes 2011-2023, Years 1-3; 2011-2022, Years 2-4). The average itself moves by half a point or more for 64 of 411 receivers, 26 of 283 backs and 59 of 183 tight ends, nearly all of them far below the marks. At the low marks (6 to 10) up to 7 change at a position.
+- The Rookies 2.0 model's own strength-of-evidence count already takes in every game he was fit for, so its inputs aren't fooled.
+- **What a reader sees is off, though.** The Rookies 2.0 page prints points a game by the stat-line rule, the Stats tab and the player card by the snap rule. Of this season's rookies, 8 of 26 receivers, 12 of 16 tight ends and 1 of 11 backs differ by 0.3 or more (Reggie Virgil 9.5 against 5.2, Eli Raridon 8.7 against 7.5).
+- **January:** one rule for both, the owner's, in the same rebuild (JANUARY_PLAN step 5). 2011 and 2012 have no snap counts here and keep the stat line.
+
 ## Where I'd look hardest for my own error
 1. Two sources can share a parent. The id table and Sleeper may take birthdays from the same place; the college box scores and the play-by-play are both ESPN's. So "true" here means the counting is right, not that ESPN is.
 2. Matching is by name and class. 20 backs and 18 tight ends weren't found in the college files (small schools, other spellings) and weren't checked.
