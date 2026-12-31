@@ -911,7 +911,7 @@
       // fits its content, so the page never needs its own scrollbar.
       document.documentElement.style.overflow = 'hidden';
       const post = () => { try { window.parent.postMessage({ type: 'dtc-height', frame: 'report', height: Math.ceil(document.body.getBoundingClientRect().height) }, location.origin); } catch (e) {} };
-      if ('ResizeObserver' in window) new ResizeObserver(post).observe(document.body);
+      if ('ResizeObserver' in window) new ResizeObserver(post).observe(document.body, { box: 'border-box' });
       window.addEventListener('load', post);
     }
     init();
