@@ -247,6 +247,11 @@ jobs:
           SELFTEST: "1"
         run: node tests/site/prices.mjs run check_calc_tests.mjs
 
+      # the player card's rest-of-season bar reads the table for the weeks left, from the file of Dec 9 and from January's (J115, Dec 31). No browser
+      - name: The rest-of-season bar reads the right table
+        if: ${{ !cancelled() }}
+        run: node tests/site/check_finish_bar.mjs
+
       # the trade card's "Ask for this" (Dec 31): the pick it names is clicked on a few hundred made-up trades, and the card has to read what the line said
       - name: The pick to ask for does what the card says
         if: ${{ !cancelled() }}
