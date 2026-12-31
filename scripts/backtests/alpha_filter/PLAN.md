@@ -34,3 +34,13 @@ Made-up results only (`--check`), on the 367 real men with a size on file (192 a
 - Whole inches: a man of 5'10 7/8" counts as 5'11" here. About 1 in 12 of the sheet's labels came out the other way for that.
 - Men with no height or weight on file are mostly late picks; leaving them out makes the group look better than all draftees, on both sides of the line.
 - 2.0's odds are held out by class but its form was picked on these classes, so the base is a little flattered and the filter a little hard done by.
+
+## Result (run once, Dec 30 2026, on 5bca50c6; out/run.txt)
+**The look passes; the filter doesn't earn a place.** 414 drafted receivers of 2011-2023, 367 with a size on file (47 without, 3 hits).
+- Alphas' odds of a hit were 2.3 times what 2.0 said beside the rest [95% 1.3, 4.7]; log loss -0.0046 class held out [-0.0136, +0.0042], better in 8 of 13; -0.0082 walking forward.
+- 26 of 192 alphas hit (2.0 said 20.9), 10 of 175 others (15.8). Nearly all of it is picks 33-105: 15 of 72 against 2 of 54 (8.5 and 5.7 said). In round 1 and after pick 105 the two groups did as 2.0 said.
+- **Not on average.** On 2.0's sort alphas scored -0.25 a game [95% -1.28, +0.83]; moving them up by the weight put pairs of receivers in a worse order (-2.35% [-4.07%, -0.94%]), and that weight had seen every class.
+- **As a filter it loses:** its 192 men hold 26 of the 36 hits, the 192 that 2.0 likes best hold 31.
+- After the run, no part of the rule (`after.py`, out/after.txt): the groups are level at 8 and 10 points and drift apart from 12 up (19% against 13% at 12+, 7% against 4% at 16+). The hits it throws out are Nacua, Smith-Njigba, Garrett Wilson, Lamb, Diontae Johnson, Ridley, Cooks, Bryant, Hilton and Green.
+
+**What it may be worth:** a sign of a higher top end for receivers of rounds 2 and 3, not a better player on average. **What speaks against it:** the lines are from a sheet of classes 2006-2025, so they may have been drawn with these men in view; size failed in three other forms; picks 33-105 were singled out after the fact. No change to 2.0. A lead: read once on the class of 2024 when January opens it (about 30 receivers: it can lean, not settle), with these lines and no others.
