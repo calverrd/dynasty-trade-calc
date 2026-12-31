@@ -9,7 +9,8 @@ What those files have wrong is put right in frame(), from scripts/predraft/mende
   TE  one L2 logistic a mark (C 0.3) on log pick and pounds over 258; marks above 12 add yard share, capped at 22%      hit = B2S 12+ (1.5 a catch)
   QB  one L2 logistic a mark (C 0.3) on log pick and rushing share, as the original model, which already ran on his best single season of Years 1-3
 B2S = his best two seasons of Years 1-3 averaged (7+ games, weeks 1-17, a shorter season = 0). Trained on classes 2011 to LAST (scripts/predraft/seasons.py; 2023 in December 2026); those get odds from a fit without their class. No later class's result is read.
-"Any year" is the same form fit to his best season so far at the tab's mark. Never below the B2S odds.
+"Any year" is the same form fit to his best season so far, at the same marks. Never below the B2S odds.
+b1 to b6, c1 to c6: the two strips on his card, his B2S odds and his "any year" odds at the position's six marks (strip).
 points: the order the tab opens on since Dec 28 (plans/order.md, order.py): his odds at the position's six marks, each times the points it adds. An order, not a projection.
 Projected points: the live projection (data/predraft-b2s.json). QB's is the same ridge aimed at his best single season of Years 1-3.
 """
@@ -66,6 +67,14 @@ def odds(pos, T, Q, label, marks):
     return np.minimum.accumulate(np.column_stack(P), 1)
 
 
+def strip(P, six, pins):
+    """his chances at six marks, for his card's strips (J127, scripts/backtests/strip_odds). pins: the marks the page shows elsewhere (his tier's odds, starter, top; "any year"), put in as they stand there; the marks around
+    them are held between their neighbours. A fit a mark can cross: without this, 21 quarterbacks' 20+ box would have read up to .7 of a point under their odds"""
+    P = np.array(P, float); at = {six.index(k): np.asarray(v, float) for k, v in pins.items()}
+    for i in range(len(six)): lo, hi = [j for j in at if j >= i], [j for j in at if j <= i]; P[:, i] = at[i] if i in at else np.clip(P[:, i], at[min(lo)] if lo else 0, at[max(hi)] if hi else 100)
+    return P
+
+
 def b2_inputs(pos, D):
     """what projected B2S goes by (scripts/predraft/b2s_proj.py's inputs, for its ridge): his place among the receivers, Breakout Score and early breakout; pick and share of the catches, the yards, the rushing. A quarterback's is aimed at his best single season"""
     X = np.stack(D.X.values); return np.column_stack({"WR": lambda: [np.log(D.rk.astype(float) + 2), D.bsp.astype(float), D.eb.astype(float)], "RB": lambda: [X[:, 0], X[:, 1]], "TE": lambda: [X[:, 0], D.share.astype(float)], "QB": lambda: [X[:, 0], X[:, 1]]}[pos]())
@@ -85,7 +94,10 @@ def position(pos):
     up = N.loc[m, ["yr", "pick"]].assign(rank=N.rk[m].astype(float)); up["lp"], up["lr"], up["sq"] = np.log(up.pick), np.log(up["rank"] + 2), np.sqrt(up.pick); assert (np.diff(m * 1) >= 0).all(); n0 = pd.concat([n0, up], ignore_index=True)
     sl = np.r_[(W.held_out if pos == "WR" else PM.held_out)(a0, slot)[:, ja], slot(a0, n0)[:, ja]]
     g = lambda T, U: BP.pred(BP.fit(b2_inputs(pos, T), T.best_two.values), b2_inputs(pos, U)).clip(0); pb = np.r_[np.concatenate([g(A[A.yr != y], A[A.yr == y]) for y in sorted(A.yr.unique())]), g(A, N)].round(1); assert np.isfinite(pb).all(), pos      # projected B2S: each finished class by a fit without it
-    R = pd.DataFrame(dict(pos=pos, yr=F.yr, name=F.n, pick=F.pick, rd=F.rd_l if "rd_l" in F else F.rd, school=[next((x for x in q if isinstance(x, str)), "") for q in zip(F.last_college, F.college)], status=F.status, best_two=F.best_two, best_any=F.best_any, best_any_year=F.best_any_year, tier=[next(n for n, c in S["tiers"].items() if x >= c) for x in col[h]], p_head=col[h], p_second=np.maximum(col[s2], col[h]), p_top=np.minimum(col[t], col[h]), p_any=np.maximum(100 * any_, col[h]), projected=pb, slot=100 * sl, now=F.now, now_tier=F.now_tier, points=np.vstack([held(A, f("two", SIX[pos])), f("two", SIX[pos])(A, N)]) @ np.r_[SIX[pos][0], np.diff(SIX[pos])]))
+    b6, c6 = (np.vstack([held(A, f(k, SIX[pos])), f(k, SIX[pos])(A, N)]) for k in ("two", "any"))
+    R = pd.DataFrame(dict(pos=pos, yr=F.yr, name=F.n, pick=F.pick, rd=F.rd_l if "rd_l" in F else F.rd, school=[next((x for x in q if isinstance(x, str)), "") for q in zip(F.last_college, F.college)], status=F.status, best_two=F.best_two, best_any=F.best_any, best_any_year=F.best_any_year, tier=[next(n for n, c in S["tiers"].items() if x >= c) for x in col[h]], p_head=col[h], p_second=np.maximum(col[s2], col[h]), p_top=np.minimum(col[t], col[h]), p_any=np.maximum(100 * any_, col[h]), projected=pb, slot=100 * sl, now=F.now, now_tier=F.now_tier, points=b6 @ np.r_[SIX[pos][0], np.diff(SIX[pos])]))
+    S6 = strip(100 * b6, SIX[pos], {s2: R.p_second, h: R.p_head, t: R.p_top}); C6 = np.maximum(strip(100 * c6, SIX[pos], {h: R.p_any}), S6); assert (np.diff(S6) <= 1e-9).all() and (np.diff(C6) <= 1e-9).all(), pos
+    for q, V in (("b", S6), ("c", C6)): R[[f"{q}{i + 1}" for i in range(6)]] = V
     if pos == "TE": F["ms100"] = 100 * F.share
     for k, c in {"WR": dict(rk="rk", ed="ed", bo="bo"), "RB": dict(rs="rs_l" if "rs_l" in F else "rs", nf="nf"), "TE": dict(ms="ms100", wt="wt"), "QB": dict(ru="cs", ty="ty")}[pos].items(): R[k] = F[c].values      # what an opened row shows: the live inputs
     # how it does: classes 2011 to LAST held out, and the older classes
@@ -100,6 +112,6 @@ def position(pos):
 
 if __name__ == "__main__":
     say("The live prospect models retrained on B2S . live_on_b2s.py"); T = pd.concat([position(p) for p in SPEC], ignore_index=True)
-    for c in ("p_head", "p_second", "p_top", "p_any", "slot"): T[c] = T[c].round(6)      # (Dec 31) six places, not three: the page rounds down, and a 3.29959 saved as 3.3 showed 3.3 where the add-a-prospect box, which works it out itself, had 3.2
-    T["points"] = T.points.round(4)
+    for c in ("p_head", "p_second", "p_top", "p_any", "slot", *(f"{q}{i}" for q in "bc" for i in range(1, 7))): T[c] = T[c].round(6)      # (Dec 31) six places, not three: the page rounds down, and a 3.29959 saved as 3.3 showed 3.3 where the add-a-prospect box, which works it out itself, had 3.2
+    T["points"] = T.points.round(6)      # six here too (Dec 31): 2.70497 saved as 2.705 came out as 2.71 on the page and 2.70 in the box
     T.to_csv(os.path.join(HERE, "live_on_b2s.csv"), index=False); json.dump(OUT, open(os.path.join(HERE, "live_on_b2s.json"), "w"), indent=1); open(os.path.join(HERE, "live_on_b2s.txt"), "w").write("\n".join(lines) + "\n")

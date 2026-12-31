@@ -51,8 +51,8 @@ html.nl[class].tidy-fr :is(select, input:not([type="range"], [type="checkbox"], 
 html.nl[class].tidy-fr.dark select option { background: #101319; }
 html.nl[class].tidy-fr.tidy :is(select, input:not([type="range"], [type="checkbox"], [type="radio"])) { font-size: 16px !important; }   /* an iPhone zooms the page in on a smaller one */
 html.nl[class].tidy-fr.tidy input::placeholder { font-size: 14px; }
-html.nl[class].tidy-fr.tidy :is(#btCls, #btTier, #btSort, #rkCls, #rkTier, #rkSort) { padding-inline: 8px 2px; letter-spacing: -.02em; }   /* two of them share a 360px line */
-@media (max-width: 374px) { html.nl[class].tidy-fr.tidy :is(#btSort, #rkSort) { grid-column: 1 / -1; } }   /* and there the longest gets a line to itself */
+html.nl[class].tidy-fr.tidy :is(#btCls, #btTier, #btSort, #rkCls, #rkTier, #rkSort) { padding-inline: 8px 2px; letter-spacing: -.02em; }   /* two of them share a 360px line, and on Prospects 2.0 all three (Dec 31, the owner's picture) */
+@media (max-width: 374px) { html.nl[class].tidy-fr.tidy #rkSort { grid-column: 1 / -1; } }   /* and there the longest gets a line to itself */
 html.nl[class].tidy-fr button:is([class~="bg-slate-100"], [class~="bg-slate-50"], [class~="bg-white"]):not(:is([aria-pressed="true"], [aria-selected="true"], .bg-blue-600, .bg-violet-600, .bg-sky-600, .text-white, .on, .on-up, .on-dn, .on-am)) { border-color: var(--ob-border) !important; background: var(--ob-inset); }
 html.nl[class].tidy-fr button:is([class~="bg-slate-100"], [class~="bg-slate-50"], [class~="bg-white"]):not(:is([aria-pressed="true"], [aria-selected="true"], .bg-blue-600, .bg-violet-600, .bg-sky-600, .text-white, .on, .on-up, .on-dn, .on-am)):hover { background: var(--ob-inset-on); }
 

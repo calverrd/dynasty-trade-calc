@@ -116,7 +116,7 @@ Also: Prospects 2.0 has no refresh job. Prospects works the odds out itself at a
 | Reader | What it shows | After the switch |
 |---|---|---|
 | `index.html` | The page as a file | All of the above, plus the words: `readers.py words` lists the lines |
-| `prospects.html` | The Prospects page: the original list, and the 2.0 view beside it | 2.0 becomes the page; the switch between the two goes. The 2028 watch list stays (it is about being drafted, not hitting) |
+| `prospects.html` | The Prospects page: the original list, and the 2.0 view beside it | 2.0 becomes the page, as cards (`prospect-cards`, Dec 31, the owner's choice); the switch between the two goes. The 2028 watch list stays (it is about being drafted, not hitting) |
 | `bucket-explorer.html` | Profile Buckets: tiers, players, Compare, closest profiles, live odds | Its own loader: the same join as door one; tiers and records from 2.0; `renderY2`'s odds in Compare and the player window |
 | `draft-board.html` | Draft Board: tier, hit %, two sorts, tier runout; the board rank everyone shares | Built on `board-two`: 2.0 for the class (see there). The board rank stays. **When `board-two` merges, `readers.py` fails on this file: its `predraft-b2s.json` reader is gone. Edit the row then** |
 | `draft-board.html` · men who have played | Hit % of a man with 2+ NFL games (the hub's Year 2-3 odds), printed beside one fixed mark (`HIT_MARK`, backs 15+) | The hub sends 2.0 odds then, so the mark has to come with each number (backs 14+), and the note under the list ("Year 2-3 odds ... one season at the mark (RB 15+)") changes with it |

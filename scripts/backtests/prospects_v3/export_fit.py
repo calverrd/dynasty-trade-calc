@@ -13,6 +13,7 @@ from sklearn.linear_model import LogisticRegression
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.abspath(os.path.join(HERE, "..", "..", "..")); sys.argv = sys.argv[:1] + [ROOT]; sys.path.insert(0, HERE)
 import live_on_b2s as L
 RT, BP, PM, W = L.RT, L.BP, L.PM, L.W; LASTPICK = 262      # the longest draft since 1994 had 262 picks; a later pick reads the last one's number
+STRIPS = [f"{q}{i}" for q in "bc" for i in range(1, 7)]      # the two strips on his card, in live_on_b2s.csv
 NEAR, NEAR_PB = .002, .051      # how far a number may be from the file's, in points: the sums themselves; the projection, which the file keeps to one decimal
 COLS = dict(WR=["lr", "ed", "eb"], RB=["lp", "rs", "nfd3"], TE=["lp", "heavy", "ms"], QB=["lp", "cs"])
 f = lambda x: [float(f"{v:.10g}") for v in np.asarray(x, float).ravel()]; num = lambda v: None if v is None or pd.isna(v) else float(f"{float(v):.10g}")
@@ -54,12 +55,18 @@ def chances(F, x, marks):
     return p
 
 
+def strip(p, six, pins):
+    """live_on_b2s.strip for one man"""
+    at = {six.index(k): v for k, v in pins.items()}; f = lambda i, v: at[i] if i in at else min(max(v, next((at[j] for j in range(i, len(six)) if j in at), 0)), next((at[j] for j in range(i, -1, -1) if j in at), 100)); return [f(i, v) for i, v in enumerate(p)]
+
+
 def work(P, x, pick, rank=None, made=False):
     """what the page does: one player's numbers at a pick. x: his inputs that don't move with the pick; rank: his place among the class's receivers; made: a real pick, not a guess"""
     x = dict(x, lp=float(np.log(pick)), sq=float(np.sqrt(pick)), lr=None if rank is None else float(np.log(rank + 2))); d3 = P.get("day3")
     if d3: nf = x["nf"] if x.get("nf") is not None else float(sig(d3["int"] + d3["coef"] * x["lp"])); a, b = d3["ramp"]; x["nfd3"] = nf * (float(pick > d3["from"]) if made else min(1.0, max(0.0, (pick - a) / (b - a))))
     s2, h, t = P["marks"]; second, head, top = (100 * v for v in chances(P["two"], x, P["marks"])); out = dict(h=head, s=max(second, head), t=min(top, head))
-    out["any"] = max(100 * chances(P["any"], x, [h])[0], head); out["x"] = sum(a * b for a, b in zip(chances(P["two"], x, P["six"]), np.r_[P["six"][0], np.diff(P["six"])])); B = P["b2"]; out["pb"] = max(0.0, lin(B, x)); q = P["slot"]
+    six = P["six"]; out["any"] = max(100 * chances(P["any"], x, [h])[0], head); out["b6"] = strip([100 * v for v in chances(P["two"], x, six)], six, {s2: out["s"], h: head, t: out["t"]}); out["c6"] = [max(a, b) for a, b in zip(strip([100 * v for v in chances(P["any"], x, six)], six, {h: out["any"]}), out["b6"])]
+    out["x"] = sum(a * b for a, b in zip(chances(P["two"], x, P["six"]), np.r_[P["six"][0], np.diff(P["six"])])); B = P["b2"]; out["pb"] = max(0.0, lin(B, x)); q = P["slot"]
     out["slot"] = 100 * chances(q, x, sorted(map(int, q["marks"])))[-1] if P["bywr"] else q[min(int(pick), len(q)) - 1]
     return out
 
@@ -73,7 +80,7 @@ def answers(P):
     for n in list(dict.fromkeys([N[0], N[len(N) // 2], N[-1], *gap[:2]]))[:5]:
         for i, p in enumerate(AT):
             for rank in ([max(1, p // 9 + k) for k in (0, 3)] if P["bywr"] else [None]):
-                for made in ([False, True] if "day3" in P else [False]): o = work(P, P["who"][n], p, rank, made); out.append([n, p, rank, int(made)] + [round(float(o[k]), 5) for k in ("h", "s", "t", "any", "x", "pb", "slot")])
+                for made in ([False, True] if "day3" in P else [False]): o = work(P, P["who"][n], p, rank, made); out.append([n, p, rank, int(made)] + [round(float(o[k]), 5) for k in ("h", "s", "t", "any", "x", "pb", "slot")] + [round(float(v), 3) for v in o["b6"] + o["c6"]])
     return out
 
 
@@ -88,7 +95,7 @@ def raw(pos, r):
 
 def position(pos):
     D, d = L.frame(pos); S = L.SPEC[pos]; h, marks = S["head"], [S["second"], S["head"], S["top"]]; A = D[D.yr.between(L.FIRST, L.LAST)].sort_values(["yr", "pick"], kind="stable").reset_index(drop=True); m = d["model"]; now = D.yr.max(); N = D[D.yr > L.LAST].reset_index(drop=True)      # every class the fit never saw: the ones drafted since (their odds are checked, at their real picks) and the one on the boards (the page gets those men)
-    two, any_ = forms(pos, A, "two", sorted({*marks, *L.SIX[pos]})), forms(pos, A, "any", [h]); g = BP.fit(L.b2_inputs(pos, A), A.best_two.values); b2 = dict(cols=dict(WR=["lr", "bsp", "eb"], RB=["lp", "rs"], TE=["lp", "msfull"], QB=["lp", "cs"])[pos], fill=f(g[1]), mu=f(g[2]), sd=f(g[3]), coef=f(g[0].coef_), int=num(g[0].intercept_))
+    two, any_ = forms(pos, A, "two", sorted({*marks, *L.SIX[pos]})), forms(pos, A, "any", L.SIX[pos]); g = BP.fit(L.b2_inputs(pos, A), A.best_two.values); b2 = dict(cols=dict(WR=["lr", "bsp", "eb"], RB=["lp", "rs"], TE=["lp", "msfull"], QB=["lp", "cs"])[pos], fill=f(g[1]), mu=f(g[2]), sd=f(g[3]), coef=f(g[0].coef_), int=num(g[0].intercept_))
     who = {}      # the inputs that stay as they are, by class and name
     for r in N.to_dict("records"):
         g = lambda *k: next((r[c] for c in k if c in r and not pd.isna(r[c])), None)
@@ -103,11 +110,12 @@ def position(pos):
         assert r["pk"] is None and r["bd"] is None, (pos, r["n"]); P["who"][r["n"]], P["more"][r["n"]] = x, facts
     if pos == "RB": P["day3"] = dict(int=m["nf"]["intercept"], coef=m["nf"]["coef"], ramp=m["d3_ramp"], **{"from": m["d3_from"]})
     # the page's sums at the pick the file used have to give the file's numbers
-    T = pd.read_csv(os.path.join(HERE, "live_on_b2s.csv")); T = T[T.pos == pos].set_index(["yr", "name"])[["pick", "p_head", "p_second", "p_top", "p_any", "points", "slot", "projected"]]; worst = {}      # odds only, no result columns
+    T = pd.read_csv(os.path.join(HERE, "live_on_b2s.csv")); T = T[T.pos == pos].set_index(["yr", "name"])[["pick", "p_head", "p_second", "p_top", "p_any", "points", "slot", "projected", *STRIPS]]; worst = {}      # odds only, no result columns
     for r in N.to_dict("records"):
         o, t = work(P, who[(r["yr"], r["n"])], r["pick"], r.get("rk") if pos == "WR" else None, r["st"] != "proj"), T.loc[(r["yr"], r["n"])]; assert t["pick"] == r["pick"]
         for k, c in dict(h="p_head", s="p_second", t="p_top", any="p_any", x="points", slot="slot", pb="projected").items():
             worst[k] = max(worst.get(k, 0), abs(o[k] - t[c]))
+        worst["strips"] = max(worst.get("strips", 0), max(abs(v - t[c]) for v, c in zip(o["b6"] + o["c6"], STRIPS)))
     far = {k: v for k, v in worst.items() if not v <= (NEAR_PB if k == "pb" else NEAR)}; assert not far, f"{pos}: the written weights don't give the file's numbers: {far}"
     return P, worst, int(now), N.groupby("yr").size().to_dict()
 
@@ -117,5 +125,5 @@ if __name__ == "__main__":
     for pos in ("WR", "RB", "TE", "QB"):
         out[pos], w, y, n = position(pos); year.add(y); print(f"{pos}: players by class {n}, furthest from the file: " + ", ".join(f"{k} {v:.4f}" for k, v in w.items()))
     Bf = json.load(open(os.path.join(ROOT, "data", "prospects-beta.json"))); assert len(year) == 1
-    json.dump(dict(of=Bf["version"], board=Bf["board"], season=year.pop(), pos=out), open(os.path.join(ROOT, "data", "prospects-beta-fit.json"), "w"), separators=(",", ":"), ensure_ascii=False, allow_nan=False); G = os.path.join(ROOT, "tests", "site", "fixtures", "beta_odds.json"); json.dump(dict(of=Bf["version"], cols=["name", "pick", "rank", "made", "h", "s", "t", "any", "x", "pb", "slot"], pos={p: answers(v) for p, v in out.items()}), open(G, "w"), separators=(",", ":"), ensure_ascii=False, allow_nan=False)
+    json.dump(dict(of=Bf["version"], board=Bf["board"], season=year.pop(), pos=out), open(os.path.join(ROOT, "data", "prospects-beta-fit.json"), "w"), separators=(",", ":"), ensure_ascii=False, allow_nan=False); G = os.path.join(ROOT, "tests", "site", "fixtures", "beta_odds.json"); json.dump(dict(of=Bf["version"], cols=["name", "pick", "rank", "made", "h", "s", "t", "any", "x", "pb", "slot", *STRIPS], pos={p: answers(v) for p, v in out.items()}), open(G, "w"), separators=(",", ":"), ensure_ascii=False, allow_nan=False)
     print("wrote", os.path.getsize(os.path.join(ROOT, "data", "prospects-beta-fit.json")) // 1024, "KB")
