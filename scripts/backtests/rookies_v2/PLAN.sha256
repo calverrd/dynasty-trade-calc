@@ -11,3 +11,4 @@ c4b07aa0942b2382d15e2bda63dea3b937b00d94d1be26c92c1fca0121178eb8  career.py
 3554116cce59d3803c1a6ba41e29a78e82f1a17f2fb325055a8877da38f3002b  PLAN.md
 2da372a2d7aadefcaff25b7026824784feef6225cc70f26b9dacf6ee98d30453  ladder.py
 1fd2454231ed4e4f65a276f57e1c964cbc9d42315724e639d875c5725e1f8767  ladder.py      # a note number only: N178 became N191
+424440e59d05fbe78919b803c12b24dafcedb71b8832f2e26841ade9dec523bb  build.py      # held for January 2027: a game is a snap, fullbacks out (inputs_check/HELD.md)

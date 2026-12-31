@@ -25,7 +25,7 @@
 // Negative control: origin/main's prospects.html before this tab has no beta button, so B fails and the run stops.
 // Env PART: only these parts, such as PART=B,Q or PART=C:WR,K:WR (each needs its own PORT when several run at once); the file checks A and L always run.
 // Usage: PW_MODULE=<playwright> [CHROME_PATH=<chrome>] OFFLINE=1 [TW_CSS=<sheet>] node tests/site/check_prospects_beta.mjs [repo root]
-import http from 'http'; import fs from 'fs'; import path from 'path';
+import http from 'http'; import fs from 'fs'; import path from 'path'; import { execFileSync } from 'child_process';
 
 const ROOT = path.resolve(process.argv[2] || '.'), PORT = +(process.env.PORT || 8801), OFFLINE = process.env.OFFLINE === '1', FILE = '/data/prospects-beta.json';
 const { chromium } = await import(process.env.PW_MODULE || 'playwright');
@@ -77,7 +77,10 @@ for (const p of POS) {
   ok(`A. ${p}: our order against the draft's recounts (${(100 * us).toFixed(1)}% and ${(100 * dr).toFixed(1)}%; of the first ${o.hits}, ${both.map(z => [...new Set(z)].join('-')).join(' and ')} hit)`, Math.abs(us - o.ours) < .003 && Math.abs(dr - o.draft) < .003 && F.filter(r => r.b2s >= V.head).length === o.hits && [[o.top, o.top], o.first].every((z, i) => z[0] === both[i][0] && z[1] === both[i][1]) && ORD.lo === o.lo && ORD.hi === o.hi && ORD.better === o.better, [us, dr, both, o]);
 }
 
-// ---------------------------------------------------------------- L. against the live files
+// ---------------------------------------------------------------- L. against the live files, with what they have wrong put right (scripts/predraft/mended.py: J107 to J109)
+const FIX = JSON.parse(execFileSync('python3', ['-c', 'import json, sys; sys.path.insert(0, "scripts/predraft"); import mended as m; f = lambda d: {f"{n}|{y}": v for (n, y), v in d.items()}; print(json.dumps(dict(nf=f(m.NO_FORTY), rs=f(m.CATCH_SHARE), fb=[f"{n}|{y}" for n, y in m.FULLBACKS])))'], { cwd: ROOT, encoding: 'utf8' }));
+{ const [h, ...t] = fs.readFileSync(path.join(ROOT, 'scripts/backtests/prospects_v3/wr_inputs.csv'), 'utf8').trim().split('\n').map(l => l.split(',')), c = f => h.indexOf(f); FIX.ed = Object.fromEntries(t.filter(r => r[c('flag_early_declare')] !== '' && r[c('status')] !== 'projected').map(r => [`${r[c('yr')]}-${+r[c('pick')]}`, +r[c('flag_early_declare')]])); }
+ok('L. RB: no fullback is on the tab', FIX.fb.length === 11 && !R.RB.some(r => FIX.fb.includes(`${r.n}|${r.yr}`)));
 for (const p of POS) {
   const V = D.pos[p], L = J(`data/predraft-${p.toLowerCase()}.json`); if (L.version !== V.live) { console.log(`note L. ${p}: the live file is ${L.version} and the tab was built from ${V.live}; not compared`); continue; }
   const k = (r, f) => r[L.fields.indexOf(f)], M = new Map(L.rows.map(r => [`${k(r, 'yr')}-${k(r, 'pk') ?? k(r, 'bd')}`, r])), bad = [], c = LIVE[p][0], B = new Map(J('data/predraft-b2s.json').pos[p].rows.map(r => [`${r[0]}|${r[1]}`, r[2]])), same = (a, b) => (a ?? null) === (b ?? null);
@@ -85,7 +88,7 @@ for (const p of POS) {
     if (k(l, 'n') !== r.n) e.push('name'); if (k(l, c) !== r.now || k(l, 'tier') !== r.nt) e.push(`live odds ${r.now} ${r.nt} not ${k(l, c)} ${k(l, 'tier')}`);
     if (p === 'QB' && !((r.h === k(l, 'ph') || (k(l, 'ph') === V.tiers.find(t => t.name === r.tier).max && r.h === +(k(l, 'ph') - 0.1).toFixed(1))) && r.s === Math.max(k(l, 'p2'), k(l, 'ph')) && r.t === Math.min(k(l, 'pe'), k(l, 'ph')) && r.tier === k(l, 'tier'))) e.push(`QB odds ${r.h} ${r.s} ${r.t} ${r.tier}`);
     if ((p === 'WR' || p === 'TE') && r.any !== Math.max(r.now, r.h)) e.push(`any year ${r.any}, live ${r.now}, B2S ${r.h}`); if (p !== 'QB' && r.pb !== B.get(`${r.n}|${r.yr}`)) e.push(`projection ${r.pb}`);
-    const f = { QB: [['ru', 'cs'], ['ty', 'ty']], RB: [['rs', 'rs'], ['nf', 'nf']], WR: [['rk', 'rk'], ['ed', 'ed'], ['bo', 'bo']], TE: [['wt', 'wt']] }[p]; f.forEach(([a, b]) => { if (!same(r[a], k(l, b))) e.push(`${a} ${r[a]} not ${k(l, b)}`); }); if (e.length) bad.push(`${r.n} ${r.yr}: ${e.join('; ')}`); }
+    const f = { QB: [['ru', 'cs'], ['ty', 'ty']], RB: [['rs', 'rs'], ['nf', 'nf']], WR: [['rk', 'rk'], ['ed', 'ed'], ['bo', 'bo']], TE: [['wt', 'wt']] }[p]; f.forEach(([a, b]) => { const w = (a === 'ed' ? FIX.ed[key(r)] : FIX[a]?.[`${r.n}|${r.yr}`]) ?? k(l, b); if (!same(r[a], w)) e.push(`${a} ${r[a]} not ${w}`); }); if (e.length) bad.push(`${r.n} ${r.yr}: ${e.join('; ')}`); }
   ok(`L. ${p}: all ${R[p].length} rows carry the live file's odds, tier and inputs${p === 'QB' ? ', and its odds are the live ones' : ''}`, !bad.length, bad.slice(0, 4));
 }
 

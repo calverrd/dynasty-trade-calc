@@ -2,7 +2,7 @@
 
 Model: L2 logistic (C=0.2) on three inputs, refit from settled classes on every run:
   log_rank       log(WR rank in his draft class + 2)
-  early_declare  3 or fewer college seasons with 6+ games, or under 21.5 at the draft
+  early_declare  3 or fewer college seasons, at any school, with a catch or a carry in them (mended.college_seasons), or under 21.5 at the draft
   early_breakout breakout age <= 20.0 (first 6+ game season with 20%+ of team receiving yards; none = 21.5)
 Targets: 14+ PPG season (up) and 12+ PPG season (safe), from data/predraft_dataset.csv (Hit Rates sheet, nflverse fallback).
 Settled classes get leave-one-draft-class-out odds (out-of-sample); later classes the full-pool fit.
@@ -21,6 +21,8 @@ from datetime import date
 import numpy as np
 import pandas as pd
 from sklearn.linear_model import LogisticRegression
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import mended  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 P = lambda *a: os.path.join(ROOT, *a)
@@ -125,9 +127,10 @@ def current_class(season, names):
     U = U.merge(tot, on=["season", "pos_team_id"])
     U["nk"] = U.player_name.map(norm)
     # Breakout Score inputs
-    PB, TB, SC = [], [], []
+    PB, TB, SC, ALL = [], [], [], []
     for y in yrs:
         p = csv("espn_cfb_player_box", "player_box", y)
+        ALL.append(p[[c for c in ("athlete_id", "team_id", "game_id", "season", "category", "receptions", "rushingAttempts", "puntReturns", "kickReturns") if c in p]])
         PB.append(p[p.category.isin(["receiving"])][["athlete_id", "team_id", "game_id", "season", "receivingYards"]])
         TB.append(csv("espn_cfb_team_box", "team_box", y)[["completionAttempts", "team_id", "game_id", "season"]])
         SC.append(csv("espn_cfb_schedules", "cfb_schedule", y)[["game_id", "season", "home_id", "away_id", "home_score", "away_score", "neutral_site"]])
@@ -136,7 +139,7 @@ def current_class(season, names):
     TB["att"] = pd.to_numeric(TB.completionAttempts.astype(str).str.split("/").str[1], errors="coerce")
     tg = TB.groupby(["season", "team_id"]).agg(t_games=("game_id", "nunique"), t_att=("att", "sum")).reset_index()
     pg = PB.groupby(["season", "athlete_id", "team_id"]).agg(games=("game_id", "nunique"), ry=("receivingYards", "sum")).reset_index().merge(tg, on=["season", "team_id"])
-    sos = schedule_ratings(SC)
+    sos = schedule_ratings(SC); played = mended.college_seasons(pd.concat(ALL), TB)      # (J107) not `six`: that drops a quiet year and a first school
     out = {}
     for nm in names:
         g = U[U.nk == norm(nm)]
@@ -153,7 +156,7 @@ def current_class(season, names):
         for r in six.itertuples():
             if r.t_rec and (r.receiving_yards or 0) / r.t_rec >= 0.20:
                 bo = age(r.season); break
-        nseas = six.season.nunique()
+        nseas = sum(i == pid for i, _ in played) or None
         q = pg[(pg.athlete_id == pid) & (pg.games >= 6) & (pg.t_att > 0)]
         bs = None
         if len(q):

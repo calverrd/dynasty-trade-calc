@@ -20,8 +20,9 @@ Hand-set numbers (value: where it comes from)
   8 games on file    a team-season is FBS if ESPN has 8+ of its games (2020: if it had 8+ in 2019 or 2021).
   28 / ridge 1       schedule ratings, the site's own method (schedule_ratings in wr_model.py).
 """
-import argparse, io, json, os, re, unicodedata, urllib.request, warnings
+import argparse, io, json, os, re, sys, unicodedata, urllib.request, warnings
 import numpy as np, pandas as pd
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "predraft")); import mended
 warnings.filterwarnings("ignore")
 NFLV = "https://github.com/nflverse/nflverse-data/releases/download"
 SDV = "https://github.com/sportsdataverse/sportsdataverse-data/releases/download"
@@ -160,12 +161,14 @@ def career(S, yr, birth, hs):
                 breakout_age=float(age[share >= .20].min()) if (share >= .20).any() else 24.0, last_college=S.team.iloc[-1], hs_used=hs)
 
 
-def season_ppg(raw, first, last, label):
-    """(player, season) -> PPR points a game, by the site's two rules: "one" = every regular-season week, 8+ games; "two" = weeks 1-17, 7+ games.
-    A shorter season counts as 0."""
-    k = pd.concat([raw.csv(f"{NFLV}/stats_player/stats_player_week_{y}.csv", f"nfl_week_{y}.csv", usecols=["player_id", "season", "week", "season_type", "fantasy_points_ppr"]) for y in range(first, last + 1)])
-    k = k[(k.season_type == "REG") & (k.week <= (17 if label == "two" else 99))].groupby(["player_id", "season"]).agg(g=("week", "nunique"), p=("fantasy_points_ppr", "sum"))
-    return (k.p / k.g).where(k.g >= (7 if label == "two" else 8), 0.0).to_dict()
+def season_ppg(raw, first, last, label, tep=False):
+    """(player, season) -> PPR points a game (tep: 1.5 a catch), by the site's two rules: "one" = every regular-season week, 8+ games; "two" = weeks 1-17, 7+ games.
+    A game is a week with a snap, a target, a carry or a pass (mended.games; the owner, Dec 21). A shorter season counts as 0."""
+    k = pd.concat([raw.csv(f"{NFLV}/stats_player/stats_player_week_{y}.csv", f"nfl_week_{y}.csv", usecols=["player_id", "season", "week", "season_type", "fantasy_points_ppr", "receptions", "targets", "carries", "attempts"]) for y in range(first, last + 1)])
+    s = pd.concat([raw.csv(f"{NFLV}/snap_counts/snap_counts_{y}.csv", f"snaps_{y}.csv", usecols=["season", "week", "game_type", "pfr_player_id", "offense_snaps"]) for y in range(max(first, mended.SNAPS), last + 1)] or [pd.DataFrame(columns=["season", "week", "game_type", "pfr_player_id", "offense_snaps"])])
+    end = 17 if label == "two" else 99; k, s = k[(k.season_type == "REG") & (k.week <= end)], s[(s.game_type == "REG") & (s.week <= end)]; i = ["player_id", "season"]
+    p = (k.fantasy_points_ppr.fillna(0) + (.5 * k.receptions.fillna(0) if tep else 0)).groupby([k[c] for c in i]).sum(); g = mended.games(k, s, raw.csv(f"{NFLV}/players/players.csv", "players.csv")).groupby(i).size(); p = p.reindex(g.index).fillna(0)
+    return (p / g).where(g >= (7 if label == "two" else 8), 0.0).to_dict()
 
 
 def outcome(q, gsis, yr, label, years=3):
@@ -180,7 +183,7 @@ def main():
     W = dp[(dp.position == "WR") & (dp.season >= 1999)].rename(columns={"season": "yr", "round": "rd", "pfr_player_name": "name", "gsis_id": "gsis", "pfr_player_id": "pfr"})
     W = W[["name", "yr", "rd", "pick", "college", "gsis", "pfr"]].sort_values(["yr", "pick"]).reset_index(drop=True); W["rank"] = W.groupby("yr").cumcount() + 1
     pf = pl[pl.pfr_id.notna()].drop_duplicates("pfr_id").set_index("pfr_id"); W["gsis"] = W.gsis.fillna(W.pfr.map(pf.gsis_id))
-    W["birth"] = pd.to_datetime(W.gsis.map(pl.drop_duplicates("gsis_id").set_index("gsis_id").birth_date).fillna(W.pfr.map(pf.birth_date)), errors="coerce")
+    W["birth"] = pd.to_datetime(W.gsis.map(pl.drop_duplicates("gsis_id").set_index("gsis_id").birth_date).fillna(W.pfr.map(pf.birth_date)), errors="coerce"); W["birth"] = [pd.Timestamp(mended.BIRTHDAYS.get(q, b)) for q, b in zip(zip(W.name, W.yr), W.birth)]
     P, fbs = college_seasons(raw, a.last_college); R = recruits(raw, a.last_college); PR = P[P.team_id.isin(fbs) | (P.tg > 1)]; HS = high_school_class(PR, R)
     C = W[W.yr >= FIRST_CLASS].copy(); C["aid"] = link(C, PR[PR.team.notna() & ~PR.team.astype(str).str.contains("All-Star|^National$|^American$")]); by = dict(list(P.groupby("athlete_id")))
     # high-school class: the recruiting file, unless his birth date disagrees by two years or more (junior-college re-listings)

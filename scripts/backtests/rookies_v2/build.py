@@ -7,11 +7,14 @@ The receiver lab's builder (../wr_rookie_b2s/build.py, filed Dec 22 2026) with a
   y1, y2, y3 (the site's season rule for the hit):  WR, RB, TE 7+ games in weeks 1-17, best two of three averaged;  QB 8+ games in any week, best one of three. A shorter season = 0.
   l1, l2, l3 (the live rookie page's season rule):  8+ games in any week.
   best_any, best_yr, seasons, hits (career so far):  8+ game seasons through 2025: his best, the year of it, how many he has, and how many reached the mark (WR, RB 14; TE 12; QB 20).
+  A game (y1 to hits), for WR, RB and TE: a snap, a target, a carry or a pass (the owner, Dec 21 2026; before 2013, any stat line). Until the rebuild of January 2027 any stat line counted and a game on the field without one didn't.
+  Fullbacks are left out (the owner, Dec 11 2026; mended.py).
   A QB's game counts as played when he threw a pass or ran (the live rookie page's rule).
 Later seasons stay blank from the 2024 class on: that class is shut until January's own tests are done.
 """
 import os, sys, urllib.request
 import numpy as np, pandas as pd
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "predraft")); import mended
 
 HERE = os.path.dirname(os.path.abspath(__file__)); REL = "https://github.com/nflverse/nflverse-data/releases/download"; FIRST, LAST, NOW, SHUT = 1999, 2026, 2026, 2024
 TEAM = {"OAK": "LV", "LVR": "LV", "SD": "LAC", "SDG": "LAC", "STL": "LA", "LAR": "LA", "RAM": "LA", "JAC": "JAX", "ARZ": "ARI", "BLT": "BAL", "CLV": "CLE", "HST": "HOU", "SL": "LA", "GNB": "GB", "KAN": "KC", "NWE": "NE", "NOR": "NO", "SFO": "SF", "TAM": "TB"}      # the draft file spells some teams its own way
@@ -26,10 +29,13 @@ def get(raw, url, name):
 
 def main():
     raw = sys.argv[1]; G = lambda u, n, **k: pd.read_csv(get(raw, f"{REL}/{u}", n), low_memory=False, **k); D = G("draft_picks/draft_picks.csv", "draft_picks.csv"); D = D[D.position.isin(["WR", "RB", "TE", "QB"]) & D.season.between(FIRST, LAST)].copy()
-    D["rank"] = D.groupby(["position", "season"]).pick.rank(method="first").astype(int); D["team"] = D.team.replace(TEAM); D = D.rename(columns={"season": "yr", "round": "rd", "pfr_player_name": "name", "gsis_id": "gsis", "position": "pos"})[["pos", "name", "yr", "rd", "pick", "rank", "gsis", "team"]]; ids = set(D.gsis.dropna()); pos_of = dict(zip(D.gsis, D.pos))
+    D["rank"] = D.groupby(["position", "season"]).pick.rank(method="first").astype(int); D["team"] = D.team.replace(TEAM); D = D.rename(columns={"season": "yr", "round": "rd", "pfr_player_name": "name", "gsis_id": "gsis", "position": "pos"})[["pos", "name", "yr", "rd", "pick", "rank", "gsis", "team"]]; D = D[[k not in mended.FULLBACKS for k in zip(D.name, D.yr)]]; ids = set(D.gsis.dropna()); pos_of = dict(zip(D.gsis, D.pos))
     c = ["player_id", "season", "week", "season_type", "team", "targets", "receptions", "receiving_yards", "receiving_tds", "carries", "attempts", "passing_tds", "fantasy_points_ppr"]; W = pd.concat([G(f"stats_player/stats_player_week_{y}.csv", f"nfl_week_{y}.csv", usecols=c) for y in range(FIRST, NOW + 1)])
     W = W[(W.season_type == "REG") & W.player_id.isin(ids)].copy(); W["team"] = W.team.replace(TEAM); W[c[5:]] = W[c[5:]].fillna(0); W["pos"] = W.player_id.map(pos_of); W["pts"] = W.fantasy_points_ppr + np.where(W.pos == "TE", .5 * W.receptions, np.where(W.pos == "QB", 2 * W.passing_tds, 0.0))
-    rule = lambda w, n: {k: v.p / v.g if v.g >= n else 0.0 for k, v in w.groupby(["player_id", "season"]).agg(g=("week", "nunique"), p=("pts", "sum")).iterrows()}; live, two = rule(W, 8), rule(W[W.week <= 17], 7); cnt = W[W.week <= 17].groupby(["player_id", "season"]).week.nunique().to_dict()
+    # a season's games: for WR, RB and TE a week with a snap, a target, a carry or a pass (mended.games; the owner, Dec 21); for a QB any stat line, as before
+    S = pd.concat([G(f"snap_counts/snap_counts_{y}.csv", f"snaps_{y}.csv", usecols=["season", "week", "game_type", "pfr_player_id", "offense_snaps"]) for y in range(mended.SNAPS, NOW + 1)]); S = S[S.game_type == "REG"]; qb = W.pos == "QB"; k = ["player_id", "season", "week"]
+    PLAYED = pd.concat([W.loc[qb, k], mended.games(W[~qb], S, G("players/players.csv", "players.csv")).loc[lambda d: d.player_id.isin(ids) & (d.player_id.map(pos_of) != "QB")]])
+    rule = lambda last, n: (lambda g, p: (p.reindex(g.index).fillna(0) / g).where(g >= n, 0.0).to_dict())(PLAYED[PLAYED.week <= last].groupby(k[:2]).week.nunique(), W[W.week <= last].groupby(k[:2]).pts.sum()); live, two = rule(99, 8), rule(17, 7)
     g = G("schedules/games.csv", "games.csv"); g = g[(g.game_type == "REG") & g.home_score.notna() & (g.season >= FIRST)]; T = pd.concat([g[["season", "week", k]].rename(columns={k: "team"}) for k in ("home_team", "away_team")]); T["team"] = T.team.replace(TEAM); T = {k: set(v.week) for k, v in T.groupby(["season", "team"])}
     pl = G("players/players.csv", "players.csv")[["pfr_id", "gsis_id"]].dropna().drop_duplicates("pfr_id"); ros, inj, snp = {}, {}, {}
     for y in range(2002, NOW + 1):

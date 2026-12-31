@@ -30,6 +30,7 @@ import numpy as np, pandas as pd
 from sklearn.linear_model import LogisticRegression, Ridge
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import mended  # noqa: E402
 from wr_model import P, CACHE, NFLV, model_facts, norm, csv, class_ranks  # noqa: E402
 
 TIERS = model_facts.tiers("one", "prospect", "RB")   # backs: the same lines as receivers'
@@ -103,7 +104,7 @@ def rec_share_current(season, names):
     ps["nk"] = ps.athlete_id.map(PB.groupby("athlete_id").athlete_name.last().map(norm))
     out = {}
     for nm in names:
-        q = ps[ps.nk == norm(nm)]
+        q = ps[ps.nk.isin(mended.spellings(nm))]      # nicknames both ways
         if q.empty:
             out[nm] = None
             continue
@@ -144,7 +145,7 @@ def te_yard_share(season, names):
     ps["nk"] = ps.athlete_id.map(PB.groupby("athlete_id").athlete_name.last().map(norm))
     out = {}
     for nm in names:
-        q = ps[ps.nk == norm(nm)]
+        q = ps[ps.nk.isin(mended.spellings(nm))]
         rec = q
         for y in (season - 1, season - 2):   # same name, several players: the one who played most recently, then most yards
             if (q.season == y).any():

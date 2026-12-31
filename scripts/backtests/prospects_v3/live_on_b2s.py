@@ -3,6 +3,7 @@
     python3 live_on_b2s.py [repo root]        # writes live_on_b2s.csv, live_on_b2s.txt and live_on_b2s.json; make_beta_json.py turns them into data/prospects-beta.json
 
 The inputs, forms and strengths are the live ones, taken from the live files (data/predraft-*.json, data/predraft-b2s.json) and the live code (scripts/predraft): nothing was chosen or tuned here.
+What those files have wrong is put right in frame(), from scripts/predraft/mended.py: receivers' college seasons (J107), late backs' Combine flag (J108), five blank catch shares, and fullbacks out (J109).
   WR  one L2 logistic a mark (C 0.2) on log(rank in the class + 2), early declare, early breakout                       hit = B2S 14+
   RB  ridge on log(1 + B2S) from log pick, reception share and the Day 3 no-forty flag, turned into odds a mark at a time    hit = B2S 14+
   TE  one L2 logistic a mark (C 0.3) on log pick and pounds over 258; marks above 12 add yard share, capped at 22%      hit = B2S 12+ (1.5 a catch)
@@ -17,7 +18,7 @@ import numpy as np, pandas as pd
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score
 warnings.filterwarnings("ignore"); HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.abspath(os.path.join(HERE, "..", "..", ".."))
-sys.path.insert(0, os.path.join(ROOT, "scripts", "predraft")); import rbte_model as RT, b2s_proj as BP      # the live code
+sys.path.insert(0, os.path.join(ROOT, "scripts", "predraft")); import mended, rbte_model as RT, b2s_proj as BP      # the live code
 import pos_model as PM, wr_model_v3 as W
 FIRST, LAST, OLD = 2011, 2023, (2005, 2010)
 SPEC = {"QB": dict(head=20, second=16, top=24, tiers=PM.SPEC["QB"]["tiers"]), "RB": dict(head=14, second=12, top=16, tiers=PM.SPEC["RB"]["tiers"]),
@@ -38,12 +39,17 @@ def frame(pos):
     D = I.merge(f, on=["yr", "pick"], how="left", suffixes=("", "_l")); new = D.yr >= FIRST; assert D[new].n.notna().all() and new.sum() == len(f), (pos, "the live file and the results file don't line up")
     board = board.merge(who[["yr", "name", "college", "last_college", "status"]].drop_duplicates(["yr", "name"]).rename(columns={"name": "n"}), on=["yr", "n"], how="left"); board["status"] = board.status.fillna("projected")
     D = pd.concat([D, board.rename(columns={c: f"{c}_l" for c in board if f"{c}_l" in D})], ignore_index=True); new = D.yr >= FIRST; lp = np.log(D.pick)
-    if pos == "WR": J = W.load(os.path.join(HERE, "wr_inputs.csv")); D["ed"], D["eb"] = D.ed.where(new, J.ed), D.eb.where(new, J.eb); X = [np.log(D.rk.where(new, D["rank"]) + 2), D.ed, D.eb]; c = "p14"
+    if pos == "RB":
+        who = list(zip(D["name"].where(D["name"].notna(), D.n), D.yr)); rs = "rs_l" if "rs_l" in D else "rs"
+        for c, m in (("nf", mended.NO_FORTY), (rs, mended.CATCH_SHARE)): D[c] = [m.get(w, v) for w, v in zip(who, D[c])]
+    if pos == "WR": J = W.load(os.path.join(HERE, "wr_inputs.csv")); D["ed"] = D.flag_early_declare.where(new & D.flag_early_declare.notna(), D.ed); D["ed"], D["eb"] = D.ed.where(new, J.ed), D.eb.where(new, J.eb); X = [np.log(D.rk.where(new, D["rank"]) + 2), D.ed, D.eb]; c = "p14"
     if pos == "RB":      # no forty on file yet: its expected value for his pick, and the Day 3 cut fades in for a pick that isn't made yet, as rbte_model.build does
         m, P = d["model"], PM.load("RB"); nf = D.nf.where(new, P.no_forty).astype(float); nf = nf.where(nf.notna(), 1 / (1 + np.exp(-(m["nf"]["intercept"] + m["nf"]["coef"] * lp)))); a, b = m["d3_ramp"]; d3 = np.where(D.st == "proj", ((D.pick - a) / (b - a)).clip(0, 1), D.pick > m["d3_from"]); X = [lp, (D.rs_l / 100).where(new, P.rs) if "rs_l" in D else (D.rs / 100).where(new, P.rs), nf * d3]; c = "ph"
     if pos == "TE": P = PM.load("TE"); wt = D.wt_l.where(new, P.wt).astype(float); D["wt"], D["share"] = wt, D.ms_l.where(new, P.ms) if "ms_l" in D else D.ms.where(new, P.ms); X = [lp, (wt - RT.TE_HEAVY).clip(lower=0), D.share.clip(upper=RT.TE_CAP)]; c = "ph"
     if pos == "QB": P = PM.load("QB"); D["share"] = (D.cs / 100).where(new, P.rush_share); X = [lp, D.share]; c = "ph"
-    D["X"] = list(np.column_stack([np.asarray(x, float) for x in X])); D["now"], D["now_tier"] = D[c], D.tier; return D.drop(columns=["tier"]), d
+    D["X"] = list(np.column_stack([np.asarray(x, float) for x in X])); D["now"], D["now_tier"] = D[c], D.tier; D = D.drop(columns=["tier"])
+    if pos == "RB": out = np.array([w in mended.FULLBACKS for w in who]); assert out.sum() == len(mended.FULLBACKS), "a fullback isn't found"; D = D[~out].reset_index(drop=True)
+    return D, d
 
 
 def odds(pos, T, Q, label, marks):
