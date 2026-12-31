@@ -433,7 +433,7 @@
         <div class="n-mono n-mut" style="font-size:10.5px;margin-top:2px">${esc(TM(m.tm))}${m.inj ? ` &middot; <span class="n-vi" style="font-family:Inter,sans-serif;font-weight:700">${esc(m.inj)}</span>` : ''}${m.lim ? ' &middot; <span class="n-vi" style="font-family:Inter,sans-serif;font-weight:700">under half his usual snaps last game</span>' : ''}</div></div>${upTag(m, dir, note) ? nTag(upTag(m, dir, note), m) : ''}</div>
         <div class="n-kv"><span class="n-mono">${out ? '' : `Expect <b class="n-acc">${f1(m.exp)}</b> PPG`}</span><span class="n-mono n-mut" style="font-size:10.5px">L${m.g_now}: ${f1(m.fp_now)} PPG</span></div>
         ${mvExtra(m, dir, true)}${z ? z.replace('class="late"', 'class="n-late n-vi"') : ''}${nNoteOf(note) ? `<p class="n-note">${esc(nNoteOf(note))}</p>` : ''}
-        <details class="n-fold"><summary>Why</summary>${nTrack(m, dir)}<div class="n-kv"><span class="n-mono">Role <b>${Math.round(m.was)} &rarr; ${Math.round(m.now)}</b></span><span class="n-mono n-mut" style="font-size:10.5px">${f1(m.xfp_now)} XFP, last ${m.g_now}</span></div>
+        <details class="n-fold"${nKept(`why-${dir}-${m.n}`)}><summary>Why</summary>${nTrack(m, dir)}<div class="n-kv"><span class="n-mono">Role <b>${Math.round(m.was)} &rarr; ${Math.round(m.now)}</b></span><span class="n-mono n-mut" style="font-size:10.5px">${f1(m.xfp_now)} XFP, last ${m.g_now}</span></div>
         ${m.why.length ? `<div class="n-chips">${m.why.map(w => `<span>${esc(w)}</span>`).join('')}</div>` : ''}${log.replace(/^<details class="n-fold"><summary>.*?<\/summary>|<\/details>$/g, '')}</details></article>`;
     }
     function nRecords() {   // the lists' track records once, instead of inside every takeaway
@@ -458,7 +458,7 @@
       const pos = m ? m.pos : nm ? nPosOf(nm) : '';
       return `<article id="tk-${i}" class="n-panel n-take"><div class="n-row"><div style="min-width:0"><h3><span class="n-mono n-mut" style="font-size:11px">${i + 1}.</span> ${nm ? nName(nm, pos, t.h) : `<span class="n-name">${esc(t.h)}</span>`}${nm ? nOwn(nm, true) : ''}</h3>
         ${stat ? `<div class="n-mono n-acc n-stat">${stat}</div>` : ''}</div>${nTag(t.tag, m)}</div>
-        ${lead.length + ctx.length ? `<details class="n-fold"><summary style="font-size:11px">Read why</summary>${[...lead, ...ctx].map(x => `<p>${esc(x)}</p>`).join('')}</details>` : ''}</article>`;
+        ${lead.length + ctx.length ? `<details class="n-fold"${nKept(`take-${t.h}`)}><summary style="font-size:11px">Read why</summary>${[...lead, ...ctx].map(x => `<p>${esc(x)}</p>`).join('')}</details>` : ''}</article>`;
     }
     function nSummary() {
       const g = ED.graded || {};
@@ -575,7 +575,8 @@
     function nWho(n, pos, tm) { return `<div class="n-line">${nPos(pos)}${nName(n, pos)}${nOwn(n)}</div>${tm ? `<div class="n-mono n-mut" style="font-size:10px;margin-top:1px">${esc(TM(tm))}</div>` : ''}`; }
     // (Dec 31) a whole list behind one line; an open one stays open when the page redraws
     const TUCK = new Set(); document.addEventListener('toggle', e => { const d = e.target; if (d.dataset && d.dataset.tuck) TUCK[d.open ? 'add' : 'delete'](d.dataset.tuck); }, true);
-    const nTuck = (k, h, body) => `<details class="n-fold n-tuck" data-tuck="${k}"${TUCK.has(k) ? ' open' : ''}><summary class="n-card" style="justify-content:space-between;padding:4px 14px;color:var(--nl-ink)">${h}</summary><div style="padding-top:10px">${body}</div></details>`;
+    const nKept = k => ` data-tuck="${esc(k)}"${TUCK.has(k) ? ' open' : ''}`;   // a box you open stays open when the page draws itself again
+    const nTuck = (k, h, body) => `<details class="n-fold n-tuck"${nKept(k)}><summary class="n-card" style="justify-content:space-between;padding:4px 14px;color:var(--nl-ink)">${h}</summary><div style="padding-top:10px">${body}</div></details>`;
     function nWorkload() {
       const g = ED.graded || {}, v = GV(g), wk = st.xmode === 'week';   // (Dec 18, Gemini WR-A1) GV: only trade values on KTC's scale count, so an older edition's text falls back
       const rows = (wk ? ED.xfp_week : ED.xfp_season).map((r, i) => ({ i: i + 1, n: r[0], pos: r[1], tm: r[2], fp: wk ? r[3] : r[4], x: wk ? r[4] : r[5] })).filter(r => ownOk(r.n)), show = st.open.xfp ? rows : rows.slice(0, 10);
