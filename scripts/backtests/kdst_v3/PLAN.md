@@ -172,7 +172,7 @@ less than this test can see: its range is +/-0.2). The filed rule asked for a ga
 
 ## Amendment 2 (filed Dec 23, before any score of test I)
 
-Owner, Dec 23, after the results above: "Have we checked kicking from different parts of the field like subvertadown does?"
+Owner, Dec 23, after the results above: "Have we checked kicking from different parts of the field like [a streaming site] does?"
 
 **What his public pages describe** (read Dec 23; none of his numbers or rankings are used or stored here): a curve, for this offense against this defense, of how many
 drives are expected to stop at each yard line against the league's, so 30-yard, 40-yard and 50-yard kicks each have their own drivers; and that long field goals are the

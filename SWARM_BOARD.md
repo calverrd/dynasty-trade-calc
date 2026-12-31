@@ -405,7 +405,7 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Where earlier sections conflict on TE Stage 1 (`lp + U + A` vs. `pdl + U + A`), test **both** head-to-head on the exact `118/118` parity rebuild across the same `R13` (`C ∈ {0.30, 0.10, 0.05, 0.03}`) and `R15` (`FIRST_K ∈ {4, 6, 8, 10, 12}`) grid.
 - Adopt whichever achieves the lower out-of-sample `LOCO` and walk-forward log loss with its Bonferroni-adjusted `90%` class-bootstrap CI clearing `0` (and keep outside analyst names out of tracked code/docs per Patch 123).
 ### Swarm Task: `kicker_drive_curve_v1` (Shadow / Offline Only — Respect Week 18 Data Lock)
-- **Objective:** Prototype a matchup-aware drive-stopping distribution model for kickers (inspired by Subvertadown's Kicker Curve) to test whether modeling **expected extra drive stops per ±5-yard (10-yard) span vs. league average** improves weekly kicker MAE/log-loss over current projections—without touching live `data/*.json` or active weights during the Week 18 lock.
+- **Objective:** Prototype a matchup-aware drive-stopping distribution model for kickers (a public idea) to test whether modeling **expected extra drive stops per ±5-yard (10-yard) span vs. league average** improves weekly kicker MAE/log-loss over current projections—without touching live `data/*.json` or active weights during the Week 18 lock.
 - **Data Inputs:** Historical `nflfastR` / `nflverse` play-by-play using verified core columns (`game_id`, `season`, `week`, `posteam`, `defteam`, `yardline_100`, `play_type`, `field_goal_attempt`, `field_goal_result`, `kick_distance`, `extra_point_result`). Verify drive-level columns (`drive`, `fixed_drive`, etc.) in the loaded parquet/CSV schema before aggregating, or derive drive endpoints from the last non-`no_play` play per `(game_id, drive)`.
 - **Core Modeling Steps:**
   1. **League Baseline Drive-Endpoint Curve:** Compute baseline probability of drives ending at each yard-line band (`Punt`, `FG 20–39`, `FG 40–49`, `FG 50+`, `TD/PAT`).
@@ -668,7 +668,7 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   nodome −0.0028 [−0.0076, +0.0017], 14 of 25, +0.0003: no pass. dome_wf (refit ~0.48 vs live 0.573) +0.0000, no pass.
   wind_lin −0.0014 [−0.0021, −0.0008], 21 of 25, +0.0011: PASS (tiny: about −0.01 pt per mph x scale).
   wind15 −0.0038 [−0.0061, −0.0016], 20 of 25, +0.0025: PASS (about −0.5 pt x scale when wind >= 15 mph).
-- Reading: Subvertadown's "no dome bonus" isn't supported (fixed-dome kickers beat the no-dome projection by +0.43 a game;
+- Reading: the streaming site's "no dome bonus" isn't supported (fixed-dome kickers beat the no-dome projection by +0.43 a game;
   the live term adds +0.56, a little high, but the data can't separate 0.48 from 0.573). Wind passes, but on wind as
   recorded, so it's an upper bound; shipping needs a forecast wind before kickoff.
 - Where I'd look hardest for my own error: (1) as-played wind; (2) wind missing in 2022/2023/2026 dilutes it there;
@@ -989,7 +989,7 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Files: scripts/backtests/kdst_v3/ (PLAN.md, diag_era.py, lab.py, screen2018.py, after_h.py, out/), NOTES (the new section after the Dec 22 rebuild), NUMBERS (R67, N144, P11-P13 notes; new R68-R71).
 - Commits: plan and code before any score (dfe28dc); results of A-G with amendment 1 and test H's code before its score (ce6837e); H's result (c23b5e8); then the notes.
 - kdst_v2's filed runs reproduce. Tests A-F: none passes. Test H (retractable roofs, chosen after looking): does not pass as filed; K2 runs +0.45 a game low there. The owner's call (R68).
-- Amendment 2, test I (the owner's follow-up: kicking by part of the field, as Subvertadown's pages describe): curve.py, out/i_build.txt, out/i.txt; plan and code committed before the score (a38793b). Neither form passes.
+- Amendment 2, test I (the owner's follow-up: kicking by part of the field, as the streaming site's pages describe): curve.py, out/i_build.txt, out/i.txt; plan and code committed before the score (a38793b). Neither form passes.
 - No file a page reads changed: index.html, scripts/proj and data are untouched; tests/proj/test_kdst.py 10 of 10.
 - Owner, Dec 23, on the roof: "Only if it makes it better." Not shown by the rule K2 passed (+0.11 pairs [-0.04, +0.26], 14 of 22 seasons), so no change; R68 holds it.
 - Gemini, Dec 23: sound, no blocker, hold every candidate. Its four points checked (PLAN.md, last section); notes only changed after its read (PLAN, NOTES, NUMBERS R67).
