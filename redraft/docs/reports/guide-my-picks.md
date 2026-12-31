@@ -51,6 +51,8 @@ The Pre-Season tab opens on the guide; "Full board" beside it is the old view, a
 
 Checked: `tests/site/check_guide_page.mjs` (201 checks in four parts; phone, desktop, dark, light, keeper league, 2026 look-back, missing files), and twelve faults put in by hand were all caught. The full board's own checks pass (212, 94, 254), and the season walk-through 17,365 with 3 failures of one older check ("a starter on IR: says since when") that fails the same way without this page.
 
+**December 31, the shorter page.** Shown the first version beside it on a phone, the owner: "Yes. I like the compressed shorter version." Targets, Avoids and Late round are one line a player (where he goes, where he's worth taking, a bar and his odds; the reasons open under him). My picks: rounds 1 to 3 are open, the others are one line that names up to three men, targets first. Three rounds and three names are display choices. No number, list or order changed. The checks are 218 now (60, 55, 29, 74).
+
 Not checked by a second model yet.
 
 ## First check (Fable, December 30, stopped on its usage limit before a verdict)

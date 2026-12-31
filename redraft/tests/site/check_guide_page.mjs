@@ -48,7 +48,9 @@ async function open({ width = 390, files = {}, league = false, store = {} } = {}
 /** Nothing sticks out sideways, no broken words, on every tab. */
 async function sound(o, tag, tabs, widths) {
   for (const k of tabs) { await o.tab(k); const t = await o.text(); ok(!/undefined|NaN|\bnull\b|Infinity|\[object/.test(t), `${tag}, ${k}: no broken words`, t.match(/.{30}(undefined|NaN|\bnull\b|Infinity|\[object).{20}/)?.[0]);
+    await o.page.evaluate(() => { for (const d of document.querySelectorAll('.gd details:not([open])')) { d.open = true; d.dataset.tried = '1'; } });   // a line's inside too
     for (const w of widths) { await o.page.setViewportSize({ width: w, height: 900 }); const over = await o.page.evaluate(() => { const W = innerWidth, bad = [...document.querySelectorAll('.gd *')].filter(e => !e.closest('.gd-strip') && !e.closest('.sr-only') && e.getClientRects().length && e.getBoundingClientRect().right > W + 1); return [document.documentElement.scrollWidth - W, bad.length, bad[0]?.className || '']; }); ok(over[0] <= 0 && !over[1], `${tag}, ${k}: fits at ${w}`, over.join(' ')); }
+    await o.page.evaluate(() => { for (const d of document.querySelectorAll('.gd details[data-tried]')) d.open = false; }); await o.page.waitForTimeout(60);
     await o.page.setViewportSize({ width: widths[0], height: 900 }); }
 }
 /** The three lists on the page, man for man and odds for odds, against a board worked out here by the engines. */
@@ -63,6 +65,12 @@ if (/[ab]/.test(PART)) for (const width of [/a/.test(PART) && 390, /b/.test(PART
   const o = await open({ width }), { page, tab, text } = o, tag = `no league at ${width}`;
   ok(await page.locator('.gd-strip [data-gtab]').count() === 7 && await page.getAttribute('[data-mode="guide"]', 'aria-pressed') === 'true' && await page.locator('[data-tile]').count() === 0, `${tag}: opens on the guide, seven tabs`);
   await sound(o, tag, ALL, width === 390 ? [390, 360, 320] : [1280, 700]); await listsMatch(o, tag, now27);
+  // a man a line: closed at first, his odds, price and worth in sight, the rest under him; a line stays open while the page is
+  await tab('target'); const shut = await page.$$eval('[data-man]', a => a.filter(d => d.open).length), m0 = now27.ranked.filter(r => now27.lists.get(r.id) === 'target').sort((a, b) => b.beat - a.beat)[0], line0 = `[data-man="${m0.id}"]`, seen0 = await page.$eval(`${line0} > summary`, e => e.innerText.replace(/\s+/g, ' '));
+  ok(shut === 0 && seen0.includes(m0.name) && seen0.includes(`goes at ${Math.max(1, Math.round(m0.price))}, worth ${Math.max(1, Math.round(m0.adjAdp))}`) && seen0.includes(pc(m0.beat)), `${tag}: his line has his price, his worth and his odds`, seen0);
+  ok(await page.$$eval('[data-man] .gd-bar', a => a.every(e => { const w = [...e.children].map(i => parseFloat(i.style.width)); return Math.abs(w.reduce((x, y) => x + y, 0) - 100) < .5; })), `${tag}: every bar adds up to 100`);
+  await page.focus(`${line0} > summary`); await page.keyboard.press('Enter'); await tab('avoid'); await tab('target'); const in0 = await page.$eval(`${line0} .gd-more`, e => (e.checkVisibility() ? e.innerText : '')); ok(in0.includes(`beats it ${pc(m0.beat)}`) && in0.includes(`Flops ${pc(m0.flop)}`) && /Worth/.test(in0), `${tag}: opened by keyboard, it stays open on the way back`, in0.slice(0, 120));
+  ok(await page.$$eval('[data-man] > summary', a => a.every(e => e.getBoundingClientRect().height >= 44)), `${tag}: every line is tall enough to tap`);
   // the record in words is the model file's
   await tab('target'); ok((await text()).includes(`beat their price ${pc(T.rate.target)} of the time in ${T.from} to ${T.to} (${T.target_early.n + T.target_mid.n} players)`), `${tag}: the targets' record`);
   await tab('avoid'); ok((await text()).includes(`fell short`) || (await text()).includes(`came up short of their price ${pc(T.rate.avoid)}`), `${tag}: the avoids' record`); await tab('dart'); ok((await text()).includes(`${pc(T.rate.dart)} of our late picks became starters`) && (await text()).includes('No proven edge'), `${tag}: the late list says it has no edge`);
@@ -73,6 +81,9 @@ if (/[ab]/.test(PART)) for (const width of [/a/.test(PART) && 390, /b/.test(PART
   // my picks: the engine's, for two spots; the spot is remembered
   await tab('picks'); for (const spot of [1, 9]) { await page.click(`[data-spot="${spot}"]`); const want = myPicks(now27.ranked, now27.lists, { spot, numTeams: N, rounds: 15 - KD }), got = await page.$$eval('[data-round]', a => a.map(x => [Number(x.dataset.no), [...x.querySelectorAll('[data-there]')].map(y => y.dataset.there)]));
     ok(want.length === 15 - KD && JSON.stringify(got) === JSON.stringify(want.map(p => [p.no, p.there.map(q => q.r.id)])), `${tag}: spot ${spot}: the engine's picks and names`, got.map(g => g[0]).join()); }
+  { const R = await page.$$eval('[data-round]', a => a.map(x => [Number(x.dataset.round), x.open, x.querySelector('[data-few]').textContent, x.querySelector('[data-few]').checkVisibility(), [...x.querySelectorAll('[data-there]')].map(y => y.dataset.there)])), nm = new Map(now27.ranked.map(r => [r.id, r]));
+    ok(R.every(r => r[1] === r[0] <= 3 && r[3] === !r[1]), `${tag}: the first three rounds are open, the others one line`, JSON.stringify(R.map(r => r.slice(0, 2)))); const off = R.filter(r => { const tg = r[4].filter(id => now27.lists.get(id) === 'target'); return !tg.slice(0, 3).every(id => r[2].includes(`● ${nm.get(id).name}`)) || (r[2].match(/●/g) || []).length !== Math.min(3, tg.length) || r[4].some(id => now27.lists.get(id) === 'avoid' && r[2].includes(nm.get(id).name)); }); ok(!off.length, `${tag}: a closed round names its targets first`, off[0]?.[2]);
+    await page.click('[data-round="1"] > summary'); await page.click('[data-round="6"] > summary'); await tab('avoid'); await tab('picks'); ok(await page.$eval('[data-round="1"]', d => !d.open) && await page.$eval('[data-round="6"]', d => d.open), `${tag}: a round stays as you left it`); await page.click('[data-round="1"] > summary'); }
   ok(await page.locator('[data-late]').count() === 1, `${tag}: "nobody has an edge from here on" said once`); await page.reload(); await page.waitForSelector('[data-guide]'); await tab('picks'); ok(await page.getAttribute('[data-spot="9"]', 'aria-pressed') === 'true', `${tag}: the spot is remembered`);
   await tab('news'); ok((await text()).includes(`The first weekly update comes Saturday, July 17`) && await page.locator('[data-changes]').count() === 1, `${tag}: before July: when the first update comes, and the board's own changes`);
   // the sheet: the four positions in our order
@@ -100,7 +111,7 @@ if (/d/.test(PART)) {
   const o = await open(), { page, tab, text } = o; await page.click('[data-season="2026"]'); await page.waitForSelector('[data-guide="2026"]');
   ok(await page.locator('[data-gtab="news"]').count() === 0, 'look-back: no weekly updates'); await sound(o, 'look-back', ALL.filter(k => k !== 'news'), [390, 360]); const now26 = boardNow(B26, null, fitFor(M.curves, 2026), SET); await listsMatch(o, 'look-back', now26);
   const RIGHT = { target: r => r.vs_price > 0, avoid: r => r.vs_price < 0, dart: r => !!r.starter }, by = new Map(now26.ranked.map(r => [r.id, r]));
-  for (const k in RIGHT) { await tab(k); const m = await page.$$eval('[data-man]', a => a.map(x => [x.dataset.man, x.querySelector('[data-went]')?.dataset.went])); ok(m.length && m.every(([id, w]) => w === (RIGHT[k](by.get(id)) ? '1' : '0')) && new Set(m.map(x => x[1])).size === 2, `look-back: ${k}: right and wrong as they went`); }
+  for (const k in RIGHT) { await tab(k); const m = await page.$$eval('[data-man]', a => a.map(x => [x.dataset.man, x.querySelector('[data-went]')?.dataset.went])); ok(await page.$$eval('[data-man]', a => a.every(x => x.querySelector('summary .gd-big').innerText.includes(x.querySelector('[data-went]').dataset.went === '1' ? '✓' : '✗'))), `look-back: ${k}: the closed line says it too`); ok(m.length && m.every(([id, w]) => w === (RIGHT[k](by.get(id)) ? '1' : '0')) && new Set(m.map(x => x[1])).size === 2, `look-back: ${k}: right and wrong as they went`); }
   ok(!o.errors.length, 'look-back: no errors', o.errors.join(' | ')); await o.ctx.close();
 
   // a summer with two updates out. Since the second, one Target went on IR and one Avoid's price halved
