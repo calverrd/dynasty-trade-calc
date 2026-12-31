@@ -69,7 +69,7 @@ class Guard(unittest.TestCase):
                     self.assertGreaterEqual(len(n.args), 2, f"{f}: which files?"); a = n.args[1]; seen[f.relative_to(BT).as_posix()] = guard.BUILD if isinstance(a, ast.Name) and a.id == "BUILD" else ast.literal_eval(a)
         self.assertEqual(seen.pop("rookie_prices/class2024.py", ()), ())      # on scout-labs until the join
         self.assertEqual(seen, {"alpha_filter/january.py": ("nfl_week|stats",), "draft_list/lab.py": ("stats_player_week",), "draft_list_v2/jan_oneqb.py": ("stats_player_week",), "j33_rookie_order/lab.py": ("stats_player_week",), "j34_line_days/lab.py": (), "j39_neutral/lab.py": guard.BUILD,
-                                "j7_lines_step/lab.py": ("stats",), "open_2024.py": ("nfl_week|stats",), "range_fix2/lab.py": guard.BUILD, "ros_start/lab.py": ("stats", "ep"), "short_career/january.py": ("nfl_week|stats",), "usage_moves/jan2026.py": (), "y24_update/build.py": ("nfl_week", "roster_week", "injuries", "snaps")})      # check.py files are left out above; j64_gap/check.py reads none
+                                "j7_lines_step/lab.py": ("stats",), "open_2024.py": ("nfl_week|stats",), "range_fix2/lab.py": guard.BUILD, "ros_start/lab.py": ("stats", "ep"), "short_career/january.py": ("nfl_week|stats",), "trade_outlook/summer24.py": ("stats",), "usage_moves/jan2026.py": (), "y24_update/build.py": ("nfl_week", "roster_week", "injuries", "snaps")})      # check.py files are left out above; j64_gap/check.py reads none
         for f, need in {**seen, "draft_list_v2/jan_oneqb.py": ()}.items():      # jan_oneqb.py reads it through draft_list/lab.py
             code = (BT / f).read_text(encoding="utf-8")
             for name in guard.FILES:

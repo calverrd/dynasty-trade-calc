@@ -17,7 +17,7 @@ class Weekly:
         w = S.w; p = (l["py"] * w.passing_yards + l["ptd"] * w.passing_tds + l["pint"] * w.passing_interceptions + .1 * (w.rushing_yards + w.receiving_yards) + 6 * (w.rushing_tds + w.receiving_tds + w.special_teams_tds) + l["rec"] * w.receptions
                       - 2 * (w.sack_fumbles_lost + w.rushing_fumbles_lost + w.receiving_fumbles_lost) + 2 * (w.passing_2pt_conversions + w.rushing_2pt_conversions + w.receiving_2pt_conversions) + l["tep"] * w.receptions * (w.position == "TE"))
         if l["b100"]: p = p + l["b100"] * ((w.passing_yards >= 300).astype(int) + (w.rushing_yards >= 100).astype(int) + (w.receiving_yards >= 100).astype(int))
-        self.m = {}; s = S.seasons(l); R = S.replacement(l); self.rep = {y: np.array([R[(q, y)] for q in J.POS]) for y in range(2015, 2026)}; self.sl = spots(l)
+        self.m = {}; s = S.seasons(l); R = S.replacement(l); self.rep = {y: np.array([R[(q, y)] for q in J.POS]) for y in range(2015, int(w.season.max()) + 1)}; self.sl = spots(l)
         for i, y, k, x in zip(w.player_id, w.season, w.week, p):
             if y < 2015: continue
             a = self.m.get((i, y)); a = a if a is not None else self.m.setdefault((i, y), (np.zeros(WEEKS), np.zeros(WEEKS, np.uint8))); a[0][k - 1] += x; a[1][k - 1] = 1
