@@ -211,7 +211,7 @@ async function runPass2Fixtures(browser, baseUrl) {
   await pricedCard.waitFor({ state: 'visible' });
   const pricedText = await pricedCard.innerText();
   assert.match(pricedText, /mostly priced/i, 'Expected "mostly priced" pill on 4,100+ BUY riser');
-  assert.match(pricedText, /also Running hot/i, 'Expected "also Running hot" chip on hot mover');
+  assert.doesNotMatch(pricedText, /also Running/i, 'a second word on the same card came out (Dec 31)');
 
   const cheapCard = page.locator('article', { hasText: 'Fixture Cheap Riser' }).first();
   assert.doesNotMatch(await cheapCard.innerText(), /mostly priced/i, 'Cheap BUY riser should not show "mostly priced"');
@@ -239,15 +239,13 @@ async function runPass2Fixtures(browser, baseUrl) {
   assert.match(bodyOdds, /Fixture Rookie Hit Y2/, 'Synthetic live rookie-hit entry should render');
   assert.match(bodyOdds, /another 14\+ PPG.*hit as rookie/i, 'Expected "another X+ PPG ... (hit as rookie)" label');
 
-  // 3. Streamers tab: D/ST pill renders D/ST list without offensive empty banner or empty .sm-tags
+  // 3. Streamers tab: a position's pill lists only it, no D/ST (Stats > Schedule Edge has them, in the league's own scoring), no empty .sm-tags
   const smTab = page.locator('[data-tab="streamers"], [data-tab="stream"]').first();
   if (await smTab.count()) await smTab.click();
-  const dstPill = page.locator('[data-smpos="DST"]').first();
-  await dstPill.waitFor({ state: 'visible' });
-  await dstPill.click();
+  assert.equal(await page.locator('[data-smpos="DST"]').count(), 0, 'no D/ST pill on Streamers');
+  await page.locator('[data-smpos="TE"]').first().click();
   const smText = await page.locator('body').innerText();
-  assert.match(smText, /D\/ST/, 'D/ST section should render when DST pill is active');
-  assert.doesNotMatch(smText, /No players in the pinch range this week\./, 'Offensive empty banner must not appear on DST pill');
+  assert.doesNotMatch(smText, /D\/ST/, 'Streamers names no D/ST');
 
   const emptyTags = await page.evaluate(() =>
     [...document.querySelectorAll('.sm-tags')].filter((el) => el.innerHTML.trim() === '').length
@@ -282,8 +280,8 @@ async function runPass2Fixtures(browser, baseUrl) {
 }
 
 // (Dec 18, Gemini WR-A1 / WR-A2) two empty-state / fallback cases, each failing on the page before its fix:
-//  WR-A2: a league that starts a D/ST where every listed D/ST still to play is on another roster: the D/ST pill says they're
-//         taken and offers "Show everyone" (before: "Every D/ST on this week's list has kicked off.")
+//  WR-A2: every tight end on the list is on another roster: the TE pill says they're taken and offers "Show everyone", not that nobody is in range
+//         (it was written for the D/ST list, which came out Dec 31)
 //  WR-A1: an older edition whose trade values aren't on KTC's scale: Running hot keeps its fallback explanation (before:
 //         the explanation was dropped because g.value was truthy while valTxt returned nothing)
 async function runAuditFixes(browser, baseUrl) {
@@ -293,18 +291,18 @@ async function runAuditFixes(browser, baseUrl) {
   page.on('pageerror', (e) => errs.push(e.message));
   await stubExternal(page);
   await page.addInitScript(() => { try { localStorage.setItem('dtv_hub_leagues_v2', JSON.stringify([{ id: '900000000000000002', name: 'Def League', me: 'Team1' }])); } catch (e) { /* */ } });
-  let dstIds = [];
+  let ids = [];
   await page.route('https://api.sleeper.app/**', (route) => {
     const url = route.request().url();
     if (url.endsWith('/users')) return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([{ user_id: 'u1', display_name: 'Team1' }, { user_id: 'u2', display_name: 'Other' }]) });
-    if (url.endsWith('/rosters')) return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([{ owner_id: 'u1', players: [] }, { owner_id: 'u2', players: dstIds }]) });
+    if (url.endsWith('/rosters')) return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([{ owner_id: 'u1', players: [] }, { owner_id: 'u2', players: ids }]) });
     return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ league_id: 'lg2', name: 'Def League', roster_positions: ['QB', 'RB', 'WR', 'TE', 'FLEX', 'DEF'] }) });
   });
   await page.route('**/data/streamers.json*', async (route) => {
     const resp = await route.fetch();
     const sm = injectFutureStreamers(await resp.json());
-    const cols = sm.dcols || ['tm']; const ti = cols.indexOf('tm');
-    dstIds = (sm.dst || []).map((r) => (r[ti] === 'LA' ? 'LAR' : r[ti]));
+    const at = (c) => sm.cols.indexOf(c);
+    ids = sm.rows.filter((r) => r[at('pos')] === 'TE').map((r) => String(r[at('sid')]));
     return route.fulfill({ response: resp, body: JSON.stringify(sm) });
   });
   await page.route('**/data/reports/*.json*', async (route) => {
@@ -325,12 +323,12 @@ async function runAuditFixes(browser, baseUrl) {
   assert.match(body0 + body1, /predates the Dec 8 re-test/, 'WR-A1: an edition off KTC\'s scale keeps the hot / cold fallback explanation');
   // WR-A2
   if (await smTab.count()) await smTab.click();
-  await page.locator('[data-smpos="DST"]').first().click();
+  await page.locator('[data-smpos="TE"]').first().click();
   await page.waitForTimeout(400);
   const t = await page.locator('body').innerText();
-  assert.ok(dstIds.length > 0, 'WR-A2 fixture: some D/STs listed');
-  assert.match(t, /Every D\/ST still to play this week is on someone else's roster/, 'WR-A2: all listed D/STs taken, not "kicked off"');
-  assert.doesNotMatch(t, /Every D\/ST on this week's list has kicked off/, 'WR-A2: no kickoff message while games are still to play');
+  assert.ok(ids.length > 0, 'WR-A2 fixture: some tight ends listed');
+  assert.match(t, /Every TE streamer this week is on someone else's roster/, 'WR-A2: all listed tight ends taken, and says so');
+  assert.doesNotMatch(t, /No players in the pinch range/, 'WR-A2: not "nobody in range"');
   await page.locator('[data-small="all"]').first().click();
   await page.waitForTimeout(300);
   assert.doesNotMatch(await page.locator('body').innerText(), /on someone else's roster/, 'WR-A2: "Show everyone" lists them');

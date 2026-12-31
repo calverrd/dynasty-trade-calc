@@ -97,9 +97,9 @@ const asRow = g => ({ w: g.w, snpp: g.snpp, rsh: g.rsh, tsh: g.tsh, aysh: g.aysh
     await ev(page, `(() => { switchTab('stats'); STV.sub = 'players'; STV.pos = 'WR'; STV.sort = 'usage'; renderStats(); return 1; })()`); await page.waitForTimeout(900);
     const n = await page.evaluate(() => (document.getElementById('tab-stats') || document.body).textContent.match(/≈\d+\.\d/g)?.length || 0);
     ok(`${tag}: Players shows a score and an ≈ PPG on each row`, n >= 20, n);
-    await ev(page, `(() => { STV.sub = 'usage'; UV.view = 'role'; UV.pos = 'WR'; renderStats(); return 1; })()`); await page.waitForTimeout(700);
+    await ev(page, `(() => { STV.sub = 'usage'; UV.view = 'xfp'; UV.pos = 'WR'; renderStats(); return 1; })()`); await page.waitForTimeout(700);
     const d = await ev(page, `(() => { const F = STATS.files[STATS.index.current], U = usageData(); const pts = (U.pts || U.rows || U.all || []); return pts.length; })()`).catch(() => -1);
-    ok(`${tag}: the Usage Chart's role view draws`, await page.evaluate(() => document.querySelectorAll('svg circle, canvas').length > 10), d);
+    ok(`${tag}: the Usage Chart draws`, await page.evaluate(() => document.querySelectorAll('svg circle, canvas').length > 10), d);
   };
   await draw('with rf');
   ok('no page error at 1280', !errs.length, errs.join(' | ')); await page.close();

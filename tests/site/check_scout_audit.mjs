@@ -189,7 +189,7 @@ for (const width of [1280, 390]) {
     const id = Number(document.querySelector('#waiverBody [data-player]').dataset.player), row = () => { const b = document.querySelector('#waiverBody [data-player="' + id + '"]'); return b ? b.closest('tr').textContent.replace(/\\s+/g, ' ') : ''; };
     const a = row(); INJ_SRC = null; DEPTH.out[sidOf(P[id])] = 'IR'; DEPTH.inj[sidOf(P[id])] = ['IR', '', '']; renderScout(); const b = row(), all = document.getElementById('waiverBody').textContent;
     DEPTH = D0; INJ_SRC = null; st.waiverPos = 'ALL'; renderScout(); switchTab(tab); return { a, b, flex: /Immediate flex/.test(all) }; })()`);
-  ok(`${width}: SC-B4 a hurt free agent wears his status and reads "a stash, not a start"`, !/a stash, not a start/.test(b4.a) && / IR/.test(b4.b) && /Hurt: a stash, not a start/.test(b4.b) && !/Strong role|New starter|Bigger role/.test(b4.b), JSON.stringify(b4).slice(0, 400));
+  ok(`${width}: SC-B4 a hurt free agent wears his status, and no role word`, / IR/.test(b4.b) && !/ IR/.test(b4.a) && !/Strong role|New starter|Bigger role/.test(b4.b), JSON.stringify(b4).slice(0, 400));
   ok(`${width}: SC-B4 nobody is an "Immediate flex" on dynasty value alone`, !b4.flex);
   // SC-B5: the riser card: Out has no points number, IR isn't a buy
   const b5 = await ev(page, `(() => { const D0 = DEPTH, R0 = SCOUT_RPT, T0 = SCOUT_RPT_TRIED, p = P.find(q => q && !q.pick && !q.alt && q.pos === 'WR' && OWN[q.id] && OWN[q.id] !== ME && V[q.id] > 0 && sidOf(q));

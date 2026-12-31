@@ -177,10 +177,6 @@
     html.nl .n-rec li + li { margin-top:4px; }
     html.nl .n-list > div { padding:8px 0; border-top:1px solid var(--nl-line); }
     html.nl .n-list > div:first-child { border-top:0; }
-    html.nl .n-teams { display:grid; grid-template-columns:1fr; gap:8px; margin-top:10px; }
-    @media (min-width:760px) { html.nl .n-teams { grid-template-columns:1fr 1fr; } }
-    html.nl .n-teams .n-panel { padding:10px; }
-    html.nl .n-teams .n-r { display:flex; justify-content:space-between; gap:8px; padding:3px 0; font-size:12px; }
     html.nl .n-center { text-align:center; padding:28px 16px; }
     html.nl .n-retry { min-height:44px; padding:0 16px; margin-top:10px; border:0; border-radius:12px; background:#2563eb; color:#fff; font-size:12px; font-weight:700; cursor:pointer; }
     html.nl #app .card details.how summary { min-height:44px; display:flex; align-items:center; font-size:12px; }
@@ -263,14 +259,10 @@
     // (Dec 10) the record in KTC-scale values and beat rates (value.unit 'ktc'); an older record in DynastyProcess units is not quoted
     const GV = g => (g && g.value && g.value.unit === 'ktc' ? g.value : null);
     // (Dec 17, swarm Pass 2) a mover's extra chips: "mostly priced" on a BUY riser at or above the edition's own cheap / priced
-    // line (graded.value.cheap, build_report.py VALUE: NUMBERS N120; his ktc_sf is the edition's KTC superflex value), and
-    // "also Running hot / cold" when he is on that list too
+    // line (graded.value.cheap, build_report.py VALUE: NUMBERS N120; his ktc_sf is the edition's KTC superflex value)
     function mvExtra(m, dir, nl) {
       const v = GV(ED && ED.graded), note = ART && ART.notes && ART.notes[m.n], out = [];
       if (dir === 'up' && v && note && note.tag === 'BUY' && m.ktc_sf != null && m.ktc_sf >= v.cheap) out.push(['mostly priced', `KTC ${Number(m.ktc_sf).toLocaleString()}: above the ${Number(v.cheap).toLocaleString()} line, where risers' trade value was mostly priced (${v.up_priced_beat}% gained on peers vs ${v.up_cheap_beat}% under it)`]);
-      const on = k => (ED[k] || []).some(r => r[0] === m.n && r[1] === m.pos);
-      if (on('hot')) out.push(['also Running hot', 'Also on Running hot: scoring well over his workload']);
-      if (on('cold')) out.push(['also Running cold', 'Also on Running cold: scoring well under his workload']);
       return out.length ? `<div class="${nl ? 'n-chips' : 'chips'}">${out.map(([t, ti]) => `<span title="${esc(ti)}" style="font-weight:700">${esc(t)}</span>`).join('')}</div>` : '';
     }
     const mvPosOk = m => st.mpos === 'ALL' || m.pos === st.mpos;
@@ -386,15 +378,6 @@
       return `<section class="two"><div class="card"><h2>Rookie odds on the move</h2><p class="hint">Hit odds from the Rookies tab, now against four team games ago. Moves of 10 points or more.</p>${rk.length ? `<table style="margin-top:6px"><thead><tr><th>Rookie</th><th>4 gms ago</th><th>Now</th><th>Chg</th></tr></thead><tbody>${rk.map(x => row(x, x.ago4, x.now)).join('')}</tbody></table>` : none}</div>
         <div class="card"><h2>Year 2 and 3: live odds</h2><p class="hint">Where this season has moved a second- or third-year player's odds from his end-of-rookie-year number (a QB who sat as a rookie: from his pre-draft odds). Moves of 25 points or more. A third-year line covers this season only; a second-year line covers Year 2 or 3.</p>${lv.length ? `<table style="margin-top:6px"><thead><tr><th>Player</th><th>Was</th><th>Live</th><th>Chg</th></tr></thead><tbody>${lv.map(x => row(x, x.was, x.now)).join('')}</tbody></table>` : none}</div></section>`;
     }
-    function teams() {
-      if (!ED.teams || !ED.teams.length) return '';
-      const T = ED.teams.map(t => ({ tm: t[0], oe: t[3], oe3: t[4], d: t[4] - t[3] }));
-      const tb = (L, f) => `<table style="margin-top:6px"><thead><tr><th>Team</th><th>Season</th><th>Last 3</th><th>Chg</th></tr></thead><tbody>${L.map(t => `<tr><td><span class="n">${esc(TM(t.tm))}</span></td>${f(t)}</tr>`).join('')}</tbody></table>`;
-      const oe = t => `<td class="mute">${sg(t.oe)}%</td><td><b>${sg(t.oe3)}%</b></td><td class="${t.d >= 0 ? 'pos' : 'neg'}">${sg(t.d)}</td>`;
-      const by = (k, n) => [...T].sort((a, b) => b[k] - a[k]).slice(0, n), lo = (k, n) => [...T].sort((a, b) => a[k] - b[k]).slice(0, n);
-      return `<section class="card"><h2>Team trends</h2><p class="hint">Last 3 weeks against the season. Pass rate over expected: how much more (+) or less (&minus;) a team throws than the situation calls for. About a fifth of a three-week swing lasts another three weeks (2011&ndash;2025). It wasn't shown to lift the players on these teams.</p>
-        <div class="two" style="margin-top:10px"><div><h3 class="sm">Throwing more</h3>${tb(by('d', 5), oe)}</div><div><h3 class="sm">Running more</h3>${tb(lo('d', 5), oe)}</div></div></section>`;
-    }
     function how() {
       const g = ED.graded || {}, m = g.mae || { up: [], down: [] };
       const web = (ART && ART.sources || []).filter(s => /^https?:\/\//i.test(String(s && s[1] || '')));   // anything else (javascript:, data:) is shown as plain text, never a link
@@ -409,11 +392,11 @@
         <p><strong>A riser's newest game</strong> (added Dec 8): ${g.late.off_n} of the graded risers had a newest game that fell off, meaning snap share or that game's role score 15+ under his other recent games. ${g.late.off_beat}% of them gained on similar players' trade values over six weeks, against ${g.late.clean_beat}% for the rest (${g.late.off_vn} of them had a price; both halves of ${esc(GV(g).seasons)} agree). So the column tags them WATCH, wait a game (HOLD stays HOLD when the role was borrowed). ${g.late.back_n} risers whose teammate at the position came back in the newest game kept ${g.late.back_kept}% of their points jump, too few to grade their trade value, so that is shown as information. A lower &ldquo;Expect next&rdquo; for flagged risers was fit on 2016&ndash;2022 and did worse on 2023&ndash;2025 both times it was tried, so it is one rule for every riser.</p>` : ''}
         <p><strong>The column</strong> ${ART && ART.auto ? 'is written automatically from these numbers, Sleeper\'s injury list and depth chart as of the build; it does not read the news, so a status that changes later in the week isn\'t in it.' : 'is written from these numbers plus that week\'s injury and depth-chart news. It can be wrong where the news is still developing.'}</p>${src}</details></section>`;
     }
-    // ---- New look (Dec 8, Gemini's design): four tabs (Summary, Movers, Workload, Odds & Teams) instead of one long page,
+    // ---- New look (Dec 8, Gemini's design): tabs (Summary, Streamers, Movers, Workload, Odds) instead of one long page,
     // the method folded at the bottom. Only under html.nl; Classic renders exactly as before. Names open the hub's player
     // card (dtc-open-player) when the report is embedded; standalone they are plain text. ----
     const NLON = () => document.documentElement.classList.contains('nl'), EMB = window.parent !== window;
-    const NL_TABS = [['summary', 'Summary'], ['stream', 'Streamers'], ['movers', 'Movers'], ['workload', 'Workload'], ['odds', 'Odds & Teams']];
+    const NL_TABS = [['summary', 'Summary'], ['stream', 'Streamers'], ['movers', 'Movers'], ['workload', 'Workload'], ['odds', 'Odds']];
     st.tab = (() => { try { const t = localStorage.getItem('dtc_rptsub'); return NL_TABS.some(x => x[0] === t) ? t : 'summary'; } catch (e) { return 'summary'; } })();
     st.mv = 'up'; st.hc = 'hot'; st.sc = 'i10';
     const N_TAG = { UPGRADE: 't-up', BUY: 't-up', DOWNGRADE: 't-dn', DROP: 't-dn', OUT: 't-dn', SELL: 't-dn', 'SELL-LEAN': 't-dn', 'SELL HIGH': 't-am', WATCH: 't-am', 'WAIT A GAME': 't-am', HOLD: '', INJURY: 't-vi' };
@@ -497,7 +480,7 @@
     // ---- Movers -> Usage 2.0 Beta (Dec 29 2026): who is gaining and losing work, picked by a forecast of usage, with every team's backs and receivers.
     // Data: data/reports/usage/<edition>.json (scripts/report/build_usage.py); rules and record: NUMBERS.md N261-N264. The current Movers list,
     // the column and Scout don't read it. U_REC: the lists' record on 2016-2025 (fit_usage.py --grade; J70)
-    const U_REC = { up: [67, 1125], down: [74, 1028], hurt: 49, qb_up: 58, qb_down: 61, all: [46, 54], qb_all: [43, 57], pts: [58, 68], none: [6, 14], qb_none: [10, 14], snap: '47–52', tgt: '13–22', cheap: [74, 203], priced: [56, 61], line: 4100, kept: [59, 47, 55] };
+    const U_REC = { up: [67, 1125], down: [74, 1028], hurt: 49, qb_up: 58, all: [46, 54], qb_all: [43, 57], pts: [58, 68], none: [6, 14], qb_none: [10, 14], snap: '47–52', tgt: '13–22', cheap: [74, 203], priced: [56, 61], line: 4100, kept: [59, 47, 55] };
     const USG = {}, UP = { pos: 'ALL', view: 'moves', team: '', win: 1, open: {} };
     st.mvv = (() => { try { return localStorage.getItem('dtc_mvview') === 'usage' ? 'usage' : 'now'; } catch (e) { return 'now'; } })();
     const uFile = () => (CUR_E ? CUR_E.file : '');
@@ -547,7 +530,7 @@
       const sk = UP.pos !== 'QB', q = UP.pos === 'ALL' || UP.pos === 'QB', body = (sk ? S('up', '&#9650; Gaining work', `Ordered by how far the forecast beats what his season average alone would predict. ${U_REC.up[0]}% of the players this list would have shown in 2016–2025 had more work over their next three games than their season average (${U_REC.all[0]}% of all players with a real role did).`, 'n-up', 6)
         + S('down', '&#9660; Losing work', `Ordered by how far the forecast falls short of what his season average alone would predict. ${U_REC.down[0]}% stayed under their season average (${U_REC.all[1]}% of all players with a real role did).`, 'n-dn', 6)
         + S('hurt', 'Hurt, out or left early', `Half his usual and recent snaps or less in his newest game, or listed out, doubtful, on IR or suspended by Sleeper after his work fell. Read the news before you call it a lost job: ${U_REC.hurt}% of players who left early like this missed the next game.`, 'n-vi', 4) : '')
-        + (q ? S('qb_up', '&#9650; Quarterbacks: forecast up', `Passing and rushing workload together. A forecast more than a recent change: a QB can be listed after a small move. ${U_REC.qb_up}% had more work over their next three games than their season average (${U_REC.qb_all[0]}% of all QBs did).`, 'n-up', 5) + S('qb_down', '&#9660; Quarterbacks: forecast down', `The weakest list here, and like the one above a forecast more than a recent drop: ${U_REC.qb_down}% had less work than their season average, and ${U_REC.qb_all[1]}% of all QBs did.`, 'n-dn', 5) : '');
+        + (q ? S('qb_up', '&#9650; Quarterbacks: forecast up', `Passing and rushing workload together. A forecast more than a recent change: a QB can be listed after a small move. ${U_REC.qb_up}% had more work over their next three games than their season average (${U_REC.qb_all[0]}% of all QBs did).`, 'n-up', 5) : '');
       return uTog('data-upos', UP.pos, [['ALL', 'All'], ['QB', 'QB'], ['RB', 'RB'], ['WR', 'WR'], ['TE', 'TE']], 'Position') + (body || `<section class="n-card">${nNone}</section>`);
     }
     function uTeams(d) {
@@ -624,15 +607,7 @@
         h += `<div class="n-pair"><section class="n-card"><h2 class="n-h2">Rookie odds on the move</h2><p class="n-hint">Hit odds from the Rookies tab, now against four team games ago. Moves of 10 points or more.</p>${rk.length ? `<div class="n-list" style="margin-top:6px">${rk.map(x => row(x, x.ago4, x.now, '4 gms ago')).join('')}</div>` : nNone}</section>
           <section class="n-card"><h2 class="n-h2">Year 2 and 3: live odds</h2><p class="n-hint">Where this season has moved a second- or third-year player's odds from his end-of-rookie-year number (a QB who sat as a rookie: from his pre-draft odds). Moves of 25 points or more. A third-year line covers this season only; a second-year line covers Year 2 or 3.</p>${lv.length ? `<div class="n-list" style="margin-top:6px">${lv.map(x => row(x, x.was, x.now, 'was')).join('')}</div>` : nNone}</section></div>`;
       }
-      if (ED.teams && ED.teams.length) {
-        const T = ED.teams.map(t => ({ tm: t[0], oe: t[3], oe3: t[4], d: t[4] - t[3] }));
-        const by = (k, n) => [...T].sort((a, b) => b[k] - a[k]).slice(0, n), lo = (k, n) => [...T].sort((a, b) => a[k] - b[k]).slice(0, n);
-        const box = (title, L, f) => `<div class="n-panel"><div class="n-kick" style="font-size:10.5px;margin-bottom:4px">${title}</div>${L.map(t => `<div class="n-r"><b>${esc(TM(t.tm))}</b>${f(t)}</div>`).join('')}</div>`;
-        const oe = t => `<span class="n-mono"><b class="${t.d >= 0 ? 'n-up' : 'n-dn'}">${sg(t.oe3)}%</b> <span class="n-mut">season ${sg(t.oe)}%</span></span>`;
-        h += `<section class="n-card"><h2 class="n-h2">Team trends</h2><p class="n-hint">Last 3 weeks against the season. Pass rate over expected: how much more (+) or less (&minus;) a team throws than the situation calls for. About a fifth of a three-week swing lasts another three weeks (2011&ndash;2025). It wasn't shown to lift the players on these teams.</p>
-          <div class="n-teams">${box('Throwing more', by('d', 5), oe)}${box('Running more', lo('d', 5), oe)}</div></section>`;
-      }
-      return h || '<section class="n-card"><div class="n-empty">No odds or team trends in this edition.</div></section>';
+      return h || '<section class="n-card"><div class="n-empty">No odds in this edition.</div></section>';
     }
 
     // ---- Streamers (Dec 10): players to start in a pinch this week, from data/streamers.json (scripts/proj/
@@ -677,7 +652,7 @@
         const mine = [], taken = [];
         ro.forEach(r => { const isMe = uid && (String(r.owner_id) === uid || (r.co_owners || []).map(String).includes(uid)); (r.players || []).forEach(p => (isMe ? mine : taken).push(String(p))); });
         const name = l.name || (lg && lg.name) || 'League';
-        return { n: smShort(name), full: name, def: !!(lg && (lg.roster_positions || []).includes('DEF')), me: mine, t: taken };
+        return { n: smShort(name), full: name, me: mine, t: taken };
       }));
       const ok = out.filter(Boolean);
       // (Dec 17, swarm Pass 2) cache only a full load: a Sleeper outage cached [] for 10 minutes (every player "free"); a
@@ -686,10 +661,9 @@
       SM.lg = toSets(ok); SM.lgKey = key; SM.lgBusy = false;
       if (ED) render();
     }
-    const smDefId = tm => (tm === 'LA' ? 'LAR' : tm);   // Sleeper's D/ST ids are team codes (the Rams are LAR)
     function smStat(sid) { return (SM.lg || []).map(l => ({ l, s: l.me.has(sid) ? 'me' : l.t.has(sid) ? 't' : 'fa' })); }
-    function smTags(sid, onlyDef) {
-      const L = smStat(sid).filter(x => !onlyDef || x.l.def); if (!L.length) return '';
+    function smTags(sid) {
+      const L = smStat(sid); if (!L.length) return '';
       return L.map(({ l, s }) => `<span class="sm-lg ${s === 'me' ? 'me' : s === 'fa' ? 'fa' : ''}" title="${esc(l.full)}: ${s === 'me' ? 'on your roster' : s === 'fa' ? 'free agent' : 'on another roster'}">${esc(l.n)} · ${s === 'me' ? 'Yours' : s === 'fa' ? 'Free' : 'Taken'}</span>`).join('');
     }
     const smOpen = sid => !(SM.lg && SM.lg.length) || smStat(sid).some(x => x.s !== 't');   // free or yours in at least one league
@@ -766,9 +740,9 @@
       // (Fable R23-01) a team whose game has started drops off: its players can't be picked up to start any more. The
       // kickoff times come from the build (d.ko, UTC); the page re-renders itself at the next kickoff within a day
       const d = SM.d, KO = d.ko || {}, now = Date.now(), began = tm => { const t = Date.parse(KO[tm] || ''); return !isNaN(t) && t <= now; };
-      const R0 = d.rows.map(r => smObj(d.cols, r)), C0 = (d.cont || []).map(r => smObj(d.ccols, r)), D0 = (d.dst || []).map(r => smObj(d.dcols, r));
-      const goneT = [...new Set([...R0, ...C0, ...D0].map(x => x.tm).filter(began))].sort();
-      const R = R0.filter(x => !began(x.tm)), C = C0.filter(x => !began(x.tm)), D = D0.filter(x => !began(x.tm));
+      const R0 = d.rows.map(r => smObj(d.cols, r)), C0 = (d.cont || []).map(r => smObj(d.ccols, r));
+      const goneT = [...new Set([...R0, ...C0].map(x => x.tm).filter(began))].sort();
+      const R = R0.filter(x => !began(x.tm)), C = C0.filter(x => !began(x.tm));
       const nxt = Object.values(KO).map(t => Date.parse(t)).filter(t => t > now).sort((a, b) => a - b)[0];
       if (nxt && nxt - now < 864e5 && SM.koAt !== nxt) { SM.koAt = nxt; setTimeout(() => { if (ED) render(); }, nxt - now + 2000); }
       const goneNote = !goneT.length ? '' : goneT.length <= 4 ? ` ${(n => n.length > 1 ? n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1] : n[0])(goneT.map(t => esc(TM(t))))} ${goneT.length === 1 ? 'has' : 'have'} kicked off, so their players are off the list.` : ` ${goneT.length} teams have kicked off, so their players are off the list.`;
@@ -779,22 +753,14 @@
       const cardCls = nl ? 'n-grid2' : 'grid', H = (t, n) => `<div class="sm-h"><h3>${t}</h3><span class="${nl ? 'n-mono n-mut' : 'xs mute'}" style="font-size:10.5px">${n}</span></div>`;
       const seg = (attr, cur, items) => nl ? `<div class="n-tog" role="group">${items.map(([v, l]) => `<button type="button" ${attr}="${v}" aria-pressed="${cur === v}">${l}</button>`).join('')}</div>`
         : `<div class="seg" role="group">${items.map(([v, l]) => `<button type="button" ${attr}="${v}" aria-pressed="${cur === v}">${l}</button>`).join('')}</div>`;
-      const ctl = `<div class="sm-ctl">${seg('data-smpos', SM.pos, [['ALL', 'All'], ['QB', 'QB'], ['RB', 'RB'], ['WR', 'WR'], ['TE', 'TE'], ['DST', 'D/ST']])}${synced ? seg('data-small', SM.all ? 'all' : 'open', [['open', 'Free or yours'], ['all', 'Everyone']]) : ''}</div>`;
+      const ctl = `<div class="sm-ctl">${seg('data-smpos', SM.pos, [['ALL', 'All'], ['QB', 'QB'], ['RB', 'RB'], ['WR', 'WR'], ['TE', 'TE']])}${synced ? seg('data-small', SM.all ? 'all' : 'open', [['open', 'Free or yours'], ['all', 'Everyone']]) : ''}</div>`;
       const lgNote = SM.lg === null || SM.lgBusy ? ' Checking your leagues…' : synced ? ` Tags: each league saved here (${SM.lg.map(l => esc(l.n)).join(', ')}): Free, Yours or Taken.${SM.all ? '' : ' Showing players free or yours in at least one.'}` : ' Sync a league in the hub to tag who\'s free.';
       let body = '';
       const qLast = (a, b) => (/^Questionable/.test(a.st || '') - /^Questionable/.test(b.st || '')) || (['QB', 'RB', 'WR', 'TE'].indexOf(a.pos) - ['QB', 'RB', 'WR', 'TE'].indexOf(b.pos)) || (a.rk - b.rk);
       SM_TIERS.forEach(([t, title]) => { const L = rows.filter(x => x.tier === t).sort(qLast); if (L.length) body += `${H(title, `${L.length} player${L.length === 1 ? '' : 's'}`)}<div class="${cardCls}">${L.map(x => smCard(x, nl)).join('')}</div>`; });
-      if (!body && SM.pos !== 'DST') { const taken = R.some(x => SM.pos === 'ALL' || x.pos === SM.pos) && synced && !SM.all;
+      if (!body) { const taken = R.some(x => SM.pos === 'ALL' || x.pos === SM.pos) && synced && !SM.all;
         body = `<div class="${nl ? 'n-empty' : 'empty'}">${!R.length ? (R0.length ? 'Every team on this week\'s list has kicked off.' : 'No players in the pinch range this week.') : taken ? `Every ${SM.pos === 'ALL' ? '' : SM.pos + ' '}streamer this week is on someone else's roster in all your leagues. <button type="button" class="${nl ? 'n-link' : 'more'}" data-small="all">Show everyone</button>` : 'Nobody on the list matches the filter.'}</div>`; }
       const contH = cont.length ? `${H('If he sits', `${cont.length} backup${cont.length === 1 ? '' : 's'}`)}<p class="${nl ? 'n-hint' : 'hint'}">A starter is Questionable, Doubtful or Out; this is who plays his spot on the depth chart. In 2022–25 these paid off for RBs and TEs when the starter sat, rarely for WRs and QBs, and a Questionable starter usually played. Check Sunday's inactives before you start one.</p><div class="${cardCls}">${cont.map(c => smContCard(c, nl)).join('')}</div>` : '';
-      // (Dec 17, swarm Pass 2, as the hub's Schedule Edge) D/ST in every league: its own pill, and listed whole where no synced
-      // league starts a D/ST (nobody can roster one there, so "free" filtering means nothing); league tags only for DEF leagues
-      const defOk = !synced || SM.lg.some(l => l.def), dl = D.filter(x => SM.all || !synced || !defOk || SM.lg.filter(l => l.def).some(l => !l.t.has(smDefId(x.tm))));
-      const dstH = dl.length && (SM.pos === 'ALL' || SM.pos === 'DST') ? `${H('D/ST', `our Schedule Edge projection, standard scoring${defOk ? '' : "; none of your leagues start a D/ST"}`)}<div class="${nl ? 'n-list' : ''}" style="margin-top:6px">${dl.map(x => `<div class="${nl ? 'n-row' : 'kv'}" style="align-items:center;padding:6px 0"><div style="min-width:0"><b>${esc(TM(x.tm))} D/ST</b> <span class="${nl ? 'n-mono n-mut' : 'xs mute'}" style="font-size:10.5px">${x.home === false ? '@' : 'vs'} ${esc(TM(x.opp || '?'))}${x.day ? ' · ' + esc(x.day) : ''}${x.own != null ? ` · ${Math.round(x.own)}% rostered` : ''}</span>${(() => { const t = synced ? smTags(smDefId(x.tm), true) : ''; return t ? `<div class="sm-tags" style="margin-top:4px">${t}</div>` : ''; })()}</div><b class="${nl ? 'n-mono n-acc' : ''}">${f1(x.proj)}</b></div>`).join('')}</div>` : '';
-      // (Dec 18, Gemini WR-A2) three empty cases, told apart: no projections; every listed D/ST has kicked off; or some are still
-      // to play but all are taken in your leagues (then "Show everyone", as the players' list does)
-      if (SM.pos === 'DST' && !dstH) body = `<div class="${nl ? 'n-empty' : 'empty'}">${!D0.length ? 'No D/ST projections this week.' : !D.length ? 'Every D/ST on this week\'s list has kicked off.'
-        : `Every D/ST still to play this week is on someone else's roster in your D/ST leagues. <button type="button" class="${nl ? 'n-link' : 'more'}" data-small="all">Show everyone</button>`}</div>`;
       const how = `<details class="${nl ? 'n-fold' : 'how'}"><summary>How the list is built and graded</summary><div class="${nl ? 'n-hint' : 'hint'}" style="margin:0 0 6px">
         <p><b>Who's listed:</b> every healthy player whose projection this week (ours blended with Sleeper's, the same as Stats → Projections, in PPR) ranks QB13–28, RB25–45, WR30–55 or TE10–20 on the whole week's slate (a team that has played keeps its pre-game numbers, so Thursday's game doesn't move the range). Players listed Out, Doubtful or on IR are left off, and a team's players drop off this page at its kickoff. Grouped by Sleeper's rostered % for the week; Questionable players last in each group.</p>
         <p><b>Tested on 2022–25</b> (our projection built only from earlier seasons, without Sleeper's half of the blend): 1 listed player in 3 was a usable start, a QB1, RB2, WR3 or TE1 finish (QB 30%, RB 30%, WR 37%, TE 32%), steady every season. Players projected above the range were usable 5 to 6 times in 10, the same number of ranks below it 1 to 2 in 10. Each card's "% usable" is the rate for its slot of the range: about 4 in 10 at the top, 2 to 3 in 10 at the bottom. Questionable players were usable 25% of the time against 33% (a third of them sat), so their % is cut by a quarter. The same test on 2026 Weeks 1–13 ran lower: 29% of 888 listed players. One week's record moves a lot (23 of 73 is anywhere from about 23% to 42%), so read the season line, not a single week or tier.</p>
@@ -805,7 +771,7 @@
       const top = `<div class="${nl ? 'n-hrow' : ''}"><h2 class="${nl ? 'n-h2' : ''}">Week ${d.week} streamers</h2><span class="${nl ? 'n-mono n-mut' : 'xs mute'}" style="font-size:10.5px">${when ? 'updated ' + esc(when) : ''}</span></div>
         <p class="${nl ? 'n-hint' : 'hint'}">Players you could start in a pinch: projected QB13–28, RB25–45, WR30–55 or TE10–20 this week (PPR). "% usable" = how often players at that slot were usable starts in 2022–25, about 1 in 3 overall.${goneNote}${lgNote}${wkNote}</p>${ctl}`;
       const recap = `<div class="${nl ? 'n-panel' : 'banner'}" style="margin-top:10px">${smRecap(nl)}</div>`;
-      return nl ? `<section class="n-card">${top}${recap}${body}${contH}${dstH}${how}</section>` : `<section class="card">${top}${recap}${body}${contH}${dstH}${how}</section>`;
+      return nl ? `<section class="n-card">${top}${recap}${body}${contH}${how}</section>` : `<section class="card">${top}${recap}${body}${contH}${how}</section>`;
     }
     function nlRender() {
       const d = ED.built ? new Date(ED.built) : null;
@@ -834,7 +800,7 @@
       document.querySelectorAll('#ownSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.own === st.own)));
       $('#ownSeg').hidden = !LEAGUE;   // New look hides it again on the Streamers tab (nlRender)
       if (NLON()) { nlRender(); trueMinus($('#app')); return; }
-      const parts = [['Column', article()], ['Streamers', streamers(false)], ['Risers', movers('up')], ['Fallers', movers('down')], ['', moreNotes()], ['Expected points', xfp()], ['Hot and cold', reg()], ['Scoring chances', scoring()], ['Odds', odds()], ['Teams', teams()], ['', how()]];
+      const parts = [['Column', article()], ['Streamers', streamers(false)], ['Risers', movers('up')], ['Fallers', movers('down')], ['', moreNotes()], ['Expected points', xfp()], ['Hot and cold', reg()], ['Scoring chances', scoring()], ['Odds', odds()], ['', how()]];
       $('#app').innerHTML = parts.map(([l, h], i) => (h ? `<div id="sec${i}">${h}</div>` : '')).join(''); trueMinus($('#app'));
       $('#jump').innerHTML = parts.map(([l, h], i) => (l && h ? `<button type="button" data-jump="sec${i}">${l}</button>` : '')).join(''); $('#jump').hidden = false;
     }

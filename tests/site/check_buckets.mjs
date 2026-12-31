@@ -10,7 +10,7 @@
 //   7-13 (Dec 14, Gemini's Profile Buckets audit, checked on the page's own code; the page's internals through a test hook):
 //   7. a TE with a 12+ season (his headline mark) reads Hit, not Bust (the TE's 17+ flag decided it)
 //   8. a player from a class without 3 finished seasons never reads Bust / Miss: Year 3 / Pending / "so far"
-//   9. same-tier misses are finished players who never had a season at the headline mark
+//   9. (the same-tier hits and misses in Compare came out Dec 31)
 //  10. Year 2-3 odds: the card and Compare show the live number the search shows (Matthew Golden 99%, not his rookie-end
 //      7%), the 2024 class's Year 3 odds are found, and Compare's starter row names each position's own mark
 //  11. three equal sub-tab columns; 12. the board's nickname list = the hub's
@@ -128,14 +128,6 @@ async function openBe(width) {
       if ((p && p.status === 'bust') || o === 'Miss') out.bad.push(r.n + ' ' + r.yr + ' ' + (p && p.status) + ' ' + o); }));
     const mhj = ALL_PLAYERS.find(p => p.name === 'Marvin Harrison Jr.' && p.row); out.mhj = mhj && [statusMeta(mhj.status, mhj).label, wrmOutcome(mhj.row)[0]]; return out; })()`);
   ok(`8. no player from a class without 3 finished seasons (${un.n}) reads Bust or Miss (Marvin Harrison Jr.: ${un.mhj && un.mhj.join(' / ')})`, un.n > 50 && !un.bad.length, un.bad.slice(0, 4).join(' | '));
-  // 9. comps
-  const cm = await J(`(() => { let rows = 0, bad = [], guard = 0; ['WR','RB','TE','QB'].forEach(pos => { const R = wrmS(pos).rows, hd = wrmCfg(pos).head;
-      [...new Set(R.filter(r => r.tier).map(r => r.tier))].forEach(t => { const r = R.find(x => x.tier === t && x.rated); if (!r) return; rows++;
-        wrmComps(r).miss.forEach(x => { if (!x.rated || wrmCounts(x)[1] >= 1) bad.push(x.n); }); });
-      guard += R.filter(x => x.rated && x.b2s != null && x.b2s < hd * 0.72 && wrmCounts(x)[1] >= 1).length; });
-    return { rows, bad, guard }; })()`);
-  ok(`9. same-tier misses (every tier, 4 positions) are finished players with no season at the headline mark`, cm.rows >= 15 && !cm.bad.length, cm.bad.join(', '));
-  ok(`9. negative control: ${cm.guard} finished players under the 0.72 line did reach the mark (the case the rule now keeps out)`, cm.guard >= 3);
   // 10. Year 2-3
   const y2 = await J(`(() => { const one = n => { const p = ALL_PLAYERS.find(x => x.name === n && x.row); const y = p && y2Find(p); return p ? { yr: p.year, y: y ? { now: Math.round(y.now), s2: y.s2 != null ? Math.round(y.s2) : null, live: !!y.s2on } : null, meta: liveMeta(p) } : null; };
     return { golden: one('Matthew Golden'), nabers: one('Malik Nabers') }; })()`);

@@ -83,7 +83,7 @@ const DOC = `({ season: 2026, week: 15, built: '2026-12-18T12:00Z', blend: PROJ_
                 '9005': { player: { position: 'WR', first_name: 'Test', last_name: 'Tiny', team: 'PHI' }, stats: { rec: 0.2, rec_yd: 1 } } };
     PROJ.doc.r['9005'] = [0.0, 0.2, 1.0, 0.3];
     const vp = projOf('9001', STATS_STD_SC).v;
-    const r = { sid: '9001', nm: 'Test Wideout', pos: 'WR', v: 12.0, inj: '' }, k = { sid: 'K1', nm: 'Test Kicker', pos: 'K', v: 8.0, inj: '' };
+    const r = { sid: '9001', nm: 'Test Wideout', pos: 'WR', v: 12.0, inj: '' };
     const H = (x, sc, ksc, isKP) => projRangeHtml(x, sc, ksc || { sc: K_STD_SC }, !!isKP).replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' ');
     const full = { ...STATS_STD_SC, fgm_0_19: 3, fgm_50p: 5, xpm: 1, sack: 1, int: 2, pts_allow_0: 10, def_td: 6 };
     const old = (sc, std) => { const ks = new Set([...Object.keys(std), ...Object.keys(sc || {})]); return [...ks].every(k => Math.abs((Number((sc || {})[k]) || 0) - (Number(std[k]) || 0)) < 1e-9); };
@@ -96,13 +96,11 @@ const DOC = `({ season: 2026, week: 15, built: '2026-12-18T12:00Z', blend: PROJ_
       vp, tiny: H({ ...r, sid: '9005', v: 0.4 }, { ...STATS_STD_SC, rec: 0.5 }),
       lowRb: H({ ...r, pos: 'RB', v: 4.9 }, STATS_STD_SC), lowWr: H({ ...r, pos: 'WR', v: 4.9 }, STATS_STD_SC), lowTe: H({ ...r, pos: 'TE', v: 4.9 }, STATS_STD_SC), lowQb: H({ ...r, pos: 'QB', v: 4.9 }, STATS_STD_SC), five: H({ ...r, v: 5 }, STATS_STD_SC),
       none: H({ ...r, sid: '9003' }, STATS_STD_SC), out: H({ ...r, inj: 'Out' }, STATS_STD_SC), moved: H({ ...r, v: 13.0 }, STATS_STD_SC),
-      kStd: H(k, STATS_STD_SC, { sc: K_STD_SC }, true), kOther: H(k, STATS_STD_SC, { sc: { ...K_STD_SC, fgm_50p: 6 } }, true),
-      kWithOff: H(k, STATS_STD_SC, { sc: { ...K_STD_SC, rec: 1, pass_td: 6 } }, true),
       wx: [{ built: '2026-12-18T11:30Z', games: {}, adj: {} }, null].map(w => { const w0 = PROJ.doc.wx; PROJ.doc.wx = w; try { return H(r, STATS_STD_SC); } finally { PROJ.doc.wx = w0; } }) };
   })()`);
   ok('full PPR: Floor / Median / Ceiling with the numbers', /Floor · P20 6\.0/.test(R.ppr) && /Median · P50 11\.0/.test(R.ppr) && /Ceiling · P80 18\.0/.test(R.ppr), R.ppr.slice(0, 200));
   ok('full PPR: mean above the median is explained', /Proj 12\.0 is the average week, so it sits above the median/.test(R.ppr), R.ppr.slice(0, 300));
-  ok('(Dec 24) shown under 5 points: the floor leaves out weeks without the ball, and says so; not for a QB, not at 5', /Shown this low, a back finishes under it about 1 week in 3\./.test(R.lowRb) && /a receiver finishes under it nearly 1 week in 2, mostly by getting nothing\./.test(R.lowWr) && /a tight end finishes under it nearly 1 week in 2/.test(R.lowTe) && ![R.lowQb, R.five, R.ppr, R.kStd].some(x => /Shown this low/.test(x)), [R.lowRb.slice(-300), R.lowWr.slice(-300), R.lowTe.slice(-300), R.lowQb.slice(-160), R.five.slice(-160)].join(' || '));
+  ok('(Dec 24) shown under 5 points: the floor leaves out weeks without the ball, and says so; not for a QB, not at 5', /Shown this low, a back finishes under it about 1 week in 3\./.test(R.lowRb) && /a receiver finishes under it nearly 1 week in 2, mostly by getting nothing\./.test(R.lowWr) && /a tight end finishes under it nearly 1 week in 2/.test(R.lowTe) && ![R.lowQb, R.five, R.ppr].some(x => /Shown this low/.test(x)), [R.lowRb.slice(-300), R.lowWr.slice(-300), R.lowTe.slice(-300), R.lowQb.slice(-160), R.five.slice(-160)].join(' || '));
   ok('full PPR league that also scores K and D/ST keys still shows the range', /Floor · P20 6\.0/.test(R.withKD), R.withKD.slice(0, 200));
   ok('failure injection: the old exact-match rule would hide it (the check catches that rule)', R.oldRuleWithKD === false);
   const sc6 = x => (Math.round(x * 12.0 / R.vp * 10) / 10).toFixed(1);   // the full-PPR range × league Proj (12.0) / full-PPR Proj
@@ -117,9 +115,6 @@ const DOC = `({ season: 2026, week: 15, built: '2026-12-18T12:00Z', blend: PROJ_
   ok('no range for a player outside this run of our model', /No range: he isn't in this run/.test(R.none));
   ok('a ruled-out player gets no range', /is ruled out \(Out\)/.test(R.out) && !/Floor/.test(R.out));
   ok('Proj moved since the build is said', /built around 12\.0, and Proj has moved to 13\.0/.test(R.moved), R.moved.slice(-260));
-  ok('K: flat band in standard kicker scoring', /Floor · P20 4\.0/.test(R.kStd) && /Median · P50 8\.0/.test(R.kStd) && /Ceiling · P80 12\.0/.test(R.kStd), R.kStd.slice(0, 200));
-  ok('K: other kicker scoring hides it', /standard kicker scoring; this league scores kickers differently/.test(R.kOther));
-  ok('K: offensive keys don\'t affect the kicker check', /Floor · P20 4\.0/.test(R.kWithOff));
   ok('badge: build time, and the forecast Proj has in it', /Built .*Weather in Proj: forecast of Fri, Dec 18, 5:30/.test(R.ppr), R.ppr.slice(-160));
   ok('badge: no game inside 36 hours of that run, and a run with no forecast', /Weather goes into Proj 36 hours before kickoff/.test(R.wx[0]) && !/forecast of/.test(R.wx[0]) && /No forecast in this build/.test(R.wx[1]), R.wx.map(x => x.slice(-120)));
   ok('no page errors (1280)', !errs.length, errs.join(' | '));

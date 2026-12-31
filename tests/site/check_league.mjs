@@ -145,13 +145,6 @@ const switchTo = id => `(() => { const s = document.getElementById('leagueSel');
     return { left: s.left, n: Object.keys(s.res).length, inRange: fields.length >= 24 && fields.every(x => Number.isFinite(x) && x >= 0 && x <= 100),
       named: owners.filter(k => el.textContent.includes(T[k].n)).length, bad: (el.innerText.match(/\\b(NaN|undefined)\\b/g) || []).length, over: /regular season is over/.test(el.textContent) }; })()`);
   ok(`playoff odds, Week 14: one week left, all 12 teams' odds in 0-100, the card names every team, no NaN`, po.left === 1 && po.n === 12 && po.inRange && po.named === 12 && !po.bad && !po.over, JSON.stringify(po));
-  await ev(`(PO_TREND = { ...PO_TREND, key: '' }, startPlayoffTrend(), true)`);
-  await until(`!PO_TREND.busy && (PO_TREND.pts || PO_TREND.err)`, 60000);
-  const tr = await J(`({ err: PO_TREND.err, lens: owners.map(k => PO_TREND.pts && PO_TREND.pts[k] ? PO_TREND.pts[k].length : 0), first: PO_TREND.pts ? PO_TREND.pts[owners[0]][0][0] : null })`);
-  ok(`playoff odds trend: Weeks 3-13 for every team (${tr.lens[0]} points), matching the standings`, !tr.err && tr.lens.every(x => x === 11) && tr.first === 3, JSON.stringify(tr));
-  const trBad = await J(`(() => { const k = owners[0], r0 = T[k].r; const [w, l] = r0.split('-').map(Number); T[k].r = (w + 1) + '-' + (l - 1);
-    PO_TREND = { ...PO_TREND, key: '' }; PO_MODEL = { key: '', m: null }; startPlayoffTrend(); const e = PO_TREND.err; T[k].r = r0; PO_TREND = { ...PO_TREND, key: '' }; PO_MODEL = { key: '', m: null }; return { err: e }; })()`);
-  ok('playoff odds trend negative control: a record off by a win (injected) stops it with "mismatch"', /^mismatch/.test(trBad.err || ''), JSON.stringify(trBad));
 
   // 5. one playoff field size
   const fs5 = await J(`(() => { const had = LEAGUE_RULES[activeLeague.id], div = owners.map(k => T[k].div);

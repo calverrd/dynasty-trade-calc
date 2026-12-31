@@ -110,7 +110,7 @@ const mk = (rows, season, weeks) => { const by = {}; rows.forEach(([w, tm, opp, 
     const chip = await ev(page, `(() => { const m = schedEdgeNext4('${pos}'); return Object.fromEntries(Object.entries(m).map(([t, x]) => [t, x.rk])); })()`);
     ok(`${pos}: the waiver chip's rank is this table's`, v.every(r => chip[r.tm] === r.rank), v.filter(r => chip[r.tm] !== r.rank).slice(0, 3).map(r => `${r.tm} ${chip[r.tm]} vs ${r.rank}`).join());
   }
-  for (const [lab, x] of [['Raw FPA', "SF.metric = 'fpa'"], ['PAE', "SF.metric = 'pae'"], ['Raw FPA, last 4', "SF.metric = 'fpa'; SF.form = 'last4'"]]) {
+  for (const [lab, x] of [['Raw FPA', "SF.metric = 'fpa'"], ['Raw FPA, last 4', "SF.metric = 'fpa'; SF.form = 'last4'"]]) {
     await seOpen(page, 'RB', x); await page.waitForTimeout(250); const T = await table(), v = T.rows.filter(r => r.cells.length);
     ok(`${lab}: keeps the plain rating, sorted by it, edge underneath`, T.head.includes('Avg') && v.every((r, i) => !i || v[i - 1].big >= r.big - 1e-9) && v.every(r => /edge$/.test(r.small)), `${T.head.slice(0, 4)} ${JSON.stringify(v[0])}`);
   }
