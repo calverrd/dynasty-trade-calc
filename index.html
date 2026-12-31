@@ -7045,14 +7045,14 @@
         const me = take[mine], them = take[other(mine)], c = me.call[0];
         let tip = '';
         if (((c.startsWith('Lean no') || c === 'Pass') && me.score > -15) || consVal[mine].maj === 'lose') {
-          const o = other(mine), pkIds = (T[key[o]].pk || []).map(([id]) => id), sent = list[o].map(e => e.id), times = (L, id) => L.filter(x => x === id).length;
-          const theirs = [...new Set(pkIds)].filter(id => V[id] > 0 && times(pkIds, id) > times(sent, id)).sort((p, q) => V[p] - V[q]);
+          const o = other(mine), left = dropPicks((T[key[o]].pk || []).map(([id]) => id), list[o].map(e => e.id));   // a pick already in the deal, set to Early or Late too, isn't theirs to add
+          const theirs = [...new Set(left)].filter(id => V[id] > 0 && !inTradeOnce(id)).sort((p, q) => V[p] - V[q]);
           const yes = r => r && (r.me === 'Take it' || r.me === 'Lean yes');
           let ask = null, any = null;
           for (const id of theirs) { const r = cardRead(key[mine], key[o], list[mine], [...list[o], { id, via: '' }]); if (!yes(r)) continue; if (!any) any = [id, r]; if (r.them !== 'Pass') { ask = [id, r]; break; } }
           const got = ask || any, both = consVal[mine].maj === 'lose' ? ' Both value sources have you losing.' : '';
           tip = !got ? `${both} No single pick they own makes it a yes for you. Ask for a player, or use the balance suggestions above.`
-            : `${both} The cheapest pick they own that makes it a ${got[1].me} for you: <button type="button" data-flipadd="${got[0]}" data-flipside="${o}" data-flipto="${got[1].me}"${ask ? '' : ' data-flippass="1"'} class="ml-1 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-purple-500/12 hover:bg-purple-500/20 text-purple-700 dark:text-purple-300 cursor-pointer" title="The cheapest pick they own that does it: each was put into this trade and read by this card">+ Ask for ${esc(P[got[0]].name)} (${fmt(V[got[0]])})</button>${ask ? '' : ' Their side then reads as a Pass.'}`;
+            : `${both} The cheapest pick they own that makes it a ${got[1].me} for you${ask ? ' and not a Pass for them' : ''}: <button type="button" data-flipadd="${got[0]}" data-flipside="${o}" data-flipto="${got[1].me}"${ask ? '' : ' data-flippass="1"'} class="ml-1 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-purple-500/12 hover:bg-purple-500/20 text-purple-700 dark:text-purple-300 cursor-pointer" title="Each pick they own was put into this trade and read by this card, cheapest first">+ Ask for ${esc(P[got[0]].name)} (${fmt(V[got[0]])})</button>${ask ? '' : ' Their side then reads as a Pass.'}`;
         } else if ((c === 'Take it' || c === 'Lean yes') && them.call[0] === 'Pass') tip = ' Strong for you, but likely rejected: their side reads as a Pass (their own verdict; not tested on real offers). Consider sweetening it a little.';
         else if ((c === 'Take it' || c === 'Lean yes') && (them.call[0] === 'Take it' || them.call[0] === 'Lean yes')) tip = ' Good for both sides, so it has a real chance of being accepted.';
         youLine = `<div class="take-you text-xs"><strong>For you (${esc(nm[mine])}):</strong> ${c}.${tip}</div>`;
