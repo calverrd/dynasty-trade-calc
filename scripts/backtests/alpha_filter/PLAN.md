@@ -44,3 +44,13 @@ Made-up results only (`--check`), on the 367 real men with a size on file (192 a
 - After the run, no part of the rule (`after.py`, out/after.txt): the groups are level at 8 and 10 points and drift apart from 12 up (19% against 13% at 12+, 7% against 4% at 16+). The hits it throws out are Nacua, Smith-Njigba, Garrett Wilson, Lamb, Diontae Johnson, Ridley, Cooks, Bryant, Hilton and Green.
 
 **What it may be worth:** a sign of a higher top end for receivers of rounds 2 and 3, not a better player on average. **What speaks against it:** the lines are from a sheet of classes 2006-2025, so they may have been drawn with these men in view; size failed in three other forms; picks 33-105 were singled out after the fact. No change to 2.0. A lead: read once on the class of 2024 when January opens it (about 30 receivers: it can lean, not settle), with these lines and no others.
+
+## After Fable's read (Dec 30 2026): the numbers hold, the sizes didn't
+Fable got every number of the run again with its own code, and found the pass weaker than it reads:
+- **Whole inches.** 43 men sit within half an inch of the BMI line. Nacua (6'1 5/8") and Smith-Njigba (6'0 5/8") are alphas; the list of hits "it throws out" above has them wrong.
+- **The 47 men with no size hold 3 hits,** Tyreek Hill, Waddle and DeVonta Smith, none an alpha.
+- **Class mix.** Alphas were 56-58% of sized receivers to 2020 and 36% in 2021-2023, when rounds 2-3 hit 1 of 29. Dealing the label out at random inside each class and part of the draft gives a weight as big in about 1 of 10 tries.
+- The first draft of the pass rule and its dry run aren't in git, only told in the text.
+
+**The same look with the right labels** (`corrected.py`, out/corrected.txt; `../alpha_ceiling/labels.csv`; a repair, not a second test): all 414 men, 217 alphas. Hits 28 of 217 (2.0 said 22.0) against 11 of 197 (16.4); both 5.5 a game on average. Odds x2.23 [95% 1.20, 4.38], log loss -0.0036 [-0.0117, +0.0044], better in 7 of 13, -0.0069 walking forward: passes as filed. Dealt out at random inside class and part of the draft: 4.4%. Picks 33-105: 15 of 71 against 2 of 58. As a filter it would have thrown out 11 of 39 hits: Garrett Wilson, Waddle, DeVonta Smith, Lamb, Diontae Johnson, Ridley, Hill, Cooks, Bryant, Hilton, and A.J. Green by a hair (BMI 25.9).
+**The word stays "a lead":** January reads the class of 2024 with exact heights and the same lines.

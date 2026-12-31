@@ -36,3 +36,13 @@ Made-up results on the real men (`--check`, out/check.txt; 200 worlds each). The
 - 325 labels rest on two sources agreeing, not on an exact height; 16 or so of the sheet's labels fit no height.
 - Look 3's average includes the huge weeks themselves. That is the same for both groups.
 - An alpha who had huge weeks may simply have been thrown deeper balls; this doesn't ask why.
+
+## Result (run once, Dec 30 2026, on eff6419d; out/run.txt)
+**Can't tell, on all three. The season ceilings lean the owner's way; the weekly ones don't.**
+1. **A top-12 season in Years 1-5:** alphas 26 of 217 (12%), others 12 of 197 (6%). Beside 2.0's odds x1.88 [98.3% 0.73, 6.03].
+2. **A top-12 season in Years 4-7:** 22 of 203 (11%) against 9 of 178 (5%). Beside what they did in Years 1-3 x2.14 [0.34, 20.24].
+3. **Huge weeks:** at the same average no more of them, x0.91 [0.76, 1.10]; no fewer duds either, x0.97 [0.88, 1.08]. Alphas do have more 25-point games (10.8% against 7.6%), because the ones who play average more (13.8 against 12.2).
+- Best season of Years 1-5, men with one of 8+ games: the middle man 8.9 and 8.0 a game, the top quarter from 14.1 and 12.4, the top tenth from 19.0 and 15.3. The gap grows toward the top. Look 1 was half answered before it ran, and these are the same men.
+- **Not like the tight ends' elite signal.** That one is a gate: nobody under the line got there. Here 12 of the 38 men with a top season weren't alphas.
+
+**What follows:** no badge and no change to 2.0. It stays J92's lead, read once on the class of 2024 in January, with these lines and these labels. The tests here miss a doubling of the odds three times in four, so this isn't a no.

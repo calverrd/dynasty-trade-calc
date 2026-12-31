@@ -1,0 +1,19 @@
+Drafted receivers, classes 2011-2023, with a size: 414 (217 alphas, 197 others). Seasons 2011-2025. Ranges 98.3% (three looks).
+1. A top-12 season in Years 1-5, beside 2.0's odds (414 men, 38 with one)
+   alphas 26 of 217, others 12 of 197. odds x1.88 [0.73, 6.03] (90%: 0.98, 4.01) -> can't tell
+     picks 1-32: alphas 8 of 27, others 6 of 26
+     picks 33-105: alphas 15 of 71, others 5 of 58
+     picks 106 on: alphas 3 of 119, others 1 of 113
+2. A top-12 season in Years 4-7, beside what he did in Years 1-3 (381 men, 31 with one)
+   alphas 22 of 203, others 9 of 178. odds x2.14 [0.34, 20.24] (90%: 0.65, 8.45) -> can't tell
+     picks 1-32: alphas 8 of 25, others 4 of 24
+     picks 33-105: alphas 12 of 67, others 4 of 52
+     picks 106 on: alphas 2 of 111, others 1 of 102
+3. Huge weeks (25+), beside his average that season (612 seasons of 8+ a game by 163 men, 8873 games)
+   alphas 547 in 5052 games (10.8%; average 13.8 a game), others 290 in 3821 (7.6%; 12.2). odds x0.91 [0.76, 1.10] (90%: 0.80, 1.03) -> can't tell
+   report only, duds (under 8): alphas 28.4%, others 35.1%. odds x0.97 [0.88, 1.08] (90%: 0.91, 1.05) -> can't tell
+     seasons of 8-12 a game: huge weeks, alphas 3.2% (139 seasons), others 3.0% (148)
+     seasons of 12-16 a game: huge weeks, alphas 8.9% (113 seasons), others 10.1% (89)
+     seasons of 16-up a game: huge weeks, alphas 23.9% (95 seasons), others 22.4% (28)
+   report only, best season (8+ games, Years 1-5), alphas: middle man 8.9, top quarter from 14.1, top tenth from 19.0, best 25.9 (146 men)
+   report only, best season (8+ games, Years 1-5), others: middle man 8.0, top quarter from 12.4, top tenth from 15.3, best 23.7 (158 men)
