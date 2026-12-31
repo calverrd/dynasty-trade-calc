@@ -2,19 +2,19 @@
 
 Dec 31 2026. The owner asked for this on the night of Dec 30: "There are a lot of things that I don't know of they are actually accurate" and "Add 'is it needed' to your list. We probably need to simplify some of the data we are showing."
 
-400 numbers, tags and calls, on every page. For each: what it tells you, whether anybody ever held it against what really happened, how it did, and whether the page needs it.
+401 numbers, tags and calls, on every page. For each: what it tells you, whether anybody ever held it against what really happened, how it did, and whether the page needs it.
 
 | | |
 |---|---|
-| Tested | 164 |
+| Tested | 165 |
 | Partly tested | 136 |
 | Never tested | 27 |
 | Just a fact (a score, a price, a schedule) | 73 |
-| **Keep** | 224 |
+| **Keep** | 229 |
 | **Tuck away** (behind a tap) | 122 |
-| **Cut** | 54 |
+| **Cut** | 50 |
 
-"Keep", "tuck away" and "cut" are advice. **The owner said yes to all 54 cuts on Dec 31.** 40 only change what is shown: they are built on the branch `first-cuts` and go live after the checker's read, Gemini's, and the owner's "push". 10 change a call, a grade or a trade idea, so they wait until Week 18 is over; they are built too, on `cuts-january`. 4 go with the switch to 2.0. Tucking away waits for its own yes.
+"Keep", "tuck away" and "cut" are advice. **On Dec 31 the owner said yes to the cuts, then took four back** ("Keep the rest"): "ahead about X%", the player card's dynasty place, "Both can be right." and Profile Buckets' tier record (and its Share image). So 50 go. 37 only change what is shown: they are built on the branch `first-cuts` and go live after the checker's read, Gemini's, and the owner's "push". 9 change a call, a grade or a trade idea, so they wait until Week 18 is over; they are built too, on `cuts-january`. 4 go with the switch to 2.0. The same morning two boxes left the player card: the "This season" line (all of it is on the Stats tab) and the count of real trades (now one Trade Log button). Tucking away waits for its own yes.
 
 ## Don't trust these yet
 
@@ -32,6 +32,7 @@ Weakest first. Each is on the live site today.
 | Trade Calc | The note you copy to the other manager | It promised "future draft capital" in 238 of 625 notes where they gave up as much in picks, or more. | Fix. Built and held: it says only what the trade does. |
 | Stats, player card | Points a game in past seasons, 2016 to 2025 | Games he played without touching the ball were left out, so his average came out too high. About 1 in 4 was off by half a point or more; among players at 10+ a game, about 1 in 18. This season is right. | Fix. Built and tested, waits for the second check |
 | Profile Buckets, Prospects | "Early declare" for a receiver | Wrong for 93 of 550 since 2011. Many of them played four years (Odunze, Egbuka). It feeds our receiver odds, so those run too high for them. | Fix with the 2.0 switch. Counted right, the odds are a little more honest. The order is no better. |
+| Player card | "Missed half" on the rest-of-season bar | About double what happens: 23 to 26% said, 8 to 14% did with 3 or more weeks left. The finish odds beside it are right. | Fix. Built and held: the bar is rebuilt in January on the mended season files. |
 | Weekly Report | WATCH (small role, don't buy yet) | Those players gained as often as the ones tagged BUY: 77% against 74%. | Cut the tag |
 
 ### Says more than we know
@@ -39,7 +40,7 @@ Weakest first. Each is on the live site today.
 | Page | What it says | What's true | What I'd do |
 |---|---|---|---|
 | Stats, Projections | The full number beside "was Out" (early in the week) | Players shown this way have scored about half of it: 27 of 45 played. The Cheat Sheet already gives them half. | Keep the tag, use half (decided after Week 18) |
-| Trade Calc | "Ahead about X% after 2 years" | True of price, but it doesn't say so. About points it says nothing: in 1,287 real trades the side it liked scored more half the time. | Cut the percent, keep "edge in 2 years" |
+| Trade Calc | "Ahead about X% after 2 years" | True of price, but it doesn't say so. About points it says nothing: in 1,287 real trades the side it liked scored more half the time. | Kept, the owner's call (Dec 31) |
 | Trade Calc | Take it / Lean yes / Pass | Fine for a contender: Take it helped 61 times in 100, Pass 34. For a rebuilder the words say little: 58 and 46. | Show the chance itself (draft ready, for after Week 18) |
 | Trade Calc | "Might be rejected" and "likely rejected" | More than half (57%) of the trades people really accepted cross that line. | Move the line, cut the second one |
 | Trade Calc | Auto adjustment from your league's own trades | It changed the grade on 64% of trades and made it no better. Leagues don't have a price of their own. | Cut, and use one setting |
@@ -105,7 +106,7 @@ Weakest first on each page.
 
 ## Trade Calc
 
-40 numbers: keep 17, tuck away 15, cut 8.
+40 numbers: keep 18, tuck away 15, cut 7.
 
 | Number | What it tells you | Tested | What the test said | Needed? |
 |---|---|---|---|---|
@@ -124,7 +125,7 @@ Weakest first on each page.
 | Suggested picks to even the trade | Picks and players whose price would close the gap. | Yes | 1 in 4 of the picks it offered left a "Slight edge", and 45 in 100 were picks that team doesn't have (691 uneven made-up trades). Rebuilt and held: now every piece is one they own and makes the trade Fair. | **Keep.** It gives you the counter-offer, once mended. |
 | The call: Take it / Lean yes / Coin flip / Lean no / Pass (and its score) | Our overall advice: a points total for price, this season, the next two years, team fit, roster spots and age. | Yes | For a contender the words mean something: Take it helped his season 61 times in 100, Lean yes 55, Coin flip 48, Lean no 42, Pass 34. For a rebuilder they say little: 58, 58, 51, 49, 46 over the two seasons after. | **Keep.** Show the chance itself in place of the points total (draft ready; decided after Week 18). |
 | Market | The price gap again, from your side. | Partly | One card point of value went with -0.008% real points for contenders (4 of 9 summers) and -0.030 for rebuilders: no sign either way. These were near-even trades. | **Cut.** It repeats the headline a few inches above. |
-| "in simulated player trades like this, ahead about X% after 2 years" | The chance the deal looks good on price two years from now. | Yes | True of price: within 5 in 100 of what happened at every step from 25 to 70 (5 to 11 too sure in 2015 to 2017). It says nothing about points. | **Cut.** The edge above it says the same; two numbers for one thing. |
+| "in simulated player trades like this, ahead about X% after 2 years" | The chance the deal looks good on price two years from now. | Yes | True of price: within 5 in 100 of what happened at every step from 25 to 70 (5 to 11 too sure in 2015 to 2017). It says nothing about points. | **Keep.** The owner's call, Dec 31. The edge above it says much the same. |
 | "Young-core edge", expected hits, average odds | The same young-player odds as the Hit tile, with the names. | Partly | Same sum as the Hit tile: works, about 10% low. | **Cut.** The same number twice on one page. |
 | Mixed market | The two price lists disagree by 20 points or more on this trade. | No | No test found of whether a gap between the sources predicts anything. | **Cut.** The source chips already show it. |
 | Average age; "Est. in 2 yrs" | How old each side is, and what it might be worth in two years. | Partly | See the Hold tile | **Tuck away.** The Hold tile already uses it. |
@@ -188,7 +189,7 @@ Weakest first on each page.
 
 ## Player card
 
-38 numbers: keep 22, tuck away 11, cut 5.
+39 numbers: keep 25, tuck away 11, cut 3.
 
 | Number | What it tells you | Tested | What the test said | Needed? |
 |---|---|---|---|---|
@@ -197,7 +198,7 @@ Weakest first on each page.
 | plain stats (28: Wk, Opp, Pts, PPG, G, Tm, Cmp/Att, Pa Yd, Pa TD, INT, Ru Yd, Ru TD … | The box score and usage numbers. | A fact | The whole record rebuilt from the official play-by-play files on Dec 31 2026: about 3.1 million numbers, more than 99.9% the same. | **Tuck away.** Nine to thirteen columns a position; put points, xFP and those shares in front and fold the rest. |
 | Contender / Rebuild tiles: BUY, HOLD, SELL | The chart's strategy tags with the reason and record. | Partly | C: BUY 67%, C: SELL 72%, R: BUY young 62% (clean test), R: BUY injured 57% and R: SELL gap 57% (coin flips), R: SELL age 73%, R: SELL odds 70% | **Keep.** The clearest advice on the card; drop the two coin-flip rules. |
 | Next-year odds, RB and TE (12+ PPG again) | How often past players of his age and level did it again. | Partly | It orders players hardly better than a coin (0.5): RB 0.635, TE 0.596. His trade price beside it puts 5 to 7 more pairs in 100 in the right order at both, but missed the bar with receivers in the mix, so it gets one unseen read … | **Keep.** Read it with his price until then. |
-| "Both can be right." | A line explaining why two tags on the same player disagree. | A fact | wording | **Cut.** Fewer tags would make it unnecessary. |
+| "Both can be right." | A line explaining why two tags on the same player disagree. | A fact | wording | **Keep.** The owner's call, Dec 31. |
 | PPG AHEAD OF ODDS | A rookie is scoring like a hit but our odds are still low. | No | Can't be tested: 12 men in 13 classes. | **Cut.** Too rare to know. |
 | SOURCES DISAGREE | The two price lists are 20%+ apart on him. | No | No test found. | **Cut.** The Value tab shows both prices. |
 | Weather line | Wind, cold or rain at the game and how it nudges his points. | Yes | On the number shown -0.036 [-0.089, +0.022] squared error, 4 of 5 seasons. Close pairs in the right order 66.77% to 66.81%. Kickers -0.080 [-0.136, -0.024]. | **Tuck away.** Already in the projection; show it only when it moves the number. |
@@ -210,13 +211,14 @@ Weakest first on each page.
 | Matchup: Easy / Average / Tough · #N of 32 | How friendly this week's opponent is for his position. | Yes | Next 4 weeks 0.131 against 0.092 for points allowed, 12 of 12 seasons. Single week, older formula 0.129; the new one's 0.139 was not a clear win. | **Keep.** A tie-breaker; say it is already in the projection. |
 | ROLE RISER · BUY / WATCH / HOLD / WAIT A GAME / INJURY | His role grew over the last three games. | Partly | 69% gained on similar players at 6 weeks, 70% at 6 months; 75% of those under 4,100, 57% of pricier ones. Newest game fell off: 56% vs 73%. The BUY / WATCH split fails its test: 74% of 93 against 67% of 78 (+8 points [-6, +21]); | **Keep.** A trade signal with a record, best on cheap players. |
 | RUNNING COLD · SELL-LEAN | He scores less than his chances suggest, and his price tends to slip. | Partly | 39% kept up with similar players' values at 6 weeks | **Keep.** A real, surprising trade signal. |
-| Finish odds for the rest of the season (top 6 / 12 / 24 / 36) | How often past players in his spot finished in each group. | Yes | Brier skill 10.0% to 10.3% over base rates, positive every season; top-12 odds within 4-5 points; 90%+ for top 24 said 92, did 82 (147 player-weeks). | **Keep.** Good for trades near a deadline; needs a check against plain PPG. |
+| Rest-of-season bar: top 6 / 12 / 24 / 36 | How often past players in his spot finished in each group. | Yes | 13 seasons (2013-2025), every number of weeks left: off 0.1 to 1.9 points in 100 on average, and better than going by points a game in 13 of 13. With 2 weeks left it is too sure at the top (48% said, 39% did for top 12). | **Keep.** The owner's call too. With 2 weeks left it goes from next season on. |
+| The bar's "Missed half" | The chance he plays less than half the games left. | Yes | About double: 23-26% said; with 3+ weeks left 8-14% did. Our past-season files leave out games without a touch, so men looked absent. | **Keep.** Right again after January's rebuild (built and tested, held). |
 | Pick outcomes: Hit / Starter / Bust | What rookies taken there became. | Partly | see the chart's pick panel | **Keep.** Right number in the right place. |
 | Year 2-3 hit odds, change since last game, weekly line | The chance he has a true starter's season in his second or third year, updated each week. | Yes | AUC WR 0.914, TE 0.893, RB 0.795, QB 0.805. 75%+ band said 87%, did 74% (26 of 35); slopes 0.81-0.89. The update cut log loss 0.3215 -> 0.2048, 12 of 12 classes (1999-2010). | **Keep.** The heart of the dynasty read; shrink the top end in January's switch. |
 | Next-year odds, WR formula | The chance a receiver has another good season. | Yes | Log loss 0.627 -> 0.593, AUC 0.63 -> 0.73 against the age table. At 85%+ it said 91%, did 81%, so it prints "90%+". | **Keep.** The best veteran number on the card. |
 | Prospect odds tiles and big-board rank | The chance a college player becomes a fantasy starter, and his place on the board. | Yes | TE 0.857 vs 0.840 pick alone; RB 0.796 -> 0.817; lead over draft order about 0.00 to 0.02 | **Keep.** Needed on rookie draft night. |
 | Role Fcst, about N PPG next four games | What his role says he will score over the next four games. | Yes | Average miss RB 3.05, WR 2.80, TE 1.92 against 3.12, 2.87, 1.96 without its last step (the lean toward Sleeper's next-game number); 4 of 4 seasons. | **Keep.** Good for pickups; three point forecasts on one card is one too many. |
-| Dynasty rank | His price rank again. | A fact | copied rank | **Cut.** The header says it. |
+| Dynasty rank | His price rank again. | A fact | copied rank | **Keep.** The owner's call, Dec 31. The header says it too. |
 | QB type: Konami / Scramble / Pocket; best-two average | A label for how much a quarterback runs. | Partly | Runners do hit more often (12 of 27, 14 of 41, 10 of 74), but it can't be told apart from where they were drafted. The odds count his running already. | **Tuck away.** A fact about how he plays, not a forecast. |
 | Seasons at each PPG mark (ladder) | How many of his seasons reached each scoring level. | A fact | counts | **Tuck away.** A long table for one fact. |
 | Position rank and SELL badge | His price rank at his position, and an age warning if he has one. | A fact | 482 SELL badges matched the table Dec 22 | **Keep.** Orients you in one glance. |
@@ -225,7 +227,7 @@ Weakest first on each page.
 | Rest-of-season rank | Where he ranks for the weeks left. | Yes | Average miss 3.88 PPR points against 4.72 for his season average; 2026 3.87 vs 4.73. Used to rank whole teams it was level: 0.483 vs 0.485 for points so far. | **Keep.** The in-season trade number. |
 | xFP/G (expected points a game) | The points an average player would score with his touches and targets. | A fact | No test of ours found for the number itself; the role forecast built from similar inputs is graded below. | **Keep.** The best single usage number. |
 | KTC / FC tiles, 7- and 30-day moves, value graph, position-rank graph | His price history on each source. | A fact | 831 7-day moves matched | **Keep.** Two graphs of the same story: keep the value one, tuck the rank one. |
-| Real trades with him: N of M logged, last 30 days | How often he was traded in the leagues we log, and for what. | A fact | 36,581 logged trades, 3,000 leagues, 13 months | **Keep.** Real prices beat any calculator. |
+| Real trades with him: N of M logged, last 30 days | How often he was traded in the leagues we log, and for what. | A fact | 36,581 logged trades, 3,000 leagues, 13 months | **Keep the way to his trades, not the count:** one Trade Log button since Dec 31, the owner's call. |
 | Track-record line | How past players with odds like his turned out. | Yes | 43 track lines matched their source; the 75%+ group did 74% | **Keep.** The best way to show how sure we are; put it right under the odds. |
 | QB 6-10 games note; RB no-forty note | A warning that our odds are known to be off for this kind of player. | Partly | QBs with 6-10 rookie games: 6 of 18 reached 20+ against about 15% said. RBs with no forty time: 0 of 9 / 2 of 9. | **Keep.** Rare and useful. |
 | Green and red cell colours | Whether a stat is good or bad for his position this season. | A fact | ranks | **Keep.** Makes a wall of stats readable. |
@@ -600,15 +602,15 @@ Weakest first on each page.
 
 ## Profile Buckets
 
-17 numbers: keep 8, tuck away 6, cut 3.
+17 numbers: keep 9, tuck away 6, cut 2.
 
 | Number | What it tells you | Tested | What the test said | Needed? |
 |---|---|---|---|---|
 | Early declare / Early dec. | Whether he left college early. | Yes | Wrong for 93 of 550 receivers since 2011: it counts only seasons in which he touched the ball in six games, at one school, so many four-year men read as leaving early (Rome Odunze, Emeka Egbuka). | **Keep.** Keep it, counted right, and call it a short college career. January, with the 2.0 switch. |
 | Ranking #1, #2 ... (rookies) | Which of two to four young players we would rather have. | Partly | Old rule: WR 0.0675 v 0.0701; TE 0.121 on 64 players, 8 hits. The page now ranks on Year 2-3 starter odds: my count, odds v rookie PPG: WR .924 v .901, RB .794 v .780, TE .872 v .763, QB .904 v .863 | **Keep.** People use it to choose between two trade targets. |
-| Tier record 75% 14+ · 88% 12+ | What past players in his tier did. | A fact | none found | **Cut.** Sits beside his own odds and reads as a second set. |
+| Tier record 75% 14+ · 88% 12+ | What past players in his tier did. | A fact | none found | **Keep.** The owner's call, Dec 31. It sits beside his own odds and isn't a second set. |
 | Same-tier hits / Same-tier misses | The best and worst past players from his tier. | A fact | none found | **Cut.** Hand-picked extremes of a tier. |
-| Safe / Upside switch, Share image | Puts the lower or the higher mark first; saves the list as a picture. | A fact | none found | **Cut.** It swaps two lines and calls one of them safe. |
+| Safe / Upside switch, Share image | Puts the lower or the higher mark first; saves the list as a picture. | A fact | none found | **Cut the switch** (it swaps two lines and calls one of them safe); the share image stays, the owner's call. |
 | Breakout Score / Breakout pctl, breakout age, EARLY | How good his best college season was for his age. | Yes | no gain: -0.0002 to +0.0023; the early-breakout cutoff trails draft slot + early declare alone walk-forward | **Tuck away.** A named score that adds nothing once you know where he was drafted. |
 | Strong / Some / No elite signal (TEs) | Whether a tight end had a big share of his college team's receiving yards. | Partly | 20%+: 11% reached 17+; 15-20%: 5%; under 15%: 0 of 71. Ten elite TEs in all. 17+ odds with it: AUC 0.801 v 0.718 for pick alone (195 TEs); on today's file .781 v .753, 9 hits | **Tuck away.** Ten players is a pattern, not proof. |
 | By QB type, "Every tier by hit rate", the six tiles, best 2 yrs avg | The tier's record cut several ways. | Yes | True of the tier. "Konami QBs in this tier: x of y" guesses worse than the tier's own rate, and the tier's average guesses his own no better than his draft slot. | **Tuck away.** Cut the count by QB type; keep the rest in a drawer. |
