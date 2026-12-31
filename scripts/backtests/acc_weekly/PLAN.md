@@ -23,3 +23,27 @@ Sleeper's number) and decides after Week 18; it isn't run again here. This part 
 **Seen before filing, by mistake:** the first trial didn't shuffle the last table, so I saw the real game-day line: Out played 0% of 3,283, Doubtful 2% of 633, Questionable 66% of 4,703 (57% of his usual), Probable 95% of 3,115. It has no rule and nothing was changed for it. Trials now stop before it.
 
 **Where I'd look hardest for my own error:** (1) "his usual" over 8 games can hold the game he was hurt in, which makes the share read high; (2) reserve moves made by Tuesday are known to the page and not to look 1; (3) the full number's factors come from all 15 seasons at once; they are near 1; (4) a man released or traded while hurt counts as not playing for his old team's next game only if he played for nobody.
+
+## Part 2. Weekly Report "Team trends" (filed Dec 30 2026, before its run; `lab2.py`, `report_block.py`)
+**The page.** Four lists of five teams: Throwing more, Running more (pass rate over expected, last three weeks less the season), More plays, Fewer plays (plays a game, the same way). The lines are cut out of the live `build_report.py` and run on each past week; the lists come from the live `report.html`'s own `teams()`.
+**Which.** Report weeks 5-14 of 2011-2025, 15 seasons (pass rate over expected exists for all of them). The next three weeks end by Week 17.
+**A. Does it go on?** The team's next three weeks, less what its season average alone would say (a straight line fit on the other seasons), in the list's direction. The season average is the simple number beside it.
+**B. Do its players score more?** Men at 5+ PPR points a game, 3+ games, on the field in the last two weeks: points a game over the next three weeks against up to 5 men (3 at the least) of the same position and week, nearest in points a game so far (within 1.5), on teams on neither list of the pair. Throwing more: QB, WR, TE. Running more: RB. More and Fewer plays: all four.
+**Eight looks** (four lists, A and B), ranges 99.4%, whole seasons resampled. **Pass:** the whole range above 0 in the list's direction, and 12 of 15 seasons. Under 0: the wrong way. Else not shown.
+**What follows:** B passes: keep, with the size. A passes and B doesn't: the trend is real and moves nobody's points: tuck away or cut. Neither: cut.
+**Printed, no rule:** how much of any three-week swing is left; by position; men matched on their last three weeks' points too; passers and catchers on Running more teams.
+**Trials.** Dealt outcomes, two deals: no look passes of 16. Planted +2 points of pass rate and +1 point a game for Throwing more: both found (+1.51, +0.87), nothing else.
+**Seen before filing, by mistake:** the first planted trial put its effect on top of the **real** outcomes, so I saw the real figures for what wasn't planted: Running more went on (+1.47, 25% of the swing), plays didn't (5% and 0%), the backs of Running more teams -0.06, More plays +0.27, Fewer plays -0.08; and, with the plant taken off, Throwing more about +0.73 and its passers and catchers about +0.28 a game. So this part isn't blind. The weeks, the matching, the looks and the rule were set before that and haven't moved. Planted trials now start from dealt outcomes.
+**Where I'd look hardest for my own error:** (1) the season average holds the last three weeks, so "the swing" is smaller early in the year; (2) weeks overlap, so only seasons count as separate; (3) points a game counts only games played: a man who gets hurt drops out of both sides; (4) Running more often means "was ahead lately", which the measure is meant to take out, and may not wholly.
+
+## Part 3. End-zone targets, "Team share"; First looks (filed Dec 30 2026, before its run; `lab3.py`)
+**The page.** Fifteen men with the most end-zone targets over three weeks, with the share of their team's. Same builder lines, every man kept for A.
+**Done before.** J70's third set tried the end-zone share, with the goal-line share, as an input to a **usage** forecast (2016-2021): it didn't help. Touchdowns and points were never asked.
+**Which.** RB, WR, TE at 2+ targets a game, 3+ games, on the field in the last two weeks; report weeks 4-13 of 2011-2025. The next four weeks end by Week 17.
+**A. On top of what's there:** points, targets (season and last three weeks) and receiving touchdowns a game. A straight line per position learned on earlier seasons, scored on the next: 2014-2025, 12 seasons (three to learn from). The drop in average squared miss when the share is added.
+**B. The page's 15** against up to 5 men like them (3 at the least; same position and week, points a game within 1.5, targets over three weeks within 1.5, not in the 15).
+**Four looks** (touchdowns and points, A and B), ranges 98.75%, whole seasons resampled. **Pass:** the whole range above 0 and 75% of the seasons.
+**What follows:** B passes on points: keep. Only touchdowns: keep as a touchdown note. Only A, with a tiny gain: tuck away. None: cut.
+**Trials.** Dealt outcomes: nothing passes. Planted (ten points of share worth .05 touchdowns and .5 points): found in all four. The planted trial starts from dealt outcomes.
+**First looks can't be tested:** the charting file they come from (2022 on) isn't on this Mac, and nothing may be downloaded.
+**Where I'd look hardest for my own error:** (1) a man in the 15 has a role his points don't show yet for other reasons (a new starter); (2) B matches about half of the 15: the top names have nobody like them; (3) touchdowns so far is in A but not in B's matching.

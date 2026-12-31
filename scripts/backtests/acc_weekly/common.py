@@ -90,3 +90,12 @@ class Log:
         print(t, flush=True)
         if self.f:
             self.f.write(t + "\n"); self.f.flush()
+
+
+def rows_of(name, build, trial):
+    """a lab's rows: built fresh for the run; a trial may reuse the ones it saved (faster, same rows)"""
+    f = f"{TMP}/{name}.pkl"
+    if trial and os.path.exists(f):
+        return pd.read_pickle(f)
+    x = build(); pd.to_pickle(x, f)
+    return x
