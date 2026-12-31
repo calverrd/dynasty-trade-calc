@@ -1,0 +1,21 @@
+J100 part 5. Schedule Edge, the live page's own rating as it stood after Weeks 6, 8, 10, 12 | commit 061a5207 2026-12-30T23:32:36-06:00, clean 
+Check against the lab on file (next 4 weeks, 2014-2025, all weeks, weights from earlier seasons; on file 0.131 against 0.092 with seasons from 2002): 0.130 against 0.093
+4 looks, ranges 98.75%, whole seasons resampled. Rank match: 32 teams in order of the rating against what their position group then scored over its own average (0 = no use, 1 = perfect). Weights learned on the other seasons.
+
+REST OF THE SEASON: 7680 team-positions, 7.6 games each, 15 seasons
+  against no edge at all: +0.134 [+0.084, +0.178], 15 of 15 seasons  => PASSES
+  against raw points allowed (0.097): +0.037 [+0.009, +0.065], 11 of 15 seasons  => not shown
+  Printed, no rule. By season: 11:+0.21 12:+0.01 13:+0.01 14:+0.17 15:+0.13 16:+0.01 17:+0.16 18:+0.08 19:+0.21 20:+0.17 21:+0.24 22:+0.18 23:+0.16 24:+0.12 25:+0.14
+  after Week 6: +0.138 (raw +0.098), 8: +0.138 (raw +0.089), 10: +0.141 (raw +0.099), 12: +0.118 (raw +0.101) | QB +0.171 (raw +0.104), RB +0.116 (raw +0.069), WR +0.112 (raw +0.100), TE +0.135 (raw +0.114)
+  weights from earlier seasons only, 2014-2025: +0.154 [+0.116, +0.187], 11 of 12 seasons (95%); over raw +0.054 [+0.028, +0.078], 10 of 12 seasons | the page's shipped weights (they have seen these seasons): +0.147
+  the 8 easiest schedules less the 8 hardest, real points a game for the whole group: QB +1.8 (the rating said 1.1; by raw points allowed +1.0), RB +1.8 (the rating said 1.3; by raw points allowed +1.0), WR +2.6 (the rating said 1.5; by raw points allowed +2.2), TE +1.5 (the rating said 0.7; by raw points allowed +1.3)
+  average squared miss of the group's points a game: his average so far 29.6, with the edge added 29.1
+
+WEEKS 15-17: 7680 team-positions, 3.0 games each, 15 seasons
+  against no edge at all: +0.088 [+0.050, +0.126], 14 of 15 seasons  => PASSES
+  against raw points allowed (0.050): +0.038 [+0.002, +0.073], 11 of 15 seasons  => not shown
+  Printed, no rule. By season: 11:+0.02 12:+0.15 13:-0.01 14:+0.13 15:+0.13 16:+0.05 17:+0.13 18:+0.01 19:+0.11 20:+0.10 21:+0.19 22:+0.08 23:+0.06 24:+0.14 25:+0.02
+  after Week 6: +0.111 (raw +0.047), 8: +0.087 (raw +0.053), 10: +0.079 (raw +0.051), 12: +0.075 (raw +0.050) | QB +0.150 (raw +0.088), RB +0.105 (raw +0.056), WR +0.061 (raw +0.028), TE +0.035 (raw +0.028)
+  weights from earlier seasons only, 2014-2025: +0.098 [+0.073, +0.123], 12 of 12 seasons (95%); over raw +0.052 [+0.023, +0.083], 9 of 12 seasons | the page's shipped weights (they have seen these seasons): +0.086
+  the 8 easiest schedules less the 8 hardest, real points a game for the whole group: QB +2.1 (the rating said 1.5; by raw points allowed +1.2), RB +2.0 (the rating said 1.9; by raw points allowed +1.3), WR +1.7 (the rating said 2.3; by raw points allowed +0.6), TE +0.7 (the rating said 1.0; by raw points allowed +0.6)
+  average squared miss of the group's points a game: his average so far 50.5, with the edge added 50.1
