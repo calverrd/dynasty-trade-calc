@@ -23,3 +23,27 @@ for failing: a fact can be worth reading. The owner decides.
 
 **Said before the run.** xFP/G is already known to add (J111, run today on nearly the same rows with another count of games), so it is here
 as the yardstick, not as a find. I expect the shares and counts of chances to add and yards, touchdowns, aDOT and Y/Tgt not to.
+
+## Result (Dec 31, one run; out/run.txt, out/columns.csv)
+
+8,907 rows, 1,102 players, 2011 to 2025. Points a game alone misses by 3.26 (QB), 3.45 (RB), 3.27 (WR), 2.77 (TE).
+
+| | Adds, by the rule | Close | Next to nothing |
+|---|---|---|---|
+| RB | Snap% (miss 3.3% smaller), Rush% (2.8%) | Car, xFP/G, Ru TD | Tgt%, Tgt, Rec, Re Yd |
+| WR | Tgt% (3.1%), WOPR (2.8%), xFP/G (2.5%), Tgt (2.2%), Re TD (1.8%), AY% (1.4%) | Snap%, Rec, Y/Tgt, TPRR | aDOT, YPRR, Tgt/Snap |
+| TE | Tgt% (4.1%) | xFP/G, WOPR, Re TD, Snap%, Tgt, Rec | aDOT, YPRR, TPRR, Tgt/Snap |
+| QB | none | none | all nine, 0.4% at best |
+
+- **In plain points** (signs.py, printed after the run, no rule on it): of two backs with the same points a game, one from the top quarter
+  in snap share went on to score 2.5 points a game more than one from the bottom quarter. Two receivers, by target share: 2.2 more. Two
+  tight ends: 2.2 more.
+- **Touchdowns count against him.** Of two receivers with the same points a game, the one who got there on more touchdowns scored 1.6 less
+  afterwards; tight ends 2.3 less, backs (rushing) 1.6 less.
+- **Tgt% does WOPR's job** at both positions, a little better, and a reader knows what it means. The accuracy list already has WOPR as a cut.
+- **At quarterback no column helps**: his points a game already say it.
+- Tight ends have a third of the receivers' rows, so more of theirs land in "close". The order is the same as the receivers'.
+- What it doesn't say: anything about next season, or about men under 5 points a game.
+- **Where I'd look hardest for my own error:** 48 columns share the same men and seasons, so they stand or fall partly together, and
+  WOPR, Tgt, Tgt% and AY% are nearly one number four times. Route columns have only seven graded seasons. Points a game here is
+  full PPR at every position.

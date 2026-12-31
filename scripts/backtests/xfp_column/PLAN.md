@@ -22,3 +22,20 @@ stays below zero, and it is better in 8 of 12 seasons.
 
 **Said before the run.** Look 2 probably passes and look 1 may go either way: points a game holds touchdowns a man may not repeat,
 but also what he does with his chances, which xFP leaves out.
+
+## Result (Dec 31, one run; out/run.txt)
+
+7,819 graded rows, 992 players, 2014 to 2025, full PPR. Average miss on points a game for the weeks ahead.
+
+| | Miss | Better in | |
+|---|---|---|---|
+| Points a game alone | 3.168 | | |
+| 1. xFP/G alone | 3.169 (+0.001, 97.5% range -0.048 to +0.048) | 5 of 12 | no: a tie |
+| 2. Both together | 3.103 (-0.065, range -0.089 to -0.042) | 11 of 12 | passes |
+
+- xFP/G by itself is as good a guide as points a game, not a better one. It is the better one after Week 4 (3.01 against 3.10, 10 of 12
+  seasons) and for tight ends (2.59 against 2.70, 10 of 12), the worse one after Week 12 and for quarterbacks and backs.
+- Read together they beat either at receiver, tight end and back. At quarterback it adds next to nothing.
+- So the column stays, and the page's own use of it is right: beside points a game, not in its place.
+- **Where I'd look hardest for my own error:** games with a snap and no stat aren't in these files, so a low man's points a game run a
+  bit high in both columns; J112 repeats look 2 on the site's own files, where they are, and says the same.
