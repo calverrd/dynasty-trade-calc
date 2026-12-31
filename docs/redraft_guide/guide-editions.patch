@@ -1,7 +1,7 @@
 From 853ffed97a044e28e8fe0088834fae8e5a353f89 Mon Sep 17 00:00:00 2001
 From: calverrd <360054749+calverrd@users.noreply.github.com>
 Date: Wed, 30 Dec 2026 18:36:06 -0600
-Subject: [PATCH 1/6] Draft guide: a dated edition every week from the middle
+Subject: [PATCH 1/7] Draft guide: a dated edition every week from the middle
  of July (engine, build step, tests; not on a page yet)
 
 Calls, odds and lists come out on Saturdays and once more the day before the season, and stay as they came out.
@@ -589,7 +589,7 @@ index 0000000..b12ae8c
 From e18cd35c132bf157f6ff90fcbd44a76b3222f3d8 Mon Sep 17 00:00:00 2001
 From: calverrd <360054749+calverrd@users.noreply.github.com>
 Date: Wed, 30 Dec 2026 18:37:02 -0600
-Subject: [PATCH 2/6] Editions: a close change is called a close call
+Subject: [PATCH 2/7] Editions: a close change is called a close call
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_016rdbNwhen2xJHZ4txo7z3k
@@ -645,7 +645,7 @@ index e35012f..5d9945b 100644
 From 870839d8b11d7a63744996dabb634dbf878648b0 Mon Sep 17 00:00:00 2001
 From: calverrd <360054749+calverrd@users.noreply.github.com>
 Date: Wed, 30 Dec 2026 19:01:19 -0600
-Subject: [PATCH 3/6] Editions: only from a whole morning, reasons that are the
+Subject: [PATCH 3/7] Editions: only from a whole morning, reasons that are the
  reason, lists that stand still
 
 After Fable's check. A short answer from Sleeper or FantasyPros makes no edition (red, the
@@ -1300,7 +1300,7 @@ index b12ae8c..5e85923 100644
 From af8650ece9c0f3d62b84244d2a2bb1562e14df11 Mon Sep 17 00:00:00 2001
 From: calverrd <360054749+calverrd@users.noreply.github.com>
 Date: Wed, 30 Dec 2026 19:02:06 -0600
-Subject: [PATCH 4/6] Stamps up to date (check_stamps failed since editions.js
+Subject: [PATCH 4/7] Stamps up to date (check_stamps failed since editions.js
  came in)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -1329,7 +1329,7 @@ index cea9327..f483850 100644
 From 770eeaecba3067e1fd6f1ec7f5e1d476dcb03fc7 Mon Sep 17 00:00:00 2001
 From: calverrd <360054749+calverrd@users.noreply.github.com>
 Date: Wed, 30 Dec 2026 19:15:53 -0600
-Subject: [PATCH 5/6] Editions: each holds what every change did to a man on
+Subject: [PATCH 5/7] Editions: each holds what every change did to a man on
  its own; the log names only that
 
 After Fable's second read. moves (editions.py): his call and his odds of starting with only
@@ -1921,7 +1921,7 @@ index 5e85923..87aa3a5 100644
 From 1e6633d0615098cddfa8bac93350b4925f43d169 Mon Sep 17 00:00:00 2001
 From: calverrd <360054749+calverrd@users.noreply.github.com>
 Date: Wed, 30 Dec 2026 19:26:28 -0600
-Subject: [PATCH 6/6] Editions: no place that isn't there, no reason that did
+Subject: [PATCH 6/7] Editions: no place that isn't there, no reason that did
  nothing
 
 After Fable's third read. A man the experts dropped the week his price slipped read "QB4 to
@@ -2110,6 +2110,214 @@ index a249923..845aeb4 100644
  ok(onList([{ lists: new Map([['1', 'target']]), ed: { due: 'a' } }, { lists: new Map(), ed: { due: 'b' } }, { lists: new Map([['1', 'target']]), ed: { due: 'c' } }], '1').times === 2 && onList([a], 'nobody') === null, 'back on a list: the second time');
  
  // ---------- between editions ----------
+-- 
+2.50.1 (Apple Git-155)
+
+
+From dd2584674a0d2635cff696b24a56bc8417adad4f Mon Sep 17 00:00:00 2001
+From: calverrd <360054749+calverrd@users.noreply.github.com>
+Date: Wed, 30 Dec 2026 21:40:46 -0600
+Subject: [PATCH 7/7] The draft guide: My picks and the one-page sheet, the
+ engine and its tests
+
+Facts by round for one spot in a snake draft, and a printable sheet. No new call, no page yet. 37 checks; every hand-set number does something and is written down in docs/reports/guide-my-picks.md.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_016rdbNwhen2xJHZ4txo7z3k
+---
+ .github/workflows/checks.yml   |  1 +
+ assets/js/engines/plan.js      | 49 +++++++++++++++++++++++++
+ docs/reports/guide-my-picks.md | 38 +++++++++++++++++++
+ tests/engines/check_plan.mjs   | 67 ++++++++++++++++++++++++++++++++++
+ 4 files changed, 155 insertions(+)
+ create mode 100644 assets/js/engines/plan.js
+ create mode 100644 docs/reports/guide-my-picks.md
+ create mode 100644 tests/engines/check_plan.mjs
+
+diff --git a/.github/workflows/checks.yml b/.github/workflows/checks.yml
+index dfd1f5e..3572fbd 100644
+--- a/.github/workflows/checks.yml
++++ b/.github/workflows/checks.yml
+@@ -22,6 +22,7 @@ jobs:
+       - run: node tests/engines/check_phase4.mjs
+       - run: node tests/engines/check_preseason.mjs
+       - run: node tests/engines/check_editions.mjs
++      - run: node tests/engines/check_plan.mjs
+       - run: node tests/engines/check_availability.mjs
+       - run: node tests/engines/check_keepers.mjs
+       - run: node tests/engines/check_moments_engine.mjs
+diff --git a/assets/js/engines/plan.js b/assets/js/engines/plan.js
+new file mode 100644
+index 0000000..546c2a1
+--- /dev/null
++++ b/assets/js/engines/plan.js
+@@ -0,0 +1,49 @@
++// The draft guide's My picks and its one-page sheet: facts by round for one spot in a snake draft (no DOM).
++// Nothing here is a new call. The chance he's there is availability.js's race, targets and avoids are preseason.js's lists, and what waiting costs is waitCost.
++// It isn't a script to follow: of the eleven set plans played out over 15 seasons (data/preseason_model.json, plans), none was clearly better than taking the best man left.
++import { race, waitCost } from './availability.js?v=8b82a018';
++import { pickNoAt } from './draft.js?v=e4e5d2e8';
++import { QB_TE, DART_FROM_ROUND } from './preseason.js?v=bdb68c3c';
++
++/** All hand-set, no source: what gets a line. They move no call and no number. */
++export const PLAN = {
++  there: 0.5,     // "should be there": at least this chance to last to your pick
++  waits: 0.7,     // this chance or better at your next pick: he can wait, so he isn't in the list
++  slips: 0.1,     // a target with less than `there` but at least this: take him if he slips
++  turn: 3,        // your next pick is this close: nobody has to wait, so the list is simply the best there
++  rows: 5, perPos: 2,   // names in a round, and at one position
++  least: 3,       // fewer than this left once those who can wait are out: the best of them come back in
++  few: 3,         // names in each of the three short lines
++};
++/** Names on the printed sheet by position in a 12-team league (scaled to the league): about one draft's worth. Hand-set. */
++export const SHEET = { QB: 18, RB: 54, WR: 60, TE: 18 };
++
++/** ranked: preseason.js rankBoard's rows (best first); lists: draftLists' Map id -> target / avoid / dart; spot: 1 to numTeams.
++ *  Returns one entry a round: {round, no, next (null in the last round), late, turn, there: [{r, now, then}], slip, wait, leave: the same, cost: waitCost's rows}. */
++export function myPicks(ranked, lists, { spot, numTeams, rounds, order = 'snake', reversalRound = 0, set = PLAN }) {
++  if (!(spot >= 1 && spot <= numTeams)) return [];
++  // everybody with a price can be drafted, a man known to be out too; the lists leave him off
++  const pool = ranked.filter(r => Number.isFinite(r.price)), R0 = race(pool.map(r => ({ id: r.id, price: r.price, gone: false })), 0), odds = { at: no => R0(no - 1) };
++  const at = r => pickNoAt(r, spot, numTeams, { order, reversalRound }), is = (q, l) => lists.get(q.r.id) === l;
++  return Array.from({ length: rounds }, (_, i) => {
++    const round = i + 1, no = at(round), after = at(round + 1), next = round < rounds ? after : null, late = round >= DART_FROM_ROUND, turn = next !== null && next - no <= set.turn;
++    const A = odds.at(no), B = odds.at(after), all = pool.filter(r => !r.out).map(r => ({ r, now: A.get(r.id) || 0, then: next === null ? null : B.get(r.id) || 0 }));
++    // from the round the late list starts in, nobody has beaten draft order (lab J89): draft price decides. Before that, our own order.
++    all.sort((a, b) => (late ? a.r.price - b.r.price : a.r.rank - b.r.rank) || a.r.rank - b.r.rank);
++    const waits = q => next !== null && !turn && q.then >= set.waits, n = {}, there = [];
++    const fill = (size, ok) => { for (const q of all) if (there.length < size && !there.includes(q) && ok(q) && (n[q.r.pos] || 0) < set.perPos) { n[q.r.pos] = (n[q.r.pos] || 0) + 1; there.push(q); } };
++    const fits = q => q.now >= set.there && !is(q, 'avoid') && (late || q.r.adjAdp <= no + numTeams);   // nobody more than a round before our own price
++    fill(set.rows, q => fits(q) && (late || !waits(q))); fill(set.least, fits);
++    const few = f => all.filter(f).slice(0, set.few);
++    return { round, no, next, late, turn, there, slip: few(q => is(q, 'target') && q.now >= set.slips && q.now < set.there), wait: few(q => is(q, 'target') && waits(q) && !there.includes(q)),
++      leave: few(q => is(q, 'avoid') && q.now >= set.there && !waits(q) && q.r.price <= no + numTeams), cost: late || turn || next === null ? [] : waitCost(pool.filter(r => !r.out), odds, no, next) };
++  });
++}
++
++/** The sheet: {QB: [{r, n, list, line}], ...} in our order; line = a new tier starts above him. tiers: Map id -> tier number. */
++export function sheet(ranked, lists, tiers, numTeams, sizes = SHEET) {
++  return Object.fromEntries(QB_TE.map(pos => {
++    const mine = ranked.filter(r => r.pos === pos && !r.out).slice(0, Math.round(sizes[pos] * numTeams / 12));
++    return [pos, mine.map((r, i) => ({ r, n: i + 1, list: lists.get(r.id) || '', line: i > 0 && tiers.get(r.id) !== tiers.get(mine[i - 1].id) }))];
++  }));
++}
+diff --git a/docs/reports/guide-my-picks.md b/docs/reports/guide-my-picks.md
+new file mode 100644
+index 0000000..061176e
+--- /dev/null
++++ b/docs/reports/guide-my-picks.md
+@@ -0,0 +1,38 @@
++# The draft guide: My picks and the one-page sheet (December 30, 2026)
++
++Built with its tests, not on a page yet. `assets/js/engines/plan.js`; tests `tests/engines/check_plan.mjs`.
++
++**My picks.** Give it your spot in a snake draft. For each round it lists who should be there at your pick, with the chance he lasts to it and to your next one; targets to take if they slip to you; targets who can wait; avoids to leave to someone else; and the points a week you give up at each position by waiting.
++Nothing in it is a new call. The chances are `availability.js`'s race (tested on real drafts), targets and avoids are the board's own lists, and what waiting costs is the Draft tab's `waitCost`.
++
++**It isn't a script.** Eleven set plans were played out over 15 seasons (`data/preseason_model.json`, `plans`). None was clearly better than taking the best man left: in a 12-team PPR league the best of them, one back in round 1 and no more until round 6, gained 0.68 points a week with a standard error of 0.70. The page has to say so.
++From round 11 the list goes by draft price, because no way of picking late names has beaten it (four tried).
++
++**The sheet.** 150 names in a 12-team league, by position in our order, with the pick each usually goes at, a mark for targets and avoids that doesn't lean on colour, a line where a new tier starts, and a box for each of your picks. It fits one letter page.
++
++## Numbers set by hand
++
++None has a source. They choose who gets a line and move no call, order or chance.
++
++| Number | Value | What it does |
++|---|---|---|
++| `there` | 50% | the chance to last to your pick that puts a man on the list |
++| `waits` | 70% | likely enough to be there next time that he can wait |
++| `slips` | 10% | the least chance at which a target is named as one who might slip |
++| `turn` | 3 picks | your next pick is this close: nobody has to wait, and waiting has no price |
++| `rows`, `perPos` | 5, 2 | names in a round, and at one position |
++| `least` | 3 | with fewer than this, the best of those who can wait come back in |
++| `few` | 3 | names in each of the three short lines |
++| `SHEET` | QB 18, RB 54, WR 60, TE 18 | names on the sheet in a 12-team league, scaled to the league |
++
++Two more limits use the league's size: nobody is listed more than a round before our own price, and an avoid is named only within a round of your pick.
++
++## Not known
++
++- Whether a drafter who follows the list does better. It hasn't been played out as a plan, and the page doesn't say it would.
++- The chances are for a room that drafts by the usual prices. In your own room they are only a guide, and once the draft starts the Draft tab's live chances are the ones to read.
++- Kickers and defenses aren't in the race here, so late chances are a little low.
++
++## Where I'd look hardest for my own error
++
++The chance at your next pick is read before the draft starts, so it doesn't know whom you or anyone else took in between.
+diff --git a/tests/engines/check_plan.mjs b/tests/engines/check_plan.mjs
+new file mode 100644
+index 0000000..ef8daac
+--- /dev/null
++++ b/tests/engines/check_plan.mjs
+@@ -0,0 +1,67 @@
++// The draft guide's My picks and its printed sheet, offline: node tests/engines/check_plan.mjs
++import fs from 'node:fs';
++import { myPicks, sheet, PLAN, SHEET } from '../../assets/js/engines/plan.js';
++import { race } from '../../assets/js/engines/availability.js';
++import { pickNoAt } from '../../assets/js/engines/draft.js';
++import { rankBoard, draftLists, tiers, QB_TE } from '../../assets/js/engines/preseason.js';
++import { DEFAULT_SETTINGS } from '../../assets/js/engines/vorp.js';
++
++let pass = 0; const fails = [];
++const ok = (c, name, extra = '') => { if (c) pass++; else fails.push(`${name}${extra ? ` (${extra})` : ''}`); };
++const read = p => JSON.parse(fs.readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8'));
++const M = read('data/preseason_model.json'), C = M.curves['2026'], B = read('data/preseason/2026.json').players;
++const world = (N, players = B) => { const set = { ...DEFAULT_SETTINGS, numTeams: N }, ranked = rankBoard(players, C, set); return { N, ranked, lists: draftLists(ranked, N), set }; };
++const plan = (w, spot, more = {}) => myPicks(w.ranked, w.lists, { spot, numTeams: w.N, rounds: 14, ...more }), W = world(12), ids = a => a.map(q => q.r.id).join();
++const every = f => [8, 10, 12, 14].flatMap(N => { const w = N === 12 ? W : world(N); return Array.from({ length: N }, (_, i) => i + 1).flatMap(s => plan(w, s).map(p => f(p, w, s))); });
++
++// ---------- the picks ----------
++ok(every((p, w, s) => p.no === pickNoAt(p.round, s, w.N) && (p.round === 14 ? p.next === null : p.next === pickNoAt(p.round + 1, s, w.N))).every(Boolean), 'every spot in leagues of 8 to 14: its own picks, and none after the last round');
++ok(plan(W, 5).map(p => p.no).join() === '5,20,29,44,53,68,77,92,101,116,125,140,149,164', "spot 5 of 12, counted by hand");
++ok(plan(W, 5, { order: 'linear' }).slice(0, 3).map(p => p.no).join() === '5,17,29' && plan(W, 5, { reversalRound: 3 }).slice(0, 4).map(p => p.no).join() === '5,20,32,41', 'a linear draft, and one that turns round again in round 3');
++ok(!plan(W, 0).length && !plan(W, 13).length && !plan(W, undefined).length, 'no such spot: nothing, not a wrong plan');
++
++// ---------- the chances are the race's ----------
++{ const R = race(W.ranked.map(r => ({ id: r.id, price: r.price, gone: false })), 0), p = plan(W, 5)[2], A = R(p.no - 1), Z = R(p.next - 1);
++  ok(p.there.length === 5 && p.there.every(q => q.now === A.get(q.r.id) && q.then === Z.get(q.r.id)), 'the two chances are availability.js\'s, after the picks made before each'); }
++ok(every(p => [...p.there, ...p.slip, ...p.wait, ...p.leave].every(q => q.now >= 0 && q.now <= 1 && (p.next === null ? q.then === null : q.then <= q.now + 1e-9))).every(Boolean), 'nobody is likelier to be there later than now');
++
++// ---------- who gets a line ----------
++ok(every((p, w) => p.there.every(q => q.now >= PLAN.there && w.lists.get(q.r.id) !== 'avoid')).every(Boolean), 'there: at least an even chance, and never an avoid');
++ok(every((p, w) => p.late || p.turn || p.there.length <= PLAN.least || p.there.every(q => p.next === null || q.then < PLAN.waits)).every(Boolean), 'there: nobody who can wait, unless fewer than three would be left');
++ok(every((p, w) => p.late || p.there.every(q => q.r.adjAdp <= p.no + w.N)).every(Boolean), 'there: nobody more than a round before our own price');
++ok(every(p => p.there.length <= PLAN.rows && QB_TE.every(pos => p.there.filter(q => q.r.pos === pos).length <= PLAN.perPos)).every(Boolean), 'there: five names, two a position');
++ok(every(p => p.there.every((q, i) => !i || (p.late ? p.there[i - 1].r.price <= q.r.price : p.there[i - 1].r.rank < q.r.rank || (q.then >= PLAN.waits && p.there[i - 1].then < PLAN.waits)))).every(Boolean), 'in our order; from the late rounds on, in draft order');
++ok(every((p, w) => p.slip.every(q => w.lists.get(q.r.id) === 'target' && q.now < PLAN.there && q.now >= PLAN.slips)).every(Boolean), 'slips: targets who probably will not last');
++ok(every((p, w) => p.wait.every(q => w.lists.get(q.r.id) === 'target' && q.then >= PLAN.waits)).every(Boolean), 'can wait: targets who will probably still be there');
++ok(every((p, w) => p.leave.every(q => w.lists.get(q.r.id) === 'avoid' && q.now >= PLAN.there && q.r.price <= p.no + w.N)).every(Boolean), 'leave: avoids who are there, within a round of your pick');
++ok(every(p => { const a = [...p.there, ...p.slip, ...p.wait, ...p.leave].map(q => q.r.id); return new Set(a).size === a.length; }).every(Boolean), 'nobody stands in two lines of one round');
++{ const seen = { slip: 0, wait: 0, leave: 0, turn: 0 }; every(p => { for (const k of ['slip', 'wait', 'leave']) seen[k] += p[k].length; seen.turn += p.turn; }); ok(Object.values(seen).every(n => n > 20), 'the checks above had something to check', JSON.stringify(seen)); }
++ok(every((p, w) => p.there.length >= (p.no > 160 ? 0 : PLAN.least)).every(Boolean), 'at least three names at every pick up to 160', String(every((p, w, s) => p.no <= 160 && p.there.length < PLAN.least ? `${w.N}/${s} rd ${p.round}` : '').filter(Boolean).slice(0, 5)));
++
++// ---------- the turn ----------
++{ const [a, b] = plan(W, 12), c = plan(W, 11)[0]; ok(a.turn && !b.turn && c.turn && c.next - c.no === 3 && !plan(W, 10)[0].turn, 'the turn: picks 12 and 13, 11 and 14, not 10 and 15');
++  ok(!a.wait.length && !a.cost.length && a.there.some(q => q.then > PLAN.waits) && a.there.length === PLAN.rows, 'at the turn nobody has to wait: the best there, and no price for waiting'); }
++
++// ---------- what waiting costs ----------
++ok(every(p => (p.late || p.turn || p.next === null ? !p.cost.length : p.cost.length === 4 && p.cost.every(c => c.lost >= -1e-9))).every(Boolean), 'waiting costs: four positions, never a gain; none late, at the turn or after the last pick');
++{ const p = plan(W, 5)[0], q = plan(W, 1)[0], of = (x, pos) => x.cost.find(c => c.pos === pos).lost; ok(of(q, 'RB') > of(p, 'RB') && of(q, 'WR') > of(p, 'WR'), 'a longer wait costs more (pick 1 to 24, pick 5 to 20)'); }
++
++// ---------- faults put in ----------
++{ const t = plan(W, 5)[0].there[0].r, w = world(12, B.map(x => (x.id === t.id ? { ...x, out: true } : x))), has = p => ids([...p.there, ...p.slip, ...p.wait, ...p.leave]).split(',').includes(String(t.id));
++  ok(plan(W, 5).some(has) && !plan(w, 5).some(has), 'a man out for the season is in no line'); }
++{ const w = world(12, B.map((x, i) => (i === 40 ? { ...x, adp: null, adp_sf: null } : x))); ok(plan(w, 5).every(p => [...p.there, ...p.slip].every(q => Number.isFinite(q.now))), 'a man with no price is left out, and the rest still have chances'); }
++{ const cases = { there: 0.8, waits: 0.3, slips: 0.4, turn: 9, rows: 4, perPos: 1, least: 5, few: 1 };
++  for (const [k, v] of Object.entries(cases)) ok(JSON.stringify([...Array(12)].flatMap((_, s) => plan(W, s + 1, { set: { ...PLAN, [k]: v } }).map(p => [ids(p.there), ids(p.slip), ids(p.wait), ids(p.leave), p.cost.length]))) !== JSON.stringify([...Array(12)].flatMap((_, s) => plan(W, s + 1).map(p => [ids(p.there), ids(p.slip), ids(p.wait), ids(p.leave), p.cost.length]))), `${k} does something`); }
++
++// ---------- the sheet ----------
++{ const T = new Map(); for (const pos of QB_TE) for (const [id, t] of tiers(W.ranked.filter(r => r.pos === pos), SHEET[pos])) T.set(id, t);
++  const S = sheet(W.ranked, W.lists, T, 12), all = QB_TE.flatMap(p => S[p]);
++  ok(QB_TE.every(p => S[p].length === SHEET[p]) && all.length === 150, 'the sheet: 150 names in a 12-team league');
++  ok(QB_TE.every(p => S[p].every((x, i) => x.n === i + 1 && x.r.pos === p && (!i || S[p][i - 1].r.rank < x.r.rank))), 'in our order, numbered from 1');
++  ok(QB_TE.every(p => !S[p][0].line && S[p].filter(x => x.line).length === new Set(S[p].map(x => T.get(x.r.id))).size - 1), 'a line above each new tier, none above the first man');
++  ok(all.every(x => x.list === (W.lists.get(x.r.id) || '')) && all.some(x => x.list === 'target') && all.some(x => x.list === 'avoid'), 'his mark is his list');
++  ok(sheet(world(10).ranked, new Map(), new Map(), 10).RB.length === 45, 'scaled to the league');
++  const w = world(12, B.map(x => (x.id === S.RB[0].r.id ? { ...x, out: true } : x))); ok(sheet(w.ranked, w.lists, T, 12).RB[0].r.id !== S.RB[0].r.id, 'a man out for the season is off the sheet'); }
++
++console.log(`${pass} passed, ${fails.length} failed`); for (const f of fails) console.log(`  FAIL ${f}`);
++process.exit(fails.length ? 1 : 0);
 -- 
 2.50.1 (Apple Git-155)
 
