@@ -14,7 +14,7 @@
 //   I. a team name with <, &, quotes and an instruction never reaches the prompt
 //   J. a DEPTH.inj entry stored as an array reads as its first status
 //   K. clipboard blocked: the copy sheet opens with the full prompt
-//   L. a pick in the deal: the Hold line still gives the edge, and no chance of being ahead (that percent was true of price, never of points: off Dec 31)
+//   L. a pick in the deal adds the "rough guide" note to the Hold line
 //   M. at 390 px the button is visible and tappable
 // Negative control: origin/main has no #btnAskAi, so B-M fail there.
 // Usage: PW_MODULE=<playwright> [CHROME_PATH=<chrome>] OFFLINE=1 node tests/site/check_ask_ai.mjs [repo root]
@@ -102,7 +102,7 @@ if (ready && hasFn) {
   const mk = (txt.match(/- Market value today: ([^(]+)\(/) || [])[1] || '';
   ok("C. the Market line lists the card's sources", /KTC /.test(mk) && /FantasyCalc /.test(mk), mk);
   // L. a pick in the deal
-  if (setup.pick) ok('L. a pick in the deal: the Hold line gives the edge and no chance of being ahead', /- Hold \(edge in 2 years[^\n]*change from today\)\.\n/.test(txt));
+  if (setup.pick) ok('L. a pick in the deal: the Hold line says rough guide', /treat the figure as a rough guide/.test(txt));
   // D. clean text
   ok('D. no HTML tags or entities', !/<[a-z/][^>]*>/i.test(txt) && !/&(amp|lt|gt|nbsp|quot|#39);/.test(txt), (txt.match(/<[^>]*>|&\w+;/) || [''])[0]);
   ok('D. no undefined / NaN / null', !/undefined|NaN|\bnull\b/.test(txt), (txt.match(/.*(undefined|NaN|\bnull\b).*/) || [''])[0]);
