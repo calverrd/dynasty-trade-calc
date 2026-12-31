@@ -4,7 +4,7 @@ Dec 31 2026. The owner, Dec 30: "Those are the kinds of things we need to be cat
 
 | Input | Used by | Against | What it found |
 |---|---|---|---|
-| Pick | all four | the Combine archive and Sleeper, 1,081 men | all the same |
+| Pick | all four | the player-id table, 1,081 backs, receivers and tight ends and 182 quarterbacks | all the same |
 | Running backs' share of catches | RB | worked out again from the college box scores (245 men of 2011-2022), and those against the play-by-play | true. 208 the same, two three points or more apart (Chris Evans, Demetric Felton). The two college sources agree (correlation .998) |
 | Tight ends' share of yards | TE | the same, 150 men | true. One three or more apart (Ladarius Green, 22.5 against 19.4) |
 | Weight | TE | the Combine archive, 519 men of 2011-2019 | three 8 or more pounds apart |
