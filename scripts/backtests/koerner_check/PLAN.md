@@ -22,3 +22,11 @@ If A says too low, or two or more tails in B are off the same way, a January tes
 - These seasons fitted and judged the live form many times, so its average is close to right on them by build.
 - Men who were cut and didn't play aren't here: A says nothing about whether to trust him to play.
 - "Touchdown-heavy" is read from Sleeper's stat line, not ours.
+
+## Result (run once, Dec 30 2026, on 053de93c; out/run.txt)
+**A. A little too low, by a hair.** 409 games in four seasons where we had a man 2+ points under Sleeper and he played: he scored 0.77 a game more than we said [95% +0.02, +1.55]. We were still nearer than Sleeper (average miss 5.56 against 5.88; Sleeper was 1.82 too high). At 3+ points of cut it is +1.86, on 64 games [-0.23, +3.51], and there Sleeper missed by less. Men within 2 points: -0.01.
+- It isn't the injury doubt that was asked about: on the injury report +0.26 [-0.70, +1.18], not on it +1.13 [+0.03, +2.22].
+- The other end leans the same way: raised 2+ points, 120 games, +2.04 [+0.48, +3.51].
+**B. His kinds hold; our floors are a bit low nearly everywhere.** Touchdown-heavy men 17.3% under and 19.9% over, backs under 11 touches 15.4% and 18.2%: ours are wide enough for both, if anything too wide. Five floors and one ceiling are off by the rule, all five floors the same way; short-target receivers most (13.6% under). Some of that is the rows: only games with a stat line are read, and a game without one would land under the floor (`dec24_day` part Y).
+
+**What follows:** nothing changes now. For January: (1) one form for the biggest corrections (give back part of a cut or raise past 2 points), its size picked on 2022-2025 and scored on 2026, which decides; (2) floors by kind of player join J60, the ranges repair already on the list, with every game he was active for.
