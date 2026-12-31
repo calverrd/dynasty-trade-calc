@@ -404,9 +404,9 @@ jobs:
   # landed late, an answer was lost, a slider went out and back). Its own job: `check` takes 21 of its 25 minutes (Dec 24).
   between:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 50   # (Dec 30) 31.6 of its 40 minutes, and My Players' lineup box adds about 2; one morning the browser alone took 12 to install
     env:
-      JOB_MINUTES: 40   # the same as timeout-minutes: the last step stops in time for it
+      JOB_MINUTES: 50   # the same as timeout-minutes: the last step stops in time for it
     steps:
       - uses: actions/checkout@v6
 
