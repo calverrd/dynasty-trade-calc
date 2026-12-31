@@ -11,11 +11,11 @@ window.modelFacts = (() => {
   const F = /* facts */ {
     "use": { "prospect": "one", "rookie": "one", "young": "one", "pick": "one", "season": "one" },
     "one": {
-      "prospect": {   // hit marks NUMBERS.md N47 (the owner's Hit Rates sheet), tier lines N53. years: null = any season so far; marks: the matrix's columns, b2m: the same for his best two seasons
+      "prospect": {   // hit marks NUMBERS.md N47 (the owner's Hit Rates sheet), tier lines N53. years: null = any season so far; marks: the matrix's columns, b2m: the same for his best two seasons. elite (tight ends): the mark the pages call Elite, from which his share of the receiving yards counts
         "best": 1, "years": null,
         "WR": { "hit": 14, "second": 12, "marks": [10, 12, 14, 16, 18, 20], "b2m": [10, 12, 14, 16, 18, 20], "tiers": { "Blue Chip": 70, "Cornerstone": 40, "Contributor": 20, "Upside": 10, "Longshot": 0 } },
         "RB": { "hit": 15, "second": 12, "marks": [10, 12, 15, 18, 20, 22], "b2m": [10, 12, 14, 16, 18, 20], "tiers": { "Blue Chip": 70, "Cornerstone": 40, "Contributor": 20, "Upside": 10, "Longshot": 0 } },
-        "TE": { "hit": 12, "second": 17, "marks": [8, 10, 12, 14, 17, 20], "b2m": [8, 10, 12, 14, 16, 18], "tiers": { "Blue Chip": 50, "Cornerstone": 25, "Upside": 10, "Longshot": 0 } },
+        "TE": { "hit": 12, "second": 17, "elite": 17, "marks": [8, 10, 12, 14, 17, 20], "b2m": [8, 10, 12, 14, 16, 18], "tiers": { "Blue Chip": 50, "Cornerstone": 25, "Upside": 10, "Longshot": 0 } },
         "QB": { "hit": 20, "second": 16, "top": 24, "marks": [12, 16, 20, 22, 24, 26], "b2m": [12, 16, 20, 22, 24, 26], "years": [1, 3], "tiers": { "Blue Chip": 50, "Cornerstone": 25, "Upside": 10, "Longshot": 0 } }
       },
       "rookie": {   // N28 (marks), N27 (letters)
@@ -36,7 +36,7 @@ window.modelFacts = (() => {
         "best": 2, "years": [1, 3],
         "WR": { "hit": 14, "second": 12, "top": 16, "marks": [10, 12, 14, 16, 18, 20], "b2m": [10, 12, 14, 16, 18, 20], "tiers": { "Blue Chip": 35, "Cornerstone": 20, "Contributor": 10, "Upside": 5, "Longshot": 0 } },
         "RB": { "hit": 14, "second": 12, "top": 16, "marks": [10, 12, 14, 16, 18, 20], "b2m": [10, 12, 14, 16, 18, 20], "tiers": { "Blue Chip": 50, "Cornerstone": 25, "Contributor": 10, "Upside": 5, "Longshot": 0 } },
-        "TE": { "hit": 12, "second": 10, "top": 14, "marks": [8, 10, 12, 14, 16, 18], "b2m": [8, 10, 12, 14, 16, 18], "tiers": { "Blue Chip": 25, "Cornerstone": 12.5, "Upside": 5, "Longshot": 0 } },
+        "TE": { "hit": 12, "second": 10, "elite": 14, "top": 14, "marks": [8, 10, 12, 14, 16, 18], "b2m": [8, 10, 12, 14, 16, 18], "tiers": { "Blue Chip": 25, "Cornerstone": 12.5, "Upside": 5, "Longshot": 0 } },
         "QB": { "hit": 20, "second": 16, "top": 24, "best": 1, "marks": [16, 18, 20, 22, 24, 26], "b2m": [16, 18, 20, 22, 24, 26], "tiers": { "Blue Chip": 50, "Cornerstone": 25, "Upside": 10, "Longshot": 0 } }
       },
       "rookie": {
@@ -71,6 +71,8 @@ window.modelFacts = (() => {
   // every position's tier lines: the positions that share them together, first the most positions' own, then the others in brackets; or a line a group, "WR / RB: ... TE / QB: ..."
   const groups = k => { const g = []; POS.forEach(pos => { const s = tierText(k, pos), at = g.find(x => x.s === s); at ? at.pos.push(pos) : g.push({ s, pos: [pos] }); }); return g; };
   const byTiers = (sep = ', ') => { const g = groups('prospect'), t = x => tierText('prospect', x.pos[0], sep, true); return sep !== ', ' ? g.map(x => `${x.pos.join(' / ')}: ${t(x)}`).join('. ') : g.length === 2 ? `${t(g[0])} (${many(g[1].pos)}: ${t(g[1])})` : g.map(x => `${many(x.pos)}: ${t(x)}`).join('; '); };
+  // the lines position by position, in sentences: "Blue Chip 70%+, .... TEs and QBs use four: Blue Chip 50%+, ..."; more than two kinds of line are named one by one
+  const byPos = k => { const g = groups(k), num = ['', 'one', 'two', 'three', 'four', 'five']; return g.length === 2 ? `${g[0].s}. ${many(g[1].pos)} use ${num[lines(k, g[1].pos[0]).length]}: ${g[1].s}` : g.map(x => `${many(x.pos)}: ${x.s}`).join('. '); };
   // the years a kind of odds counts, the ways the site says them
   const span = (k, pos) => { const y = own(k, pos, 'years'); if (!y) return { yr: '', yrs: '', or: '', orLong: '', and: '', tag: '' }; const [a, b] = y, two = b === a + 1;
     return { yr: two ? `Year ${a}–${b}` : `Years ${a}–${b}`, yrs: `Years ${a}–${b}`, or: two ? `Year ${a} or ${b}` : `Years ${a}–${b}`, orLong: two ? `Year ${a} or Year ${b}` : `Years ${a}–${b}`, and: two ? `Years ${a} and ${b}` : `Years ${a}–${b}`, tag: `Y${a}–${b}` }; };
@@ -80,16 +82,19 @@ window.modelFacts = (() => {
 
   // A fact by its path, for a page's sentences: v('prospect.hit.WR') -> 14, v('rookie.name') -> Year 2–3 odds, v('young.or') -> Year 2 or 3, v('prospect.across.Blue Chip'), v('season.together.starter.WR RB') -> WR / RB 12+
   // "two:prospect" asks for that set whatever "use" says: the Prospects 2.0 view and the Draft Board show 2.0's odds already
-  function v(path) {
+  // ask() stops on a path that isn't there, for the checks. v(), the pages' own, puts "…" in the sentence and says so in the console: a phone holding yesterday's copy of this file must not lose the whole page over one new fact
+  function ask(path) {
     const [k, key, a, b] = path.split('.'); let x;
     if (key === 'tiers') x = tierText(k, a, b === 'dots' ? ' · ' : ', ', b !== 'full');
     else if (key === 'across') x = across(k, a);
+    else if (key === 'bypos') x = byPos(k);
     else if (key === 'together') x = marks(k, a, b ? b.split(' ') : POS, ', ');
     else if (key in span(k, a)) x = span(k, a)[key];
     else x = own(k, a, key);
     if (x === undefined || x === null || typeof x === 'object') throw new Error(`model-facts.js has no ${path}`);
     return x;
   }
+  const v = path => { try { return ask(path); } catch (e) { console.error(e.message); return '…'; } };
   // "{rookie.name}" in a page's own markup: text and tooltips of every element marked data-mf (and what is inside it), filled once when the page starts
   const say = s => s.replace(/\{([a-z:]+\.[^{}]+)\}/g, (_, p) => v(p));
   function fill(root) {
@@ -106,5 +111,5 @@ window.modelFacts = (() => {
     Longshot: { chip: 'bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300', soft: 'bg-rose-500/15 text-rose-700 dark:text-rose-300', key: 'bg-rose-500/15 text-rose-700 dark:text-rose-300', dot: 'bg-rose-500' } };
   const tones = look => Object.fromEntries(TIERS.map(t => [t, TONE[t][look]]));
 
-  return { F, POS, TIERS, own, lines, range, tierText, groups, byTiers, across, span, ever, marks, v, say, fill, tones, at: (k, key) => Object.fromEntries(POS.map(p => [p, own(k, p, key)])) };
+  return { F, POS, TIERS, own, lines, range, tierText, groups, byTiers, byPos, across, span, ever, marks, ask, v, say, fill, tones, at: (k, key) => Object.fromEntries(POS.map(p => [p, own(k, p, key)])) };
 })();

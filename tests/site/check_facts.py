@@ -26,8 +26,8 @@ BUILDERS = {"scripts/predraft/wr_model.py": "TIERS", "scripts/predraft/rbte_mode
 NUM, POS, TIER = r"(?:10|12|14|15|16|17|18|20|24)", r"(?:WR|RB|TE|QB)", r"(?:Blue Chip|Cornerstone|Contributor|Upside|Longshot)"
 KINDS = {
     "a mark beside a position": re.compile(rf"\b{POS}s?(?: / {POS}s?)* (?:at |over )?{NUM}\+"),
-    "a mark for a season": re.compile(r"\b(?:14|15|20|24)\+ (?:PPG )?(?:season|PPG)|\b(?:12|16|17)\+ (?:starter|season|odds)|\b(?:12|16|17)\+ PPG(?! again| next)"),
-    "marks by position in code": re.compile(rf"\{{[^{{}}]*\b{POS}['\"]?: ?{NUM}\b[^{{}}]*\b{POS}['\"]?: ?{NUM}\b[^{{}}]*\}}|\b(?:head|second|hit|starter)(?:: |: ?d\.\w+ \|\| | \|\| ){NUM}\b"),
+    "a mark for a season": re.compile(r"\b(?:14|15|17|24)\+ adds|\b(?:counts|added|adds) for (?:14|15|17|24)\+|\bP\((?:12|14|15|16|17|20|24)\+\)|\bppg\)? ?(?:>=|<) ?(?:14|15|16|17|20|24)\b|\b(?:14|15|20|24)\+ (?:PPG )?(?:season|PPG)|\b(?:12|16|17)\+ (?:starter|season|odds)|\b(?:12|16|17)\+ PPG(?! again| next)"),
+    "marks by position in code": re.compile(rf"\{{[^{{}}]*\b{POS}['\"]?: ?['\"]?{NUM}\b[^{{}}]*\b{POS}['\"]?: ?['\"]?{NUM}\b[^{{}}]*\}}|\b(?:head|second|hit|starter)(?:: |: ?d\.\w+ \|\| | \|\| ){NUM}\b"),
     "a tier line": re.compile(rf"\b{TIER}(?: starts at| under|: under)? \d"),
     "a tier's name in code": re.compile(rf"'{TIER}'|\"{TIER}\""),
     "the years": re.compile(r"\bYears? 2(?:–|-|&ndash;)[34]\b|\bYr 2(?:–|-)[34]|\bY2(?:–|-)[34]|\bYear 2 or (?:Year )?3|\bYears 2 and 3\b"),
@@ -51,6 +51,8 @@ KEEP = [
     ("bucket-explorer.html", "2011-24 TEs at 20%+: 11% reached 17+ PPG", "a tested record, on the mark it was counted with"),
     ("bucket-explorer.html", "Every 17+ PPG TE since 2011 had 17%+", "a tested record, on the mark it was counted with"),
     ("report.html", "const SM_SAT = {", "how many backups were counted"),
+    ("bucket-explorer.html", "const ELITE_LBL = {", "the older usage model in Compare, on its own marks"),
+    ("bucket-explorer.html", "const ELT = {", "draft-slot history in Compare: counts made on these marks"),
     ("bucket-explorer.html", "cmpStrip('Early usage & model odds'", "the older usage model in Compare, on its own marks"),
 ]
 
@@ -86,7 +88,7 @@ def scan(pages, keep=None):
 
 
 def data(F, read):
-    """The files the pages load, against the facts."""
+    """The files the pages load, against the facts of the set "use" names for each: turning "use" without changing the files fails here. 2.0's own files against set "two"."""
     bad = []
 
     def same(what, got, want):
@@ -94,18 +96,22 @@ def data(F, read):
             bad.append(f"{what}: the file has {got}, model-facts.js {want}")
     cut = lambda ts: [(t["name"], t["min"]) for t in ts]
     for pos in MF.POS:
-        d, K = read(f"data/predraft-{pos.lower()}.json"), F["one"]["prospect"][pos]
+        d, K = read(f"data/predraft-{pos.lower()}.json"), MF.facts("use", "prospect", F)[pos]
         same(f"predraft-{pos.lower()} tiers", cut(d["tiers"]), list(K["tiers"].items()))
+        if f"p{d.get('head')}" not in d["fields"] and pos == "WR":      # the receivers' file named no marks before Dec 31: its odds columns do
+            same("predraft-wr odds columns", [k for k in d["fields"] if re.fullmatch(r"p\d\d", k)], [f"p{K['hit']}", f"p{K['second']}"])
+        if "window" in d:
+            same(f"predraft-{pos.lower()} years", [int(x) for x in re.findall(r"\d", d["window"])], K.get("years"))
         for k, mine in (("head", "hit"), ("second", "second"), ("marks", "marks"), ("b2m", "b2m"), ("elite", "top")):
             if k in d:
                 same(f"predraft-{pos.lower()} {k}", d[k], K.get(mine))
     y = read("data/rookie-y2.json")
-    R = MF.facts("one", "rookie", F)
+    R, PK = MF.facts("use", "rookie", F), MF.facts("use", "pick", F)
     same("rookie-y2 tiers", [(t, lo) for t, lo, _ in y["tiers"]], list(R["tiers"].items()))
     p = read("data/pick-odds.json")["definitions"]
     for pos in MF.POS:
         same(f"rookie-y2 {pos}", (y["pos"][pos]["mark"], y["pos"][pos]["starter"]), (R[pos]["hit"], R[pos]["starter"]))
-        same(f"pick-odds {pos}", (p["hit"][pos], p["starter"][pos]), (F["one"]["pick"][pos]["hit"], F["one"]["pick"][pos]["starter"]))
+        same(f"pick-odds {pos}", (p["hit"][pos], p["starter"][pos]), (PK[pos]["hit"], PK[pos]["starter"]))
     for name, kind, second in (("prospects-beta", "prospect", "second"), ("rookies-beta", "rookie", "starter")):
         d, K = read(f"data/{name}.json"), F["two"][kind]
         for pos in MF.POS:
@@ -113,6 +119,22 @@ def data(F, read):
             same(f"{name} {pos}", (v["head"], v["second"], v["top"], cut(v["tiers"])), (k["hit"], k[second], k["top"], list((k.get("tiers") or K["tiers"]).items())))
             if "marks" in k:
                 same(f"{name} {pos} marks", v["marks"], k["marks"])
+    return bad
+
+
+def agree(F):
+    """What has to be the same number in one set, however often it is written: a hit in his odds, a rookie's, the pick table and a finished season; the starter mark in the last three. And 2.0's years, the owner's words of Dec 28 2026: a prospect's Years 1-3, a rookie's 2-4, his best two seasons (a quarterback's best one)."""
+    bad = []
+    for s in ("one", "two"):
+        for pos in MF.POS:
+            for key, kinds in (("hit", ("prospect", "rookie", "pick", "season")), ("starter", ("rookie", "pick", "season"))):
+                v = {k: F[s][k][pos][key] for k in kinds}
+                if len(set(v.values())) > 1:
+                    bad.append(f"set {s}, {pos} {key}: {v}")
+    T = F["two"]
+    for k, y in (("prospect", [1, 3]), ("rookie", [2, 4]), ("pick", [1, 3])):
+        if (T[k]["years"], T[k]["best"], T[k]["QB"].get("best")) != (y, 2, 1):
+            bad.append(f"2.0's {k}: years {T[k]['years']}, best {T[k]['best']}, a quarterback's best {T[k]['QB'].get('best')}")
     return bad
 
 
@@ -149,7 +171,7 @@ NODE = r"""
 const [paths, text] = JSON.parse(require('fs').readFileSync(0, 'utf8')); const vm = require('vm'), out = { bad: [], facts: null, said: {} };
 const at = t => { const w = {}; vm.runInNewContext(t, { window: w }); return w.modelFacts; };
 const two = text.replace(/("use": \{)([^}]*)(\})/, (_, a, b, c) => a + b.replace(/"one"/g, '"two"') + c);
-[['one', at(text)], ['two', at(two)]].forEach(([n, f]) => { if (n === 'one') out.facts = f.F; paths.forEach(p => { try { const v = f.v(p); if (n === 'one') out.said[p] = v; if (v === '' && !/^prospect\.yrs?\./.test(p)) throw new Error('says nothing: ' + p); } catch (e) { out.bad.push(`set ${n}: ${e.message}`); } }); });
+[['one', at(text)], ['two', at(two)]].forEach(([n, f]) => { if (n === 'one') out.facts = f.F; paths.forEach(p => { try { const v = f.ask(p); if (n === 'one') out.said[p] = v; if (v === '' && !/^prospect\.yrs?\./.test(p)) throw new Error('says nothing: ' + p); } catch (e) { out.bad.push(`set ${n}: ${e.message}`); } }); });
 process.stdout.write(JSON.stringify(out));
 """
 
@@ -167,7 +189,7 @@ def builders(read_text):
         s = read_text(f)
         if not re.search(r"^(?:import model_facts\b|from \w+ import .*\bmodel_facts\b)", s, re.M) or "model_facts." not in s:
             bad.append(f"{f} doesn't import and read model-facts.js ({name})")
-        for m in re.finditer(rf"^\s*(?:HIT|START(?:ER)?|TIERS|\w+_TIERS|HEAD, SECOND|ELITE|UP) = [^#\n]*\b{NUM}\b.*$|\b(?:head|second)=\([^)]*\b{NUM}\b.*$|\bhead = {NUM}\b.*$", s, re.M):
+        for m in re.finditer(rf"dict\([^()\n]*\b{POS}={NUM}\b[^()\n]*\b{POS}={NUM}\b[^()\n]*\)|^\s*(?:HIT|START(?:ER)?|TIERS|\w+_TIERS|HEAD, SECOND|ELITE|UP) = [^#\n]*\b{NUM}\b.*$|\b(?:head|second)=\([^)]*\b{NUM}\b.*$|\bhead = {NUM}\b.*$", s, re.M):
             bad.append(f"{f} has numbers of its own: {m.group(0).strip()[:80]}")
     return bad
 
@@ -195,6 +217,7 @@ def main():
     ok(f"no page types in its own marks, tier lines or years ({len(KEEP)} lines may, with a reason)", scan(pages))
     ok(f"every fact the pages ask for exists in both sets ({len(paths)} of them)", N["bad"] + ([] if len(paths) > 60 else [f"only {len(paths)} paths found: the way the pages ask has changed"]))
     ok("both sets have the same entries", gaps(F))
+    ok("inside a set one thing has one number, and 2.0's years are the owner's", agree(F))
     ok("each page that asks loads the file first", [p for p, t in pages.items() if p.endswith(".html") and "modelFacts" in t and '<script src="./model-facts.js"></script>' not in t.split("modelFacts")[0]])
     stubs = {p: (re.findall(r"const MF = window\.modelFacts \|\| .*?, mf = MF\.v;", t) or ["none"])[0] for p, t in pages.items() if "modelFacts" in t}
     ok("every page falls back the same way if the file doesn't come", [] if len(set(stubs.values())) == 1 and "none" not in stubs.values() else [f"{p}: {x[:90]}" for p, x in stubs.items()])
@@ -218,6 +241,14 @@ def main():
     off = copy.deepcopy(F)
     off["two"]["rookie"]["RB"]["hit"] = 15
     plants["2.0's mark for backs off by one"] = data(off, read)
+    plants |= {"marks in quotes": P("const L = { WR: '14+', RB: '15+' };"), "a comparison with a mark": P("rows.filter(r => r.ppg >= 15)"), "an odds column's name": P("['pe', 'P(24+)']"), "what a mark adds": P("weight (17+ adds his share)"), "what counts for a mark": P("his share (counts for 14+)"),
+               "marks in a builder's dict": [b for b in builders(lambda f: 'import model_facts\nmodel_facts.load()\nM = dict(WR=14, RB=15)\n')]}
+    for what, path, v in (("the receivers' mark", "one prospect WR hit", 16), ("a finished season's mark for backs", "one season RB hit", 14), ("the pick table's mark on 2.0", "two pick RB hit", 15), ("a finished season's on 2.0", "two season RB hit", 15), ("2.0's rookie years", "two rookie years", [2, 3]), ("2.0's prospect years", "two prospect years", None)):
+        off = copy.deepcopy(F); at = off; *way, last = path.split()
+        for k in way: at = at[k]
+        at[last] = v; plants[f"{what} changed"] = data(off, read) + agree(off)
+    for k in ("prospect", "rookie", "pick"):
+        off = copy.deepcopy(F); off["use"][k] = "two" if off["use"][k] == "one" else "one"; plants[f'"use" turned for {k} and its file not'] = data(off, read)
     for k in ("rookie", "pick"):
         off = copy.deepcopy(F)
         off["one"][k]["RB"]["hit"] = 14

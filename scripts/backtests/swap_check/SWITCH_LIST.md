@@ -6,8 +6,8 @@ It goes with JANUARY_PLAN step 5. `readers.py` finds every reader in the code an
 
 ## The marks, tier lines, years and words: one line (Dec 30, branch `one-place`)
 They are set once, in `model-facts.js`, for the original models and for 2.0. On the day: put `"two"` for `prospect`, `rookie`, `pick` and `season` in its `use` line, in the same commit as the files behind them. `young` stays `"one"` (gap 1).
-`check_facts_pages.mjs` tries that on every run: no page error and no old mark, line or year left (it turns `young` too). `check_facts.py` fails while the data files and the `use` line disagree, or a page types in a copy.
-What it does **not** do: sentences that say "any season so far" where 2.0 means the average of his best two (`best`, `years` are in the file; the sentences aren't written yet), the six gaps below, and the lines in `KEEP`, which stay as they are for the reason given there.
+`check_facts_pages.mjs` tries that on every run: no page error and no old mark, line or year left (it turns `young` too), and what a page shows when the file is blocked or yesterday's copy is still on the phone. `check_facts.py` reads the files the pages load against the set `use` names, so turning the line without the files fails, and so does the other way round, or a page that types in a copy.
+What it does **not** do: sentences that say "any season so far" where 2.0 means the average of his best two (`best`, `years` are in the file; the sentences aren't written yet), the six gaps below, and the lines in `KEEP`, which stay as they are for the reason given there. Two sentences are known to need a new wording that day: the card's "Best season in 2027 or 2028: 15.1 PPG" (`y2ResTxt` in index.html), and Profile Buckets' tight ends, whose "Elite" column reads the odds of the second mark (17 today, 10 in 2.0's file) and has to read the top mark's (14) there.
 
 ## What the list showed: six things that aren't a swap of files
 "One season at the mark" becomes "the best two seasons, averaged", and Years 2-3 become Years 2-4. Where the site only shows a number, it follows. Where it has a rule built on the number, it doesn't.
@@ -159,7 +159,7 @@ Also: Prospects 2.0 has no refresh job. Prospects works the odds out itself at a
 | `tests/site/check_data.py` |  | Follow their page |
 | `tests/site/check_draft_board.mjs` |  | Follow their page |
 | `tests/site/check_draft_night.mjs` |  | Follow their page |
-| `tests/site/check_facts.py` |  | `data()` compares the original files with set "one" and 2.0's with set "two": follows |
+| `tests/site/check_facts.py` |  | `data()` compares the files the pages load with the set `use` names, and 2.0's own with set "two". On the day its paths change with the pages' |
 | `tests/site/check_ktc_names.mjs` |  | Follow their page |
 | `tests/site/check_moments.mjs` |  | Follow their page |
 | `tests/site/check_new_year.mjs` |  | Follow their page |

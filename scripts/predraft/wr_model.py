@@ -30,6 +30,7 @@ SDV = "https://github.com/sportsdataverse/sportsdataverse-data/releases/download
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import model_facts   # noqa: E402  (the marks and tier lines, from model-facts.js: this model's own set, "one", whatever the pages go by)
 TIERS = model_facts.tiers("one", "prospect", "WR")
+_F = model_facts.facts("one", "prospect")["WR"]
 COLS = ["log_rank", "early_declare", "eb"]
 FIELDS = ["n", "yr", "pk", "rd", "rk", "ed", "bo", "eb", "p14", "p12", "tier", "b2s", "up", "safe", "oof", "bsp", "st", "bd", "sc", "sc6", "ht", "wt"]
 NFLV = "https://github.com/nflverse/nflverse-data/releases/download"
@@ -250,6 +251,7 @@ def main():
     out = dict(version=f"wr-v2 {date.today().isoformat()}", lcs=int(lcs),   # last finished NFL season, as qb_model.py writes (Dec 14, Gemini): the pages read it, not a guess from the rows
                model=dict(cols=["log_rank", "early_declare", "early_breakout"], **model, note="L2 logistic C=0.2; early_breakout = breakout age <= 20.0 (missing = 21.5); refit from settled classes on every run"),
                current=dict(season=C, phase=phase, board=board.get("updated"), source=board.get("source")),
+               head=_F["hit"], second=_F["second"], marks=_F["marks"], b2m=_F["b2m"], last_b2s=last_b2s,   # (Dec 31) as the other three files say them: a page needn't be told elsewhere
                tiers=TIERS, fields=FIELDS, rows=rows)
     new = json.dumps(out, separators=(",", ":"), allow_nan=False)
     f = P("data", "predraft-wr.json")

@@ -1207,7 +1207,7 @@
           <li><b>Stats</b>: Players (every stat in your scoring), Schedule Edge (which matchups are easy, by position, from points allowed), Usage Chart (10 views in one menu; the default, xFP/G vs PPG, puts players scoring below their role under the diagonal).</li>
           <li><b>Scout &amp; Waivers</b>: injury fill-ins at the top, then buy / sell signals checked on past seasons, movers, depth charts, the waiver scanner and a cheat sheet of every position with who's available.</li>
           <li><b>Weather</b>: this week's live forecasts, game by game from kickoff on, with what each kind of weather has done to fantasy points at every position since 2000, and which of your players are in it.</li>
-          <li><b>Rookies, Profile Buckets, Prospects, Draft Board</b>: rookie usage models and the Prospect Models, for dynasty decisions. Profile Buckets opens with the Prospect Models, with a WR / RB / TE / QB toggle: every player drafted since 2011, tiered by his odds of a big season (WRs: draft capital, early declare, early breakout; RBs: draft capital and reception share; TEs: draft capital and weight, with receiving-yard share added for 17+, 1.5 TEP; QBs: draft capital and college rushing-yard share, typed Konami / Scramble / Pocket).</li>
+          <li data-mf><b>Rookies, Profile Buckets, Prospects, Draft Board</b>: rookie usage models and the Prospect Models, for dynasty decisions. Profile Buckets opens with the Prospect Models, with a WR / RB / TE / QB toggle: every player drafted since 2011, tiered by his odds of a big season (WRs: draft capital, early declare, early breakout; RBs: draft capital and reception share; TEs: draft capital and weight, with receiving-yard share added for {prospect.elite.TE}+, 1.5 TEP; QBs: draft capital and college rushing-yard share, typed Konami / Scramble / Pocket).</li>
           <li><b>Rule of thumb</b>: most numbers here were checked on past seasons before they shipped. The report card says which checks used seasons the model never saw and which are counts of the same past players, and the few untested rules say so where they appear. Where a choice was made (the Edge over raw points allowed, WOPR over a composite usage score), the reason is in the reference below.</li>
         </ul>
       </div>
@@ -1462,8 +1462,8 @@
     // ============================================================================
     // 1. STORAGE KEYS, DEFAULT LEAGUES & GLOBAL STATE
     // ============================================================================
-    // the hit marks, tier lines and years, said from the one file every page reads (model-facts.js). If that file doesn't load, the words go missing and nothing else does
-    const MF = window.modelFacts || { v: () => '', across: () => '', byTiers: () => '', tierText: () => '', range: () => '', ever: () => false, own: (k, p, x) => (x === 'marks' || x === 'b2m' ? [] : null), lines: () => [], at: () => ({}), tones: () => ({}), fill() {}, TIERS: [], POS: [] }, mf = MF.v;
+    // the hit marks, tier lines and years, said from the one file every page reads (model-facts.js). If that file doesn't load, "…" stands where they would, a line at the top says so, and nothing is counted against a mark nobody knows
+    const MF = window.modelFacts || { v: () => '…', across: () => '…', byTiers: () => '…', tierText: () => '…', range: () => '…', ever: () => false, own: (k, p, x) => (x === 'marks' || x === 'b2m' ? [] : null), lines: () => [], at: () => ({}), tones: () => ({}), TIERS: [], POS: [], fill(r) { const gap = s => s.replace(/\{[a-z:]+\.[^{}]+\}/g, '…'); r.querySelectorAll('[data-mf], [data-mf] *').forEach(e => { ['title', 'aria-label'].forEach(n => { if (e.hasAttribute(n)) e.setAttribute(n, gap(e.getAttribute(n))); }); e.childNodes.forEach(n => { if (n.nodeType === 3) n.nodeValue = gap(n.nodeValue); }); }); document.body.insertAdjacentHTML('afterbegin', '<p role="status" data-mfgone style="margin:0;padding:8px 12px;font:600 13px/1.4 system-ui;background:#fde68a;color:#451a03">Part of this page didn’t load, so some of the models’ numbers are missing (“…”). Reload to get them.</p>'); } }, mf = MF.v;
     MF.fill(document);
 
     const STATE_KEY = 'dtv_hub_state_v2';
@@ -1921,6 +1921,7 @@
         if (!d || !d.rows || !d.fields) return;
         const F = d.fields, ix = k => F.indexOf(k);
         const head = d.head || MF.own('prospect', pos, 'hit'), marks = d.marks || MF.own('prospect', pos, 'marks'), hi = Math.max(1, marks.indexOf(head));
+        if (!head || !marks.length) return;   // a file that doesn't name its marks, and model-facts.js didn't come: no tiers for the position, never hits counted at the wrong mark
         const pk = pos === 'WR' ? 'p14' : 'ph';
         const by = {}, tiers = {}, lcs = modelFileLcs(d), rows = [];
         d.rows.forEach(a => {
@@ -2010,6 +2011,7 @@
       const b = ODDS.find(r => o >= r[0] && o <= r[1]);
       return b ? b[2] : null;
     }
+    const ySeasons = y => { const s = MF.own(y.yr < Y2IDX.season ? 'young' : 'rookie', y.pos, 'years'); return s ? [y.yr + s[0] - 1, y.yr + s[1] - 1].join(s[1] - s[0] === 1 ? ' or ' : ' to ') : '…'; };   // the seasons those years are for him: "2027 or 2028", "2027 to 2029"
     const yw = (y, w) => mf(`${y && y.yr < Y2IDX.season ? 'young' : 'rookie'}.${w}`);   // the years his odds count, in words: a rookie's, or a second- or third-year man's (model-facts.js)
     const y2Lbl = y => { const s = y.s2on ? y.s2_stage : '', r = Math.round(y.now);
       return s === 'settled' ? `hit ${y.mark}+ in Year 2` : s === 'y3' ? `this season ${r}% for ${y.mark}+` : s === 'offseason' ? `Year 3 ${r}% ${y.mark}+` : `Year 2 ${r}% ${y.mark}+`; };
@@ -2021,7 +2023,7 @@
       + (y.y2 != null && Y2IDX.s2s === y.yr + 1 ? ` (${y.s2_g} games)${y.now0 != null ? ` · was ${Math.round(y.now0)}% after his rookie year` : ''}` : ` · ${y2Live(y)}`);   // Year 3 not started: the live PPG is that same season
     // (Dec 22, card audit) a class whose Years 2 and 3 are both played (settled): what he did in them, for the card and the chart's badge
     const y2ResHit = y => y.best != null && y.best >= y.mark;
-    const y2ResTxt = y => `${y.best > 0 ? `Best season in ${y.yr + 1} and ${y.yr + 2}: ${y.best.toFixed(1)} PPG${y.unit || ''} (8+ games)` : `No season of 8+ games in ${y.yr + 1} and ${y.yr + 2}`}${(w => (w != null ? ` · his odds were ${Math.round(w)}% after his rookie year` : ''))(y.now0 != null ? y.now0 : y.now)}`;
+    const y2ResTxt = y => `${y.best > 0 ? `Best season in ${ySeasons(y).replace(' or ', ' and ')}: ${y.best.toFixed(1)} PPG${y.unit || ''} (8+ games)` : `No season of 8+ games in ${ySeasons(y).replace(' or ', ' and ')}`}${(w => (w != null ? ` · his odds were ${Math.round(w)}% after his rookie year` : ''))(y.now0 != null ? y.now0 : y.now)}`;
     function youngOdds(p) {
       if (!p) return null;
       if (p.pick) { const e = pickHitOdds(p); return e == null ? null : { odds: e, src: 'pick', lbl: `pick: ${e}% hit` }; }
@@ -4872,7 +4874,7 @@
       const head = `<span class="pmn-mono text-2xl font-extrabold ${y.thin ? 'opacity-60 ' : ''}${last >= 50 ? 'text-emerald-600 dark:text-emerald-400' : last >= 25 ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400'}">${last.toFixed(1)}%</span>${dl != null ? pmnChip(dl === 0 ? 'no change' : `${dl > 0 ? '▲ +' : '▼ −'}${Math.abs(dl).toFixed(1)}`, dl > 0 ? 'up' : dl < 0 ? 'down' : 'flat') : ''}`;
       return `<div class="pmn-panel p-3.5 space-y-3">
           <div class="flex items-start justify-between gap-2">
-            <div class="min-w-0">${pmnLbl(`${yw(y, 'yr')} hit odds · ${y.mark}+ PPG`)}<div class="flex items-baseline gap-2 mt-0.5 flex-wrap">${head}</div>${held ? `<div class="text-[10.5px] ${PMN_MUT} mt-0.5">Year 2 (${y.yr + 1}): this season counts. Held at his end-of-rookie-year odds until his team's Game ${fk}.</div>` : y.yr ? `<div class="text-[10.5px] ${PMN_MUT} mt-0.5">A ${y.mark}+ season in ${y.yr + 1} or ${y.yr + 2}, not ${y.yr}</div>` : ''}${y.thin && !held ? `<div class="text-[10.5px] font-semibold text-amber-700 dark:text-amber-300 mt-0.5">Early read: ${y.gp} of ${y.k} games with a touch. The Rookies tab gives no tier until 6+ games.</div>` : ''}${p.pos === 'QB' && (y.fin || held) && y.gp >= 6 && y.gp <= 10 ? `<div class="text-[10.5px] ${PMN_MUT} mt-0.5" title="Classes 2011–2023, each class held out. Mostly QBs who took the job late (Foles, Purdy, Goff, Tagovailoa) or got hurt while playing well (Watson, Burrow); missed games count against him either way.">QBs with 6–10 rookie games: 6 of 18 reached 20+, more than their odds said (about 15%).</div>` : ''}</div>
+            <div class="min-w-0">${pmnLbl(`${yw(y, 'yr')} hit odds · ${y.mark}+ PPG`)}<div class="flex items-baseline gap-2 mt-0.5 flex-wrap">${head}</div>${held ? `<div class="text-[10.5px] ${PMN_MUT} mt-0.5">Year 2 (${y.yr + 1}): this season counts. Held at his end-of-rookie-year odds until his team's Game ${fk}.</div>` : y.yr ? `<div class="text-[10.5px] ${PMN_MUT} mt-0.5">A ${y.mark}+ season in ${ySeasons(y)}, not ${y.yr}</div>` : ''}${y.thin && !held ? `<div class="text-[10.5px] font-semibold text-amber-700 dark:text-amber-300 mt-0.5">Early read: ${y.gp} of ${y.k} games with a touch. The Rookies tab gives no tier until 6+ games.</div>` : ''}${p.pos === 'QB' && (y.fin || held) && y.gp >= 6 && y.gp <= 10 ? `<div class="text-[10.5px] ${PMN_MUT} mt-0.5" title="Classes 2011–2023, each class held out. Mostly QBs who took the job late (Foles, Purdy, Goff, Tagovailoa) or got hurt while playing well (Watson, Burrow); missed games count against him either way.">QBs with 6–10 rookie games: 6 of 18 reached 20+, more than their odds said (about 15%).</div>` : ''}</div>
             <div class="text-right pmn-mono text-xs shrink-0"><div class="font-bold">${y.ppg != null ? `${Number(y.ppg).toFixed(1)} PPG` : '—'}</div><div class="text-[10.5px] ${PMN_MUT}" title="Games with a stat line (a touch or target) out of his team's games; the Stats line counts games with an offensive snap">${y.gp != null ? `${y.gp} of ${y.k} games with a touch` : ''}${y.ppg != null ? ` · ${p.pos === 'QB' ? '6-pt TDs' : p.pos === 'TE' ? '1.5 TEP' : 'PPR'}` : ''}</div></div>
           </div>
           ${(() => { const mr = p.pos === 'RB' ? modelRow(p) : null;   // (Dec 11, Fable brief 37) a fact, not a model term; (patch 120, R39-04) under the row, full width on phones; "without a Combine forty": the flag covers any reason, not only a skip
@@ -4884,7 +4886,7 @@
           </div>
           ${pmnPriorTable(p, y)}
           ${pmnTrackLine(p, y, last)}
-          <p class="text-[10.5px] ${PMN_MUT} leading-snug">Now = his chance of a ${y.mark}+ PPG${y.unit || ''} season (8+ games) in ${yw(y, 'orLong')}${y.yr ? ` (${y.yr + 1} or ${y.yr + 2})` : ''}, ${held ? `held at his end-of-rookie-year odds until his team's Game ${fk} of Year 2, then updated with this season's games (this season counts).` : 'updated after each of his team’s games from Game 4; his rookie season never counts.'} Same mark as Profile Buckets. Before the draft = the profile model's odds of one ${MF.ever(p.pos) ? 'at any point in his career' : `in ${mf(`prospect.yrs.${p.pos}`)}`}, his rookie year included, so the two columns cover different seasons and aren't a clean before-and-after. Proj best: the middle guess for his best ${yw(y, 'yr')} season.</p>
+          <p class="text-[10.5px] ${PMN_MUT} leading-snug">Now = his chance of a ${y.mark}+ PPG${y.unit || ''} season (8+ games) in ${yw(y, 'orLong')}${y.yr ? ` (${ySeasons(y)})` : ''}, ${held ? `held at his end-of-rookie-year odds until his team's Game ${fk} of Year 2, then updated with this season's games (this season counts).` : 'updated after each of his team’s games from Game 4; his rookie season never counts.'} Same mark as Profile Buckets. Before the draft = the profile model's odds of one ${MF.ever(p.pos) ? 'at any point in his career' : `in ${mf(`prospect.yrs.${p.pos}`)}`}, his rookie year included, so the two columns cover different seasons and aren't a clean before-and-after. Proj best: the middle guess for his best ${yw(y, 'yr')} season.</p>
         </div>`;
     }
     // Year 2 / Year 3 players whose odds move with this season's games
@@ -12947,7 +12949,7 @@
       'Stats scoring': ['weekly', 'stats', 'Your league\'s own Sleeper scoring applied to weekly stats (matches Sleeper on about 99.5% of player-weeks this season).'],
       'Projections': ['weekly', 'stats', 'Proj mixes Sleeper and our model: 57.5% of close start / sit pairs in the right order in tests, against Sleeper\'s 56.4%.'],
       [mf('rookie.name')]: ['models', 'rookies', `Live odds that a rookie has a hit season in ${mf('rookie.or')}, updated after every team game.`],
-      'Prospect Models': ['models', 'pros', `Pre-draft odds of a big season for every drafted WR / RB / TE / QB, tiered ${MF.TIERS[0]} to ${MF.TIERS[MF.TIERS.length - 1]}.`],
+      'Prospect Models': ['models', 'pros', `Pre-draft odds of a big season for every drafted WR / RB / TE / QB, tiered ${MF.TIERS[0] || '…'} to ${MF.TIERS[MF.TIERS.length - 1] || '…'}.`],
       'Projected best two seasons': ['models', 'pros', 'A PPG number for his best two of Years 1–3, mostly from draft capital.'],
       'Roster room': ['team', 'league', 'Who has more players and rookies than spots before next season, and who\'s good enough to be missed.'],
       'A league that renews': ['team', 'league', 'A renewed league has a new ID. The site finds it and keeps your settings and this year\'s picks.'],
