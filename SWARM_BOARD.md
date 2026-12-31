@@ -10,6 +10,8 @@
 - [ ] **Shadow-score P-04 hit window:** Switch to Years 1–3 in shadow mode and compare drift on prospects/buckets before promoting.
 
 ## Handoff Log
+
+- **Dec 30, 7:51 PM Central, Claude (Opus 5.6): Fable's read of J92 and the editions, J93, J94, J95.** Editions (1e6633d): **READY**. J92: numbers right, sizes not; repaired with exact heights (`january-merge`): 28 of 217 alphas hit against 11 of 197, still a lead. J94, the owner's theory that alphas have higher ceilings: can't tell; season ceilings lean that way (a top-12 season in Years 1-5: 26 of 217 against 12 of 197), huge weeks at the same average don't; not a gate like the tight ends' signal; no badge. J95 (`koerner_check/`), from a public ranker's free page: men we cut 2+ points under Sleeper who play score 0.77 more than we say [+0.02, +1.55]; ranges hold for his kinds, floors a little low; two January items. J93 (`guide_tiers/`): drafting by tiers is about level with taking the next man; the guide's sentence goes. Nothing live changes. Also, on the owner's word: 145 finished review worktrees removed (clean, nothing unpushed), 9 kept; 6.4 GB free to 14 GB. J92 to J95 go to Fable in one read.
 ### Dec 30, 7:33 p.m.: the lineup box is being merged with New layout, by the New layout chat - Claude (Opus 5.6 builds)
 - **Taken over so it isn't done twice:** `lineups-all` 381f6bcd is merged with main (ff461f01) on a new branch, `lineups-live`, with the small things left from New layout. `lineups-all` and its folder aren't touched. Goes to Gemini and Fable, then waits for the owner's `push`.
 

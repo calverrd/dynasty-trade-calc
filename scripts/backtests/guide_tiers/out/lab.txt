@@ -1,0 +1,23 @@
+J93. Two draft rules against taking the next man in the tab's order, points a week, simulated drafts and real seasons 2012-2026 (15; 2026 is Weeks 1-15), 200 drafts a slot. In brackets after a number: the order's own.
+
+THE LOOK. Calls and curves from the other 14 seasons
+  tiers                +0.71 [95% -0.94, +2.36] -> about level
+      12-team PPR, 1 flex        +0.84 [-0.89, +2.56], ahead in 10 of 15 | first 16% (16%) | picks it changes 17% | QB RB WR TE 1.9 4.4 4.9 1.8 (1.8 4.6 4.8 1.7)
+      10-team half PPR, 3 flex   +0.58 [-1.21, +2.36], ahead in 8 of 15 | first 19% (19%) | picks it changes 15% | QB RB WR TE 2.0 5.2 5.9 1.9 (2.0 5.2 5.9 1.9)
+  what waiting costs   +0.50 [95% -0.80, +1.81] -> about level
+      12-team PPR, 1 flex        +0.61 [-0.89, +2.11], ahead in 9 of 15 | first 17% (16%) | picks it changes 25% | QB RB WR TE 1.9 4.2 5.0 1.9 (1.8 4.6 4.8 1.7)
+      10-team half PPR, 3 flex   +0.40 [-0.92, +1.72], ahead in 11 of 15 | first 19% (19%) | picks it changes 24% | QB RB WR TE 2.0 5.4 5.6 2.0 (2.0 5.2 5.9 1.9)
+  a coin               -0.76 [95% -1.81, +0.30] -> about level (no rule)
+      12-team PPR, 1 flex        -0.72 [-1.83, +0.39], ahead in 5 of 15 | first 14% (16%) | picks it changes 45% | QB RB WR TE 1.8 4.6 4.8 1.7 (1.8 4.6 4.8 1.7)
+      10-team half PPR, 3 flex   -0.79 [-1.88, +0.30], ahead in 7 of 15 | first 17% (19%) | picks it changes 42% | QB RB WR TE 2.0 5.3 5.8 1.9 (2.0 5.2 5.9 1.9)
+
+Report only: calls and curves from earlier seasons only, 2016-2026 (11)
+  tiers                -0.29 [95% -1.87, +1.29] -> about level
+      12-team PPR, 1 flex        -0.19 [-1.57, +1.20], ahead in 5 of 11 | first 15% (18%) | picks it changes 17% | QB RB WR TE 1.8 4.4 5.0 1.8 (1.8 4.7 4.8 1.7)
+      10-team half PPR, 3 flex   -0.39 [-2.47, +1.69], ahead in 3 of 11 | first 16% (20%) | picks it changes 15% | QB RB WR TE 2.0 5.1 6.0 1.9 (1.9 5.3 5.9 1.9)
+  what waiting costs   -0.03 [95% -1.93, +1.86] -> about level
+      12-team PPR, 1 flex        +0.13 [-1.73, +1.99], ahead in 6 of 11 | first 18% (18%) | picks it changes 25% | QB RB WR TE 1.8 3.9 5.5 1.8 (1.8 4.7 4.8 1.7)
+      10-team half PPR, 3 flex   -0.20 [-2.21, +1.81], ahead in 5 of 11 | first 18% (20%) | picks it changes 24% | QB RB WR TE 2.0 5.1 6.0 2.0 (1.9 5.3 5.9 1.9)
+  a coin               -1.86 [95% -3.38, -0.34] -> worse (no rule)
+      12-team PPR, 1 flex        -1.74 [-3.36, -0.11], ahead in 3 of 11 | first 12% (18%) | picks it changes 45% | QB RB WR TE 1.8 4.6 4.8 1.8 (1.8 4.7 4.8 1.7)
+      10-team half PPR, 3 flex   -1.99 [-3.50, -0.47], ahead in 3 of 11 | first 14% (20%) | picks it changes 42% | QB RB WR TE 1.9 5.3 5.9 1.9 (1.9 5.3 5.9 1.9)

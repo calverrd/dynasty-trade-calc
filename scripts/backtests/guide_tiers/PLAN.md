@@ -35,3 +35,11 @@ Report only: the same with calls from earlier seasons only, 2016-2026.
 
 ## Files
 `look.c` (the tab's `draft_sim.c` with the rules added), `lab.py --selftest`, `--power`, `--run` once: `out/lab.txt`.
+
+## Result (run once, Dec 30 2026, on 95ed77a2; out/lab.txt)
+**About level, both rules, in both views.** Points a week against taking the next man in the order, both shapes together:
+- **Tiers +0.71** [95% -0.94, +2.36]; from earlier seasons only, 2016-2026, **-0.29** [-1.87, +1.29].
+- **What waiting costs +0.50** [-0.80, +1.81]; from earlier seasons only -0.03 [-1.93, +1.86].
+- A coin between the same men -0.76 [-1.81, +0.30] and -1.86 [-3.38, -0.34]. So the two rules know something a coin doesn't, but not more than the order already does.
+
+**What the guide does:** the sentence "When a tier is about to run out, take from it" goes, as filed. Tiers stay as a picture. The plan by round goes by the order: who is likely to be there at your picks, and who the next man would be. The draft board's "what waiting costs" line can stay as the fact it is.
