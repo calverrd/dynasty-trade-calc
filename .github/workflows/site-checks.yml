@@ -247,6 +247,11 @@ jobs:
           SELFTEST: "1"
         run: node tests/site/prices.mjs run check_calc_tests.mjs
 
+      # the trade card's "Ask for this" (Dec 31): the pick it names is clicked on a few hundred made-up trades, and the card has to read what the line said
+      - name: The pick to ask for does what the card says
+        if: ${{ !cancelled() }}
+        run: node tests/site/prices.mjs run check_flip_ask.mjs
+
       # the Prospects 2.0 odds at a moved pick (Dec 30): the page's sums against the model's own answers, and what moves when one pick does
       - name: Prospects 2.0 odds at a moved pick
         if: ${{ !cancelled() }}
