@@ -25,3 +25,12 @@ Beside it, no rule: what the shown number said and what happened for the quarter
 part changes some number by more than 0.05, and a missing season stops it.
 
 **Where I'd look hardest for my own error:** the 10-yard cut; a back's games without a carry or a target aren't counted; the four parts go together (a good offense lifts them all), so each worth is "of two backs level on the rest".
+
+## Result (Dec 31 2026, one run; `out/run.txt`)
+
+**It doesn't help the projection. Nothing changes.**
+
+- Part B, on the shown number, 2022-2025, 3,090 backs' games: squared error +0.1912 [99.375% +0.0295, +0.3422] (point difference; range by bootstrap), so worse, and lower in 0 of 4 seasons; 2026 Weeks 1-15 -0.0405 (637 rows).
+  Beside it, the quarter of games by the backs with the most of each part: catches shown 14.73, did 14.83; long runs 14.79 and 14.78; near the goal line 14.21 and 14.29 (773 rows each). No second form on these seasons.
+- Part A, 2011-2025, 697 backs' seasons in 15 seasons: one point a game of it in Weeks 1-9 is worth, in points a game from Week 10 on, catches +0.70 [95% +0.59, +0.81], long runs +0.67 [+0.45, +0.89], near the goal line +0.32
+  [+0.13, +0.49], other runs +1.45 [+1.15, +1.74] (they stand for his carries). They repeat at 0.63, 0.48, 0.38 and 0.65. Catches less long runs: +0.03 [-0.22, +0.28], so long runs don't fade faster than catches.

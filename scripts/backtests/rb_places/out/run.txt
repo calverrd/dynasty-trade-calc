@@ -1,0 +1,18 @@
+# J118: a back by where his points come from; 2026-12-31 18:05Z; plays of 2011-2025 and 2026 through Week 15
+
+## A. What a point of each kind is worth later the same season (2011-2025, 15 seasons, 697 backs' seasons; Weeks 1-9 against Weeks 10 on; points a game)
+catches: repeats at 0.63; one point of it is worth +0.70 a game later [95% +0.59, +0.81]; its own part keeps 0.62 of itself
+long runs: repeats at 0.48; one point of it is worth +0.67 a game later [95% +0.45, +0.89]; its own part keeps 0.52 of itself
+near the goal line: repeats at 0.38; one point of it is worth +0.32 a game later [95% +0.13, +0.49]; its own part keeps 0.41 of itself
+other runs: repeats at 0.65; one point of it is worth +1.45 a game later [95% +1.15, +1.74]; its own part keeps 0.75 of itself
+a point from catches less a point from long runs: +0.03 [95% -0.22, +0.28] (point difference; range by bootstrap over seasons)
+
+## B. Does it help the shown number (2022-2025, Weeks 2 on, backs shown 6+)
+   shown rows 28132, no stat line that week so no opponent here 2660 (9.5%)
+   3727 rows, 21 with no play before that week: the average back's parts
+T1: 3090 rows; catches x +0.06, long runs x -0.01, near the goal line x -0.09; squared error +0.1912 [99.375% +0.0295, +0.3422] (point difference; range by bootstrap), lower in 0 of 4; 2026 -0.0405 (637 rows); moves 0.10 points on average -> does not pass
+
+   Beside it, no rule: the shown number and what happened, by how much of each part he had so far
+   catches: most (6.4 a game) shown 14.73, did 14.83 (773); least (2.4) shown 9.57, did 9.52 (773)
+   long runs: most (4.1 a game) shown 14.79, did 14.78 (773); least (1.1) shown 9.27, did 9.08 (773)
+   near the goal line: most (3.1 a game) shown 14.21, did 14.29 (773); least (0.6) shown 10.21, did 10.40 (773)

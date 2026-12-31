@@ -408,6 +408,10 @@ The rookie drafts of 2025 and 2026 in the same public 12-team superflex leagues,
   backs' runs, backs' catches, and receivers and tight ends over the middle or to the sides (a stand-in for slot and outside), as added inputs to the shown number; 2022-2025, 2026 Weeks 1-15 as a used veto; **k = 3**, in one
   family of 7 with J116, 99.29% ranges. **None passes:** backs +0.0387 [-0.0326, +0.1166], receivers +0.1031 [+0.0014, +0.2010] (worse), tight ends +0.1700 [-0.0153, +0.3890]; lower in 0, 0 and 1 of 4 seasons. No second
   form on these seasons. Beside it, 2011-2025: a point of such a number, unshrunk, is worth 0.26 to 0.38 of a point that week.
+- **J118, Dec 31 2026, a back by where his points come from (the owner's question; scripts/backtests/rb_places/PLAN.md on `cuts-january`; filed with its code before its run, 665cb7cf).** His points a game so far from catches,
+  runs of 10+ yards and carries from inside the 10, as added inputs to the shown number; 2022-2025, 2026 Weeks 1-15 as a used veto; **k = 1**, in one family of 8 with J116 and J117, 99.375% range. **Doesn't pass:** +0.1912
+  [+0.0295, +0.3422] (worse), lower in 0 of 4 seasons. No second form on these seasons. Beside it, 2011-2025: a point a game of each in Weeks 1-9 is worth 0.70 (catches), 0.67 (long runs) and 0.32 (near the goal line) from
+  Week 10 on.
 
 ## Role Forecast windows 2016-2025 (its own dataset; section started Dec 21 2026, scored in 2026)
 - Earlier: v2 blend; Lab 55 (xFP as an input); Lab 57 (WR curve); role_util_lab (HV, EFF, STAB, ALL); last-season PPG (Dec 9-10).
