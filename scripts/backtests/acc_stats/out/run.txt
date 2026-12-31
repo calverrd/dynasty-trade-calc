@@ -1,0 +1,205 @@
+J97, the real run, on commit f2f6ef81
+
+Points: a game, less similar men on the same chart that week. Prices: share that beat similar men, less 50, in points of %.
+
+Look 1. "TD-lucky (sell)", the list of six: scores less than men with his points a game
+   => HOLDS
+   next 6 games: -1.26 [strict -1.92, -0.57; plain 90% -1.65, -0.86], 1068 places, 367 men, 15 of 15 seasons its way; by position QB -1.13 (204), RB -1.17 (247), TE -1.55 (279), WR -1.16 (338)
+      by season 11:-0.87 12:-1.40 13:-0.93 14:-1.74 15:-1.87 16:-0.11 17:-1.61 18:-1.08 19:-2.31 20:-0.24 21:-0.79 22:-1.85 23:-1.39 24:-1.62 25:-1.09
+   rest of the season: -1.23 [strict -1.92, -0.53; plain 90% -1.63, -0.83], 1068 places, 367 men, 15 of 15 seasons its way; by position QB -1.02 (204), RB -1.16 (247), TE -1.58 (279), WR -1.12 (338)
+      by season 11:-1.31 12:-1.31 13:-0.96 14:-1.44 15:-1.88 16:-0.31 17:-1.64 18:-0.99 19:-2.59 20:-0.33 21:-0.13 22:-1.69 23:-1.27 24:-1.42 25:-1.23
+
+Look 2. "Due for TDs (buy)", the list of six: scores more than men with his points a game
+   => HOLDS
+   next 6 games: +0.87 [strict +0.26, +1.54; plain 90% +0.50, +1.26], 1361 places, 422 men, 15 of 15 seasons its way; by position QB +0.67 (251), RB +0.42 (334), TE +0.62 (379), WR +1.61 (397)
+      by season 11:+0.35 12:+0.56 13:+0.22 14:+1.08 15:+0.10 16:+2.32 17:+2.16 18:+0.87 19:+0.37 20:+0.75 21:+1.03 22:+1.16 23:+0.80 24:+0.24 25:+1.04
+   rest of the season: +0.74 [strict +0.11, +1.40; plain 90% +0.37, +1.13], 1361 places, 422 men, 13 of 15 seasons its way; by position QB +0.70 (251), RB +0.28 (334), TE +0.63 (379), WR +1.27 (397)
+      by season 11:+0.24 12:+0.65 13:-0.32 14:+0.91 15:+0.18 16:+2.11 17:+1.73 18:+0.93 19:+0.47 20:+0.66 21:+0.94 22:+1.24 23:+0.77 24:-0.29 25:+0.92
+
+Look 3. "TD-lucky (sell)", the list of six: his price falls behind similar men's
+   => can't tell, leans neither way
+   6 weeks: +3 [strict -9, +15; plain 90% -4, +10], 358 places, 128 men, 4 of 6 seasons its way; by position QB +3 (57), RB -1 (117), TE +7 (43), WR +5 (141)
+      by season 20:-3 21:-2 22:+9 23:+16 24:-3 25:-2
+   6 months: +4 [strict -6, +15; plain 90% -2, +11], 376 places, 136 men, 1 of 6 seasons its way; by position QB +2 (61), RB -2 (123), TE +0 (46), WR +12 (146)
+      by season 20:+11 21:+6 22:+7 23:+7 24:+4 25:-3
+
+Look 4. "Due for TDs (buy)", the list of six: his price gets ahead of similar men's
+   => can't tell, leans neither way
+   6 weeks: -5 [strict -15, +7; plain 90% -11, +2], 325 places, 130 men, 1 of 6 seasons its way; by position QB -20 (38), RB -1 (125), TE +17 (35), WR -9 (127)
+      by season 20:+4 21:-2 22:-4 23:-10 24:-8 25:-1
+   6 months: -14 [strict -28, +5; plain 90% -23, -3], 339 places, 139 men, 1 of 6 seasons its way; by position QB -18 (41), RB -13 (130), TE +0 (38), WR -17 (130)
+      by season 20:-17 21:+8 22:-22 23:-20 24:-23 25:-7
+
+Look 5. ▲ Over: scores less than men with his points a game
+   => HOLDS
+   next 6 games: -1.40 [strict -2.38, -0.24; plain 90% -2.02, -0.71], 563 places, 224 men, 12 of 13 seasons its way; by position QB -0.25 (60), RB +0.08 (118), TE -1.65 (58), WR -2.09 (327)
+      by season 13:-1.45 14:-2.21 15:-1.76 16:-0.15 17:-1.69 18:-2.04 19:-2.63 20:+0.90 21:-1.94 22:-1.27 23:-0.89 24:-2.30 25:-1.20
+   rest of the season: -1.35 [strict -2.38, -0.28; plain 90% -1.96, -0.73], 563 places, 224 men, 12 of 13 seasons its way; by position QB +0.05 (60), RB -0.06 (118), TE -1.72 (58), WR -2.01 (327)
+      by season 13:-1.28 14:-1.83 15:-1.64 16:-0.48 17:-1.49 18:-1.92 19:-3.14 20:+0.41 21:-0.93 22:-1.30 23:-0.88 24:-2.22 25:-1.18
+
+Look 6. ▼ Under: scores more than men with his points a game
+   => can't tell, leans its way
+   next 6 games: +0.81 [strict -0.33, +1.99; plain 90% +0.12, +1.49], 528 places, 228 men, 10 of 13 seasons its way; by position QB +0.83 (136), RB +0.80 (101), TE -0.17 (44), WR +0.98 (247)
+      by season 13:-0.11 14:+1.58 15:+1.26 16:+1.19 17:+1.56 18:+0.55 19:+1.44 20:-1.71 21:+0.14 22:+1.56 23:-0.35 24:+1.04 25:+3.35
+   rest of the season: +0.69 [strict -0.55, +2.00; plain 90% -0.06, +1.44], 528 places, 228 men, 10 of 13 seasons its way; by position QB +0.89 (136), RB +0.67 (101), TE -0.25 (44), WR +0.75 (247)
+      by season 13:-0.42 14:+1.46 15:+1.39 16:+0.93 17:+1.32 18:+0.89 19:+1.67 20:-1.95 21:+0.01 22:+1.37 23:-0.80 24:+0.60 25:+3.79
+
+Look 7. ▲ Over: his price falls behind similar men's
+   => can't tell, leans against
+   6 weeks: +12 [strict -2, +25; plain 90% +4, +19], 251 places, 96 men, 0 of 6 seasons its way; by position QB +12 (21), RB +7 (68), TE +20 (15), WR +13 (147)
+      by season 20:+23 21:+15 22:+15 23:+16 24:+0 25:+14
+   6 months: +17 [strict +3, +29; plain 90% +9, +24], 264 places, 102 men, 0 of 6 seasons its way; by position QB +7 (21), RB +17 (73), TE +19 (16), WR +18 (154)
+      by season 20:+21 21:+18 22:+5 23:+24 24:+17 25:+17
+
+Look 8. ▼ Under: his price gets ahead of similar men's
+   => RUNS AGAINST
+   6 weeks: -21 [strict -33, -1; plain 90% -29, -11], 163 places, 63 men, 1 of 6 seasons its way; by position QB -18 (40), RB -21 (49), TE -25 (4), WR -23 (70)
+      by season 20:+17 21:-22 22:-19 23:-28 24:-15 25:-25
+   6 months: -21 [strict -35, +3; plain 90% -30, -8], 166 places, 64 men, 0 of 6 seasons its way; by position QB -5 (42), RB -36 (49), TE -25 (4), WR -20 (71)
+      by season 20:-6 21:-22 22:-24 23:-32 24:-20 25:+0
+
+Look 9. "Cheap for the opportunity", the list of six: his price gets ahead of men at his price
+   => HOLDS
+   6 weeks: +10 [strict +0, +20; plain 90% +4, +15], 470 places, 154 men, 6 of 6 seasons its way; by position QB +17 (89), RB +12 (127), TE +10 (108), WR +2 (146)
+      by season 20:+17 21:+4 22:+5 23:+9 24:+13 25:+17
+   6 months: +3 [strict -14, +19; plain 90% -7, +13], 486 places, 163 men, 4 of 6 seasons its way; by position QB +9 (91), RB +6 (133), TE +0 (110), WR -1 (152)
+      by season 20:+9 21:-17 22:-4 23:+9 24:+17 25:+11
+
+Look 10. "Pricey for the opportunity", the list of six: his price falls behind men at his price
+   => can't tell, leans neither way
+   6 weeks: -2 [strict -16, +11; plain 90% -10, +6], 505 places, 109 men, 4 of 6 seasons its way; by position QB -3 (145), RB +1 (137), TE +1 (69), WR -5 (154)
+      by season 20:-6 21:+1 22:-3 23:+14 24:-17 25:-4
+   6 months: +8 [strict -6, +23; plain 90% -1, +17], 526 places, 120 men, 1 of 6 seasons its way; by position QB +3 (151), RB +18 (142), TE +8 (73), WR +4 (160)
+      by season 20:+14 21:+12 22:+3 23:+24 24:-5 25:+1
+
+Look 11. Cheap: scores more than men at his price (points a game alone would do this too: see the reports)
+   => HOLDS
+   next 6 games: +2.11 [strict +0.76, +3.61; plain 90% +1.26, +2.97], 411 places, 141 men, 6 of 6 seasons its way; by position QB +1.04 (78), RB +2.78 (116), TE +2.04 (104), WR +2.20 (113)
+      by season 20:+1.19 21:+1.08 22:+1.46 23:+2.76 24:+1.77 25:+3.68
+   rest of the season: +1.91 [strict +0.60, +3.34; plain 90% +1.07, +2.75], 411 places, 141 men, 6 of 6 seasons its way; by position QB +1.06 (78), RB +2.53 (116), TE +1.98 (104), WR +1.80 (113)
+      by season 20:+1.01 21:+0.86 22:+1.33 23:+2.41 24:+1.78 25:+3.39
+
+Look 12. Pricey: scores less than men at his price (points a game alone would do this too: see the reports)
+   => can't tell, leans neither way
+   next 6 games: -0.41 [strict -1.50, +0.87; plain 90% -1.07, +0.34], 507 places, 107 men, 4 of 6 seasons its way; by position QB -0.18 (139), RB -0.37 (143), TE -0.36 (83), WR -0.70 (142)
+      by season 20:+2.16 21:+0.08 22:-1.45 23:-0.40 24:-0.56 25:-0.24
+   rest of the season: -0.37 [strict -1.46, +0.82; plain 90% -1.05, +0.34], 507 places, 107 men, 4 of 6 seasons its way; by position QB -0.26 (139), RB -0.14 (143), TE -0.58 (83), WR -0.59 (142)
+      by season 20:+1.56 21:+0.16 22:-1.49 23:-0.29 24:-0.50 25:-0.14
+
+Look 13. "Rising roles", the list of six: scores more than men with his points a game
+   => HOLDS
+   next 4 games: +0.68 [strict +0.03, +1.39; plain 90% +0.29, +1.11], 1145 places, 559 men, 13 of 15 seasons its way; by position QB +0.79 (198), RB +0.85 (318), TE +0.64 (300), WR +0.50 (329)
+      by season 11:+1.56 12:+0.32 13:+1.61 14:+0.57 15:+0.33 16:+0.41 17:+1.89 18:+0.29 19:-0.51 20:+0.70 21:-0.62 22:+0.50 23:+0.68 24:+1.34 25:+1.31
+   next 6 games: +0.59 [strict -0.05, +1.23; plain 90% +0.21, +0.97], 1117 places, 551 men, 13 of 15 seasons its way; by position QB +0.49 (193), RB +0.59 (307), TE +0.67 (293), WR +0.58 (324)
+      by season 11:+1.50 12:+0.11 13:+1.49 14:+0.64 15:+0.10 16:+0.57 17:+1.53 18:+0.25 19:-0.80 20:+0.97 21:-0.54 22:+0.64 23:+0.88 24:+0.46 25:+1.07
+
+Look 14. "Fading roles", the list of six: scores less than men with his points a game
+   => can't tell, leans neither way
+   next 4 games: -0.42 [strict -1.20, +0.28; plain 90% -0.86, +0.01], 1048 places, 514 men, 11 of 15 seasons its way; by position QB -0.62 (188), RB -1.31 (281), TE +0.50 (268), WR -0.28 (311)
+      by season 11:-1.11 12:-0.65 13:-0.29 14:-1.37 15:-0.22 16:-0.76 17:-0.23 18:+0.18 19:-2.64 20:+0.35 21:-0.17 22:+1.00 23:+0.37 24:-0.61 25:-0.15
+   next 6 games: -0.27 [strict -0.98, +0.43; plain 90% -0.68, +0.14], 1003 places, 496 men, 8 of 15 seasons its way; by position QB -0.34 (177), RB -1.14 (271), TE +0.50 (257), WR -0.09 (298)
+      by season 11:-1.28 12:-0.48 13:+0.03 14:-1.15 15:+0.04 16:-0.90 17:-0.46 18:+0.21 19:-1.74 20:+0.72 21:-0.26 22:+1.04 23:+0.60 24:-0.55 25:+0.21
+
+Look 15. "Waiver Breakouts", the box of ten: scores more than other free men with his points a game
+   => can't tell, leans its way
+   next 4 games: +0.86 [strict -0.01, +1.83; plain 90% +0.34, +1.42], 347 places, 196 men, 14 of 15 seasons its way; by position QB -3.05 (4), RB +0.34 (48), TE +1.09 (146), WR +0.91 (149)
+      by season 11:+0.02 12:+1.12 13:+1.81 14:+1.53 15:+0.44 16:+2.79 17:+0.60 18:+0.86 19:+0.79 20:+0.47 21:+2.21 22:+0.71 23:+1.09 24:+0.54 25:-0.75
+   next 6 games: +1.07 [strict +0.21, +1.99; plain 90% +0.54, +1.61], 325 places, 186 men, 14 of 15 seasons its way; by position QB +0.54 (3), RB +0.61 (42), TE +1.20 (139), WR +1.10 (141)
+      by season 11:+0.39 12:+1.91 13:+1.90 14:+2.00 15:+0.17 16:+2.30 17:+0.67 18:+0.96 19:+1.28 20:+0.40 21:+1.53 22:+1.42 23:+1.51 24:+0.48 25:-0.48
+
+
+REPORTS, no verdict (plain 90% ranges)
+ Next 6 games against men with the same points a game AND the same expected points a game (is the TD view more than the ± xFP column?)
+   TD-lucky: -0.72 [-1.33, -0.11], 428 places, 5 of 15 seasons up
+   Due for TDs: +0.03 [-0.48, +0.57], 684 places, 8 of 15 seasons up
+ Next 4 games against men with the same season AND last-4 points a game (is momentum more than his recent points?)
+   Rising: +0.32 [-0.08, +0.74], 677 places, 10 of 15 seasons up
+   Fading: -0.07 [-0.56, +0.39], 662 places, 7 of 15 seasons up
+ Next 6 games against men with the same price AND points a game (is cheap / pricey more than points beside price?)
+   Cheap: +0.21 [-0.95, +1.30], 189 places, 3 of 6 seasons up
+   Pricey: +0.56 [-0.19, +1.38], 280 places, 5 of 6 seasons up
+ The Waiver Breakouts with deeper leagues' free men (past QB 53, RB 92, WR 118, TE 50), next 4 games
+   listed: -0.16 [-1.19, +1.05], 46 places, 7 of 13 seasons up
+ Prices: the men nobody flagged, by the same count (should be about 0)
+   td, 6 weeks: -1 [-3, +1], 3374 places, 2 of 6 seasons up
+   td, 6 months: +0 [-2, +3], 3537 places, 3 of 6 seasons up
+   marks, 6 weeks: -0 [-2, +2], 2586 places, 2 of 6 seasons up
+   marks, 6 months: -0 [-3, +3], 2714 places, 4 of 6 seasons up
+   value, 6 weeks: +0 [-1, +2], 4775 places, 4 of 6 seasons up
+   value, 6 months: +0 [-2, +2], 4983 places, 4 of 6 seasons up
+ Prices of the cheap and the pricey against men of the same price and age
+   Cheap, 6 weeks: +14 [+6, +22], 229 places, 6 of 6 seasons up
+   Cheap, 6 months: +7 [-5, +18], 240 places, 5 of 6 seasons up
+   Pricey, 6 weeks: -8 [-17, +0], 344 places, 1 of 6 seasons up
+   Pricey, 6 months: -6 [-17, +5], 359 places, 2 of 6 seasons up
+ Middle price change against similar men
+   TD-lucky, 6 weeks: +2%
+   TD-lucky, 6 months: +3%
+   Due, 6 weeks: -3%
+   Due, 6 months: -12%
+   Over, 6 weeks: +5%
+   Over, 6 months: +17%
+   Under, 6 weeks: -10%
+   Under, 6 months: -28%
+   Cheap, 6 weeks: +14%
+   Cheap, 6 months: +5%
+   Pricey, 6 weeks: -1%
+   Pricey, 6 months: +5%
+ Left out for playing too few games after (flagged / the rest of the chart), next 6 games: td high 14% / 11%; td low 13% / 11%; marks high 8% / 10%; marks low 15% / 10%; mom high 8% / 9%; mom low 14% / 9%
+
+
+4. WOPR and target share, WRs and TEs on the chart (6%+ of targets, 3+ games). Each measure's own line, learned on earlier seasons; the average miss in points a game, 2014-2025
+   next 4 weeks, WR (6030 men-weeks, 462 men): points a game 3.625, xFP a game 3.632, targets a game 3.683, target share 3.693, WOPR 3.756
+   next 4 weeks, TE (2361 men-weeks, 191 men): xFP a game 3.053, points a game 3.069, targets a game 3.070, target share 3.082, WOPR 3.085
+   next 4 weeks, both (8391 men-weeks, 653 men): points a game 3.469, xFP a game 3.469, targets a game 3.510, target share 3.521, WOPR 3.568
+   next 4 weeks, both, after Week 4 (1553 men-weeks, 529 men): xFP a game 3.517, targets a game 3.543, target share 3.575, points a game 3.598, WOPR 3.632
+   rest of the season, WR (6164 men-weeks, 453 men): points a game 3.063, xFP a game 3.105, target share 3.153, targets a game 3.159, WOPR 3.214
+   rest of the season, TE (2428 men-weeks, 189 men): xFP a game 2.525, targets a game 2.537, WOPR 2.548, target share 2.548, points a game 2.561
+   rest of the season, both (8592 men-weeks, 642 men): points a game 2.921, xFP a game 2.941, target share 2.982, targets a game 2.983, WOPR 3.026
+   rest of the season, both, after Week 4 (1636 men-weeks, 539 men): xFP a game 2.826, target share 2.862, targets a game 2.880, points a game 2.901, WOPR 2.908
+   rank match inside a week and position (Spearman, average of weeks): next 4 weeks: WOPR 0.590, target share 0.595, points a game 0.609, xFP a game 0.607, targets a game 0.597; rest of the season: WOPR 0.648, target share 0.651, points a game 0.665, xFP a game 0.664, targets a game 0.656
+
+Look 16. "WOPR ... with target share, the best early-season predictor of later PPG": it has to beat the other three
+   next 4 weeks, against points a game: closer by -0.099 [strict -0.191, -0.006], 2 of 12 seasons  <- it is worse
+   next 4 weeks, against xFP a game: closer by -0.099 [strict -0.179, -0.013], 2 of 12 seasons  <- it is worse
+   next 4 weeks, against targets a game: closer by -0.057 [strict -0.132, +0.016], 2 of 12 seasons  <- not shown
+   rest of the season, against points a game: closer by -0.105 [strict -0.233, +0.027], 1 of 12 seasons  <- not shown
+   rest of the season, against xFP a game: closer by -0.085 [strict -0.192, +0.036], 2 of 12 seasons  <- not shown
+   rest of the season, against targets a game: closer by -0.043 [strict -0.146, +0.072], 3 of 12 seasons  <- not shown
+   => NOT THE BEST
+
+Look 17. "Target share: best predictor of rest-of-season PPG": it has to beat the other four
+   next 4 weeks, against points a game: closer by -0.053 [strict -0.148, +0.045], 4 of 12 seasons  <- not shown
+   next 4 weeks, against xFP a game: closer by -0.052 [strict -0.129, +0.028], 2 of 12 seasons  <- not shown
+   next 4 weeks, against targets a game: closer by -0.011 [strict -0.075, +0.053], 4 of 12 seasons  <- not shown
+   next 4 weeks, against WOPR: closer by +0.046 [strict +0.004, +0.085], 11 of 12 seasons
+   rest of the season, against points a game: closer by -0.061 [strict -0.190, +0.067], 2 of 12 seasons  <- not shown
+   rest of the season, against xFP a game: closer by -0.041 [strict -0.141, +0.065], 3 of 12 seasons  <- not shown
+   rest of the season, against targets a game: closer by +0.001 [strict -0.078, +0.087], 4 of 12 seasons  <- not shown
+   rest of the season, against WOPR: closer by +0.044 [strict -0.012, +0.100], 9 of 12 seasons  <- not shown
+   => NOT THE BEST
+
+
+5. The ≈ PPG (Role Forecast), after every game, against his next 1-4 games, 2016-2025: 48448 forecasts, 1315 men (classes to 2023; 2367 rows of later classes left unread). My 2025 fit and the page's own weights agree at 0.9996; the form was picked on 2013-2019, so 2020-2025 is the clean half
+   all: RB (12875) forecast 3.27, points a game 3.64, line on points 3.56; TE (13804) forecast 2.00, points a game 2.24, line on points 2.26; WR (21769) forecast 2.95, points a game 3.37, line on points 3.23
+   2020-2025: RB (7696) forecast 3.21, points a game 3.57, line on points 3.49; TE (8443) forecast 1.95, points a game 2.17, line on points 2.22; WR (13144) forecast 2.92, points a game 3.32, line on points 3.22
+   he or the forecast at 8+: RB (6490) forecast 3.87, points a game 4.51, line on points 4.18; TE (2820) forecast 3.19, points a game 3.93, line on points 3.59; WR (9786) forecast 3.66, points a game 4.40, line on points 3.98
+   after 1-3 games: RB (3730) forecast 3.20, points a game 3.94, line on points 3.65; TE (3625) forecast 1.91, points a game 2.46, line on points 2.41; WR (5966) forecast 2.72, points a game 3.68, line on points 3.33
+   after 4-8: RB (4887) forecast 3.20, points a game 3.42, line on points 3.41; TE (5163) forecast 1.93, points a game 2.08, line on points 2.14; WR (8251) forecast 2.92, points a game 3.17, line on points 3.10
+   after 9+: RB (4258) forecast 3.43, points a game 3.64, line on points 3.68; TE (5016) forecast 2.17, points a game 2.25, line on points 2.28; WR (7552) forecast 3.20, points a game 3.31, line on points 3.31
+   rank match inside a week (Spearman): RB forecast 0.756, points a game 0.717; TE forecast 0.774, points a game 0.735; WR forecast 0.770, points a game 0.733
+
+Look 18. The ≈ PPG is closer than his season points a game, at all three positions
+   RB: closer by +0.377 [strict +0.249, +0.505], 10 of 10 seasons (+0.30 +0.47 +0.33 +0.46 +0.31 +0.46 +0.54 +0.27 +0.35 +0.21)
+   TE: closer by +0.243 [strict +0.166, +0.315], 10 of 10 seasons (+0.29 +0.28 +0.23 +0.31 +0.30 +0.28 +0.23 +0.21 +0.18 +0.12)
+   WR: closer by +0.418 [strict +0.318, +0.523], 10 of 10 seasons (+0.38 +0.30 +0.56 +0.56 +0.49 +0.39 +0.44 +0.31 +0.37 +0.40)
+   => HOLDS
+
+Look 19. The ≈ PPG is closer than a line on his season points a game, at all three positions
+   RB: closer by +0.299 [strict +0.206, +0.389], 10 of 10 seasons (+0.21 +0.33 +0.32 +0.43 +0.14 +0.31 +0.38 +0.32 +0.27 +0.26)
+   TE: closer by +0.259 [strict +0.197, +0.321], 10 of 10 seasons (+0.26 +0.22 +0.25 +0.22 +0.23 +0.26 +0.28 +0.31 +0.34 +0.20)
+   WR: closer by +0.285 [strict +0.216, +0.358], 10 of 10 seasons (+0.21 +0.20 +0.30 +0.33 +0.32 +0.24 +0.35 +0.21 +0.35 +0.37)
+   => HOLDS
+
+
+THE NINETEEN: 1 HOLDS; 2 HOLDS; 3 can't tell, leans neither way; 4 can't tell, leans neither way; 5 HOLDS; 6 can't tell, leans its way; 7 can't tell, leans against; 8 RUNS AGAINST; 9 HOLDS; 10 can't tell, leans neither way; 11 HOLDS; 12 can't tell, leans neither way; 13 HOLDS; 14 can't tell, leans neither way; 15 can't tell, leans its way; 16 NOT THE BEST; 17 NOT THE BEST; 18 HOLDS; 19 HOLDS
