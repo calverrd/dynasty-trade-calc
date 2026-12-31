@@ -1,0 +1,14 @@
+J110, the pre-season guide's files. 5652 drafted players, 2012-2025.
+The top 200 of 2017-2025 who played the year before: 1353. Games that year wrong for 114 (two or more for 20). Signals changed: targets 110, finish 121, missed 114, rushing 3, chains 97, receiving 26
+Results, the top 250 of 2016-2025: 2165; more games now for 248, fewer for 0; a roster spot's points a week -0.13 on average, -4.1 at most
+
+Each season 2016-2025 called from the seasons before it, about players as they really stood, against what they really did. Taught on the old files, then on the mended ones:
+  calls and results in step (correlation, the site's own measure): 0.178 -> 0.177, -0.0003 [-0.0012, +0.0007], better in 4 of 10 seasons
+  odds he beats his price: log loss +0.0004 [-0.0005, +0.0015], better in 5
+  odds he flops: log loss -0.0003 [-0.0005, -0.0001], better in 8
+  odds he starter's points: log loss +0.0001 [-0.0003, +0.0004], better in 5
+  targets that beat their price: 129 of 222 (58%) -> 130 of 222 (59%)
+  avoids that didn't: 137 of 222 (62%) -> 136 of 222 (61%)
+  dart throws that became starters: 39 of 160 (24%) -> 38 of 160 (24%)
+  the record as the site has it now, old files graded on old files: correlation 0.174; target 126 of 222, avoid 136 of 221, dart 36 of 160
+  -> THE MENDED FILES GO IN

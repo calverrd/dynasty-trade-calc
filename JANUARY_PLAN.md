@@ -145,6 +145,8 @@ Runs beside step 3; the two share nothing. **Order inside it** (Fable, Dec 30): 
 `build_sell_table.py RAW --parity` (passed on real data Dec 30), then without `--parity`; `next_year_qb.py RAW --check` (J11); J2, J3 and J4 if the owner keeps them. The pick-odds table from the class of 2011 on 2.0's label (R75, N297: `build_pick_odds.py --two`, built Dec 30),
 then J33 (`j33_rookie_order`). J50, `winter_types.py --jan`, one look.
 
+**The pre-season guide's spring refit** (`fit_model.py` in the redraft site) reads this site's season files of 2009-2025, so `past-seasons` has to be live first (J110: with the mended files nothing the guide says changes).
+
 ## Step 8. Draft night (JANUARY_PROCESS section 17), live by April 10, practised by April 17
 Built so far, on `draft-live`: the page can work out Prospects 2.0's odds for any pick by itself (`beta-odds.js`, checked against the builder on 296 men). Run `prospects_v3/export_fit.py` after every `make_beta_json.py`, or it stops. Since then, on the same branch: typing the picks in, and the live picks from Wikipedia's page (`draft-feed.js`). Still to do: Fable's and Gemini's checks, the practice on 2026's saved pages after step 5, a look at the 2027 page's template in April.
 

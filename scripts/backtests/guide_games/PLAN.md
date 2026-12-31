@@ -21,3 +21,18 @@ Made-up results that follow games missed exactly: the mended files gain only 0.0
 1. The mended files are mine and the checker hasn't read them (branch `past-seasons`). Sleeper's own weekly lines agree with them for 2018-2025.
 2. 2016-2025 is ten seasons; what the calls are worth differs from season to season far more than this could change it.
 3. The record on the live page is for 2016-2026. This leaves 2026 out: its file is whole, and Weeks 16 on stay shut.
+
+## Result (Dec 31 2026, once, commit 4f947c87; out/lab.txt)
+2016-2025, each season called from the seasons before it, the same players and the same true results on both sides; full-sample point differences, 90% ranges over 20,000 redraws of whole seasons.
+
+| | Taught on the old files | On the mended ones |
+|---|---|---|
+| Calls and results in step (correlation) | 0.178 | 0.177 (-0.0003 [-0.0012, +0.0007]) |
+| Targets that beat their price | 129 of 222 | 130 of 222 (59%) |
+| Avoids that didn't | 137 of 222 | 136 of 222 (61%) |
+| Dart throws that became starters | 39 of 160 | 38 of 160 (24%) |
+
+Log loss of the three odds: beats his price +0.0004, flops -0.0003, a starter's points +0.0001.
+
+**The mended files go in with the spring refit, and nothing that was said about the guide changes.** The mistake was real and it didn't fool the model. On the old files, graded on themselves as the page has it now, the record reads 126 of 222, 136 of 221 and 36 of 160: a hair lower than it should.
+**To do:** the redraft site's refit (`fit_model.py --stats-dir`) points at this site's `data/stats` only after `past-seasons` is live. The comparison with the paid guides (J87) had the same slip on both sides and isn't run again.
