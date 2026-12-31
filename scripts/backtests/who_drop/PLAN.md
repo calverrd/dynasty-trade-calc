@@ -42,3 +42,21 @@ looked at made-up lists only, so it missed it. Now an unknown team stops the scr
 4. **150 places and the points lines are judgement** (N308).
 5. The same man a month apart, in both formats: that's why men are drawn again and not rosters. A year on from 2021 overlaps 2022's lists, so a learned fit has seen some of the same later lists.
 6. A man on neither list (the page names him first) isn't tested here; `roster_cuts/` has what there is.
+
+## Result (Dec 31 2026, on 3a08d08e; out/lab.txt; the second run, the first was void)
+34 lists of 2020-2025, 16,226 contender rosters and 13,440 rebuilder rosters; full-sample averages, every list counting once; brackets are the one-sided 98.75% ends, whole men drawn again.
+
+| You'd wish you'd kept him, of 100 | Contender | Rebuilder |
+|---|---|---|
+| An average bench man | 30.2 | 16.1 |
+| The man with the fewest recent points | 6.1 | 3.2 |
+| **The page's man** | **2.4** | **1.3** |
+| The learned order's man | 2.0 | 0.7 |
+
+- **Looks 1 and 3 pass.** Contender: +3.7 [+1.8, +6.1], 6 of 6 seasons. Rebuilder: +2.0 [+0.2, +4.4], 5 of 5.
+- **Looks 2 and 4 fail.** +0.4 [-0.3, +1.1], 4 of 6, and +0.6 [0.0, +1.2], 4 of 5: both under the 2 in 100 asked. The page's rule stays as it is.
+- **The contender's extra step is needed:** dynasty value alone 3.5, this season's value alone 6.9, the higher of the two 2.4. **The rebuilder's age table hardly matters here:** 1.3 against 1.4 without it, the same man on 90% of rosters.
+- On shorter rosters (21 a team) a contender's drop is missed 3.7 of 100, on 26 it's 1.1.
+- The void run said the same four verdicts with wrong sizes (10.6 and 28.5 for a contender).
+
+**What follows:** nothing changes on the page. The line may say it was tested: "about 2 in 100 of these turn out to be a man you'd wish you'd kept". Not read by the checker yet.
