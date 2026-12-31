@@ -29,3 +29,13 @@ second form on these seasons if they fail.
 file (2024, within 0.5% in all), and a missing season stops it.
 
 **Where I'd look hardest for my own error:** `pass_location` is missing on throw-aways and some sacks (no receiver, no points, so harmless); the middle is not the slot; and Part A's own average already holds the schedule he has met.
+
+## Result (Dec 31 2026, one run; `out/run.txt`)
+
+**About a third of such a number comes true, and the shown number already has it. Nothing passes.**
+
+- Part A, 2011-2025, 5,078 team-games a place: a point of the unshrunk number is worth +0.37 that week for backs' rushing, +0.26 backs' receiving, +0.38 receivers and tight ends over the middle, +0.29 to the sides and +0.31
+  for quarterbacks; above zero in 13 to 15 of 15 seasons. The top quarter of defenses for backs' rushing says +4.1 and did +1.3; for passes to the sides it says +6.1 and did +2.0 (a whole team's receivers together).
+- Part B, on the shown number, 2022-2025: backs +0.0387 [99.29% -0.0326, +0.1166], 0 of 4 seasons lower; receivers +0.1031 [+0.0014, +0.2010], 0 of 4, so worse; tight ends +0.1700 [-0.0153, +0.3890], 1 of 4. No second form
+  on these seasons.
+- The middle is a stand-in for the slot. A true slot split needs alignment data nobody gives away, and stays untested.

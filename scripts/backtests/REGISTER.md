@@ -404,6 +404,10 @@ The rookie drafts of 2025 and 2026 in the same public 12-team superflex leagues,
   offenses met, as an added input to the shown number; 2022-2025, 2026 Weeks 1-15 as a used veto; **k = 4** (QB, WR, TE by the pass, RB by the run), 98.75% ranges. **None passes:** QB +0.0479 [-0.0333, +0.1330], WR +0.0184
   [-0.0696, +0.1104], TE -0.0707 [-0.3812, +0.2318], RB +0.0202 [-0.0444, +0.0927]; lower in 1, 2, 3 and 2 of 4 seasons. No second form on these seasons. The facts beside it, 2011-2025: the best 8 defenses cost a QB 1.2
   points, a WR 0.4, a TE 0.7 and an RB 0.9 against his own average so far; the shown number takes off 1.1, 0.3, 0.5 and 0.4 of them (2022-2025, where they cost 1.2, 0.3, 0.9 and 0.7).
+- **J117, Dec 31 2026, a defense by where the points come from (the owner's question; scripts/backtests/def_places/PLAN.md on `cuts-january`; filed with its code before its run, b658b79c).** Points allowed above expectation to
+  backs' runs, backs' catches, and receivers and tight ends over the middle or to the sides (a stand-in for slot and outside), as added inputs to the shown number; 2022-2025, 2026 Weeks 1-15 as a used veto; **k = 3**, in one
+  family of 7 with J116, 99.29% ranges. **None passes:** backs +0.0387 [-0.0326, +0.1166], receivers +0.1031 [+0.0014, +0.2010] (worse), tight ends +0.1700 [-0.0153, +0.3890]; lower in 0, 0 and 1 of 4 seasons. No second
+  form on these seasons. Beside it, 2011-2025: a point of such a number, unshrunk, is worth 0.26 to 0.38 of a point that week.
 
 ## Role Forecast windows 2016-2025 (its own dataset; section started Dec 21 2026, scored in 2026)
 - Earlier: v2 blend; Lab 55 (xFP as an input); Lab 57 (WR curve); role_util_lab (HV, EFF, STAB, ALL); last-season PPG (Dec 9-10).
