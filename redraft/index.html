@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Keeps the site out of search results: search engines that read this tag (Google, Bing, DuckDuckGo and others)
+     won't list the page or follow its links. Removing this line makes the site searchable again. -->
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Redraft &amp; Keeper Hub</title>
+<script src="./assets/js/newlook.js?v=e1eca0b7"></script>
+<link rel="stylesheet" href="./assets/css/newlook.css?v=f34f5d21">
+<style>
+  /* bottom tab bar: plain version (glass.css frosts it); the page leaves room for it */
+  #bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 40;
+         width: min(calc(100% - 24px), 520px); display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; padding: 6px;
+         border-radius: 9999px; border: 1px solid rgba(15, 23, 42, .12); background: #fff; box-shadow: 0 10px 30px -6px rgba(15, 23, 42, .18); }
+  #bar .bar-item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 52px;
+                   border-radius: 9999px; color: #5d6672; font-size: 12px; font-weight: 600; text-decoration: none; }
+  #bar .bar-item.on { color: #B85636; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+  #bar .bar-item:focus-visible { outline: 2px solid #D97757; outline-offset: 2px; }
+  /* html.nl body: newlook.css sets a 60px phone padding under html.nl (Gemini, Dec 19); this sheet comes later, so it wins */
+  html.nl body, body { padding-bottom: calc(86px + env(safe-area-inset-bottom, 0px)); }
+</style>
+<link rel="stylesheet" href="./assets/css/tailwind.css?v=f69b5c88">
+<link rel="stylesheet" href="./assets/css/guide.css?v=34a63875">
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col">
+
+<header class="border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+  <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center gap-3">
+    <h1 class="font-semibold text-lg">Redraft &amp; Keeper Hub</h1>
+    <span id="league-pill" class="text-xs rounded-full px-2 py-0.5 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">No league synced</span>
+  </div>
+  <nav class="max-w-5xl mx-auto px-2 overflow-x-auto" aria-label="Tabs">
+    <ul id="tabs" class="flex gap-1 text-sm whitespace-nowrap">
+      <li><a href="#league" data-tab="league" class="tab block px-3 py-1.5 rounded-full">League</a></li>
+      <li><a href="#calc" data-tab="calc" class="tab block px-3 py-1.5 rounded-full">Trade Calc</a></li>
+      <li><a href="#chart" data-tab="chart" class="tab block px-3 py-1.5 rounded-full">Trade Chart</a></li>
+      <li><a href="#weekly" data-tab="weekly" class="tab block px-3 py-1.5 rounded-full">Weekly</a></li>
+      <li><a href="#stats" data-tab="stats" class="tab block px-3 py-1.5 rounded-full">Stats</a></li>
+      <li><a href="#weather" data-tab="weather" class="tab block px-3 py-1.5 rounded-full">Weather</a></li>
+      <li><a href="#keepers" data-tab="keepers" class="tab block px-3 py-1.5 rounded-full">Keepers</a></li>
+      <li><a href="#buysell" data-tab="buysell" class="tab block px-3 py-1.5 rounded-full">Buy &amp; Sell</a></li>
+      <li><a href="#waivers" data-tab="waivers" class="tab block px-3 py-1.5 rounded-full">Waivers</a></li>
+      <li><a href="#cheatsheet" data-tab="cheatsheet" class="tab block px-3 py-1.5 rounded-full">Cheat Sheet</a></li>
+      <li><a href="#draft" data-tab="draft" class="tab block px-3 py-1.5 rounded-full">Draft</a></li>
+      <li><a href="#preseason" data-tab="preseason" class="tab block px-3 py-1.5 rounded-full">Pre-Season</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="view" class="flex-1 max-w-5xl w-full mx-auto px-4 py-6"></main>
+
+<footer class="border-t border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
+  <div class="max-w-5xl mx-auto px-4 py-3">
+    Player values from <a class="underline" href="https://fantasycalc.com" target="_blank" rel="noopener">FantasyCalc</a> (cached daily).
+    League data from Sleeper and ESPN.
+  </div>
+</footer>
+
+<!-- Bottom tab bar (owner, Dec 19: "tabs along the bottom so it's more organized"): four groups; the header shows
+     the open group's tabs only. app.js sets the open group and each group's link (its last-visited tab). -->
+<nav id="bar" aria-label="Sections">
+  <a href="#league" data-group="league" class="bar-item"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg><span>My League</span></a>
+  <a href="#calc" data-group="trade" class="bar-item"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h13l-3-3"/><path d="M17 17H4l3 3"/></svg><span>Trades</span></a>
+  <a href="#weekly" data-group="weekly" class="bar-item"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20V11"/><path d="M12 20V5"/><path d="M17 20v-7"/></svg><span>Weekly</span></a>
+  <a href="#draft" data-group="more" class="bar-item"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="19" cy="12" r="1.3" fill="currentColor"/></svg><span>More</span></a>
+</nav>
+
+<script type="module" src="./assets/js/app.js?v=47ebac57"></script>
+</body>
+</html>

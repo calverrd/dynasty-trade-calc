@@ -1,0 +1,76 @@
+name: Redraft snapshot of Sleepers projections
+run-name: "${{ (github.event.schedule || inputs.slot) && format('Redraft snapshot of Sleepers projections [{0}]', github.event.schedule || inputs.slot) || 'Redraft snapshot of Sleepers projections' }}"
+
+# Once a week: Sleeper's projections for every week left (redraft/scripts/snapshot_sleeper_future.py), so the rest-of-season model can be graded fairly against Sleeper next season. Tuesdays 19:23 UTC
+# (1:23 pm Central in winter): after Monday night's game, once Sleeper has rolled its projections to the new week. Does nothing in the offseason and postseason.
+on:
+  schedule:
+    - cron: "23 19 * * 2"
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: "Leave empty (the clock fills in the cron line it starts)"
+        default: ""
+
+permissions:
+  contents: write
+  actions: read      # the slot job reads this job's own runs
+
+concurrency:
+  group: redraft-snapshot
+  cancel-in-progress: false
+
+jobs:
+  # (Dec 30) the clock (scripts/clock) starts this job on time; GitHub's own start for the same cron line comes hours later. Is that work done already?
+  slot:
+    if: github.event.schedule || inputs.slot
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      go: ${{ steps.look.outputs.go }}
+    steps:
+      - uses: actions/checkout@v6
+        continue-on-error: true
+        with:
+          ref: main
+          sparse-checkout: scripts/clock
+          sparse-checkout-cone-mode: false
+      - id: look
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SLOT: ${{ github.event.schedule || inputs.slot }}
+        run: python3 scripts/clock/clock.py gate
+
+  snapshot:
+    needs: slot
+    if: ${{ !cancelled() && needs.slot.outputs.go != 'false' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: redraft
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+
+      - name: Save them
+        run: python3 scripts/snapshot_sleeper_future.py data/snapshots/sleeper
+
+      - name: Commit if anything changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/snapshots/sleeper
+          if git diff --cached --quiet; then
+            echo "No changes."
+          else
+            git commit -m "Redraft: snapshot of Sleepers projections ($(date -u +%F))"
+            for i in 1 2 3; do
+              if git pull --rebase origin main && git push origin HEAD:main; then break; fi
+              git rebase --abort 2>/dev/null || true
+              if [ "$i" = 3 ]; then echo "::error::push failed 3 times"; exit 1; fi
+              sleep $((i * 15))
+            done
+          fi

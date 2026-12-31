@@ -1,0 +1,88 @@
+name: Redraft refresh before kickoffs
+run-name: "${{ (github.event.schedule || inputs.slot) && format('Redraft refresh before kickoffs [{0}]', github.event.schedule || inputs.slot) || 'Redraft refresh before kickoffs' }}"
+
+# Before each group of kickoffs: Sleeper's numbers for this week (redraft/data/sleeper_week.json), so players ruled out that day drop to 0, and the forecast in this repo's data/proj.json ("wx";
+# redraft/scripts/proj/refresh_wx.py), an hour or so old at kickoff instead of the morning's. The dynasty pages read the same file, so their Proj gets the fresher forecast too (the owner's call, ONE_SITE_PLAN.md).
+# Sleeper's projections only: its player list stays at one download a day. Does nothing outside the season.
+# Times: teams name their inactives 90 minutes before kickoff, so each run is set 60 to 85 minutes before one. GitHub's clock is UTC: September and October are on daylight time, November to January on
+# standard time. redraft/tests/site/check_moments.mjs (refresh-times) checks these lines against every kickoff from Week 4 on, when this season's projections start.
+on:
+  schedule:
+    - cron: "17 12 * 9,10 0"      # 9:30 am Eastern games (abroad)
+    - cron: "47 15 * 9,10 0"      # 1 pm games
+    - cron: "3 19 * 9,10 0"      # 4:05 and 4:25 pm games
+    - cron: "55 22 * 9,10 0,1,4"      # night games
+    - cron: "17 13 * 11 0"      # the same from November on, plus Thanksgiving week, Fridays and Saturdays
+    - cron: "47 16 * 11,12,1 0,4,5,6"
+    - cron: "3 20 * 11,12,1 0"
+    - cron: "17 20 * 11,12,1 4,5,6"      # 4:30 pm games
+    - cron: "47 18 * 11 5"      # Black Friday, 3 pm
+    - cron: "47 20 * 11,12,1 6"      # Saturdays, 5 pm
+    - cron: "55 23 * 11,12,1 0,1,3,4,5,6"
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: "Leave empty (the clock fills in the cron line it starts)"
+        default: ""
+
+permissions:
+  contents: write
+  actions: read      # the slot job reads this job's own runs
+
+concurrency:
+  group: redraft-refresh
+  cancel-in-progress: false
+
+jobs:
+  # (Dec 30) the clock (scripts/clock) starts this job on time; GitHub's own start for the same cron line comes hours later. Is that work done already?
+  slot:
+    if: github.event.schedule || inputs.slot
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      go: ${{ steps.look.outputs.go }}
+    steps:
+      - uses: actions/checkout@v6
+        continue-on-error: true
+        with:
+          ref: main
+          sparse-checkout: scripts/clock
+          sparse-checkout-cone-mode: false
+      - id: look
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SLOT: ${{ github.event.schedule || inputs.slot }}
+        run: python3 scripts/clock/clock.py gate
+
+  refresh:
+    needs: slot
+    if: ${{ !cancelled() && needs.slot.outputs.go != 'false' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: redraft
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+
+      # Another job can save data/proj.json while this one is at work (proj-refresh.yml: new numbers). A rebase would put one file over the other, so when main has moved the work is
+      # done again on the new files. Each script runs whatever happened to the other, whatever worked is saved, and the run shows red for the part that failed.
+      - name: Commit Sleeper's numbers for this week and the forecast
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3; do
+            err=0
+            if [ -f data/projections_ros.json ]; then python3 scripts/proj/build_sleeper_week.py || err=1; fi
+            python3 scripts/proj/refresh_wx.py ../data || err=1
+            for p in data/sleeper_week.json ../data/proj.json; do if [ -e "$p" ]; then git add "$p"; fi; done
+            if git diff --cached --quiet; then echo "No changes."; exit $err; fi
+            git commit -q -m "Before kickoffs: Sleeper's numbers and the forecast ($(date -u +%F))"
+            if git push origin HEAD:main; then exit $err; fi
+            if [ "$i" = 3 ]; then echo "::error::push failed 3 times"; exit 1; fi
+            sleep $((i * 15))
+            git fetch -q origin main && git checkout -q --detach origin/main
+          done

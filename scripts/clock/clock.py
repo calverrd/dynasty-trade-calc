@@ -31,13 +31,13 @@ MINUTE = D.timedelta(minutes=1)
 
 # The jobs the clock starts. Left out, because a late start costs them nothing: site-checks, backup, snapshot-class, build-predraft-data.
 JOBS = ["update-ktc", "trade-log", "wr-model", "stats-refresh", "proj-refresh", "propslog", "ecrlog", "weather-shadow", "pred-log",
-        "injury-daily", "rookie-adp", "news"]
+        "injury-daily", "rookie-adp", "news", "redraft-data", "redraft-refresh", "redraft-snapshot"]
 # A planned time older than this is left to the job's own late line. Picked by hand, no test: well over the longest wait between two ticks in
 # the plan's trial (63 minutes), and shorter than the time between two runs of a daily job.
 LOOKBACK = D.timedelta(hours=6)
 BRAKE = 3                         # should GitHub ever stop showing our titles, a job is pressed three times at the most, not at every tick for six hours
 DAY = D.timedelta(hours=24)       # a late line's own planned time is looked for this far back (the latest so far was 10.8 hours late)
-WAIT = 10                         # seconds for one answer: 24 calls at the most in a tick (one more for a cancelled run), inside clock.yml's 5 minutes
+WAIT = 10                         # seconds for one answer: 30 calls at the most in a tick (one more for a cancelled run), inside clock.yml's 6 minutes
 # The steps whose success means a job's work was done (the start of their names; the first step that has it). Not the run's own colour: a run its gate ended is green too, and one
 # that ends red on purpose (stats-refresh with a game missing) has saved everything. The values job commits whatever it has, so there the read counts too.
 DONE = {"update-ktc": ("Scrape KeepTradeCut", "Commit"), "stats-refresh": ("Commit if anything changed",)}
@@ -261,7 +261,7 @@ def lateness(rs, line, a, b, did, gone=lambda r: r["end"] == "cancelled"):
     first run that did the work; when none did, of the first run (the note says whether it had nothing to do or failed); None when none came. The work
     counts again only when a run did it after another had done it and ended well: that one the gate should have stopped. A run that saves its work and ends red is
     built once more by GitHub's late start on purpose (Fable, Dec 30: 4 of stats-refresh's last 18 ended red); the note says so"""
-    times = fires(line, a, b + DAY)
+    times = fires(line, a, b + 2 * DAY)      # (Dec 31) two days on, not one: a line that rests on some weekdays has its next time later, and that run was counted as this one's work done again
     out = []
     for t, nxt in zip(times, times[1:] + [b + 2 * DAY]):
         if t < b:

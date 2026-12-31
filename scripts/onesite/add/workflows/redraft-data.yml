@@ -1,0 +1,181 @@
+name: Redraft data
+run-name: "${{ (github.event.schedule || inputs.slot) && format('Redraft data [{0}]', github.event.schedule || inputs.slot) || 'Redraft data' }}"
+
+# The redraft and keeper pages' own files (redraft/data), once a day and by hand: players.json, values_redraft.json, depth.json, projections_ros.json, sleeper_week.json, usage.json, this season's
+# box scores, kdst.json, edges.json, the weekly report and the Pre-Season board. The files both sites need (projections, lines, stadiums, names, depth charts, finished seasons) are this repo's own:
+# proj-refresh.yml, stats-refresh.yml and update-ktc.yml make them (scripts/onesite/move_in.py, SHARED).
+# Daily because Sleeper asks for its player list to be fetched at most once a day, and FantasyCalc's terms want each query refreshed at most every 3 hours (fantasycalc.com/terms-of-usage):
+# only the redraft queries are asked for here, the dynasty values are read from data/fc, which update-ktc.yml asks for.
+# 09:17 UTC = 3:17 am Central (4:17 am during daylight time): after the night's roster moves, before anyone checks in the morning. A failed or too-small download keeps yesterday's file (the run shows red).
+on:
+  schedule:
+    - cron: "17 9 * * *"
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: "Leave empty (the clock fills in the cron line it starts)"
+        default: ""
+
+permissions:
+  contents: write
+  actions: read      # the slot job reads this job's own runs
+
+concurrency:
+  group: redraft-data
+  cancel-in-progress: false
+
+jobs:
+  # (Dec 30) the clock (scripts/clock) starts this job on time; GitHub's own start for the same cron line comes hours later. Is that work done already?
+  slot:
+    if: github.event.schedule || inputs.slot
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      go: ${{ steps.look.outputs.go }}
+    steps:
+      - uses: actions/checkout@v6
+        continue-on-error: true
+        with:
+          ref: main
+          sparse-checkout: scripts/clock
+          sparse-checkout-cone-mode: false
+      - id: look
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SLOT: ${{ github.event.schedule || inputs.slot }}
+        run: python3 scripts/clock/clock.py gate
+
+  build:
+    needs: slot
+    if: ${{ !cancelled() && needs.slot.outputs.go != 'false' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: redraft
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main      # a start that waited its turn would otherwise work on the main of the time it was asked for
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+
+      - name: Sleeper's player list, once
+        # two scripts below read it, and Sleeper asks for one download a day. Without it each script asks for itself, and says so when that fails too
+        run: |
+          if curl -sSf --retry 2 -A "Mozilla/5.0" -o "$RUNNER_TEMP/players.json" https://api.sleeper.app/v1/players/nfl && python3 -c "import json, sys; sys.exit(len(json.load(open(sys.argv[1]))) < 3000)" "$RUNNER_TEMP/players.json"; then
+            echo "SLEEPER_PLAYERS_FILE=$RUNNER_TEMP/players.json" >> "$GITHUB_ENV"
+          else
+            echo "::warning::the player list didn't come: the scripts ask again themselves"
+          fi
+      - name: Build
+        run: python3 scripts/build_redraft_data.py data
+      - name: One copy a week of FantasyCalc's values (scripts/snapshot_values.py)
+        # (Dec 23, audit N12, owner) from the file just built, so no extra request to FantasyCalc; a week's first good build from Wednesday on
+        # is kept in data/snapshots/values, later ones change nothing
+        if: success() || failure()
+        run: python3 scripts/snapshot_values.py
+      - name: The Python libraries, at the versions every job here installs
+        if: success() || failure()
+        working-directory: .
+        run: pip install -q -r scripts/requirements.txt
+      - name: Rest-of-season projections (scripts/proj/build_ros.py; skips before Week 4 and after the season)
+        id: ros
+        if: success() || failure()
+        run: |
+          cp data/projections_ros.json /tmp/ros_prev.json 2>/dev/null || true
+          python3 scripts/proj/build_ros.py data/projections_ros.json
+          if [ -f data/projections_ros.json ]; then python3 tests/proj/check_ros_output.py data/projections_ros.json || { cp /tmp/ros_prev.json data/projections_ros.json 2>/dev/null || git checkout -- data/projections_ros.json 2>/dev/null || rm -f data/projections_ros.json; exit 1; }; fi
+      - name: Sleeper's weekly stat lines (scripts/proj/build_sleeper_week.py), blended with our weekly model on the site
+        # needs projections_ros.json for the week; a failed load keeps yesterday's file. week-refresh.yml reruns it before kickoffs
+        if: success() || failure()
+        run: "[ ! -f data/projections_ros.json ] || python3 scripts/proj/build_sleeper_week.py"
+      - name: Season usage for Buy & Sell and Waivers (scripts/build_stats.py, copied from dynasty-trade-calc, then build_usage.py)
+        # the current season only; a failed build keeps yesterday's usage.json (build_usage.py writes nothing on a bad result)
+        if: success() || failure()
+        run: |
+          SEASON=$(python3 -c "from datetime import date; d = date.today(); print(d.year if d.month >= 8 else d.year - 1)")
+          FETCH_FIRST=$SEASON python3 scripts/fetch_nflverse.py /tmp/nflverse_raw
+          # August to Week 1: the new season has no games, so there is nothing to build and last season's files stay up.
+          # Skipped quietly, so a red run in draft season means something really failed (the Pre-Season board above all)
+          if [ ! -s /tmp/nflverse_raw/stats_player_week_$SEASON.csv ]; then
+            echo "NO_GAMES_YET=1" >> "$GITHUB_ENV"; echo "::notice::the $SEASON season hasn't started: keeping last season's stats"; exit 0
+          fi
+          # start from the last build, so its checks compare with it and keep it if today's is broken
+          mkdir -p /tmp/stats && cp data/stats/* /tmp/stats/ 2>/dev/null || true
+          err=0
+          STATS_FIRST=$SEASON python3 scripts/build_stats.py /tmp/nflverse_raw /tmp/stats || err=1
+          python3 scripts/build_usage.py /tmp/stats/$SEASON.json data/usage.json || err=1
+          # the Stats page reads this season's file (build_stats.py checks it before writing; nothing written = keep yesterday's)
+          if [ -f /tmp/stats/$SEASON.json ] && [ -f /tmp/stats/index.json ]; then mkdir -p data/stats && cp /tmp/stats/$SEASON.json /tmp/stats/index.json data/stats/; fi
+          if [ -f data/stats/$SEASON.json ]; then python3 scripts/slim_stats.py data/stats/$SEASON.json data/stats/kdst-$SEASON.json || { rm -f data/stats/kdst-$SEASON.json; err=1; }; fi   # the kicker and defense rows alone, for the League, Trades and Waivers tabs
+          exit $err
+      - name: Weekly Report edition (scripts/report/build_report.py, copied from dynasty-trade-calc)
+        # one edition per finished week into data/reports (an edition for the same week is replaced); a failed build
+        # keeps the editions there. --stale-ok: the dynasty site holds an edition back while its rookie odds lag; this
+        # site has no rookie odds, so there is nothing to wait for
+        id: report
+        if: (success() || failure()) && env.NO_GAMES_YET != '1'
+        run: |
+          SEASON=$(python3 -c "from datetime import date; d = date.today(); print(d.year if d.month >= 8 else d.year - 1)")
+          mkdir -p /tmp/rroot/data/stats /tmp/rroot/data/reports data/reports
+          cp /tmp/stats/$SEASON.json /tmp/rroot/data/stats/
+          cp data/reports/* /tmp/rroot/data/reports/ 2>/dev/null || true
+          cp data/depth.json /tmp/rroot/depth.json 2>/dev/null || true
+          cp data/depth-chart.json /tmp/rroot/data/depth-chart.json 2>/dev/null || true
+          python3 scripts/report/build_report.py /tmp/nflverse_raw /tmp/rroot --stale-ok
+          cp /tmp/rroot/data/reports/* data/reports/
+      - name: Weekly Report column (scripts/report/write_column.py)
+        # written from the edition just built; if its self-check fails (a number not from the data, or dynasty wording),
+        # nothing is written and the Weekly tab shows the numbers alone
+        if: steps.report.outputs.wrote == 'true'
+        continue-on-error: true
+        run: |
+          python3 scripts/report/write_column.py /tmp/rroot
+          cp /tmp/rroot/data/reports/* data/reports/
+      - name: Kicker and defense projections (scripts/build_kdst.py, the dynasty calculator's Schedule Edge model)
+        # needs the season stats file from the step above; a failed build keeps yesterday's kdst.json
+        if: (success() || failure()) && env.NO_GAMES_YET != '1'
+        run: |
+          SEASON=$(python3 -c "from datetime import date; d = date.today(); print(d.year if d.month >= 8 else d.year - 1)")
+          python3 scripts/build_kdst.py /tmp/nflverse_raw /tmp/stats/$SEASON.json data/kdst.json data/players.json
+      - name: Matchups for the weeks after next (scripts/build_edges.mjs, the Stats page's Schedule Edge)
+        # reads the files built above; a failed build keeps yesterday's edges.json
+        if: success() || failure()
+        run: "[ ! -f data/projections_ros.json ] || node scripts/build_edges.mjs"
+      - name: Pre-Season board
+        # next season's board once Sleeper has ADP for it (until then a "waiting" file); a failure keeps yesterday's, turns
+        # the run red (GitHub then emails the owner), and after three days the page says its prices are old
+        if: success() || failure()
+        run: python3 scripts/preseason/build_preseason.py
+      - name: Commit if anything changed
+        # also after a partial failure: the builder writes each file only if its own download passed, so whatever was rebuilt is good to commit, while the run still shows red for the part that failed
+        if: success() || failure()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # today's depth charts and names were made here for the steps above; the pages read this repo's own, so these two don't stay
+          rm -f data/depth-chart.json data/sleeper-names.json
+          # nor does a season that is over: the pages read it from this repo's data/stats, once it's there
+          now=$(python3 -c "import json; print(json.load(open('data/stats/index.json'))['current'])" 2>/dev/null || true)
+          for f in data/stats/20[0-9][0-9].json; do if [ -n "$now" ] && [ "$f" != "data/stats/$now.json" ] && [ -f "../$f" ]; then git rm -q --ignore-unmatch "$f"; rm -f "$f"; fi; done
+          git add data/players.json data/values_redraft.json data/depth.json
+          for p in data/snapshots/values data/projections_ros.json data/sleeper_week.json data/usage.json data/kdst.json data/edges.json data/stats data/reports data/preseason; do if [ -e "$p" ]; then git add "$p"; fi; done
+          if git diff --cached --quiet; then
+            echo "No changes."
+          else
+            git commit -m "Redraft data ($(date -u +%F))"
+            for i in 1 2 3; do
+              if git pull --rebase origin main && git push origin HEAD:main; then break; fi
+              git rebase --abort 2>/dev/null || true
+              if [ "$i" = 3 ]; then echo "::error::push failed 3 times"; exit 1; fi
+              sleep $((i * 15))
+            done
+          fi
