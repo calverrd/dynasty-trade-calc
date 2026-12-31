@@ -42,3 +42,7 @@ A pass changes nothing now. It joins PLAN8's January test on the summer of 2024,
 **What it is worth:** this form is suggested by two results on the same trades, so a pass only earns it a place in January's test on the summer of 2024, beside J102's. A fail ends the matter: J102's form goes alone and the card says in words what it can't see about old running backs. No third part.
 **Seen before this run:** part 1; one shuffled run of this part (+0.08 [-0.03], fails on point 1 alone). Self-test: 15 of 15.
 
+## Result, part 2 (Dec 31 2026, run once on commit d25b4fd6; `out/later_both.txt`)
+**FAILS on points 1, 2, 3 and 5.** Miss 20.87 against 20.91: +0.04 [low end -0.05], 6 of 9 summers, league type C down by 0.01. The blind spot stays (said 61, happened 48): beside this season's lineup the later one gets too little weight to correct it. **So J102's form goes to January's unseen summer alone**, nothing here joins it, and no third part is run.
+
+**What the January card does about it (words, no number changed):** when a rebuilder gets a running back of 27 or older who lifts his lineup by 10% or more, the card adds "Counts his lineup as it is now. With a back this old, trades like this helped less often than it says (48 in 100 where it said 61)." And a chance is never shown above 75: for contenders everything said at 75 and up came true about 74 times in 100 (615 sides, `out/sides.txt`).

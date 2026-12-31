@@ -1,0 +1,14 @@
+stamp: PLAN9.md 51dd5765fde3, later.py 81bfb7f41961, calls.py f318c779ec51, commit d25b4fd6 at 2026-12-31T01:32:13-06:00; real results; summers 2015-2023 (9), results through 2025; players only; each summer's chances and readings from summers that share no season with it
+rebuilders, seasons two and three: 70,938 sides of trades (53,012 in the 12-team types); miss (Brier x100): J102 20.91, both 20.87
+the later lineup's change goes with this season's by 0.29 (plain) and 0.43 (full)
+  J102's form, gets a running back of 27 or older, lineup now 10% up or more: said 61, happened 48 (1040 sides)
+  J102's form, sends one, lineup now 10% down or more: said 40, happened 53 (256 sides)
+
+both: over J102's form +0.04 [low end -0.05], 6 of 9 (2015 +0.17, 2016 -0.02, 2017 +0.02, 2018 -0.14, 2019 +0.06, 2020 +0.15, 2021 -0.09, 2022 +0.10, 2023 +0.10); by type A +0.05, B +0.18, C -0.01, D +0.07; summers apart +0.05
+  said and happened, in fifths: 39 39; 47 47; 52 51; 56 56; 66 65; blind spots: said 61, happened 48; said 41, happened 53
+  worth at the market two summers later by chance (no rule): 0-40 -20%, 40-45 -16%, 45-55 -5%, 55-60 +9%, 60-100 +12%
+  => FAILS on 1 low end above 0, 2 better in 7 of 9, 3 every league type, 5 the blind spot within 8 and closer than J102's
+
+lines on all nine summers (no test in them): {"both": {"base": 0.06132779790904652, "now": 0.4861062624037663, "fut": 0.015265836055489715, "age": 0.0728006294363211, "later": 0.04984155738511184}}
+
+36 seconds
