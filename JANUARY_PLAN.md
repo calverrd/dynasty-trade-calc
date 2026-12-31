@@ -146,6 +146,7 @@ Runs beside step 3; the two share nothing. **Order inside it** (Fable, Dec 30): 
 then J33 (`j33_rookie_order`). J50, `winter_types.py --jan`, one look.
 
 **The pre-season guide's spring refit** (`fit_model.py` in the redraft site) reads this site's season files of 2009-2025, so `past-seasons` has to be live first (J110: with the mended files nothing the guide says changes).
+- **The price in the backs' and tight ends' "12+ again next season" (J113, Dec 31; Fable reads it first).** It failed on all positions together, but ordered backs and tight ends 7 to 9 pairs in 100 better than the table. One read on base season 2025: `python scripts/backtests/next_year_price/freeze.py RAW PRICES.csv DP_DIR REPO --jan`. It refuses until 2026 is final, and goes after step 3 (it shows the class of 2024's second seasons). About 35 men: it can stop the idea, not prove it. The owner decides.
 
 ## Step 8. Draft night (JANUARY_PROCESS section 17), live by April 10, practised by April 17
 Built so far, on `draft-live`: the page can work out Prospects 2.0's odds for any pick by itself (`beta-odds.js`, checked against the builder on 296 men). Run `prospects_v3/export_fit.py` after every `make_beta_json.py`, or it stops. Since then, on the same branch: typing the picks in, and the live picks from Wikipedia's page (`draft-feed.js`). Still to do: Fable's and Gemini's checks, the practice on 2026's saved pages after step 5, a look at the 2027 page's template in April.

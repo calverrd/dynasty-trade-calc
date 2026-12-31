@@ -34,3 +34,36 @@ owner's rule by age and stay.
 **Where I'd look hardest for my own error.** August's price has seen the off-season, so look 2 says nothing about a percent shown in
 December. The January list is the experts', the page would use KeepTradeCut's. A man out for most of next season counts as a miss,
 as on the page.
+
+## Result (Dec 31, one run; out/run.txt): neither look passes
+
+| | Rows | Log loss, page → with price | 97.5% range | Better in |
+|---|---|---|---|---|
+| 1. January, base seasons 2019 to 2024 | 429 | 0.5848 → 0.5802 | -0.0348 to +0.0323 | 4 of 6 |
+| 2. Late August, 2014 to 2024 | 760 | 0.6000 → 0.5840 | -0.0367 to +0.0063 | 9 of 11 |
+
+Both miss on the range; look 1 on the seasons too. One season does most of the harm: 2019, whose next year took McCaffrey, Barkley and others early.
+
+**Where the gain sits.** Printed beside the rule, so a lead and not a finding:
+
+| Pairs in the right order, of 100 | Page | With price, January | Page | With price, August |
+|---|---|---|---|---|
+| RB | 69.0 | 76.7 | 67.3 | 76.1 |
+| TE | 69.8 | 78.1 | 64.4 | 73.3 |
+| WR | 76.5 | 76.1 | 74.6 | 75.2 |
+
+- **Receivers: no use.** Their formula already ranks them as well as with the price.
+- **Backs and tight ends:** the page's table ranks them seven to nine pairs in 100 worse than the same table with the price beside it, at both moments.
+  The price alone does about as well.
+- **No second look on these seasons**, and no form for backs and tight ends picked from this table.
+
+## For January (filed Dec 31 with its code, `freeze.py`; the lines are in `form.json`)
+
+The one season nobody has read: base season 2025, whose outcome is 2026. The same two lines as tested, all three positions fitted together on every
+season above, are used for **backs and tight ends only**; receivers keep their formula. `freeze.py … --jan`, once, when 2026 is final
+and after the locked reads of the class of 2024 (this one shows their second seasons). It holds if the log loss is lower and more pairs are in the right order.
+About 35 men, so it can stop the idea but not prove it. Then the owner decides, with both facts in front: it failed on all
+positions together, and what the one unseen season said. The steps were tried on base season 2024 with lines that hadn't seen it
+(out of the run above, not new evidence).
+
+If it goes in, the words change with it: "his price included", and it stays out of anything that says a man is priced wrong.
