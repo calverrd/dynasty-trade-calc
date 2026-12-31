@@ -1,0 +1,11 @@
+1. The strict end (0.26%) nearest zero, main outcome, five other sets of draws
+   Look 6. ▼ Under: average +0.81, strict end -0.40 -0.44 -0.37 -0.40 -0.39
+   Look 8. ▼ Under: average -21.17, strict end -0.72 -1.76 -2.53 -1.67 -2.77
+   Look 9. "Cheap for the opportunity", the list of six: average +9.57, strict end +0.33 +0.31 +0.40 +0.14 +0.21
+   Look 13. "Rising roles", the list of six: average +0.68, strict end +0.02 +0.02 +0.02 -0.00 +0.02
+   Look 15. "Waiver Breakouts", the box of ten: average +0.86, strict end -0.02 -0.02 -0.06 -0.06 -0.04
+2. Next games against a line on points a game inside the week and position (flagged high, flagged low)
+   td, n6: high -1.39, low +0.93
+   marks, n6: high -1.44, low +1.10
+   mom, n4: high +0.55, low -0.35
+   wbA, n4: high +0.86
