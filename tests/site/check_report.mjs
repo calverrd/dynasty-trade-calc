@@ -232,9 +232,9 @@ async function runPass2Fixtures(browser, baseUrl) {
   assert.ok(await page.locator('article', { hasText: 'Fixture Doubtful Riser' }).count() >= 1, 'TE should stay visible on TE');
   await page.locator('[data-pos="ALL"]').first().click();
 
-  // 2. Odds tab: rky_hit renders "another 14+ PPG ... (hit as rookie)" with Year 2–3 retained
-  const oddsTab = page.locator('[data-tab="odds"]');
-  if (await oddsTab.count()) await oddsTab.first().click();
+  // 2. Odds (a fold at the end of Movers since Dec 31): rky_hit renders "another 14+ PPG ... (hit as rookie)" with Year 2–3 retained
+  assert.equal(await page.locator('[data-tab="odds"]').count(), 0, 'the odds are no tab of their own');
+  await page.locator('details[data-tuck="odds"] > summary').click();
   const bodyOdds = await page.locator('body').innerText();
   assert.match(bodyOdds, /Fixture Rookie Hit Y2/, 'Synthetic live rookie-hit entry should render');
   assert.match(bodyOdds, /another 14\+ PPG.*hit as rookie/i, 'Expected "another X+ PPG ... (hit as rookie)" label');
