@@ -1,0 +1,18 @@
+J100 part 6. Kicker and defense ranges: Floor (P20) and Ceiling (P80), '1 in 5 weeks below', '1 in 5 weeks above'. commit 025fd5d4 2026-12-30T23:34:02-06:00, clean 
+Standard scoring, Weeks 3 on, 2014-2025 (12 seasons), the band learned on 2011 to the season before; the live formulas for the projection and the band. 2 looks, ranges 97.5%.
+
+KICKERS: 5521 team-weeks; projections 6.5 to 8.9 (middle 80%), real scores 2 to 14; the usual range shown 4.0 to 11.2
+  below the low end 21.2% (right), inside 57.8%, above the high end 20.9% (right); bar 17%-23% an end, 60% inside
+  by season: below 18% to 23%, above 15% to 24%
+  with the page's shipped numbers [0.4914, 0.9511, 1.4815] (they have seen these seasons): below 19.9%, above 19.8%
+  by projection: low third (proj 6.7): below 24%, above 24%; middle third (proj 7.7): below 20%, above 22%; high third (proj 8.7): below 19%, above 17%
+  against one range for everybody (the same low, middle and high for all kickers): error lower by +1.20% [+0.56, +1.75], 10 of 12 seasons  => PASSES
+  the low and the high end always put two kickers in the same order as Proj: True
+
+DEFENSES: 5536 team-weeks; projections 4.7 to 10.3 (middle 80%), real scores 1 to 16; the usual range shown 2.5 to 12.5
+  below the low end 20.0% (right), inside 60.1%, above the high end 19.9% (right); bar 17%-23% an end, 60% inside
+  by season: below 17% to 25%, above 18% to 24%
+  with the page's shipped numbers [-1.7271, -0.2678, 1.7478] (they have seen these seasons): below 19.8%, above 19.6%
+  by projection: low third (proj 5.2): below 20%, above 22%; middle third (proj 7.5): below 19%, above 19%; high third (proj 9.9): below 21%, above 18%
+  against one range for everybody (the same low, middle and high for all defenses): error lower by +4.28% [+3.21, +5.42], 12 of 12 seasons  => PASSES
+  the low and the high end always put two defenses in the same order as Proj: True
