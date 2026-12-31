@@ -257,12 +257,13 @@ jobs:
         if: ${{ !cancelled() }}
         run: node tests/site/prices.mjs run check_beta_odds.mjs
 
-      # four checks no job ran (found Dec 31: one had been failing unseen since the model's name moved to model-facts.js). The first two read the page's code without a browser
-      - name: Strategy tag records, and the Hold odds
+      # four checks no job ran (found Dec 31: one had been failing unseen since the model's name moved to model-facts.js). The first step's read the page's code without a browser
+      - name: Strategy tag records, the Hold odds, the best lineup
         if: ${{ !cancelled() }}
         run: |
           node tests/site/prices.mjs run check_strat_track.mjs
           node tests/site/prices.mjs run check_hold_odds.mjs
+          node tests/site/prices.mjs run check_lineup.mjs
       - name: The calculator's Ask AI prompt
         if: ${{ !cancelled() }}
         run: node tests/site/prices.mjs run check_ask_ai.mjs
