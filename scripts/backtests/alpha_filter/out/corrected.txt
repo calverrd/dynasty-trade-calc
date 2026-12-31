@@ -1,0 +1,13 @@
+As run, whole inches, 367 men: odds x2.34 [95% 1.26, 4.70], log loss -0.0046 [-0.0136, +0.0042], better in 8 classes, walking forward -0.0082 -> passes
+   alphas 26 of 192 (2.0 said 20.9; 5.9 a game); the rest 10 of 175 (2.0 said 15.8; 5.8 a game)
+     picks 1-32: alphas 9 of 26 (2.0 said 8.9; 11.3 a game); the rest 6 of 25 (2.0 said 6.8; 11.7 a game)
+     picks 33-105: alphas 15 of 72 (2.0 said 8.5; 8.5 a game); the rest 2 of 54 (2.0 said 5.7; 7.1 a game)
+     picks 106 on: alphas 2 of 94 (2.0 said 3.4; 2.4 a game); the rest 2 of 96 (2.0 said 3.4; 3.5 a game)
+   the label dealt out at random inside each class and part of the draft: as big a weight in 10.4% of 4000
+Right labels, all with one: odds x2.23 [95% 1.20, 4.38], log loss -0.0036 [-0.0117, +0.0044], better in 7 classes, walking forward -0.0069 -> passes
+   alphas 28 of 217 (2.0 said 22.0; 5.5 a game); the rest 11 of 197 (2.0 said 16.4; 5.5 a game)
+     picks 1-32: alphas 10 of 27 (2.0 said 9.7; 11.8 a game); the rest 7 of 26 (2.0 said 6.5; 11.5 a game)
+     picks 33-105: alphas 15 of 71 (2.0 said 8.2; 8.6 a game); the rest 2 of 58 (2.0 said 6.3; 7.1 a game)
+     picks 106 on: alphas 3 of 119 (2.0 said 4.2; 2.2 a game); the rest 2 of 113 (2.0 said 3.6; 3.3 a game)
+   the label dealt out at random inside each class and part of the draft: as big a weight in 4.4% of 4000
+   hits who aren't alphas: Garrett Wilson (2022), Jaylen Waddle (2021), DeVonta Smith (2021), CeeDee Lamb (2020), Diontae Johnson (2019), Calvin Ridley (2018), Tyreek Hill (2016), Brandin Cooks (2014), Martavis Bryant (2014), T.Y. Hilton (2012), A.J. Green (2011)

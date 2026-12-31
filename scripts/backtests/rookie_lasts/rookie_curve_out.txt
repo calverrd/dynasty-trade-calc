@@ -1,0 +1,21 @@
+WHO WILL STILL BE THERE. 445 rookie drafts of public 12-team superflex leagues: 197 of 2025 to learn from (9638 picks), 248 of 2026 to test on (12096 picks)
+  left out: not a rookie draft 83, outside the NFL draft to August 31 37, no list near 24, under 24 picks 17, not 12 teams 3
+  2025, five folds, squared error: a 0 one 0.05673, a 0 two slopes 0.05667, a 0.25 one 0.05539, a 0.25 two slopes 0.05510, a 0.5 one 0.05468, a 0.5 two slopes 0.05422, a 0.75 one 0.05467, a 0.75 two slopes 0.05415, a 1 one 0.05535, a 1 two slopes 0.05485
+  -> a 0.75, two slopes: 0.771, 3.402, 2.273
+LOOK 2, the plain curve on the 2026 class: 118848 cases. Squared error 0.0677, strict KTC order 0.0903 (-0.0226 [-0.0240, -0.0214]); picks 1 to 12 -0.0038 against strict
+  said 0% to 5%: 20760 cases, said 1%, there 4%
+  said 5% to 20%: 9894 cases, said 11%, there 8%
+  said 20% to 40%: 6432 cases, said 30%, there 27%
+  said 40% to 60%: 4946 cases, said 50%, there 46%
+  said 60% to 80%: 8162 cases, said 72%, there 69%
+  said 80% to 95%: 13608 cases, said 89%, there 86%
+  said 95% to 100%: 55046 cases, said 99%, there 98%
+  checks: beats strict order True, every band within 6 points True, picks 1 to 12 True
+  RULE -> PASS
+  at pick 4, there when his KTC rank is: 1 4% (said 6%), 3 27% (said 39%), 5 96% (said 83%), 7 100% (said 96%), 9 98% (said 99%)
+  at pick 7, there when his KTC rank is: 1 4% (said 2%), 3 2% (said 8%), 5 12% (said 31%), 7 85% (said 68%), 9 96% (said 86%), 11 99% (said 95%), 13 98% (said 98%)
+  at pick 10, there when his KTC rank is: 4 5% (said 5%), 6 1% (said 16%), 8 12% (said 39%), 10 60% (said 68%), 12 89% (said 83%), 14 98% (said 92%), 16 99% (said 96%)
+  at pick 13, there when his KTC rank is: 7 5% (said 10%), 9 10% (said 23%), 11 23% (said 44%), 13 70% (said 68%), 15 92% (said 81%), 17 98% (said 89%), 19 98% (said 94%)
+  at pick 19, there when his KTC rank is: 13 5% (said 19%), 15 28% (said 33%), 17 65% (said 51%), 19 84% (said 68%), 21 76% (said 78%), 23 83% (said 85%), 25 92% (said 91%)
+  at pick 25, there when his KTC rank is: 19 51% (said 26%), 21 48% (said 39%), 23 49% (said 54%), 25 71% (said 68%), 27 67% (said 76%), 29 75% (said 83%), 31 96% (said 88%)
+  at pick 37, there when his KTC rank is: 31 63% (said 36%), 33 29% (said 47%), 35 29% (said 58%), 37 58% (said 68%), 39 57% (said 75%), 41 70% (said 80%), 43 72% (said 84%)

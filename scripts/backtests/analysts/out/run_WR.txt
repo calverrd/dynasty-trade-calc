@@ -1,0 +1,11 @@
+# The analysts' recipes on the Prospects 2.0 model; score; 2026-12-29 02:50Z; drafted players of 2011-2023 (13 classes), each class held out; best two of Years 1-3 averaged. Error: average log loss over the position's marks, new minus the tab's, below 0 is better
+
+WR: 414 drafted, 39 hits at 14+; marks [4, 6, 8, 10, 12, 14, 16, 18, 20]; 5 looks, so each range is 98.0%. The tab's error over the marks 0.2994. Pairs right: tab 85.0% (sorted by expected points), draft order 84.1%
+  recipe        error              range hit mark classes  forward no best 3  luck | pairs v tab            v draft [95%] | rules 1-7
+  mcfarland   -0.0011 [-0.0057, +0.0034]  +0.0010    7/13  -0.0024   +0.0003  0.00 |       -0.05   +0.79 [-0.14, +1.70] | nnnYnYn no
+  heath       +0.0011 [-0.0043, +0.0081]  +0.0032    7/13  +0.0047   +0.0020  0.20 |       -0.78   +0.07 [-1.47, +1.35] | nnnnnnn no
+  elequin     +0.0009 [-0.0056, +0.0081]  +0.0024    7/13  +0.0014   +0.0023  0.08 |       -0.37   +0.48 [-0.84, +1.75] | nnnnnnn no
+  gilworth    +0.0011 [-0.0083, +0.0080]  +0.0008    4/13  +0.0025   +0.0039  0.00 |       -0.30   +0.54 [-0.16, +1.30] | nnnnnYn no
+  average     -0.0026 [-0.0052, +0.0001]  -0.0017   11/13  -0.0020   -0.0017  0.00 |       +0.17   +1.01 [+0.08, +1.91] | nYYYYYY no
+
+passes: none

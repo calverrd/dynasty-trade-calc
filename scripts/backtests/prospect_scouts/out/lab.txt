@@ -1,0 +1,58 @@
+Population: drafted, classes 2011-2023; label = Years 1-3 season at the headline mark, 8+ games
+  WR n 414 hits 57 (shipped label 68); differ 15; no gsis 3
+  RB n 283 hits 42 (shipped label 50); differ 8; no gsis 0
+  TE n 183 hits 27 (shipped label 32); differ 7; no gsis 0
+  QB n 150 hits 30 (shipped label 30); differ 0; no gsis 2
+
+== PART 1: retest of the shipped held-out odds (shipped label)
+WR: n 414 hits 68 | log loss model 0.3340, pick only 0.3570, base rate 0.4467 | AUC 0.843 (pick only 0.829), inside a class 0.856 | slope 1.06 | said 15.8% did 16.4%
+   tier said/did: Blue Chip 76%/75% (n 8); Cornerstone 52%/49% (n 39); Contributor 29%/35% (n 62); Upside 14%/19% (n 68); Longshot 5%/3% (n 237)
+   round said/did: R1 51%/51% (n 53, 27 hits); R2 28%/33% (n 64, 21 hits); R3 14%/21% (n 56, 12 hits); D3 6%/3% (n 241, 8 hits)
+   era said/did: 2011-2014 16.2%/17.1%; 2015-2018 14.7%/15.9%; 2019-2023 16.5%/16.4%
+RB: n 283 hits 50 | log loss model 0.3436, pick only 0.3596, base rate 0.4663 | AUC 0.816 (pick only 0.780), inside a class 0.849 | slope 1.08 | said 16.9% did 17.7%
+   tier said/did: Blue Chip 91%/100% (n 9); Cornerstone 50%/50% (n 22); Contributor 29%/32% (n 41); Upside 14%/10% (n 72); Longshot 5%/7% (n 139)
+   round said/did: R1 74%/78% (n 18, 14 hits); R2 37%/38% (n 34, 13 hits); R3 22%/24% (n 38, 9 hits); D3 7%/7% (n 193, 14 hits)
+   era said/did: 2011-2014 15.7%/11.7%; 2015-2018 19.4%/20.9%; 2019-2023 15.9%/20.4%
+TE: n 183 hits 32 | log loss model 0.3385, pick only 0.3497, base rate 0.4635 | AUC 0.844 (pick only 0.825), inside a class 0.905 | slope 1.12 | said 17.0% did 17.5%
+   tier said/did: Blue Chip 71%/79% (n 14); Cornerstone 37%/30% (n 20); Upside 16%/21% (n 53); Longshot 6%/4% (n 96)
+   round said/did: R1 77%/80% (n 10, 8 hits); R2 37%/36% (n 25, 9 hits); R3 19%/21% (n 33, 7 hits); D3 7%/7% (n 115, 8 hits)
+   era said/did: 2011-2014 16.5%/19.6%; 2015-2018 15.1%/20.3%; 2019-2023 18.8%/13.7%
+QB: n 150 hits 30 | log loss model 0.3296, pick only 0.3489, base rate 0.5004 | AUC 0.868 (pick only 0.849), inside a class 0.863 | slope 1.14 | said 20.1% did 20.0%
+   tier said/did: Blue Chip 67%/74% (n 23); Cornerstone 36%/40% (n 15); Upside 16%/9% (n 32); Longshot 5%/5% (n 80)
+   round said/did: R1 51%/54% (n 41, 22 hits); R2 17%/25% (n 12, 3 hits); R3 10%/11% (n 18, 2 hits); D3 7%/4% (n 79, 3 hits)
+   era said/did: 2011-2014 17.5%/18.8%; 2015-2018 21.2%/22.2%; 2019-2023 21.3%/19.3%
+
+== Incumbent refit on the Years 1-3 label: {'WR': (np.float64(0.3056), 0.845), 'RB': (np.float64(0.3105), 0.808), 'TE': (np.float64(0.2905), 0.858), 'QB': (np.float64(0.3296), 0.867)}
+
+== A. scouts vs pick. graded share: {'WR': 0.93, 'RB': 0.9, 'TE': 0.87, 'QB': 0.81} corr(x, log pick): {'WR': -0.05, 'RB': -0.07, 'TE': -0.06, 'QB': -0.06}
+  coefficient by fold -0.19 to +0.11 (negative = players scouts liked less than the pick hit less)
+  A held out: n 1030 hits 156 | log loss 0.3077 -> 0.3091, diff +0.0014 [97.5% +0.0007, +0.0021], better in 2 of 13 classes | QB +0.0003 (AUC 0.867->0.868)  RB +0.0020 (AUC 0.808->0.806)  TE +0.0016 (AUC 0.858->0.857)  WR +0.0012 (AUC 0.845->0.843)
+  A walk-forward 2016-23: n 635 hits 107 | log loss 0.3418 -> 0.3431, diff +0.0012 [97.5% -0.0006, +0.0032], better in 1 of 8 classes | QB +0.0015 (AUC 0.873->0.871)  RB +0.0021 (AUC 0.799->0.795)  TE -0.0004 (AUC 0.880->0.882)  WR +0.0012 (AUC 0.800->0.796)
+  older classes 1999-2010: {'WR': (395, 43), 'RB': (229, 38), 'TE': (185, 20), 'QB': (156, 6)} no gsis 103
+  A unseen classes 2004-2010 (pick-only base, b -0.15 from 2011-23): n 563 hits 68, graded 80% | log loss 0.3024 -> 0.3012, diff -0.0012 [90% -0.0019, -0.0005], better in 5 of 7 | WR -0.0020 RB -0.0008 TE -0.0007 QB -0.0007
+  (check) ESPN alone, 2011-21, b -0.08: n 871 hits 128 | log loss 0.2964 -> 0.2972, diff +0.0009 [97.5% +0.0000, +0.0021], better in 4 of 11 classes | QB +0.0004 (AUC 0.899->0.901)  RB +0.0014 (AUC 0.813->0.809)  TE +0.0020 (AUC 0.862->0.858)  WR +0.0002 (AUC 0.841->0.840)
+  (check) NFL.com alone, 2011-23 less 2021, b -0.19: n 955 hits 145 | log loss 0.3103 -> 0.3119, diff +0.0016 [97.5% -0.0006, +0.0041], better in 6 of 12 classes | QB +0.0022 (AUC 0.869->0.868)  RB +0.0033 (AUC 0.806->0.800)  TE +0.0012 (AUC 0.857->0.858)  WR +0.0004 (AUC 0.841->0.839)
+
+== B. older classes for the pick curve
+  B held out: n 1030 hits 156 | log loss 0.3077 -> 0.3067, diff -0.0010 [97.5% -0.0048, +0.0026], better in 6 of 13 classes | QB -0.0024 (AUC 0.867->0.871)  RB -0.0003 (AUC 0.808->0.813)  TE +0.0002 (AUC 0.858->0.864)  WR -0.0016 (AUC 0.845->0.847)
+  B walk-forward: n 635 hits 107 | log loss 0.3418 -> 0.3369, diff -0.0050 [97.5% -0.0118, +0.0008], better in 5 of 8 classes | QB -0.0112 (AUC 0.873->0.885)  RB -0.0129 (AUC 0.799->0.808)  TE +0.0018 (AUC 0.880->0.882)  WR -0.0004 (AUC 0.800->0.808)
+
+== C. every unused column, chosen inside each fold
+  WR candidates 21: ht, wt, forty, best_yard_share, best_ypta, best_target_share, best_rush_share, best_scrim_pg, best_yds_per_team_play, best_rec_share, final_yard_share, final_ypta, college_seasons, breakout_age, college_rush_capped, draft_age, speed_score, bmi, no_forty, hass, bs
+    chosen by fold: {'college_seasons+forty': 5, 'college_seasons+breakout_age': 4, 'forty+college_seasons': 3, 'college_seasons+best_yds_per_team_play': 1}
+  RB candidates 18: ht, forty, best_yard_share, best_ypta, best_target_share, best_rush_share, best_scrim_pg, best_yds_per_team_play, best_rec_share, final_yard_share, final_ypta, college_seasons, breakout_age, draft_age, speed_score, bmi, no_forty, hass
+    chosen by fold: {'-': 12, 'hass': 1}
+  TE candidates 19: ht, forty, best_yard_share, best_ypta, best_target_share, best_rush_share, best_scrim_pg, best_yds_per_team_play, best_rec_share, final_yard_share, final_ypta, college_seasons, breakout_age, draft_age, speed_score, bmi, no_forty, hass, ms
+    chosen by fold: {'college_seasons+speed_score': 4, 'college_seasons': 4, 'college_seasons+best_yds_per_team_play': 2, 'college_seasons+final_ypta': 1, 'best_yds_per_team_play+college_seasons': 1, 'forty+college_seasons': 1}
+  QB candidates 0: 
+    chosen by fold: {'-': 13}
+  C held out: n 1030 hits 156 | log loss 0.3077 -> 0.3116, diff +0.0038 [97.5% -0.0024, +0.0109], better in 5 of 13 classes | QB +0.0000 (AUC 0.867->0.867)  RB +0.0007 (AUC 0.808->0.807)  TE +0.0158 (AUC 0.858->0.802)  WR +0.0021 (AUC 0.845->0.838)
+  C walk-forward: n 635 hits 107 | log loss 0.3418 -> 0.3495, diff +0.0076 [97.5% -0.0050, +0.0194], better in 3 of 8 classes | QB +0.0000 (AUC 0.873->0.873)  RB +0.0047 (AUC 0.799->0.797)  TE +0.0187 (AUC 0.880->0.845)  WR +0.0076 (AUC 0.800->0.787)
+
+== D. rookie rankings after the draft
+  2020: nan, 0 ranked; matched WR 0%, RB 0%, TE 0%, QB 0%
+  2021: 2021-09-09, 93 ranked; matched WR 80%, RB 79%, TE 55%, QB 100%
+  2022: 2022-09-09, 83 ranked; matched WR 96%, RB 83%, TE 63%, QB 78%
+  2023: 2023-09-08, 98 ranked; matched WR 97%, RB 100%, TE 87%, QB 93%
+  b by fold [-0.63  0.15 -1.24 -0.76]
+  D held out: n 312 hits 50 | log loss 0.3222 -> 0.3256, diff +0.0034 [97.5% +0.0003, +0.0083], better in 1 of 4 classes | QB +0.0110 (AUC 0.826->0.826)  RB -0.0060 (AUC 0.807->0.829)  TE +0.0056 (AUC 0.849->0.831)  WR +0.0055 (AUC 0.878->0.871)

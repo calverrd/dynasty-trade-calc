@@ -1,0 +1,23 @@
+24-month panel: 90000 simulated trades, seasons [np.int64(2020), np.int64(2021), np.int64(2022), np.int64(2023), np.int64(2024)]; ahead 49.7%
+  one fit (edge + Hit, hc24)                     held-out log loss 0.6527, Brier 0.2304
+  18 cells on hc24                               held-out log loss 0.6549, Brier 0.2314
+  18 cells on the shipped curve (today's card)   held-out log loss 0.6481, Brier 0.2281
+
+fit on all five seasons: logit P(ahead) = -0.0143 +3.3187 x edge +0.5782 x Hit (edge as a fraction, Hit clipped to +-0.5)
+calibration by edge tenth (held out): -29%: 26/26, -18%: 34/34, -12%: 39/38, -7%: 43/44, -2%: 47/48, +2%: 52/52, +7%: 56/56, +12%: 60/61, +18%: 66/65, +29%: 73/72; worst miss 1.1 pts
+
+by-season spread (a fit within each season, Hit even):
+  edge +0%: all seasons 50%, by season 49-50%
+  edge +10%: all seasons 58%, by season 56-60%
+  edge +25%: all seasons 69%, by season 65-73%
+
+today's card vs the fit at band centres (Hit plus / even / minus):
+  -15 or less (centre -25)     34% / 30% / 27%
+  -15 to -5                    46% / 41% / 37%
+  -5 to 0                      52% / 48% / 43%
+  0 to +5                      56% / 52% / 47%
+  +5 to +15                    62% / 58% / 54%
+  +15 or more (centre +25)     73% / 69% / 66%
+  +16 (just inside the top band) 67% / 63% / 58%
+
+README rule: held-out log loss no worse than the hc24 cells and calibration within 3 pts -> SHIP

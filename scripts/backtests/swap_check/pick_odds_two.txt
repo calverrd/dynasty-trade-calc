@@ -1,0 +1,81 @@
+Rookie pick odds, built 2026-12-30. Classes 2011-2023, outcomes from completed seasons through 2025. 1030 drafted QB/RB/WR/TE.
+
+SUPERFLEX, the Nov 2026 table on its old marks (Elite = TE 17+, QBs at 4-point TDs; for comparison):
+  picks  1-4   hit  56%  starter only  31%  bust  14%
+  picks  5-8   hit  50%  starter only  15%  bust  35%
+  picks  9-12  hit  36%  starter only  29%  bust  35%
+  picks 13-18  hit  30%  starter only  24%  bust  46%
+  picks 19-24  hit  24%  starter only  11%  bust  65%
+  picks 25-36  hit  10%  starter only  13%  bust  77%
+  picks 37-48  hit   6%  starter only   6%  bust  88%
+  picks 49-    hit   4%  starter only   2%  bust  94%
+
+SUPERFLEX rebuilt here (PPR), QBs per class in picks 1-4 / 1-12: 1.85 / 3.46
+ raw:
+  picks  1-4   n=52  hit  62%  starter only  17%  bust 21%
+  picks  5-8   n=52  hit  31%  starter only  17%  bust 52%
+  picks  9-12  n=52  hit  27%  starter only  19%  bust 54%
+  picks 13-18  n=78  hit  15%  starter only   9%  bust 76%
+  picks 19-24  n=78  hit  17%  starter only   5%  bust 78%
+  picks 25-36  n=156 hit   8%  starter only   4%  bust 88%
+  picks 37-48  n=156 hit   3%  starter only   2%  bust 95%
+  picks 49-    n=406 hit   2%  starter only   1%  bust 97%
+ smoothed:
+  picks  1-4   hit  62%  starter only  17%  bust  21%
+  picks  5-8   hit  31%  starter only  17%  bust  52%
+  picks  9-12  hit  27%  starter only  19%  bust  54%
+  picks 13-18  hit  16%  starter only   8%  bust  76%
+  picks 19-24  hit  16%  starter only   6%  bust  78%
+  picks 25-36  hit   8%  starter only   5%  bust  87%
+  picks 37-48  hit   3%  starter only   2%  bust  95%
+  picks 49-    hit   2%  starter only   1%  bust  97%
+
+SUPERFLEX rebuilt here (TE +0.5/catch), QBs per class in picks 1-4 / 1-12: 1.85 / 3.46
+ raw:
+  picks  1-4   n=52  hit  67%  starter only  13%  bust 20%
+  picks  5-8   n=52  hit  33%  starter only  15%  bust 52%
+  picks  9-12  n=52  hit  29%  starter only  21%  bust 50%
+  picks 13-18  n=78  hit  17%  starter only  14%  bust 69%
+  picks 19-24  n=78  hit  18%  starter only   5%  bust 77%
+  picks 25-36  n=156 hit   8%  starter only   6%  bust 86%
+  picks 37-48  n=156 hit   3%  starter only   3%  bust 94%
+  picks 49-    n=406 hit   2%  starter only   2%  bust 96%
+ smoothed:
+  picks  1-4   hit  67%  starter only  14%  bust  19%
+  picks  5-8   hit  33%  starter only  16%  bust  51%
+  picks  9-12  hit  29%  starter only  20%  bust  51%
+  picks 13-18  hit  17%  starter only  14%  bust  69%
+  picks 19-24  hit  17%  starter only   6%  bust  77%
+  picks 25-36  hit   8%  starter only   6%  bust  86%
+  picks 37-48  hit   3%  starter only   3%  bust  94%
+  picks 49-    hit   2%  starter only   1%  bust  97%
+
+1QB: QBs moved down N picks. QBs per class in rookie picks 1-4 / 1-12 for each N:
+  N=0   1.85 / 3.46
+  N=16  0.62 / 2.77
+  N=24  0.08 / 2.46
+  N=32  0.00 / 1.77
+  N=40  0.00 / 0.85   <- used
+  N=48  0.00 / 0.38
+  N=64  0.00 / 0.08
+  N=96  0.00 / 0.00
+
+1QB (QBs down 40 picks, TE +0.5/catch, QB Starter 16+ PPG):
+ raw:
+  picks  1-4   n=52  hit  52%  starter only  17%  bust 31%
+  picks  5-8   n=52  hit  33%  starter only  21%  bust 46%
+  picks  9-12  n=52  hit  29%  starter only  12%  bust 59%
+  picks 13-18  n=78  hit  24%  starter only  13%  bust 63%
+  picks 19-24  n=78  hit  21%  starter only   8%  bust 71%
+  picks 25-36  n=156 hit   6%  starter only   5%  bust 89%
+  picks 37-48  n=156 hit   5%  starter only   3%  bust 92%
+  picks 49-    n=406 hit   2%  starter only   1%  bust 97%
+ smoothed (what the site shows):
+  picks  1-4   hit  52%  starter only  17%  bust  31%
+  picks  5-8   hit  33%  starter only  21%  bust  46%
+  picks  9-12  hit  29%  starter only  11%  bust  60%
+  picks 13-18  hit  24%  starter only  13%  bust  63%
+  picks 19-24  hit  21%  starter only   7%  bust  72%
+  picks 25-36  hit   6%  starter only   6%  bust  88%
+  picks 37-48  hit   5%  starter only   3%  bust  92%
+  picks 49-    hit   2%  starter only   1%  bust  97%

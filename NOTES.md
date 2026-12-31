@@ -1,7 +1,7 @@
 # NOTES — read this first
 
 Single source of truth for every chat that works on this repo. **Read it before changing anything, and update it when you finish.**
-Last updated: see `git log -1 -- NOTES.md`. This is `main`'s copy. The copy on `swarm/dec-updates` has the lab entries since Dec 18.
+Last updated: see `git log -1 -- NOTES.md`. Since the January merge this one copy has both: the site's own fixes from `main` and the lab entries from `swarm/dec-updates`.
 The two join at the January merge.
 
 > This repo is **public**. Keep league strategy, trade plans and notes about other managers out of it. Those live in the owner's private doc.
@@ -622,7 +622,7 @@ different filter, and it silently looks like a worse model rather than a wrong t
       n 2178); the W3 candidate is fit on 2016-2025 and frozen in j13_candidate.json (b0 -0.2805, x1 0.243, x2 0.027,
       td 0.2518: the td weight is positive as in lab 52, and x1 takes most of x2's weight once td is in); `--confirm`
       scores both on 2026 weeks 5-13 once (ship if the gain is above 0).
-    - J3 `scripts/backtests/jan_age/j3_missed_season.py`: lab 50 Part D's rows and model from 2001 (J12); on 2011-2024
+    - J3 `scripts/backtests/jan_age/j3_missed_season.py`: lab 50 Part D's rows and model from 2001 (J12; **from 2011 since Dec 28, the floor**); on 2011-2024
       it reproduces lab 50 (87 graded, 23 repeated, 935 fitted rows, Brier -0.0144, walk-forward -0.0185). Bins with
       under 20 players read "can't tell" (P50-5). Base season 2025 scored once.
     - J7 `scripts/backtests/jan_prework/j7_betting_line.py`: reads the live scorecard; Weeks 13-14 graded so far (tdg
@@ -688,6 +688,8 @@ different filter, and it silently looks like a worse model rather than a wrong t
     is built on 2015-2024 by an old choice: recount it on every season nflverse covers (weekly stats from 1999,
     so base seasons from 2000); the SELL rules don't change, the cell counts do. The WR formula (J2), the RB / TE
     recheck (J4) and the QB line (J11) refit and grade from 2000 too. Each plan states its window first.
+    **Dec 28: reversed by the 2011 floor (owner; CLAUDE.md rule 5, NUMBERS N236, JANUARY_PROCESS section 13). The sell table
+    recount and J2 / J3 / J4 / J11 start at base season 2011, not 2000.**
   - J13. Weekly Report starter odds, RB (lab 52, Dec 12): add points over xFP (season PPG minus season xFP per game) as a
     third input. It passed every condition, but the bound cleared zero by 0.00001 and the gain is 0.7 skill points, so
     low odds. Its weight is positive: RBs who outscore their xFP keep doing so. Refit on 2016-2025, then confirm once on
@@ -753,6 +755,77 @@ different filter, and it silently looks like a worse model rather than a wrong t
     favors them' can't run now that only KTC and FantasyCalc vote; remove with an exact DOM-text diff (CLAUDE.md rule 4).
     (c) `blendOnRows`: on near-total blowouts (a side worth ~99% of the trade) the shown Blend totals blow up (the
     share's s / (1 − s) term); the % and the verdict are right. Display only.
+  - **January WR challenger (Dec 20, prospect_ideas_lab test 4):** college EPA per target (peak season × class-year
+    factor), from the ESPN usage files the dataset build already reads, added to the WR model: RPS −0.0034, 12 of 13
+    classes, both eras, walk-forward too. Explosive plays per target carries the same signal. Through the red-team
+    checklist in January; test the class-year factors against a fitted age curve first.
+    **Drift (Dec 20, wr_epa_preview.py):** college EPA per target has climbed since 2022 (class means 0.53–0.56 for
+    2013–2021, 0.63 for 2022, 0.69–0.79 for 2023–2026), so the raw input lifts every recent WR (2024–26 class mean 14+
+    odds 9–10% → 12–16%; Travis Hunter 42% → 72%). The within-season z-scored version keeps class averages flat (9–10%)
+    and still beats today's model (RPS 0.0600 vs 0.0622; 0.0588 raw). January candidate: the z-scored version (or raw with
+    a per-season adjustment); raw EPA is not shippable as is.
+    Also before trusting big moves (owner question, Dec 20: KC Concepcion 33% → 14%, read off his 2023 freshman season
+    at the 10th percentile, ×1.25): test which season EPA is read from (peak yard-share season vs latest vs last two
+    pooled) and an adjustment for his QB / offense, both pre-registered with the challenger.
+    **Ran Dec 20 (prospect_ideas_lab test 5, run_t5.py):** the peak season reads best; latest (+0.0015 worse than peak,
+    range above 0), last two and all seasons are worse. QB-adjusted peak (his EPA per target minus his teammates') beat the
+    base the most (−0.0031 [−0.0057, −0.0006], 10/13) but not the peak version (−0.0008, crosses 0). January: peak
+    z-scored stays the candidate; QB-adjusted peak goes in as its challenger. Concepcion: 33% today, 14% peak, 19%
+    QB-adjusted (his 2023 teammates averaged 0.37 EPA per target, so most of his low number was the offense).
+    **Test 6 (Dec 20, run_t6.py; Gemini's sign-flip catch):** z × class-year factor punishes a below-average freshman
+    hardest, and fixing it helps. Raw EPA × factor, then z-scored within season: −0.0034 vs base [−0.0055, −0.0012], 11/13,
+    beating z × factor by −0.0012 [−0.0023, −0.0001]. Percentile × factor gave −0.0033, 12/13. Class means stay at
+    10–11%. **January candidate is now raw × factor, then z.** Concepcion 22% (today 33%). QB-adjusted EPA can go
+    negative too, so its weighted version needs the same fix before it's tested again.
+    (Gemini check, Dec 20: Concepcion's 2023 margin over his teammates was +0.14 against a +0.22 average for WRs with
+    30+ targets that season, sd 0.28, so z −0.28. Not a sign bug.)
+  - **January TE projection check (Dec 20, Gemini):** does TE projected PPG do better with draft pick alone (MAE 2.57 vs
+    2.59 with yard share)?
+  - **Fable's third review (Dec 20): ideas by position.** Eight tests are pre-registered in jan_ideas_lab/PLAN.md for
+    after the January refit:
+    - QB sack rate and career starts;
+    - RB + TE early declare, pooled;
+    - WR breakout from game-level shares (inside F2);
+    - recruiting rating, pooled;
+    - RB shared backfield;
+    - TE / QB pooled pick slope;
+    - two conditional tests.
+    The rules are outcome-free screens first, one form per idea, and a cap of 8 new looks per dataset per year. The
+    same file lists the stopped lines. TE is at its ceiling for college inputs (effort goes to the Year 2–3 model) and
+    RB nearly so. The recruiting test needs pyarrow, so it runs in GitHub Actions.
+  - **Fable's second review (Dec 20): the January process and the live prospect models.** JANUARY_PROCESS.md (repo
+    root) now decides January: the page's label (Years 1–3, one label function), the bar (beat the incumbent, a bias
+    gate in every weekly lab, a removal rule, one register per dataset: scripts/backtests/REGISTER.md), the order
+    (input fixes → label switch → challengers → one refit → tiers → readers), and the readers list.
+    RED_TEAM_CHECKLIST.md is rewritten as runnable lines.
+    - **Checked:** the RB cap (no row in today's files has 15+ above 12+, but an edited pick could, so it's added in
+      the refit); the season-final month test copied into four scripts; and the label gates (best-two 7+ games in
+      weeks 1–17 vs the hit's 8+ in all weeks).
+    - **The active-odds label changed:** the weekly roster's ACT was wrong for 77 of 79 Out players it marked active.
+      The label is now "played an offensive snap", which agrees with INA / RES every time.
+  - **Fable's design review (Dec 20) of the WR EPA challenger and the active-odds lab:** both amended before any run.
+    The WR spec is in prospect_ideas_lab/JANUARY_SPEC.md: all-FBS pool, target shrinkage, percentile, one decay
+    number, class-year audit, frozen form and hashed odds, search-replay shuffle, shortened-label vetoes, class-year
+    ablation; the QB-adjusted and TE EPA challengers are dropped. The active-odds amendments are at the end of its
+    PLAN.md. **Separate owner decision:** the live WR / RB / TE hit label is "best season ever" (build.py), so older
+    classes have had more seasons to hit. **Owner, Dec 20: yes, Years 1–3 for WR / RB / TE in the January refit**
+    (staged; live unchanged during the freeze; labels, models, tier records and the Prospects legend change together).
+  - **Game-day active odds for Questionable players (Dec 20, active_odds_lab; pre-registered, smoke-tested only):**
+    Stage A is a status × practice model of whether an injured player is active (2019+ nflverse injury reports and
+    weekly rosters, scored 2020–2026). Stage B is projection × P(active) for Questionable players vs today's yes/no tag.
+    The lab frame has no rows for weeks a player sat, so Stage B carries his last projection into those weeks (its
+    weakest assumption, checked with his next one). Run steps are in its README.
+  - **January near-miss challengers (Dec 20, nearmiss_lab rounds 1–2; second looks, so each must also hold on 2026):**
+    (a) WR weekly: target shares without garbage time (win probability 0.10–0.90) added, −0.0068 MAE [−0.0100, −0.0035],
+    5 of 5 seasons; about 0.3× of that reaches the page through the WR blend. (b) ESPN projections in the weekly blend:
+    WR fitted weight 0.25–0.3 (−0.021, 3/3) and TE a third each (−0.024, 4/4) pass; QB a fixed 0.25 shift is 4/4 but its
+    range touches 0 (−0.020 [−0.043, +0.003]). All three still need the ESPN pregame-snapshot check (J24 Step 0).
+    (c) TE weekly fit trained on TEs only: closed Dec 20 (te_own_fit_lab). Against the live split recipe it's worse on
+    2018–2021 (+0.009, start/sit −1.5); R2-B's −0.0246 was the lab recipe without the split. TE rows × 3 helps ours
+    (−0.009) but not the page. (d) Young TEs: new paid competition at TE
+    lowers next-year 12+ odds (Years 1–4 −0.0066 [−0.0149, +0.0010], 12/17; the 10+ PPG version clears 0), too few
+    breakouts (49) to pass yet. Closed: team-range leans (2025 drift), QB simulated ranks (gain shrinks with 2022 in),
+    RB tiered fits, TE EPA angles, young-WR cap share (mostly draft slot, corr −0.59), QB quality for young players.
   - **Pre-draft snapshots (Dec 20, owner):** wr-model.yml's "Weekly pre-draft snapshot" step saves the upcoming class's
     pre-draft odds (all four positions, with board rank, tier and projected PPG) to
     data/archive/predraft-snapshots/<class>/<date>.json once a week while the files say "projected" (N155). Past classes'
@@ -823,7 +896,8 @@ different filter, and it silently looks like a worse model rather than a wrong t
     TD + yardage bonuses + TE premium hold 20% / 20% within 3 points; standard scoring runs a little low). The drawer says
     when a range was scaled. K and D/ST still hide in other kicker / DEF scoring (not tested). Checks:
     tests/site/check_proj_ranges.mjs section 9 and the updated section 3.
-  - J19. Lab 61 (plan filed Dec 13, scripts/backtests/lab61/PLAN.md): the calculator's ungraded rules. R42 tag cut
+  - J19. **R42 done Dec 19: Step 0 reproduced to the digit, then no cut change passes; every shipped tag cut stays**
+    (lab61/PLAN.md "R42 result", lab61/r42_out/). Was: Lab 61 (plan filed Dec 13, scripts/backtests/lab61/PLAN.md): the calculator's ungraded rules. R42 tag cut
     points (rebuild the 2020–25 tag backtest's inputs from the local DynastyProcess clone; Step 0 reproduces
     cuts_out.txt), R44 team types (an Actions runner on the owner's 2023–25 seasons), R43 trade card weights (forward
     logging from now; first grade June 2027). R44 done Dec 13: all four team-type lines kept
@@ -907,6 +981,37 @@ different filter, and it silently looks like a worse model rather than a wrong t
     D1, rank a TE at his 12+ hit odds (`now`), on one 12+ bar with WRs and RBs as the old comment meant (b09f236 labels
     his 10+ odds today); D2, rank Years 1-3 on the live hit odds (`y.now`, as youngOdds and the Rookies tab) instead of
     the rookie-end starter odds, which also gives the 2024 QBs (unranked since PB-C3) a number again. With P-04.
+  - J23. A pre-built Tailwind stylesheet in place of the CDN script (filed Dec 19; owner: "lets add it to the january
+    list"). Pages that load `cdn.tailwindcss.com` today: index.html, bucket-explorer.html, draft-board.html, prospects.html,
+    keeper.html and the three rookie trackers (8 pages). The CDN script builds styles in the browser after the page loads, so there's a flash of
+    unstyled content, and the browser tests stub it with a local file (`TW_CSS`).
+    - Plan: the Tailwind v3 CLI (the pages use v3 classes and `darkMode: 'class'`), one built file scanned from every
+      page, and a CI check that fails when a page adds a class the built file lacks.
+    - Pass: pixel diffs plus an exact-zero DOM-text diff at 1280 and 390 on every page (rule 4, zero-behavior refactor),
+      and the browser tests run against the real built file instead of the stub.
+    - The same idea came up for the redraft site the same day; its own chat handles that repo.
+  - J24. A third weekly projection source, ESPN (leads lab, Dec 19; scripts/backtests/leads_lab/README.md). ESPN's public
+    API still serves past weekly projections (checked 2018, 2019, 2024; 2017 errors), so a backtest is possible now.
+    - Plan: fetch 2018–2025 in GitHub Actions on a lab branch. Then score ours + Sleeper + ESPN against ours + Sleeper
+      on 2022–2025 (Sleeper's archive), and ours + ESPN on 2018–2025. Plan and pass rule filed first.
+    - Check first whether the archived numbers are pregame projections, not later rewrites.
+  - J25. DynastyProcess as a third value source (leads lab, Dec 19).
+    - Finding: it disagrees with KTC and FantasyCalc in a consistent way (+10% on WRs 28+, −7% on players 23.5 or
+      under), but there's no past KTC / FC history to test who's right.
+    - Next: log its values weekly beside KTC and FC from January, and grade them in a year (like R43's card log).
+  - Tested Dec 19, not pursued (leads lab): QB Next Gen Stats inputs in the weekly QB projection (+0.011, worse);
+    rookie-season xFP in the Year 2–3 model (no position clears 0; worse in place of points at RB); an expected-pick
+    fill for unranked board players (rank agreement 0.09–0.19 among picks 151+).
+    And the QB-change lab (Dec 19, scripts/backtests/qb_change_lab/): his QB's quality, or next year's QB change, in the
+    WR / TE next-year odds, 2000–2024: nothing passes (WR's own-QB quality comes closest, −0.002, range crosses 0; TE's
+    QB change hurts, +0.011).
+    Second round the same night (leads_lab README): an athletic composite like the public score (adds nothing to the
+    pick at any position), a bias shift on Sleeper's feed (worse at every position). Weak lead only: WR shares with
+    garbage time removed (−0.0035, 4 of 5, at the edge of the bar): one blend-centred check in January.
+    Third round, Dec 23 (leads_lab README; reported by another chat, not re-run here): receiver separation for next-season PPG adds nothing (WR +0.005, TE +0.011 average miss; adjusted for depth and cushion
+    the same). Weak lead only: TE yards after the catch over expected (−0.093 [−0.232, +0.048], 5 of 9 seasons). ESPN's Open Score is untested: it needs a hand copy.
+    Fourth round, Dec 24 (the same README; reported by another chat, not re-run here): three prospect ideas, none in the model. QB pressure-to-sack rate 5.7% less error on 88 QBs, could be luck, worse in Round 1; injury-shortened seasons 0.3% less; school track record (WR, RB) 0.7% more.
+    Don't run them again. The one more look on the 2024 class would use one of 2027's eight; Fable decides whether it or its relative, QB sack rate, gets the slot (REGISTER.md).
   - J26. Rookie odds and the middle guess that contradict (filed Dec 22, the card audit; owner: "If two models disagree, tell me and put it on the
     January list"). The hit odds and the projected best Year 2–3 season are separate fits, so a man can have 61% for 15+ beside a middle guess of
     12.6 (Jeremiyah Love); also Fernando Mendoza (78.8% at 16+, guess 15.7), Denzel Boston (54.2% at 12+, 11.5) and Germie Bernard (53.3% at 12+,
@@ -1110,7 +1215,7 @@ different filter, and it silently looks like a worse model rather than a wrong t
     (d) mostly reuse the classes V3 was picked on (one of four forms), so the new evidence is (c), one class, plus
     whatever the F1 / F8 input fixes change. Form D stays in the race on the house rule.
   - F3. A 2009 start (PD_FIRST=2009, 65 more WRs, 14 more hits) against the current fit, graded on the recent classes
-    only (walk-forward 2016 on), rule as F2.
+    only (walk-forward 2016 on), rule as F2. **Struck Dec 28: the 2011 floor (CLAUDE.md rule 5) rules out classes before 2011.**
   - F4. RB and TE transfers: the same check patch 121 ran for WR breakout age, on RB / TE college features (carry and
     target shares, best and final seasons). Fix only inputs shown wrong; refit only if a fixed input changes odds.
   - F5. R37-02: drop fullbacks from the RB frame and retest the no-forty flag (nf_d3); also whether its weight should
@@ -1145,6 +1250,8 @@ different filter, and it silently looks like a worse model rather than a wrong t
     15+ the other way (14-15 against 10-13; rechecked here on the vet table). So "every season the data supports" would
     mix in a different game; Gemini proposes classes 2011-2023 (n 1,030 against 714 today), the prospect and Year 2-3
     models' start. That reason is not one CLAUDE.md rule 5 lists (data limit, unfinished season, holdout): owner's call.
+    **Dec 28: the owner set 2011 as the floor for every fit, backtest and check (rule 5, NUMBERS N236). The table's first class
+    becomes 2011 at the January rebuild (N69, R75).**
     (2) Horizon: a settled Years 1-5 table stops at the 2021 class; Years 1-3 (this item's clock) runs through 2023.
     2011-2023 SF hit, Years 1-3: 75 / 42 / 38 / 24 / 21 / 13 / 4 / 3 (picks 1-4 .. 49+); 1QB 65 / 46 / 37 / 28 / 23 /
     10 / 7 / 3. Career (today's definition), 2011-2023 SF: 79 / 54 / 52 / 32 / 24 / 17 / 7 / 4. (3) Fable's Dec 9 gap,
@@ -1169,7 +1276,7 @@ different filter, and it silently looks like a worse model rather than a wrong t
     Jeremiyah Love (2026, pick 3) at 24.4 PPG; the spline 19.3. The 2024 class cannot test it (no first-round back, one
     top-15 tight end), so waiting for more data takes years. Owner's call: keep the straight line, or adopt C3 as
     tested, knowing it has not cleared the house rule. No new form chosen after seeing the results.
-  - F11. Prospect classes from 2009 (CLAUDE.md rule 5). build.py starts at PD_FIRST = 2011 by a setting; the college
+  - F11. **Struck Dec 28 (the 2011 floor, CLAUDE.md rule 5: a 2009 start is out).** Prospect classes from 2009 (CLAUDE.md rule 5). build.py starts at PD_FIRST = 2011 by a setting; the college
     files start in 2004, so 2009 is the first class with full college data (Fable's breakout addendum: a scratch
     rerun with PD_FIRST = 2009 left every 2011+ row identical and added 65 WRs and 14 hits). Rebuild with 2009, then
     refit and regrade every prospect model, the B2S projection and the Year 2-3 models' pre-draft input on it.
@@ -2594,7 +2701,7 @@ different filter, and it silently looks like a worse model rather than a wrong t
   at-or-above, from the same seasons); check_site.mjs reads every position's model view, its first tier popup and the
   card's tier panel for a ">N" mark or a decimal share. Also from Fable's addendum 2 (back40.py): the model starts at
   2011 by a setting (PD_FIRST); 2009 is the earliest class with five college seasons; a 2009 start adds 65 WRs and 14
-  hits at 14+ and changes no verdict (power 11% -> 13%). February: test a 2009 start against the current fit on the
+  hits at 14+ and changes no verdict (power 11% -> 13%). **(Dec 28: struck with F3 and F11, the 2011 floor.)** February: test a 2009 start against the current fit on the
   recent classes only, rule written first (the 2009-2010 classes are from the era when early breakouts beat draft slot
   by the most: 1.57x, against 0.96x for 2020-2024). build.py's header now says which classes it covers.
 - **Not shown better, Dec 11: four inputs from an outside newsletter's class notes (owner: "test them tonight"; lab 44,

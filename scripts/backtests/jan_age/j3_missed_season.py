@@ -6,13 +6,13 @@ catch) in s - 1, then 1-7 games in season s (graded rows); outcome: 12+ PPG (8+ 
 every veteran row of that kind (any games in s), with last full season's PPG ("prior"), age, games in s, a missed flag
 (1-7 games) and position flags; L2 logistic, C 1 (lab 50's). Base: the missed rows' repeat share in the training
 seasons (today's card shows no percent for these players; NOTES J3's flat base rate, 21% then).
-Window (rule 5, J12): s = 2001 .. 2024 graded, each held out, walk-forward from 2006; s = 2025 (outcome 2026), the new
-season, scored once by a fit on 2001-2024.
+Window (rule 5 with its 2011 floor, owner Dec 28 2026; J12 had 2001): s = 2011 .. 2024 graded, each held out, walk-forward from
+2016; s = 2025 (outcome 2026), the new season, scored once by a fit on 2011-2024. The 2010 season is read only as s - 1 for 2011.
 Rule (NOTES J3, filed before lab 50; lab 50 P50-5 settled the bins): pass if the Brier change's 90% season-bootstrap
 range is below 0 and walk-forward is better; the "every 10-point bin within 5 points" part is graded only in bins
 with 20+ players and reported as "can't tell" below that (P50-5: the rule can't be met at this size). Then the card
 can show a percent again; otherwise the line keeps no percent.
-usage: python3 -I j3_missed_season.py RAW_DIR OUT_FILE [--first 2001]
+usage: python3 -I j3_missed_season.py RAW_DIR OUT_FILE [--first 2011]
 """
 import argparse, os, sys
 
@@ -73,7 +73,7 @@ def grade(D, first_walk):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("raw"); ap.add_argument("out"); ap.add_argument("--first", type=int, default=2001)
+    ap = argparse.ArgumentParser(); ap.add_argument("raw"); ap.add_argument("out"); ap.add_argument("--first", type=int, default=2011)
     a = ap.parse_args()
     games = pd.read_csv(os.path.join(a.raw, "games.csv"), low_memory=False); done = NL.last_complete(games)
     if done < FIRST_FINAL:

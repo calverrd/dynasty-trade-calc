@@ -1,0 +1,6 @@
+QB rows 2620, rushing QBs (5+ carries a game, last four) 21%; scored 2023-2025 (2022 trains the rushing scale); k = 3
+rushing-QB upper-spread scale by season: 2023: 1.40, 2024: 1.20, 2025: 1.30
+top-12 hits per week, shown 6.185
+  a) rushing upper tail, top-12 chance     +0.222 hits/week [-0.056, +0.500] better 3/3 -> no
+  b) top-12 chance for ranks 8-16 only     +0.204 hits/week [-0.056, +0.463] better 3/3 -> no
+  c) both                                  +0.167 hits/week [-0.074, +0.407] better 3/3 -> no

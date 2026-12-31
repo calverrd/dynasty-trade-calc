@@ -1,0 +1,21 @@
+lists scored 2016-2025, 80 list-weeks; places A 2400, E 2394 (100%)
+
+A. shipped: expected points +1.04 (risers +1.14, fallers +0.93); real points +0.83; right way 57% risers, 67% fallers; on A 100%, on C 37%; positions RB 29%, WR 51%, TE 19%
+
+C. forecast, no guards (first set): expected points +1.82 (risers +1.80, fallers +1.84); real points +1.59; right way 66% risers, 74% fallers; on A 37%, on C 100%; positions RB 58%, WR 36%, TE 6%
+   against A: +0.782 (k=4 range +0.578 to +1.018), better in 10 of 10 seasons; real points +0.768
+   by position: RB +1.97 (A +1.58); WR +1.54 (A +0.89); TE +2.09 (A +0.63)
+
+E. forecast with both guards: expected points +1.63 (risers +1.80, fallers +1.47); real points +1.35; right way 67% risers, 74% fallers; on A 38%, on C 65%; positions RB 48%, WR 40%, TE 12%
+   against A: +0.598 (k=4 range +0.360 to +0.885), better in 10 of 10 seasons; real points +0.521: PASS
+   by position: RB +1.82 (A +1.58); WR +1.49 (A +0.89); TE +1.46 (A +0.63)
+
+F. report: E without the limited rule: expected points +1.82 (risers +1.80, fallers +1.84); real points +1.57; right way 67% risers, 74% fallers; on A 41%, on C 84%; positions RB 50%, WR 42%, TE 9%
+   against A: +0.785 (k=4 range +0.566 to +1.047), better in 10 of 10 seasons; real points +0.740
+   by position: RB +2.07 (A +1.58); WR +1.51 (A +0.89); TE +1.91 (A +0.63)
+
+limited fallers left off (a week's worth 7.7): 42% missed the team's next game; expected points over the next 3 games -2.05 against their own average (424 with 2+ games)
+trade values, 2020-2025, risers who beat similar players over 6 weeks:
+  A: 67% of 243; under 4,100 on KTC's scale 73% of 168, above 55% of 75
+  C: 70% of 270; under 4,100 on KTC's scale 75% of 198, above 56% of 72
+  E: 70% of 264; under 4,100 on KTC's scale 74% of 203, above 56% of 61

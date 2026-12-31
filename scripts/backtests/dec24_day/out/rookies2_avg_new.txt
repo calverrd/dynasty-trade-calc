@@ -1,0 +1,8 @@
+classes 2011-2023, each held out: 312 RBs and QBs with 2+ games, 64 hits
+the average against the live model converted, season end: 0.3100 -> 0.3093, -0.0008 [95% -0.0183, +0.0204], better in 9 of 13 | RB -0.0009  QB -0.0003 | ladder -0.0185
+  against 2.0's own form: 0.3168 -> 0.3093, -0.0076 [90% -0.0256, +0.0081], better in 7 of 13 | RB -0.0043  QB -0.0163 | ladder -0.0035
+  Games 4-15, each rookie counted once: 0.3353 -> 0.3322, -0.0031 [90% -0.0132, +0.0094], better in 11 of 13 | RB -0.0011  QB -0.0087 | ladder -0.0142
+  live, said / did: 0-10% 3%/4% (n 182); 10-25% 15%/12% (n 42); 25-50% 37%/30% (n 33); 50-75% 62%/66% (n 32); 75-95% 85%/78% (n 9); 95-100% 100%/93% (n 14)
+  own, said / did: 0-10% 3%/4% (n 186); 10-25% 16%/16% (n 49); 25-50% 37%/43% (n 35); 50-75% 58%/57% (n 14); 75-95% 87%/91% (n 11); 95-100% 100%/88% (n 17)
+  avg, said / did: 0-10% 3%/4% (n 183); 10-25% 15%/16% (n 45); 25-50% 37%/32% (n 37); 50-75% 60%/65% (n 20); 75-95% 84%/91% (n 11); 95-100% 99%/88% (n 16)
+[np.False_, np.True_, np.True_, np.True_, np.True_] => NO PASS

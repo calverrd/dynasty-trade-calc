@@ -1,0 +1,6 @@
+2015 per-game path: made-up signal, noise, his own points under another name: {'xfp': -6.9, 'fd': 1.1, 'share': 1.6}
+2020 per-game path: made-up signal, noise, his own points under another name: {'xfp': -6.4, 'fd': 1.5, 'share': 2.0}
+WR correlation with his shown points / with the average of Years 2-3: {'late': (0.18, 0.14), 'xfp': (0.98, 0.73), 'fd': (0.98, 0.75), 'share': (0.98, 0.74), 'mix': (-0.02, -0.03), 'age': (-0.3, -0.31), 'miss': (0.01, -0.05)} points: 0.75
+RB correlation with his shown points / with the average of Years 2-3: {'late': (0.09, 0.0), 'xfp': (0.98, 0.62), 'fd': (0.97, 0.63), 'share': (0.98, 0.64), 'mix': (0.88, 0.59), 'age': (-0.26, -0.25), 'miss': (0.05, 0.04)} points: 0.64
+TE correlation with his shown points / with the average of Years 2-3: {'late': (0.0, 0.04), 'xfp': (0.98, 0.63), 'fd': (0.98, 0.6), 'share': (0.99, 0.58), 'mix': (0.13, -0.01), 'age': (-0.24, -0.09), 'miss': (0.09, -0.12)} points: 0.62
+QB correlation with his shown points / with the average of Years 2-3: {'late': (0.08, 0.26), 'xfp': (0.92, 0.7), 'fd': (0.9, 0.64), 'share': (-0.12, -0.11), 'mix': (0.67, 0.55), 'age': (-0.33, -0.3), 'miss': (0.21, 0.05)} points: 0.69

@@ -1,0 +1,8 @@
+list E's risers with later games, 2016-2025: 1125 (a missing teammate counts at 5+ expected points a game)
+  nobody with a role missing    319 (162 players): more work than his average 71% (90% range 66% to 76%); 55% of the newest game's extra expected points still there; beyond his average +2.04 XFP, +1.90 real
+  on reserve or gone            382 (161 players): more work than his average 68% (90% range 62% to 73%); 59% of the newest game's extra expected points still there; beyond his average +1.99 XFP, +1.34 real
+  out, still active             424 (209 players): more work than his average 63% (90% range 59% to 68%); 47% of the newest game's extra expected points still there; beyond his average +1.45 XFP, +1.28 real
+  RB: nobody with a role missing 72% of 212; on reserve or gone 67% of 183; out, still active 61% of 177
+  WR: nobody with a role missing 67% of 76; on reserve or gone 69% of 162; out, still active 67% of 195
+  TE: nobody with a role missing 74% of 31; on reserve or gone 65% of 37; out, still active 58% of 52
+  reserve or gone less still active (90% ranges, players resampled): share with more work +0.04 [-0.03, +0.11]; share of the jump kept +0.12 [+0.03, +0.21]; XFP beyond his average +0.54 [-0.06, +1.14]

@@ -1,0 +1,39 @@
+p2_refine/recheck_passes.py: the three passes counted again from separate code (written after the scored run; nothing new is scored). Classes 2011-2023, 13 classes, each held out; forward in time from 2016; 2005-2010 a check
+
+WR committee: v3's odds by its own code against its saved file, largest gap 0.000 points
+  all       here -0.0020   lab.py -0.0020   apart 0.00000
+  lo        here -0.0037   lab.py -0.0036   apart 0.00002
+  hi        here -0.0001   lab.py -0.0001   apart 0.00002
+  head      here -0.0036   lab.py -0.0036   apart 0.00000
+  won       here +12.0000   lab.py +12.0000   apart 0.00000
+  wf        here -0.0016   lab.py -0.0016   apart 0.00001
+  no3       here -0.0015   lab.py -0.0015   apart 0.00000
+  old       here -0.0006   lab.py -0.0007   apart 0.00000
+  old_head  here +0.0009   lab.py +0.0009   apart 0.00001
+  tests 1-7 here YYYYYYY   lab.py YYYYYYY
+
+WR half_v3: v3's odds by its own code against its saved file, largest gap 0.000 points
+  all       here -0.0045   lab.py -0.0044   apart 0.00000
+  lo        here -0.0072   lab.py -0.0073   apart 0.00003
+  hi        here -0.0016   lab.py -0.0017   apart 0.00004
+  head      here -0.0036   lab.py -0.0036   apart 0.00000
+  won       here +10.0000   lab.py +10.0000   apart 0.00000
+  wf        here -0.0046   lab.py -0.0046   apart 0.00001
+  no3       here -0.0036   lab.py -0.0036   apart 0.00000
+  old       here -0.0017   lab.py -0.0017   apart 0.00000
+  old_head  here -0.0006   lab.py -0.0006   apart 0.00001
+  tests 1-7 here YYYYYYY   lab.py YYYYYYY
+
+RB half_v3: v3's odds by its own code against its saved file, largest gap 0.000 points
+  all       here -0.0060   lab.py -0.0060   apart 0.00001
+  lo        here -0.0110   lab.py -0.0109   apart 0.00016
+  hi        here -0.0004   lab.py -0.0007   apart 0.00029
+  head      here -0.0134   lab.py -0.0134   apart 0.00003
+  won       here +10.0000   lab.py +10.0000   apart 0.00000
+  wf        here -0.0087   lab.py -0.0087   apart 0.00001
+  no3       here -0.0042   lab.py -0.0042   apart 0.00001
+  old       here -0.0093   lab.py -0.0093   apart 0.00001
+  old_head  here -0.0157   lab.py -0.0157   apart 0.00003
+  tests 1-7 here YYYYYYY   lab.py YYYYYYY
+
+all three agree with lab.py: every point within 0.0005, every range end within 0.0015, the same class counts and the same seven test results

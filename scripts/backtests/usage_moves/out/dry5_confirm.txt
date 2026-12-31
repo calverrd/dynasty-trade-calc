@@ -1,0 +1,2 @@
+DRY RUN
+Look 9, mates2, 2022-2025: list gain -0.071 -> -0.314 (-0.242, k=9 range -0.535 to +0.044), better in 1 of 4 seasons; real points -0.131; squared miss +0.067, better in 0 of 4; 75% same names: fail

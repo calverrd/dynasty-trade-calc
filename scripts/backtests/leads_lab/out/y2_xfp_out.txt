@@ -1,0 +1,17 @@
+# Leads lab, lead 3: rookie xFP in the Year 2-3 model. ep files 2011-2025; frame classes 2011-2026
+
+## WR 14+ in Year 2-3: 315 players, classes 2011-2023, 3666 checkpoint rows; base log loss 0.3069 (season-end rows 0.2667); corr(xFP/g, U) 0.99
+  add_xfp        Δlog loss -0.0007 [-0.0051,+0.0041] better in 7/13 classes; season-end rows -0.0015 -> no lead
+  xfp_for_U      Δlog loss +0.0102 [+0.0033,+0.0173] better in 3/13 classes; season-end rows +0.0117 -> no lead
+
+## RB 15+ in Year 2-3: 222 players, classes 2011-2023, 2611 checkpoint rows; base log loss 0.3612 (season-end rows 0.3387); corr(xFP/g, ppg) 0.89
+  add_xfp        Δlog loss -0.0031 [-0.0194,+0.0173] better in 8/13 classes; season-end rows -0.0010 -> no lead
+  xfp_for_ppg    Δlog loss +0.0273 [+0.0089,+0.0513] better in 2/13 classes; season-end rows +0.0246 -> no lead
+
+## TE 12+ in Year 2-3: 118 players, classes 2013-2023, 1318 checkpoint rows; base log loss 0.4038 (season-end rows 0.3406); corr(xFP/g, U) 0.94
+  add_xfp        Δlog loss +0.0238 [+0.0033,+0.0483] better in 3/11 classes; season-end rows +0.0221 -> no lead
+  xfp_for_U      Δlog loss +0.0099 [-0.0212,+0.0460] better in 6/11 classes; season-end rows +0.0082 -> no lead
+
+## QB 20+ in Year 2-3: 84 players, classes 2011-2023, 892 checkpoint rows; base log loss 0.5515 (season-end rows 0.4758); corr(xFP/g, ppg) 0.81
+  add_xfp        Δlog loss +0.0075 [-0.0009,+0.0208] better in 6/13 classes; season-end rows +0.0070 -> no lead
+  xfp_for_ppg    Δlog loss +0.0026 [-0.0092,+0.0186] better in 5/13 classes; season-end rows +0.0098 -> no lead

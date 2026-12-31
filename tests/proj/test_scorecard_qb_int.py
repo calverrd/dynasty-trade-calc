@@ -12,6 +12,9 @@ Offensive-snap rule, on the same week:
   - a player whose snap row has no Sleeper id is still graded through his stat line, with the name spelled another way
     (D.J. ... Jr. / DJ ...); a namesake on the other team who never took an offensive snap is not;
   - a week with no snap rows for one team, or no snap file, waits.
+The experts' ranks and the missed-practice point (Dec 30), on the same week:
+  - "ranks" holds only players with a rank and a number with the ranks off; "missed_practice" only the men the snapshot names, the point back on with their weather;
+  - a man cut to 0, one without a rank, an older row without the fields: in neither; a week without them has neither block.
 Usage: python3 tests/proj/test_scorecard_qb_int.py [repo root]
 """
 import json, os, subprocess, sys, tempfile
@@ -24,7 +27,7 @@ SNAPS = [("Q One", "P1", "AAA", 60, 0), ("Q Two", "P2", "BBB", 60, 0), ("W Three
 STAT0 = ",0,0,0,0,0,0,0,0\n"
 
 
-def run(rows, model=True, snaps=SNAPS, stats=()):
+def run(rows, model=True, snaps=SNAPS, stats=(), extra=None):
     with tempfile.TemporaryDirectory() as d:
         raw, data = os.path.join(d, "raw"), os.path.join(d, "data")
         os.makedirs(raw); os.makedirs(os.path.join(data, "projlog"))
@@ -47,6 +50,7 @@ def run(rows, model=True, snaps=SNAPS, stats=()):
         snap = {"run": "2026-12-05T15:00Z", "teams": ["AAA", "BBB"], "p": rows}
         if model:
             snap["model"] = {"first_train": 2013, "sha": "abc1234"}
+        snap.update(extra or {})
         json.dump({"season": 2026, "week": 13, "blend": {"QB": 0.6, "RB": 0.25, "WR": 0.3, "TE": 0.45}, "snaps": [snap]},
                   open(os.path.join(data, "projlog", "2026-w13.json"), "w"))
         p = subprocess.run([sys.executable, SC, raw, data], capture_output=True, text=True)
@@ -92,5 +96,20 @@ w2 = run(more, snaps=[x for x in sn if x[0] != "DJ Six"], stats=sx)
 ok("injection: without his snap row the unmatched WR drops out", w2["final"]["WR"]["n"] == 2, w2["final"]["WR"]["n"])
 ok("one team's snaps missing: the week waits", run(new, snaps=[x for x in SNAPS if x[2] != "BBB"])["status"] == "waiting for snap counts", "")
 ok("no snap file: the week waits", run(new, snaps=None)["status"] == "waiting for snap counts", "")
+# the ranks and the missed-practice point: rows with fields 9 to 11 (shown, consensus, shown with the ranks off)
+full = {"101": [18.0, None, 18.0, None, "", "AAA", "QB", 1.0, 16.0, 17.0, 19.0], "102": new["102"], "103": [12.0, None, 12.0, None, "Questionable", "AAA", "WR", None, 9.9, None, 9.5],
+        "104": [5.0, None, 2.0, None, "Questionable", "AAA", "WR", None, 0.0, 1.0, 0.4]}
+w3 = run(full, snaps=sn, extra={"missed": ["103", "104", "102"], "wx": {"AAA": {"WR": -10.0}}})
+R, M = w3.get("ranks") or {}, w3.get("missed_practice") or {}
+ok("ranks: the two men with a rank, not the one without or the old row", R.get("ALL", {}).get("n") == 2, R.get("ALL"))
+ok("ranks: the QB missed by 2 as shown (16 for 18) and by 1 without them (19)", abs(R["QB"]["shown"]["mae"] - 2) < 1e-9 and abs(R["QB"]["no_ranks"]["mae"] - 1) < 1e-9, R.get("QB"))
+ok("missed practice: one man (not the one cut to 0, nor the old row without a shown number)", M.get("ALL", {}).get("n") == 1 and list(M) == ["WR", "ALL"], M)
+ok("his point goes back on with the weather: 9.9 + 0.9 = 10.8, a miss of 1.2 for 2.1", abs(M["WR"]["no_cut"]["mae"] - 1.2) < 2e-3 and abs(M["WR"]["shown"]["mae"] - 2.1) < 2e-3, M.get("WR"))
+ok("the record's own numbers don't move with the new blocks", w3["final"]["QB"] == w["final"]["QB"], w3["final"]["QB"])
+ok("a week whose log has neither: no block", "ranks" not in w and "missed_practice" not in w, sorted(w))
+w5 = run(full, snaps=sn, extra={"missed": ["103"], "missed_cut": 2.0, "wx": {"AAA": {"WR": -10.0}}})
+ok("a run that took off 2 gets 2 back, whatever the size is now: 9.9 + 1.8 = 11.7, a miss of 0.3", abs(w5["missed_practice"]["WR"]["no_cut"]["mae"] - .3) < 2e-3, w5.get("missed_practice"))
+w4 = run(full, snaps=sn, extra={"wx": {"AAA": {"WR": -10.0}}})
+ok("injection: nobody named as missed, no block", "missed_practice" not in w4 and "ranks" in w4, sorted(w4))
 print("## Scorecard: QB interception rule and who counts as played\n" + "\n".join("- " + p for p in passes) + ("\n## FAIL\n" + "\n".join("- " + f for f in fails) if fails else ""))
 sys.exit(1 if fails else 0)

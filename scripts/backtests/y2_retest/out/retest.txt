@@ -1,0 +1,34 @@
+built 2026-12-20T20:58Z last done 2025
+fields ['n', 'yr', 'pk', 'gid', 'pd', 'ptier', 'v', 'now', 'now12', 'proj', 'k', 'gp', 'ppg', 'fin', 'thin', 'tier', 'best', 'y2', 'settled', 'bl', 's2_thru', 's2_g', 's2_ppg', 's2', 's2_stage', 's2_this', 's2_next']
+
+WR 14+: n 315 hits 54 | log loss 0.267 base rate 0.458 | AUC 0.913 | slope 0.89 | said 16.7% did 17.1%
+   vs pre-draft odds only: 0.371 (AUC 0.804); model minus it -0.1039 [90% -0.1563, -0.0536]
+   vs rookie PPG only: 0.271 (AUC 0.904); model minus it -0.0041 [90% -0.0376, +0.0321]
+   vs both: 0.261 (AUC 0.914); model minus it +0.0062 [90% -0.0223, +0.0370]
+   said/did: 0-10% 2%/2% (n 207); 10-25% 17%/23% (n 35); 25-50% 36%/33% (n 33); 50-75% 63%/65% (n 20); 75-101% 89%/85% (n 20)
+   era said/did: 2011-2015 18%/16%; 2016-2019 13%/19%; 2020-2023 19%/16%
+   biggest misses: Jameson Williams 2022 said 1% best 14.1, DJ Chark 2018 said 3% best 15.1, Randall Cobb 2011 said 5% best 16.2, Martavis Bryant 2014 said 6% best 15.5, Kenny Golladay 2017 said 7% best 15.5
+
+RB 15+: n 222 hits 35 | log loss 0.339 base rate 0.436 | AUC 0.799 | slope 0.85 | said 16.3% did 15.8%
+   vs pre-draft odds only: 0.371 (AUC 0.760); model minus it -0.0320 [90% -0.0645, -0.0007]
+   vs rookie PPG only: 0.336 (AUC 0.815); model minus it +0.0031 [90% -0.0125, +0.0198]
+   vs both: 0.332 (AUC 0.817); model minus it +0.0076 [90% -0.0013, +0.0166]
+   said/did: 0-10% 5%/8% (n 128); 10-25% 15%/8% (n 50); 25-50% 35%/18% (n 22); 50-75% 60%/88% (n 16); 75-101% 89%/50% (n 6)
+   era said/did: 2011-2015 15%/10%; 2016-2019 17%/21%; 2020-2023 17%/18%
+   biggest misses: James Conner 2017 said 3% best 21.5, Isiah Pacheco 2022 said 4% best 15.3, Kyren Williams 2022 said 4% best 21.2, Myles Gaskin 2019 said 4% best 16.4, Trent Richardson 2012 said 95% best 9.1
+
+TE 12+: n 118 hits 21 | log loss 0.340 base rate 0.468 | AUC 0.894 | slope 0.81 | said 16.3% did 17.8%
+   vs pre-draft odds only: 0.377 (AUC 0.837); model minus it -0.0373 [90% -0.0835, +0.0121]
+   vs rookie PPG only: 0.382 (AUC 0.826); model minus it -0.0426 [90% -0.1276, +0.0579]
+   vs both: 0.346 (AUC 0.878); model minus it -0.0062 [90% -0.0427, +0.0352]
+   said/did: 0-10% 3%/1% (n 71); 10-25% 17%/26% (n 19); 25-50% 36%/47% (n 17); 50-75% 57%/60% (n 5); 75-101% 84%/67% (n 6)
+   era said/did: 2011-2015 13%/13%; 2016-2019 18%/26%; 2020-2023 16%/14%
+   biggest misses: Kyle Pitts 2021 said 100% best 9.6, Jake Ferguson 2022 said 5% best 12.5, Jordan Reed 2013 said 11% best 20.6, Austin Hooper 2016 said 15% best 12.4, Trey McBride 2022 said 16% best 18.7
+
+QB 20+: n 84 hits 25 | log loss 0.474 base rate 0.609 | AUC 0.806 | slope 0.88 | said 28.5% did 29.8%
+   vs pre-draft odds only: 0.556 (AUC 0.704); model minus it -0.0815 [90% -0.1242, -0.0256]
+   vs rookie PPG only: 0.494 (AUC 0.767); model minus it -0.0198 [90% -0.0618, +0.0273]
+   vs both: 0.494 (AUC 0.799); model minus it -0.0201 [90% -0.0512, +0.0216]
+   said/did: 0-10% 4%/6% (n 31); 10-25% 16%/10% (n 10); 25-50% 39%/48% (n 25); 50-75% 60%/53% (n 15); 75-101% 78%/67% (n 3)
+   era said/did: 2011-2015 30%/29%; 2016-2019 30%/36%; 2020-2023 25%/25%
+   biggest misses: Nick Foles 2012 said 7% best 24.1, Brock Purdy 2022 said 9% best 22.4, Jared Goff 2016 said 19% best 23.4, Robert Griffin III 2012 said 76% best 18.8, Jameis Winston 2015 said 73% best 19.5

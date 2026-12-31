@@ -32,6 +32,53 @@ class Guard(unittest.TestCase):
         self.assertTrue(guard.is_final(self.games(17.0))); self.assertFalse(guard.is_final(self.games(np.nan)))
         self.assertFalse(guard.is_final(self.games(17.0).assign(season=2025)))   # last year's finished file isn't this season
 
+    def test_the_files_have_to_hold_every_game(self):   # (Dec 30, Fable) the lab folders on this Mac were cut to Week 15 by hand
+        g = pd.DataFrame(dict(game_type=["REG", "REG", "WC", "REG"], season=[2026, 2026, 2026, 2025], week=[1, 2, 19, 5], home_team=["LA", "BUF", "BUF", "NYJ"], away_team=["BUF", "NYJ", "LA", "BUF"], home_score=[20.0, 17.0, np.nan, 3.0]))
+        whole = pd.DataFrame(dict(team=["LA", "BUF", "BUF", "NYJ", None], week=[1, 1, 2, 2, 2]))
+        self.assertEqual(guard.played(g), {("LAR", 1), ("BUF", 1), ("BUF", 2), ("NYJ", 2)})
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "games.csv"); g.to_csv(p, index=False); go = lambda need=(), **k: guard.require_final(p, need, **k); go()   # a lab that reads no season file there
+            for f, c in {**guard.FILES, **guard.WEEKLY}.items():
+                with self.assertRaises(SystemExit) as e: go((f,))      # (Dec 30, Fable) a file the lab reads and the folder lacks: it used to pass
+                self.assertIn(f"{f}_2026.csv isn't in", str(e.exception)); x = os.path.join(d, f"{f}_2026.csv"); whole.rename(columns=dict(team=c)).to_csv(x, index=False); go((f,))
+                for cut, say in ((whole[whole.week < 2], "2 of 4 team games (BUF Week 2, NYJ Week 2)"), (whole[whole.team != "NYJ"], "1 of 4 team games (NYJ Week 2)"), (whole[:0], "4 of 4")):
+                    cut.rename(columns=dict(team=c)).to_csv(x, index=False)
+                    if f in guard.WEEKLY and say.startswith("1 of"): go((f,)); continue      # a team with nobody hurt isn't a hole
+                    with self.assertRaises(SystemExit) as e: go((f,))
+                    self.assertIn(f"{f}_2026.csv has nothing for {say}", str(e.exception)); go()      # and a lab that doesn't read it isn't stopped by it
+                whole.rename(columns=dict(team=c)).to_csv(x, index=False)
+            with self.assertRaises(ValueError): go(("weekly",))      # a name the guard doesn't know: it says so, it doesn't pass it over
+            go(("nfl_week|stats",)); os.remove(os.path.join(d, "nfl_week_2026.csv")); go(("nfl_week|stats",)); os.remove(os.path.join(d, "stats_2026.csv"))
+            with self.assertRaises(SystemExit) as e: go(("nfl_week|stats",))
+            self.assertIn("nfl_week_2026.csv or stats_2026.csv isn't in", str(e.exception))
+            os.makedirs(os.path.join(d, "data", "stats")); s = os.path.join(d, "data", "stats", "2026.json")
+            for rows, bad in (([[1, "LAR"], [1, "BUF"], [2, "BUF"], [2, "NYJ"]], ""), ([[1, "LAR"], [1, "BUF"], [2, "BUF"]], "data/stats/2026.json has nothing for 1 of 4 team games (NYJ Week 2)")):
+                with open(s, "w") as h: json.dump(dict(cols=["w", "tm"], players=dict(a=dict(rows=rows[:2]), b=dict(rows=rows[2:]))), h)
+                if not bad: go(repo=d)
+                else:
+                    with self.assertRaises(SystemExit) as e: go(repo=d)
+                    self.assertIn(bad, str(e.exception)); go()
+
+    def test_each_lab_names_the_files_it_opens(self):
+        """what a lab passes as need against the season files its own code opens"""
+        import ast; seen = {}
+        for f in sorted(BT.rglob("*.py")):
+            if f.name in ("season_final.py", "check.py") or f.name.startswith("check_"): continue
+            for n in ast.walk(ast.parse(f.read_text(encoding="utf-8"))):
+                if isinstance(n, ast.Call) and getattr(n.func, "id", "") == "require_final":
+                    self.assertGreaterEqual(len(n.args), 2, f"{f}: which files?"); a = n.args[1]; seen[f.relative_to(BT).as_posix()] = guard.BUILD if isinstance(a, ast.Name) and a.id == "BUILD" else ast.literal_eval(a)
+        self.assertEqual(seen.pop("rookie_prices/class2024.py", ()), ())      # on scout-labs until the join
+        self.assertEqual(seen, {"draft_list/lab.py": ("stats_player_week",), "draft_list_v2/jan_oneqb.py": ("stats_player_week",), "j33_rookie_order/lab.py": ("stats_player_week",), "j34_line_days/lab.py": (), "j39_neutral/lab.py": guard.BUILD,
+                                "j7_lines_step/lab.py": ("stats",), "open_2024.py": ("nfl_week|stats",), "range_fix2/lab.py": guard.BUILD, "ros_start/lab.py": ("stats", "ep"), "usage_moves/jan2026.py": (), "y24_update/build.py": ("nfl_week", "roster_week", "injuries", "snaps")})      # check.py files are left out above; j64_gap/check.py reads none
+        for f, need in {**seen, "draft_list_v2/jan_oneqb.py": ()}.items():      # jan_oneqb.py reads it through draft_list/lab.py
+            code = (BT / f).read_text(encoding="utf-8")
+            for name in guard.FILES:
+                opens = f'{name}_{{y}}.csv' in code; self.assertFalse(opens and name not in "|".join(need).split("|"), f"{f} opens {name}_ and doesn't name it")
+
+    def test_made_rows_have_to_reach_week_18(self):
+        Z = pd.DataFrame([dict(season=s, week=w) for s in (2025, 2026) for w in range(1, 19) for _ in range(10)]); g = pd.DataFrame([dict(game_type="REG", season=2026, week=w, home_team="A", away_team="B", home_score=3.0) for w in range(1, 19)]); t = lambda z: guard.thin(z, "x", g); self.assertEqual(t(Z), "")
+        self.assertIn("Week 16, 17, 18:", t(Z[(Z.season < 2026) | (Z.week < 16)])); self.assertIn("Week 7:", t(Z.drop(Z[(Z.season == 2026) & (Z.week == 7)].index[:7]))); self.assertIn("Week 1, 2, 3", t(Z[Z.season < 2026])); self.assertIn("Week 16, 17, 18:", guard.thin(Z[Z.week < 16], "x", g[g.week <= 18]))
+
     def test_every_lab_stops_before_the_season_is_final(self):
         with tempfile.TemporaryDirectory() as d:
             p = os.path.join(d, "games.csv"); self.games(np.nan).to_csv(p, index=False)
@@ -184,7 +231,9 @@ class EndToEnd(unittest.TestCase):
         return b.getvalue()
 
     def final(self, d):
-        g = LineDays().games((2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026), 8); g["game_id"] = [f"x{i}" for i in range(len(g))]; g["home_score"], g["location"] = 20.0, "Home"; p = os.path.join(d, "games.csv"); g.to_csv(p, index=False); return g, p
+        g = LineDays().games((2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026), 8); g["game_id"] = [f"x{i}" for i in range(len(g))]; g["home_score"], g["location"] = 20.0, "Home"; p = os.path.join(d, "games.csv"); g.to_csv(p, index=False); z = pd.DataFrame(sorted(guard.played(g.assign(game_type="REG"))), columns=["team", "week"])
+        for f in guard.BUILD: z.rename(columns={"team": guard.FILES.get(f, "team")}).to_csv(os.path.join(d, f"{f}_2026.csv"), index=False)      # the season's files, whole
+        self.whole = z; return g, p
 
     def test_j39(self):
         with tempfile.TemporaryDirectory() as d:
@@ -213,7 +262,7 @@ class EndToEnd(unittest.TestCase):
             for y in range(2015, 2024):
                 for n in range(1, 61): picks.append((y, n * 4, ["WR", "RB", "QB", "TE"][n % 4], f"g{y}-{n}", f"P {y} {n}")); ids.append((y * 100 + n, f"g{y}-{n}", y, ["WR", "RB", "QB", "TE"][n % 4]))
             pd.DataFrame(picks, columns=["season", "pick", "position", "gsis_id", "pfr_player_name"]).to_csv(os.path.join(d, "draft_picks.csv"), index=False); pd.DataFrame(ids, columns=["sleeper_id", "gsis_id", "draft_year", "position"]).to_csv(os.path.join(d, "ids.csv"), index=False)
-            for y in range(2015, 2027): pd.DataFrame([(q[3], y, w, "REG", max(0, 22 - q[1] / 14 + r.normal(0, 3)), 3, 1) for q in picks if q[0] <= y for w in range(1, 10)], columns=["player_id", "season", "week", "season_type", "fantasy_points_ppr", "receptions", "passing_tds"]).to_csv(os.path.join(d, f"stats_player_week_{y}.csv"), index=False)
+            for y in range(2015, 2027): pd.DataFrame([(q[3], y, w, "REG", max(0, 22 - q[1] / 14 + r.normal(0, 3)), 3, 1) for q in picks if q[0] <= y for w in range(1, 10)], columns=["player_id", "season", "week", "season_type", "fantasy_points_ppr", "receptions", "passing_tds"]).pipe(lambda w: pd.concat([w, self.whole.assign(player_id="none", season=y, season_type="REG")])).to_csv(os.path.join(d, f"stats_player_week_{y}.csv"), index=False)
             dr = [dict(lg=i, season=2023, teams=12, sf=True, tep=1.0, day=4.0, picks=[[k + 1, str(202300 + n), "", False] for k, n in enumerate(sorted(range(1, 61), key=lambda n: -n + r.normal(0, 2))[:48])]) for i in range(25)]
             f = os.path.join(d, "drafts.json"); json.dump(dict(drafts=dr), open(f, "w")); real = L33.step0; L33.step0 = lambda raw: None   # step 0 compares with the live file: it has its own run
             try: t = self.out(lambda: L33.build(d, f, os.path.join(d, "ids.csv"), os.path.join(d, "o")))

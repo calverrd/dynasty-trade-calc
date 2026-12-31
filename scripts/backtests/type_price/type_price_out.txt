@@ -1,0 +1,13 @@
+WHO GOES FOR LESS THAN KTC SAYS. 1784 deals of 2026 for players alone, 2899 prices (0 without a birth date). Price in real trades against KTC's, 99.5% ranges
+  QB up to 25   before July 1.04 [0.85, 1.19] (44)      after 1.09 [1.02, 1.16] (170)    
+  QB 26 to 30   before July 1.05 [0.95, 1.16] (74)      after 1.08 [1.00, 1.15] (245)    
+  QB 31 and up  before July 1.16 [1.02, 1.37] (18)      after 1.12 [1.02, 1.24] (132)    
+  RB up to 23   before July 1.01 [0.94, 1.10] (71)      after 0.94 [0.88, 1.00] (189)    
+  RB 24 to 26   before July 1.00 [0.95, 1.06] (110)     after 0.99 [0.93, 1.05] (271)    
+  RB 27 and up  before July 0.99 [0.90, 1.08] (57)      after 1.03 [0.97, 1.10] (238)    
+  WR up to 23   before July 0.96 [0.89, 1.03] (96)      after 0.95 [0.89, 1.01] (260)    
+  WR 24 to 27   before July 0.97 [0.93, 1.02] (195)     after 0.96 [0.92, 1.01] (522)    
+  WR 28 and up  before July 1.00 [0.93, 1.07] (52)      after 0.97 [0.85, 1.07] (116)    
+  TE up to 25   before July 0.95 [0.81, 1.12] (6)       after 0.88 [0.63, 1.10] (20)     
+  TE 26 and up  before July 1.03 [0.80, 1.36] (2)       after 0.92 [0.73, 1.08] (11)     
+  RULE -> none off: KTC's prices are fair by kind

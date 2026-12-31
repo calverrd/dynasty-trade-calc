@@ -1,0 +1,9 @@
+DRY RUN, SHUFFLED OUTCOMES
+## F1. This week's fill-ins: last-4 usage against the projection
+F1 points of the 3 listed: 1.96 -> 2.12 PPR points (+0.17, k=2 range -0.24 to +0.48, 56 weeks resampled), better in 1 of 4 seasons (2022-2025): fail
+    3049 player-weeks, 440 players; by position RB 2.35 -> 1.59 (25 weeks); WR 1.83 -> 2.23 (56 weeks); TE 1.91 -> 2.26 (56 weeks)
+    everyone in the pool: 2.24; the two lists share 41% of names
+
+## A1. The Rebuild list with and without the x0.4 for age
+A1 value two years later, top 10: 535.31 -> 544.23 on KTC's scale (+8.93, k=2 range -57.94 to +95.65, 5 seasons resampled), better in 2 of 5 seasons (2020-2024): fail
+    98 players a snapshot; past-age players in the top 10: 7% with the x0.4, 16% without

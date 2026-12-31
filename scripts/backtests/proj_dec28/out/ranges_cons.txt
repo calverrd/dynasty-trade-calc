@@ -1,0 +1,54 @@
+# Ranges around the consensus build's number; 2026-12-28 16:06Z; 28132 player-games, 2022-2025 and 2026 Weeks 1-15
+check, the centres are the build's: as built against today's number, squared error -0.1443 on 2022-2025 (23144 games), -0.1765 on 2026 Weeks 1-15 (4988) (export_cons.txt: -0.1443, -0.1765)
+rows: 28132 scored, 26637 of them with a number of ours and the range model's inputs (92% with a stat line)
+the two centres differ on 23577 of 26637 rows, by 0.31 points on average
+  2022: range models fit on 2021-2021 (5866 games), 5600 games ranged
+  2023: range models fit on 2021-2022 (11674 games), 5407 games ranged
+  2024: range models fit on 2021-2023 (17484 games), 5450 games ranged
+  2025: range models fit on 2021-2024 (23360 games), 5508 games ranged
+  2026: range models fit on 2021-2025 (29401 games), 4672 games ranged
+
+## players with a stat line (the range lab's rows), 2022-2025: share below P20 / above P80 (target 20 / 20, bar 17-23), pinball loss, width
+  QB  today 16.8 / 23.1  2.3879  w 12.6   as built 17.6 / 21.8  2.3798  w 12.7   pinball -0.0081   n 2116
+  RB  today 16.5 / 21.5  1.7584  w 9.3   as built 17.0 / 20.7  1.7542  w 9.4   pinball -0.0042   n 5294
+  WR  today 22.4 / 23.2  1.7994  w 8.8   as built 22.7 / 22.2  1.7903  w 8.9   pinball -0.0092   n 8487
+  TE  today 20.2 / 24.9  1.4367  w 7.1   as built 20.3 / 24.9  1.4358  w 7.1   pinball -0.0010   n 4225
+  ALL today 19.8 / 23.1  1.7744  w 9.0   as built 20.2 / 22.4  1.7683  w 9.1   pinball -0.0060   n 20122
+
+## players with a stat line (the range lab's rows), 2026 Weeks 1-15: share below P20 / above P80 (target 20 / 20, bar 17-23), pinball loss, width
+  QB  today 17.9 / 22.8  2.4904  w 13.2   as built 17.9 / 22.5  2.4851  w 13.3   pinball -0.0053   n 435
+  RB  today 17.8 / 21.1  1.7426  w 9.3   as built 17.2 / 21.1  1.7347  w 9.4   pinball -0.0079   n 1049
+  WR  today 25.0 / 24.7  1.7565  w 8.2   as built 25.3 / 24.1  1.7443  w 8.3   pinball -0.0123   n 1779
+  TE  today 27.7 / 23.3  1.3846  w 6.8   as built 27.5 / 23.7  1.3858  w 6.7   pinball +0.0012   n 1002
+  ALL today 23.1 / 23.3  1.7406  w 8.7   as built 23.1 / 23.1  1.7333  w 8.7   pinball -0.0073   n 4265
+
+## everyone with a number of ours, 2022-2025: share below P20 / above P80 (target 20 / 20, bar 17-23), pinball loss, width
+  QB  today 16.9 / 23.1  2.3913  w 12.6   as built 17.7 / 21.8  2.3832  w 12.7   pinball -0.0080   n 2119
+  RB  today 19.4 / 20.8  1.7132  w 9.1   as built 19.9 / 20.0  1.7097  w 9.2   pinball -0.0035   n 5488
+  WR  today 28.2 / 21.3  1.7124  w 8.5   as built 28.6 / 20.5  1.7058  w 8.6   pinball -0.0066   n 9218
+  TE  today 33.9 / 20.4  1.2753  w 6.5   as built 34.0 / 20.5  1.2745  w 6.5   pinball -0.0007   n 5140
+  ALL today 26.3 / 21.2  1.6758  w 8.6   as built 26.6 / 20.5  1.6712  w 8.6   pinball -0.0046   n 21965
+
+## everyone with a number of ours, 2026 Weeks 1-15: share below P20 / above P80 (target 20 / 20, bar 17-23), pinball loss, width
+  QB  today 17.9 / 22.8  2.4904  w 13.2   as built 17.9 / 22.5  2.4851  w 13.3   pinball -0.0053   n 435
+  RB  today 21.3 / 20.2  1.6903  w 9.1   as built 20.6 / 20.2  1.6837  w 9.1   pinball -0.0066   n 1096
+  WR  today 29.6 / 23.1  1.6868  w 7.9   as built 30.0 / 22.5  1.6765  w 8.1   pinball -0.0104   n 1902
+  TE  today 41.4 / 18.8  1.2047  w 6.1   as built 41.2 / 19.1  1.2035  w 6.1   pinball -0.0012   n 1239
+  ALL today 29.7 / 21.3  1.6346  w 8.2   as built 29.6 / 21.1  1.6280  w 8.3   pinball -0.0066   n 4672
+
+## players with a stat line and a consensus rank (the rows the build moves most), 2022-2025: share below P20 / above P80 (target 20 / 20, bar 17-23), pinball loss, width
+  QB  today 16.3 / 24.0  2.3917  w 12.4   as built 17.3 / 22.3  2.3816  w 12.5   pinball -0.0101   n 1657
+  RB  today 16.9 / 22.1  1.8051  w 9.3   as built 17.5 / 21.0  1.7996  w 9.5   pinball -0.0055   n 4159
+  WR  today 22.5 / 23.1  1.8042  w 8.9   as built 22.8 / 21.9  1.7930  w 9.0   pinball -0.0112   n 6684
+  TE  today 20.3 / 24.4  1.4471  w 7.1   as built 20.5 / 24.5  1.4460  w 7.1   pinball -0.0011   n 3338
+  ALL today 19.9 / 23.2  1.7907  w 9.0   as built 20.4 / 22.3  1.7832  w 9.1   pinball -0.0075   n 15838
+
+## players with a stat line and a consensus rank (the rows the build moves most), 2026 Weeks 1-15: share below P20 / above P80 (target 20 / 20, bar 17-23), pinball loss, width
+  QB  today 16.9 / 23.4  2.4655  w 13.2   as built 16.9 / 23.2  2.4619  w 13.3   pinball -0.0036   n 397
+  RB  today 17.5 / 21.0  1.7455  w 9.4   as built 16.8 / 21.0  1.7368  w 9.5   pinball -0.0087   n 944
+  WR  today 24.6 / 24.9  1.7753  w 8.2   as built 25.0 / 24.1  1.7616  w 8.4   pinball -0.0137   n 1601
+  TE  today 27.2 / 23.0  1.3883  w 6.8   as built 27.0 / 23.6  1.3902  w 6.7   pinball +0.0019   n 916
+  ALL today 22.7 / 23.3  1.7471  w 8.7   as built 22.6 / 23.1  1.7394  w 8.8   pinball -0.0077   n 3858
+
+## An end that was inside the bar around today's number and is outside it around the build's:
+  players with a stat line and a consensus rank (the rows the build moves most), 2026 Weeks 1-15, RB below P20: 17.5% -> 16.8%

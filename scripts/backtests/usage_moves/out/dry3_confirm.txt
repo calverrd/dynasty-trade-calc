@@ -1,0 +1,2 @@
+DRY RUN
+Look 5, {'groups': ['mates'], 'form': 'ridge'}, 2022-2025: list gain -0.071 -> -0.006 (+0.066, 90% range -0.227 to +0.343), better in 3 of 4 seasons; real points +0.214; squared miss +0.058, better in 0 of 4; 71% same names: fail

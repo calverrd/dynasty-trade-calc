@@ -1,0 +1,7 @@
+Look 10, routes, scored 2019-2025, trained from 2016: list gain +1.457 -> +1.459 (+0.002, k=10 range -0.065 to +0.078), better in 3 of 7 seasons; real points +0.086; squared miss +0.007, better in 4 of 7; 90% same names: fail
+  WR: listed players moved +1.25 -> +1.34; squared miss over everyone 13.386 -> 13.385
+  TE: listed players moved +1.58 -> +1.51; squared miss over everyone 10.372 -> 10.323
+  WR/TE: listed players moved +1.34 -> +1.39; squared miss over everyone 12.456 -> 12.440
+  RB: listed players moved +1.62 -> +1.58; squared miss over everyone 15.031 -> 15.098
+  WR/TE one-game jumps up of 15+ points of route share, 2016-2025: 55% still there over the next 3 (1816); the same games' snaps 57%
+  WR/TE one-game jumps down of 15+ points of route share, 2016-2025: 39% still there over the next 3 (1612); the same games' snaps 40%

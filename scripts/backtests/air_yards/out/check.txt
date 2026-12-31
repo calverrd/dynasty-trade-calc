@@ -1,0 +1,11 @@
+# Rookies 2.0, WR, air yards; 2026-12-29 02:15Z; check; classes 2011-2023 (13), each held out; 399 receivers with 2+ games of 414 drafted; season end; order graded on the best two of Years 2-4 (2023: Years 2-3), odds on classes to 2022
+today's odds against the branch's filed file: largest gap 0.0000 points
+  ashare: known 86%, average 0.148, sd 0.072, with his points +0.79, with draft-day odds +0.52; top: Chris Olave 0.36, Sammy Watkins 0.36, Terry McLaurin 0.36, Kelvin Benjamin 0.35
+  aypg: known 86%, average 41.452, sd 19.938, with his points +0.78, with draft-day odds +0.52; top: Kelvin Benjamin 111.53, Mike Evans 105.35, Odell Beckham Jr. 104.48, Torrey Smith 98.82
+  wopr: known 86%, average 0.268, sd 0.120, with his points +0.86, with draft-day odds +0.55; top: Kelvin Benjamin 0.61, Odell Beckham Jr. 0.60, Chris Olave 0.60, Puka Nacua 0.59
+  racr: known 80%, average 0.692, sd 0.151, with his points +0.37, with draft-day odds +0.13; top: Rondale Moore 1.64, Rashee Rice 1.45, Deebo Samuel 1.12, JuJu Smith-Schuster 1.09
+  adot: known 81%, average 11.205, sd 1.829, with his points -0.03, with draft-day odds +0.05; top: Jalin Hyatt 16.81, John Hightower 16.79, JJ Nelson 16.50, Torrey Smith 16.17
+  made-up input, noise only: +0.04% pairs on average, passes 0 of 20
+  made-up input, his real future + noise 4: +3.41% pairs on average, passes 20 of 20
+  made-up input, his real future + noise 8: +1.36% pairs on average, passes 16 of 20
+  made-up input, his real future + noise 16: +0.46% pairs on average, passes 0 of 20

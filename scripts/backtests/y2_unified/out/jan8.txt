@@ -1,0 +1,41 @@
+inputs, season-end means: {'QB': {'u': 18.2, 'late': 19.73, 'upg': 27.09, 'tsh': 0.0, 'aysh': 0.0}, 'RB': {'u': 8.93, 'late': 9.73, 'upg': 11.8, 'tsh': 0.05, 'aysh': 0.0}, 'TE': {'u': 4.88, 'late': 5.24, 'upg': 7.68, 'tsh': 0.08, 'aysh': 0.07}, 'WR': {'u': 10.14, 'late': 11.07, 'upg': 13.45, 'tsh': 0.11, 'aysh': 0.14}}
+routes, classes 2016-23: {'QB': {'rpart': 0.0, 'tprr': 0.0}, 'RB': {'rpart': 0.22, 'tprr': 0.17}, 'TE': {'rpart': 0.28, 'tprr': 0.18}, 'WR': {'rpart': 0.37, 'tprr': 0.18}}
+baseline M reproduced, largest gap: 0.0
+
+Against M (the average model), log loss; 98.75% range
+
+1 late-season usage | vs M: 0.3300 -> 0.3319, +0.0019 [98.75% -0.0001, +0.0039], better in 4 of 13 | WR +0.0007  RB +0.0023  TE +0.0045  QB +0.0016
+     walk-forward: 0.3571 -> 0.3595, +0.0024 [98.75% -0.0025, +0.0064], better in 2 of 8 | WR -0.0003  RB +0.0049  TE +0.0049  QB +0.0022
+     current + it vs current: 0.3366 -> 0.3391, +0.0025 [98.75% -0.0005, +0.0053], better in 4 of 13 | WR +0.0007  RB +0.0020  TE +0.0071  QB +0.0045
+
+2 usage per game played (swap) | vs M: 0.3300 -> 0.3308, +0.0008 [98.75% -0.0029, +0.0047], better in 6 of 13 | WR +0.0005  RB +0.0029  TE -0.0048  QB +0.0043
+     walk-forward: 0.3571 -> 0.3611, +0.0041 [98.75% -0.0001, +0.0082], better in 2 of 8 | WR +0.0077  RB +0.0013  TE -0.0028  QB +0.0086
+     current + it vs current: 0.3366 -> 0.3374, +0.0008 [98.75% -0.0055, +0.0075], better in 6 of 13 | WR +0.0007  RB +0.0025  TE -0.0070  QB +0.0082
+
+3 target + air-yard share | vs M: 0.3300 -> 0.3317, +0.0017 [98.75% -0.0026, +0.0066], better in 7 of 13 | WR +0.0025  RB +0.0034  TE -0.0029  QB +0.0005
+     walk-forward: 0.3571 -> 0.3637, +0.0067 [98.75% -0.0015, +0.0175], better in 3 of 8 | WR +0.0027  RB +0.0128  TE +0.0088  QB +0.0022
+     current + it vs current: 0.3366 -> 0.3424, +0.0059 [98.75% +0.0002, +0.0125], better in 4 of 13 | WR +0.0055  RB +0.0052  TE +0.0123  QB +0.0000
+
+4 usage per game played (added) | vs M: 0.3300 -> 0.3319, +0.0019 [98.75% -0.0008, +0.0049], better in 6 of 13 | WR +0.0020  RB +0.0015  TE -0.0003  QB +0.0059
+     walk-forward: 0.3571 -> 0.3603, +0.0032 [98.75% +0.0012, +0.0054], better in 1 of 8 | WR +0.0058  RB -0.0018  TE +0.0016  QB +0.0087
+     current + it vs current: 0.3366 -> 0.3392, +0.0026 [98.75% -0.0021, +0.0080], better in 5 of 13 | WR +0.0025  RB +0.0025  TE -0.0006  QB +0.0082
+
+5 TE prior = pre-draft odds | vs M: 0.3300 -> 0.3301, +0.0001 [98.75% -0.0007, +0.0012], better in 7 of 13 | WR +0.0000  RB +0.0000  TE +0.0006  QB +0.0000
+     walk-forward: 0.3571 -> 0.3570, -0.0000 [98.75% -0.0011, +0.0012], better in 4 of 8 | WR +0.0000  RB +0.0000  TE -0.0002  QB +0.0000
+     current + it vs current: 0.3366 -> 0.3365, -0.0000 [98.75% -0.0016, +0.0023], better in 7 of 13 | WR +0.0000  RB +0.0000  TE -0.0002  QB +0.0000
+
+8 TE starts at Game 8 | vs M: 0.3300 -> 0.3311, +0.0011 [98.75% -0.0020, +0.0042], better in 5 of 13 | WR +0.0000  RB +0.0000  TE +0.0068  QB +0.0000
+     walk-forward: 0.3571 -> 0.3572, +0.0001 [98.75% -0.0073, +0.0062], better in 3 of 8 | WR +0.0000  RB +0.0000  TE +0.0008  QB +0.0000
+     current + it vs current: 0.3366 -> 0.3376, +0.0010 [98.75% -0.0023, +0.0048], better in 5 of 13 | WR +0.0000  RB +0.0000  TE +0.0063  QB +0.0000
+
+6 route participation | season end, 2016-23, vs M: 0.3383 -> 0.3387, +0.0004 [98.75% -0.0051, +0.0061], better in 4 of 8 | WR +0.0032  RB -0.0035  TE +0.0002  QB +0.0002
+     walk-forward 2020-23: 0.3360 -> 0.3450, +0.0090 [98.75% -0.0075, +0.0360], better in 2 of 4 | WR +0.0256  RB -0.0125  TE +0.0057  QB -0.0002
+     current + it vs current: 0.3453 -> 0.3492, +0.0039 [98.75% -0.0056, +0.0139], better in 4 of 8 | WR +0.0076  RB +0.0026  TE -0.0006  QB +0.0000
+
+7 targets per route | season end, 2016-23, vs M: 0.3383 -> 0.3354, -0.0029 [98.75% -0.0107, +0.0042], better in 5 of 8 | WR -0.0037  RB +0.0060  TE -0.0169  QB -0.0003
+     walk-forward 2020-23: 0.3360 -> 0.3446, +0.0086 [98.75% -0.0149, +0.0381], better in 2 of 4 | WR +0.0219  RB +0.0085  TE -0.0192  QB -0.0005
+     current + it vs current: 0.3453 -> 0.3468, +0.0015 [98.75% -0.0052, +0.0079], better in 3 of 8 | WR +0.0013  RB +0.0107  TE -0.0118  QB +0.0000
+
+real	3m20.150s
+user	6m28.850s
+sys	0m0.349s

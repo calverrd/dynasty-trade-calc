@@ -1,0 +1,35 @@
+p2_more/after_review.py (written after the scored run and the review; no new form, no verdict). Drafted players of 2011-2023 unless a line says otherwise; differences are full-sample point differences in log loss over every exam mark, new minus the tab's model
+
+1. pool: log-pick slopes in the model's own scaled units, from a fit on all of 2011-2023
+  QB: pool's slope ends further from the four-position average than the tab's own slope at 9 of 9 marks
+    10+ (60 hits): no penalty -2.55, the tab's -1.73, the average -1.47, pool -2.15
+    12+ (58 hits): no penalty -2.17, the tab's -1.58, the average -1.48, pool -1.95
+    14+ (45 hits): no penalty -1.75, the tab's -1.41, the average -1.35, pool -1.66
+    16+ (38 hits): no penalty -1.75, the tab's -1.40, the average -1.30, pool -1.63
+    18+ (32 hits): no penalty -1.61, the tab's -1.30, the average -1.20, pool -1.51
+    20+ (30 hits): no penalty -1.50, the tab's -1.23, the average -1.03, pool -1.39
+    22+ (19 hits): no penalty -1.22, the tab's -0.99, the average -0.72, pool -1.10
+    24+ (13 hits): no penalty -1.35, the tab's -0.97, the average -0.59, pool -1.10
+    26+ (9 hits): no penalty -1.36, the tab's -0.90, the average -0.56, pool -1.05
+  TE: pool's slope ends further from the four-position average than the tab's own slope at 5 of 8 marks
+    4+ (85 hits): no penalty -2.22, the tab's -1.68, the average -1.48, pool -2.02
+    6+ (61 hits): no penalty -1.94, the tab's -1.51, the average -1.35, pool -1.78
+    8+ (41 hits): no penalty -1.72, the tab's -1.37, the average -1.30, pool -1.61
+    10+ (28 hits): no penalty -1.78, the tab's -1.37, the average -1.20, pool -1.61
+    12+ (14 hits): no penalty -1.21, the tab's -0.98, the average -1.03, pool -1.17
+    14+ (6 hits): no penalty -0.23, the tab's -0.30, the average -0.72, pool -0.48
+    16+ (2 hits): no penalty +0.43, the tab's +0.06, the average -0.59, pool -0.26
+    18+ (1 hits): no penalty +0.93, the tab's +0.11, the average -0.56, pool -0.29
+
+3. RB no_nf: +0.0064 over 283 backs. Backs with the flag: 52, of whom 0 reached 14+; the cost on them +0.0377, on the other 231 -0.0007
+   the six fullbacks who ran a forty and carry the flag wrongly, found in the frame: 6, all flagged: True. Left out of the average (still in the fit): +0.0044 over 277 backs
+   all seven fullbacks whose Combine row was dropped (the seventh didn't run, so his flag is right): 7, all flagged: True. Left out: +0.0041 over 276 backs
+
+6. WR epa on 2005-2010: +0.0090 over 195 receivers; with the input +0.0086 (92), without +0.0093 (103). By class (difference, receivers with the input): 2005 +0.0064 (0/31), 2006 +0.0077 (0/30), 2007 +0.0056 (15/34), 2008 +0.0024 (25/35), 2009 +0.0254 (28/34), 2010 +0.0059 (24/31)
+   decay picked, each class held out: 2011 0.6, 2012 0.7, 2013 0.6, 2014 0.6, 2015 0.7, 2016 0.7, 2017 0.7, 2018 0.6, 2019 0.7, 2020 0.6, 2021 0.7, 2022 0.7, 2023 0.6; forward in time: 2016 0.9, 2017 0.8, 2018 0.7, 2019 0.7, 2020 0.6, 2021 0.7, 2022 0.6, 2023 0.6
+
+Result columns filled for classes after 2023 in main's frame (counts only; lab.py's stop check reads the best_* columns, and inputs.py drops every one of these):
+  WR: 139 rows; filled: best_two 0, best_any 0, best_one 0, b2s 0, up 35, safe 35
+  RB: 76 rows; filled: best_two 0, best_any 0, b2s 0, up 19, safe 19
+  TE: 66 rows; filled: best_two 0, best_any 0, b2s 0, up 12, safe 12
+  QB: 46 rows; filled: best_two 0, best_any 0, b2s 0, up 0, safe 0

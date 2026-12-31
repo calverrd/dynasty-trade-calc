@@ -3,6 +3,7 @@
 Pool: every WR / RB / TE drafted or invited to the Combine, draft classes PD_FIRST (2011) to the newest (2026 in Dec
 2026). The college files start in 2004 and each class reads up to five college seasons, so 2009 is the earliest class
 with the full window (Fable, Dec 11: a PD_FIRST=2009 run left every 2011+ row identical; test it at a refresh first).
+Dec 28 2026: the owner set 2011 as the floor (CLAUDE.md rule 5), so the 2009 test is struck and PD_FIRST stays 2011 by rule.
 Outcomes (settled classes, 2+ NFL seasons: 2011-2024 in Dec 2026): the repo owner's Hit Rates sheet tiers (scripts/refresh/sheet_tiers.json),
 falling back to nflverse: best 8+ game season PPG (full PPR; TE + 0.5 / catch).
   Safe   = 12+ PPG (all three positions)

@@ -1,0 +1,17 @@
+DRY RUN
+Exploring on 2016-2021 only. E's forecast: list gain -0.186, real points -0.196, squared miss 30.644, R2 -0.009
+  mates                      squared miss +0.035 (better in 1 of 6) | list gain -0.105 (better in 1 of 6) | real points -0.166 | 69% same names
+  redzone                    squared miss +0.167 (better in 1 of 6) | list gain +0.042 (better in 4 of 6) | real points -0.084 | 76% same names
+  clean                      squared miss +0.111 (better in 1 of 6) | list gain +0.040 (better in 3 of 6) | real points -0.054 | 79% same names
+  passdown                   squared miss +0.049 (better in 1 of 6) | list gain +0.081 (better in 3 of 6) | real points +0.040 | 74% same names
+  halves                     squared miss +0.036 (better in 1 of 6) | list gain -0.042 (better in 4 of 6) | real points -0.143 | 83% same names
+  volume                     squared miss +0.103 (better in 1 of 6) | list gain -0.106 (better in 1 of 6) | real points -0.182 | 79% same names
+  last2                      squared miss +0.056 (better in 4 of 6) | list gain +0.024 (better in 3 of 6) | real points -0.036 | 83% same names
+  prior                      squared miss +0.048 (better in 1 of 6) | list gain +0.007 (better in 3 of 6) | real points -0.056 | 78% same names
+  points                     squared miss +0.042 (better in 1 of 6) | list gain -0.020 (better in 3 of 6) | real points -0.122 | 81% same names
+  all groups                 squared miss +0.673 (better in 0 of 6) | list gain -0.098 (better in 2 of 6) | real points -0.264 | 50% same names
+  trees                      squared miss +0.584 (better in 1 of 6) | list gain -0.015 (better in 3 of 6) | real points -0.073 | 41% same names
+  ridge + trees              squared miss +0.083 (better in 1 of 6) | list gain +0.008 (better in 2 of 6) | real points -0.074 | 55% same names
+  trees, all groups          squared miss +0.749 (better in 0 of 6) | list gain -0.144 (better in 1 of 6) | real points -0.214 | 37% same names
+  ridge + trees, all groups  squared miss +0.410 (better in 0 of 6) | list gain -0.207 (better in 1 of 6) | real points -0.405 | 46% same names
+chosen by the rule: groups [], form ridge; on these same seasons list gain +0.000, squared miss +0.000

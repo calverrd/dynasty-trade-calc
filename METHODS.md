@@ -9,7 +9,7 @@ are under `scripts/backtests/`. Results quoted here are the ones recorded in the
 - Step 0 reproduces the shipped numbers exactly before anything new is tried.
 - Each season or draft class is held out in turn, with a walk-forward view once enough seasons exist.
 - Resampling is by season or class, never by row, since rows within a season overlap.
-- Every season the data supports is used, or the plan says why not.
+- Every season the data supports from 2011 on is used, or the plan says why not (the floor: CLAUDE.md rule 5, Dec 28 2026).
 - Anything chosen after looking at results is labelled as such.
 
 **Terms:**
@@ -246,7 +246,7 @@ are under `scripts/backtests/`. Results quoted here are the ones recorded in the
   - NFL draft classes in rookie-draft order (RBs moved up 18 picks; the 1QB QB shift chosen from the data);
   - grouped by slot;
   - pooled so a later group never shows better odds.
-- **Classes:** 2015–2023 (whether to use 2011–2023 is the owner's call, NOTES F7).
+- **Classes:** 2015–2023 until the January rebuild, when the first class becomes 2011 (the owner's 2011 floor, Dec 28 2026; NUMBERS N69, R75); the last class is still open (NOTES F7).
 - **Weak spots:**
   - the outcome is a career best, so older classes had more seasons (F7);
   - the TE Starter mark and the RB shift have no source (R38–R39).

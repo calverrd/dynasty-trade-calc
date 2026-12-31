@@ -199,7 +199,7 @@ def main():
     say(stamp(__file__))
     if a[0] == "--jan":
         from season_final import require_final
-        require_final(f"{raw}/games.csv"); import jan; jan.run(sys.modules[__name__], raw, a[2] if len(a) > 2 else None, say); f = "jan.txt"
+        require_final(f"{raw}/games.csv", ("stats_player_week",)); import jan; jan.run(sys.modules[__name__], raw, a[2] if len(a) > 2 else None, say); f = "jan.txt"
     else:
         lab = Lab(raw, 2025); C = list(range(2011, 2024))      # through 2025: no 2024-2026 class is ever asked for (worth())
         if a[0] == "--history":

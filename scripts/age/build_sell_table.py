@@ -13,10 +13,11 @@ What the script derives and what it keeps (checked Dec 18 on base seasons 2015-2
           recorded (NUMBERS N146, rework). With the shipped pooling, any group that ends up with higher odds than the
           younger group beside it is pooled with it (the table's "odds never rise with age" rule), and the run says so.
 Parity (rule 4): `--parity` recounts 2015-2024 with the shipped layout and must match every cell exactly (exit 1 if not).
-January (J1 + J12): base seasons 2000-2025 (outcome 2026), the SELL rules unchanged, the cells recounted; `--write`
+January (J1): base seasons 2011-2025 (outcome 2026; the 2011 floor, CLAUDE.md rule 5, owner Dec 28 2026; J12 had 2000), the SELL rules
+unchanged, the cells recounted; `--write`
 only after the owner's go. The age-curve table (ageCurves) stays as it is: its recipe isn't recorded and a recount
 here doesn't reproduce it (NOTES J1, Dec 18), so it needs its recipe pinned first.
-usage: python3 -I scripts/age/build_sell_table.py RAW_DIR [--parity] [--first 2000] [--last N] [--pooling shipped|monotone] [--write]
+usage: python3 -I scripts/age/build_sell_table.py RAW_DIR [--parity] [--first 2011] [--last N] [--pooling shipped|monotone] [--write]
        RAW_DIR: nflverse stats_<year>.csv (weekly player stats), players.csv, games.csv
 """
 from __future__ import annotations
@@ -96,7 +97,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("raw")
     ap.add_argument("--parity", action="store_true")
-    ap.add_argument("--first", type=int, default=2000); ap.add_argument("--last", type=int, default=None)
+    ap.add_argument("--first", type=int, default=2011); ap.add_argument("--last", type=int, default=None)      # 2011: the floor (rule 5, NUMBERS N236; was 2000)
     ap.add_argument("--pooling", default="shipped", choices=["shipped", "monotone"])
     ap.add_argument("--write", action="store_true")
     a = ap.parse_args()

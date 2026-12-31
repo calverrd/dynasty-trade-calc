@@ -1,0 +1,11 @@
+players with a missing teammate, by kind: long 44% of rows, short 59%; since-window longer than the newest game alone 82%
+Exploring on 2016-2021 only. E: list gain +1.641, real points +1.329, squared miss 13.278
+  mates2                             squared miss -0.031 (better in 4 of 6) | list gain -0.083 (better in 2 of 6) | real points -0.222 | 87% same names
+  since                              squared miss +0.040 (better in 2 of 6) | list gain -0.022 (better in 3 of 6) | real points -0.006 | 89% same names
+  clean                              squared miss -0.029 (better in 4 of 6) | list gain +0.067 (better in 5 of 6) | real points +0.028 | 87% same names  <- qualifies
+  halves                             squared miss -0.045 (better in 5 of 6) | list gain +0.076 (better in 3 of 6) | real points +0.115 | 87% same names
+  mates2 + since                     squared miss +0.046 (better in 3 of 6) | list gain +0.020 (better in 3 of 6) | real points -0.083 | 83% same names
+  mates2 + clean                     squared miss -0.059 (better in 4 of 6) | list gain +0.050 (better in 4 of 6) | real points -0.052 | 82% same names
+  mates2 + clean + halves            squared miss -0.086 (better in 4 of 6) | list gain +0.058 (better in 4 of 6) | real points -0.043 | 79% same names
+  mates2 + since + clean + halves    squared miss -0.000 (better in 3 of 6) | list gain +0.086 (better in 3 of 6) | real points +0.008 | 77% same names
+chosen by the rule: ['clean']

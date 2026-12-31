@@ -1,0 +1,70 @@
+p2_more/lab.py --selftest (results scrambled within each class; no real score below step 0). Started 2026-12-28 03:21 CST
+plan sha256 73dcf4eeb85cea45, last changed in not committed yet; inputs sha256 WR 8375a008e1068fad, QB ea7b2201442854b7; main read at 0b3022bd5b
+window: classes 2011-2023 (13 classes) train and are graded, each held out; forward in time from 2016; 2005-2010 are a check; no 2024-2026 result is read
+
+==== WR: classes 2011-2023, 414 players, 39 at 14+; 2005-2010, 195 players, 12 at 14+ ====
+step 0: this file's fit against live_on_b2s.py's, largest gap 0.0e+00; the tab's error at 14+ 0.2519 (its file: 0.2519)   [results scrambled after this line]
+the tab's model: all marks 0.4006, forward 0.4096, 2005-2010 0.3498 (head 0.2465); AUC 0.482; 6 hits in its first 39 names
+inputs on file, 2011-23 / 2005-10: epa_pct 91% / 47%, epa_cy 91% / 47%, eb_gp 100% / 52%
+  breakout from games played differs from the tab's flag for 16 receivers of 2011-2023 and 0 of 2005-2010 (the tab's frame has no breakout flag for 2005-2010: 93 of 195 blank, filled at the middle by its fit)
+missing-input check, epa: A.J. Green with his input blanked goes from 7.2% to 3.2% at the head mark; every odds stays a number
+luck check (epa, bo_gp, pvr, plant): 40 shuffles, the list's best gain on each: median -0.0005, the 5% mark -0.0076 (77s)
+looks at this position: 9 in the first lab + 3 here = 12; ranges are 90% divided over them (99.17% each). A difference is new minus the tab's; below 0 is better.
+idea     all marks               range     head classes  forward no best 3   05-10 05-10 head   luck  Rds 1-3   AUC  top moved  tests 1-7   verdict
+epa        +0.0036  [+0.0009, +0.0070]  +0.0069    4/13  +0.0052   +0.0041 -0.0024    -0.0042  1.000  +0.0045 0.429    3   414  nnnnnYn     no   (under half of 2005-10 on file, or none: test 6 not run)
+bo_gp      +0.0005  [-0.0010, +0.0020]  -0.0015    4/13  +0.0010   +0.0013 -0.0001    -0.0025  0.825  -0.0013 0.496    7   414  nYnnnYn     no
+pvr        +0.0013  [-0.0001, +0.0028]  +0.0026    4/13  +0.0026   +0.0018 +0.0010    +0.0016  1.000  +0.0023 0.460    3   414  nnnnnnn     no
+plant      -0.2266  [-0.2674, -0.1875]  -0.1681   13/13  -0.2282   -0.2157 -0.1966    -0.1404  0.000  -0.2203 0.960   25   414  YYYYYYY     PASS
+  epa: top of the range over all 49 looks of both labs +0.0077; 2005-2010 without its best three -0.0014 all marks, -0.0016 head; lower in 3 of 6 of those classes; helps most (2011-2023): Jalen Saunders, Mack Hollins, Tyler Johnson; decay picked in the 13 folds: {'0.8': 1, '1.0': 2, '0.9': 0, '0.7': 4, '0.6': 6}
+  bo_gp: top of the range over all 49 looks of both labs +0.0023; 2005-2010 without its best three +0.0001 all marks, -0.0016 head; lower in 4 of 6 of those classes; helps most (2011-2023): JJ Arcega-Whiteside, Laquon Treadwell, Shi Smith
+  pvr: top of the range over all 49 looks of both labs +0.0031; 2005-2010 without its best three +0.0018 all marks, +0.0025 head; lower in 2 of 6 of those classes; helps most (2011-2023): Marquise Brown, Kadarius Toney, Jameson Williams
+  plant: top of the range over all 49 looks of both labs -0.1818; 2005-2010 without its best three -0.1818 all marks, -0.1130 head; lower in 6 of 6 of those classes; helps most (2011-2023): Grant Dubose, Jordan Matthews, Kenny Lawler
+
+==== RB: classes 2011-2023, 283 players, 36 at 14+; 2005-2010, 121 players, 16 at 14+ ====
+step 0: this file's fit against live_on_b2s.py's, largest gap 0.0e+00; the tab's error at 14+ 0.2744 (its file: 0.2744)   [results scrambled after this line]
+the tab's model: all marks 0.4591, forward 0.4947, 2005-2010 0.4439 (head 0.3918); AUC 0.354; 1 hits in its first 36 names
+inputs on file, 2011-23 / 2005-10: 
+luck check (plant): 40 shuffles, the list's best gain on each: median -0.0011, the 5% mark -0.0075 (5s)
+looks at this position: 12 in the first lab + 2 here = 14; ranges are 90% divided over them (99.29% each). A difference is new minus the tab's; below 0 is better.
+idea     all marks               range     head classes  forward no best 3   05-10 05-10 head   luck  Rds 1-3   AUC  top moved  tests 1-7   verdict
+no_nf      +0.0029  [-0.0030, +0.0077]  +0.0005    4/13  +0.0014   +0.0049 -0.0027    -0.0008   n/a  +0.0006 0.259    1   283  nnnnnYY     no
+rounds     +0.0028  [-0.0037, +0.0082]  +0.0009    5/13  +0.0014   +0.0049 -0.0035    -0.0013   n/a  +0.0001 0.255    0   283  nnnnnYY     no
+plant      -0.2984  [-0.3891, -0.2384]  -0.2706   13/13  -0.3233   -0.2829 -0.2757    -0.2304  0.000  -0.2791 0.982   31   283  YYYYYYY     PASS
+  no_nf: top of the range over all 49 looks of both labs +0.0083; 2005-2010 without its best three +0.0005 all marks, +0.0025 head; lower in 4 of 6 of those classes; helps most (2011-2023): Hassan Haskins, Nick Bawden, DeWayne McBride
+  rounds: top of the range over all 49 looks of both labs +0.0087; 2005-2010 without its best three -0.0000 all marks, +0.0019 head; lower in 4 of 6 of those classes; helps most (2011-2023): Hassan Haskins, Nick Bawden, DeWayne McBride
+  plant: top of the range over all 49 looks of both labs -0.2315; 2005-2010 without its best three -0.2465 all marks, -0.1860 head; lower in 6 of 6 of those classes; helps most (2011-2023): Alvin Kamara, De'Angelo Henderson, Roschon Johnson
+
+==== TE: classes 2011-2023, 183 players, 14 at 12+; 2005-2010, 92 players, 7 at 12+ ====
+step 0: this file's fit against live_on_b2s.py's, largest gap 0.0e+00; the tab's error at 12+ 0.2132 (its file: 0.2132)   [results scrambled after this line]
+the tab's model: all marks 0.3617, forward 0.3833, 2005-2010 0.3702 (head 0.3065); AUC 0.373; 1 hits in its first 14 names
+inputs on file, 2011-23 / 2005-10: 
+pooled-slope solver with no pull against the tab's own fit, class 2023 held out: largest gap in odds 1.8e-04
+luck check (plant): 40 shuffles, the list's best gain on each: median -0.0065, the 5% mark -0.0231 (4s)
+looks at this position: 12 in the first lab + 1 here = 13; ranges are 90% divided over them (99.23% each). A difference is new minus the tab's; below 0 is better.
+idea     all marks               range     head classes  forward no best 3   05-10 05-10 head   luck  Rds 1-3   AUC  top moved  tests 1-7   verdict
+pool       +0.0002  [+0.0000, +0.0003]  +0.0006    2/13  +0.0006   +0.0002 -0.0000    +0.0004   n/a  +0.0003 0.372    1   183  nnnnnYn     no
+plant      -0.1808  [-0.2449, -0.1297]  -0.1317   13/13  -0.1775   -0.1600 -0.1792    -0.1462  0.000  -0.1621 0.944    8   183  YYYYYYY     PASS
+  pool: top of the range over all 49 looks of both labs +0.0003; 2005-2010 without its best three +0.0000 all marks, +0.0005 head; lower in 4 of 6 of those classes; helps most (2011-2023): Michael Mayer, C.J. Fiedorowicz, Bucky Hodges
+  plant: top of the range over all 49 looks of both labs -0.1231; 2005-2010 without its best three -0.1406 all marks, -0.0795 head; lower in 6 of 6 of those classes; helps most (2011-2023): Levine Toilolo, Bucky Hodges, Tyler Conklin
+
+==== QB: classes 2011-2023, 150 players, 30 at 20+; 2005-2010, 75 players, 2 at 20+ ====
+step 0: this file's fit against live_on_b2s.py's, largest gap 0.0e+00; the tab's error at 20+ 0.3296 (its file: 0.3296)   [results scrambled after this line]
+the tab's model: all marks 0.5082, forward 0.5187, 2005-2010 0.3549 (head 0.2602); AUC 0.269; 1 hits in its first 30 names
+inputs on file, 2011-23 / 2005-10: sk 86% / 56%
+pooled-slope solver with no pull against the tab's own fit, class 2023 held out: largest gap in odds 1.7e-04
+missing-input check, sack: Cam Newton with his input blanked goes from 18.7% to 19.3% at the head mark; every odds stays a number
+luck check (sack, plant): 40 shuffles, the list's best gain on each: median -0.0182, the 5% mark -0.0541 (5s)
+looks at this position: 8 in the first lab + 2 here = 10; ranges are 90% divided over them (99.00% each). A difference is new minus the tab's; below 0 is better.
+idea     all marks               range     head classes  forward no best 3   05-10 05-10 head   luck  Rds 1-3   AUC  top moved  tests 1-7   verdict
+sack       +0.0142  [-0.0012, +0.0397]  +0.0144    5/13  +0.0032   +0.0186 -0.0042    -0.0030  1.000  +0.0192 0.232    2   150  nnnnnYn     no
+pool       +0.0004  [-0.0000, +0.0011]  +0.0001    3/13  +0.0005   +0.0005 +0.0001    -0.0001   n/a  +0.0007 0.273    1   150  nnnnnnn     no
+plant      -0.3433  [-0.4158, -0.2753]  -0.3422   13/13  -0.3382   -0.3189 -0.2269    -0.1285  0.000  -0.3409 0.984   26   150  YYYYYYY     PASS
+  sack: top of the range over all 49 looks of both labs +0.0454; 2005-2010 without its best three -0.0025 all marks, -0.0024 head; lower in 4 of 6 of those classes; helps most (2011-2023): Aaron Murray, Logan Thomas, Russell Wilson
+  pool: top of the range over all 49 looks of both labs +0.0012; 2005-2010 without its best three +0.0001 all marks, -0.0001 head; lower in 2 of 6 of those classes; helps most (2011-2023): Brandon Weeden, Christian Ponder, Tua Tagovailoa
+  plant: top of the range over all 49 looks of both labs -0.2647; 2005-2010 without its best three -0.2033 all marks, -0.0989 head; lower in 6 of 6 of those classes; helps most (2011-2023): Baker Mayfield, Joshua Dobbs, Tommy Stevens
+
+selftest, scrambled results: 0 of 8 ideas pass (none); expected 0 or close to it
+selftest, WR: the planted input passes tests 1-5 and 7 (-0.2266, luck 0.000)
+selftest, RB: the planted input passes tests 1-5 and 7 (-0.2984, luck 0.000)
+selftest, TE: the planted input passes tests 1-5 and 7 (-0.1808, luck 0.000)
+selftest, QB: the planted input passes tests 1-5 and 7 (-0.3433, luck 0.000)

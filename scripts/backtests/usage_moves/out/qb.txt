@@ -1,0 +1,2 @@
+Look 7, QBs, 2016-2025, 800 places: expected points the list's way -0.00 -> +0.75 (+0.755, 90% range +0.487 to +1.017), better in 9 of 10; real points -0.36 -> +0.48; own gain above 0 in 10 of 10: PASS
+  report, QB rushing: of a change of 1.5+ expected rushing points a game (last 3 games against earlier), up 29% was still there over the next 3 (340); down 53% was still there over the next 3 (312)

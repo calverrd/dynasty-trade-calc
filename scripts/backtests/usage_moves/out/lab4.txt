@@ -1,0 +1,6 @@
+Look 7, QBs, 2016-2025, 800 places: expected points the list's way -0.00 -> +0.75 (+0.755, 90% range +0.487 to +1.017), better in 9 of 10; real points -0.36 -> +0.48; own gain above 0 in 10 of 10: PASS
+  report, QB rushing: of a change of 1.5+ expected rushing points a game (last 3 games against earlier), up 29% was still there over the next 3 (340); down 53% was still there over the next 3 (312)
+Look 8, moved 3+: 728 places (look 7 had 793); expected points +0.59 (look 7 +0.75, plain list -0.00; against plain 90% range +0.327 to +0.848), better in 8 of 10; real points +0.28: fail
+  report, moved 2+: 767 places (look 7 had 793); expected points +0.77 (look 7 +0.75, plain list -0.00; against plain 90% range +0.509 to +1.031), better in 8 of 10; real points +0.39
+  report, moved 4+: 676 places (look 7 had 793); expected points +0.62 (look 7 +0.75, plain list -0.00; against plain 90% range +0.432 to +0.802), better in 9 of 10; real points +0.39
+  report, moved 5+: 590 places (look 7 had 793); expected points +0.48 (look 7 +0.75, plain list -0.00; against plain 90% range +0.291 to +0.686), better in 8 of 10; real points +0.25

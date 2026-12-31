@@ -1,0 +1,6 @@
+# garbage-time shares (win probability 0.1-0.9), scored 2022-2026, train from 2013, 25131 player-weeks; Bonferroni k = 4
+  QB   base 6.024  Δ+0.0004 [-0.0097,+0.0108] 4/5 -> no lead
+  RB   base 4.698  Δ+0.0061 [-0.0013,+0.0132] 2/5 -> no lead
+  WR   base 4.832  Δ-0.0035 [-0.0069,-0.0001] 4/5 -> LEAD
+  TE   base 3.717  Δ+0.0001 [-0.0032,+0.0032] 4/5 -> no lead
+  ALL  base 4.711  Δ+0.0002 [-0.0024,+0.0028] 3/5 -> no lead

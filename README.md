@@ -64,7 +64,7 @@ These are the house conventions. Each lab's README states which ones it used and
 
 - **Out of sample only.** A model is graded on seasons or draft classes it never saw. That's either leave one season
   (or class) out, or walk-forward, where each season is predicted by a fit on earlier seasons only.
-- **Every season the data supports.** A lab that uses fewer names the years and the reason before it runs. Allowed
+- **Every season the data supports, from 2011 on** (the floor, CLAUDE.md rule 5, Dec 28 2026). A lab that uses fewer names the years and the reason before it runs. Allowed
   reasons are a data limit, an unfinished season, or a holdout kept back on purpose.
 - **Plan first.** The plan, its pass rule and the clock time go in the lab folder before any result is seen. Step 0
   reproduces the shipped numbers exactly before anything new is tried.

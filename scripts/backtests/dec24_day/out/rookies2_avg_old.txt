@@ -1,0 +1,8 @@
+classes 1999-2010, each held out: 234 RBs and QBs with 2+ games, 34 hits
+the average against the live model converted, season end: 0.2555 -> 0.2468, -0.0087 [95% -0.0181, -0.0014], better in 9 of 12 | RB -0.0117  QB -0.0012 | ladder -0.0124
+  against 2.0's own form: 0.2474 -> 0.2468, -0.0006 [90% -0.0073, +0.0072], better in 8 of 12 | RB +0.0026  QB -0.0085 | ladder +0.0014
+  Games 4-15, each rookie counted once: 0.2852 -> 0.2780, -0.0072 [90% -0.0188, +0.0024], better in 6 of 12 | RB -0.0099  QB +0.0000 | ladder -0.0048
+  live, said / did: 0-10% 3%/2% (n 156); 10-25% 14%/23% (n 35); 25-50% 36%/28% (n 18); 50-75% 63%/64% (n 14); 75-95% 86%/78% (n 9); 95-100% 97%/100% (n 2)
+  own, said / did: 0-10% 3%/4% (n 162); 10-25% 16%/21% (n 33); 25-50% 34%/22% (n 18); 50-75% 57%/71% (n 7); 75-95% 83%/80% (n 10); 95-100% 97%/100% (n 4)
+  avg, said / did: 0-10% 3%/3% (n 159); 10-25% 14%/24% (n 33); 25-50% 35%/21% (n 19); 50-75% 59%/70% (n 10); 75-95% 85%/82% (n 11); 95-100% 98%/100% (n 2)
+[np.True_, np.True_, np.True_, np.True_, np.True_] => all five met (the shuffles decide the sixth)

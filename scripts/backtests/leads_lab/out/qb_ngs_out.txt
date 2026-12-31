@@ -1,0 +1,5 @@
+NGS coverage on QB rows by season (this season to date / last season): 2014 0%/0%, 2015 0%/0%, 2016 83%/0%, 2017 81%/73%, 2018 80%/66%, 2019 82%/65%, 2020 76%/68%, 2021 79%/65%, 2022 80%/69%, 2023 78%/59%, 2024 78%/62%, 2025 78%/69%, 2026 78%/75%
+
+QB, scored 2022-2026 walk-forward, train from 2013: 3110 QB-weeks; base MAE 6.024, rank 0.538
+  ngs_season       Δ+0.0105 [-0.0056,+0.0263] 2/5 rank -0.0018 moved 2360 -> no lead
+  ngs_season_prev  Δ+0.0128 [-0.0043,+0.0300] 2/5 rank +0.0002 moved 2496 -> no lead

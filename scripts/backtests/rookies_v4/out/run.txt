@@ -1,0 +1,41 @@
+# Rookies 2.0, one position at a time; 2026-12-29 00:51Z; classes 2011-2023 (13), each held out; rookies with 2+ games; season end; log loss, lower is better; point differences; 98.75% ranges by redrawing classes; against what the tab shows today
+
+## WR: 327 rookies, 39 hits
+  all its inputs: hit mark 0.1653 -> 0.1643, -0.0009 [-0.0040, +0.0046], better in 10 of 13 classes, without its best class -0.0005; six marks -0.0002 [-0.0015, +0.0015]; dealt-out inputs do as well 13.7% of the time
+  rule 1 at least 0.005 lower at the hit mark: FAILS
+  rule 2 the six marks together lower, range below 0: FAILS
+  rule 3 better in more than half the classes: holds
+  rule 4 beats dealt-out inputs (p at most .0125): FAILS
+  => DOES NOT PASS
+  push a standard deviation, log-odds, average of 13 fits: yprr 0.06, fdrr 0.08, slot 0.00
+  each by itself, no verdict (hit mark / six marks / classes): yprr -0.0007 / -0.0002 / 9; fdrr -0.0008 / -0.0002 / 10; slot +0.0000 / +0.0000 / 3
+
+## RB: 228 rookies, 35 hits
+  all its inputs: hit mark 0.2885 -> 0.2917, +0.0033 [-0.0049, +0.0116], better in 6 of 13 classes, without its best class +0.0050; six marks +0.0013 [-0.0040, +0.0065]; dealt-out inputs do as well 57.6% of the time
+  rule 1 at least 0.005 lower at the hit mark: FAILS
+  rule 2 the six marks together lower, range below 0: FAILS
+  rule 3 better in more than half the classes: FAILS
+  rule 4 beats dealt-out inputs (p at most .0125): FAILS
+  => DOES NOT PASS
+  push a standard deviation, log-odds, average of 13 fits: tgt 0.03, recyd 0.09, ryoe 0.14, slot 0.10
+  each by itself, no verdict (hit mark / six marks / classes): tgt +0.0002 / +0.0004 / 6; recyd +0.0004 / +0.0001 / 7; ryoe +0.0007 / -0.0005 / 7; slot +0.0022 / +0.0020 / 5
+
+## TE: 138 rookies, 13 hits
+  all its inputs: hit mark 0.2275 -> 0.2304, +0.0029 [-0.0005, +0.0076], better in 6 of 13 classes, without its best class +0.0033; six marks +0.0024 [+0.0003, +0.0056]; dealt-out inputs do as well 90.3% of the time
+  rule 1 at least 0.005 lower at the hit mark: FAILS
+  rule 2 the six marks together lower, range below 0: FAILS
+  rule 3 better in more than half the classes: FAILS
+  rule 4 beats dealt-out inputs (p at most .0125): FAILS
+  => DOES NOT PASS
+  push a standard deviation, log-odds, average of 13 fits: yprr 0.03, fdrr 0.01, age 0.00, slot 0.03
+  each by itself, no verdict (hit mark / six marks / classes): yprr +0.0018 / +0.0011 / 4; fdrr +0.0011 / +0.0008 / 4; age -0.0000 / -0.0000 / 3; slot +0.0006 / +0.0008 / 6
+
+## QB: 84 rookies, 29 hits
+  all its inputs: hit mark 0.3686 -> 0.3652, -0.0033 [-0.0320, +0.0246], better in 6 of 13 classes, without its best class +0.0027; six marks -0.0007 [-0.0280, +0.0260]; dealt-out inputs do as well 25.7% of the time
+  rule 1 at least 0.005 lower at the hit mark: FAILS
+  rule 2 the six marks together lower, range below 0: FAILS
+  rule 3 better in more than half the classes: FAILS
+  rule 4 beats dealt-out inputs (p at most .0125): FAILS
+  => DOES NOT PASS
+  push a standard deviation, log-odds, average of 13 fits: rush 0.11, sack 0.05, late 0.29, slot 0.02
+  each by itself, no verdict (hit mark / six marks / classes): rush +0.0041 / +0.0047 / 6; sack +0.0015 / +0.0013 / 7; late -0.0138 / -0.0111 / 8; slot +0.0036 / +0.0038 / 0

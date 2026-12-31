@@ -1,0 +1,5 @@
+DRY RUN
+Look 6, chance it lasts, 2016-2025, 2105 listed players: Brier, his average alone -> with the forecast 0.1882 -> 0.1899 (+0.0017, 90% range +0.0009 to +0.0024), better in 5 of 10 seasons; worst fifth off by 3 points: fail
+  said 16% got 19% (421); said 39% got 40% (421); said 56% got 55% (421); said 70% got 68% (421); said 86% got 87% (421)
+  risers: held 42% of 1056; by position RB 41% (said 38%), WR 42% (said 41%), TE 43% (said 36%)
+  fallers: held 66% of 1049; by position RB 76% (said 70%), WR 68% (said 68%), TE 51% (said 67%)

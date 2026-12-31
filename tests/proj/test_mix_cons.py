@@ -267,7 +267,7 @@ class MissedPractice(unittest.TestCase):
             doc = {"season": 2026, "week": 17, "teams": ["AAA"], "blend": {}, "p": {str(i): [10.0] for i in range(6)}}
             for b, m in (("b1", a), ("b2", {**a, "missed": []}), ("b3", None)): quiet(ns["snapshot"], {**doc, "built": b, "mix": m}, None, self.feed, D)
             with open(os.path.join(d, "projlog", "2026-w17.json")) as fh: s1, s2, s3 = json.load(fh)["snaps"]
-        self.assertEqual(s1["missed"], ["1", "2"]); self.assertNotIn("missed", s2); self.assertNotIn("missed", s3)
+        self.assertEqual((s1["missed"], s1["missed_cut"]), (["1", "2"], MX.MISSED_CUT)); [self.assertNotIn(k, s) for k in ("missed", "missed_cut") for s in (s2, s3)]
         r = D.set_index("sid"); [self.assertEqual((s1["p"][k][8], s1["p"][k][10]), (round(r.shown[k], 2), round(r.no_ranks[k], 2))) for k in ("1", "2")]   # the numbers in the log have the point off
 
     def test_never_below_zero(self):

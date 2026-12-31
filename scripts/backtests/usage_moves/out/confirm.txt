@@ -1,0 +1,1 @@
+Look 5, {'groups': ['clean', 'points'], 'form': 'ridge'}, 2022-2025: list gain +1.626 -> +1.873 (+0.247, 90% range +0.154 to +0.349), better in 4 of 4 seasons; real points -0.367; squared miss -0.274, better in 4 of 4; 73% same names: fail

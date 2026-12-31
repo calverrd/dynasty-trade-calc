@@ -1,0 +1,49 @@
+== rookies_2011_2023.py
+WR: n 327 hits 39 | live 0.2012  shipped 2.0 0.1653  availability 0.1663  patch 0.1658 | right among top 39: live 24 shipped 27 avail 26 patch 26
+     availability - shipped: +0.0011 [-0.0074, +0.0106] 7/13; without its best class (2023) +0.0036
+     patch - shipped: +0.0005 [-0.0078, +0.0097] 8/13; without its best class (2023) +0.0033
+     patch - availability: -0.0006 [-0.0024, +0.0013] 6/13; without its best class (2017) -0.0000
+     availability - live: -0.0349 [-0.0548, -0.0151] 10/13; without its best class (2014) -0.0275
+RB: n 228 hits 35 | live 0.2885  shipped 2.0 0.2919  availability 0.2921  patch 0.2811 | right among top 35: live 23 shipped 22 avail 22 patch 22
+     availability - shipped: +0.0002 [-0.0008, +0.0013] 6/13; without its best class (2017) +0.0006
+     patch - shipped: -0.0108 [-0.0344, +0.0030] 5/13; without its best class (2012) +0.0011
+     patch - availability: -0.0110 [-0.0339, +0.0026] 7/13; without its best class (2012) +0.0006
+     availability - live: +0.0036 [-0.0257, +0.0381] 9/13; without its best class (2022) +0.0086
+TE: n 118 hits 13 | live 0.2805  shipped 2.0 0.2592  availability 0.2605  patch 0.2388 | right among top 13: live 5 shipped 6 avail 7 patch 7
+     availability - shipped: +0.0013 [-0.0093, +0.0126] 5/11; without its best class (2018) +0.0058
+     patch - shipped: -0.0204 [-0.0425, -0.0007] 7/11; without its best class (2021) -0.0109
+     patch - availability: -0.0218 [-0.0472, -0.0004] 6/11; without its best class (2021) -0.0096
+     availability - live: -0.0199 [-0.0725, +0.0322] 7/11; without its best class (2013) -0.0007
+QB: n 84 hits 29 | live 0.3970  shipped 2.0 0.3846  availability 0.3908  patch 0.3713 | right among top 29: live 21 shipped 21 avail 21 patch 22
+     availability - shipped: +0.0062 [-0.0201, +0.0365] 6/13; without its best class (2012) +0.0179
+     patch - shipped: -0.0133 [-0.0348, +0.0091] 9/13; without its best class (2012) -0.0034
+     patch - availability: -0.0195 [-0.0352, -0.0054] 9/13; without its best class (2023) -0.0158
+     availability - live: -0.0061 [-0.0498, +0.0363] 9/13; without its best class (2015) +0.0069
+QB answer still open: n 73 hits 18 | live 0.4240  shipped 2.0 0.4424  availability 0.4496  patch 0.4271 | right among top 18: live 10 shipped 10 avail 10 patch 11
+     availability - shipped: +0.0072 [-0.0241, +0.0410] 6/13; without its best class (2012) +0.0200
+     patch - shipped: -0.0153 [-0.0416, +0.0101] 9/13; without its best class (2012) -0.0038
+     patch - availability: -0.0225 [-0.0403, -0.0062] 9/13; without its best class (2023) -0.0183
+     availability - live: +0.0256 [-0.0269, +0.0777] 6/13; without its best class (2015) +0.0383
+== rookies_1999_2010.py
+1999-2010 WR n 266 hits 23 | shipped 0.1906 auc 0.907  avail_only 0.1910 auc 0.906  patch 0.1919 auc 0.905
+      avail_only: +0.0003 [-0.0023, +0.0034] 6/12; without its best class (2001) +0.0012
+      patch: +0.0013 [-0.0018, +0.0049] 5/12; without its best class (2006) +0.0020
+1999-2010 RB n 166 hits 30 | shipped 0.2714 auc 0.911  avail_only 0.2593 auc 0.922  patch 0.2612 auc 0.921
+      avail_only: -0.0121 [-0.0177, -0.0065] 10/12; without its best class (2000) -0.0103
+      patch: -0.0102 [-0.0153, -0.0055] 11/12; without its best class (2005) -0.0087
+1999-2010 TE n 126 hits 11 | shipped 0.1738 auc 0.934  avail_only 0.1740 auc 0.934  patch 0.1740 auc 0.933
+      avail_only: +0.0002 [-0.0014, +0.0023] 6/12; without its best class (2010) +0.0006
+      patch: +0.0002 [-0.0025, +0.0026] 4/12; without its best class (2008) +0.0012
+1999-2010 QB n 68 hits 4 | shipped 0.1874 auc 0.820  avail_only 0.1633 auc 0.863  patch 0.1698 auc 0.867
+      avail_only: -0.0241 [-0.0540, +0.0009] 10/12; without its best class (2009) -0.0123
+      patch: -0.0176 [-0.0373, -0.0022] 9/12; without its best class (2009) -0.0105
+== prospects.py
+WR LOCO 2011-23 n 414 hits 39 | live 0.2519 auc 0.822 top39 15 | patch 0.2507 auc 0.829 top39 15 | -0.0012 [-0.0035, +0.0009] 6/13; without DeVonta Smith -0.0001; without 2021 -0.0002
+WR WF 2015-23 n 291 hits 26 | live 0.2617 auc 0.779 top26 8 | patch 0.2554 auc 0.801 top26 8 | -0.0063 [-0.0123, -0.0008] 7/9; without Cooper Kupp -0.0041; without 2019 -0.0039
+WR OOS 2005-10 n 195 hits 12 | live 0.1882 auc 0.799 top12 4 | patch 0.1872 auc 0.804 top12 4 | -0.0011 [-0.0075, +0.0044] 2/6; without Greg Jennings +0.0002; without 2006 +0.0020
+RB LOCO 2011-23 n 283 hits 36 | live 0.2744 auc 0.863 top36 19 | patch 0.2599 auc 0.872 top36 22 | -0.0145 [-0.0327, +0.0019] 7/13; without Trent Richardson -0.0071; without 2012 -0.0066
+RB WF 2015-23 n 189 hits 31 | live 0.3365 auc 0.866 top31 18 | patch 0.3140 auc 0.880 top31 22 | -0.0225 [-0.0411, -0.0061] 7/9; without Todd Gurley -0.0177; without 2015 -0.0149
+RB OOS 2005-10 n 121 hits 16 | live 0.3018 auc 0.896 top16 7 | patch 0.2903 auc 0.873 top16 6 | -0.0115 [-0.0448, +0.0199] 3/6; without Cadillac Williams -0.0011; without 2005 +0.0086
+TE LOCO 2011-23 n 183 hits 14 | live 0.2132 auc 0.869 top14 6 | patch 0.2102 auc 0.869 top14 6 | -0.0030 [-0.0085, +0.0006] 5/13; without Kyle Pitts +0.0000; without 2021 -0.0003
+TE WF 2015-23 n 132 hits 9 | live 0.2064 auc 0.846 top9 3 | patch 0.2056 auc 0.829 top9 3 | -0.0007 [-0.0112, +0.0065] 3/9; without Kyle Pitts +0.0045; without 2021 +0.0042
+TE OOS 2005-10 n 92 hits 7 | live 0.2364 auc 0.840 top7 3 | patch 0.2372 auc 0.830 top7 3 | +0.0008 [-0.0034, +0.0040] 3/6; without Vernon Davis +0.0021; without 2006 +0.0029

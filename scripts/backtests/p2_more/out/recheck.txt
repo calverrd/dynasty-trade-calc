@@ -1,0 +1,19 @@
+p2_more/recheck.py: a second count from separate code. Classes 2011-2023 (13 classes), each held out; forward in time from 2016; 2005-2010 a check. Full-sample point differences in log loss, new minus the tab's model
+
+WR: the tab's error at 14+ 0.2519 (lab.py 0.2519); all marks 0.2994 (lab.py 0.2994)
+  epa      here/lab.py: all -0.0037/-0.0037  lo -0.0092/-0.0092  hi +0.0017/+0.0015  head -0.0037/-0.0037  won +8.0000/+8.0000  wf -0.0023/-0.0023  no3 -0.0009/-0.0009  old +0.0090/+0.0090  old_head -0.0002/-0.0001  old_no3 +0.0119/+0.0119  old_head_no3 +0.0047/+0.0047
+  bo_gp    here/lab.py: all +0.0028/+0.0029  lo -0.0029/-0.0028  hi +0.0091/+0.0089  head +0.0019/+0.0019  won +3.0000/+3.0000  wf +0.0055/+0.0055  no3 +0.0044/+0.0044  old +0.0001/+0.0001  old_head +0.0018/+0.0018  old_no3 +0.0009/+0.0009  old_head_no3 +0.0030/+0.0030
+  pvr      here/lab.py: all +0.0026/+0.0026  lo -0.0003/-0.0003  hi +0.0064/+0.0063  head +0.0053/+0.0054  won +5.0000/+5.0000  wf +0.0037/+0.0037  no3 +0.0031/+0.0031  old -0.0024/-0.0024  old_head -0.0003/-0.0003  old_no3 -0.0009/-0.0009  old_head_no3 +0.0023/+0.0023
+
+RB: the tab's error at 14+ 0.2743 (lab.py 0.2744); all marks 0.3342 (lab.py 0.3342)
+  no_nf    here/lab.py: all +0.0064/+0.0064  lo -0.0024/-0.0023  hi +0.0149/+0.0150  head +0.0048/+0.0048  won +4.0000/+4.0000  wf +0.0097/+0.0097  no3 +0.0093/+0.0093  old +0.0048/+0.0048  old_head +0.0079/+0.0079  old_no3 +0.0092/+0.0091  old_head_no3 +0.0090/+0.0090
+  rounds   here/lab.py: all +0.0041/+0.0041  lo -0.0085/-0.0086  hi +0.0188/+0.0184  head -0.0059/-0.0059  won +5.0000/+5.0000  wf +0.0088/+0.0088  no3 +0.0083/+0.0082  old -0.0026/-0.0026  old_head -0.0270/-0.0270  old_no3 +0.0062/+0.0062  old_head_no3 -0.0144/-0.0144
+
+TE: the tab's error at 12+ 0.2132 (lab.py 0.2132); all marks 0.2522 (lab.py 0.2522)
+  pool     here/lab.py: all -0.0013/-0.0013  lo -0.0054/-0.0055  hi +0.0026/+0.0026  head -0.0012/-0.0012  won +8.0000/+8.0000  wf -0.0023/-0.0023  no3 -0.0002/-0.0002  old -0.0029/-0.0029  old_head +0.0008/+0.0009  old_no3 +0.0003/+0.0003  old_head_no3 +0.0069/+0.0069
+
+QB: the tab's error at 20+ 0.3296 (lab.py 0.3296); all marks 0.3189 (lab.py 0.3189)
+  sack     here/lab.py: all +0.0083/+0.0083  lo +0.0014/+0.0013  hi +0.0174/+0.0172  head +0.0055/+0.0055  won +4.0000/+4.0000  wf +0.0048/+0.0047  no3 +0.0112/+0.0112  old +0.0026/+0.0026  old_head -0.0077/-0.0076  old_no3 +0.0081/+0.0080  old_head_no3 -0.0035/-0.0035
+  pool     here/lab.py: all -0.0035/-0.0035  lo -0.0124/-0.0124  hi +0.0081/+0.0083  head -0.0019/-0.0019  won +10.0000/+10.0000  wf -0.0020/-0.0021  no3 -0.0019/-0.0019  old +0.0012/+0.0012  old_head +0.0030/+0.0031  old_no3 +0.0034/+0.0034  old_head_no3 +0.0054/+0.0054
+
+all agree with lab.py: every point within 0.0005 (largest gap 0.00005), every range end within 0.0015, the same class counts but where a class's own difference is within 5e-05 of 0

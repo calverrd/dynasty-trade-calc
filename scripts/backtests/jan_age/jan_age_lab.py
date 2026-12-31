@@ -11,10 +11,11 @@ J2 WR (shipped: scripts/age/next_year_wr.py's formula, C = 1, refit in each fold
 J4 TE (shipped: the sell table's TE cells, recounted in each fold without the scored season; data/age-curves.json's
   cell layout): B2 = the formula on PPG without touchdowns (TE premium: 0.1 a yard, 1.5 a catch), last season's the
   same way, age, no-prev flag, C = 0.25; outcome 12+ TE-premium PPG next season (8+ games).
-Each: base seasons --first (2000, J12) .. last - 1 held out by season and walk-forward from --walk (2005); the top band
+Each: base seasons --first (2011, the floor: rule 5, owner Dec 28 2026; J12 had 2000) .. last - 1 held out by season and walk-forward from
+--walk (2016: five training seasons; was 2005); the top band
 (85%+ WR, 80%+ TE) pooled and on 2011+ (the band that sets the display cap, settled Dec 12); then base season `last`
 scored once by fits on --first .. last - 1 (the confirmation).
-usage: python3 -I jan_age_lab.py RAW_DIR OUT_FILE [--part j2|j4|all] [--first 2000] [--walk 2005]
+usage: python3 -I jan_age_lab.py RAW_DIR OUT_FILE [--part j2|j4|all] [--first 2011] [--walk 2016]
        RAW_DIR: nflverse stats_<year>.csv (weekly player stats) for --first - 1 .. last + 1, players.csv, games.csv
 """
 import argparse, json, os, sys
@@ -138,7 +139,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("raw"); ap.add_argument("out")
     ap.add_argument("--part", default="all", choices=["j2", "j4", "all"])
-    ap.add_argument("--first", type=int, default=2000); ap.add_argument("--walk", type=int, default=2005)
+    ap.add_argument("--first", type=int, default=2011); ap.add_argument("--walk", type=int, default=2016)      # the floor (rule 5, N236; were 2000 / 2005); 2016 = five training seasons
     a = ap.parse_args()
     games = pd.read_csv(os.path.join(a.raw, "games.csv"), low_memory=False)
     done = NL.last_complete(games)

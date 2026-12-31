@@ -1,0 +1,25 @@
+p2_average/after_run.py, written after the scored run. Classes 2011-2023, each held out, B2S; brackets 95%
+
+WR, as run: error -0.0034 [95% -0.0059, -0.0011], lower in 9 of 13; order +0.12 [95% -0.41, +0.66], better in 6 of 13
+  one class left out: order from -0.03 (without 2023) to +0.23; error without the three players it helped most -0.0024
+  tiers moved: 46 of 414. Players and hits by tier, page then average: Blue Chip 20/9 then 19/9; Cornerstone 37/10 then 39/10; Contributor 64/7 then 58/8; Upside 80/8 then 78/8; Longshot 213/5 then 220/4
+
+RB, as run: error -0.0064 [95% -0.0114, -0.0012], lower in 11 of 13; order +0.27 [95% -0.28, +0.78], better in 9 of 13
+  one class left out: order from +0.14 (without 2023) to +0.43; error without the three players it helped most -0.0039
+  tiers moved: 47 of 283. Players and hits by tier, page then average: Blue Chip 12/10 then 13/11; Cornerstone 24/9 then 29/10; Contributor 64/11 then 48/9; Upside 72/4 then 66/4; Longshot 111/2 then 127/2
+
+RB Day 3 'no forty' flags that differ between v3's inputs and the page: 14: Owen Marecic 2011 (v3 0, page 1), Anthony Sherman 2011 (v3 0, page 1), Shaun Chapas 2011 (v3 0, page 1), Stanley Havili 2011 (v3 0, page 1), Bradie Ewing 2012 (v3 0, page 1), Tommy Bohanon 2013 (v3 0, page 1), De'Angelo Henderson 2017 (v3 1, page 0), Gerrid Doaks 2021 (v3 1, page 0), Evan Hull 2023 (v3 1, page 0), Isaiah Davis 2024 (v3 1, page 0), Dylan Laube 2024 (v3 1, page 0), Woody Marks 2025 (v3 1, page 0), Jaydon Blue 2025 (v3 1, page 0), Jam Miller 2026 (v3 1, page 0)
+
+RB, v3 given the page's flags: error -0.0062 [95% -0.0111, -0.0011], lower in 11 of 13; order -0.05 [95% -0.47, +0.30], better in 6 of 13
+  one class left out: order from -0.15 (without 2011) to +0.09; error without the three players it helped most -0.0036
+  tiers moved: 47 of 283. Players and hits by tier, page then average: Blue Chip 12/10 then 13/11; Cornerstone 24/9 then 29/10; Contributor 64/11 then 52/9; Upside 72/4 then 60/4; Longshot 111/2 then 129/2
+  current classes moved most by it (page, average as run, average with the page's flags): Woody Marks 2025 11% / 5% / 12%; Jaydon Blue 2025 7% / 3% / 6%; Jam Miller 2026 3% / 1% / 2%; Cam Skattebo 2025 15% / 27% / 27%
+
+RB, v3 with every flag right (he ran if either file has his forty): error -0.0061 [95% -0.0109, -0.0011], lower in 11 of 13; order +0.06 [95% -0.42, +0.50], better in 9 of 13
+  one class left out: order from -0.07 (without 2011) to +0.21; error without the three players it helped most -0.0035
+  tiers moved: 49 of 283. Players and hits by tier, page then average: Blue Chip 12/10 then 13/11; Cornerstone 24/9 then 29/10; Contributor 64/11 then 50/9; Upside 72/4 then 62/4; Longshot 111/2 then 129/2
+
+RB, every flag right in both, so the page's own fault can't be the gain: error -0.0068 [95% -0.0119, -0.0015], lower in 11 of 13; order +0.25 [95% -0.25, +0.75], better in 10 of 13
+  one class left out: order from +0.12 (without 2011) to +0.41; error without the three players it helped most -0.0042
+  tiers moved: 50 of 283. Players and hits by tier, page then average: Blue Chip 12/10 then 13/11; Cornerstone 23/9 then 29/10; Contributor 60/11 then 48/9; Upside 80/4 then 64/4; Longshot 108/2 then 129/2
+  changes with every flag right (page as it is, average): Jadarian Price 2026 32% / 20%; Cam Skattebo 2025 15% / 27%; Ashton Jeanty 2025 88% / 82%; Emmett Johnson 2026 8% / 13%; Jeremiyah Love 2026 96% / 92%; Jadan Baugh 2027 54% / 50%; RJ Harvey 2025 21% / 24%; Kaelon Black 2026 9% / 6%; Omarion Hampton 2025 62% / 64%; Cole Tabb 2027 6% / 4%; Kaleb Johnson 2025 17% / 19%; Wayshawn Parker 2027 17% / 20%; Bhayshul Tuten 2025 12% / 14%

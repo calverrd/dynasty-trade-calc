@@ -1,0 +1,7 @@
+RB classes 2011-2023, 283 players; found: car_ypg 94%, best_ypg 94%, epa_z 89%, xpg2 94%
+base (log pick, best reception share, nf_d3): RPS 0.0714; Bonferroni k = 5
+  a) + career rec yards / game           RPS +0.0003 [-0.0007, +0.0014] better 6/13; worst rung +0.0028; AUC 14+ 0.873->0.868 | 14+ coef lp -1.05, rs +0.36, nf -0.43, car_ypg +0.34 -> no
+  b) + best-season rec yards / game      RPS +0.0002 [-0.0004, +0.0009] better 6/13; worst rung +0.0024; AUC 14+ 0.873->0.868 | 14+ coef lp -1.05, rs +0.43, nf -0.43, best_ypg +0.24 -> no
+  c) + EPA per target (z, career)        RPS +0.0003 [-0.0008, +0.0017] better 7/13; worst rung +0.0038; AUC 14+ 0.873->0.874 | 14+ coef lp -1.00, rs +0.56, nf -0.45, epa_z +0.35 -> no
+  d) + explosive plays / game (best 2)   RPS +0.0004 [-0.0001, +0.0010] better 4/13; worst rung +0.0040; AUC 14+ 0.873->0.869 | 14+ coef lp -1.03, rs +0.58, nf -0.43, xpg2 +0.08 -> no
+  e) receiving composite for rec share   RPS +0.0002 [-0.0015, +0.0018] better 3/13; worst rung +0.0054; AUC 14+ 0.873->0.873 | 14+ coef lp -1.01, rcomp +0.67, nf -0.45 -> no

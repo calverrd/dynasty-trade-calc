@@ -1,0 +1,16 @@
+population: 19705 player-weeks 2022-2025 (page projection 1+), 834 players
+pair correlations (normal scores, trained 2022-2024): same QB-QB +0.00, same QB-RB +0.06, same QB-WR +0.24, same QB-TE +0.18, same RB-RB -0.04, same RB-WR -0.02, same RB-TE -0.00, same WR-WR -0.02, same TE-WR -0.01, same TE-TE +0.00, opp QB-QB +0.14, opp QB-RB -0.00, opp QB-WR +0.05, opp QB-TE +0.08, opp RB-RB -0.04, opp RB-WR -0.00, opp RB-TE +0.02, opp WR-WR +0.04, opp TE-WR +0.03, opp TE-TE +0.03
+
+team-weeks: 648 per lineup set (12 teams x weeks, 2023-2025)
+
+## random lineups: share below P20 / above P80 (by season) -> pass?
+  emp      independent  20.8% / 17.3%   2023 14%/21%  2024 17%/21%  2025 31%/10%   width P80-P20 35.8  -> no
+  emp      correlated   21.1% / 17.0%   2023 15%/21%  2024 17%/20%  2025 31%/10%   width P80-P20 36.0  -> no
+  twopiece independent  19.8% / 22.8%   2023 13%/28%  2024 17%/28%  2025 29%/12%   width P80-P20 32.8  -> no
+  twopiece correlated   20.1% / 22.5%   2023 13%/27%  2024 17%/28%  2025 30%/12%   width P80-P20 32.9  -> no
+
+## stacked lineups: share below P20 / above P80 (by season) -> pass?
+  emp      independent  20.8% / 20.8%   2023 15%/28%  2024 18%/22%  2025 30%/13%   width P80-P20 35.7  -> no
+  emp      correlated   20.2% / 20.4%   2023 14%/27%  2024 18%/21%  2025 29%/13%   width P80-P20 36.3  -> no
+  twopiece independent  18.4% / 25.8%   2023 13%/34%  2024 15%/27%  2025 27%/16%   width P80-P20 32.7  -> no
+  twopiece correlated   17.7% / 25.5%   2023 12%/34%  2024 15%/27%  2025 26%/15%   width P80-P20 33.3  -> no

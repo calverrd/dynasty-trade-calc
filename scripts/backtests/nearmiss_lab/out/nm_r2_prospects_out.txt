@@ -1,0 +1,8 @@
+## R2-A, TE (183, classes 2011-2023): bar = log pick, yard share (RPS 0.0606); k = 3
+  a) EPA z-scored within season (20+ TEs)      RPS -0.0001 [-0.0011, +0.0011] better 5/13; worst rung -0.0002 -> no  (found for 88%)
+  b) EPA x yard share                          RPS -0.0002 [-0.0004, +0.0000] better 10/13; worst rung +0.0011 -> no  (found for 89%)
+  c) last two seasons pooled (20+ total)       RPS +0.0002 [-0.0004, +0.0009] better 6/13; worst rung +0.0019 -> no  (found for 90%)
+
+## R2-G, RB (283, classes 2011-2023): tiered vs today's separate fits (RPS 0.0718); k = 2
+  a) tiered, C = 0.5                       RPS -0.0007 [-0.0037, +0.0019] better 8/13; worst rung +0.0046 -> no
+  b) tiered + log pick x rush share        RPS -0.0007 [-0.0034, +0.0015] better 7/13; worst rung +0.0039 -> no

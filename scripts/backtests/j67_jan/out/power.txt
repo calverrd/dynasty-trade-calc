@@ -1,0 +1,10 @@
+# Arithmetic, not a test: 23144 player-games of 2022-2025, all seen; a normal approximation; 2026 taken as the average seen season (5786 games)
+seen gain -0.0123; standard error: one season 0.0173, four 0.0081, five about 0.0073
+2026 by itself must come in at or under: rule 1 -0.0200 | rule 2 (five seasons, range below 0) about -0.0229 | a 0.02 line on the five-season average instead: -0.0509 (best season so far -0.0436)
+if the true gain is | 2026 below 0 | rules 1 and 2 | 0.02 on the five-season average
+   +0.0000         | 50%          | 9%           | 0%
+   -0.0123         | 76%          | 27%           | 1%
+   -0.0200         | 88%          | 43%           | 4%
+   -0.0300         | 96%          | 66%           | 11%
+   -0.0400         | 99%          | 84%           | 27%
+a middle option, 2026 alone with its own 95% range below 0: needs about -0.0340; passes 2.5% at +0.0000, 10.5% at -0.0123, 21.0% at -0.0200, 40.9% at -0.0300

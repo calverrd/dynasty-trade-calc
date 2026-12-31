@@ -1,0 +1,6 @@
+WR yards a route by receivers on the field: 1: 2.14 (2% of routes), 2: 2.00 (17% of routes), 3: 1.46 (77% of routes), 4+: 1.31 (4% of routes)
+  rookies of 2016-2023 with 100+ routes: 141; the two go together 0.985 (places 0.988); it moves a man 0.06 yards a route on average, 0.41 at most; men differ by 0.53
+  rookies of 2016-2023 with 250+ routes: 91; the two go together 0.980 (places 0.976); it moves a man 0.07 yards a route on average, 0.41 at most; men differ by 0.51
+TE yards a route by receivers on the field: 1: 1.39 (8% of routes), 2: 1.15 (31% of routes), 3: 1.11 (60% of routes), 4+: 1.09 (1% of routes)
+  rookies of 2016-2023 with 100+ routes: 54; the two go together 0.990 (places 0.983); it moves a man 0.05 yards a route on average, 0.15 at most; men differ by 0.42
+  rookies of 2016-2023 with 250+ routes: 31; the two go together 0.987 (places 0.985); it moves a man 0.04 yards a route on average, 0.15 at most; men differ by 0.34

@@ -1,0 +1,4 @@
+made-up results where every price is right on average (8 worlds of 15 seasons, 40 drafts a slot)
+  tiers                -1.08 a week on average; the range is about 1.36 either way; called better 0, about level 6, worse 2
+  what waiting costs   -0.38 a week on average; the range is about 0.98 either way; called better 0, about level 7, worse 1
+  a coin               -1.88 a week on average; the range is about 1.06 either way; called better 0, about level 0, worse 8

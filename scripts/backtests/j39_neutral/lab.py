@@ -11,7 +11,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(os.pat
 import numpy as np
 import pandas as pd
 import neutral
-from season_final import require_final
+from season_final import BUILD, require_final
 from stamp import stamp
 
 CODES = {"STL": "LA", "SD": "LAC", "OAK": "LV"}   # J30: the schedule file's old codes, the stats files' one code (build_stats.py's TEAM)
@@ -91,7 +91,7 @@ def check(raw):
 
 
 def score(raw, out):
-    require_final(os.path.join(raw, "games.csv")); print(stamp(__file__)); os.makedirs(out, exist_ok=True); R = {}
+    require_final(os.path.join(raw, "games.csv"), BUILD); print(stamp(__file__)); os.makedirs(out, exist_ok=True); R = {}
     for v in VARIANTS:
         p = os.path.join(out, v + ".pkl")
         if not os.path.exists(p): build(v, raw, p)

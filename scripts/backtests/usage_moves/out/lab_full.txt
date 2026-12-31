@@ -1,0 +1,39 @@
+rows 24808 player-weeks, 1313 players, 2013-2025; lists scored 2016-2025, recap Weeks 5-13, 80 list-weeks, 2400 places
+
+A. shipped (role score with points, 3 games): expected points moved the list's way +1.04 a game beyond his average (risers +1.14, fallers +0.93); real points +0.83; right way 57% risers, 67% fallers; 100% of the places are on A; later games on file 90%
+
+B. usage only, 3 games: expected points moved the list's way +1.04 a game beyond his average (risers +1.21, fallers +0.87); real points +0.80; right way 57% risers, 65% fallers; 65% of the places are on A; later games on file 89%
+   against A: +0.002 (k=3 range -0.168 to +0.184), better in 5 of 10 seasons; real points -0.021: fail
+   by position: RB +1.91 (A +1.58), 23% of places; WR +0.86 (A +0.89), 42% of places; TE +0.65 (A +0.63), 35% of places
+
+C. usage forecast: expected points moved the list's way +1.82 a game beyond his average (risers +1.80, fallers +1.84); real points +1.59; right way 66% risers, 74% fallers; 37% of the places are on A; later games on file 88%
+   against A: +0.782 (k=3 range +0.587 to +1.000), better in 10 of 10 seasons; real points +0.768: PASS
+   by position: RB +1.97 (A +1.58), 58% of places; WR +1.54 (A +0.89), 36% of places; TE +2.09 (A +0.63), 6% of places
+
+D. usage only, newest game: expected points moved the list's way +1.06 a game beyond his average (risers +1.23, fallers +0.90); real points +0.89; right way 57% risers, 66% fallers; 33% of the places are on A; later games on file 87%
+   against A: +0.025 (k=3 range -0.126 to +0.136), better in 7 of 10 seasons; real points +0.065: fail
+   by position: RB +1.99 (A +1.58), 19% of places; WR +1.08 (A +0.89), 42% of places; TE +0.62 (A +0.63), 39% of places
+
+## Reports (2013-2025, recap Weeks 5-13, 2+ later games)
+(a) share of a change still there over the next 3 games (usage-only score, change of 8+)
+  up: newest game 32% of 4439; last 2 49% of 3798; last 3 60% of 3586
+    one game, snap share 15+: RB 47% of 962; WR 52% of 1422; TE 50% of 615
+    one game, carry share 15+: RB 43% of 996
+    one game, target share 8+: RB 13% of 553; WR 20% of 1487; TE 22% of 558
+  down: newest game 31% of 3528; last 2 47% of 2723; last 3 58% of 2462
+    one game, snap share 15+: RB 41% of 718; WR 39% of 1103; TE 40% of 450
+    one game, carry share 15+: RB 42% of 788
+    one game, target share 8+: RB 28% of 336; WR 24% of 1263; TE 17% of 355
+(b) one-game jumps of 15+: teammate missed that game kept 40% of 886; no such teammate out kept 28% of 1162
+    RB: teammate out 48% of 281; not 43% of 152
+    WR: teammate out 35% of 437; not 26% of 392
+    TE: teammate out 40% of 168; not 27% of 618
+(c) shipped list: points are 47% of a typical change
+  risers: half or more from points (488): expected points +0.99, real points +0.23; mostly usage (712): expected points +1.25, real points +1.21
+  fallers: half or more from points (579): expected points +0.81, real points +0.91; mostly usage (621): expected points +1.06, real points +0.75
+(d) newest game under half his usual snaps (802): 39% missed the team's next game; of those who played again, 34% were back to 80% of usual snaps (everyone else: missed 9%, back 76%)
+(e) trade values, 2020-2025: share of each list's risers that beat similar players over 6 weeks (shipped, on file: 69% of 220)
+  A: 67% of 243; under 4,100 on KTC's scale 73% of 168, above 55% of 75
+  B: 67% of 203; under 4,100 on KTC's scale 70% of 158, above 58% of 45
+  C: 70% of 270; under 4,100 on KTC's scale 75% of 198, above 56% of 72
+  D: 71% of 204; under 4,100 on KTC's scale 75% of 157, above 60% of 47

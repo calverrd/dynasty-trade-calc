@@ -1,0 +1,17 @@
+# Athletic composite (RAS-like, 0-10, from nflverse combine.csv) vs the draft pick; drafted players, settled classes
+
+## WR (up): 449 drafted, classes 2011-2024; tested 76%; score 8+ among hits 32% vs all drafted 21%; hit rate score 8+ 24%, under 8 15%, didn't test 10% (n 110)
+  pick+ath vs pick: Δlog loss +0.0001 [-0.0101,+0.0105] better in 7/14 classes -> no lead
+  live+ath vs live: Δlog loss +0.0003 [-0.0098,+0.0106] better in 8/14 classes -> no lead
+
+## RB (up): 302 drafted, classes 2011-2024; tested 72%; score 8+ among hits 30% vs all drafted 18%; hit rate score 8+ 28%, under 8 16%, didn't test 11% (n 84)
+  pick+ath vs pick: Δlog loss +0.0008 [-0.0050,+0.0067] better in 7/14 classes -> no lead
+  live+ath vs live: Δlog loss +0.0023 [-0.0034,+0.0090] better in 7/14 classes -> no lead
+
+## TE (safe): 195 drafted, classes 2011-2024; tested 64%; score 8+ among hits 36% vs all drafted 17%; hit rate score 8+ 35%, under 8 13%, didn't test 13% (n 71)
+  pick+ath vs pick: Δlog loss +0.0094 [-0.0003,+0.0217] better in 6/14 classes -> no lead
+  live+ath vs live: Δlog loss +0.0081 [-0.0032,+0.0214] better in 7/14 classes -> no lead
+
+## QB (up): 150 drafted, classes 2011-2023; tested 70%; score 8+ among hits 33% vs all drafted 19%; hit rate score 8+ 34%, under 8 16%, didn't test 18% (n 45)
+  pick+ath vs pick: Δlog loss +0.0107 [-0.0053,+0.0309] better in 6/13 classes -> no lead
+  live+ath vs live: Δlog loss +0.0100 [-0.0053,+0.0263] better in 7/13 classes -> no lead

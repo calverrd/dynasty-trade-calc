@@ -776,7 +776,7 @@ def build_mix(test, sl_feed, games, ids, cur, wk, teams, team=False, missed=()):
             return None, None
         mv = (D.shown - D.today).abs()
         info = {"form": model["form"], "trained": model["trained"], "players": int(len(D)), "consensus": bool(CONSENSUS_ON), "team": "mt_d_t" in model["features"],
-                "ranked": int(D.consensus.notna().sum()), "scraped": scraped, "missed": cut}   # missed: Sleeper ids with the N260 point off
+                "ranked": int(D.consensus.notna().sum()), "scraped": scraped, "missed": cut, "missed_cut": MX.MISSED_CUT}   # missed: Sleeper ids with the N260 point off; missed_cut: how much came off
         print(f"  mix: {info['form']}; {len(D)} players, {(str(info['ranked']) + ' with a consensus rank' if ranks else 'no consensus ranks this run') if CONSENSUS_ON else 'consensus off'}; moves the blend by {mv.mean():.2f} on average, {int((mv >= 1).sum())} by 1+ point")
         return D, info
     except Exception as e:  # noqa: BLE001
@@ -897,7 +897,7 @@ def snapshot(doc, todo, sl=None, mx=None):
     # grade the Dec 22, Dec 24 and Dec 28 versions apart (the live scorecard counts them as one "New mix")
     model = {"first_train": FIRST_TRAIN, "sha": (os.environ.get("GITHUB_SHA") or "")[:7] or None, "mix": (doc.get("mix") or {}).get("form")}
     log["snaps"].append({"run": doc["built"], "teams": doc["teams"], "model": model, "p": rows, "back": back, **({"wx": WXD["adj"]} if WXD else {}),
-                         **({"missed": doc["mix"]["missed"]} if (doc.get("mix") or {}).get("missed") else {})})   # (Dec 29) N260's men, so January can grade the cut
+                         **({k: doc["mix"][k] for k in ("missed", "missed_cut")} if (doc.get("mix") or {}).get("missed") else {})})   # (Dec 29) N260's men, so January can grade the cut; (Dec 30) and its size that day
     write_json_atomic(f, log)
     print(f"  snapshot {doc['built']}: {len(rows)} players ({len(S)} with Sleeper) -> {f}")
 

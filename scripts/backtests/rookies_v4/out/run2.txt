@@ -1,0 +1,29 @@
+# Rookies 2.0, WR and RB with the Late-Round Year 2 Model's inputs; 2026-12-29 00:53Z; classes 2011-2023 (13), each held out; rookies with 2+ games; season end; log loss, lower is better; point differences; 99.17% ranges by redrawing classes; against what the tab shows today
+
+## WR: 327 rookies, 39 hits
+  all its inputs: hit mark 0.1653 -> 0.1658, +0.0006 [-0.0001, +0.0021], better in 3 of 13 classes, without its best class +0.0006; six marks +0.0003 [+0.0000, +0.0013]; dealt-out inputs do as well 64.1% of the time
+  rule 1 at least 0.005 lower at the hit mark: FAILS
+  rule 2 the six marks together lower, range below 0: FAILS
+  rule 3 better in more than half the classes: FAILS
+  rule 4 beats dealt-out inputs (p at most 0.0083): FAILS
+  => DOES NOT PASS
+  push a standard deviation, log-odds, average of 13 fits: tshare 0.00, tprr 0.01
+  each by itself, no verdict (hit mark / six marks / classes): tshare +0.0000 / +0.0000 / 3; tprr +0.0006 / +0.0003 / 3
+
+## RB: 228 rookies, 35 hits
+  all its inputs: hit mark 0.2885 -> 0.2818, -0.0067 [-0.0166, +0.0042], better in 8 of 13 classes, without its best class -0.0051; six marks -0.0020 [-0.0071, +0.0039]; dealt-out inputs do as well 7.0% of the time
+  rule 1 at least 0.005 lower at the hit mark: holds
+  rule 2 the six marks together lower, range below 0: FAILS
+  rule 3 better in more than half the classes: holds
+  rule 4 beats dealt-out inputs (p at most 0.0083): FAILS
+  => DOES NOT PASS
+  push a standard deviation, log-odds, average of 13 fits: tshare 0.06, rshare 0.00, ytpp 0.00, fade 0.20
+  each by itself, no verdict (hit mark / six marks / classes): tshare +0.0004 / +0.0005 / 9; rshare +0.0000 / +0.0000 / 1; ytpp +0.0000 / +0.0000 / 1; fade -0.0070 / -0.0024 / 10
+
+## Head to head with the Late-Round Year 2 Model, classes 2022 and 2023, his players only, no verdict
+  WR: he scored 33, matched 33; not matched: none
+    33 players, 4 hits. Order of the best season in Years 2-3 (rank correlation): his 0.74, the tab 0.69, rookie points a game 0.62, his before the draft 0.41. Telling hits apart (AUC): his 0.90, the tab 0.85, rookie points 0.85
+    his minus the tab, rank correlation: 90% range by redrawing players [-0.03, +0.13]
+  RB: he scored 20, matched 17; not matched: Jaylen Warren, Zonovan Knight, Keaton Mitchell
+    17 players, 8 hits. Order of the best season in Years 2-3 (rank correlation): his 0.50, the tab 0.55, rookie points a game 0.51, his before the draft 0.56. Telling hits apart (AUC): his 0.78, the tab 0.79, rookie points 0.76
+    his minus the tab, rank correlation: 90% range by redrawing players [-0.20, +0.11]

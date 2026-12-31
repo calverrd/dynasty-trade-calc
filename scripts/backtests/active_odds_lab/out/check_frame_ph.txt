@@ -1,0 +1,5 @@
+   sat weeks with a stat row in the build, left to their real row: 68
+1. sat weeks 1155; placeholder rows 1155 over 12 passes; duplicates 0
+   no Vegas line (week with no game for his team listed, e.g. a bye or a team change): 0
+2. lags rebuilt by hand: 3465 of 3465 match
+3. placeholders with own-week stats: 0

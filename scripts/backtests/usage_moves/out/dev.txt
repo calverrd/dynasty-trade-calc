@@ -1,0 +1,16 @@
+Exploring on 2016-2021 only. E's forecast: list gain +1.641, real points +1.329, squared miss 13.278, R2 0.070
+  mates                      squared miss -0.011 (better in 5 of 6) | list gain +0.025 (better in 3 of 6) | real points +0.013 | 94% same names
+  redzone                    squared miss +0.081 (better in 2 of 6) | list gain -0.050 (better in 2 of 6) | real points -0.042 | 90% same names
+  clean                      squared miss -0.029 (better in 4 of 6) | list gain +0.067 (better in 5 of 6) | real points +0.028 | 87% same names  <- qualifies
+  passdown                   squared miss +0.059 (better in 1 of 6) | list gain -0.138 (better in 0 of 6) | real points -0.079 | 91% same names
+  halves                     squared miss -0.045 (better in 5 of 6) | list gain +0.076 (better in 3 of 6) | real points +0.115 | 87% same names
+  volume                     squared miss -0.008 (better in 3 of 6) | list gain -0.030 (better in 2 of 6) | real points -0.114 | 87% same names
+  last2                      squared miss -0.004 (better in 2 of 6) | list gain -0.085 (better in 0 of 6) | real points -0.096 | 94% same names
+  prior                      squared miss -0.224 (better in 5 of 6) | list gain +0.065 (better in 3 of 6) | real points +0.084 | 78% same names
+  points                     squared miss -0.387 (better in 6 of 6) | list gain +0.248 (better in 4 of 6) | real points -0.337 | 76% same names  <- qualifies
+  all groups                 squared miss -0.543 (better in 6 of 6) | list gain +0.326 (better in 5 of 6) | real points -0.188 | 65% same names  <- qualifies
+  trees                      squared miss +0.349 (better in 1 of 6) | list gain -0.186 (better in 1 of 6) | real points -0.088 | 61% same names
+  ridge + trees              squared miss -0.045 (better in 4 of 6) | list gain -0.031 (better in 3 of 6) | real points +0.007 | 79% same names
+  trees, all groups          squared miss +0.020 (better in 4 of 6) | list gain +0.177 (better in 4 of 6) | real points +0.146 | 57% same names
+  ridge + trees, all groups  squared miss -0.577 (better in 6 of 6) | list gain +0.345 (better in 5 of 6) | real points +0.034 | 64% same names  <- qualifies
+chosen by the rule: groups ['clean', 'points'], form ridge; on these same seasons list gain +0.313, squared miss -0.418
