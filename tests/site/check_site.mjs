@@ -292,13 +292,28 @@ try {
       else if (bad.length) fail('next-year odds', `${bad.length} problem(s): ${bad.slice(0, 4).join('; ')}`);
       else pass(`next-year odds: one number per player, cells at the season's age, WR formula, no percent on last-season rows (${ny.rows.length} players, ${wr} on the formula, ${cap} shown as 90%+, ${thin} thin badges, ${nLast} last-season)`);
     }
-    // Profile Buckets, inside its frame
+    // patch 118: Profile Buckets' Tier record column equals the tier popup's own tiles (the hit mark and the starter mark)
     const bf = page.frames().find(fr => fr.url().includes('bucket-explorer.html'));
     if (!hookBe) fail('test hook', `bucket-explorer.html no longer contains "${HOOK_BE.trim()}"; update HOOK_BE in tests/site/check_site.mjs`);
-    else if (!bf) note('Profile Buckets', 'frame not loaded; checks skipped');
+    else if (!bf) note('Profile Buckets tier record', 'frame not loaded; check skipped');
     else {
-      // every position's data in first: the checks below open their views and tiers
-      await bf.evaluate(x => window.__ev(x), `(async () => { for (let i = 0; i < 40 && !['WR', 'RB', 'TE', 'QB'].every(p => wrmS(p).data || wrmS(p).failed); i++) { renderWRMClass(); await new Promise(r => setTimeout(r, 250)); } return 1; })()`);
+      const tr = JSON.parse(await bf.evaluate(x => window.__ev(x), `(async () => { const wait = ms => new Promise(r => setTimeout(r, ms));
+        for (let i = 0; i < 40 && !['WR', 'RB', 'TE', 'QB'].every(p => wrmS(p).data || wrmS(p).failed); i++) { renderWRMClass(); await wait(250); }
+        const keep = { mode: WRC.mode, pos: WRC.pos, tier: WRC.tier }, out = [];
+        for (const pos of ['WR', 'RB', 'TE', 'QB']) for (const t of WRM_TIERS) {
+          WRC.mode = 'tier'; WRC.pos = pos; WRC.tier = t; renderWRMClass();
+          const td = document.querySelector('#wrmClass td[data-trec="' + pos + '|' + t + '"]'); if (!td) continue;
+          const C = wrmCfg(pos); td.closest('tr').click(); await wait(500);
+          const tiles = [...document.querySelectorAll('#wrmModalBody .grid > div')].map(d => [...d.children].map(c => c.textContent.trim()));
+          const val = lb => { const x = tiles.find(c => c[1] === lb); return x ? x[0] : null; };
+          out.push({ pos, t, cell: td.textContent.replace(/\\s+/g, ' ').trim(), hit: val('Hit (' + C.head + '+)'), st: val('Season ' + C.second + '+'), head: C.head, second: C.second });
+          closeWRMModal(false); await wait(100);
+        }
+        Object.assign(WRC, keep); renderWRMClass(); return JSON.stringify(out); })()`));
+      const bad = tr.filter(r => !r.hit || !r.st || r.cell !== `${r.hit} ${r.head}+ · ${r.st} ${r.second}+`);
+      if (!tr.length) note('Profile Buckets tier record', 'no tier rows found; check skipped');
+      else if (bad.length) fail('Profile Buckets tier record', `${bad.length} of ${tr.length} tiers differ from the popup, e.g. ${bad.slice(0, 2).map(r => `${r.pos} ${r.t}: row "${r.cell}", popup ${r.hit} / ${r.st}`).join('; ')}`);
+      else pass(`Profile Buckets tier record equals the tier popup (${tr.length} tiers, 4 positions)`);
       // patch 121 (Gemini on 120): the year chips. The projected class alone read "Drafted 2027–2026"; one class read
       // "Drafted 2024–2024". Unit cases, then the WR view and its tier popup filtered to the newest class.
       const ch = JSON.parse(await bf.evaluate(x => window.__ev(x), `(async () => { const wait = ms => new Promise(r => setTimeout(r, ms));

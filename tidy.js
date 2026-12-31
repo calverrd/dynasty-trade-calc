@@ -220,7 +220,7 @@
   /* The player card, both widths: its four numbers on top of Overview, copied from the page's own two boxes below (never worked out here), and the small print that explains a box behind a ? button.
      NOTES is a list on purpose: a line it doesn't know stays in view, so a new warning can't be hidden by accident */
   function cardInit() {
-  var NOTES = [/^Regular season, nflverse/, /^From the \d+ past/, /^Completed trades in public Sleeper/, /^Blend: FantasyCalc is first put/, /^Positional rank is the player/, /^The \d+ past \w+ \(drafted/, /^(PPR|[\w. -]*PPR|[\w.-]+ pass TDs?), regular season/, /^Similar = same position/, /^Now = his chance of/];
+  var NOTES = [/^From the \d+ past/, /^Blend: FantasyCalc is first put/, /^Positional rank is the player/, /^The \d+ past \w+ \(drafted/, /^(PPR|[\w. -]*PPR|[\w.-]+ pass TDs?), regular season/, /^Similar = same position/, /^Now = his chance of/];
   var pmn = $('#pmn'); if (cardNow || !pmn || !$('#pmnHeader') || !$('#pmnOverview') || !$('#pmnClose')) return;
     var q = el('button', { type: 'button', id: 'tidyNotes', 'class': 'td-round', 'data-td': 'notes', 'aria-label': 'What these numbers are', 'aria-expanded': 'false' }, svg(I.help)); $('#pmnClose').parentNode.insertBefore(q, $('#pmnClose'));
     q.addEventListener('click', function () { q.setAttribute('aria-expanded', String(pmn.classList.toggle('tidy-notes'))); });
@@ -231,9 +231,8 @@
       q.hidden = !any;
       if (tab !== o || old) return;   // drawn once for each time the page draws Overview
       var box = o.firstElementChild, big = box && box.querySelector('.text-2xl'); if (!big || !/^Calculator value/.test(box.textContent.trim())) return;
-      var two = box.lastElementChild !== box.firstElementChild && box.lastElementChild.lastElementChild, chip = big.nextElementSibling, season = all(':scope > .pmn-panel', o).find(function (x) { return /^(This|Last) season ·/.test(x.textContent.trim()); });
-      var line = season && all('.font-bold, b', season).map(function (x) { return x.textContent; }), g = line && line.join(' | ').match(/· (−?[\d.]+) PPG/), wk = $('[data-pmnrk="week"]', o), w = wk ? (wk.firstElementChild.textContent + '|' + wk.lastElementChild.textContent).match(/^Week (\d+)\|([\d.]+) pts$/) : line && line.map(function (x) { return x.match(/^Week (\d+) proj ([\d.]+)/); }).find(Boolean), last = season && /^Last/.test(season.textContent.trim());
-      var c = [[big.textContent, 'value', chip && chip.cloneNode(true)]]; if (two) c.push([two.textContent, 'in 2 years']); if (g) c.push([g[1], last ? 'a game last season' : 'a game']); if (w) c.push([w[2], 'Week ' + w[1]]);
+      var two = box.lastElementChild !== box.firstElementChild && box.lastElementChild.lastElementChild, chip = big.nextElementSibling, g = box.getAttribute('data-ppg'), wk = $('[data-pmnrk="week"]', o), w = wk && (wk.firstElementChild.textContent + '|' + wk.lastElementChild.textContent).match(/^Week (\d+)\|([\d.]+) pts$/);   // (Dec 31) his points a game come with the value box: the "This season" box they were read from is gone
+      var c = [[big.textContent, 'value', chip && chip.cloneNode(true)]]; if (two) c.push([two.textContent, 'in 2 years']); if (g) c.push([g, box.getAttribute('data-ppgl')]); if (w) c.push([w[2], 'Week ' + w[1]]);
       var n = el('div', { id: 'tidyNums' }); c.forEach(function (x) { var d = el('div', {}); d.appendChild(el('b')).textContent = x[0]; d.appendChild(el('span')).textContent = x[1]; if (x[2]) d.appendChild(x[2]); n.appendChild(d); });
       o.insertBefore(n, o.firstChild); box.setAttribute('data-tds', 'same');   /* not a class: see tradeInit */
     };
