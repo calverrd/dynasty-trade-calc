@@ -2,7 +2,7 @@
 
 Owner, Dec 28: "Try testing air yards like you recommended." Builder: Opus 5.6. Checker: Fable 5.2. Lab only.
 
-**Question.** At the end of a receiver's rookie year, do his air yards (how far downfield his targets were thrown, added up) help put receivers in the right order for Years 2-4, beyond draft-day odds and points a game? The Late-Round model led ours at WR on 33 players of 2022-23, and a throw his way counts even when it isn't caught.
+**Question.** At the end of a receiver's rookie year, do his air yards (how far downfield his targets were thrown, added up) help put receivers in the right order for Years 2-4, beyond draft-day odds and points a game? Guide A's model led ours at WR on 33 players of 2022-23, and a throw his way counts even when it isn't caught.
 
 **The baseline** is the new Rookies 2.0 model (branch `rookies-whats-next`, ahead.py), season end, each class held out. The new inputs move its odds; they don't replace anything.
 

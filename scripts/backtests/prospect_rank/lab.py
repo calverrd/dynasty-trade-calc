@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Do our prospect odds beat draft capital, and where do they stand beside the Late-Round prospect scores? (PLAN.md, filed with this file before its run.) A comparison of odds already on file: nothing is fit to choose a model. Classes 2011-2023; no result of 2024 on is read.
-usage: BASE=<checkout> RAW_DIR=<stats_YYYY.csv> [JJ=<csv: ver, yr, pos, name, score>] [JJ_TABLE=<csv: pos, n, mark, hits>] python3 lab.py {check|run}. Both JJ files are from paid guides: they stay off the repo and only totals are printed, to a file outside it"""
+"""Do our prospect odds beat draft capital, and where do they stand beside guide A's prospect scores? (PLAN.md, filed with this file before its run.) A comparison of odds already on file: nothing is fit to choose a model. Classes 2011-2023; no result of 2024 on is read.
+usage: BASE=<checkout> RAW_DIR=<stats_YYYY.csv> [GUIDE_A=<csv: ver, yr, pos, name, score>] [GUIDE_A_TABLE=<csv: pos, n, mark, hits>] python3 lab.py {check|run}. Both guide A files are from paid guides: they stay off the repo and only totals are printed, to a file outside it"""
 import os, sys, warnings; warnings.filterwarnings("ignore"); sys.dont_write_bytecode = True; MODE = sys.argv[1] if len(sys.argv) > 1 else ""; HERE = os.path.dirname(os.path.abspath(__file__)); BASE, RAW = (os.path.expanduser(os.environ[k]) for k in ("BASE", "RAW_DIR")); sys.argv = ["live_on_b2s.py", BASE]; V3 = os.path.join(BASE, "scripts/backtests/prospects_v3"); sys.path.insert(0, V3)
 import numpy as np, pandas as pd, live_on_b2s as LV   # noqa: E402
 from sklearn.metrics import roc_auc_score
@@ -41,7 +41,7 @@ def part1(T):
 
 
 def part2(T):
-    J = pd.read_csv(os.path.expanduser(os.environ["JJ"])); J["k"] = key(J["name"]); T = T.assign(k=key(T["name"])); say("\n## 2. Beside his prospect scores, on the drafted players he scored. No verdict: the counts are small")
+    J = pd.read_csv(os.path.expanduser(os.environ["GUIDE_A"])); J["k"] = key(J["name"]); T = T.assign(k=key(T["name"])); say("\n## 2. Beside his prospect scores, on the drafted players he scored. No verdict: the counts are small")
     for (v, yr), j in J[J.yr <= 2023].groupby(["ver", "yr"]):
         x = j.merge(T, on=["yr", "pos", "k"], how="left"); miss = x[x.pick.isna()]; x = x.dropna(subset=["pick"]); say(f"\nhis {v} model, class of {yr}: {len(j)} scored, {len(x)} drafted and matched; left out: {', '.join(miss.name_x) or 'none'}")
         for p, t in x.groupby("pos"):
@@ -58,7 +58,7 @@ def ppr(R):
 
 
 def part3(T):
-    H = pd.read_csv(os.path.expanduser(os.environ["JJ_TABLE"])); say("\n## 3. His 2026 guide's hit-rate tables, classes 2011-2023: his best N against our best N and the first N drafted. His model had seen these classes, so ours is shown both ways. His pool adds undrafted players; no verdict")
+    H = pd.read_csv(os.path.expanduser(os.environ["GUIDE_A_TABLE"])); say("\n## 3. His 2026 guide's hit-rate tables, classes 2011-2023: his best N against our best N and the first N drafted. His model had seen these classes, so ours is shown both ways. His pool adds undrafted players; no verdict")
     for p, h in H.groupby("pos", sort=False):
         A = LV.frame(p)[0]; A = A[A.yr.between(2011, 2023)].sort_values(["yr", "pick"], kind="stable").reset_index(drop=True); t = T[T.pos == p].sort_values(["yr", "pick"], kind="stable").reset_index(drop=True); assert (A.pick.values == t.pick.values).all(); m = LV.SPEC[p]["head"]; seen = LV.odds(p, A, A, "two", [m])[:, 0]; f = ppr(t) if p == "TE" else t.best_two.values; say(f"\n{p}" + (" at 1 point a catch, his scoring" if p == "TE" else ""))
         for n, mark, hits in h[["n", "mark", "hits"]].itertuples(index=False):
@@ -72,7 +72,7 @@ def main():
         for w in (3, 6, 12): z = []; [z.append(gap(pairs(t.cap.values / 40 + (f + np.random.default_rng(90 + s).normal(size=len(f)) * w) / 4, f, y), pairs(t.cap.values, f, y), AL)) for s in range(12)]; say(f"  WR, draft pick helped by a made-up scout (his future + noise {w}): {np.mean([q[0] for q in z]):+.1%}, shown {sum(q[1] > 0 for q in z)} of 12")
         [say(f"  {p}: 2.0 and draft pick put {np.mean([np.corrcoef(g.p_head.rank(), g.cap.rank())[0, 1] for _, g in T[T.pos == p].groupby('yr')]):.3f} of a class the same way (rank tie)") for p in POS]; x = ppr(T[T.pos == "TE"]); v = T[T.pos == "TE"].best_two.values; assert (x <= v + 1e-6).all() and (x < v - .3).sum() > 30; say(f"  TE at 1 a catch: never above the 1.5 number, {int((x >= 10).sum())} at 10+"); open(os.path.join(HERE, "out", "check.txt"), "w").write("\n".join(L) + "\n"); return
     out = os.path.join(HERE, "out", "run.txt"); assert not os.path.exists(out), "it has been run: one run only"; part1(T); open(out, "w").write("\n".join(L) + "\n")
-    if os.environ.get("JJ"): part2(T); part3(T); open(os.path.expanduser(os.environ.get("PRIVATE", "~/proj_lab/rookies_v4/prospect_rank.txt")), "w").write("\n".join(L) + "\n")
+    if os.environ.get("GUIDE_A"): part2(T); part3(T); open(os.path.expanduser(os.environ.get("PRIVATE", "~/proj_lab/rookies_v4/prospect_rank.txt")), "w").write("\n".join(L) + "\n")
 
 
 if __name__ == "__main__": main() if MODE in ("check", "run") else sys.exit(__doc__)

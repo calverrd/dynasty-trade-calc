@@ -1,9 +1,9 @@
 # Rookies 2.0: a better order for what comes next (filed Dec 28 2026 with its code, before any new order is scored)
 
-Owner, Dec 28, on grading over Years 2-4: "Yes. Test it to see what you find. Also, I want you to work on making our ordering better so it is as good as JJs or better." Builder: Opus 5.6. Checker: Fable 5.2. Lab only: a ranking can't change on the site before Week 18 ends.
+Owner, Dec 28, on grading over Years 2-4: "Yes. Test it to see what you find. Also, I want you to work on making our ordering better so it is as good as [guide A]'s or better." Builder: Opus 5.6. Checker: Fable 5.2. Lab only: a ranking can't change on the site before Week 18 ends.
 
 ## Why the order may have room
-- The tab sorts by the odds of a hit over Years 1-3. That counts the rookie year, which is already over. The Late-Round Year 2 Model ranks on what comes next.
+- The tab sorts by the odds of a hit over Years 1-3. That counts the rookie year, which is already over. Guide A's Year 2 model ranks on what comes next.
 - Odds of clearing one mark say little about two players who are both far from it. Points say something about every pair, and all 777 rookies teach, not only the 116 hits.
 - In rookies_v4 his order led ours at WR (.74 to .69) and trailed at RB (.50 to .55) on 50 players, inside luck.
 

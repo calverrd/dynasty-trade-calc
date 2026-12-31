@@ -12,12 +12,12 @@ Classes 2011-2023, rookies with 2+ games, each class held out. Share of pairs wi
 | QB (84) | 90.3% | 88.9% | -1.4 [-6.3, +1.6] | 1 of 13, 8 the same | no |
 
 ## What seems to work (the reason is a guess, not shown)
-- **Changing the question, not adding inputs.** The tab sorts by the odds of a hit over Years 1-3, which counts a rookie year that is over. A plain line on draft-day odds and his points a game, fit to his next years, does as well as anything here: WR +0.7, RB +1.4, TE +4.1, QB -0.8 (out/after.txt). **But the plain line is not what passed.** Put through the filed rule itself, it fails at every position: WR on rule 1, RB on rule 2, TE on rule 3, QB on all. Draft slot and the Late-Round inputs add next to nothing on top.
+- **Changing the question, not adding inputs.** The tab sorts by the odds of a hit over Years 1-3, which counts a rookie year that is over. A plain line on draft-day odds and his points a game, fit to his next years, does as well as anything here: WR +0.7, RB +1.4, TE +4.1, QB -0.8 (out/after.txt). **But the plain line is not what passed.** Put through the filed rule itself, it fails at every position: WR on rule 1, RB on rule 2, TE on rule 3, QB on all. Draft slot and guide A's inputs add next to nothing on top.
 - **Fitting on Years 2-4 is no better than fitting on Years 2-3** (+0.1 at WR, -0.2 at RB and TE, 0 at QB; the two lines tie at 0.998 or higher). **Grading on them does matter at TE:** graded on Years 2-3, TE is +2.9 [-0.9, +8.2] and fails.
 - **The TE pass is thin.** The class of 2011 alone is 55% of the gain: +2.1 without it, +1.4 without 2011 and 2012. Flipping the sign of each class's gain at random does as well 2% of the time, and four tests ask for about 0.6%. It leans on tight ends of 2011 and 2012 who hardly played as rookies: without Julius Thomas, Jordan Cameron and Ladarius Green it is +1.1; without those and the three that hold it back most, +1.8.
 - **WR's gain is all in placing the washouts**, not in sorting the players anyone starts. With every pair counted evenly, RB looks better than TE.
 
-## Against the Late-Round Year 2 Model (classes 2022 and 2023, the players he scored)
+## Against guide A's Year 2 model (classes 2022 and 2023, the players he scored)
 | | His | The tab today | New |
 |---|---|---|---|
 | WR, 33 players | 88.3% | 84.9% | 86.0% |

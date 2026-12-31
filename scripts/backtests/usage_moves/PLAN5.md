@@ -1,7 +1,7 @@
 # J70, fourth set: does it matter why the work opened up? (look 9, filed Dec 29 2026 with its code, before scoring)
 
 A back whose teammate went on injured reserve keeps the job longer than one filling in for a week. The forecast (list E) can't tell them apart: set three's "mates" inputs counted the missing work, not how long it stays missing.
-McFarland and Heath both read it this way in their free pieces (who is out and for how long; usage "since" an event instead of over the last three games).
+Two analysts read it this way in their free pieces (who is out and for how long; usage "since" an event instead of over the last three games).
 
 ## Data
 nflverse weekly rosters, 2013–2025 (roster_weekly_YYYY.csv): each player's team and status in the week of the newest game. That is known before the report's Tuesday, so a teammate put on injured reserve after that game still counts as short-term here.

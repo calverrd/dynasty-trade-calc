@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Rookies 2.0 at WR: do a rookie's air yards say more about Years 2-4? (PLAN.md, filed with this file before any score.) Classes 2011-2023 only; 2026 is never read.
-usage: BASE=<checkout of rookies-whats-next> RAW_DIR=<stats_YYYY.csv> OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 python3 lab.py {check|score}. JJ=<csv: yr, pos, name, y2> adds the head to head (paid scores: totals only)
+usage: BASE=<checkout of rookies-whats-next> RAW_DIR=<stats_YYYY.csv> OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 python3 lab.py {check|score}. GUIDE_A=<csv: yr, pos, name, y2> adds the head to head (paid scores: totals only)
   check   coverage, parity with the branch's filed odds, made-up inputs. Scores no air yards
   score   the one test, once -> out/run.txt"""
 import multiprocessing as mp, os, pickle, sys, warnings; warnings.filterwarnings("ignore"); sys.dont_write_bytecode = True
@@ -97,8 +97,8 @@ def main():
     with mp.get_context("fork").Pool(6) as o: g = np.array(o.map(dealt, range(DEALS)))
     luck = (1 + (g >= z["d"]).sum()) / (1 + DEALS); v = {**rules(z), "5 beats dealt-out air yards (5% or less)": luck <= .05}; say("\nTHE TEST, share of team air yards and air yards a game together: " + line(z)); say(f"  push a standard deviation, log-odds, average of 13 fits: " + ", ".join(f"{s} {x:.2f}" for s, x in zip(INS, b.mean(0))) + f"; dealt-out air yards do as well {luck:.0%} of the time"); [say(f"  rule {n}: {'holds' if o else 'FAILS'}") for n, o in v.items()]; say("  => " + ("PASSES" if all(v.values()) else "DOES NOT PASS"))
     say("\nEach alone, no verdict"); [say(f"  {s}: " + line(read(U, new(U, {s: 1})[0]))) for s in {**INS, **ALSO}]; say("  adot, pushing the other way: " + line(read(U, new(U, {"adot": -1})[0])))
-    if os.environ.get("JJ"):
-        key = lambda s: s.str.lower().str.replace(r"[^a-z ]", "", regex=True).str.replace(r" (jr|sr|ii|iii|iv)$", "", regex=True).str.strip(); h = pd.read_csv(os.path.expanduser(os.environ["JJ"])); h = h[(h.pos == "WR") & h.yr.isin([2022, 2023])]; d = pd.DataFrame(dict(yr=U["yr"], k=key(U["R"]["name"]), tab=pts(U, U["T"]), new=pts(U, P), ppg=U["ppg"], real=U["real"]))[u]; x = h.assign(k=key(h["name"])).merge(d, on=["yr", "k"]); s = lambda c: (lambda o: sum(a for a, _ in o.values()) / sum(b for _, b in o.values()))(N.pairs(x[c].values, x.real.values, x.yr.values, np.ones(len(x), bool))); say(f"\nBeside the Late-Round Year 2 Model, {len(x)} receivers of 2022 and 2023 he scored, no verdict: his {s('y2'):.1%} of pairs, the tab {s('tab'):.1%}, with air yards {s('new'):.1%}, points a game alone {s('ppg'):.1%}")
+    if os.environ.get("GUIDE_A"):
+        key = lambda s: s.str.lower().str.replace(r"[^a-z ]", "", regex=True).str.replace(r" (jr|sr|ii|iii|iv)$", "", regex=True).str.strip(); h = pd.read_csv(os.path.expanduser(os.environ["GUIDE_A"])); h = h[(h.pos == "WR") & h.yr.isin([2022, 2023])]; d = pd.DataFrame(dict(yr=U["yr"], k=key(U["R"]["name"]), tab=pts(U, U["T"]), new=pts(U, P), ppg=U["ppg"], real=U["real"]))[u]; x = h.assign(k=key(h["name"])).merge(d, on=["yr", "k"]); s = lambda c: (lambda o: sum(a for a, _ in o.values()) / sum(b for _, b in o.values()))(N.pairs(x[c].values, x.real.values, x.yr.values, np.ones(len(x), bool))); say(f"\nBeside guide A's Year 2 model, {len(x)} receivers of 2022 and 2023 he scored, no verdict: his {s('y2'):.1%} of pairs, the tab {s('tab'):.1%}, with air yards {s('new'):.1%}, points a game alone {s('ppg'):.1%}")
     open(out, "w").write("\n".join(L) + "\n")
 
 

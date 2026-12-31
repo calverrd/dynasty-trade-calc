@@ -1,18 +1,18 @@
 # Prospects 2.0 at receiver: stop it falling behind draft order (filed Dec 28 2026 with its code, before any new form is scored)
 
-Owner, Dec 28: "work on the receiver fix. Why does JJ claim that he's more accurate than draft capital? Why are we using the wr 2.0 model if it's worse than the original? There has to be something that we are missing. Take a look at Ryan heaths rookie models, Dwain mcfarlands rookie models, Ethan Riley Gilworth rookie model ..., and Marvin elequin's rookie models". Builder: Opus 5.6. Checker: Fable 5.2.
+Owner, Dec 28: "work on the receiver fix. Why does [guide A] claim that it's more accurate than draft capital? Why are we using the wr 2.0 model if it's worse than the original? There has to be something that we are missing. Take a look at [four analysts'] rookie models". Builder: Opus 5.6. Checker: Fable 5.2.
 
 **The fault.** prospect_rank: Prospects 2.0 puts receivers in the right order less often than plain draft order (-2.4 pairs in 100 [98.75% -4.5, -0.7]).
 
 ## What the others use that this tab doesn't (public pages only)
 | | Production | Around it | Aimed at |
 |---|---|---|---|
-| McFarland (Fantasy Life) | career receiving yards per team pass attempt, adjusted for age and schedule, early years counting more; targeted QB rating | draft value on a curve, film grade, teammates and QB, a little size | points a game, Years 1-3 |
-| Heath (Fantasy Points; from a podcast, his articles are paid) | the same yards number, adjusted for age and schedule; career first downs a route | draft pick, a large part; small tweaks for athletes and program | best two of Years 1-3 |
-| Elequin (Fantasy Footballers) | the same yards number and EPA success rate, adjusted for schedule | draft pick, true early declare (three years out of high school), weight | "breakout" |
-| Late-Round 2026 | the same yards number, adjusted for age and schedule; capped rushing; best season | draft pick, early declare, teammates, size | best two of Years 1-3 |
+| Analyst 1 | career receiving yards per team pass attempt, adjusted for age and schedule, early years counting more; targeted QB rating | draft value on a curve, film grade, teammates and QB, a little size | points a game, Years 1-3 |
+| Analyst 2 | the same yards number, adjusted for age and schedule; career first downs a route | draft pick, a large part; small tweaks for athletes and program | best two of Years 1-3 |
+| Analyst 3 | the same yards number and EPA success rate, adjusted for schedule | draft pick, true early declare (three years out of high school), weight | "breakout" |
+| Guide A, 2026 | the same yards number, adjusted for age and schedule; capped rushing; best season | draft pick, early declare, teammates, size | best two of Years 1-3 |
 
-Gilworth: nothing found by search. **All four use adjusted yards per team pass attempt as a sliding number. This tab uses two yes/no flags,** and learns from the 39 receivers who reached 14+, not from all 414.
+Analyst 4: nothing found by search. **All four use adjusted yards per team pass attempt as a sliding number. This tab uses two yes/no flags,** and learns from the 39 receivers who reached 14+, not from all 414.
 **And one of the flags isn't what it says.** The site's "early declare" is 3 or fewer college seasons with 6+ games, or under 21.5. It marks 64% of drafted receivers, fifth-year players of 23 among them. Three years out of high school or fewer: 25%.
 
 ## The forms

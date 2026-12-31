@@ -4,7 +4,7 @@ usage: RAW=<folder: player_box, team_box, cfb_schedule, usage_players 2004-2022,
 import os, sys, warnings; warnings.filterwarnings("ignore"); sys.dont_write_bytecode = True; HERE = os.path.dirname(os.path.abspath(__file__)); V3 = os.path.join(HERE, "..", "prospects_v3"); sys.path.insert(0, V3)
 import numpy as np, pandas as pd, wr_build_inputs as B, pos_build_inputs as Q   # the site's own college readers, player match and constants
 RAW = os.path.expanduser(os.environ["RAW"]); LAST = 2022; L = []; say = lambda s="": (print(s, flush=True), L.append(str(s))); z0 = lambda s: s.fillna(0.0)
-FACTOR = {1: 1.25, 2: 1.05, 3: .80, 4: .75, 5: .50}                 # Gilworth's class-year multipliers (N253)
+FACTOR = {1: 1.25, 2: 1.05, 3: .80, 4: .75, 5: .50}                 # Analyst 4's class-year multipliers (N253)
 SOS, AGE, FLOOR = dict(WR=B.SOS, RB=Q.SOS_YDS, TE=Q.SOS_TE), dict(WR=B.AGE, RB=Q.AGE, TE=Q.AGE), .10      # on file: prospects_v3
 MIN_G, MIN_T, SHRINK = 6, 30, 30                                    # 6 games and 30 targets: prospect_ideas_lab. SHRINK: a career rate is pulled to average by 30 targets (N253)
 
@@ -30,13 +30,13 @@ def career(S, yr, age, hs, pos):
     if pd.isna(hs): hs = int(S.season.min())
     a = np.array([age - (yr - s) + (4 / 12 + 3 / 365) if pd.notna(age) else 18.6 + s - hs for s in S.season]); clock = .5 * (a - 18.6) + .5 * (S.season.values - hs); cy = np.clip(S.season.values - hs + 1, 1, 5).astype(int); w = np.array([FACTOR[c] for c in cy]); sos, ag, s4 = SOS[pos], AGE[pos], S.sos.values - 4      # age: at the draft (28 April) less the time since 1 September
     ryd, yds = z0(S.ryd).values, (z0(S.ryd) + z0(S.uyd)).values; adj = lambda x: np.log(np.maximum(x, 0) + FLOOR) + sos * s4 - ag * clock; yp = ryd / S.att.values; o = dict(n_s=len(S), hs=hs); A = adj(yp)
-    o["best1"], o["best2"] = A.max(), np.sort(A)[-2:].mean()                                                    # Heath: his two best seasons of adjusted yards per team pass, averaged
-    o["fd"] = np.log(z0(S.u_fd).sum() / S.att.sum() + .02) if S.u_fd.notna().any() else np.nan                    # Heath: first downs, a team pass standing in for a route
-    o["early"] = np.log((w * ryd * np.exp(sos * s4)).sum() / (w * S.att.values).sum() + FLOOR)                    # McFarland: career, early years counting more
+    o["best1"], o["best2"] = A.max(), np.sort(A)[-2:].mean()                                                    # Analyst 2: his two best seasons of adjusted yards per team pass, averaged
+    o["fd"] = np.log(z0(S.u_fd).sum() / S.att.sum() + .02) if S.u_fd.notna().any() else np.nan                    # Analyst 2: first downs, a team pass standing in for a route
+    o["early"] = np.log((w * ryd * np.exp(sos * s4)).sum() / (w * S.att.values).sum() + FLOOR)                    # Analyst 1: career, early years counting more
     rate = lambda c, n: (lambda v, m: (v[m] * n[m]).sum() / (n[m].sum() + SHRINK) if m.any() else np.nan)(S[c].values, np.isfinite(S[c].values) & (n > 0)); tg, op = z0(S.u_tg).values, z0(S.u_opp).values
     o["rating"], o["ok"] = rate("prt", tg), rate("ok", op); g = (S.gp.values >= MIN_G) & (tg >= MIN_T)
-    if g.any(): i = np.where(g)[0][np.argmax((ryd / S.t_yd.values)[g])]; o["epa"], o["catch"] = S.ept.values[i] * FACTOR[cy[i]], .67 * S.cax.values[i] * FACTOR[cy[i]] + .33 * rate("cax", tg)      # Gilworth: his peak season by the class-year factor
-    x = np.log(np.maximum(ryd / S.att.values if pos != "RB" else yds / S.ply.values, 0) + FLOOR) + sos * s4; o["seas"] = list(zip(cy.tolist(), x.tolist()))      # Elequin: each season, scored below
+    if g.any(): i = np.where(g)[0][np.argmax((ryd / S.t_yd.values)[g])]; o["epa"], o["catch"] = S.ept.values[i] * FACTOR[cy[i]], .67 * S.cax.values[i] * FACTOR[cy[i]] + .33 * rate("cax", tg)      # Analyst 4: his peak season by the class-year factor
+    x = np.log(np.maximum(ryd / S.att.values if pos != "RB" else yds / S.ply.values, 0) + FLOOR) + sos * s4; o["seas"] = list(zip(cy.tolist(), x.tolist()))      # Analyst 3: each season, scored below
     o["rshare"] = (np.log(z0(S.rec).values / S.cmp.values + .02) + sos * s4 - ag * clock).max(); o["scrim"] = yds.sum() / S.gp.sum(); o["tshare"] = (z0(S.u_tg) / S.u_team).values[-1] if S.u_tg.notna().values[-1] else np.nan; return o
 
 
@@ -46,7 +46,7 @@ def main():
     for pos in ("WR", "RB", "TE"):
         D = pd.read_csv(os.path.join(V3, f"{pos.lower()}_inputs.csv")); D = D.drop(columns=[c for c in D if c.startswith("best_") and c not in ("best_ypg",)]); D = D[D.yr.between(2011, 2023)].reset_index(drop=True); D["aid"] = B.link(D, PR) if pos == "WR" else D.aid
         R = pd.DataFrame([career(by[int(r.aid)], r.yr, r.age, r.hs, pos) if pd.notna(r.aid) and int(r.aid) in by else {} for r in D.itertuples()]); O = pd.concat([D[["yr", "pick", "name"]], R.drop(columns=["hs"])], axis=1)
-        # Elequin: each season against drafted players' seasons in the same college year; the average over his seasons, and whether it's above 0
+        # Analyst 3: each season against drafted players' seasons in the same college year; the average over his seasons, and whether it's above 0
         a = pd.DataFrame([(i, c, v) for i, s in enumerate(O.seas) if isinstance(s, list) for c, v in s], columns=["i", "c", "v"]); a["z"] = a.groupby("c").v.transform(lambda v: (v - v.mean()) / v.std()); O["xp"] = a.groupby("i").z.mean(); O["xpos"] = (O.xp > 0).astype(float).where(O.xp.notna()); O = O.drop(columns="seas")
         c = cb[cb.pos.isin(["TE", "FB", "WR"] if pos == "TE" else [pos, "FB"] if pos == "RB" else [pos])].copy(); z = lambda v: (v - v.mean()) / v.std(); c["ath"] = pd.concat([z(c.ss), z(c.broad_jump), z(c.vertical)], axis=1).mean(axis=1); m = O.assign(k=O.name.map(B.norm)).merge(c.drop_duplicates(["season", "k"])[["season", "k", "ss", "ath", "broad_jump"]], left_on=["yr", "k"], right_on=["season", "k"], how="left"); O["ss"], O["ath"] = m.ss.values, m.ath.values
         say(f"\n{pos}: {len(O)} drafted, classes 2011-2023; matched to college seasons {O.n_s.notna().mean():.0%}")

@@ -1,6 +1,6 @@
-# D/ST lab: four inputs from Subvertadown's published method (plan filed Dec 18 2026, before any run)
+# D/ST lab: four inputs from a public streaming site's method (plan filed Dec 18 2026, before any run)
 
-Owner, Dec 18: test the ideas Gemini drew from Subvertadown's write-ups against our D/ST projection. Shadow only:
+Owner, Dec 18: test the ideas Gemini drew from a public streaming site's write-ups against our D/ST projection. Shadow only:
 nothing changes `kdst_log.py` or the page unless a family passes and the owner says so (then both, with parity tests,
 as Lab F's plan required).
 

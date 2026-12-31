@@ -81,7 +81,7 @@ filed test.
 
 ## The draft guide (owner, Dec 29 and 30)
 
-"i want targets, busts, and late round dart throws. JJ's guide is a good example of it" and "the goal is an evolving draft guide over the summer as adp and things change with players."
+"i want targets, busts, and late round dart throws. [guide A] is a good example of it" and "the goal is an evolving draft guide over the summer as adp and things change with players."
 
 - **What it is:** the Pre-Season tab grown into a guide: targets, avoids and dart throws (the word stays Avoid: they fell short of their price 61% of the time, and a bust list of its own did no better, J90), each player with his price, our odds, the reasons in plain words, what would change the call, and
   dated notes; tiers and a one-page sheet for draft day; a plan by round; and one page that says what changed since you last looked.

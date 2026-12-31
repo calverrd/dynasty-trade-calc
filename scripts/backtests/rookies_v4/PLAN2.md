@@ -1,6 +1,6 @@
-# Rookies 2.0 by position, second set: the Late-Round Year 2 Model's inputs (filed Dec 28 2026 with its code, before any of these is scored)
+# Rookies 2.0 by position, second set: guide A's Year 2 model's inputs (filed Dec 28 2026 with its code, before any of these is scored)
 
-Owner, Dec 28, with six Late-Round prospect guides (2023 to 2026): "He has a year 2 rookie model that ours is modeled from. You might get ideas from it or even from his prospect models." Builder: Opus 5.6. Checker: Fable 5.2. Lab only.
+Owner, Dec 28, with six of guide A's prospect guides (2023 to 2026): "He has a year 2 rookie model that ours is modeled from. You might get ideas from it or even from his prospect models." Builder: Opus 5.6. Checker: Fable 5.2. Lab only.
 The guides are paid. Nothing is copied here but the ideas in my words, and no score of his is printed or committed.
 
 **The first set had been run when this was filed: no position passed** (out/run.txt). So this is a second try on the same classes, and it is counted: six tests now.

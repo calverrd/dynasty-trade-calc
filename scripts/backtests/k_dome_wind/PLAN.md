@@ -1,6 +1,6 @@
 # Kicker dome and wind lab (shadow) — plan filed before any run, Dec 18 2026
 
-Owner (Dec 18): run the kicker dome bonus and nflverse wind tests ahead of R12. Source of the ideas: Subvertadown's
+Owner (Dec 18): run the kicker dome bonus and nflverse wind tests ahead of R12. Source of the ideas: the streaming site's
 kicker articles (owner's uploads, read in chat; their member rankings stay out of the repo). Their claims: a dome adds
 little or nothing for a kicker; high wind matters (lower accuracy).
 
