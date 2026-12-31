@@ -1,0 +1,59 @@
+[
+ {
+  "side": "BUY",
+  "rate": 0.71875,
+  "lo": 0.5812158002735979,
+  "hi": 0.8452048655569784,
+  "rest": 0.5735815602836879,
+  "n": 128,
+  "players": 50,
+  "classes": 5,
+  "six": 0.81640625,
+  "late": 0.6228070175438597,
+  "points": [
+   true,
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "ok": true
+ },
+ {
+  "side": "SELL",
+  "rate": 0.3854166666666667,
+  "lo": 0.23453300239014527,
+  "hi": 0.5647058823529412,
+  "rest": 0.5735815602836879,
+  "n": 96,
+  "players": 30,
+  "classes": 3,
+  "six": 0.5104166666666666,
+  "late": 0.42857142857142855,
+  "points": [
+   false,
+   false,
+   true,
+   false,
+   false,
+   true
+  ],
+  "ok": false
+ },
+ {
+  "side": "RISER",
+  "rate": 0.4423076923076923,
+  "lo": 0.38348923520294487,
+  "hi": 0.5017262259873523,
+  "n": 286,
+  "players": 203,
+  "seasons": 1,
+  "points": [
+   false,
+   false,
+   false
+  ],
+  "ok": false
+ }
+]

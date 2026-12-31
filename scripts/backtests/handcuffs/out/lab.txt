@@ -1,0 +1,21 @@
+stamp: handcuffs/lab.py, commit aaa0918e at 2026-12-30T00:20:36-06:00; real points; 10 seasons
+
+3,933 player-weeks of 375 free backs (past the top 60 by points to date, played in one of his team's last two games, not out himself), Weeks 4-13 of 2016-2025; points = PPR a team game over the next 4, a missed game 0
+
+By place on the chart: player-weeks, points a team game over the next four, what his usage said, a starter's month (10+), rest of the season
+  lead  now first on the chart himself: 131 player-weeks, 59 backs; 6.6 points, usage said 5.1 (+1.4); 10+ 27%; rest of the season 5.4 (+0.7)
+  hurt  next behind a starter who is out: 51 player-weeks, 40 backs; 6.5 points, usage said 4.3 (+2.3); 10+ 24%; rest of the season 5.5 (+1.5)
+  old   next behind a healthy starter of 26.5 or more: 341 player-weeks, 100 backs; 4.1 points, usage said 3.4 (+0.7); 10+ 11%; rest of the season 4.0 (+0.6)
+  young next behind a healthy younger starter: 640 player-weeks, 150 backs; 3.6 points, usage said 3.2 (+0.4); 10+ 7%; rest of the season 3.7 (+0.5)
+  quest next behind a starter listed Questionable (the magnet, any age): 69 player-weeks, 50 backs; 4.6 points, usage said 4.2 (+0.4); 10+ 12%; rest of the season 4.6 (+0.7)
+  rest  further down, or on no chart: 2701 player-weeks, 341 backs; 2.2 points, usage said 2.5 (-0.3); 10+ 3%; rest of the season 2.3 (-0.3)
+
+The looks (points a team game; low end one-sided 98.75%, seasons with 5 or more player-weeks)
+  1. A free back who is now first on the chart, over other free backs with his usage: +1.35 [-0.84, +3.54], 6 of 8 seasons  => not shown
+  2. Next behind a starter who is out (the magnet, first half), the same: +2.19 [+0.16, +4.23], 7 of 7 seasons  => PASSES
+  3. Next behind a healthy starter of 26.5+ (the magnet, second half), over next behind a healthy younger one, rest of the season: +0.41 [-0.76, +1.59], 6 of 10 seasons  => not shown
+  4. The x1.15 for the next man behind a starter: the order of the list (rank match): +0.0078 [+0.0008, +0.0148], 8 of 10 seasons, top three +0.06 points  => PASSES
+
+Printed, no rule. Deeper leagues (past the top 92): lead +nan, hurt +nan; 1,652 player-weeks
+Without 2025, whose chart is a day old at kickoff and the others' a game: lead +1.42, hurt +2.23, old +0.46, times +0.0064
+Points over what the usage said, as a multiplier: lead x1.28, hurt x1.53, old x1.20, young x1.11, quest x1.08, rest x0.88
