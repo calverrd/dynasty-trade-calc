@@ -1,0 +1,40 @@
+# J105. "Likely drop": is the man the page names the cheapest one to lose? (filed Dec 31 2026 with its code, before any real result)
+
+Owner, Dec 30: "There are a lot of things that I don't know of they are actually accurate" and "Add 'is it needed' to your list." Scout's **Likely drop** line and the trade card's **"you'd have to cut"** use one rule (`benchCutOrder`)
+and it was never tested. It has names on it, and a wrong one costs a player.
+
+**The rule on the page.** Among a team's bench men: a contender drops the man with the lowest of "this season's value or dynasty value, whichever is higher"; a rebuilder the lowest dynasty value after the page's 2-year age table. (In between: the lowest dynasty value.)
+
+## What is asked
+**Missed** = you wish you'd kept him. For a contender: he scored enough to start over the rest of this season (points a team game: 10 for a back or receiver, 8 for a tight end, 18 for a quarterback, 15 in superflex), or he was among the first 150 of the
+dynasty list a year on. For a rebuilder: among the first 150 two years on. The page's man should be missed less often than anyone you'd pick more simply.
+
+1. **Contender, the page against the man with the fewest points a game** over his team's last four (what people do by hand).
+2. **Contender, a learned order against the page:** the chance of being missed from both prices, age, position, draft place, his points and touches of the last four games (`INPUTS`), a ridge logistic fit on the other seasons.
+3. **Rebuilder, as 1.** 4. **Rebuilder, as 2.**
+
+Printed, no rule: the lowest dynasty value alone and the lowest season value alone (does the page's formula need its extra step?), the average bench man, by format and by roster size.
+
+## The rows
+Expert lists saved by DynastyProcess: dynasty and season, the first after Weeks 4, 8 and 12 of 2020-2025 (saved from October 2020 on: 34 lists, 16 of them superflex). A place becomes a value by the slope of DynastyProcess's own values. 12 teams of 21 and of 26 skill
+players, 20 deals of each a list, dealt down the list with every place moved by about a quarter. Lineup: QB, 2 RB, 3 WR, TE, a flex, and a superflex. The order is checked against the page's own `benchCutOrder`, run from index.html (check.py).
+A year on: contenders 2020-2025 (six seasons), rebuilders 2020-2024 (five). Nobody drafted in 2024 or later is named or scored; he only sits on rosters. No game of 2026 is read; the lists of Oct to Dec 2026 are, as prices.
+
+## The rule
+Whole men are drawn again 4,000 times; four looks share the 5%, so 98.75% each, one-sided. Every list counts the same.
+- **Looks 1 and 3 pass:** the low end above 0 and better in all seasons but one. The line is then "tested".
+- **Looks 2 and 4 pass:** the same, and missed at least 2 times in 100 less often. Then the learned order is a January candidate for the line and the card, after Fable's read and a run on the class of 2024 and the season of 2026.
+- **1 or 3 fails:** the line for that kind of team goes on the owner's cut list.
+
+## What the trials showed (nothing real was scored)
+- Results dealt to any bench man (50 trials, before the "2 in 100" was added): 1 look of 200 passed. The rules don't pass by luck.
+- Results dealt among twelve men of one position and nearly one price (100): that keeps what price and position say. The page beat the fewest points in 199 of 200 (about +4 and +1.7 of 100): **so I know looks 1 and 3 lean to a pass**; what the real run adds is whether recent points know
+  something a price doesn't. The learned order led by about +1.1 and +0.2 there and passed 31 and 13 of 100 without the "2 in 100": price and position weighed better than the page does, a real but small gain. That is why the bar of 2 was added: under it a new model isn't worth its upkeep.
+
+## Where I'd look hardest for my own error
+1. **The men named are the last ones on a roster** (middle place about 300 of the list). If few are ever missed, every way looks alike.
+2. **Prices are experts' lists, not KeepTradeCut and FantasyCalc,** and the season list is the one-QB list in both formats.
+3. **Made-up rosters.** Real ones hold hurt men in IR slots, who are never named; here a hurt man can be.
+4. **150 places and the points lines are judgement** (N308).
+5. The same man a month apart, in both formats: that's why men are drawn again and not rosters. A year on from 2021 overlaps 2022's lists, so a learned fit has seen some of the same later lists.
+6. A man on neither list (the page names him first) isn't tested here; `roster_cuts/` has what there is.
