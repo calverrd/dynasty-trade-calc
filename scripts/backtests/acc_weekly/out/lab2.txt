@@ -1,0 +1,26 @@
+J100 part 2. Weekly Report team trends: the page's own five a list, the next three weeks. commit 0546e458 2026-12-30T23:29:18-06:00, clean 
+4800 team-weeks, report weeks 5-14 of 15 seasons (2011-2025); 30190 player-weeks of 1212 men at 5+ PPR points a game. 8 looks, ranges 99.4%, whole seasons resampled.
+
+A. DOES THE TEAM KEEP DOING IT? The next three weeks against what its season average alone says, in the list's direction (pass rate over expected in points; plays a game)
+  Throwing more   750 team-weeks, the swing shown +4.9; carried on +1.04 [+0.26, +1.80], 11 of 15 seasons = 21% of it  => not shown
+  Running more    750 team-weeks, the swing shown +6.0; carried on +1.16 [+0.54, +1.89], 13 of 15 seasons = 19% of it  => PASSES
+  More plays      750 team-weeks, the swing shown +6.3; carried on +0.32 [-0.39, +1.01], 10 of 15 seasons = 5% of it  => not shown
+  Fewer plays     750 team-weeks, the swing shown +6.3; carried on +0.03 [-0.71, +0.69], 9 of 15 seasons = 0% of it  => not shown
+   Printed: every team, not only the listed. How much of a three-week swing is still there in the next three; which number is closer to what comes
+   pass rate over expected: 23% of the swing; average squared miss, season so far 28.6, last three weeks 36.2
+   plays a game: 2% of the swing; average squared miss, season so far 34.7, last three weeks 51.7
+
+B. DO ITS PLAYERS SCORE MORE? Points a game over the next three weeks, against up to 5 men of the same position, week and points a game so far (within 1.5)
+  Throwing more  QB/WR/TE      3099 player-weeks, 603 men: 10.76 against 10.51 (points so far 11.17 and 11.14); in the list's direction +0.28 [-0.19, +0.74], 11 of 15 seasons  => not shown
+       by position, no rule: QB +0.51 (504), TE +0.62 (685), WR +0.04 (1910)
+       matched on his last three weeks' points too, no rule: -0.10 [-0.45, +0.22], 7 of 15 seasons (95%)
+  Running more   RB            1132 player-weeks, 251 men: 9.86 against 9.84 (points so far 10.14 and 10.13); in the list's direction -0.06 [-0.61, +0.49], 8 of 15 seasons  => not shown
+       by position, no rule: RB -0.02 (1132)
+       matched on his last three weeks' points too, no rule: -0.21 [-0.82, +0.31], 8 of 15 seasons (95%)
+  More plays     QB/RB/WR/TE   4159 player-weeks, 865 men: 10.65 against 10.39 (points so far 10.88 and 10.87); in the list's direction +0.27 [-0.15, +0.67], 11 of 15 seasons  => not shown
+       by position, no rule: QB +0.31 (512), RB +0.07 (1088), TE -0.08 (673), WR +0.49 (1886)
+       matched on his last three weeks' points too, no rule: +0.20 [-0.15, +0.56], 9 of 15 seasons (95%)
+  Fewer plays    QB/RB/WR/TE   4155 player-weeks, 876 men: 10.41 against 10.36 (points so far 10.82 and 10.80); in the list's direction -0.08 [-0.52, +0.33], 6 of 15 seasons  => not shown
+       by position, no rule: QB -0.06 (487), RB +0.05 (1112), TE -0.43 (663), WR +0.01 (1893)
+       matched on his last three weeks' points too, no rule: -0.09 [-0.51, +0.34], 7 of 15 seasons (95%)
+  Printed: passers and catchers on 'Running more' teams, 2935 player-weeks: -0.16 [-0.35, +0.02], 5 of 15 seasons (95%)

@@ -1,0 +1,60 @@
+J100 part 1. A man listed Out or Doubtful for his team's last game who didn't play it: the next game. commit 5e5deae5 2026-12-30T23:25:24-06:00, clean 
+3520 times, 852 men, 15 seasons (2011-2025); QB, RB, WR, TE at 3+ PPR points a game (QB 10+) over their last 8 games. Like men: 47656 games of untagged men who played.
+Full number = his usual x what untagged men like him score when they play: QB 1: 1.04, QB 2: 1.09, QB 3: 0.94, RB 0: 1.18, RB 1: 1.04, RB 2: 0.96, RB 3: 0.90, TE 0: 0.98, TE 1: 0.96, TE 2: 0.91, TE 3: 0.84, WR 0: 1.08, WR 1: 1.00, WR 2: 0.97, WR 3: 0.88
+
+THE TWO LOOKS (range 97.5%, whole seasons resampled)
+  1. everybody                                  3520 times, played  30%, scored  25% of the full number [22%, 28%]; when he played  86%
+     nearest of 0 / half / full: between two rules | seasons: 11:17% 12:21% 13:21% 14:20% 15:26% 16:27% 17:21% 18:21% 19:23% 20:33% 21:26% 22:25% 23:27% 24:33% 25:31%
+  2. not on a reserve list for the next game (2016+)  2061 times, played  38%, scored  31% of the full number [27%, 35%]; when he played  85%
+     nearest of 0 / half / full: HALF | seasons: 16:30% 17:23% 18:23% 19:25% 20:39% 21:31% 22:29% 23:32% 24:42% 25:35%
+
+Average squared miss of each rule in points (0, half, full), and seasons where half is closer than full
+  everybody                0 37.5  half 38.5  full 95.9 | full minus half +57.5 [+52.2, +62.6], half closer in 15 of 15
+  not on a reserve list    0 47.3  half 42.2  full 95.3 | full minus half +52.9 [+46.1, +59.8], half closer in 10 of 10
+
+Printed, no rule. By games missed in a row, up to the one he was just ruled out of
+  1                                             1690 times, played  29%, scored  26% of the full number [23%, 29%]; when he played  93%
+  2                                              907 times, played  33%, scored  27% of the full number [23%, 31%]; when he played  83%
+  3                                              434 times, played  33%, scored  27% of the full number [21%, 34%]; when he played  78%
+  4 or more                                      489 times, played  24%, scored  17% of the full number [12%, 22%]; when he played  75%
+By tag, by a bye in between, by position, by size of his number
+  Out                                           2969 times, played  28%, scored  23% of the full number [21%, 26%]; when he played  86%
+  Doubtful                                       551 times, played  43%, scored  36% of the full number [30%, 42%]; when he played  84%
+  a bye in between                               291 times, played  51%, scored  43% of the full number [34%, 53%]; when he played  85%
+  no bye                                        3229 times, played  28%, scored  23% of the full number [21%, 26%]; when he played  86%
+  QB                                             402 times, played  21%, scored  19% of the full number [14%, 24%]; when he played  92%
+  RB                                             960 times, played  28%, scored  25% of the full number [22%, 28%]; when he played  88%
+  WR                                            1477 times, played  33%, scored  27% of the full number [24%, 30%]; when he played  82%
+  TE                                             681 times, played  32%, scored  28% of the full number [22%, 34%]; when he played  87%
+  10+ points a game                             1572 times, played  29%, scored  25% of the full number [22%, 28%]; when he played  87%
+  under 10                                      1948 times, played  31%, scored  26% of the full number [23%, 28%]; when he played  84%
+By body part (60+ times); then his first missed game only
+  knee                                           535 times, played  28%, scored  24% of the full number [21%, 29%]; when he played  85%
+     knee, first game missed                     269 times, played  19%, scored  14% of the full number [10%, 18%]; when he played  81%
+  ankle                                          511 times, played  27%, scored  22% of the full number [16%, 27%]; when he played  79%
+     ankle, first game missed                    252 times, played  25%, scored  20% of the full number [13%, 26%]; when he played  81%
+  hamstring                                      491 times, played  35%, scored  30% of the full number [26%, 35%]; when he played  87%
+     hamstring, first game missed                212 times, played  27%, scored  25% of the full number [18%, 34%]; when he played  93%
+  other                                          401 times, played  23%, scored  16% of the full number [12%, 20%]; when he played  77%
+     other, first game missed                    164 times, played  23%, scored  20% of the full number [14%, 27%]; when he played  96%
+  concussion                                     390 times, played  46%, scored  46% of the full number [36%, 56%]; when he played  97%
+     concussion, first game missed               257 times, played  51%, scored  54% of the full number [43%, 65%]; when he played 103%
+  foot                                           249 times, played  17%, scored  11% of the full number [6%, 17%]; when he played  78%
+     foot, first game missed                      92 times, played  14%, scored  14% of the full number [4%, 30%]; when he played 120%
+  shoulder                                       234 times, played  35%, scored  28% of the full number [22%, 35%]; when he played  85%
+     shoulder, first game missed                 123 times, played  33%, scored  24% of the full number [15%, 35%]; when he played  87%
+  groin                                          125 times, played  33%, scored  30% of the full number [17%, 50%]; when he played  84%
+     groin, first game missed                     62 times, played  44%, scored  44% of the full number [25%, 70%]; when he played  92%
+  calf                                           106 times, played  29%, scored  20% of the full number [13%, 27%]; when he played  62%
+  quad / thigh                                    92 times, played  27%, scored  30% of the full number [15%, 51%]; when he played 106%
+  hip                                             89 times, played  28%, scored  25% of the full number [15%, 39%]; when he played 102%
+  neck                                            72 times, played  17%, scored  11% of the full number [5%, 22%]; when he played  73%
+  ribs                                            71 times, played  34%, scored  27% of the full number [17%, 39%]; when he played  78%
+  toe                                             65 times, played  26%, scored  20% of the full number [12%, 30%]; when he played  74%
+  back                                            63 times, played  32%, scored  34% of the full number [17%, 62%]; when he played 113%
+
+Game day: a tag in the final report, that very game (11505 tags): how often he played, points as a share of his usual
+  Out             3206 times, played   0%,   0% of his usual [0%, 0%]
+  Doubtful         619 times, played   2%,   1% of his usual [0%, 1%]
+  Questionable    4638 times, played  67%,  58% of his usual [55%, 61%]
+  Probable        3041 times, played  96%,  91% of his usual [90%, 92%]
