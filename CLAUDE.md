@@ -130,14 +130,12 @@ Claude-Session: https://claude.ai/code/session_016rdbNwhen2xJHZ4txo7z3k
 
 #### 1. Data & Pre-Flight Confirmation
 - [ ] Confirm the 2026 regular season is final in `data/stats/2026.json`, and that with the explicit `lcs = 2026` override `settled_max = lcs - 2` covers `2011–2024`.
-- [ ] Confirm `scripts/backtests/p04_years13/PLAN.md` matches the pre-flight findings from Pass #3 (its "Pre-flight findings" section).
 
-#### 2. Shadow-Mode Backtest Execution (No Live Writes Yet)
-- [ ] Run `p04_lab.py` in **shadow mode**:
-  - Verify `LOCO` + walk-forward (`2016–2024`) **log loss** (primary), **Brier score**, **era calibration** (`2011–16` vs. `2017+`), and **AUC** with `3,000`-draw `90%` bootstrap ranges (Bonferroni-adjusted for new features).
-  - P-04 step 4 (TE `rec_yd_share`, RB ridge vs. L2 logistic) **waits for 2028**; its RB receiving forms are struck (budget order in REGISTER.md, Dec 21). TE 17+ on Years 1–3 is report-only (4 positives in 2011–2023, owner Dec 17).
-  - Print `R30` tier counts / QB 4-tier recheck, `N85` `BUY`-gate movers, Draft Capital Delta, and `J20` `yr_ppg` export check.
-- [ ] Run the TE Year 2–3 lab (`scripts/backtests/y2_te_r13_r15/PLAN.md`, filed Dec 21) in **shadow mode**, **after** the refit (JANUARY_PROCESS §3's chain), then the Hold rookie-odds test (`scripts/backtests/hold_read/ROOKIE_PLAN.md`).
+#### 2. What Runs (No Live Writes Yet)
+> **Owner, Dec 30 2026:** "Yes. Drop January work on the old models. Everything will be switched over to 2.0". The old prospect and rookie models aren't refit, relabeled or tested in January: `p04_lab.py`, `labels.py`,
+> `R30`, `R64`, challenger M, the WR EPA challenger, the shared Year 2–3 update, the TE Year 2–3 lab and the Hold test on M's odds are all struck.
+- [ ] Follow `JANUARY_PLAN.md` (branch `january-merge` until the branches are joined): the one-time tests on the 2024 class, the weekly numbers with 2026 in, then Rookies 2.0 and Prospects 2.0 checked against the originals side by side and put in their place.
+- [ ] Print the `N85` `BUY`-gate movers on 2.0's odds and the `J20` `yr_ppg` export check with the switch.
 
 #### 3. Red-Team Gate & Atomic Promotion
 - [ ] Walk winning challengers through `RED_TEAM_CHECKLIST.md` — **halt** any feature that fails out-of-sample Brier/AUC or Bonferroni bars.

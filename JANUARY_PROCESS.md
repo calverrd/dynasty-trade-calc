@@ -4,6 +4,10 @@ How every January challenger is judged and in what order. It replaces the "Go" c
 CLAUDE.md's checklist still says *when* to run (after Week 18, on swarm/dec-updates); this file says *how* to decide.
 RED_TEAM_CHECKLIST.md lists the runnable checks each prospect lab prints.
 
+> **Struck, Dec 30 2026.** The owner: "Yes. Drop January work on the old models. Everything will be switched over to 2.0". Whatever sections 1 to 6, 10, 13 and 16 say about improving the **old** prospect and rookie models no longer runs: the Years 1-3 label switch
+> and `labels.py`, P-04, R30's tiers, R64, the cap for backs, the WR EPA challenger, challenger M and its gate, the shared Year 2-3 update, and the Hold test on M's odds. What they say about how to judge a test (the bar, one look, the order, the checks) still holds, and so does everything
+> about 2.0, the weekly numbers, the trade pages and the lists. JANUARY_PLAN.md (branch `january-merge`) has the list row by row, and what 2.0 has nothing for.
+
 ## 1. The page's label (decided)
 - **Hit** = a season at the mark in **Years 1–3**, 8+ games: WR 14+, RB 15+, TE 12+ at +0.5 per catch, QB 20+ with
   6-point passing TDs. **Starter** = the second mark, same window. The owner decided this Dec 20; it replaces "a
@@ -561,7 +565,7 @@ A draft of what the swap needs. Fable reads it at the first checkpoint (section 
 
 **It changes earlier decisions, so settle these first:**
 - **The label.** Section 1 (Dec 20) defines a hit as one season at the mark in Years 1-3. Prospects 2.0 means the best two of Years 1-3 averaged; Rookies 2.0 means the best two of Years 2-4 averaged (QB: best one, both pages). The 2.0 labels win, so sections 1 to 3 need rewriting before step 2, and the challengers need judging on the new label.
-- **The refit of the originals** (P-04's Years 1-3 switch, challenger M, the shared Year 2-3 update) is only worth running where something still reads the original after the swap, or as the yardstick 2.0 is checked against. Go through the list one at a time; nothing is struck yet.
+- **The refit of the originals** (P-04's Years 1-3 switch, challenger M, the shared Year 2-3 update) is only worth running where something still reads the original after the swap, or as the yardstick 2.0 is checked against. Go through the list one at a time. **Struck Dec 30 by the owner** (the note at the top).
 
 **The double check, shown to the owner before the swap:**
 - **Prospects 2.0 against the original.** On record: 2.0 puts best-two hits in order slightly worse than the live odds do (AUC, classes 2011-2023, each held out: WR .822 v .833, RB .863 v .870, TE .869 v .884) and about as well as plain draft order (.820, .857, .877). QB is the same model on both. So today the case for it is the better question and one meaning across pages, not better picks.
