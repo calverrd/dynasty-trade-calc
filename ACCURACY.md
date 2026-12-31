@@ -6,9 +6,9 @@ Dec 31 2026. The owner asked for this on the night of Dec 30: "There are a lot o
 
 | | |
 |---|---|
-| Tested | 157 |
+| Tested | 158 |
 | Partly tested | 138 |
-| Never tested | 31 |
+| Never tested | 30 |
 | Just a fact (a score, a price, a schedule) | 74 |
 | **Keep** | 222 |
 | **Tuck away** (behind a tap) | 124 |
@@ -75,6 +75,7 @@ Weakest first. Each is on the live site today.
 | Schedule Edge | Works four weeks out, for the rest of the season and for the playoffs. 15 of 15 seasons. Small, though: a nudge. |
 | Weather | Big, Some and Slight each came out about as large as we say. |
 | Streamers | Said 33% usable, 33% were. |
+| "Next up" behind a hurt running back or quarterback | A free back in that spot scores 2.2 a game more than his usage says, a quarterback 2.6. At receiver and tight end only half a point, so skip those. |
 | Usage 2.0: gaining and losing work | 67% and 74% went the way it said. |
 | Rookies 2.0 | By the end of a season it orders rookies better than the draft did: 5 to 8 more pairs right in every 100 at QB, RB and WR. Tight ends: not shown. |
 | "~ value" for a prospect with no price yet | Better than the price of his draft slot in 7 of 7 classes. Still a rough guess: a man shown at 3,000 is worth somewhere from 1,900 to 4,700. |
@@ -83,7 +84,7 @@ Weakest first. Each is on the live site today.
 
 ## What hasn't been checked
 
-- Tonight's tests (REGISTER J96 to J100, J102 and J103) were each run once, with the plan and the pass rule written down first. The second model hasn't read them yet.
+- Tonight's tests (REGISTER J96 to J100, J102 to J104) were each run once, with the plan and the pass rule written down first. The second model hasn't read them yet.
 - The plain stats were rebuilt from outside files on Dec 31 (what was off: `scripts/backtests/past_games/README.md` on branch `past-seasons`). Not reachable: a man on the field without a stat in 2011 and 2012, live prices, the real leagues.
 - The list itself was made by four readers, one for each part of the site. Their figures were spot-checked against the test records, not all of them.
 - "Tested" means somebody held it against what happened. It doesn't mean it passed: read the result beside it.
@@ -318,7 +319,6 @@ Weakest first on each page.
 | expect X PPG next | The points a game we expect after his role change. | Yes | miss 3.59 risers and 3.54 fallers against 3.96 and 4.03 for season PPG; a newer fitted version did better (3.774 -> 3.694) and waits for January | **Keep.** Keeps you from paying for the peak; should be one number site-wide. |
 | SELL-LEAN (running cold) | Lean toward selling: big workload, few points, and prices usually keep sliding. | Partly | 39% kept up with similar players, about -2% (six months -7%); 50% scored more. The list's cuts were never compared before the count | **Keep.** It stops a fan buying the dip, but -2% is a small reason to sell. |
 | HOLD (running hot) | Don't sell the hot player just because he is hot. | Partly | 70% gained on similar players, about +4% (six months +7%); 72% scored less, but so did 66% of same-PPG players | **Keep.** It stops a common mistake. |
-| Next up | Who is behind the hurt starter on the depth chart. | No | none | **Keep.** Right question for a pick-up; move the caution onto the line. |
 | Aging vet (moves him down 60%) | He is past the age where his value drops. | Partly | keeping it was better in 4 of 5 seasons (626 vs 596) | **Keep.** Right idea for a rebuild. |
 | Box-score fluke? / 1-game spike | His points came from touchdowns, not workload. | Partly | kept 41% (fluke) and 35% (spike) of their points; free agents scoring 8+ kept 76% | **Keep.** Right warning; say how few players it rests on. |
 | Starts for you / Wk N fill-in / On bye | He would crack your best lineup. | Partly | none for the tag | **Keep.** The most useful pick-up tag; add the points gained. |
@@ -329,6 +329,7 @@ Weakest first on each page.
 | Young players · live odds | This week's biggest moves in the odds a young player has a big season. | Yes | well calibrated; no edge from odds against price, and a rising line adds nothing | **Tuck away.** By its own words it changes no decision. |
 | plain stats | About 8 plain items: snap %, carries a game, target %, last-3 PPG, games played, 24-hour adds, injury status, who rosters him. | A fact | none | **Keep.** Needed to judge a pick-up. |
 | ask N (the higher price) | The price to ask for him: the higher of KTC and FantasyCalc. | No | none | **Keep.** A handy opening price. |
+| Next up | Who is behind the hurt starter on the depth chart. | Yes | True at every position, big at two. Over the next four games the free man behind a hurt starter beats what his usage says by 2.2 points a game at running back, 2.6 at quarterback, and only 0.6 at receiver and tight end (who still … | **Keep.** Pick him up at running back, and at quarterback in superflex. Say so on the line. |
 | Depth chart order | Who starts and who backs up on every NFL team. | A fact | none | **Keep.** Shows open backups in your league at a glance. |
 | 'Handcuff to X' (moves him up 15%) | He is the backup to a runner you start. | Yes | A handcuff at the same price gains a little: passes, barely, 8 of 10 seasons (J80). | **Keep.** Small and real; best when the starter is already out. |
 | Out / no NFL team / 'Missed last N team games' (moves him down 70%) | Drops players who are hurt or not playing. | Partly | they scored 0.41 of what active players with the same usage did (the page uses 0.3). For one missed game, x 0.5 helps: +0.038 rank match, 13 of 13 seasons; not live | **Keep.** Keeps dead names off the top. |

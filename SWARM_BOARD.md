@@ -11,6 +11,9 @@
 
 ## Handoff Log
 
+- **Dec 31, 1:50 AM, builder: "Next up" at quarterback, receiver and tight end (J104; branch `take-it`, backed up).** Files there: scripts/backtests/nextup/ (PLAN.md, lab.py, check.py 19 of 19, out/), NUMBERS N307, REGISTER J104.
+  Run once, 2016-2025, Weeks 4-13, the free man behind a starter who just went out, points a game over the next four against what his usage says: QB +2.6 (9 of 9 seasons), WR +0.6 (9 of 10), TE +0.6 (8 of 10); J80 had RB at +2.2.
+  True everywhere, worth a pick-up only at running back and, in superflex, quarterback. ACCURACY.md's row and its "lean on" list are updated. For the line's words in January; not read by the checker yet.
 - **Dec 31, 1:36 AM, builder: the trade card's words, held against what happened (J102, J103; branch `take-it`, backed up).** Files: scripts/backtests/trade_outlook/ (PLAN8.md, PLAN9.md, calls.py, chance.py, later.py, check_calls.py 25 of 25, check_later.py 15 of 15, sides/, out/), NUMBERS N305 and N306, REGISTER J102 and J103. Population: both sides of near-even trades in 108 made-up leagues, summers 2015-2023, results through 2025, players only. A contender's Take it helped his season 61 times in 100, Pass 34; a rebuilder's 58 and 46. A chance from the tested parts alone beats today's total for both (miss x100, 20.06 against 20.46 and 20.91 against 21.44; low ends +0.07 and +0.14). J103, a lineup read two years on in its place: FAILS, beside it: FAILS. The unseen summer of 2024 decides in January; nothing on the site changed. ACCURACY.md updated (three Trade Calc rows, one weak line fairer to "ahead about X%"). Not yet read by the checker.
 ### Dec 31, 1:05 a.m.: the plain facts rebuilt from outside, past seasons mended, the first cuts built - Claude (Opus 5.6 builds)
 - **Facts check (a second Opus, its own code):** about 3.1 million numbers rebuilt from the official play-by-play files, prices and schedules; more than 99.9% the same. ACCURACY.md has the result.
