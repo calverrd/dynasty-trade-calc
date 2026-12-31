@@ -188,6 +188,7 @@ html.nl[class]:is(.tidy, .tidy-pc) #tidyCall [data-tc="fix"] > button:active { t
 html.nl[class]:is(.tidy, .tidy-pc) #tidyCall [data-tc="warn"] { margin-top: 8px; font-size: 12px; line-height: 16px; color: #92400e; }
 html.nl[class]:is(.tidy, .tidy-pc).dark #tidyCall [data-tc="warn"] { color: #fcd34d; }
 html.nl[class]:is(.tidy, .tidy-pc)[data-density="compact"] #tidyCall [data-tc="head"] { margin-top: 6px; font-size: 18px; line-height: 22px; }
+@media (max-width: 374.98px) { html.nl[class].tidy #tidyCall [data-tc="nums"] { gap: 4px; } }   /* 360px: the longest reads fit in any font */
 html.nl[class]:is(.tidy, .tidy-pc)[data-density="compact"] #tidyCall [data-tc="nums"] { margin-top: 8px; }
 html.nl[class]:is(.tidy, .tidy-pc)[data-density="compact"] #tidyCall [data-tc="nums"] > div { padding-block: 4px; }
 html.nl[class]:is(.tidy, .tidy-pc)[data-density="compact"] #tidyCall :is([data-tc="src"], [data-tc="fix"]) { margin-top: 4px; }
