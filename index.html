@@ -387,7 +387,7 @@
        their hit area with padding and a matching negative margin, so rows don't get taller. */
     @media (max-width: 639.98px) {
       html.nl #view-stats details > summary { padding-block: max(0px, calc((44px - 1lh) / 2)); }
-      html.nl #view-stats :is([data-sfpos], [data-sfmetric], [data-sfform], [data-sfdir], [data-sfmine], [data-sfavail], [data-uvpos], [data-uvwin], [data-uvrook], [data-uvroster], [data-uvwb], [data-projpos]) { min-height: 44px; min-width: 44px; }
+      html.nl #view-stats :is([data-sfpos], [data-sfpre], [data-sfmetric], [data-sfform], [data-sfdir], [data-sfmine], [data-sfavail], [data-uvpos], [data-uvwin], [data-uvrook], [data-uvroster], [data-uvwb], [data-projpos]) { min-height: 44px; min-width: 44px; }
       html.nl #view-stats :is(#sfFrom, #sfTo, #uvView, #projOwner, #uvSearch, #projSearch, [data-statsmore], [data-sfall], [data-projmore], [data-sfteam]) { min-height: 44px; }
       /* names in running rows; not the log's "Open ...'s card", a 44px button already: the margins pulled it into the boxes above and the table below (Dec 29, owner's picture) */
       html.nl #view-stats button[data-player]:not([class~="min-h-[44px]"]) { padding-block: max(0px, calc((44px - 1lh) / 2)); margin-block: min(0px, calc((1lh - 44px) / 2)); min-width: 44px; }
