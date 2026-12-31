@@ -53,3 +53,18 @@ The owner settled this on Dec 21: a back, receiver or tight end has played when 
 1. Two sources can share a parent. The id table and Sleeper may take birthdays from the same place; the college box scores and the play-by-play are both ESPN's. So "true" here means the counting is right, not that ESPN is.
 2. Matching is by name and class. 20 backs and 18 tight ends weren't found in the college files (small schools, other spellings) and weren't checked.
 3. Early breakout and short career were held against this repo's own second count, by the same hands. Fable reads J107.
+
+## Ages and names on the site (Dec 31)
+
+The page reads a man's age from KeepTradeCut and joins `ppg.json` to him by name. Both checked for all 464 players KeepTradeCut priced on
+Dec 30 (`ages.py`, `who.mjs`).
+
+- **Ages hold.** 449 agree with nflverse and Sleeper to about six weeks. For the other 15 the sources disagree with each other, and
+  KeepTradeCut's age matches at least one of them every time. None of the 15 crosses a line that sets a flag (the backs' 27 and 28, the
+  receivers' 29 and 31, the tight ends' 31 and 32) with 12+ points a game. Nothing to mend.
+- **Names hold.** No two players in the 2025 and 2026 files share a name once it is cleaned the page's way, and nobody is joined to
+  another man's points.
+- **`ppg.json` counts a game by its stat line, the player card by the snap** (the owner's rule of Dec 21). 98 of the 464 have another
+  number of games there. Among the 85 men at 12+ points this season, where the number is used, one moves by more than 0.2: Ollie Gordon
+  II, 12.0 against 11.0. The next-year table and formula were counted the same way as `ppg.json`, so they fit it. To bring in line when those are
+  rebuilt in the spring; no change before.
