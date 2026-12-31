@@ -2278,7 +2278,7 @@
         if (!d || !d.body) return;
         const measure = () => resizeBucketsFrame(d.body.getBoundingClientRect().height);
         measure();
-        if ('ResizeObserver' in window) new ResizeObserver(measure).observe(d.body);
+        if ('ResizeObserver' in window) new ResizeObserver(measure).observe(d.body, { box: 'border-box' });
         fr.contentWindow.addEventListener('load', measure);
       } catch (e) { /* cross-origin: rely on postMessage height below */ }
     }
@@ -2362,7 +2362,7 @@
       try { fr.contentDocument.documentElement.classList.toggle('dark', dark); fr.contentDocument.documentElement.classList.toggle('light', !dark); } catch (e) {}
       // the frame grows with its list, so the page scrolls instead of a box inside the page; once it's that tall it has no scroll of its own (draft-board.html, Dec 30)
       // (the body's own height, which shrinks again when a search leaves two cards; one observer per loaded document)
-      try { const d = fr.contentDocument, fit = () => { fr.style.height = Math.max(700, Math.ceil(d.body.getBoundingClientRect().height)) + 'px'; }; fit(); d.documentElement.style.overflow = 'hidden'; if (!d.body.dataset.ro) { d.body.dataset.ro = '1'; new ResizeObserver(fit).observe(d.body); } } catch (e) {}
+      try { const d = fr.contentDocument, fit = () => { fr.style.height = Math.max(700, Math.ceil(d.body.getBoundingClientRect().height)) + 'px'; }; fit(); d.documentElement.style.overflow = 'hidden'; if (!d.body.dataset.ro) { d.body.dataset.ro = '1'; new ResizeObserver(fit).observe(d.body, { box: 'border-box' }); } } catch (e) {}
     }
     const TRADE_TABS = ['calc', 'chart', 'trades'];
     function lastTradeTab() { try { const t = localStorage.getItem('dtv_trade_tab'); return TRADE_TABS.includes(t) ? t : 'calc'; } catch (e) { return 'calc'; } }
@@ -2493,6 +2493,7 @@
 
     // Embedded pages may post { type: 'dtc-height', height, frame } (draft / report / pros)
     window.addEventListener('message', e => {
+      if (e.origin === location.origin && e.data && e.data.type === 'dtc-trades-up') { syncTradesFrameTheme(); return; }   // (Dec 30, Gemini) its cards are drawn before the frame's load event, which waits for the font: size it now, or it scrolls inside a short box until then
       if (e.origin !== location.origin || !e.data || e.data.type !== 'dtc-height') return;
       if (e.data.frame === 'draft') { const fr = document.getElementById('draft-frame'); const n = Math.ceil(Number(e.data.height) || 0); if (fr && n > 200 && Math.abs(parseFloat(fr.style.height) - n) >= 1) fr.style.height = `${n}px`; }
       else if (e.data.frame === 'report') { const fr = document.getElementById('report-frame'); const n = Math.ceil(Number(e.data.height) || 0); if (fr && n > 200 && Math.abs(parseFloat(fr.style.height) - n) >= 1) fr.style.height = `${n}px`; }
