@@ -37,3 +37,20 @@ So at receiver and tight end a real point a game would almost surely be seen; at
 
 ## Seen before the run
 J80's result for running backs (so I expect something at quarterback, where the next man simply starts). The counts by place and the trials above. Self-test `check.py`: 19 of 19.
+
+## Result (Dec 31 2026, once, commit 5c22b57a; out/)
+12,709 player-weeks of 1,015 free men, Weeks 4-13 of 2016-2025. Points are PPR a team game over his team's next four.
+
+| | Beyond his usage, against calm teams | Low end | Seasons | Verdict | What he scored | A useful month |
+|---|---|---|---|---|---|---|
+| QB | **+2.63** | +1.22 | 9 of 9 | passes | 5.7 (usage said 3.3) | 8% at 15+ |
+| WR | **+0.62** | +0.03 | 9 of 10 | passes, barely | 4.1 (3.6) | 9% at 10+ |
+| TE | **+0.56** | +0.11 | 8 of 10 | passes | 3.2 (2.8) | 9% at 8+ |
+| RB (J80, its own rule) | +2.19 | +0.16 | 7 of 7 | passes | 6.5 (4.3) | 24% at 10+ |
+
+- **All three are true, and only the quarterback's is big.** A free receiver or tight end who moves up still scores 3 to 4 points a game: a yes to "does he gain", a no to "should I pick him up". The running back is the pick-up.
+- The quarterback's 5.7 is over all four of his team's games, the starter's return included.
+- Receivers against the next man on calm teams alone: +0.40; tight ends +0.46. Part of the +0.6 is that the next man on any chart beats men further down with the same usage.
+- Where the chart's next man wasn't the free man with the most recent snaps, neither was clearly better (receivers 3.7 against 4.3 points in 86 team-weeks, tight ends 2.2 against 3.2 in 34, quarterbacks 9.7 against 3.9 in 4). No rule on it.
+
+**What follows** (January, the owner's say): the line says what the step up is worth: "Next up: X. Backs in this spot score about 2 points a game more than their usage says, quarterbacks 2.6, receivers and tight ends half a point." Whether it goes into the order of the free-agent list is a new look (J101 found that the order of the list hardly touches a lineup).
