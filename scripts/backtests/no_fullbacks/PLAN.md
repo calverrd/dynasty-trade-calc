@@ -2,7 +2,7 @@
 
 Filed Dec 31 2026 with its code, before the run.
 
-The owner decided on Dec 11 to "take fullbacks out of the RB sample at the February pre-draft refresh, not mid-season" (NOTES, R37-02). That refresh was of the old models, which are dropped (Dec 30), and the decision never reached the 2.0 plan. Prospects 2.0 learns its late-round odds from 189 Day 3 backs, 11 of them fullbacks who were never going to carry the ball.
+The owner decided on Dec 11 to "take fullbacks out of the RB sample at the February pre-draft refresh, not mid-season" (NOTES, R37-02). That refresh was of the old models, which are dropped (Dec 30), and the decision never reached the 2.0 plan. Prospects 2.0 learns its odds for late picks from 189 Day 3 backs, 11 of them fullbacks who were never going to carry the ball.
 **A fullback:** listed FB in the Combine file or in the league's player file. The eleven are named in lab.py. For a new class it is what the Combine lists him as.
 
 ## The rule

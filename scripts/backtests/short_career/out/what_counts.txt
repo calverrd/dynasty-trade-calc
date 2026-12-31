@@ -1,0 +1,14 @@
+386 receivers of 2011-2023 with college seasons on file, counts only. Short career: the site 263, the right count 215. If a season needed at least
+  2 games with a touch: 224 short; 9 differ from the right count, 49 from the site's
+  3 games with a touch: 230 short; 15 differ from the right count, 45 from the site's
+  5 games with a touch: 239 short; 24 differ from the right count, 36 from the site's
+The 53 the site called short and the right count doesn't: 30 have four seasons of 5 or more games with a touch, 39 of 3 or more, 44 of 2 or more; the other 9 have a season of a single game in their four:
+  Niles Paul (2011, pick 155): 2007: 1, 2008: 13, 2009: 14, 2010: 12
+  Ryan Whalen (2011, pick 167): 2007: 1, 2008: 12, 2009: 12, 2010: 11
+  Marvin Jones (2012, pick 166): 2008: 1, 2009: 13, 2010: 12, 2011: 13
+  Toney Clemons (2012, pick 231): 2007: 1, 2008: 7, 2010: 12, 2011: 12
+  Quincy Enunwa (2014, pick 209): 2010: 1, 2011: 11, 2012: 14, 2013: 12
+  Kolby Listenbee (2016, pick 192): 2012: 1, 2013: 2, 2014: 13, 2015: 10
+  Cody Core (2016, pick 199): 2012: 1, 2013: 3, 2014: 13, 2015: 12
+  Alec Pierce (2022, pick 53): 2018: 1, 2019: 12, 2020: 6, 2021: 14
+  Cedric Tillman (2023, pick 74): 2018: 1, 2019: 3, 2021: 12, 2022: 6

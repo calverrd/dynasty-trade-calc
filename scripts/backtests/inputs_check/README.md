@@ -34,6 +34,11 @@ Dec 31 2026. The owner, Dec 30: "Those are the kinds of things we need to be cat
 
 **Forties of 2011 and 2012 are another time than the archive's** for 70 men (ours are about a tenth faster: hand times, by the look of it). No live odds read the time itself, only whether there is one; a lab that does should leave those two classes out or say so.
 
+## The class of 2027
+Its shares were held against this season's play-by-play: backs and tight ends agree once the games a man missed are allowed for. Two things to mend in January:
+- **Nicknames.** `rec_share_current` and `te_yard_share` (scripts/predraft/rbte_model.py) look a man up under our spelling only, so one listed by another name in the college files gets no share and is filled with the middle back's. Four backs: Daylan "Hollywood" Smothers (181st on the board; 4.3% of the catches in his six games at Texas), and three not on it, Tre (Quintrevion) Wisner, Matt (Matthew) Fuller and Cam (Camryn) Edwards. Try `sync_boards.ALIAS` both ways, and add these.
+- **Receivers' short career** is still the site's count for this class (`short_career/PLAN.md`, last section).
+
 ## The result itself: what is a game? (`label.py`)
 The owner settled this on Dec 21: a back, receiver or tight end has played when he had an offensive snap, with or without a stat line. JANUARY_PROCESS section 1 has it, for the labels of the old models. **It never reached the 2.0 plan:** both 2.0 models still count a game when he has a stat line, so a game on the field without a touch is left out of his average, and a tackle on a kick counts as one.
 - **No hit changes at the marks the pages lead with**, for either model: receivers and backs at 14+, tight ends at 12+ (classes 2011-2023, Years 1-3; 2011-2022, Years 2-4). The average itself moves by half a point or more for 64 of 411 receivers, 26 of 283 backs and 59 of 183 tight ends, nearly all of them far below the marks. At the low marks (6 to 10) up to 7 change at a position.
