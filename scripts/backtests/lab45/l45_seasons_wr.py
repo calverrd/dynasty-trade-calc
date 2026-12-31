@@ -30,7 +30,7 @@ a = 'df.to_csv(f"{OUT}/predraft_dataset.csv", index=False)\n'
 assert src.count(a) == 1
 src = src.replace(a, a + 'pickle.dump(SEASONS45, open(OUT45, "wb")); print("saved", len(SEASONS45), "WRs"); raise SystemExit(0)\n', 1)
 os.chdir(root)
-g = {"__name__": "__main__", "CACHE45": cache, "SEASONS45": {}, "OUT45": os.path.join(os.path.dirname(os.path.abspath(__file__)), "seasons45_wr.pkl"),
+g = {"__name__": "__main__", "__file__": os.path.join(os.path.abspath(root), "scripts", "predraft", "build.py"), "CACHE45": cache, "SEASONS45": {}, "OUT45": os.path.join(os.path.dirname(os.path.abspath(__file__)), "seasons45_wr.pkl"),
      "pickle": pickle, "urllib": urllib}
 try:
     exec(compile(src, "build.py(lab45)", "exec"), g)

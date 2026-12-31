@@ -33,6 +33,9 @@ import pandas as pd
 from scipy.stats import spearmanr
 from sklearn.linear_model import Ridge
 
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import model_facts   # noqa: E402  (the marks, from model-facts.js: this model's own set, "one")
+
 ROOT = sys.argv[1] if len(sys.argv) > 1 else "."
 P = lambda *a: os.path.join(ROOT, *a)
 SPEC = {
@@ -97,7 +100,7 @@ def main():
         R["pb"] = R.pb.clip(lower=0)
         S["pb"], S["pick"] = R.loc[S.index, "pb"], base.clip(lower=0)
         S["odds"] = S[sp["odds"]].astype(float)
-        head = 14 if pos == "WR" else d.get("head", 14)
+        head = d.get("head") or model_facts.facts("one", "prospect")[pos]["hit"]   # the receivers' file names no mark of its own
         bands = []
         for lo, hi in BANDS:
             g = S[(S.pb >= lo) & (S.pb < hi)]

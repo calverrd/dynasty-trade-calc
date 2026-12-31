@@ -65,7 +65,7 @@ def run(raw, real=None):
             src = src.replace(a, b)
         src += '\n_s = pd.concat([order(dp, 0, "sf").assign(fmt="sf"), order(dp, QB_SHIFT, "1qb").assign(fmt="1qb")]); _s["out"] = [outcome(r, TE_PREM) for r in _s.itertuples(index=False)]; _s.to_csv(OUT + ".order.csv", index=False)\n'
         json.dump(real, open(os.path.join(d, "real.json"), "w"))
-    open(f, "w").write(src); r = subprocess.run([sys.executable, f, os.path.abspath(raw), out, os.path.join(d, "r.txt"), os.path.join(d, "real.json")], capture_output=True, text=True)
+    open(f, "w").write(src); r = subprocess.run([sys.executable, f, os.path.abspath(raw), out, os.path.join(d, "r.txt"), os.path.join(d, "real.json")], capture_output=True, text=True, env=dict(os.environ, PYTHONPATH=os.pathsep.join([os.path.join(REPO, "scripts"), os.environ.get("PYTHONPATH", "")])))   # model_facts.py
     if r.returncode: sys.exit(r.stdout[-800:] + r.stderr[-2000:])
     return json.load(open(out)), (pd.read_csv(out + ".order.csv") if real is not None else None)
 

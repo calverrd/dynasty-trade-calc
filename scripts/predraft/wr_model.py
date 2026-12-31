@@ -27,8 +27,9 @@ P = lambda *a: os.path.join(ROOT, *a)
 CACHE = os.environ.get("WRM_CACHE", P(".cache", "cfb"))
 SDV = "https://github.com/sportsdataverse/sportsdataverse-data/releases/download"
 # tier cuts 70 / 40 / 20 / 10: NUMBERS.md N53, no source (R30)
-TIERS = [dict(name="Blue Chip", min=70, max=100), dict(name="Cornerstone", min=40, max=70), dict(name="Contributor", min=20, max=40),
-         dict(name="Upside", min=10, max=20), dict(name="Longshot", min=0, max=10)]
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import model_facts   # noqa: E402  (the marks and tier lines, from model-facts.js: this model's own set, "one", whatever the pages go by)
+TIERS = model_facts.tiers("one", "prospect", "WR")
 COLS = ["log_rank", "early_declare", "eb"]
 FIELDS = ["n", "yr", "pk", "rd", "rk", "ed", "bo", "eb", "p14", "p12", "tier", "b2s", "up", "safe", "oof", "bsp", "st", "bd", "sc", "sc6", "ht", "wt"]
 NFLV = "https://github.com/nflverse/nflverse-data/releases/download"

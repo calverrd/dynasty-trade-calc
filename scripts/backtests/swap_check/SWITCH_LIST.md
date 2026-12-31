@@ -2,7 +2,12 @@
 
 Owner, Dec 30 2026: "Since the 2.0 prospect models and 2.0 rookie models are basically done, can't everything be switched over and updated once week 18 is over?" and "there will be a lot of things that need to be switched over from the new models (player cards, draft board, etc)".
 
-It goes with JANUARY_PLAN step 5. `readers.py` finds every reader in the code and fails if one isn't in the tables below, or if a row's reader is gone. Run it again the day of the switch: pages change until then. 113 readers on Dec 30.
+It goes with JANUARY_PLAN step 5. `readers.py` finds every reader in the code and fails if one isn't in the tables below, or if a row's reader is gone. Run it again the day of the switch: pages change until then. 116 readers on Dec 30, with `one-place` in.
+
+## The marks, tier lines, years and words: one line (Dec 30, branch `one-place`)
+They are set once, in `model-facts.js`, for the original models and for 2.0. On the day: put `"two"` for `prospect`, `rookie`, `pick` and `season` in its `use` line, in the same commit as the files behind them. `young` stays `"one"` (gap 1).
+`check_facts_pages.mjs` tries that on every run: no page error and no old mark, line or year left (it turns `young` too). `check_facts.py` fails while the data files and the `use` line disagree, or a page types in a copy.
+What it does **not** do: sentences that say "any season so far" where 2.0 means the average of his best two (`best`, `years` are in the file; the sentences aren't written yet), the six gaps below, and the lines in `KEEP`, which stay as they are for the reason given there.
 
 ## What the list showed: six things that aren't a swap of files
 "One season at the mark" becomes "the best two seasons, averaged", and Years 2-3 become Years 2-4. Where the site only shows a number, it follows. Where it has a rule built on the number, it doesn't.
@@ -44,6 +49,7 @@ Also: Prospects 2.0 has no refresh job. Prospects works the odds out itself at a
 | `index.html · lifeStage` | Which odds a man gets: before the NFL, Years 1-3, veteran, 'already hit' | Years 2-4 end a year later, and one season at the mark is no longer a hit: gap 2 |
 | `index.html · youngOdds` | The one number everything below asks for | 'Already hit = 100%': gap 2. Labels |
 | `index.html · y2By` | Finds his Year 2-3 row by name | Follows |
+| `index.html · yw` | The words for the years his odds count: a rookie's, or a second- or third-year man's | Follows: both sets of words are in `model-facts.js` |
 | `index.html · modelRow` | Finds his prospect row by name | Follows |
 | `index.html · y2Live` | Tooltip: this season's points a game behind the live odds | Gap 1; words |
 | `index.html · y2HitTxt` | Card: 'Had a 14+ season in Year 2' | Gap 2; words |
@@ -152,6 +158,8 @@ Also: Prospects 2.0 has no refresh job. Prospects works the odds out itself at a
 | `tests/site/check_card.mjs` |  | Follow their page |
 | `tests/site/check_data.py` |  | Follow their page |
 | `tests/site/check_draft_board.mjs` |  | Follow their page |
+| `tests/site/check_draft_night.mjs` |  | Follow their page |
+| `tests/site/check_facts.py` |  | `data()` compares the original files with set "one" and 2.0's with set "two": follows |
 | `tests/site/check_ktc_names.mjs` |  | Follow their page |
 | `tests/site/check_moments.mjs` |  | Follow their page |
 | `tests/site/check_new_year.mjs` |  | Follow their page |

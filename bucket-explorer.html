@@ -28,6 +28,7 @@
 <link rel="stylesheet" href="./newlook.css">
 <script src="./newlook.js"></script>
 <script src="./tidy-frames.js"></script>
+<script src="./model-facts.js"></script>   <!-- the hit marks, tier lines and years every page says them by -->
 
   <style>
     body {
@@ -259,7 +260,7 @@
       <details class="pt-2 border-t border-slate-200/80 dark:border-slate-800/80 text-xs sm:text-sm">
         <summary class="cursor-pointer font-bold text-slate-700 dark:text-slate-200">How to use this tab</summary>
         <ul class="list-disc pl-5 mt-2 space-y-1.5 text-slate-600 dark:text-slate-300 leading-relaxed">
-          <li><strong>Prospect Model (top):</strong> every WR, RB, TE and QB drafted since 2011, in tiers by his pre-draft chance of a hit season (WR 14+, RB 15+, TE 12+ at 1.5 TEP, QB 20+ PPG). Switch position with the WR / RB / TE / QB buttons; each one lists its inputs under the title. The table under the chart shows one draft class, or one tier, across all four positions. Tap a tier name for all its players, or any number for the players behind it. Use Draft class to pick any range; the newest classes (and the upcoming class, graded on projected draft capital until the draft) are listed in the tiers but never counted in the rates.</li>
+          <li data-mf><strong>Prospect Model (top):</strong> every WR, RB, TE and QB drafted since 2011, in tiers by his pre-draft chance of a hit season (WR {prospect.hit.WR}+, RB {prospect.hit.RB}+, TE {prospect.hit.TE}+ at 1.5 TEP, QB {prospect.hit.QB}+ PPG). Switch position with the WR / RB / TE / QB buttons; each one lists its inputs under the title. The table under the chart shows one draft class, or one tier, across all four positions. Tap a tier name for all its players, or any number for the players behind it. Use Draft class to pick any range; the newest classes (and the upcoming class, graded on projected draft capital until the draft) are listed in the tiers but never counted in the rates.</li>
           <li><strong>Compare players:</strong> two to four players side by side, any positions.</li>
           <li><strong>Find a player:</strong> the search bar at the top and the search box on the Prospect Model chart both cover every modeled player (2011 on, plus the upcoming class).</li>
           <li><strong>With your league loaded,</strong> players in a tier's list and on a player's card show who owns them and an <strong>Offer</strong> button that opens the trade calculator with a fair package.</li>
@@ -395,6 +396,10 @@
   <script>
   (function () {
     'use strict';
+    // the hit marks, tier lines and years, said from the one file every page reads (model-facts.js). If that file doesn't load, the words go missing and nothing else does
+    const MF = window.modelFacts || { v: () => '', across: () => '', byTiers: () => '', tierText: () => '', range: () => '', ever: () => false, own: (k, p, x) => (x === 'marks' || x === 'b2m' ? [] : null), lines: () => [], at: () => ({}), tones: () => ({}), fill() {}, TIERS: [], POS: [] }, mf = MF.v;
+    MF.fill(document);
+    const yw = (y, w) => mf(`${y && y.yr < ((Y2C.data && Y2C.data.season) || 0) ? 'young' : 'rookie'}.${w}`);   // the years his odds count, in words: a rookie's, or a second- or third-year man's
 
     // Running inside index.html's "Profile Buckets" iframe?
     const EMBEDDED = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
@@ -406,25 +411,25 @@
       QB: {
         label: 'QB (6 PT/TD)',
         short: 'QB',
-        nearLbl: '16+ PPG',
-        hitLbl: '20+ PPG',
-        eliteLbl: '24+ PPG',
+        nearLbl: `${mf('season.starter.QB')}+ PPG`,
+        hitLbl: `${mf('season.hit.QB')}+ PPG`,
+        eliteLbl: `${mf('season.elite.QB')}+ PPG`,
         badgeCls: 'bg-rose-100 dark:bg-rose-500/20 text-rose-800 dark:text-rose-200 border border-rose-300 dark:border-rose-500/35',
       },
       RB: {
         label: 'RB',
         short: 'RB',
-        nearLbl: '12+ PPG',
-        hitLbl: '15+ PPG',
-        eliteLbl: '18+ PPG',
+        nearLbl: `${mf('season.starter.RB')}+ PPG`,
+        hitLbl: `${mf('season.hit.RB')}+ PPG`,
+        eliteLbl: `${mf('season.elite.RB')}+ PPG`,
         badgeCls: 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-500/35',
       },
       WR: {
         label: 'WR (Size-Adjusted)',
         short: 'WR',
-        nearLbl: '12+ PPG',
-        hitLbl: '14+ PPG',
-        eliteLbl: '16+ PPG',
+        nearLbl: `${mf('season.starter.WR')}+ PPG`,
+        hitLbl: `${mf('season.hit.WR')}+ PPG`,
+        eliteLbl: `${mf('season.elite.WR')}+ PPG`,
         superEliteLbl: '18+ PPG',
         badgeCls: 'bg-sky-100 dark:bg-sky-500/20 text-sky-800 dark:text-sky-200 border border-sky-300 dark:border-sky-500/35',
       },
@@ -433,8 +438,8 @@
         short: 'TE',
         nearLbl: null,       // TE: hit or bust only (no near-hit tier)
         noNear: true,
-        hitLbl: '12+ PPG',
-        eliteLbl: '17+ PPG',
+        hitLbl: `${mf('season.hit.TE')}+ PPG`,
+        eliteLbl: `${mf('season.elite.TE')}+ PPG`,
         badgeCls: 'bg-amber-100 dark:bg-amber-500/20 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-500/35',
       }
     };
@@ -881,9 +886,9 @@
           kpi(f1(so), 'Tier starter only', 'text-amber-700 dark:text-amber-400', 'Share whose best season cleared the lower mark but not the hit mark'),
           kpi(f1(bu), 'Tier bust', 'text-rose-600 dark:text-rose-400', 'Share with neither'));
         const y2 = y && y2Over(p) ? `<div class="rounded-lg border border-emerald-200 dark:border-emerald-500/30 bg-white dark:bg-slate-900 px-3 py-2 text-xs">
-            <b class="text-slate-900 dark:text-white">Years 2–3:</b> ${y.best > 0 ? `best season <b class="${y.best >= y.mark ? 'text-emerald-700 dark:text-emerald-300' : ''}">${y.best.toFixed(1)} PPG</b>${esc(y.unit || '')} (8+ games)${y.best >= y.mark ? `, a ${y.mark}+ hit` : `, no ${y.mark}+ season`}` : 'no season of 8+ games'}${y.now != null ? `<span class="text-slate-500 dark:text-slate-400"> · his odds were ${Math.round(y.now)}% after his rookie year</span>` : ''}</div>`
+            <b class="text-slate-900 dark:text-white">${yw(y, 'yrs')}:</b> ${y.best > 0 ? `best season <b class="${y.best >= y.mark ? 'text-emerald-700 dark:text-emerald-300' : ''}">${y.best.toFixed(1)} PPG</b>${esc(y.unit || '')} (8+ games)${y.best >= y.mark ? `, a ${y.mark}+ hit` : `, no ${y.mark}+ season`}` : 'no season of 8+ games'}${y.now != null ? `<span class="text-slate-500 dark:text-slate-400"> · his odds were ${Math.round(y.now)}% after his rookie year</span>` : ''}</div>`
           : y && y.now != null ? `<div class="rounded-lg border border-emerald-200 dark:border-emerald-500/30 bg-white dark:bg-slate-900 px-3 py-2 text-xs ${y.thin ? 'opacity-70' : ''}">
-            <b class="text-slate-900 dark:text-white">Year 2–3 odds:</b> <b class="text-emerald-700 dark:text-emerald-300">${Math.round(y.now)}%</b> chance of a ${Y2C.data.pos[p.pos].mark}+ PPG season in Year 2 or 3${y.now12 != null ? ` · ${Y2C.data.pos[p.pos].starter}+ ${Math.round(y.now12)}%` : ''}${y.proj != null ? ` · projected ${y.proj.toFixed(1)} PPG` : ''}${y.tier && !y.thin ? ` · tier ${esc(y.tier)}` : ''}
+            <b class="text-slate-900 dark:text-white">${yw(y, 'name')}:</b> <b class="text-emerald-700 dark:text-emerald-300">${Math.round(y.now)}%</b> chance of a ${Y2C.data.pos[p.pos].mark}+ PPG season in ${yw(y, 'or')}${y.now12 != null ? ` · ${Y2C.data.pos[p.pos].starter}+ ${Math.round(y.now12)}%` : ''}${y.proj != null ? ` · projected ${y.proj.toFixed(1)} PPG` : ''}${y.tier && !y.thin ? ` · tier ${esc(y.tier)}` : ''}
             <span class="text-slate-500 dark:text-slate-400"> · ${y2Live(y) || `${y.gp} of ${y.k} rookie games${y.ppg != null ? `, ${y.ppg.toFixed(1)} PPG` : ''}`}${y.thin ? ' · thin: 5 or fewer rookie games' : ''}${y.s2on && y.now12 != null ? ` · the ${Y2C.data.pos[p.pos].starter}+ odds are from the end of his rookie year` : ''}</span></div>` : '';
         // (NUMBERS.md N113) a rate from fewer than 15 players is faded / tagged "small sample"
         el.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2">
@@ -1197,7 +1202,7 @@
     // (Dec 23, J27) his third season is over: the file's last_done, the Tuesday after Week 18, is his Year 3. His odds end with it, as on the hub (lifeStage), and
     // what he did takes their place; without this the page showed the odds from the end of his rookie year again (Marvin Harrison Jr.: 79%)
     const y2Over = p => p.year + 2 <= (Number(Y2C.data?.last_done) || 0);
-    const y2Res = y => (y.best > 0 ? `best Year 2–3 season ${y.best.toFixed(1)} PPG${y.unit || ''}` : 'no season of 8+ games in Years 2–3');
+    const y2Res = y => (y.best > 0 ? `best ${yw(y, 'yr')} season ${y.best.toFixed(1)} PPG${y.unit || ''}` : `no season of 8+ games in ${yw(y, 'yrs')}`);
     // Years 1-3 (this season's rookies and the two classes before them), as the hub; older classes have played Years 2-3
     function y2Find(p) { if (p.year < (Y2C.data?.season ?? 0) - 2) return null; for (const k of nameKeys(p.name)) { const x = Y2C.by.get(`${p.pos}|${p.year}|${k}`); if (x) return x; } return null; }
     // (Dec 14, Gemini's confirmation pass PB-C1) every live row reads its own season, never the rookie year beside a live
@@ -1272,7 +1277,7 @@
       // (Dec 14) labels only: which number a TE ranks on, and live vs rookie-end, are open questions (NOTES).
       // (Dec 14, Gemini's follow-up PB-F3) a QB who sat as a rookie has no rookie-end odds (now12 null): his number is the
       // live Year 2 one, so the tag and title say live, not "0g" and "as of the end of his rookie year"
-      if (d.y2 && d.y2.now != null && !d.y2.settled && d.y2.yr >= (Y2C.data?.season ?? 0) - 1) return { cohort: 'rookie', p: d.y2.now12 ?? d.y2.now, tag: `Year 2–3 odds · ${d.y2.now12 == null && d.y2.s2on ? 'live' : d.y2.gp + 'g'}${d.y2.thin ? ' · thin' : ''}${d.y2.fin ? ' · final' : ''}`, view: `${d.y2.now12 != null ? (d.y2.starter ?? 12) : (d.y2.mark ?? 12)}+ PPG in Year 2 or 3${d.y2.s2on ? (d.y2.now12 != null ? ', as of the end of his rookie year' : ', live') : ''}`, y2: true };   // (Dec 9) QB: now12 is the 16+ starter mark
+      if (d.y2 && d.y2.now != null && !d.y2.settled && d.y2.yr >= (Y2C.data?.season ?? 0) - 1) return { cohort: 'rookie', p: d.y2.now12 ?? d.y2.now, tag: `${yw(d.y2, 'name')} · ${d.y2.now12 == null && d.y2.s2on ? 'live' : d.y2.gp + 'g'}${d.y2.thin ? ' · thin' : ''}${d.y2.fin ? ' · final' : ''}`, view: `${d.y2.now12 != null ? (d.y2.starter ?? 12) : (d.y2.mark ?? 12)}+ PPG in ${yw(d.y2, 'or')}${d.y2.s2on ? (d.y2.now12 != null ? ', as of the end of his rookie year' : ', live') : ''}`, y2: true };   // (Dec 9) QB: now12 is the 16+ starter mark
       // (Dec 14, Gemini's confirmation pass PB-C3) never on pre-draft odds from Year 3 on: a 2024 QB's file row has no
       // Years 1-3 result until Year 3 ends (wm.settled false), so he ranked on his pre-draft odds after two NFL seasons
       // (J.J. McCarthy 46% above Bo Nix 38%). He now falls through to the veterans, where QBs aren't ranked (January, D2).
@@ -1290,7 +1295,7 @@
         if (hp['8'] != null && (g8 == null || g8 >= 2)) { model = hp['8']; view = 'Games 1–8'; games = g8; wk = '8'; }
         else if (hp['4'] != null && (g4 == null || g4 >= 2)) { model = hp['4']; view = pos === 'WR' ? 'Weeks 1–4' : 'Games 1–4'; games = g4; wk = '4'; }
         const he = d.tr?.he || d.sg?.he || {};
-        if (model == null && pos === 'WR' && d.wm) return { cohort: 'rookie', p: d.wm.p12, tag: `pre-draft model · ${d.wm.tier}`, view: 'WR Prospect Model (draft capital + early breakout): 12+ PPG in any season', el: Math.floor(d.wm.p14), pre: true };
+        if (model == null && pos === 'WR' && d.wm) return { cohort: 'rookie', p: d.wm.p12, tag: `pre-draft model · ${d.wm.tier}`, view: `WR Prospect Model (draft capital + early breakout): ${mf('prospect.second.WR')}+ PPG in any season`, el: Math.floor(d.wm.p14), pre: true };
         if (model == null) return { cohort: 'rookie', why: 'no model odds yet (needs 2+ games)' };
         const thin = games != null && games < 6;
         const tag = `${games != null ? games + 'g' : view}${thin ? ' · thin' : ''}${d.soph ? ' · rookie yr' : ''}`;
@@ -1398,17 +1403,17 @@
       let h = '';
       if (cohorts.length === 1 && ranked.length >= 2) {
         h += list(ranked, cohorts[0] === 'rookie'
-          ? (`Ranked by Year 2–3 starter odds (chance of a starter season in Year 2 or 3${y2MarkTxt('starter') ? ': ' + y2MarkTxt('starter') : ''}; a Year 2 or 3 player’s are from the end of his rookie year) once he has 2+ NFL games; before that by his Prospect Model odds at its lower mark (“pre-draft model”).`)
+          ? (`Ranked by ${mf('rookie.yr')} starter odds (chance of a starter season in ${mf('rookie.or')}${y2MarkTxt('starter') ? ': ' + y2MarkTxt('starter') : ''}; a ${mf('young.or')} player’s are from the end of his rookie year) once he has 2+ NFL games; before that by his Prospect Model odds at its lower mark (“pre-draft model”).`)
           : 'Ranked by the chance of 12+ PPG again next season (the hub\'s next-year odds: the age table, or the WR formula for a WR without a SELL badge).');
       } else if (ranked.length) {
         const rk = ranked.filter(x => x.o.cohort === 'rookie'), vt = ranked.filter(x => x.o.cohort === 'vet');
         if (rk.length && vt.length) h += `<p class="text-[11px] text-amber-700 dark:text-amber-300 pb-1">Rookies and veterans answer different questions (breakout in Years 1–3 vs 12+ again next season), so they aren't ranked against each other.</p>`;
-        if (rk.length) h += list(rk, `Rookies / second-years: Year 2–3 starter odds${y2MarkTxt('starter') ? ` (${y2MarkTxt('starter')})` : ''}, or the Prospect Model before 2+ NFL games`);
+        if (rk.length) h += list(rk, `Rookies / second-years: ${mf('rookie.yr')} starter odds${y2MarkTxt('starter') ? ` (${y2MarkTxt('starter')})` : ''}, or the Prospect Model before 2+ NFL games`);
         if (vt.length) h += list(vt, 'Veterans: chance of 12+ PPG again next season');
       }
       { const pre = ranked.filter(x => x.o.pre), preQB = pre.some(x => x.d.p.pos === 'QB'), preSk = pre.some(x => x.d.p.pos !== 'QB');
-        if (preSk) h += `<p class="text-[10px] text-slate-500 dark:text-slate-400 pt-1">"pre-draft model" (WR / RB / TE): no NFL games yet (or under 2), so he's ranked by the Prospect Model's 12+ odds (a 12+ season at any point), a different question from Year 2–3 odds: compare those two with care.</p>`;
-        if (preQB) h += `<p class="text-[10px] text-slate-500 dark:text-slate-400 pt-1">"pre-draft model" (QB): until he has 2 NFL games a QB is ranked by the Prospect Model's 16+ odds in Years 1–3${preSk || ranked.some(x => x.o.y2) ? ', a different question from Year 2–3 odds' : ''}; after that by his Year 2–3 odds, like the other positions.</p>`; }   // (patch 93 review) QBs have had Year 2–3 odds since Dec
+        if (preSk) h += `<p class="text-[10px] text-slate-500 dark:text-slate-400 pt-1">"pre-draft model" (WR / RB / TE): no NFL games yet (or under 2), so he's ranked by the Prospect Model's ${mf('prospect.second.WR')}+ odds (a ${mf('prospect.second.WR')}+ season at any point), a different question from ${mf('rookie.name')}: compare those two with care.</p>`;
+        if (preQB) h += `<p class="text-[10px] text-slate-500 dark:text-slate-400 pt-1">"pre-draft model" (QB): until he has 2 NFL games a QB is ranked by the Prospect Model's ${mf('prospect.second.QB')}+ odds in Years 1–3${preSk || ranked.some(x => x.o.y2) ? `, a different question from ${mf('rookie.name')}` : ''}; after that by his ${mf('rookie.name')}, like the other positions.</p>`; }   // (patch 93 review) QBs have had Year 2–3 odds since Dec
       if (unranked.length) h += `<p class="text-[11px] text-slate-500 dark:text-slate-400 pt-1">Not ranked: ${unranked.map(x => `${esc(x.d.p.name)} (${esc(x.o.why)})`).join('; ')}.</p>`;
       if (m) h += `<p class="text-[10px] text-slate-500 dark:text-slate-400 pt-1">Market: ${esc(m.label)} · ${m.fmt}${m === CMP.hub ? ` — the calculator's own values for ${m.league ? esc(m.league) : 'your league'}` : ` · 1 PPR (KTC and the daily <a href="https://fantasycalc.com" target="_blank" rel="noopener" class="underline">FantasyCalc</a> cache${m.updated ? `, ${new Date(m.updated).toLocaleDateString()}` : ''})`}. Market rank is by that one value. "Cheap" / "priced above" compare it with the odds rank in this group.</p>`;
       return h ? cmpStrip('Ranking', h) : '';
@@ -1424,7 +1429,7 @@
       const fmtSel = document.getElementById('cmpMktFmt');
       if (fmtSel) fmtSel.classList.toggle('hidden', !CMP.market || !!CMP.hub);   // inside the hub the league sets the format
       const players = CMP.ids.map(id => (id ? PLAYER_BY_ID.get(id) : null)).filter(Boolean);
-      if (!players.length) { out.innerHTML = `<p class="text-xs text-slate-500 dark:text-slate-400">Pick two to four players. Model odds show right away; usage, draft-slot history and Year 2–3 odds load the first time.</p>`; return; }
+      if (!players.length) { out.innerHTML = `<p class="text-xs text-slate-500 dark:text-slate-400">Pick two to four players. Model odds show right away; usage, draft-slot history and ${mf('rookie.name')} load the first time.</p>`; return; }
       if (!CMP.extra) {
         out.innerHTML = `<div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 py-3"><span class="inline-block w-3.5 h-3.5 rounded-full border-2 border-sky-500 border-t-transparent animate-spin"></span>Loading usage, draft history and age curves (first time only)…</div>`;
         await cmpLoadExtras();
@@ -1439,7 +1444,7 @@
       const head = d => `<div class="flex flex-wrap items-center gap-1.5"><span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold ${POS_META[d.p.pos].badgeCls}">${d.p.pos}</span><span class="font-extrabold text-slate-900 dark:text-white text-[13px] sm:text-sm leading-tight" style="overflow-wrap:anywhere">${esc(d.p.name)}</span></div>
         <div class="text-[11px] text-slate-500 dark:text-slate-400">${d.p.year} class${d.tr && d.tr.rd != null ? ` · Rd ${d.tr.rd} · #${d.tr.pk}${d.wrRank ? ` · WR${d.wrRank}` : ''}` : d.tr ? ' · undrafted' : ''}${d.tr?.tm ? ` · ${esc(d.tr.tm)}` : ''}</div>
         ${d.wm ? `<button type="button" data-wrm-tier="${esc(d.wm.tier)}" data-wrm-pos="${d.p.pos}" class="mt-1 max-w-full text-[11px] font-bold px-1.5 sm:px-2 py-0.5 rounded-md ${WRM_CLS[d.wm.tier]} hover:underline cursor-pointer text-left" style="overflow-wrap:anywhere" title="${d.p.pos} Prospect Model tier: tap for its players">${esc(d.wm.tier)} · ${Math.floor(d.wm.p14 + 1e-9)}% ${wrmCfg(d.p.pos).head}+</button>` : ''}
-        ${d.y2 && y2Over(d.p) ? `<div class="mt-1 text-[11px] font-bold ${d.y2.best >= d.y2.mark ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-500 dark:text-slate-400'}" title="His Years 2 and 3 are over: this is what he did in them">${esc(y2Res(d.y2).replace(/^./, c => c.toUpperCase()))}</div>` : d.y2 && d.y2.now != null ? `<div class="mt-1 text-[11px] font-bold ${d.y2.thin ? 'text-slate-400' : 'text-blue-700 dark:text-blue-300'}" title="Year 2–3 hit odds: chance of a ${(Y2C.data?.pos?.[d.p.pos]?.mark ?? 12)}+ PPG season in Year 2 or 3 (Rookies tab)">Year 2–3 odds ${Math.round(d.y2.now)}% ${(Y2C.data?.pos?.[d.p.pos]?.mark ?? 12)}+${d.y2.tier ? ` · tier ${d.y2.tier}` : d.y2.thin ? ' · thin' : ''}</div>` : ''}
+        ${d.y2 && y2Over(d.p) ? `<div class="mt-1 text-[11px] font-bold ${d.y2.best >= d.y2.mark ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-500 dark:text-slate-400'}" title="His ${yw(d.y2, 'and')} are over: this is what he did in them">${esc(y2Res(d.y2).replace(/^./, c => c.toUpperCase()))}</div>` : d.y2 && d.y2.now != null ? `<div class="mt-1 text-[11px] font-bold ${d.y2.thin ? 'text-slate-400' : 'text-blue-700 dark:text-blue-300'}" title="${yw(d.y2, 'yr')} hit odds: chance of a ${(Y2C.data?.pos?.[d.p.pos]?.mark ?? 12)}+ PPG season in ${yw(d.y2, 'or')} (Rookies tab)">${yw(d.y2, 'name')} ${Math.round(d.y2.now)}% ${(Y2C.data?.pos?.[d.p.pos]?.mark ?? 12)}+${d.y2.tier ? ` · tier ${d.y2.tier}` : d.y2.thin ? ' · thin' : ''}</div>` : ''}
         ${d.pm ? `<button type="button" data-wrm-tier="${esc(d.pm.tier)}" data-wrm-pos="${d.p.pos}" class="mt-1 max-w-full text-[11px] font-bold px-1.5 sm:px-2 py-0.5 rounded-md ${WRM_CLS[d.pm.tier]} hover:underline cursor-pointer text-left" title="${d.p.pos} Prospect Model tier">${d.p.pos} model: ${esc(d.pm.tier)} · ${Math.floor(d.pm.p14 + 1e-9)}% ${wrmCfg(d.p.pos).head}+</button>` : ''}
         ${!d.wm && !d.pm ? '<div class="text-[10px] text-slate-400">No model tier yet (no board rank)</div>' : ''}`;
       let h = (N >= 2 ? rankSummary(ds, ex) : '');
@@ -1451,13 +1456,13 @@
       const flo = (d, v) => (d.wm && v != null ? Math.floor(v) : v);
       const lineSafe = cmpBar('Safe', each(d => flo(d, d.safe)), each(d => d.wm ? `${cmpMk(d.wm).sLbl} PPG` : safeLbl(d.p.pos)), samePos);
       const lineUp = cmpBar('Upside', each(d => flo(d, d.up)), each(d => d.wm ? `${cmpMk(d.wm).uLbl} PPG` : upLbl(d.p.pos)), samePos);
-      const lineEl = ds.some(d => d.wm && d.wm.pos === 'QB' && d.wm.pe != null) ? cmpBar('Elite', each(d => d.wm && d.wm.pos === 'QB' ? Math.floor(d.wm.pe) : null), each(d => d.wm && d.wm.pos === 'QB' ? '24+ PPG' : null), samePos) : '';
+      const lineEl = ds.some(d => d.wm && d.wm.pos === 'QB' && d.wm.pe != null) ? cmpBar('Elite', each(d => d.wm && d.wm.pos === 'QB' ? Math.floor(d.wm.pe) : null), each(d => d.wm && d.wm.pos === 'QB' ? `${mf('prospect.top.QB')}+ PPG` : null), samePos) : '';
       const liveY2 = d => !!d.y2 && d.y2.now != null && !y2Over(d.p);   // (J27) odds only while there is a season left to play
-      const lineY2 = ds.some(liveY2) ? cmpBar('Year 2–3 odds', each(d => liveY2(d) ? d.y2.now : null), each(d => liveY2(d) ? `${(Y2C.data?.pos?.[d.p.pos]?.mark ?? 12)}+ in Y2–3${d.y2.thin ? ' · thin' : ''}` : null), samePos) : '';
+      const lineY2 = ds.some(liveY2) ? cmpBar(mf('rookie.name'), each(d => liveY2(d) ? d.y2.now : null), each(d => liveY2(d) ? `${(Y2C.data?.pos?.[d.p.pos]?.mark ?? 12)}+ in ${yw(d.y2, 'tag')}${d.y2.thin ? ' · thin' : ''}` : null), samePos) : '';
       const MODEL_TXT = { WR: 'WR draft slot, early declare, early breakout', RB: 'draft pick, reception share, Combine forty or not (Day 3)', TE: 'draft pick, weight (17+ adds receiving-yard share); 1.5 TEP', QB: 'draft pick, rushing-yard share; 6-pt pass TDs' };
       h += cmpStrip('Prospect Model odds', (up ? lineUp + lineSafe : lineSafe + lineUp) + lineEl + lineY2
         + (anyWm ? `<p class="text-[10px] text-slate-500 dark:text-slate-400 pt-1">Prospect Model odds: chance of a season over each mark (8+ games; any season, QBs in Years 1–3), from ${[...new Set(ds.filter(d => d.wm).map(d => d.p.pos))].map(x => `${x}: ${MODEL_TXT[x]}`).join(' · ')}. Out-of-sample for past classes. Tap the tier for its players.</p>` : '')
-        + (lineY2 ? `<p class="text-[10px] text-slate-500 dark:text-slate-400 pt-1">Year 2–3 odds: chance of a hit season (WR 14+, RB 15+, TE 12+, QB 20+) in Year 2 or 3 (rookie year not counted), updated after every game of his rookie season, then with each game of Years 2 and 3 (from his team's game 4; TE game 8). Same numbers as the Rookies tab.</p>` : '')
+        + (lineY2 ? `<p class="text-[10px] text-slate-500 dark:text-slate-400 pt-1">${mf('rookie.name')}: chance of a hit season (WR ${mf('rookie.hit.WR')}+, RB ${mf('rookie.hit.RB')}+, TE ${mf('rookie.hit.TE')}+, QB ${mf('rookie.hit.QB')}+) in ${mf('rookie.or')} (rookie year not counted), updated after every game of his rookie season, then with each game of ${mf('young.and')} (from his team's game 4; TE game 8). Same numbers as the Rookies tab.</p>` : '')
         + (N >= 2 && !samePos ? `<p class="text-[10px] text-slate-500 dark:text-slate-400 pt-1">Different positions have different PPG bars, so no "leads by" marks.</p>` : ''));
       if (anyWm) {
         const pkTxt = r => r.st === 'proj' ? (r.bd ? `Board #${r.bd} <span class="text-slate-400">(projected)</span>` : 'no rank yet') : r.pk ? `Pick #${r.pk}` : 'Undrafted';
@@ -1488,12 +1493,12 @@
           return `<strong class="${y.thin ? 'opacity-60' : ''}">${Math.round(y.now)}%</strong>${spark(y.v)} <span class="${sub}">(${y2Live(y) || `${y.gp} of ${y.k} games${y.fin ? ', final' : ''}`}${y.thin ? ', thin' : ''})</span>`; };
         const tier = d => { const y = d.y2; if (!hasY2(d)) return '—'; return y.tier ? `<strong>${y.tier}</strong> <span class="${sub}">(A 50%+ · B 25–50 · C 10–25 · D under 10)</span>` : `<span class="${sub}">${y.fin ? 'no tier (5 or fewer games)' : 'locks after Week 18'}</span>`; };
         const ppg = d => d.y2 && d.y2.ppg != null ? `<strong>${d.y2.ppg.toFixed(1)}</strong> <span class="${sub}">rookie PPG${d.y2.unit || ''}</span>` : '—';
-        const outc = d => { const y = d.y2; if (!y) return '—'; if (y.best != null) return `best Year 2–3 <strong>${y.best.toFixed(1)}</strong> ${y.best >= (Y2C.data?.pos?.[d.p.pos]?.mark ?? 12) ? `<span class="text-[10px] font-bold px-1 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">${(Y2C.data?.pos?.[d.p.pos]?.mark ?? 12)}+ hit</span>` : ''}`; if (y.y2 != null) return `Year 2 <strong>${y.y2.toFixed(1)}</strong> <span class="${sub}">· Year 3 pending</span>`; return `<span class="${sub}">pending</span>`; };
+        const outc = d => { const y = d.y2; if (!y) return '—'; if (y.best != null) return `best ${yw(y, 'yr')} <strong>${y.best.toFixed(1)}</strong> ${y.best >= (Y2C.data?.pos?.[d.p.pos]?.mark ?? 12) ? `<span class="text-[10px] font-bold px-1 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">${(Y2C.data?.pos?.[d.p.pos]?.mark ?? 12)}+ hit</span>` : ''}`; if (y.y2 != null) return `Year 2 <strong>${y.y2.toFixed(1)}</strong> <span class="${sub}">· Year 3 pending</span>`; return `<span class="${sub}">pending</span>`; };
         // (Dec 14, Gemini) now12 is the position's starter mark (WR / RB 12+, TE 10+, QB 16+), from the end of his rookie year
         const s12 = d => d.y2 && d.y2.now12 != null ? `<strong>${Math.round(d.y2.now12)}%</strong> <span class="${sub}">${d.y2.starter}+${d.y2.s2on || y2Over(d.p) ? ', after his rookie year' : ''}</span>` : '—';
         const proj = d => d.y2 && d.y2.proj != null ? `<strong>${d.y2.proj.toFixed(1)}</strong> <span class="${sub}">PPG (middle outcome)${d.y2.unit || ''}</span>` : '—';
-        h += cmpStrip('Year 2–3 odds (rookie season → Years 2–3)', cmpRow(`Hit season in Year 2 or 3 <span class="font-normal text-slate-400">(${y2MarkTxt('mark')})</span>`, each(now)) + cmpRow(`Starter season in Year 2 or 3 <span class="font-normal text-slate-400">(${y2MarkTxt('starter')})</span>`, each(s12)) + cmpRow('Projected best Year 2–3 PPG', each(proj)) + cmpRow('Season-end tier', each(tier)) + cmpRow('Rookie season', each(ppg)) + (ds.some(d => d.y2 && (d.y2.best != null || d.y2.y2 != null)) ? cmpRow('Outcome', each(outc)) : '')
-          + `<p class="text-[10px] text-slate-500 dark:text-slate-400 pt-1">Same model as the Rookies tab: his Prospect Model odds (TE: his draft pick), his rookie production per team game (WR / TE usage, RB / QB points) and the share of games he played, updated after every game from Game 4 (2+ games played). In Years 2 and 3 the hit odds move with that season's games.</p>`);
+        h += cmpStrip(`${mf('rookie.name')} (rookie season → ${mf('rookie.yrs')})`, cmpRow(`Hit season in ${mf('rookie.or')} <span class="font-normal text-slate-400">(${y2MarkTxt('mark')})</span>`, each(now)) + cmpRow(`Starter season in ${mf('rookie.or')} <span class="font-normal text-slate-400">(${y2MarkTxt('starter')})</span>`, each(s12)) + cmpRow(`Projected best ${mf('rookie.yr')} PPG`, each(proj)) + cmpRow('Season-end tier', each(tier)) + cmpRow('Rookie season', each(ppg)) + (ds.some(d => d.y2 && (d.y2.best != null || d.y2.y2 != null)) ? cmpRow('Outcome', each(outc)) : '')
+          + `<p class="text-[10px] text-slate-500 dark:text-slate-400 pt-1">Same model as the Rookies tab: his Prospect Model odds (TE: his draft pick), his rookie production per team game (WR / TE usage, RB / QB points) and the share of games he played, updated after every game from Game 4 (2+ games played). In ${mf('young.and')} the hit odds move with that season's games.</p>`);
       }
       // The legacy Weeks 1–4 / Games 1–8 usage strip (frozen Model B tracker data) is retired here: Year 2–3 odds replace it
       if (false && ds.some(isEarly)) {
@@ -1554,7 +1559,7 @@
         return `<strong>${x.odds}%</strong> repeat 12+${fl} <span class="text-slate-400">(age ${Math.floor(x.ageS)} on Sep 1 of ${x.s}: ${x.k} of ${x.n} ${d.p.pos}s aged ${x.band}, ${x.above ? 'above' : 'below'} ${x.med} PPG)</span>`;
       };
       h += cmpStrip('Career', cmpRow('Seasons by PPG tier', each(res)) + (ds.some(d => d.pg) ? cmpRow('This season', each(now)) + cmpRow('Next season', each(keep)) : ''));
-      h += `<p class="pt-2 text-[10px] text-slate-500 dark:text-slate-400">Odds are each player's prospect-model odds; Year 2–3 odds and usage come from the rookie tabs. Next-season odds are the hub's next-year odds: the age table (nflverse 2015–2024), the same as the SELL badges, or for a WR without a SELL badge the WR formula (this season's PPG, last season's and age; 2011–2024). The ranking uses only odds; trade values appear only if you switch on the market line.</p>`;
+      h += `<p class="pt-2 text-[10px] text-slate-500 dark:text-slate-400">Odds are each player's prospect-model odds; ${mf('rookie.name')} and usage come from the rookie tabs. Next-season odds are the hub's next-year odds: the age table (nflverse 2015–2024), the same as the SELL badges, or for a WR without a SELL badge the WR formula (this season's PPG, last season's and age; 2011–2024). The ranking uses only odds; trade values appear only if you switch on the market line.</p>`;
       out.innerHTML = h;
     }
 
@@ -1569,24 +1574,23 @@
     const WRM = { pos: 'WR', store: {}, ylo: null, yhi: null, q: '', compact: null, repOpen: false };   // repOpen: the repeater columns, collapsed sideways by default
     const wrmS = (p = WRM.pos) => WRM.store[p] || (WRM.store[p] = { data: null, rows: [], byKey: new Map(), loading: null, failed: false });
     Object.defineProperties(WRM, { data: { get: () => wrmS().data }, rows: { get: () => wrmS().rows }, byKey: { get: () => wrmS().byKey }, failed: { get: () => wrmS().failed } });
-    const WRM_TIERS = ['Blue Chip', 'Cornerstone', 'Contributor', 'Upside', 'Longshot'];
-    const WRM_CLS = { 'Blue Chip': 'bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300', Cornerstone: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300', Contributor: 'bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300', Upside: 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300', Longshot: 'bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300' };
+    const WRM_TIERS = MF.TIERS;
+    const WRM_CLS = MF.tones('chip');
     // (Fable R23-05) the site's tier colours as a dot beside the tier name in the Models table (the row's own colour is the
     // rate heat map, so the name keeps plain text)
-    const WRM_DOT = { 'Blue Chip': 'bg-sky-500', Cornerstone: 'bg-emerald-500', Contributor: 'bg-violet-500', Upside: 'bg-amber-400', Longshot: 'bg-rose-500' };
-    const WRM_B2S = [10, 12, 14, 16, 18, 20];
+    const WRM_DOT = MF.tones('dot');
     const WRM_BASE = {
-      WR: { file: 'wr', off: 0, head: 14, second: 12, marks: [10, 12, 14, 16, 18, 20], b2m: WRM_B2S, unit: 'PPR', lastB2: 2023, badge: 'Draft capital + early breakout', eg: 'Cornerstone, Tyson',
-        blurb: "Every WR drafted since 2011 (plus the upcoming class), grouped by the model's chance of a 14+ PPG season. Inputs: where he went among WRs in his draft, whether he declared early, and whether he broke out by age 20. Draft position carries most of the signal. Historical rates are out-of-sample: each class is scored by a model that never saw it. Tap a tier or any number for the players behind it.",
+      WR: { file: 'wr', off: 0, head: MF.own('prospect', 'WR', 'hit'), second: MF.own('prospect', 'WR', 'second'), marks: MF.own('prospect', 'WR', 'marks'), b2m: MF.own('prospect', 'WR', 'b2m'), unit: 'PPR', lastB2: 2023, badge: 'Draft capital + early breakout', eg: 'Cornerstone, Tyson',
+        blurb: `Every WR drafted since 2011 (plus the upcoming class), grouped by the model's chance of a ${mf('prospect.hit.WR')}+ PPG season. Inputs: where he went among WRs in his draft, whether he declared early, and whether he broke out by age 20. Draft position carries most of the signal. Historical rates are out-of-sample: each class is scored by a model that never saw it. Tap a tier or any number for the players behind it.`,
         test: 'Held-out AUC 0.85; most of the signal is draft capital.' },
       RB: { file: 'rb', off: 10000, unit: 'PPR', badge: 'Draft capital + reception share + Combine forty', eg: 'Cornerstone, Baugh',
-        blurb: "Every RB drafted since 2011 (plus the upcoming class), grouped by the model's chance of a 15+ PPG season. Inputs: his draft pick, his reception share (his catches per game / his team's completions per game, final college season with 6+ games) and, for Day 3 picks, whether he has a Combine forty on file (Day 3 RBs without one, mostly not invited, went 0 for 57 at 15+ since 2011; before the Combine the model uses the expected value for his pick). Draft position carries most of the signal; reception share sharpens Rounds 1–3 and the forty flag Day 3. Historical rates are out-of-sample. Tap a tier or any number for the players behind it.",
+        blurb: `Every RB drafted since 2011 (plus the upcoming class), grouped by the model's chance of a ${mf('prospect.hit.RB')}+ PPG season. Inputs: his draft pick, his reception share (his catches per game / his team's completions per game, final college season with 6+ games) and, for Day 3 picks, whether he has a Combine forty on file (Day 3 RBs without one, mostly not invited, went 0 for 57 at 15+ since 2011; before the Combine the model uses the expected value for his pick). Draft position carries most of the signal; reception share sharpens Rounds 1–3 and the forty flag Day 3. Historical rates are out-of-sample. Tap a tier or any number for the players behind it.`,
         test: 'The Day 3 no-forty flag (Dec 9) took held-out AUC from 0.796 to 0.817 (15+) and 0.790 to 0.812 (12+); trained on earlier classes only, 0.799 to 0.824; never worse inside a class; random flags matched it 1 time in 200 (scripts/backtests/rb_no_forty.py). Age- and schedule-adjusted stats, yards per team play, Speed Score itself and size were tested and added nothing.' },
       TE: { file: 'te', off: 20000, unit: '1.5 TEP', badge: 'Draft capital + weight · 1.5 TEP', eg: 'Cornerstone, Green',
-        blurb: "Every TE drafted since 2011 (plus the upcoming class), grouped by the chance of a 12+ PPG season, scored 1.5 TEP (PPR + 0.5 per catch). Inputs: draft pick and weight (each pound over 258 lowers the odds: heavy TEs are usually in-line blockers; 256+ lb TEs hit about half as often at every draft range). The 17+ odds also use the elite signal: his final-season share of his team's receiving yards, capped at 22%. Most college stats (yards per team pass attempt, Dominator, athleticism, breakout age, play-by-play role shares) added nothing. Four tiers instead of five (fewer TEs): Blue Chip 50%+, Cornerstone 25–50%, Upside 10–25%, Longshot under 10%. Tap a tier or any number for the players behind it.",
+        blurb: `Every TE drafted since 2011 (plus the upcoming class), grouped by the chance of a ${mf('prospect.hit.TE')}+ PPG season, scored 1.5 TEP (PPR + 0.5 per catch). Inputs: draft pick and weight (each pound over 258 lowers the odds: heavy TEs are usually in-line blockers; 256+ lb TEs hit about half as often at every draft range). The ${mf('prospect.second.TE')}+ odds also use the elite signal: his final-season share of his team's receiving yards, capped at 22%. Most college stats (yards per team pass attempt, Dominator, athleticism, breakout age, play-by-play role shares) added nothing. Four tiers instead of five (fewer TEs): ${MF.tierText('prospect', 'TE')}. Tap a tier or any number for the players behind it.`,
         test: '' },
       QB: { file: 'qb', off: 30000, unit: 'fantasy', badge: 'Draft capital + rushing · 6-pt pass TD', eg: 'Cornerstone, Hurts',
-        blurb: "Every QB drafted since 2011 (plus the upcoming class), grouped by the model's chance of a 20+ PPG season in his first three seasons (8+ games, 6-point passing TDs). Inputs: his draft pick and his rushing-yard share (his rushing yards per game / his team's, final college season with 6+ games, sacks taken out: college stats count sacks as runs). Rushing is where QB ceiling comes from: NFL teams draft on passing, so college passing adds nothing once the pick is known, but rushing does. Type: Konami 25%+ rushing-yard share, Scramble 12–25%, Pocket under 12%: groups for comparing like with like, not part of the odds (tested Dec 14: no cut pair predicted hits better than the odds already do, so the cuts sit on the drafted QBs' spread, Pocket the lower half and Konami about the top fifth). Historical rates are out-of-sample. Four tiers, like TE's (Dec 14: on five, Blue Chip and Cornerstone QBs hit 20+ at the same rate): Blue Chip 50%+, Cornerstone 25–50%, Upside 10–25%, Longshot under 10%. Tap a tier or any number for the players behind it.",
+        blurb: `Every QB drafted since 2011 (plus the upcoming class), grouped by the model's chance of a ${mf('prospect.hit.QB')}+ PPG season in his first three seasons (8+ games, 6-point passing TDs). Inputs: his draft pick and his rushing-yard share (his rushing yards per game / his team's, final college season with 6+ games, sacks taken out: college stats count sacks as runs). Rushing is where QB ceiling comes from: NFL teams draft on passing, so college passing adds nothing once the pick is known, but rushing does. Type: Konami 25%+ rushing-yard share, Scramble 12–25%, Pocket under 12%: groups for comparing like with like, not part of the odds (tested Dec 14: no cut pair predicted hits better than the odds already do, so the cuts sit on the drafted QBs' spread, Pocket the lower half and Konami about the top fifth). Historical rates are out-of-sample. Four tiers, like TE's (Dec 14: on five, Blue Chip and Cornerstone QBs hit 20+ at the same rate): ${MF.tierText('prospect', 'QB')}. Tap a tier or any number for the players behind it.`,
         test: 'With 6-point passing TDs pocket passers reach 20 more often, so rushing adds less than at 4 points, but it still adds.' },
     };
     // (Dec 9 audit) held-out odds against plain draft order, computed from the file: the draft input each model uses, with no
@@ -1843,7 +1847,7 @@
       return `<span class="whitespace-nowrap" title="${tip}">${Math.floor(v + 1e-9)}% <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold ${cls}">${compact ? lbl : (lbl === 'None' ? 'No elite signal' : lbl + ' elite signal')}</span></span>`;
     }
     // ---- Draft class view: every modeled player from one draft year, all four positions ----
-    const WRC = { yr: null, pos: 'ALL', mode: 'class', tier: 'Blue Chip', sort: null, dir: -1 };   // sort: column key (null = default order), dir: -1 desc / 1 asc   // mode: 'class' = one draft year, 'tier' = one tier, every year
+    const WRC = { yr: null, pos: 'ALL', mode: 'class', tier: MF.TIERS[0], sort: null, dir: -1 };   // sort: column key (null = default order), dir: -1 desc / 1 asc   // mode: 'class' = one draft year, 'tier' = one tier, every year
     function renderWRMClass() {
       const el = document.getElementById('wrmClass');
       if (!el) return;
@@ -1932,7 +1936,7 @@
           <div class="inline-flex rounded-lg border border-slate-300 dark:border-slate-700 overflow-hidden text-xs" role="group" aria-label="Position">${pill('ALL', WRC.pos === 'ALL', 'All')}${P4.map(p => pill(p, WRC.pos === p, `${p}${counts[p] ? ` ${counts[p]}` : ''}`)).join('')}</div>
         </div>
         ${byTier ? `<p class="text-xs font-bold text-slate-800 dark:text-slate-100 mb-1">${rows.length} ${esc(WRC.tier)} ${WRC.pos === 'ALL' ? 'players' : WRC.pos + 's'}, newest class first${rated.length ? ` · ${hitN} of ${rated.length} with 3+ finished NFL seasons hit (${Math.round(100 * hitN / rated.length)}%)` : ''}</p>` : ''}
-        <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-1">${byTier ? `Every ${WRC.pos === 'ALL' ? 'WR, RB, TE and QB' : WRC.pos} the models put in ${esc(WRC.tier)}, all draft classes (tiers are cut separately for each position; past classes use out-of-sample odds)` : `Every ${WRC.pos === 'ALL' ? 'WR, RB, TE and QB' : WRC.pos} the models cover from the ${WRC.yr} class`}, by the model's odds of a hit season (WR 14+, RB 15+, TE 12+ at 1.5 TEP, QB 20+ in Years 1–3 with 6-point passing TDs). Starter odds: WR / RB 12+, QB 16+. Elite odds: TE 17+, QB 24+. These odds are each player's own. Tier record = what past players in his tier did (3+ finished NFL seasons, every class): the share with a season at the hit mark or more, then at the starter mark (TE: 17). Outcome: green = hit, amber = starter level only (WR / RB 12+, TE 10+, QB 16+), red = neither; “so far” / Pending = still inside his window.${proj ? ' PROJ = upcoming class, using the consensus big-board rank as his pick until the draft.' : ''} Tap a column header to sort (again to flip, a third time to reset); tap a row to open his tier.</p>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-1">${byTier ? `Every ${WRC.pos === 'ALL' ? 'WR, RB, TE and QB' : WRC.pos} the models put in ${esc(WRC.tier)}, all draft classes (tiers are cut separately for each position; past classes use out-of-sample odds)` : `Every ${WRC.pos === 'ALL' ? 'WR, RB, TE and QB' : WRC.pos} the models cover from the ${WRC.yr} class`}, by the model's odds of a hit season (WR ${mf('prospect.hit.WR')}+, RB ${mf('prospect.hit.RB')}+, TE ${mf('prospect.hit.TE')}+ at 1.5 TEP, QB ${mf('prospect.hit.QB')}+ in Years 1–3 with 6-point passing TDs). Starter odds: ${mf('prospect.together.second.WR RB')}, QB ${mf('prospect.second.QB')}+. Elite odds: TE ${mf('prospect.second.TE')}+, QB ${mf('prospect.top.QB')}+. These odds are each player's own. Tier record = what past players in his tier did (3+ finished NFL seasons, every class): the share with a season at the hit mark or more, then at the starter mark (TE: ${mf('prospect.second.TE')}). Outcome: green = hit, amber = starter level only (${mf('season.together.starter')}), red = neither; “so far” / Pending = still inside his window.${proj ? ' PROJ = upcoming class, using the consensus big-board rank as his pick until the draft.' : ''} Tap a column header to sort (again to flip, a third time to reset); tap a row to open his tier.</p>
         <div class="overflow-x-auto -mx-1 px-1"><table class="w-full text-xs"><thead><tr>${sth('n', 'Player')}${sth('pos', 'Pos')}${byTier ? sth('yr', 'Year') : ''}${sth('pk', 'Pick')}${sth('tier', 'Tier')}${sth('hit', 'Hit odds', 1)}${sth('st', 'Starter odds', 1)}${sth('el', 'Elite odds', 1)}${sth('trec', 'Tier record', 1)}${sth('prof', 'Profile')}${sth('oc', 'Outcome')}</tr></thead>
         <tbody>${body || '<tr><td colspan="11" class="p-3 text-slate-500">No players.</td></tr>'}</tbody></table></div>`;
       if (NLON()) bkNlClass();
@@ -1997,7 +2001,7 @@
       // not the type (wrmFitCols no longer drops Type either).
       const XC = POS === 'WR' ? [['ed', 'Early dec.', 'text-center'], ['bo', 'BO age', 'text-right'], ['b2s', 'Best 2-yr', 'text-right'], ['bsp', 'Breakout pctl', 'text-right']] : POS === 'RB' ? [['rs', 'Rec share', 'text-right'], ['b2s', 'Best 2-yr', 'text-right']] : POS === 'QB' ? [['b2s', 'Best 2-yr', 'text-right']] : [['ms', 'Elite signal', 'text-right'], ['b2s', 'Best 2-yr', 'text-right']];
       const COLS = [['n', 'Player', 'text-left'], ['p14', `P(${M.head}+)`, 'text-right'], ['p12', `P(${M.second}+)`, 'text-right'], ...(POS === 'QB' ? [['pe', 'P(24+)', 'text-right']] : []), ['yr', 'Draft', 'text-right'], ['pk', `Pick · ${POS}#`, 'text-right'], ...(POS === 'QB' ? [['ty', 'Type', 'text-left'], ['cs', 'Rush-yd share', 'text-right']] : []), ['out', 'Outcome', 'text-left'], ...M.marks.map((t, i) => ['t' + i, `${t}+`, 'text-right']), ...XC];
-      const TIP = { ms: 'Elite signal: his share of his team\'s receiving yards in his final college season. Every 17+ PPG TE since 2011 had 17%+; none of the 71 under 15% got there. Shown beside the odds, not part of them (it rests on 10 elite TEs).', pe: 'Chance of a 24+ PPG season in Years 1-3 (6-pt passing TDs): an elite read beside the 20+ headline. Rarer outcome, so a rougher estimate (AUC 0.86; tiers stay on 20+).', p12: POS === 'TE' ? 'Rare outcome (about 5% of drafted TEs, roughly 10 in 14 classes): a rough estimate. P(12+) is the main number.' : '' };
+      const TIP = { ms: 'Elite signal: his share of his team\'s receiving yards in his final college season. Every 17+ PPG TE since 2011 had 17%+; none of the 71 under 15% got there. Shown beside the odds, not part of them (it rests on 10 elite TEs).', pe: `Chance of a ${mf('prospect.top.QB')}+ PPG season in Years 1-3 (6-pt passing TDs): an elite read beside the ${mf('prospect.hit.QB')}+ headline. Rarer outcome, so a rougher estimate (AUC 0.86; tiers stay on ${mf('prospect.hit.QB')}+).`, p12: POS === 'TE' ? `Rare outcome (about 5% of drafted TEs, roughly 10 in 14 classes): a rough estimate. P(${mf('prospect.hit.TE')}+) is the main number.` : '' };
       const th = COLS.map(([k, l, a]) => `<th class="bm-sort py-2 ${/^t\d$/.test(k) ? 'px-1' : 'px-1.5'} ${a} whitespace-nowrap ${wm.sort === k ? 'text-sky-600 dark:text-sky-400' : ''}" data-wrm-sort="${k}"${TIP[k] ? ` title="${esc(TIP[k])}"` : ''}>${esc(l)} ${wm.sort === k ? (wm.dir === 1 ? '▲' : '▼') : ''}</th>`).join('');
       const f1 = v => v == null ? '<span class="text-slate-400">—</span>' : Number(v).toFixed(1);
       const sc = (r, n) => !r.rated && !n ? '–' : `<span class="sc ${n <= 0 ? 'sc0' : n === 1 ? 'sc1' : n <= 3 ? 'sc2' : n <= 6 ? 'sc4' : 'sc7'}">${n}</span>`;
@@ -2011,7 +2015,7 @@
           <td class="py-1.5 px-1.5 font-semibold whitespace-nowrap">${esc(r.n)}${wrmProj(r)}${ownerBadge(r)}${liveTag(r)}</td>
           <td class="py-1.5 px-1.5 text-right tabular-nums font-bold">${Math.floor(r.p14)}%</td>
           <td class="py-1.5 px-1.5 text-right tabular-nums">${Math.floor(r.p12)}%</td>
-          ${POS === 'QB' ? `<td class="py-1.5 px-1.5 text-right tabular-nums" title="Chance of a 24+ PPG season in Years 1-3: an elite read; tiers stay on 20+">${r.pe == null ? '—' : Math.floor(r.pe) + '%'}</td>` : ''}
+          ${POS === 'QB' ? `<td class="py-1.5 px-1.5 text-right tabular-nums" title="Chance of a ${mf('prospect.top.QB')}+ PPG season in Years 1-3: an elite read; tiers stay on ${mf('prospect.hit.QB')}+">${r.pe == null ? '—' : Math.floor(r.pe) + '%'}</td>` : ''}
           <td class="py-1.5 px-1.5 text-right tabular-nums">${r.yr}</td>
           <td class="py-1.5 px-1.5 text-right tabular-nums whitespace-nowrap">${pickTxt(r)}</td>
           ${POS === 'QB' ? `<td class="py-1.5 px-1.5">${r.ty ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold ${{ Konami: 'bg-violet-500/15 text-violet-700 dark:text-violet-300', Scramble: 'bg-sky-500/15 text-sky-700 dark:text-sky-300', Pocket: 'bg-slate-500/15 text-slate-600 dark:text-slate-300' }[r.ty]}">${r.ty}</span>` : '<span class="text-slate-400">—</span>'}</td><td class="py-1.5 px-1.5 text-right tabular-nums">${r.cs != null ? r.cs.toFixed(1) + '%' : '<span class="text-slate-400" title="No college box scores: the model uses the typical value">—</span>'}</td>` : ''}

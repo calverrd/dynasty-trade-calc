@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="./newlook.css">
 <script src="./newlook.js"></script>
 <script src="./tidy-frames.js"></script>
+<script src="./model-facts.js"></script>   <!-- the hit marks, tier lines and years every page says them by -->
   <style>
     :root { --bg:#f8fafc; --card:#fff; --line:#e2e8f0; --ink:#0f172a; --mute:#64748b; --soft:#f1f5f9; --up:#047857; --upbg:#d1fae5; --dn:#be123c; --dnbg:#ffe4e6; --am:#b45309; --ambg:#fef3c7; --vi:#6d28d9; --vibg:#ede9fe; --blue:#2563eb; --bluebg:#dbeafe; }
     .dark { --bg:#020617; --card:#0f172a; --line:#1e293b; --ink:#f1f5f9; --mute:#94a3b8; --soft:#1e293b; --up:#34d399; --upbg:rgba(16,185,129,.15); --dn:#fb7185; --dnbg:rgba(244,63,94,.15); --am:#fbbf24; --ambg:rgba(245,158,11,.15); --vi:#a78bfa; --vibg:rgba(139,92,246,.18); --blue:#60a5fa; --bluebg:rgba(59,130,246,.18); }
@@ -246,6 +247,9 @@
   </main>
   <script>
     const $ = s => document.querySelector(s);
+    // the hit marks, tier lines and years, said from the one file every page reads (model-facts.js). If that file doesn't load, the words go missing and nothing else does
+    const MF = window.modelFacts || { v: () => '', across: () => '', byTiers: () => '', tierText: () => '', range: () => '', ever: () => false, own: (k, p, x) => (x === 'marks' || x === 'b2m' ? [] : null), lines: () => [], at: () => ({}), tones: () => ({}), fill() {}, TIERS: [], POS: [] }, mf = MF.v;
+    MF.fill(document);
     const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const f1 = v => (v == null || isNaN(v) ? '–' : Number(v).toFixed(1));
     const sg = v => (v > 0 ? '+' : '') + f1(v);
@@ -377,14 +381,14 @@
     }
     // a live-odds row's label (both looks). (Dec 17, swarm Pass 2) rky_hit (build_report.py): his rookie season already reached
     // the mark, so the odds are for ANOTHER such season: "another 14+ PPG, Year 2–3 (hit as rookie)"
-    const oddsLbl = x => (x.rky_hit ? 'another ' : '') + x.mark + '+ PPG' + (x.stage === 'y3' ? ', this season' : x.stage === 'settled' ? ', hit in Year 2' : x.stage === 'y2' ? ', Year 2–3' : ' mark') + (x.sat ? ', from pre-draft odds' : '') + (x.rky_hit ? ' (hit as rookie)' : '');
+    const oddsLbl = x => (x.rky_hit ? 'another ' : '') + x.mark + '+ PPG' + (x.stage === 'y3' ? ', this season' : x.stage === 'settled' ? ', hit in Year 2' : x.stage === 'y2' ? `, ${mf('young.yr')}` : ' mark') + (x.sat ? ', from pre-draft odds' : '') + (x.rky_hit ? ' (hit as rookie)' : '');
     function odds() {
       const rk = (ED.rookies || []).filter(x => ownOk(x.n)), lv = (ED.live || []).filter(x => ownOk(x.n));
       if (!(ED.rookies || []).length && !(ED.live || []).length) return '';
       const lbl = oddsLbl;
       const row = (x, a, b) => { const d = b - a; return `<tr><td>${who(x.n, x.pos, lbl(x))}</td><td class="mute">${pct(a)}</td><td><b>${x.stage === 'settled' ? 'hit' : pct(b)}</b></td><td class="${d >= 0 ? 'pos' : 'neg'}">${d > 0 ? '+' : ''}${Math.round(d)}</td></tr>`; };
       return `<section class="two"><div class="card"><h2>Rookie odds on the move</h2><p class="hint">Hit odds from the Rookies tab, now against four team games ago. Moves of 10 points or more.</p>${rk.length ? `<table style="margin-top:6px"><thead><tr><th>Rookie</th><th>4 gms ago</th><th>Now</th><th>Chg</th></tr></thead><tbody>${rk.map(x => row(x, x.ago4, x.now)).join('')}</tbody></table>` : none}</div>
-        <div class="card"><h2>Year 2 and 3: live odds</h2><p class="hint">Where this season has moved a second- or third-year player's odds from his end-of-rookie-year number (a QB who sat as a rookie: from his pre-draft odds). Moves of 25 points or more. A third-year line covers this season only; a second-year line covers Year 2 or 3.</p>${lv.length ? `<table style="margin-top:6px"><thead><tr><th>Player</th><th>Was</th><th>Live</th><th>Chg</th></tr></thead><tbody>${lv.map(x => row(x, x.was, x.now)).join('')}</tbody></table>` : none}</div></section>`;
+        <div class="card"><h2>Year 2 and 3: live odds</h2><p class="hint">Where this season has moved a second- or third-year player's odds from his end-of-rookie-year number (a QB who sat as a rookie: from his pre-draft odds). Moves of 25 points or more. A third-year line covers this season only; a second-year line covers ${mf('young.or')}.</p>${lv.length ? `<table style="margin-top:6px"><thead><tr><th>Player</th><th>Was</th><th>Live</th><th>Chg</th></tr></thead><tbody>${lv.map(x => row(x, x.was, x.now)).join('')}</tbody></table>` : none}</div></section>`;
     }
     function teams() {
       if (!ED.teams || !ED.teams.length) return '';
@@ -623,7 +627,7 @@
         const row = (x, a, b, was) => { const d = b - a, c = d >= 0 ? 'n-up' : 'n-dn'; return `<div class="n-row" style="align-items:center"><div style="min-width:0"><div class="n-line">${nPos(x.pos)}${nName(x.n, x.pos)}${nOwn(x.n)}</div><div class="n-mono n-mut" style="font-size:10.5px;margin-top:1px">${esc(lbl(x))}</div></div>
           <div class="n-mono" style="text-align:right;flex-shrink:0"><b class="${c}">${x.stage === 'settled' ? 'hit' : pct(b)}</b><div class="n-mut" style="font-size:10px">${was} ${pct(a)} &middot; <span class="${c}">${d > 0 ? '+' : ''}${Math.round(d)}</span></div></div></div>`; };
         h += `<div class="n-pair"><section class="n-card"><h2 class="n-h2">Rookie odds on the move</h2><p class="n-hint">Hit odds from the Rookies tab, now against four team games ago. Moves of 10 points or more.</p>${rk.length ? `<div class="n-list" style="margin-top:6px">${rk.map(x => row(x, x.ago4, x.now, '4 gms ago')).join('')}</div>` : nNone}</section>
-          <section class="n-card"><h2 class="n-h2">Year 2 and 3: live odds</h2><p class="n-hint">Where this season has moved a second- or third-year player's odds from his end-of-rookie-year number (a QB who sat as a rookie: from his pre-draft odds). Moves of 25 points or more. A third-year line covers this season only; a second-year line covers Year 2 or 3.</p>${lv.length ? `<div class="n-list" style="margin-top:6px">${lv.map(x => row(x, x.was, x.now, 'was')).join('')}</div>` : nNone}</section></div>`;
+          <section class="n-card"><h2 class="n-h2">Year 2 and 3: live odds</h2><p class="n-hint">Where this season has moved a second- or third-year player's odds from his end-of-rookie-year number (a QB who sat as a rookie: from his pre-draft odds). Moves of 25 points or more. A third-year line covers this season only; a second-year line covers ${mf('young.or')}.</p>${lv.length ? `<div class="n-list" style="margin-top:6px">${lv.map(x => row(x, x.was, x.now, 'was')).join('')}</div>` : nNone}</section></div>`;
       }
       if (ED.teams && ED.teams.length) {
         const T = ED.teams.map(t => ({ tm: t[0], pg: t[1], pg3: t[2], oe: t[3], oe3: t[4], d: t[4] - t[3], dp: t[2] - t[1] }));

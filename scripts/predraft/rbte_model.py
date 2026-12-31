@@ -30,15 +30,17 @@ import numpy as np, pandas as pd
 from sklearn.linear_model import LogisticRegression, Ridge
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from wr_model import P, CACHE, NFLV, TIERS, norm, csv, class_ranks  # noqa: E402
+from wr_model import P, CACHE, NFLV, model_facts, norm, csv, class_ranks  # noqa: E402
+
+TIERS = model_facts.tiers("one", "prospect", "RB")   # backs: the same lines as receivers'
 
 # TE: four tiers (smaller sample), cut on P(12+) (NUMBERS.md N53, no source, R30)
-TE_TIERS = [dict(name="Blue Chip", min=50, max=100), dict(name="Cornerstone", min=25, max=50), dict(name="Upside", min=10, max=25),
-            dict(name="Longshot", min=0, max=10)]
+TE_TIERS = model_facts.tiers("one", "prospect", "TE")
+_F = model_facts.facts("one", "prospect")
 
 CFG = {
-    "RB": dict(cols=["log_pick", "rs", "nf_d3"], head=("up", 15), second=("safe", 12), marks=[10, 12, 15, 18, 20, 22], b2m=[10, 12, 14, 16, 18, 20], tep=False),
-    "TE": dict(cols=["log_pick"], head=("safe", 12), second=("up", 17), marks=[8, 10, 12, 14, 17, 20], b2m=[8, 10, 12, 14, 16, 18], tep=True),
+    "RB": dict(cols=["log_pick", "rs", "nf_d3"], head=("up", _F["RB"]["hit"]), second=("safe", _F["RB"]["second"]), marks=_F["RB"]["marks"], b2m=_F["RB"]["b2m"], tep=False),
+    "TE": dict(cols=["log_pick"], head=("safe", _F["TE"]["hit"]), second=("up", _F["TE"]["second"]), marks=_F["TE"]["marks"], b2m=_F["TE"]["b2m"], tep=True),
 }
 # TE odds (Dec 4 2026): direct L2 logistic per target instead of the ridge-on-best-2yr setup.
 #   P(12+) = log(pick) + heavy;  P(17+) = log(pick) + heavy + receiving-yard share capped at 22%.

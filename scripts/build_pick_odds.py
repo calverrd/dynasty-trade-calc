@@ -36,10 +36,14 @@ Both tables are written to OUT_JSON ("sf", "oneQb"); the page reads them (before
 hard-coded copy in index.html).
 """
 import json
+import os
 import sys
 from datetime import datetime, timezone
 
 import pandas as pd
+
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+import model_facts   # noqa: E402  (the marks, from model-facts.js: set "one", or 2.0's "two" with --two)
 
 _a = sys.argv[1:]
 TWO = "--two" in _a
@@ -52,10 +56,11 @@ REPORT = _a[2] if len(_a) > 2 else None
 # classes (NUMBERS.md N69: the first class becomes 2011 at the January rebuild, the owner's floor, Dec 28 2026, R75; the last class is still open, F7), marks (N70: TE Starter 10 no source, R38), RB shift and groups (N71, R39)
 CLASSES = range(2011, LAST_CLASS + 1) if TWO else range(2015, 2024)
 GROUPS = [(1, 4), (5, 8), (9, 12), (13, 18), (19, 24), (25, 36), (37, 48), (49, 9999)]
-HIT = {"QB": 20, "WR": 14, "RB": 15, "TE": 12}      # the site's Hit marks (TEs at 1.5 a catch, QBs at 6-point TDs)
-START = {"QB": 16, "WR": 12, "RB": 12, "TE": 10}    # the site's Starter marks
-if TWO:
-    HIT = {**HIT, "RB": 14}     # Prospects 2.0's marks (backs 14 with two seasons averaged: owner, Dec 28 2026); its second marks are START's
+SET = "two" if TWO else "one"
+ORDER = ("QB", "WR", "RB", "TE")      # as the file has always listed them
+HIT = {p: model_facts.marks(SET, "pick", "hit")[p] for p in ORDER}      # the site's Hit marks (TEs at 1.5 a catch, QBs at 6-point TDs)
+START = {p: model_facts.marks(SET, "pick", "starter")[p] for p in ORDER}    # the site's Starter marks
+# --two: Prospects 2.0's marks (backs 14 with two seasons averaged: owner, Dec 28 2026); its second marks are START's
 TE_PREM = True      # TEs scored with +0.5 per catch, as the site's TE marks are
 RB_UP = 18
 SHIFTS = [0, 16, 24, 32, 40, 48, 64, 96]

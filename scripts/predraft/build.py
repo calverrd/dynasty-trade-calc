@@ -20,6 +20,9 @@ import pandas as pd
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score, brier_score_loss
 
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import model_facts   # noqa: E402  (the marks, from model-facts.js: this model's own set, "one")
+
 OUT = "data"
 os.makedirs(OUT, exist_ok=True)
 REPORT = []
@@ -38,7 +41,8 @@ FIRST = int(os.environ.get("PD_FIRST", "2011"))
 LAST_SETTLED = int(os.environ.get("PD_SETTLED", _LCS - 1))  # classes with 2+ seasons count as settled (2024 in Dec 2026)
 LAST = int(os.environ.get("PD_LAST", _T.year if _T.month >= 5 else _T.year - 1))   # newest draft class in the pool
 POSS = ("WR", "RB", "TE")
-UP = {"WR": 14, "RB": 15, "TE": 17}   # NUMBERS.md N47: the owner's Hit Rates sheet tiers (Safe = 12+ for all three)
+_F = model_facts.facts("one", "prospect")
+UP = {"WR": _F["WR"]["hit"], "RB": _F["RB"]["hit"], "TE": _F["TE"]["second"]}   # NUMBERS.md N47: the owner's Hit Rates sheet tiers (Safe = 12+ for all three)
 
 
 def get(url, kind="csv"):

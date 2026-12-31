@@ -39,12 +39,14 @@ from sklearn.linear_model import LogisticRegression
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "refresh"))
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from check_games import no_stats   # noqa: E402  (tested in tests/site/check_tuesday_games.py)
+import model_facts   # noqa: E402  (the marks, from model-facts.js: this model's own set, "one")
 from y2_rules import league_weeks   # noqa: E402  (Dec 14: tested in tests/site/check_y2_rules.py)
 
 REL = "https://github.com/nflverse/nflverse-data/releases/download"
 TEAM = {"OAK": "LV", "LVR": "LV", "SD": "LAC", "SDG": "LAC", "STL": "LA", "LAR": "LA", "JAC": "JAX"}
-HIT = {"WR": 14, "RB": 15, "TE": 12, "QB": 20}
+HIT = model_facts.marks("one", "rookie", "hit")
 C_POS = {"WR": 0.3, "RB": 0.3, "TE": 0.1, "QB": 0.3}   # NUMBERS.md N31: compared at 0.1 / 0.3 / 1.0 by class
 FIRST_K = {"WR": 4, "RB": 4, "TE": 8, "QB": 4}        # first team game at which the in-season number replaces the previous one (NUMBERS.md N25: no source, R15)
 POS = ("WR", "RB", "TE", "QB")

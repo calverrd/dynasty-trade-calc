@@ -93,7 +93,7 @@ class EndToEnd(unittest.TestCase):
 
     def world(self, d, tuesday, final=True, weeks=(1, 2, 3, 4, 16)):
         rng = np.random.default_rng(11); raw, lab, repo = (os.path.join(d, x) for x in ("raw", "lab", "repo")); [os.makedirs(x) for x in (raw, lab, repo + "/data/projlog", repo + "/scripts/proj", repo + "/scripts/predraft")]
-        shutil.copy(ROOT / "scripts/proj/scorecard.py", repo + "/scripts/proj/"); shutil.copy(ROOT / "scripts/predraft/wr_model.py", repo + "/scripts/predraft/"); G, A, Z, St = [], [], [], {}
+        shutil.copy(ROOT / "scripts/proj/scorecard.py", repo + "/scripts/proj/"); shutil.copy(ROOT / "scripts/predraft/wr_model.py", repo + "/scripts/predraft/"); shutil.copy(ROOT / "scripts/model_facts.py", repo + "/scripts/"); shutil.copy(ROOT / "model-facts.js", repo); G, A, Z, St = [], [], [], {}
         for y in range(2020, 2027):
             for w in weeks:
                 o = list(rng.permutation(TEAMS)); lines = {}

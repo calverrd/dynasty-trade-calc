@@ -1,0 +1,232 @@
+#!/usr/bin/env python3
+"""One place for what the model numbers mean (model-facts.js; owner, Dec 30 2026: "It seems silly that we should have to be updating them in so many places").
+
+    python3 tests/site/check_facts.py [--list]
+
+1. The file reads the same in Python (scripts/model_facts.py) as in a browser.
+2. The data files the pages load carry the marks and tier lines of the set "use" names; the 2.0 files carry set "two"'s.
+3. No page types in a hit mark, a tier line, a tier's name as a word of code, or "Year 2–3" of its own. What may is in KEEP, each with its reason; a row whose words are gone fails too.
+4. Every fact a page asks for by path exists, in both sets, so the switch can't leave a hole in a sentence.
+5. The builders take their marks from the file, not from a line of their own.
+6. Planted faults: each kind of copy, a data file off by one, a path that isn't there, a row in KEEP with nothing behind it.
+"""
+import copy
+import json
+import os
+import re
+import subprocess
+import sys
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
+import model_facts as MF  # noqa: E402
+
+PAGES = ["index.html", "prospects.html", "draft-board.html", "bucket-explorer.html", "report.html", "rookies-beta.html", "trades.html", "beta-odds.js", "beta-classes.js", "draft-picks.js", "draft-feed.js", "tidy.js", "tidy-frames.js", "newlook.js"]
+BUILDERS = {"scripts/predraft/wr_model.py": "TIERS", "scripts/predraft/rbte_model.py": "CFG", "scripts/predraft/qb_model.py": "HEAD", "scripts/y2/y2_model.py": "HIT", "scripts/y2/y2_stage2.py": "HIT", "scripts/build_pick_odds.py": "HIT", "scripts/predraft/build.py": "UP", "scripts/predraft/b2s_proj.py": "head"}
+NUM, POS, TIER = r"(?:10|12|14|15|16|17|18|20|24)", r"(?:WR|RB|TE|QB)", r"(?:Blue Chip|Cornerstone|Contributor|Upside|Longshot)"
+KINDS = {
+    "a mark beside a position": re.compile(rf"\b{POS}s?(?: / {POS}s?)* (?:at |over )?{NUM}\+"),
+    "a mark for a season": re.compile(r"\b(?:14|15|20|24)\+ (?:PPG )?(?:season|PPG)|\b(?:12|16|17)\+ (?:starter|season|odds)|\b(?:12|16|17)\+ PPG(?! again| next)"),
+    "marks by position in code": re.compile(rf"\{{[^{{}}]*\b{POS}['\"]?: ?{NUM}\b[^{{}}]*\b{POS}['\"]?: ?{NUM}\b[^{{}}]*\}}|\b(?:head|second|hit|starter)(?:: |: ?d\.\w+ \|\| | \|\| ){NUM}\b"),
+    "a tier line": re.compile(rf"\b{TIER}(?: starts at| under|: under)? \d"),
+    "a tier's name in code": re.compile(rf"'{TIER}'|\"{TIER}\""),
+    "the years": re.compile(r"\bYears? 2(?:–|-|&ndash;)[34]\b|\bYr 2(?:–|-)[34]|\bY2(?:–|-)[34]|\bYear 2 or (?:Year )?3|\bYears 2 and 3\b"),
+}
+# (page, words on the line, why it stays)
+KEEP = [
+    ("index.html", "WR seasons of 12+ PPG, ${x.M.seasons}", "the next-year odds' own mark (NUMBERS.md N72, N93): veterans, not prospects or rookies"),
+    ("index.html", "WR seasons of 12+ PPG, ${si.M.seasons}", "the next-year odds' own mark (NUMBERS.md N72, N93): veterans, not prospects or rookies"),
+    ("index.html", "% of similar players repeat 12+ PPG", "the next-year odds' own mark (NUMBERS.md N72, N93): veterans, not prospects or rookies"),
+    ("index.html", "next-year odds of 12+ PPG, value-weighted", "the next-year odds' own mark (NUMBERS.md N72, N93): veterans, not prospects or rookies"),
+    ("index.html", "0 of 9 reached 15+ in Years 2–3", "a tested record: what those nine men did, on the marks and years it was counted with"),
+    ("index.html", "const STRAT_PRE_TIERS = {", "the young BUY's own rule (N85): which tiers it was tested on; 2.0's needs its own test, not a new name"),
+    ("index.html", "<b>Retired Dec 9:</b> the older Game 4 rookie odds", "what the retired odds were"),
+    ("index.html", "players projected 6+ (QB 12+)", "projected points in a week, not a season at a mark"),
+    ("index.html", "shown when 20+ seasons take that path", "simulated seasons, a count"),
+    ("index.html", "boom weeks QB 25+, RB / WR 20+, TE 15+", "one week's points"),
+    ("index.html", "const UV_BOOM = {", "one week's points"),
+    ("index.html", "const HEAT_N = {", "how many players the colours are set on (N91)"),
+    ("bucket-explorer.html", "cmpBar('Upside', each(d => flo(d, d.up))", "the Compare view's bar for the higher mark, not the tier"),
+    ("bucket-explorer.html", "TE: 12+ only (too few 17+ seasons to model)", "the older usage model in Compare, on its own marks"),
+    ("bucket-explorer.html", "2011-24 TEs at 20%+: 11% reached 17+ PPG", "a tested record, on the mark it was counted with"),
+    ("bucket-explorer.html", "Every 17+ PPG TE since 2011 had 17%+", "a tested record, on the mark it was counted with"),
+    ("report.html", "const SM_SAT = {", "how many backups were counted"),
+    ("bucket-explorer.html", "cmpStrip('Early usage & model odds'", "the older usage model in Compare, on its own marks"),
+]
+
+
+def strip(text, page):
+    """The page's lines without its notes, and without the Updates list on How it works (what a day's change said stays as it was)."""
+    text = re.sub(r"<!--.*?-->|(?<![\w/'\"`(*])/\*(?!\*/).*?\*/", lambda m: "\n" * m.group(0).count("\n"), text, flags=re.S)
+    out, skip = [], False
+    for line in text.split("\n"):
+        if "const ABOUT_CHANGES = [" in line:
+            skip = True
+        out.append("" if skip or re.match(r"\s*(//|\*|/\*)", line) else re.sub(r"(?<![:\"'\w/])//\s.*$", "", line))
+        if skip and re.match(r"    \];", line):
+            skip = False
+    if skip:
+        raise SystemExit(f"{page}: the Updates list has no end")
+    return out
+
+
+def copies(page, text):
+    return [(page, i, kind, m.group(0), line) for i, line in enumerate(strip(text, page), 1) for kind, rx in KINDS.items() for m in rx.finditer(line)]
+
+
+def scan(pages, keep=None):
+    """What each page types in for itself and isn't in KEEP; and the rows of KEEP nothing stands behind."""
+    keep = KEEP if keep is None else keep
+    used, bad = set(), []
+    for page, text in pages.items():
+        for c in copies(page, text):
+            row = next((k for k in keep if k[0] == page and k[1] in c[4]), None)
+            used.add(row) if row else bad.append(f"{c[0]}:{c[1]} types in {c[2]}: {c[3]}")
+    return bad + [f"KEEP: nothing in {k[0]} says \"{k[1][:60]}\" any more" for k in keep if k not in used]
+
+
+def data(F, read):
+    """The files the pages load, against the facts."""
+    bad = []
+
+    def same(what, got, want):
+        if got != want:
+            bad.append(f"{what}: the file has {got}, model-facts.js {want}")
+    cut = lambda ts: [(t["name"], t["min"]) for t in ts]
+    for pos in MF.POS:
+        d, K = read(f"data/predraft-{pos.lower()}.json"), F["one"]["prospect"][pos]
+        same(f"predraft-{pos.lower()} tiers", cut(d["tiers"]), list(K["tiers"].items()))
+        for k, mine in (("head", "hit"), ("second", "second"), ("marks", "marks"), ("b2m", "b2m"), ("elite", "top")):
+            if k in d:
+                same(f"predraft-{pos.lower()} {k}", d[k], K.get(mine))
+    y = read("data/rookie-y2.json")
+    R = MF.facts("one", "rookie", F)
+    same("rookie-y2 tiers", [(t, lo) for t, lo, _ in y["tiers"]], list(R["tiers"].items()))
+    p = read("data/pick-odds.json")["definitions"]
+    for pos in MF.POS:
+        same(f"rookie-y2 {pos}", (y["pos"][pos]["mark"], y["pos"][pos]["starter"]), (R[pos]["hit"], R[pos]["starter"]))
+        same(f"pick-odds {pos}", (p["hit"][pos], p["starter"][pos]), (F["one"]["pick"][pos]["hit"], F["one"]["pick"][pos]["starter"]))
+    for name, kind, second in (("prospects-beta", "prospect", "second"), ("rookies-beta", "rookie", "starter")):
+        d, K = read(f"data/{name}.json"), F["two"][kind]
+        for pos in MF.POS:
+            v, k = d["pos"][pos], K[pos]
+            same(f"{name} {pos}", (v["head"], v["second"], v["top"], cut(v["tiers"])), (k["hit"], k[second], k["top"], list((k.get("tiers") or K["tiers"]).items())))
+            if "marks" in k:
+                same(f"{name} {pos} marks", v["marks"], k["marks"])
+    return bad
+
+
+def gaps(F):
+    """What one set has and the other lacks: the page reads either by the same path, so a hole breaks it on the day of the switch (Dec 30: 2.0 had no "b2m", and the player card's tier panel stopped). "top" may be 2.0's alone, a position may have its own "best" or "years" beside its set's, and the tiers have their own names."""
+    bad = []
+
+    def walk(a, b, at, who):
+        for k in a:
+            if k not in b:
+                if not (k == "top" and who == "two" or k in ("best", "years") or at.endswith(".tiers")):
+                    bad.append(f"{at}.{k}: only set {who} has it")
+            elif isinstance(a[k], dict) and isinstance(b[k], dict):
+                walk(a[k], b[k], f"{at}.{k}", who)
+    walk(F["one"], F["two"], "", "one")
+    walk(F["two"], F["one"], "", "two")
+    return bad
+
+
+def asked(pages):
+    """Every path a page asks for: mf('...'), v('...'), {...} in marked-up text; yw(y, 'word') for both kinds; a path with ${pos} in it for every position."""
+    out = set()
+    for text in pages.values():
+        out |= set(re.findall(r"\bmf\('([^']+)'\)", text)) | set(re.findall(r"\{((?:one:|two:)?(?:prospect|rookie|young|pick|season)\.[^{}$'\"`(]+)\}", re.sub(r"<script>.*?</script>", "", text, flags=re.S)))
+        for p in re.findall(r"\bmf\(`([^`]+)`\)", text):
+            if p.endswith(".${w}"):
+                out |= {f"{k}.{w}" for k in ("rookie", "young") for w in re.findall(r"\byw\([^()]*?, '(\w+)'\)", text)}
+            else:
+                out |= {re.sub(r"\$\{[^}]*\}", q, p) for q in MF.POS}
+    return out
+
+
+NODE = r"""
+const [paths, text] = JSON.parse(require('fs').readFileSync(0, 'utf8')); const vm = require('vm'), out = { bad: [], facts: null, said: {} };
+const at = t => { const w = {}; vm.runInNewContext(t, { window: w }); return w.modelFacts; };
+const two = text.replace(/("use": \{)([^}]*)(\})/, (_, a, b, c) => a + b.replace(/"one"/g, '"two"') + c);
+[['one', at(text)], ['two', at(two)]].forEach(([n, f]) => { if (n === 'one') out.facts = f.F; paths.forEach(p => { try { const v = f.v(p); if (n === 'one') out.said[p] = v; if (v === '' && !/^prospect\.yrs?\./.test(p)) throw new Error('says nothing: ' + p); } catch (e) { out.bad.push(`set ${n}: ${e.message}`); } }); });
+process.stdout.write(JSON.stringify(out));
+"""
+
+
+def node(paths, text):
+    r = subprocess.run(["node", "-e", NODE], input=json.dumps([sorted(paths), text]), capture_output=True, text=True, cwd=ROOT)
+    if r.returncode:
+        raise SystemExit("node: " + r.stderr[-600:])
+    return json.loads(r.stdout)
+
+
+def builders(read_text):
+    bad = []
+    for f, name in BUILDERS.items():
+        s = read_text(f)
+        if not re.search(r"^(?:import model_facts\b|from \w+ import .*\bmodel_facts\b)", s, re.M) or "model_facts." not in s:
+            bad.append(f"{f} doesn't import and read model-facts.js ({name})")
+        for m in re.finditer(rf"^\s*(?:HIT|START(?:ER)?|TIERS|\w+_TIERS|HEAD, SECOND|ELITE|UP) = [^#\n]*\b{NUM}\b.*$|\b(?:head|second)=\([^)]*\b{NUM}\b.*$|\bhead = {NUM}\b.*$", s, re.M):
+            bad.append(f"{f} has numbers of its own: {m.group(0).strip()[:80]}")
+    return bad
+
+
+def main():
+    text = lambda f: open(os.path.join(ROOT, f), encoding="utf-8").read()
+    read = lambda f: json.loads(text(f))
+    js, F, pages = text("model-facts.js"), MF.load(), {p: text(p) for p in PAGES}
+    if "--list" in sys.argv:
+        for p, t in pages.items():
+            for c in copies(p, t):
+                print(f"{c[0]}:{c[1]} | {c[2]} | {c[3]} | {'KEEP' if any(k[0] == p and k[1] in c[4] for k in KEEP) else '-----'}")
+        return
+    fails, n = [], 0
+
+    def ok(what, bad):
+        nonlocal n
+        n += 1
+        print(f"{'FAIL' if bad else 'ok  '} {what}" + "".join(f"\n       {b}" for b in bad[:20]))
+        fails.extend(bad)
+    paths = asked(pages)
+    N = node(paths, js)
+    ok("Python reads the facts a browser does", [] if N["facts"] == json.loads(json.dumps(F)) else ["the two readings differ"])
+    ok("the data files carry the marks and tier lines in model-facts.js", data(F, read))
+    ok(f"no page types in its own marks, tier lines or years ({len(KEEP)} lines may, with a reason)", scan(pages))
+    ok(f"every fact the pages ask for exists in both sets ({len(paths)} of them)", N["bad"] + ([] if len(paths) > 60 else [f"only {len(paths)} paths found: the way the pages ask has changed"]))
+    ok("both sets have the same entries", gaps(F))
+    ok("each page that asks loads the file first", [p for p, t in pages.items() if p.endswith(".html") and "modelFacts" in t and '<script src="./model-facts.js"></script>' not in t.split("modelFacts")[0]])
+    stubs = {p: (re.findall(r"const MF = window\.modelFacts \|\| .*?, mf = MF\.v;", t) or ["none"])[0] for p, t in pages.items() if "modelFacts" in t}
+    ok("every page falls back the same way if the file doesn't come", [] if len(set(stubs.values())) == 1 and "none" not in stubs.values() else [f"{p}: {x[:90]}" for p, x in stubs.items()])
+    ok("the builders read their marks from the file", builders(text))
+    # planted faults
+    P = lambda s: scan({"x.html": s}, [])
+    plants = {
+        "a mark in a sentence": P("<p>WR 14+, RB 15+ PPR</p>"), "positions together": P("<p>WR / RB 12+</p>"), "a season at a mark": P("`a 15+ PPG season`"), "a table of marks": P("const HIT_MARK = { WR: 14, RB: 15, QB: 20, TE: 12 };"),
+        "a fallback mark": P("const m = { head: d.head || 14 };"), "a tier line": P("'Cornerstone 40–70, Contributor 20–40'"), "a tier list": P("const T = ['Blue Chip', 'Cornerstone'];"), "the years": P("'Year 2–3 odds'"), "the short years": P(">Y2–3 best<"), "2.0's years": P("Years 2–4"),
+        "a row of KEEP with nothing behind it": scan({"x.html": "nothing"}, [("x.html", "gone words", "why")]),
+        "a page that asks for a fact that isn't there": node({"prospect.hit.XX"}, js)["bad"], "a builder with its own marks": [b for b in builders(lambda f: 'import model_facts\nHIT = {"WR": 14, "RB": 15}\n')],
+    }
+    plants["a builder that uses the facts without importing them"] = builders(lambda f: 'HIT = model_facts.marks("one", "pick", "hit")\n')
+    clean = {"a note": P("// WR 14+ is the mark\nx();   // Year 2–3 odds"), "an age": P("a WR / TE 28+ ranking"), "next year's 12+": P("post 12+ PPG again next season"), "a fact asked for": P("`${mf('rookie.name')}: WR ${mf('rookie.hit.WR')}+`")}
+    off = copy.deepcopy(F)
+    off["one"]["prospect"]["TE"]["tiers"]["Upside"] = 11
+    plants["a tier line off by one"] = data(off, read)
+    off = copy.deepcopy(F)
+    del off["two"]["prospect"]["WR"]["b2m"]
+    plants["an entry 2.0's set lacks"] = gaps(off)
+    off = copy.deepcopy(F)
+    off["two"]["rookie"]["RB"]["hit"] = 15
+    plants["2.0's mark for backs off by one"] = data(off, read)
+    for k in ("rookie", "pick"):
+        off = copy.deepcopy(F)
+        off["one"][k]["RB"]["hit"] = 14
+        plants[f"the {k} mark moved without its file"] = data(off, read)
+    ok(f"{len(plants)} planted faults are caught", [k for k, v in plants.items() if not v])
+    ok(f"{len(clean)} harmless lines aren't", [f"{k}: {v}" for k, v in clean.items() if v])
+    print(f"\n## Model facts: {n - sum(1 for _ in [0] if fails)} of {n} passed" if not fails else f"\n## Model facts: {len(fails)} problems")
+    sys.exit(1 if fails else 0)
+
+
+if __name__ == "__main__":
+    main()

@@ -16,5 +16,5 @@ for q in ("y2", "refresh"):
     for f in os.listdir(os.path.join(REPO, "scripts", q)):
         if f.endswith(".py"): shutil.copy(os.path.join(REPO, "scripts", q, f), os.path.join(d, "scripts", q))
 open(os.path.join(d, "scripts/y2/y2_model.py"), "w").write(s)
-r = subprocess.run([sys.executable, os.path.join(d, "scripts/y2/y2_model.py"), RAW, os.path.join(d, "data", "rookie-y2.json")], capture_output=True, text=True, timeout=3600)
+r = subprocess.run([sys.executable, os.path.join(d, "scripts/y2/y2_model.py"), RAW, os.path.join(d, "data", "rookie-y2.json")], capture_output=True, text=True, timeout=3600, env=dict(os.environ, PYTHONPATH=os.pathsep.join([os.path.join(REPO, "scripts"), os.environ.get("PYTHONPATH", "")])))   # model_facts.py
 print(r.returncode, r.stdout[-600:], r.stderr[-1500:]); shutil.rmtree(d, ignore_errors=True)

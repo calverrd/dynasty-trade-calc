@@ -21,7 +21,7 @@ on:
     # starts this one by workflow_dispatch after a build; it runs daily anyway.
     # (patch 122) and the three model scripts: a change to how they grade or count regrades the same day
     paths: ["data/wr-board.json", "data/rb-board.json", "data/te-board.json", "data/qb-board.json", "data/rb-rs.csv", "data/qb-cs.csv", "data/predraft_dataset.csv",
-            "scripts/predraft/wr_model.py", "scripts/predraft/rbte_model.py", "scripts/predraft/qb_model.py"]
+            "scripts/predraft/wr_model.py", "scripts/predraft/rbte_model.py", "scripts/predraft/qb_model.py", "model-facts.js"]
   workflow_dispatch:
     inputs:
       slot:
