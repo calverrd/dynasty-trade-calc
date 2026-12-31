@@ -220,7 +220,7 @@
   /* The player card, both widths: its four numbers on top of Overview, copied from the page's own two boxes below (never worked out here), and the small print that explains a box behind a ? button.
      NOTES is a list on purpose: a line it doesn't know stays in view, so a new warning can't be hidden by accident */
   function cardInit() {
-  var NOTES = [/^From the \d+ past/, /^Blend: FantasyCalc is first put/, /^Positional rank is the player/, /^The \d+ past \w+ \(drafted/, /^(PPR|[\w. -]*PPR|[\w.-]+ pass TDs?), regular season/, /^Similar = same position/, /^Now = his chance of/];
+  var NOTES = [/^Regular season, nflverse/, /^From the \d+ past/, /^Blend: FantasyCalc is first put/, /^Positional rank is the player/, /^The \d+ past \w+ \(drafted/, /^(PPR|[\w. -]*PPR|[\w.-]+ pass TDs?), regular season/, /^Similar = same position/, /^Now = his chance of/];
   var pmn = $('#pmn'); if (cardNow || !pmn || !$('#pmnHeader') || !$('#pmnOverview') || !$('#pmnClose')) return;
     var q = el('button', { type: 'button', id: 'tidyNotes', 'class': 'td-round', 'data-td': 'notes', 'aria-label': 'What these numbers are', 'aria-expanded': 'false' }, svg(I.help)); $('#pmnClose').parentNode.insertBefore(q, $('#pmnClose'));
     q.addEventListener('click', function () { q.setAttribute('aria-expanded', String(pmn.classList.toggle('tidy-notes'))); });
