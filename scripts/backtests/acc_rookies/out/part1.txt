@@ -1,0 +1,34 @@
+== 1. real, code bfc7b8e5, site 304e74c7, 2.0 odds 43db5ab4, 2026-12-30; full-sample differences, ranges 95.0% from leaving out each class in turn (part 4: whole men drawn again)
+  Drafted men of classes 2014-2023 with three comps from classes before theirs: 791 (WR 325, RB 208, TE 142, QB 116)
+  Hits (a season at his position's mark): 155
+ Comps from classes before his: 791 men, 10 classes, 155 hits. Right order of a hit and a miss, by position (his odds / slot / comps): QB 0.90 / 0.88 / 0.89; RB 0.81 / 0.78 / 0.76; TE 0.87 / 0.86 / 0.83; WR 0.83 / 0.84 / 0.80
+  comps' best two seasons on top of his odds: one step multiplies his chance by 1.26 [0.95, 1.68]; held-out error lower by +0.0006, in 8 of 10 classes -> does not add
+  comps' best two seasons on top of his NFL draft slot: one step multiplies his chance by 1.46 [1.06, 2.02]; held-out error lower by +0.0025, in 6 of 10 classes -> ADDS
+  (printed) share of the three who hit, on top of his odds: one step multiplies his chance by 1.15 [0.84, 1.57]; held-out error lower by -0.0008, in 6 of 10 classes -> does not add
+  (printed) share of the three who hit, on top of his slot: one step multiplies his chance by 1.33 [1.00, 1.77]; held-out error lower by +0.0018, in 5 of 10 classes -> ADDS
+    0 of his 3 comps hit: 498 men, 47 hit (9%), his own odds said 9%
+    1 of his 3 comps hit: 178 men, 38 hit (21%), his own odds said 19%
+    2 of his 3 comps hit: 76 men, 39 hit (51%), his own odds said 41%
+    3 of his 3 comps hit: 39 men, 31 hit (79%), his own odds said 70%
+ Comps from classes three seasons done by his draft (printed only): 635 men, 8 classes, 128 hits. Right order of a hit and a miss, by position (his odds / slot / comps): QB 0.89 / 0.86 / 0.84; RB 0.82 / 0.79 / 0.76; TE 0.86 / 0.86 / 0.79; WR 0.84 / 0.85 / 0.81
+  comps' best two seasons on top of his odds: one step multiplies his chance by 1.03 [0.68, 1.55]; held-out error lower by -0.0015, in 0 of 8 classes -> does not add
+  comps' best two seasons on top of his NFL draft slot: one step multiplies his chance by 1.24 [0.72, 2.13]; held-out error lower by -0.0018, in 4 of 8 classes -> does not add
+  (printed) share of the three who hit, on top of his odds: one step multiplies his chance by 0.96 [0.75, 1.24]; held-out error lower by -0.0007, in 4 of 8 classes -> does not add
+  (printed) share of the three who hit, on top of his slot: one step multiplies his chance by 1.18 [0.82, 1.70]; held-out error lower by -0.0012, in 3 of 8 classes -> does not add
+ Comps from every other class, as today's cards have (printed only): 1030 men, 13 classes, 195 hits. Right order of a hit and a miss, by position (his odds / slot / comps): QB 0.86 / 0.86 / 0.85; RB 0.81 / 0.78 / 0.74; TE 0.85 / 0.85 / 0.78; WR 0.84 / 0.84 / 0.79
+  comps' best two seasons on top of his odds: one step multiplies his chance by 0.89 [0.69, 1.14]; held-out error lower by -0.0002, in 5 of 13 classes -> does not add
+  comps' best two seasons on top of his NFL draft slot: one step multiplies his chance by 1.23 [0.88, 1.71]; held-out error lower by -0.0002, in 7 of 13 classes -> does not add
+  (printed) share of the three who hit, on top of his odds: one step multiplies his chance by 0.90 [0.72, 1.13]; held-out error lower by -0.0003, in 7 of 13 classes -> does not add
+  (printed) share of the three who hit, on top of his slot: one step multiplies his chance by 1.10 [0.90, 1.34]; held-out error lower by -0.0004, in 6 of 13 classes -> does not add
+  (printed) on top of the 2.0 draft-day odds, their own hit, 1030 men: one step multiplies his chance by 1.03 [0.58, 1.85]; held-out error lower by -0.0021, in 2 of 13 classes -> does not add
+ The page's claim: the count of hits among his ten closest is "no better than the odds themselves" as a ranking. After his season / Games 4, 8 and 12:
+    his season, QB: 84 men, 25 hit; the odds 0.806, the ten closest 0.800, the three named 0.699
+    his season, RB: 222 men, 35 hit; the odds 0.799, the ten closest 0.758, the three named 0.718
+    his season, TE: 118 men, 21 hit; the odds 0.894, the ten closest 0.847, the three named 0.726
+    his season, WR: 315 men, 54 hit; the odds 0.913, the ten closest 0.857, the three named 0.800
+    Games 4, 8, 12, QB: 76 men, 25 hit; the odds 0.724, the ten closest 0.706, the three named 0.625
+    Games 4, 8, 12, RB: 210 men, 35 hit; the odds 0.796, the ten closest 0.770, the three named 0.686
+    Games 4, 8, 12, TE: 106 men, 21 hit; the odds 0.845, the ten closest 0.817, the three named 0.739
+    Games 4, 8, 12, WR: 296 men, 53 hit; the odds 0.880, the ten closest 0.826, the three named 0.767
+  (printed) the ten closest on top of the odds, season's end: one step multiplies his chance by 0.87 [0.50, 1.53]; held-out error lower by -0.0028, in 9 of 13 classes -> does not add
+    Ten closest less the odds, the four positions alike, season's end: -0.038 [95% -0.068, -0.009]: the claim holds
