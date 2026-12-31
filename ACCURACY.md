@@ -11,8 +11,8 @@ Dec 31 2026. The owner asked for this on the night of Dec 30: "There are a lot o
 | Never tested | 31 |
 | Just a fact (a score, a price, a schedule) | 74 |
 | **Keep** | 221 |
-| **Tuck away** (behind a tap) | 126 |
-| **Cut** | 53 |
+| **Tuck away** (behind a tap) | 125 |
+| **Cut** | 54 |
 
 "Keep", "tuck away" and "cut" are advice. **Nothing comes off the site until the owner says yes.**
 
@@ -27,6 +27,7 @@ Weakest first. Each is on the live site today.
 | League | "Bubble: may pay for vets" | It is the other way round. In 2,373 real deals the teams on top bought the most older players: 1.67 times the average, the middle of the league 0.94. | Cut. Offer your veterans to the top teams. |
 | Scout & Waivers | "30d riser" in green | A month of rising price doesn't last: 37% beat players like them six weeks on, 44% a year on. A coin flip is 50%. | Cut |
 | Stats | WOPR and target share, "the best predictor" | Neither is. WOPR did worst of five simple numbers. His expected points and his points a game both do better. | Cut both charts |
+| Stats, player card | Points a game in past seasons, 2016 to 2025 | Games he played without touching the ball were left out, so his average came out too high. About 1 in 4 was off by half a point or more; among players at 10+ a game, about 1 in 18. This season is right. | Fix. Built and tested, waits for the second check |
 | Weekly Report | WATCH (small role, don't buy yet) | Those players gained as often as the ones tagged BUY: 77% against 74%. | Cut the tag |
 
 ### Says more than we know
@@ -64,6 +65,7 @@ Weakest first. Each is on the live site today.
 
 | Number | How it did |
 |---|---|
+| The plain stats | About 3.1 million of them rebuilt from the official play-by-play files tonight. More than 99.9% the same: box scores, points, snap shares, ranks, schedules, prices. The ones that were off are at the top of this page. |
 | Weekly projections | Closer than Sleeper's: right order in 57.3% of close start or sit calls, Sleeper 55.9%. 5 of 5 seasons. |
 | Start or sit percentages | Said 52, 56, 60 and 73%. Happened 52, 56.5, 60 and 73%. |
 | Matchup win chances | Said 71%, it was 71%, and so on up the scale. |
@@ -81,6 +83,7 @@ Weakest first. Each is on the live site today.
 ## What hasn't been checked
 
 - Tonight's tests (REGISTER J96 to J100) were each run once, with the plan and the pass rule written down first. The second model hasn't read them yet.
+- The plain stats were rebuilt from outside files on Dec 31 (what was off: `scripts/backtests/past_games/README.md` on branch `past-seasons`). Not reachable: a man on the field without a stat in 2011 and 2012, live prices, the real leagues.
 - The list itself was made by four readers, one for each part of the site. Their figures were spot-checked against the test records, not all of them.
 - "Tested" means somebody held it against what happened. It doesn't mean it passed: read the result beside it.
 
@@ -179,6 +182,7 @@ Weakest first on each page.
 |---|---|---|---|---|
 | Projected best Year 2-3 season (PPG) | Our middle guess at his best season soon. | Partly | Average miss WR 3.4, RB 4.2, TE 3.2, QB 6.1 PPG. 25 of 588 had odds over 50% with a guess under the mark. | **Cut.** A second model that sometimes contradicts the first. |
 | Est. in 2 yrs | What his price might be in two years if he ages like past players. | Partly | In trades 58% / 61% simulated, 50% on real trades (points). It only knows his age and position. | **Tuck away.** Same for every player of that age, so it says little about him. |
+| plain stats (28: Wk, Opp, Pts, PPG, G, Tm, Cmp/Att, Pa Yd, Pa TD, INT, Ru Yd, Ru TD … | The box score and usage numbers. | A fact | The whole record rebuilt from the official play-by-play files on Dec 31 2026: about 3.1 million numbers, more than 99.9% the same. | **Tuck away.** Nine to thirteen columns a position; show about six and fold the rest. Past seasons need the mended files. |
 | Contender / Rebuild tiles: BUY, HOLD, SELL | The chart's strategy tags with the reason and record. | Partly | C: BUY 67%, C: SELL 72%, R: BUY young 62% (clean test), R: BUY injured 57% and R: SELL gap 57% (coin flips), R: SELL age 73%, R: SELL odds 70% | **Keep.** The clearest advice on the card; drop the two coin-flip rules. |
 | "Both can be right." | A line explaining why two tags on the same player disagree. | A fact | wording | **Cut.** Fewer tags would make it unnecessary. |
 | PPG AHEAD OF ODDS | A rookie is scoring like a hit but our odds are still low. | No | Can't be tested: 12 men in 13 classes. | **Cut.** Too rare to know. |
@@ -203,7 +207,6 @@ Weakest first on each page.
 | Dynasty rank | His price rank again. | A fact | copied rank | **Cut.** The header says it. |
 | QB type: Konami / Scramble / Pocket; best-two average | A label for how much a quarterback runs. | Partly | Runners do hit more often (12 of 27, 14 of 41, 10 of 74), but it can't be told apart from where they were drafted. The odds count his running already. | **Tuck away.** A fact about how he plays, not a forecast. |
 | Seasons at each PPG mark (ladder) | How many of his seasons reached each scoring level. | A fact | counts | **Tuck away.** A long table for one fact. |
-| plain stats (28: Wk, Opp, Pts, PPG, G, Tm, Cmp/Att, Pa Yd, Pa TD, INT, Ru Yd, Ru TD … | The box score and usage numbers. | A fact | facts; TPRR and YPRR count every dropback he was on the field for, so they run low against sites that chart routes | **Tuck away.** Nine to thirteen columns a position; show about six and fold the rest (WOPR, aDOT, AY%, EPA/G, Tgt/Snap). |
 | Position rank and SELL badge | His price rank at his position, and an age warning if he has one. | A fact | 482 SELL badges matched the table Dec 22 | **Keep.** Orients you in one glance. |
 | Calculator value, 7-day change | His blended price and how it moved this week. | A fact | see Trade Calc values | **Keep.** The number people open the card for; shown twice in the New layout. |
 | Week N rank and projected points | How many points we expect this week and where that ranks. | Yes | Right order in 57.3% of close start / sit pairs, Sleeper 55.9% (+1.37 points [+0.71, +1.99]); 5 of 5 seasons. No gain at RB. | **Keep.** Answers "do I start him". |
@@ -231,6 +234,7 @@ Weakest first on each page.
 | xFP/G vs PPG | A chart of workload against points; dots below the line should score more from here. | Partly | ▼ WRs and QBs about 1-1.5 PPG more, ▲ WRs and TEs about 1.5-2 less; RB flags didn't hold | **Tuck away.** It is the ± xFP column drawn as dots. |
 | TD regression: 'TD-lucky (sell)' / 'Due for TDs (buy)' | Compares touchdowns scored with the touchdowns his chances were worth, and says sell or buy. | Yes | Right about points: "lucky" men score 1.3 a game less, "due" men 0.9 more, 15 of 15 seasons. Not shown on price: 53% and 45% beat men like them. | **Tuck away.** True as "should score less / more". The words sell and buy have to go. |
 | Ours column | Our own projection before it is mixed with Sleeper's. | Yes | blend miss 4.59 vs ours 4.77 and Sleeper 4.69 (streamer lab, 2022-2025); live miss 4.45 vs Sleeper 4.03, close pairs 58.0% vs 58.6% | **Tuck away.** On its own it loses to Sleeper, so a fan shouldn't pick by it. |
+| plain stats | 24 plain columns: 15 box-score counts (G, Pts, PPG, Cmp/Att, Pa Yd, Pa TD, INT, Car, Ru Yd, Ru TD, Tgt, Rec, Re Yd, Re TD, TD) and 9 simple rates (Snap%, Rush%, Tgt% … | A fact | The whole record rebuilt from the official play-by-play files on Dec 31 2026: about 3.1 million numbers, more than 99.9% the same. | **Keep.** It is the record of what happened. Past seasons need the mended files. |
 | 0 for Out / 'was Out' / 'due off IR' | An injured player projects 0, unless the tag is left over from last week and he is expected back. | Yes | The 0 for Out on game day is right: 0% of 3,206 played. The full number beside "was Out" early in the week is about double what they score: 27 of 45 played this season and the 45 scored 47% of it. | **Keep.** Keep the tag; the number should be about half, as on the Cheat Sheet. |
 | Kicker projection | The points we expect from each kicker this week. | Yes | 56.0% vs Sleeper 53.9%, 7 of 8 seasons; vs expert consensus 55.8% vs 55.4%; 2026 53.2% vs 54.6%, -1.3 [-4.5, +1.7], behind. About 3% of a week's difference between kickers is predictable | **Keep.** You have to start one; the lead is a coin flip plus a little. |
 | Role Forecast vs PPG | A chart of the points we expect next against the points so far. | Partly | forecast: as ≈ PPG; the gap: none found | **Cut.** A third way to say 'scoring above or below his role'. |
@@ -260,7 +264,6 @@ Weakest first on each page.
 | Team environment | How often each team passes and how many fantasy chances it makes. | A fact | none | **Tuck away.** Background; no decision rests on it. |
 | Sleeper column | Sleeper's own projection in your scoring. | Yes | close pairs 55.9%; live 2026 Weeks 13-16 average miss 4.03 against 4.11 for our old mix and 4.45 for Ours (1,304 player-weeks) | **Tuck away.** Helpful only when you want to see why Proj moved. |
 | D/ST floor / ceiling | A defense's bad week and big week. | Yes | True: 20% land below and 20% above. Same order as the projection, always. | **Tuck away.** True and no help in choosing. |
-| plain stats | 24 plain columns: 15 box-score counts (G, Pts, PPG, Cmp/Att, Pa Yd, Pa TD, INT, Car, Ru Yd, Ru TD, Tgt, Rec, Re Yd, Re TD, TD) and 9 simple rates (Snap%, Rush%, Tgt% … | A fact | matches Sleeper's points to 0.05 on about 99.5% of player-weeks | **Keep.** It is the record of what happened. A phone shows only name, team, games, PPG and the sorted number. |
 | ≈ PPG (Role Forecast) | The points a game we expect from him over his next four games. | Yes | Closer to his next four games than his points a game: by 0.38 for RBs, 0.42 for WRs, 0.24 for TEs, 10 of 10 seasons each. | **Keep.** One of the best numbers on the site. |
 | Red / yellow / green cell colors | How his number ranks against others at his position. | A fact | pool sizes QB / TE / K top 24, RB / WR top 60: 'Display choices; no reason recorded' | **Keep.** Speeds up reading a wide table. |
 | Value | What he is worth in dynasty trades on the source you picked (KTC, FantasyCalc or a blend). | A fact | none | **Keep.** Lets you see price beside production. |
@@ -283,7 +286,7 @@ Weakest first on each page.
 
 ## Scout & Waivers
 
-49 numbers: keep 31, tuck away 14, cut 4.
+49 numbers: keep 31, tuck away 13, cut 5.
 
 | Number | What it tells you | Tested | What the test said | Needed? |
 |---|---|---|---|---|
@@ -321,8 +324,8 @@ Weakest first on each page.
 | Who to drop | Your least valuable bench player, to make room. | No | none | **Keep.** Every pick-up needs a drop. |
 | DNP / HURT: half his projection | Gives a player hurt last week half his points until the new report. | Yes | 0.2216 against 0.2323 for ignoring the tag, 5 of 7 seasons; the 73 scored 56% of Sleeper's number | **Keep.** Right idea; use it on Projections too. |
 | K and D/ST, week and rest of season | Which kickers and defenses to pick up, now and later. | Partly | as those rows | **Keep.** Weekly yes; ignore the kicker season rank. |
+| X% of the backfield (last 4) | A back's share of his team's running-back work lately. | A fact | It never shows: nothing on the page calls that line. | **Cut.** Dead code. |
 | Young players · live odds | This week's biggest moves in the odds a young player has a big season. | Yes | well calibrated; no edge from odds against price, and a rising line adds nothing | **Tuck away.** By its own words it changes no decision. |
-| X% of the backfield (last 4) | A back's share of his team's running-back work lately. | A fact | none | **Tuck away.** Same as Rush% nearly. |
 | plain stats | About 8 plain items: snap %, carries a game, target %, last-3 PPG, games played, 24-hour adds, injury status, who rosters him. | A fact | none | **Keep.** Needed to judge a pick-up. |
 | ask N (the higher price) | The price to ask for him: the higher of KTC and FantasyCalc. | No | none | **Keep.** A handy opening price. |
 | Depth chart order | Who starts and who backs up on every NFL team. | A fact | none | **Keep.** Shows open backups in your league at a glance. |
