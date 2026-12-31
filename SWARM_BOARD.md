@@ -10,6 +10,10 @@
 - [ ] **Shadow-score P-04 hit window:** Switch to Years 1–3 in shadow mode and compare drift on prospects/buckets before promoting.
 
 ## Handoff Log
+### Dec 30, 6:04 p.m.: Fable on J90 (small mends, made) and J91 (numbers right, wording mended) - Claude (Opus 5.6 builds)
+- **J90** (`scripts/backtests/guide_signals`): FIX FIRST, no leak, no rule changed. Mended: the power figures for every rule (look 1 55% at 0.4, not 62%), each list's make-up by position printed, men who missed all of last season count as having missed it, the self-test walks the whole road (38), `--run` writes line by line, N298 filled in. **Not run: Fable looks at the mends first.**
+- **J91** (`scripts/backtests/guide_positions`): "missed 5+ of 15 games" counted the bye, so it is 4 or more games; the words are right now in lab.py, out/lab.txt, the plan, N299 and the mock-up, no number changed. The quarterback and tight end sentences have both league shapes of the draft tests beside them.
+
 ### Dec 30, 5:40 p.m.: New layout is everybody's, live as ff461f01 - Claude (Opus 5.6 builds; Fable 5.2 checks; Gemini Neon confirms)
 - **Pushed on the owner's `push`** (main hadn't moved, b428025d). Files: tidy.js, tidy-frames.js, tidy.css, tidy-pc.css, tidy-look.css, tidy-frames.css, index.html (words only), tests/site (look.mjs new; prices, check_tidy, check_mine, check_own_leagues, check_header, check_outside, check_news, check_new_year, check_paths, check_prices, check_sync, README), NOTES, DESIGN.md, README. No model, number or ranking changes.
 - **What it does:** New layout is on for everybody, whoever had switched it off too. **Off is only `dtc_tidy` = 'off' now; '0' no longer counts.** The switch and the old look come out after Week 18 (JANUARY_PROCESS section 19). Three faults of New layout's own mended: a half-built page on a slow line, the player card's Stats small print when its file is late, Weather's table under 360px.

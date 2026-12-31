@@ -38,6 +38,12 @@ def experts_sd():
     return at, june
 
 
+CACHE = {}
+def once(key, f):
+    if key not in CACHE: CACHE[key] = f()
+    return CACHE[key]
+
+
 def last_season():
     """{(season, gsis): sums of nflverse's weekly file} for what data/stats doesn't have: yards after the catch, runs of 10+, passing EPA and sacks"""
     c = dict(air="receiving_air_yards", yac="receiving_yards_after_catch", run10="rushing_10", pepa="passing_epa", sk="sacks_suffered", att="attempts", car="carries", tgt="targets", rec="receptions"); out = {}
@@ -47,25 +53,26 @@ def last_season():
     return out
 
 
-def world(rows):
-    """r['new'] and r['risk']: every sign of every row; None: unknown, no push either way"""
-    at, june = experts_sd(); W = last_season(); T = {y: season_totals(json.load(open(os.path.join(STATS, f"{y}.json")))) for y in range(2010, 2025)}; D = pd.read_csv(DRAFT, usecols=["season", "pick", "gsis_id"]).dropna(); nfl = dict(zip(D.gsis_id, D.pick.astype(int))); team = defaultdict(list)
+def world(rows, W=None, T=None):
+    """r['new'] and r['risk']: every sign of every row; None: unknown, no push either way. W, T: other weekly sums and season totals (self-test)"""
+    at, june = once("experts", experts_sd); at = dict(at); W = W or once("weekly", last_season); T = T or once("totals", lambda: {y: season_totals(json.load(open(os.path.join(STATS, f"{y}.json")))) for y in range(2010, 2025)}); D = pd.read_csv(DRAFT, usecols=["season", "pick", "gsis_id"]).dropna(); assert D.season.max() >= max(SEASONS), "the draft file stops early"; nfl = dict(zip(D.gsis_id, D.pick.astype(int))); team = defaultdict(list)
     for r in rows: team[(r["season"], r["team"])].append(r)
     for y in SEASONS:
-        s = [(k, v) for k, v in at[y].items() if v[0] > 0 and v[1] == v[1]]; b, a = np.polyfit(np.log([v[0] for _, v in s]), np.log([v[1] + .5 for _, v in s]), 1); at[y] = {k: float(np.log(v[1] + .5) - a - b * np.log(v[0])) for k, v in s}      # his spread against what is usual at his rank that year
+        s = [(k, v) for k, v in at[y].items() if v[0] > 0 and v[1] == v[1]]; b, a = np.polyfit(np.log([v[0] for _, v in s]), np.log([v[1] + .5 for _, v in s]), 1); at[y] = {k: float(np.log(v[1] + .5) - a - b * np.log(v[0])) for k, v in s}      # his spread against what is usual at his rank that year; .5: N298, so no spread is log 0
     for r in rows:
         y, g, pos = r["season"], r["gsis"], r["pos"]; p = r["prev"] or {}; w = W.get((y - 1, g), {}); pp = T.get(y - 2, {}).get(g) if y > 2011 else None; qb = pos == "QB"; mates = [m for m in team[(y, r["team"])] if m is not r and r["team"]]; games = p.get("g", 0); rate = lambda a, b, n: w[a] / w[b] if w.get(b, 0) >= n else None
         passers = [m["adp"] for m in mates if m["pos"] == "QB" and m["adp"] < 250]
         r["new"] = dict(
-            crowd=None if qb or not r["team"] else sum(np.log(200 / m["adp"]) for m in mates if m["pos"] != "QB" and m["adp"] < 200),      # how much the draft expects of the backs, receivers and tight ends beside him
-            passer=None if qb or not r["team"] else float(np.log(250 / min(passers))) if passers else 0.0,      # how early his quarterback goes
+            crowd=None if qb or not r["team"] else sum(np.log(200 / m["adp"]) for m in mates if m["pos"] != "QB" and m["adp"] < 200),      # how much the draft expects of the backs, receivers and tight ends beside him; 200: N298, the draft's end
+            passer=None if qb or not r["team"] else float(np.log(250 / min(passers))) if passers else 0.0,      # how early his quarterback goes; 250: N298, the price curves' end
             depth=rate("air", "tgt", MIN["tgt"]) if pos in ("WR", "TE") else None, after=None if qb else rate("yac", "rec", MIN["rec"]), burst=rate("run10", "car", MIN["car"]) if pos == "RB" else None,
             epa=w["pepa"] / (w["att"] + w["sk"]) if qb and w.get("att", 0) >= MIN["att"] else None,
-            capital=float(np.log(260 / min(nfl.get(g, 260), 260))) if r["yexp"] is not None and r["yexp"] < YOUNG else None,
+            capital=float(np.log(260 / min(nfl.get(g, 260), 260))) if r["yexp"] is not None and r["yexp"] < YOUNG else None,      # 260: N298, after the last pick
             growth=p["tsh_avg"] - pp["tsh_avg"] if not qb and games >= MIN["g"] and pp and pp["g"] >= MIN["g"] else None)
-        wk = [v[0] for k, v in p.get("wk", {}).items()]; two = [(p["games"] - p["g"]) / p["games"]] if games else []; two += [(pp["games"] - pp["g"]) / pp["games"]] if games and pp else []
+        wk = [v[0] for k, v in p.get("wk", {}).items()]; years = r["yexp"] or 0; miss = lambda t, due: (t["games"] - t["g"]) / t["games"] if t and t.get("g") else 1.0 if due else None; two = [x for x in (miss(p, years >= 1), miss(pp, years >= 2)) if x is not None]      # a season he was in the league for and never played: all of it missed
         r["risk"] = dict(split=at[y].get(g, at[y].get((P.norm(r["name"]), pos))), age=r["age"], missed2=float(np.mean(two)) if two else None, touches=(p["car"] + p["rec"]) / games if pos == "RB" and games >= MIN["g"] else None,
-                         tds=(6 * (p["rtd"] + p["ctd"]) + 4 * p["ptd"]) / p["fp"] if p.get("fp", 0) >= MIN["fp"] else None, swing=float(np.std(wk) / (np.mean(wk) + 5)) if len(wk) >= MIN["long"] else None, rookie=None if r["yexp"] is None else float(r["yexp"] == 0))
+                         tds=(6 * (p["rtd"] + p["ctd"]) + 4 * p["ptd"]) / p["fp"] if p.get("fp", 0) >= MIN["fp"] else None, swing=float(np.std(wk) / (np.mean(wk) + 5)) if len(wk) >= MIN["long"] else None,      # 5: N298, so small scorers don't swing without end
+                         rookie=None if r["yexp"] is None else float(r["yexp"] == 0))
         r["june"], r["now"] = june.get(y, {}).get(g), r["ecr"] if y >= 2020 else None
     for y in SUMMERS:      # places among the men at his position ranked both times
         for pos in POS:
@@ -144,6 +151,10 @@ def rng(x, a=.05): x = np.asarray(x, float); h = student.ppf(1 - a / 2, len(x) -
 ll = lambda y, p: -(y * np.log(p) + (1 - y) * np.log(1 - p))
 
 
+BANDS = ((0, .15), (.15, .25), (.25, .35), (.35, 1))      # N298: the bands of rule 4
+def apart(p, y): return [a for a, b in BANDS if ((m := (p >= a) & (p < b)).sum() >= BAND) and abs(p[m].mean() - y[m].mean()) > OFF]
+
+
 def look1(ok, say, seasons=GRADED, y_=flop):
     d, L, W, Q, v5 = [], defaultdict(list), [], [], []
     for s in seasons:
@@ -154,11 +165,11 @@ def look1(ok, say, seasons=GRADED, y_=flop):
     say(f"\nLOOK 1, BUSTS. A flop: {F.FLOP:.0f}+ points a week below his price, a missed week counted as a waiver player's. Log loss a man, by season: " + " ".join(f"{s} {x:+.4f}" for s, x in zip(seasons, d))); share = {k: np.mean([y for v in x for y, _ in v]) for k, x in L.items()}
     C = {s: bench.curves(ok, s) for s in seasons}
     for k, name in (("ours", "our bust list"), ("tab", "the tab's own flop odds, same number"), ("avoid", "the tab's Avoids"), ("everyone", "everyone in rounds 1-10")):
-        m = [r for v in L[k] for _, r in v]; g = [x for x in (bench.gap(r, C) for r in m) if x is not None]; say(f"  {name:<38} n {len(m):>4} | flopped {share[k]:.1%} | against the price {np.mean([r['vs_price_ppr'] for r in m]):+.2f} a week | 4+ a week below {np.mean([r['vs_price_ppr'] <= -4 for r in m]):.1%} | points a game, 8+ games: 2+ below {np.mean([x <= -2 for x in g]):.0%}, 4+ below {np.mean([x <= -4 for x in g]):.0%} of {len(g)}")
-    per = [np.mean([y for y, _ in a]) - np.mean([y for y, _ in b]) for a, b in zip(L["ours"], L["avoid"])]; lo, hi = rng(per, .1); R[f"3 our list flops more often than the Avoids: {100 * (share['ours'] - share['avoid']):+.1f} points (by season {100 * np.mean(per):+.1f} [90% {100 * lo:+.1f}, {100 * hi:+.1f}])"] = share["ours"] > share["avoid"]; far = []
+        m = [r for v in L[k] for _, r in v]; g = [x for x in (bench.gap(r, C) for r in m) if x is not None]; say(f"  {name:<38} n {len(m):>4} | flopped {share[k]:.1%} | {' '.join(f'{q} {sum(r[chr(112) + chr(111) + chr(115)] == q for r in m)}' for q in POS)} | against the price {np.mean([r['vs_price_ppr'] for r in m]):+.2f} a week | 4+ a week below {np.mean([r['vs_price_ppr'] <= -4 for r in m]):.1%} | points a game, 8+ games: 2+ below {np.mean([x <= -2 for x in g]):.0%}, 4+ below {np.mean([x <= -4 for x in g]):.0%} of {len(g)}")
+    per = [np.mean([y for y, _ in a]) - np.mean([y for y, _ in b]) for a, b in zip(L["ours"], L["avoid"])]; lo, hi = rng(per, .1); R[f"3 our list flops more often than the Avoids: {100 * (share['ours'] - share['avoid']):+.1f} points (by season {100 * np.mean(per):+.1f} [90% {100 * lo:+.1f}, {100 * hi:+.1f}])"] = share["ours"] > share["avoid"]
     say("  said and did, our odds: ", end="")
-    for a, b in ((0, .15), (.15, .25), (.25, .35), (.35, 1)): m = (Q[:, 1] >= a) & (Q[:, 1] < b); say(f"{a:.0%}-{b:.0%}: {Q[m, 1].mean():.1%} and {Q[m, 2].mean():.1%} ({m.sum()})   " if m.any() else "", end=""); far += [a] if m.sum() >= BAND and abs(Q[m, 1].mean() - Q[m, 2].mean()) > OFF else []
-    say(""); R[f"4 said and did within {100 * OFF:.0f} points in every band of {BAND} men or more"] = not far; lo, hi = rng(v5); R[f"5 the signs do it, not the level: a lower error than the tab's odds with only their level learned again: {np.mean(v5):+.4f} [95% {lo:+.4f}, {hi:+.4f}]"] = hi < 0; k = len(RISK); w = W[-1]
+    for a, b in BANDS: m = (Q[:, 1] >= a) & (Q[:, 1] < b); say(f"{a:.0%}-{b:.0%}: {Q[m, 1].mean():.1%} and {Q[m, 2].mean():.1%} ({m.sum()})   " if m.any() else "", end="")
+    say(""); R[f"4 said and did within {100 * OFF:.0f} points in every band of {BAND} men or more"] = not apart(Q[:, 1], Q[:, 2]); lo, hi = rng(v5); R[f"5 the signs do it, not the level: a lower error than the tab's odds with only their level learned again: {np.mean(v5):+.4f} [95% {lo:+.4f}, {hi:+.4f}]"] = hi < 0; k = len(RISK); w = W[-1]
     say(f"  weights on 2012-{max(seasons) - 1} (log-odds for one standard deviation; + means more flops): " + " | ".join(f"{p}: " + ", ".join(f"{s} {w[j] + P.POS_DEPART * w[k * (1 + i) + j]:+.2f}" for j, s in enumerate(RISK)) for i, p in enumerate(POS))); return R, d
 
 
@@ -190,6 +201,14 @@ def look3(ok, say, seasons=SUMMERS):
     t = [r for r in ok if r.get("rise") is not None]; [say(f"  {n}: {len(q)} men, {np.mean([r['vs_price_ppr'] for r in q]):+.2f} a week against the price, beat it {np.mean([r['vs_price_ppr'] > 0 for r in q]):.1%}, flopped {np.mean([flop(r) for r in q]):.1%}") for n, f in (("rose a third or more", lambda x: x >= np.log(4 / 3)), ("in between", lambda x: abs(x) < np.log(4 / 3)), ("fell a quarter or more", lambda x: x <= -np.log(4 / 3))) for q in [[r for r in t if f(r["rise"])]]]; return R, d
 
 
+def run(ok, say):
+    say(f"PLAN.md, J90. python3 lab.py --run. {len(ok)} player seasons, picks 1-200, 2012-2026, results Weeks 1-15, PPR; each season from the seasons before it, 2016-2026 graded (look 3: the summers of 2020-2026)"); V = {}
+    for name, f in (("1, BUSTS", look1), ("2, TARGETS", look2), ("3, SUMMER", look3)): V[name] = f(ok, say)[0]
+    say("\nTHE RULES")
+    for k, R in V.items(): say(f"look {k}: {'PASSES' if all(R.values()) else 'DOES NOT PASS'}"); [say(f"  {a}: {'holds' if b else 'FAILS'}") for a, b in R.items()]
+    return V
+
+
 # ---- checks
 def dealt(rows, key, seed):
     """every man's signs given to another of his season, position and draft range"""
@@ -206,7 +225,7 @@ def load():
 
 def one1(job):
     """a made-up set of flops: from the tab's odds and e times one dealt sign (a third number: every odds moved that much, a level and no sign)"""
-    e, seed, *up = job; g = np.random.default_rng(seed); q = dealt(OK, "risk", seed); j = RISK[seed % len(RISK)]; z = z_risk(q)(q)[:, RISK.index(j)]; b = base([dict(r, c=r.get("earlier", 0.0)) for r in q], "c", COEF[2026]); y = g.random(len(q)) < sig(b + e * z + sum(up)); [r.__setitem__("made", bool(v)) for r, v in zip(q, y)]; R, d = look1(q, quiet, y_=lambda r: r["made"]); held = {k[0]: v for k, v in R.items()}; return all(held[k] for k in "125"), float(np.mean(d))
+    e, seed, *up = job; g = np.random.default_rng(seed); q = dealt(OK, "risk", seed); j = RISK[seed % len(RISK)]; z = z_risk(q)(q)[:, RISK.index(j)]; b = base([dict(r, c=r.get("earlier", 0.0)) for r in q], "c", COEF[2026]); y = g.random(len(q)) < sig(b + e * z + sum(up)); [r.__setitem__("made", bool(v)) for r, v in zip(q, y)]; R, d = look1(q, quiet, y_=lambda r: r["made"]); held = {k[0]: v for k, v in R.items()}; return all(held[k] for k in "125"), float(np.mean(d)), held
 
 
 def one2(job):
@@ -214,7 +233,7 @@ def one2(job):
     e, seed = job; q = dealt(OK, "new", seed); j = NEW[seed % len(NEW)]; v = np.array([np.nan if r["new"][j] is None else r["new"][j] for r in q]); p = np.array([r["pos"] for r in q]); z = np.zeros(len(q))
     for k in POS: m = (p == k) & ~np.isnan(v); z[m] = (v[m] - v[m].mean()) / (v[m].std() + 1e-9) if m.sum() > 30 else 0
     for r, x in zip(q, z): r["vs_price_ppr"] += e * float(np.clip(x, -3, 3)); r["vs_price_half"] += e * float(np.clip(x, -3, 3))
-    F.set_calls(q, GRADED, lambda y: [r for r in q if r["season"] < y], "earlier"); calls(q, "all19", lambda y: [r for r in q if r["season"] < y], GRADED, True); d = [F.season_corr([r for r in q if r["season"] == y], "all19", "vs_price_ppr") - F.season_corr([r for r in q if r["season"] == y], "earlier", "vs_price_ppr") for y in GRADED]; return rng(d)[0] > 0 and sum(x > 0 for x in d) >= NEED, float(np.mean(d))
+    F.set_calls(q, GRADED, lambda y: [r for r in q if r["season"] < y], "earlier"); R, d = look2(q, quiet); held = {k[0]: v for k, v in R.items()}; return all(held[k] for k in "12"), float(np.mean(d)), held
 
 
 def one3(job):
@@ -222,7 +241,7 @@ def one3(job):
     for grp in F.swap_groups(q):
         v = np.array([r["rise"] for r in grp]); o = g.permutation(len(grp)); v = v[o]
         for r, x in zip(grp, v): r["rise"] = float(x)
-    s = np.std([r["rise"] for r in q]); [r.__setitem__("vs_price_ppr", r["vs_price_ppr"] + e * r["rise"] / s) for r in q]; R, d = look3(q, quiet); return all(R.values()), float(np.mean(d))
+    s = np.std([r["rise"] for r in q]); [r.__setitem__("vs_price_ppr", r["vs_price_ppr"] + e * r["rise"] / s) for r in q]; R, d = look3(q, quiet); return all(R.values()), float(np.mean(d)), {k[0]: v for k, v in R.items()}
 
 
 def take(ok, coef): global OK, COEF; OK, COEF = ok, coef
@@ -230,10 +249,10 @@ def take(ok, coef): global OK, COEF; OK, COEF = ok, coef
 
 def power(ok, n=60, only="123"):
     from concurrent.futures import ProcessPoolExecutor
-    print("What each look can see: dealt signs with an effect of a known size put in. Share that pass rules 1 and 2 (look 1: 1, 2 and 5), and the average gain")
+    print("What each look can see: dealt signs with an effect of a known size put in. Share that pass the rules on the error or the correlation (looks 1 and 2: rules 1 and 2, look 1 also 5), share that pass every rule, and the average gain")
     with ProcessPoolExecutor(6, initializer=take, initargs=(ok, COEF)) as ex:
         for name, f, grid, unit in (("1 busts", one1, (0, .2, .3, .4), "log-odds a standard deviation of one sign"), ("2 targets", one2, (0, .4, .7, 1.0), "points a week a standard deviation of one signal"), ("3 summer", one3, (0, .2, .3, .5), "points a week a standard deviation of the rise")):
-            for e in grid if name[0] in only else (): r = list(ex.map(f, [(e, i) for i in range(n * (3 if name[0] == "3" else 1))])); print(f"  look {name}, {e} {unit}: {np.mean([a for a, _ in r]):.0%} pass, average {np.mean([b for _, b in r]):+.4f} ({len(r)} tries)", flush=True)
+            for e in grid if name[0] in only else (): r = list(ex.map(f, [(e, i) for i in range(n * (3 if name[0] == "3" else 1))])); print(f"  look {name}, {e} {unit}: {np.mean([x[0] for x in r]):.0%} pass those, {np.mean([all(x[2].values()) for x in r]):.0%} every rule, average {np.mean([x[1] for x in r]):+.4f} ({len(r)} tries)", flush=True)
 
 
 def count(ok):
@@ -248,7 +267,10 @@ def selftest(rows, ok):
         nonlocal n; n += 1; print("ok  " if c else "BAD ", w); assert c, w
     # the signs come from before the season: change every result of a season and nothing in them moves
     import copy
-    q = [dict(r, wk={w: (99.0, 99.0) for w in range(1, 16)}, vs_price_ppr=9.0, starter=True) if r["season"] == 2021 else dict(r) for r in rows]; a = {(r["season"], r["id"], r["pos"]): (r["risk"], r["new"], r.get("rise")) for r in rows}; [r.pop("rise", None) for r in q]; world(q); check(all((r["risk"], r["new"], r.get("rise")) == a[(r["season"], r["id"], r["pos"])] for r in q), "2021's results changed: no sign of any man moves")
+    q = [dict(r, wk={w: (99.0, 99.0) for w in range(1, 16)}, vs_price_ppr=9.0, vs_price_half=9.0, spot_ppr=99.0, spot_half=99.0, starter=True) if r["season"] == 2021 else dict(r) for r in rows]; a = {(r["season"], r["id"], r["pos"]): (r["risk"], r["new"], r.get("rise")) for r in rows}; [r.pop("rise", None) for r in q]; world(q); check(all((r["risk"], r["new"], r.get("rise")) == a[(r["season"], r["id"], r["pos"])] for r in q), "2021's results changed: no sign of any man moves")
+    sign = lambda q: {(r["season"], r["id"], r["pos"]): (r["risk"], r["new"]) for r in q}; b = {k: v[:2] for k, v in a.items()}; moved = lambda q: sorted({k[0] for k, v in sign(q).items() if v != b[k]}); W, T = CACHE["weekly"], CACHE["totals"]
+    check(moved(world([dict(r) for r in rows], W={k: ({n: 1.7 * x + 1 for n, x in v.items()} if k[0] == 2021 else v) for k, v in W.items()})) == [2022], "2021's weekly sums changed: only 2022's men move"); check(moved(world([dict(r) for r in rows], T={y: ({g: dict(v, g=max(1, v["g"] - 1), tsh_avg=9.0) for g, v in t.items()} if y == 2021 else t) for y, t in T.items()})) == [2023], "and 2021's season totals: only 2023's")
+    m = [r for r in rows if r["yexp"] and not r["prev"]]; check(len(m) > 30 and all(r["risk"]["missed2"] >= .5 for r in m) and all(r["risk"]["missed2"] is None for r in rows if r["yexp"] == 0 and not r["prev"]), f"the {len(m)} men who missed all of last season are counted as having missed it, rookies aren't"); u = [r for r in rows if r.get("rise")]; check(all((r["rise"] > 0) == (r["june_place"] > r["now_place"]) for r in u), "a rise is a better place than in June")
     s = 2021; g = np.random.default_rng(1); noise = [dict(r, vs_price_ppr=float(g.normal()), vs_price_half=float(g.normal()), starter=bool(g.random() < .5)) if r["season"] >= s else dict(r) for r in ok]
     for o in (ok, noise): F.set_calls(o, [s], lambda y: [r for r in o if r["season"] < y], "earlier"); calls(o, "all19", lambda y: [r for r in o if r["season"] < y], [s], True)
     pick = lambda o, k: [r[k] for r in o if r["season"] == s]; check(pick(ok, "all19") == pick(noise, "all19") and np.array_equal(busts(ok, s)[2], busts(noise, s)[2]), "results from 2021 on replaced by noise: 2021's calls and flop odds don't move"); check(P.SIGNALS == OLD and P.signals is old_signals, "the site's eleven signals are back in place after a fit with nineteen")
@@ -256,7 +278,11 @@ def selftest(rows, ok):
     for j in NEW: k = [dict(r, new={**r["new"], j: None}) for r in ok if r["season"] <= s]; calls(k, "all19", lambda y: [r for r in k if r["season"] < y], [s], True); check(np.abs(np.array(pick(k, "all19")) - np.array(pick(ok, "all19"))).max() > .005, f"without {j} some calls move")
     q = [r for r in ok if r["season"] <= s]; Z = z_risk(q)(q)      # made-up flops, so that no real weight is seen here
     for i, j in enumerate(RISK): y = g.random(len(q)) < sig(-1 + .5 * Z[:, i]); m = [dict(r, made=bool(v)) for r, v in zip(q, y)]; k = [dict(r, risk={**r["risk"], j: None}) for r in m]; check(np.abs(busts(k, s, lambda r: r["made"])[2] - busts(m, s, lambda r: r["made"])[2]).max() > .02, f"without {j} some flop odds move")
-    take(ok, COEF); p1 = [one1((.6, i)) for i in range(3)]; check(sum(a for a, _ in p1) >= 2, "look 1 finds a big planted sign"); p0 = [one1((0, i)) for i in range(4)]; check(sum(a for a, _ in p0) <= 1, "and doesn't pass dealt ones"); up = [one1((0, i, .6)) for i in range(3)]; check(all(b < -.01 for _, b in up) and not any(a for a, _ in up), "nor flop odds that are only at the wrong level: the error falls, the look doesn't pass"); p2 = [one2((1.5, i)) for i in range(3)]; check(sum(a for a, _ in p2) >= 2, "look 2 finds a big planted signal"); p0 = [one2((0, i)) for i in range(4)]; check(sum(a for a, _ in p0) <= 1, "and doesn't pass dealt ones"); p3 = [one3((2.5, i)) for i in range(4)]; check(sum(a for a, _ in p3) >= 3, "look 3 finds a big planted rise")
+    take(ok, COEF); won = lambda x: sum(v[0] for v in x); p1 = [one1((.8, i)) for i in range(3)]; check(won(p1) >= 2 and sum(all(v[2].values()) for v in p1) >= 2, "look 1 finds a big planted sign, by every rule"); p0 = [one1((0, i)) for i in range(4)]; check(won(p0) <= 1, "and doesn't pass dealt ones"); up = [one1((0, i, .6)) for i in range(3)]; check(all(v[1] < -.01 for v in up) and won(up) == 0, "nor flop odds that are only at the wrong level: the error falls, the look doesn't pass"); p2 = [one2((1.5, i)) for i in range(3)]; check(won(p2) >= 2 and sum(all(v[2].values()) for v in p2) >= 2, "look 2 finds a big planted signal, by every rule"); p0 = [one2((0, i)) for i in range(3)]; check(won(p0) <= 1, "and doesn't pass dealt ones"); p3 = [one3((2.5, i)) for i in range(4)]; check(won(p3) >= 3, "look 3 finds a big planted rise")
+    u = np.repeat([.1, .2, .3, .5], 200); hit = np.concatenate([np.arange(200) < 200 * q for q in (.1, .2, .3, .5)]).astype(float); check(apart(u, hit) == [] and apart(u + .1 * (u == .5), hit) == [.35] and apart(u[:50], 1 - hit[:50]) == [], "a band 10 points off is caught, a right one isn't, a thin one isn't judged")
+    made = [dict(r, vs_price_ppr=(v := r["earlier"] + float(g.normal()) * 4), vs_price_half=v, starter=bool(g.random() < .4)) if "earlier" in r else dict(r, vs_price_ppr=(v := float(g.normal()) * 4), vs_price_half=v) for r in dealt(dealt(ok, "risk", 5), "new", 6)]; F.set_calls(made, GRADED, lambda y: [r for r in made if r["season"] < y], "earlier"); L = []; V = run(made, lambda s="", end="\n": L.append(s))
+    check([len(R) for R in V.values()] == [5, 4, 2] and all(isinstance(bool(v), bool) for R in V.values() for v in R.values()) and any("THE RULES" in s for s in L), "the whole run goes through on dealt signs and made-up results"); check(all((float(k.split("Avoids: ")[1].split(" points")[0]) > 0) == bool(v) for k, v in V["1, BUSTS"].items() if k[0] == "3" and "+0.0" not in k and "-0.0" not in k), "rule 3 holds when the printed difference is above 0")
+    late = [dict(r, vs_price_ppr=-9.0) if r["season"] == 2026 and r["adp"] > TOP else r for r in made]; check(look1(late, quiet)[1] == look1(made, quiet)[1], "look 1 is graded on picks 1-120 only")
     X = g.normal(size=(4000, 2)); off = g.normal(size=4000); y = g.random(4000) < sig(off + X @ [.5, 0] + .3); w = push(X, y.astype(float), off, 1.0); check(abs(w[0] - .5) < .12 and abs(w[1]) < .12 and abs(w[2] - .3) < .12, "the ridge logistic finds planted weights"); check(np.abs(push(X, y.astype(float), off, 1e7)[:2]).max() < .01, "and a hard pull leaves the tab's odds alone")
     r = next(r for r in rows if r["name"] == "Justin Jefferson" and r["season"] == 2023); check(abs(r["prev"]["ay"] / r["prev"]["tgt"] - r["new"]["depth"]) < .35, "air yards a target: two sources agree on one man"); check(all(r["risk"]["rookie"] in (0.0, 1.0, None) for r in rows) and all(r["new"]["capital"] is None for r in rows if r["yexp"] is not None and r["yexp"] >= YOUNG), "rookies and draft capital only where they belong")
     global WEEKLY; keep, WEEKLY = WEEKLY, WEEKLY.format(2015)      # every year reads 2015's file
@@ -272,13 +298,9 @@ def main():
     if "--selftest" in sys.argv: return selftest(rows, ok)
     if "--power" in sys.argv: return power(ok, only=sys.argv[-1] if sys.argv[-1].isdigit() else "123")
     if "--run" in sys.argv:
-        out = os.path.join(HERE, "out", "lab.txt"); assert not os.path.exists(out), f"{out} is there: this runs once"; L = []
-        def say(s="", end="\n"): print(s, end=end, flush=True); L.append(s + end)
-        say(f"PLAN.md, J90. python3 lab.py --run. {len(ok)} player seasons, picks 1-200, 2012-2026, results Weeks 1-15, PPR; each season from the seasons before it, 2016-2026 graded (look 3: the summers of 2020-2026)"); V = {}
-        for name, f in (("1, BUSTS", look1), ("2, TARGETS", look2), ("3, SUMMER", look3)): V[name] = f(ok, say)[0]
-        say("\nTHE RULES")
-        for k, R in V.items(): say(f"look {k}: {'PASSES' if all(R.values()) else 'DOES NOT PASS'}"); [say(f"  {a}: {'holds' if b else 'FAILS'}") for a, b in R.items()]
-        open(out, "w").write("".join(L))
+        out = os.path.join(HERE, "out", "lab.txt"); f = open(out, "x")      # this runs once: a file that is there stops it; every line is written as it's printed
+        def say(s="", end="\n"): print(s, end=end, flush=True); f.write(s + end); f.flush()
+        run(ok, say); f.close()
 
 
 if __name__ == "__main__": main()

@@ -16,7 +16,7 @@ import preseason as P
 SEASONS, GRADED = range(2012, 2027), range(2016, 2027)      # prices from 2012; the calls graded from 2016, as the tab's record
 BANDS = (("rounds 1-2", 0, 24), ("rounds 3-4", 24, 48), ("rounds 5-7", 48, 84), ("rounds 8-10", 84, 120), ("round 11 on", 120, 200))      # NUMBERS.md N299
 TOP = dict(QB=5, RB=12, WR=12, TE=5)      # N299: a top finish at his position
-HURT = 5      # N299: games missed of 15 that make a season a hurt one
+HURT = 5      # N299: weeks of 15 without a game that make a season a hurt one. His team's bye is one of the 15, so this is 4 or more games missed
 WAITS, LATER = (12, 24, 48, 72, 96, 120), 24      # N299: from these picks, two rounds later
 THIN = 10      # N299: fewer men than this and the line isn't printed
 vs = lambda r: r["vs_price_ppr"]; played = lambda r: sum(w <= P.WEEKS for w in r["wk"])
@@ -39,13 +39,13 @@ def load():
 
 
 def bought(ok, say):
-    say(f"\nA. WHAT EACH PART OF THE DRAFT HAS BOUGHT, {min(SEASONS)}-{max(SEASONS)}. Points a week over a waiver player (a missed week counts as one), the 90% range over seasons; how often he was a weekly starter, a top finish (QB and TE 5, RB and WR 12), 2+ points a week under his price, and missed {HURT}+ of 15 games"); n = 0
+    say(f"\nA. WHAT EACH PART OF THE DRAFT HAS BOUGHT, {min(SEASONS)}-{max(SEASONS)}. Points a week over a waiver player (a missed week counts as one), the 90% range over seasons; how often he was a weekly starter, a top finish (QB and TE 5, RB and WR 12), 2+ points a week under his price, and missed {HURT - 1}+ games (of 14; the bye is left out)"); n = 0
     for p in POS:
         for name, lo, hi in BANDS:
             q = [r for r in ok if r["pos"] == p and lo < r["adp"] <= hi]; n += len(q)
             if len(q) < THIN: say(f"  {p} {name:<12} n {len(q)}: too few"); continue
             a, b = rng([np.mean(v) for y in SEASONS if (v := [r["over"] for r in q if r["season"] == y])]); m = lambda f: f"{100 * np.mean([f(r) for r in q]):3.0f}%"
-            say(f"  {p} {name:<12} n {len(q):>3} | {np.mean([r['over'] for r in q]):+5.2f} [{a:+.1f}, {b:+.1f}] | starter {m(lambda r: r['starter'])} | top {m(lambda r: r['top'])} | flop {m(lambda r: vs(r) <= -F.FLOP)} | missed {HURT}+ {m(lambda r: played(r) <= P.WEEKS - HURT)}")
+            say(f"  {p} {name:<12} n {len(q):>3} | {np.mean([r['over'] for r in q]):+5.2f} [{a:+.1f}, {b:+.1f}] | starter {m(lambda r: r['starter'])} | top {m(lambda r: r['top'])} | flop {m(lambda r: vs(r) <= -F.FLOP)} | missed {HURT - 1}+ {m(lambda r: played(r) <= P.WEEKS - HURT)}")
     return n
 
 
@@ -63,7 +63,7 @@ def why(ok, say):
     say(f"\nC. WHY PICKS IN ROUNDS 1-5 FLOP (2+ points a week under the price), {min(SEASONS)}-{max(SEASONS)}")
     for p in POS:
         q = [r for r in ok if r["pos"] == p and r["adp"] <= 60 and vs(r) <= -F.FLOP]; a = [r for r in ok if r["pos"] == p and r["adp"] <= 60]
-        if len(q) >= THIN: h = np.mean([played(r) <= P.WEEKS - HURT for r in q]); say(f"  {p} {len(q)} of {len(a)} flopped ({len(q) / len(a):.0%}): {h:.0%} of them missed {HURT}+ games, {1 - h:.0%} played most of the season and scored too little")
+        if len(q) >= THIN: h = np.mean([played(r) <= P.WEEKS - HURT for r in q]); say(f"  {p} {len(q)} of {len(a)} flopped ({len(q) / len(a):.0%}): {h:.0%} of them missed {HURT - 1}+ games, {1 - h:.0%} played most of the season and scored too little")
         else: say(f"  {p} {len(q)} flops of {len(a)}: too few")
 
 
