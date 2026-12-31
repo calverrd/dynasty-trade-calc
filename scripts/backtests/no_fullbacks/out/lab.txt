@@ -1,0 +1,7 @@
+J109. Running backs drafted 2011-2023: 283, 11 of them fullbacks, all on Day 3 (189 there).
+
+Graded on the other 272, each class held out, best two seasons of Years 1-3. Log loss with the fullbacks in the sample 0.3423 over every mark, 0.2823 at 14+. Without them less with them (below 0 is better):
+  every mark +0.0002 [-0.0006, +0.0010], better in 4 of 13 classes | 14+ +0.0001 | Day 3 backs, every mark +0.0007 | forward 2016-2023 +0.0003
+  Day 3 backs at 8+: 31 did; said 36.2 with the fullbacks in, 37.7 without
+  -> FULLBACKS OUT
+  2024-2027, odds only: 77 backs, 14+ moves by 0.7 points at most, +0.1 on average

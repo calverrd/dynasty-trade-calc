@@ -16,3 +16,8 @@ Brief 37 (Dec 11) took them out for the old model and the old label: the no-fort
 ## Where I'd look hardest for my own error
 1. Eleven men of 283. Any difference will be small, and late backs' odds should rise a touch.
 2. The league's player file is today's: a back who was turned into a fullback later would count as one from the start (Juszczyk was drafted as one). Bannon, Small and Cox weren't in the Combine file at all; they were fullbacks in college.
+
+## Result (Dec 31 2026, once, commit 06a9ecb5; out/lab.txt)
+The other 272 backs, each class held out; log loss, without the fullbacks less with them, full-sample point differences: every mark +0.0002 [90% -0.0006, +0.0010], better in 4 of 13 classes; 14+ +0.0001; Day 3 backs alone +0.0007; forward in time +0.0003. **No difference, so the owner's decision stands: they come out in January's rebuild.** 2024-2027's backs move by 0.7 points at most, +0.1 on average.
+It buys nothing for the odds. What it does buy: a fullback no longer gets a running back's odds on the page, and "no forty" is counted over real backs.
+Worth knowing: the Day 3 odds already run a little high at 8+ (36 said, 31 did), and this adds one and a half.
