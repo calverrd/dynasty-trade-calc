@@ -16,7 +16,18 @@ shares too high. This season's file and 2013-2015 already counted them. The rebu
 | ... among the 1,442 shown at 10+ points a game | 80 |
 | Games or players lost | 0 |
 
-On games both versions have, nothing else changed but the lost fumbles below and expected points in about 20 rows a season (0.1 of a point, the source's own later corrections).
+On games both versions have, these changed too (an early read found the last three; this page had said nothing else did):
+
+- the lost fumbles below, and expected points in about 20 rows a season from 2006 (0.1 of a point, the source's own later corrections);
+- **2013 and 2015: five men's zeros are real numbers now.** The source gave them no position before, so their carries and catches were dropped: Jason Snelling (13 games of 2013: 44 carries, 29 catches and 4 touchdowns that had read 0),
+  James Develin (6 games) and Teddy Williams (1) in 2013, Tyler Varga and Joey Iosefa (2 each) in 2015;
+- 14 games' snap counts that had read 0 (Cody White, Nate Carter, Je'Ron Hamm, Tony Washington, Darius Jackson, John Shenker);
+- Justin Shorter is a receiver in 2024 and 2025, where he had been a tight end.
+
+**Until January some pages will disagree more than they do today.** Two files still count games the old way, because they feed odds: `data/rookie-y2.json` (the Rookies page and the Year 2-3 odds) and `ppg.json` (last season's points a game
+in the next-year odds). With this branch the Stats tab and the card's season table are right and those two aren't yet: CeeDee Lamb's 2025 reads 15.5 in his next-year line and 14.3 in his season table. Of the receivers drafted
+2011-2023, the rookie points a game on the Rookies page differ from the stats files for 156 of 315 (68 before), of the backs for 59 of 220 (27 before), by 0.15 or more, full PPR. January's rebuild (`inputs-mended`) counts all of them the new way. So this branch
+is right now or together with January; going live alone, it trades one wrong number for two that differ.
 
 **Two counting faults mended in the builder** (they apply to this season from its next run):
 
