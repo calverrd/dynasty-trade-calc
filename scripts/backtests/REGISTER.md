@@ -417,6 +417,12 @@ The rookie drafts of 2025 and 2026 in the same public 12-team superflex leagues,
   right (fair swaps: the earliest spot's side got back 0.20 points a week less [-0.30, -0.10]) and a curve from results doesn't pass; nothing changes, no second curve on these summers. **J120**, what a keeper would go for if thrown
   back: the straight line against the Draft tab's auction prices on one real 12-team auction keeper league's eight auctions, 2019-2026, one other form, 97.5% range. **Passes:** the miss fell from $5.59 to $4.47 a player
   (-1.12 [-1.45, -0.80], 8 of 8 summers; keep-or-not calls right 876 of 941 against 865). In, held until after Week 18; no second curve on these summers.
+- **J121, Dec 31 2026: next season's order on the keeper pages (the redraft site's January list, item 2; `redraft/scripts/backtests/next_values/` on `one-site`; filed with its code before its run).** Not this dataset. Experts' lists of the
+  winters 2019-2025 against the August draft after each, in dollars of a one-QB $200 room; k = 3, 98.33% ranges. **Two pass:** 0.2 redraft / 0.8 dynasty by position at the usual August places, against 0.6 / 0.4 as it stood: $6.01 to $5.50
+  a player (-0.51 [-0.91, -0.18], 7 of 7); from late January the experts' new draft list against that: $5.30 to $4.45 (-0.85 [-1.23, -0.36], 6 of 7). **One fails:** two summers ahead, dynasty alone against 0.35 / 0.65: +0.09
+  [-0.04, +0.26], 2 of 6. The first two are built, held until after Week 18. No other weights, windows or dates on these winters.
+- **Summer 2020's draft positions (Dec 31 2026).** Sleeper's 2020 feed lacks 21 of that summer's top 150; the draft guide's table now takes that summer from the consensus file. J119 and the guide's whole refit run again on the mended
+  table say the same (targets 57%, avoids 61%, darts 24%, the order better in 8 of 11 summers; before: 58, 61, 24, 7 of 11). The guide's own file changes with the spring refit.
 
 ## Role Forecast windows 2016-2025 (its own dataset; section started Dec 21 2026, scored in 2026)
 - Earlier: v2 blend; Lab 55 (xFP as an input); Lab 57 (WR curve); role_util_lab (HV, EFF, STAB, ALL); last-season PPG (Dec 9-10).
