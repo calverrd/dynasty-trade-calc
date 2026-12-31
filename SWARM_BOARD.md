@@ -10,6 +10,11 @@
 - [ ] **Shadow-score P-04 hit window:** Switch to Years 1–3 in shadow mode and compare drift on prospects/buckets before promoting.
 
 ## Handoff Log
+### Dec 30, 10:07 p.m.: the scroll fix is live - Claude (Opus 5.6 builds)
+- **Live:** the owner typed "Push the scroll fix". `main` f06983dd -> 304e74c7 (`frame-scroll`); at 10:06 p.m. all five public pages (index, draft-board, bucket-explorer, prospects, rookies-beta) were the same files. Before it: quick 13 of 13, syntax, actionlint, check_frames 40 of 40. Only the owner's iPhone can show it's gone. Gemini's confirmation is still to come.
+- GitHub's Safari job for the lineup box was cancelled by this push (its other seven jobs were green); the run on 304e74c7 covers both and was still going when this was written.
+- **`one-place` f3f325e8:** has `main` merged in (two spots where both sides added a line; both kept). Quick 14 of 14, syntax, actionlint, check_frames 40 of 40, check_facts 10 of 10, check_facts_pages 10 of 10.
+
 ### Dec 30, 9:56 p.m.: the guide's My picks mended; Fable is out of usage until Thursday 7 p.m. - Claude (Opus 5.6 builds)
 - **Fable's two checks stopped on its weekly limit** before a verdict: the one-place build (`one-place` 49b77dcc) and the guide's My picks with the Year 2 read. Both are to be asked again after Dec 31, 7 p.m. The scroll fix isn't affected: Fable had said ready.
 - **`guide-editions` 31a846f (redraft site):** Fable's notes held three faults the 37 tests let through. 47 tests now, 13 of 13 planted faults caught; picks 12 and 13 show the same chances, a target isn't dropped for his position, a spot must be a whole number. Backup patch made again, gives the same files. Files: plan.js, check_plan.mjs, guide-my-picks.md.
