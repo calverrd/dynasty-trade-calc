@@ -1,0 +1,14 @@
+Seen after the run (Dec 30 2026); no verdict.
+a. Today's odds, the next move for each 10 points: every game +2.6; played both the last game and the next +2.1 (3295 games); missed the last or the next +3.9 (1148)
+   A man who missed his last game moved -1.88 and then -0.87 (missed the next one too 62%); after a game he played +0.49, then +0.21
+   By position, played both: WR +1.7; RB +1.4; TE +5.3; QB +4.4
+b. Part 5's 2.0 hit lines with the right hit (out/part5.txt prints them with a wrong one), and part 1's 2.0 line made a second way:
+  does he hit: the last move on top of his 2.0 odds now: one step multiplies his chance by 1.04 [0.98, 1.11]; held-out error lower by +0.0000, in 6 of 12 classes -> does not add
+    Biggest rise: 279 men-weeks, said 39%, 40% hit
+    Biggest drop: 283 men-weeks, said 34%, 31% hit
+  comps' best two seasons on top of the 2.0 draft-day odds, 1030 men, 119 hits: one step multiplies his chance by 1.03 [0.58, 1.85]; held-out error lower by -0.0021, in 2 of 13 classes -> does not add
+c. What waiting costs, root of the squared miss, the page against crossing off: 2021 394 / 456; 2022 233 / 286; 2023 248 / 275; 2024 351 / 384; 2025 337 / 388; 2026 215 / 259
+   'Costs most' was right 92% of the time when it led by 500 or more (2149 moments), 65% when it led by less
+d. Tagged with a gap of 10 or more, against pairs not tagged: +34 points [90% +18, +51], 86 pairs, 51 men tagged cheap
+d. Tagged with a gap under 10, against pairs not tagged: +8 points [90% -6, +22], 177 pairs, 116 men tagged cheap
+   All tags, without one class: without 2020 +15; without 2021 +19; without 2022 +13; without 2023 +22; by position: WR +19 (152); RB +16 (73); TE +31 (17); QB -7 (21)

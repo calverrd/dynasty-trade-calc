@@ -1,0 +1,16 @@
+== 4. real, code de6f4ad2, site 304e74c7, 2.0 odds 43db5ab4, 2026-12-30; full-sample differences, ranges 90.0% from leaving out each class in turn (part 4: whole men drawn again)
+  Priced drafted rookies of classes 2020-2023 with odds: 268 men (2020 60, 2021 67, 2022 69, 2023 72); pairs of one class and position within 30 places: 707, tagged 263
+  Two men at about one price, both moments together: 247 men, 707 pairs, 263 tagged
+    a year later the cheaper man was worth more: tagged 'cheap for his odds' 52%, not tagged 33%; at the same gap in price +17 points [+5, +30], tagged ahead in 4 of 4 classes -> HOLDS
+    by class (tagged / not): 2020 59 / 31% (58 tagged); 2021 49 / 37% (69 tagged); 2022 54 / 27% (72 tagged); 2023 47 / 38% (64 tagged)
+    by the gap in odds, tagged: under 10 points: 45% of 177, hit rate of the cheap one less the other +3; 10 or more: 67% of 86, hit rate of the cheap one less the other -2
+  Two men at about one price, (printed) just after the NFL draft, on his draft-day odds: 226 men, 403 pairs, 157 tagged
+    a year later the cheaper man was worth more: tagged 'cheap for his odds' 54%, not tagged 36%; at the same gap in price +18 points [+2, +34], tagged ahead in 3 of 4 classes
+    by class (tagged / not): 2020 65 / 37% (34 tagged); 2021 57 / 35% (44 tagged); 2022 54 / 29% (39 tagged); 2023 40 / 41% (40 tagged)
+    by the gap in odds, tagged: under 10 points: 47% of 104, hit rate of the cheap one less the other +5; 10 or more: 66% of 53, hit rate of the cheap one less the other -6
+  Two men at about one price, (printed) after his rookie season, on his Year 2-3 odds: 196 men, 304 pairs, 106 tagged
+    a year later the cheaper man was worth more: tagged 'cheap for his odds' 50%, not tagged 30%; at the same gap in price +15 points [-5, +35], tagged ahead in 3 of 4 classes
+    by class (tagged / not): 2020 50 / 26% (24 tagged); 2021 36 / 39% (25 tagged); 2022 55 / 24% (33 tagged); 2023 58 / 33% (24 tagged)
+    by the gap in odds, tagged: under 10 points: 41% of 73, hit rate of the cheap one less the other +1; 10 or more: 70% of 33, hit rate of the cheap one less the other +3
+  'PPG ahead of odds', rookies of classes 2011-2023: flagged at some point of the season 12 men (WR 4, RB 4, TE 4, QB 0), 8 classes; still flagged at the season's end 8
+    under 20 men: too few to tell, stopped here

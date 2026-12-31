@@ -141,7 +141,7 @@ def part1(mode, seed=0):
         R = M[p]
         for (i, pool), c in zip(asks, res):
             r = R[i]; assert len(c) == 3 and i not in c and set(c) <= set(pool) and (how == "others" or all(R[j]["yr"] < r["yr"] for j in c))
-            rows.append(dict(how=how, pos=p, yr=r["yr"], n=r["n"], lo=lgt(r["odds"]), lp=-math.log(r["pk"]), p=r["odds"] / 100, share=np.mean([R[j]["hit"] for j in c]), b2=np.mean([R[j]["b2s"] for j in c]) / HEAD[p], y=r["hit"], b=r["b2s"] / HEAD[p], w=1.0, pick=r["pk"]))
+            rows.append(dict(how=how, pos=p, yr=r["yr"], n=r["n"], lo=lgt(r["odds"]), lp=-math.log(r["pk"]), p=r["odds"] / 100, share=np.mean([R[j]["hit"] for j in c]), b2=np.mean([R[j]["b2s"] for j in c]) / HEAD[p], y=r["hit"], b=r["b2s"] / HEAD[p], w=1.0, pick=r["pk"], up=r["up"]))
     D = pd.DataFrame(rows)
     B = D[D.how == "before"]; P(f"  Drafted men of classes {B.yr.min()}-{B.yr.max()} with three comps from classes before theirs: {len(B)} ({', '.join(f'{p} {(B.pos == p).sum()}' for p in POS)})")
     if mode == "counts": return
@@ -156,7 +156,7 @@ def part1(mode, seed=0):
             for k in (0, 1, 2, 3): q = d[(d.share * 3).round() == k]; P(f"    {k} of his 3 comps hit: {len(q)} men, {int(q.y.sum())} hit ({100 * q.y.mean():.0f}%), his own odds said {100 * q.p.mean():.0f}%") if len(q) else None
     Z = oh_draft(); K = {(r.pos, r.yr, int(r.pick)): (r.p_head, r.best_two) for r in Z.itertuples()}   # after January: the 2.0 draft-day odds and their own hit
     d = D[D.how == "others"].copy(); q = [K.get((a, b, int(c))) for a, b, c in zip(d.pos, d.yr, d.pick)]; d = d[[x is not None and x[0] == x[0] for x in q]]; q = [x for x in q if x is not None and x[0] == x[0]]
-    d["lo"] = lgt([x[0] for x in q]); d["y"] = [int((x[1] if x[1] == x[1] else 0) >= HEAD2[p]) for x, p in zip(q, d.pos)] if mode == "real" else fake(sig(-3 + .9 * (d.lo - d.lo.mean())), seed)
+    d["lo"] = lgt([x[0] for x in q]); d["y"] = [hit2(p, x[1], u) for x, p, u in zip(q, d.pos, d.up)] if mode == "real" else fake(sig(-3 + .9 * (d.lo - d.lo.mean())), seed)
     adds(d.reset_index(drop=True), ["lo"], "b2", tail, say=f"(printed) on top of the 2.0 draft-day odds, their own hit, {len(d)} men")
     F = frame(); F = F[F.c10.notna()].copy()
     if mode == "fake": F["hit"] = fake(F.p / 100, seed)
@@ -171,6 +171,7 @@ def part1(mode, seed=0):
 @functools.lru_cache(None)
 def frame():
     F = pd.read_pickle(f"{WORK}/frame.pkl"); assert F.yr.max() <= 2023 and F.yr.min() >= 2011; return F
+def hit2(p, two, up): return int(up == 1) if p == "QB" else int((two if two == two else 0) >= HEAD2[p])   # the 2.0 draft-day hit. QB from the prospect file's own flag since Dec 30, after the run; the same 30 men, the same line
 def oh_draft():
     Z = pd.read_csv(f"{WORK}/oh/live_on_b2s.csv", low_memory=False); return Z[(Z.yr >= 2011) & (Z.yr <= 2023) & Z["pick"].notna()].copy()
 
@@ -363,16 +364,26 @@ def part4(mode, seed=0):
 
 
 # ---------- 5. the change since his last game
+def hits2():
+    """the 2.0 rookie hit, WR and RB: the best two of Years 2-4, averaged, at 14+ (44 receivers and 32 backs of 2011-2022, rookies_v2/ahead.txt). Mended Dec 30 after the run: it read
+    year4.csv by itself, which is the fourth season alone. Only printed lines used it"""
+    Z = pd.read_csv(f"{WORK}/oh/year4.csv"); out = {}
+    for p in ("WR", "RB"):
+        q = pd.read_csv(f"{WORK}/oh/{p.lower()}_rookies.csv"); q = q[(q.yr >= 2011) & (q.yr <= 2022)].merge(Z[Z.pos == p][["yr", "pick", "y4"]], on=["yr", "pick"], validate="1:1")
+        for r in q.itertuples(): a = sorted(0 if x != x else x for x in (r.y2, r.y3, r.y4)); out[(p, r.yr, r.pick)] = int((a[1] + a[2]) / 2 >= 14)
+    return out
+
+
 def moves(src):
     if src == "live":
         F = frame().sort_values(["gid", "k"]).copy(); F["last"] = F.groupby("gid").p.shift(1); F["next"] = F.groupby("gid").p.shift(-1); F["y"] = F.hit; F = F[F["last"].notna() & (F.gp > 5)]      # tiered men only: 6+ games (the page's rule)
         return F[["pos", "yr", "gid", "k", "p", "last", "next", "y"]].reset_index(drop=True)
-    R = []; Y = pd.read_csv(f"{WORK}/oh/year4.csv"); Y = {(r.pos, r.yr, r.pick): r.y4 for r in Y.itertuples()}
+    R = []; Y = hits2()
     for p in ("WR", "RB"):                 # 2.0: tight ends stand still all season and quarterbacks until Game 12
         z = pd.read_csv(f"{WORK}/oh/{p.lower()}_ahead.csv"); z = z[(z.yr >= 2011) & (z.yr <= 2022)]
         for i, r in z.iterrows():
             v = [r[f"{k}_14"] for k in range(4, 16)] + [r["e_14"]]
-            for j in range(1, len(v)): R.append((p, r.yr, f"{p}{r.yr}{r['pick']}", 4 + j, v[j], v[j - 1], v[j + 1] if j + 1 < len(v) else np.nan, int(Y[(p, r.yr, r["pick"])] >= 14)))
+            for j in range(1, len(v)): R.append((p, r.yr, f"{p}{r.yr}{r['pick']}", 4 + j, v[j], v[j - 1], v[j + 1] if j + 1 < len(v) else np.nan, Y[(p, r.yr, r["pick"])]))
     return pd.DataFrame(R, columns="pos yr gid k p last next y".split()).dropna(subset=["p", "last"]).reset_index(drop=True)
 
 

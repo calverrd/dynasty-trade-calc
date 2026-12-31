@@ -1,0 +1,11 @@
+== 5. real, code de6f4ad2, site 304e74c7, 2.0 odds 43db5ab4, 2026-12-30; full-sample differences, ranges 95.0% from leaving out each class in turn (part 4: whole men drawn again)
+  Today's Year 2-3 odds, classes 2011-2023, 6+ games played: 588 men, 5031 games, 13 classes; the typical move is 1.6 points, one in ten is 4 or more
+  (printed) does he hit: the last move on top of his odds now: one step multiplies his chance by 1.04 [0.96, 1.13]; held-out error lower by -0.0001, in 7 of 13 classes -> does not add
+    his next move: for each 10 points up last game, +2.6 next game [+1.8, +3.5] -> KEEPS GOING
+    Biggest rise of a week, class and position: 528 men-weeks (231 men), moved +4 to 44%; 46% hit; next game +1.2
+    Biggest drop of a week, class and position: 466 men-weeks (212 men), moved -4 to 34%; 36% hit; next game -1.2
+  Rookies 2.0's odds, WR and RB, classes 2011-2022: 646 men, 7752 games, 12 classes; the typical move is 1.0 points, one in ten is 3 or more
+  (printed) does he hit: the last move on top of his odds now: one step multiplies his chance by 1.02 [0.95, 1.10]; held-out error lower by -0.0002, in 5 of 12 classes -> does not add
+    his next move: for each 10 points up last game, +1.1 next game [+0.5, +1.6] -> KEEPS GOING
+    Biggest rise of a week, class and position: 279 men-weeks (147 men), moved +6 to 39%; 30% hit; next game +0.6
+    Biggest drop of a week, class and position: 283 men-weeks (150 men), moved -4 to 34%; 22% hit; next game -0.1

@@ -1,0 +1,31 @@
+== 2. real, code de6f4ad2, site 304e74c7, 2.0 odds 43db5ab4, 2026-12-30; full-sample differences, ranges 96.7% from leaving out each class in turn (part 4: whole men drawn again)
+  Real rookie drafts, 8+ teams, 24+ picks, nine in ten picks rookies: 1436; 556 left out for want of a list saved after that NFL draft and at most 21 days old. Used, by class: 2021 14, 2022 87, 2023 37, 2024 189, 2025 269, 2026 284. With averages from real drafts mixed in: 665
+ Contributor-or-better (TE and QB Cornerstone-or-better), the model's tiers, classes 2021-2023: 6860 moments when the chip shows, 104 leagues
+    says   under 0.3:   1224 moments, 1.4 there now; really left 0.09 on average (none 91%, one 9%, two or more 0%); crossing off the next names says 0.00
+    says  0.3 to 0.7:   1564 moments, 1.5 there now; really left 0.47 on average (none 54%, one 46%, two or more 1%); crossing off the next names says 0.24
+    says     about 1:   2527 moments, 1.8 there now; really left 1.03 on average (none 8%, one 80%, two or more 12%); crossing off the next names says 1.00
+    says     about 2:   1545 moments, 3.2 there now; really left 1.90 on average (none 0%, one 19%, two or more 80%); crossing off the next names says 1.95
+    2021: off by 0.32 men, crossing off 0.27; squared, the page lower by +0.098; the page less what was left +0.09
+    2022: off by 0.31 men, crossing off 0.25; squared, the page lower by +0.081; the page less what was left -0.00
+    2023: off by 0.34 men, crossing off 0.26; squared, the page lower by +0.080; the page less what was left +0.07
+    classes alike: off by 0.32 against 0.26; closer (squared) in 3 of 3 classes -> CLOSER than crossing off the next names
+ the same with the board's first 24 names in place of the tiers, no model, classes 2021-2026 (printed only): 41552 moments when the chip shows, 380 leagues
+    says   under 0.3:   7208 moments, 1.5 there now; really left 0.09 on average (none 92%, one 8%, two or more 0%); crossing off the next names says 0.00
+    says  0.3 to 0.7:   9867 moments, 1.8 there now; really left 0.44 on average (none 58%, one 40%, two or more 2%); crossing off the next names says 0.18
+    says     about 1:  14543 moments, 2.4 there now; really left 1.05 on average (none 12%, one 71%, two or more 16%); crossing off the next names says 0.89
+    says     about 2:   9934 moments, 4.0 there now; really left 1.95 on average (none 2%, one 20%, two or more 78%); crossing off the next names says 1.86
+    2021: off by 0.41 men, crossing off 0.40; squared, the page lower by +0.233; the page less what was left +0.07
+    2022: off by 0.40 men, crossing off 0.37; squared, the page lower by +0.144; the page less what was left -0.01
+    2023: off by 0.46 men, crossing off 0.41; squared, the page lower by +0.164; the page less what was left +0.10
+    2024: off by 0.37 men, crossing off 0.31; squared, the page lower by +0.101; the page less what was left +0.09
+    2025: off by 0.41 men, crossing off 0.40; squared, the page lower by +0.214; the page less what was left -0.00
+    2026: off by 0.36 men, crossing off 0.33; squared, the page lower by +0.162; the page less what was left +0.02
+    classes alike: off by 0.40 against 0.37; closer (squared) in 6 of 6 classes -> CLOSER than crossing off the next names
+ If you wait a round: 6046 moments. Value lost at each position by the board's own prices; the page's number, crossing off the next names, and what happened
+    2021:    96 moments; off by  275 against  229; 'costs most' was the one that cost most 58% against 58%; it cost 1691 (crossing off 1689, any position 1208, the dearest 1903); the page less what happened -106
+    2022:   595 moments; off by  165 against  149; 'costs most' was the one that cost most 81% against 83%; it cost 1487 (crossing off 1490, any position 720, the dearest 1542); the page less what happened -14
+    2023:   252 moments; off by  177 against  144; 'costs most' was the one that cost most 81% against 83%; it cost 1850 (crossing off 1841, any position 1102, the dearest 1898); the page less what happened -54
+    2024:  1300 moments; off by  232 against  190; 'costs most' was the one that cost most 71% against 70%; it cost 1991 (crossing off 1964, any position 1332, the dearest 2096); the page less what happened -77
+    2025:  1849 moments; off by  197 against  172; 'costs most' was the one that cost most 78% against 80%; it cost 1592 (crossing off 1570, any position 960, the dearest 1646); the page less what happened -17
+    2026:  1954 moments; off by  147 against  134; 'costs most' was the one that cost most 80% against 76%; it cost 1478 (crossing off 1447, any position 915, the dearest 1528); the page less what happened -18
+    classes alike: off by 199 against 170, closer in 0 of 6; right about the dearest 75% against 75% (as good or better in 3) -> not closer than crossing off the next names; 'costs most' picks no better

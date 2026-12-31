@@ -21,6 +21,8 @@ def power(what, plants, f, strong):
 t0 = time.time()
 if "0" in want:
     M = models(); ok("no class after 2023 in the prospect files", max(r["yr"] for p in POS for r in M[p]) == 2023); ok("nor in the weekly odds", frame().yr.max() == 2023); ok("nor in the 2.0 odds", moves("2.0").yr.max() == 2022 and oh_draft().yr.max() == 2023)
+    Y = hits2(); ok("the 2.0 hits are the 2.0 lab's: 44 receivers, 32 backs", [sum(v for k, v in Y.items() if k[0] == p) for p in ("WR", "RB")] == [44, 32])      # added after the run, with the mend
+    Z = oh_draft(); U = {(r["yr"], r["pk"]): r["up"] for r in M["QB"]}; ok("and on draft day 39, 36, 14 and 30", [sum(hit2(p, r.best_two, U.get((r.yr, int(r.pick)))) for r in Z[Z.pos == p].itertuples()) for p in POS] == [39, 36, 14, 30])
     import subprocess; r = subprocess.run([sys.executable, "-W", "ignore", f"{HERE}/lab.py", lab.WORK, "--nonsense"], capture_output=True, text=True); ok("a mistyped word runs nothing", r.returncode != 0 and not r.stdout)
 if "1" in want:
     D = part1("power"); D = D[D.how == "before"].reset_index(drop=True); z = ((D.b2 - D.b2.mean()) / D.b2.std()).values; base = -2.2 + 1.0 * (D.lo - D.lo.mean()).values
