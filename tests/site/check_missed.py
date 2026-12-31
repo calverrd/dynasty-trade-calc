@@ -263,15 +263,17 @@ for y in [s["season"] for s in idx["seasons"] if s["season"] >= bm.FIRST and s["
 ok(f"{n} player-seasons: no reason given for a week with a stat line", n > 10000 and not clash, clash)
 ok("... every other week has an entry (finished seasons)", not gaps, gaps)
 ok("... and every code is one the page knows", not odd, odd)
-# men on the field without a stat line, 2016-2025: 723 to 1,040 weeks a season when this was built (nflverse's snap counts); each has a team and a share of 1 to 100
+# men on the field without a stat line: fullbacks and the like, whom data/stats leaves out. Until Dec 31 2026 the 2016-2025 files also left out 7,875 games of everybody else's
 M = {y: json.load(open(os.path.join(D, "missed", f"{y}.json")))["p"] for y in range(2013, 2026)}
 on = {y: [(g, r) for g, o in m.items() for r in o["r"] if len(r) > 3 and r[3] in ("np", "pk")] for y, m in M.items()}
 with tempfile.TemporaryDirectory() as t_:   # the snap counts spell three teams the old way (10,146 rows)
     got_ = snap_files(t_, [(f"p{i}", 1, old, 30, .5, True) for i, old in enumerate(("STL", "SD", "OAK", "AA"))])
 ok("an old team code in the snap counts is read as today's", ([v[0] for v in got_[0].values()], got_[1]) == (["LA", "LAC", "LV", "AA"], {("LA", 1), ("LAC", 1), ("LV", 1), ("AA", 1)}), got_)
-ok("2016-2025: every season has hundreds of weeks played with no stats, 2013-2015 none (those files list every game he took a snap in)", all(len(v) > 500 if y > 2015 else not v for y, v in on.items()), {y: len(v) for y, v in on.items()})
+S_ = {y: json.load(open(os.path.join(D, f"{y}.json")))["players"] for y in on}
+ok("2013-2025: a man in the stats file has a row there for every game he was on the field in", not any(g in S_[y] for y, v in on.items() for g, _ in v), [(y, S_[y][g]["n"], r) for y, v in on.items() for g, r in v if g in S_[y]][:5])
+ok("... and the men who aren't in it (2016 on) are still said to have played", all(v for y, v in on.items() if y > 2015), {y: len(v) for y, v in on.items()})
 ok("... each with his team and a share from 1 to 100", all(r[2] and isinstance(r[4], int) and 1 <= r[4] <= 100 for v in on.values() for _, r in v))
 who = {p["n"]: g for g, p in json.load(open(os.path.join(D, "2025.json")))["players"].items()}
-ok("2025: Adam Thielen's Weeks 5 and 9 and Brandin Cooks's Weeks 10 and 14 read played", [[r[0], r[3], r[4]] for n in ("Adam Thielen", "Brandin Cooks") for r in M[2025][who[n]]["r"] if len(r) > 3 and r[3] == "np"] == [[5, "np", 22], [9, "np", 6], [10, "np", 50], [14, "np", 36]], [M[2025][who[n]] for n in ("Adam Thielen", "Brandin Cooks")])
+ok("2025: Adam Thielen's Weeks 5 and 9 and Brandin Cooks's Weeks 10 and 14, on the field without a target, are games of theirs", [[r[0], r[31]] for n in ("Adam Thielen", "Brandin Cooks") for r in S_[2025][who[n]]["rows"] if r[0] in ((5, 9) if n == "Adam Thielen" else (10, 14))] == [[5, 22], [9, 6], [10, 50], [14, 36]], [S_[2025][who[n]]["rows"] for n in ("Adam Thielen", "Brandin Cooks")])
 print(f"{good} passed, {bad} failed")
 sys.exit(1 if bad else 0)

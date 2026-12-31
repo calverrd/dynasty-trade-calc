@@ -12,8 +12,8 @@ Output: {season, weeks, built, p: {gsis id: {r: [[first week, last week, team, c
   Runs of weeks he has no stat line in, whether his team played or not; trailing empty fields are left off. A man with no stat
   line all season also has n, pos and s (Sleeper id), so his card can find him.
   "np" (played, no stats) and "pk" (played, and data/stats leaves out what he did) come from the snap counts, and their fifth field is his share of the
-  offense's snaps, a whole number. The 2016-2025 files of data/stats list a man only in games he has a stat in (2013-2015 and 2026 list every
-  game he took a snap in), so having no line there never means he didn't play. (Dec 29 2026: Gemini found them reading "No offensive snaps" or "Did not play": 7,824 weeks.)
+  offense's snaps, a whole number. Until Dec 31 2026 the 2016-2025 files of data/stats listed a man only in games he had a stat in; now every season from 2013 on
+  lists every game he took a snap in (scripts/backtests/past_games), and these two are left for the men the files leave out: fullbacks, mostly.
 
 What nflverse's files can and can't say (checked Dec 29 2026 against how often the men under each code have a stat line):
   2016 on     status is that week's: RES has no stat line (but for 8 rows in 2016). 2016-2018 don't say who was inactive on game day: ACT with no

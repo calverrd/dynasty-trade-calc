@@ -3284,7 +3284,7 @@
     const STATS_STD_SC = { pass_yd: 0.04, pass_td: 4, pass_int: -2, pass_2pt: 2, rush_yd: 0.1, rush_td: 6, rush_2pt: 2, rec: 1, rec_yd: 0.1, rec_td: 6, rec_2pt: 2, fum_lost: -2 };
     const STATS_LINEAR = { pass_cmp: 'cmp', pass_att: 'att', pass_yd: 'py', pass_td: 'ptd', pass_int: 'int', pass_2pt: 'p2', pass_fd: 'pfd',
       rush_att: 'car', rush_yd: 'ry', rush_td: 'rtd', rush_2pt: 'r2', rush_fd: 'rfd',
-      rec: 'rec', rec_yd: 'cy', rec_td: 'ctd', rec_2pt: 'c2', rec_fd: 'cfd', fum: 'fum', fum_lost: 'fl', st_td: 'sttd',
+      rec: 'rec', rec_yd: 'cy', rec_td: 'ctd', rec_2pt: 'c2', rec_fd: 'cfd', fum: 'fum', fum_lost: 'fl', st_td: 'sttd', fum_rec_td: 'frtd',   // frtd (Dec 31): a touchdown on his own team's fumble; a file built before then has none
       pass_td_40p: 'ptd40', pass_td_50p: 'ptd50', rush_td_40p: 'rtd40', rush_td_50p: 'rtd50', rec_td_40p: 'ctd40', rec_td_50p: 'ctd50' };
     // (Dec 24) nflverse counts a touchdown as a first down and Sleeper doesn't: first downs minus touchdowns = Sleeper's count in all but 7 of 10,800 player-games, 2025 and 2026 Weeks 1-15 (before: 2,624 off).
     const STATS_FD_TD = { pass_fd: 'ptd', rush_fd: 'rtd', rec_fd: 'ctd' };
@@ -3299,7 +3299,7 @@
       ['bonus_rush_rec_yd_100', 'rry', 100, 'bonus_rush_rec_yd_200'], ['bonus_rush_rec_yd_200', 'rry', 200, null]];
     const STATS_NEXT_CUT = { bonus_pass_yd_400: 400, bonus_rush_yd_200: 200, bonus_rec_yd_200: 200, bonus_rush_rec_yd_200: 200 };
     const STATS_POS_REC = { bonus_rec_te: 'TE', bonus_rec_rb: 'RB', bonus_rec_wr: 'WR' };
-    const STATS_OFF_RE = /^(pass_|rush_|rec($|_)|bonus_(pass|rush|rec|fd)|fum($|_lost)|st_td$)/;
+    const STATS_OFF_RE = /^(pass_|rush_|rec($|_)|bonus_(pass|rush|rec|fd)|fum($|_lost)|st_td$|fum_rec_td$)/;
     function statsScoringOf(sc) {
       const out = {};
       Object.entries(sc || {}).forEach(([k, v]) => { if (typeof v === 'number' && v !== 0 && STATS_OFF_RE.test(k)) out[k] = v; });
@@ -12440,6 +12440,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 31', 'Past seasons, 2016 to 2025: a game a player was on the field for but had no touch, target or throw in now counts as a game, as it already did this season. Points per game and shares were too high without them: Tee Higgins\'s 2022 reads 13.8 points in 16 games, not 15.8 in 14. Travis Hunter\'s rookie season is back, a lost fumble goes to the man who lost it when two fumble on one play, and a touchdown on his own team\'s fumble counts in leagues that score it.'],
       ['Dec 31', 'Wording: a check of what the site says against its own tests found a dozen lines that were out of date. Among them: risers gain about 4% in six weeks, not 20%; the 2-year Hold read held up on prices but not on points; Contender and Rebuild tags and the ⚑ on future firsts have been tested, and the tooltips now say how they did; WOPR and target share aren\'t the best predictors the Usage Chart called them; and the number beside "was Out" is what to expect if he plays: so far those players have scored about half of it. No number, order or call changed.'],
       ['Dec 30', 'On an iPhone, the Draft Board could spring back to the same spot on every swipe instead of scrolling. Most likely its box was a hair shorter than the page inside it, so the box tried to scroll by itself. The box now always fits and leaves the scrolling to the page. Prospects, Profile Buckets, Real trades and Rookies 2.0 work the same way.'],
       ['Dec 30', 'My Players: with more than one league saved, a new box at the top checks this week\'s lineup in all of them. It lists only the leagues that need a change: a starter who is out or on a bye, an empty slot, or a clearly better player on your bench, and what the change is worth. Tap a league to open it. "Check again" asks Sleeper for the newest lineups and injuries.'],

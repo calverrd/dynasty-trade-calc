@@ -1,0 +1,40 @@
+# Every game he played, in the finished seasons too (Dec 31 2026)
+
+The owner asked for a check of whether the site's plain facts are right. This was the largest fault it found.
+
+**What was wrong.** `data/stats/2016.json` to `2025.json`, built Nov 29, listed a man only in games he had a stat in. Games on the field without a touch, target or throw were missing, so his games were too few and his points per game and
+shares too high. This season's file and 2013-2015 already counted them. The rebuild was on the January list, because it also changes kickers, team defense and the Role Forecast's inputs for past seasons.
+
+**What this does.** `rebuild.py` runs today's `build_stats.py` over 1999-2025 and takes only the players' games from it. The kicker and defense blocks stay as they were, and the Role Forecast's inputs aren't added: those still wait for January.
+
+| | 2016-2025 |
+|---|---|
+| Player-seasons with games added | 2,333 of 5,777 |
+| Games added (men already listed) | 7,051 |
+| Men listed for the first time in a season | 311 (mostly blockers with no stat all year; Travis Hunter 2025) |
+| Player-seasons whose points per game were 0.5+ off, full PPR | 1,335 |
+| ... among the 1,442 shown at 10+ points a game | 80 |
+| Games or players lost | 0 |
+
+On games both versions have, nothing else changed but the lost fumbles below and expected points in about 20 rows a season (0.1 of a point, the source's own later corrections).
+
+**Two counting faults mended in the builder** (they apply to this season from its next run):
+
+1. *Lost fumbles.* When two men fumble on one play, the first was always blamed. Now each by who recovered his (`lost_by`). It changes 36 player-games in 1999-2025 and four in 2026 (Mayfield and Irving Week 8, Okonkwo and White Week 9).
+   Against Sleeper's own weekly `fum_lost`, on every 2011-2026 player-game where the two ways differ and Sleeper has a number: the new way agrees in 27 of 29, the old in 2.
+2. *Touchdowns on his own team's fumble* (Sleeper's `fum_rec_td`), a new last column, `frtd`: 43 in 1999-2025. The page counts it for a league that scores it. Before, neither the total nor the note about what can't be counted said so.
+   Sleeper's data has the key from 2020 on and agrees on all 12 since then. One it also counts isn't here: Tyler Lockett, 2025 Week 5, who fell on a fumble by the defender who had just intercepted the pass.
+3. *Fullbacks* the snap counts call a back or a tight end in some weeks and a fullback in others (15, 2019-2021) now have all their games, not some.
+
+**An outside check.** Sleeper's own weekly box scores for 35 weeks of 2016-2025 (its public stats, kept off the repo). Of the 7,394 games in which it has a man of ours on the field on offense, our files now have 7,389; the old ones had 6,405 of 7,283.
+Yards, catches, touchdowns and interceptions were already right: 5 player-games off by a yard or a catch, of 12,511.
+
+**What it moves on this season's pages.** Nothing on the Trade Chart, Trade Calc, League, My Players, Scout, Projections or usage pages (their text is the same, word for word). Schedule Edge rates a defense partly by last season, so its receiver
+numbers move by up to 0.09 of a point and tight ends by up to 0.04 (Travis Hunter's and Connor Heyward's 2025 games came back); quarterbacks 0.01, running backs not at all.
+
+**Where I'd look hardest for my own error.** (a) "On the field" rests on nflverse's snap counts joined by player ID: a man without a match keeps only his games with a stat. (b) 2012 and earlier have no snap counts, so those seasons still list some
+games with nothing on offense and miss others. (c) RB Rush% is his share of the carries of the players in the file, so fullbacks' carries aren't in it: 289 of 1,770 back-seasons print a percent too high, 26 of them by 3 points or more, nearly all
+before 2020. The usage score reads the same number and was fitted on it, so that one waits for January. (d) The rookies' and prospects' files don't read these files; the January rebuild (`--rebuild`) will redo them all with the rest.
+
+    python3 rebuild.py RAW REPO [--write]        # RAW: build_stats.py's download folder, filled
+    python3 scripts/refresh/build_missed.py RAW2 data/stats --seasons=2016,...,2025

@@ -72,7 +72,9 @@ COLS = ["w", "tm", "opp",
         # (Dec 2026, appended so earlier indices never shift) ffopportunity expected components, for league-scoring
         # parity of xFP/G on the page: expected receptions, pass TDs, INTs, rush + rec TDs (QB: pass + rush), and the
         # passing / rushing parts of xFP. null (like xfp) when ep_weekly has no row for that player-game.
-        "rec_x", "ptd_x", "int_x", "td_x", "pxfp", "rxfp"]
+        "rec_x", "ptd_x", "int_x", "td_x", "pxfp", "rxfp",
+        # (Dec 31 2026) touchdowns on his own team's fumble he fell on (Sleeper's fum_rec_td: Trey McBride, 2024 Week 2). About three a season
+        "frtd"]
 EP_COLS = ["xfp", "rec_x", "ptd_x", "int_x", "td_x", "pxfp", "rxfp"]   # written as null (not 0) when unmatched
 # (Dec 12) Columns the source didn't record in every season. In a FINISHED season, a team-game where a column is 0 for
 # every player on the team is a game the source didn't record (no real team-game has 0 targets, 0 air yards or 0
@@ -314,6 +316,19 @@ def build_k(wk):
     return [[int(r.w), r.tm, r.opp] + [int(getattr(r, c)) for c in K_COLS[3:]] for r in d.itertuples(index=False)]
 
 
+def lost_by(p):
+    """A play's lost fumble by man, two 0 / 1 columns (its first fumbler, its second). One fumbler: nflverse's fumble_lost. Two: each by who
+    recovered HIS, and a second one nobody recovered (out of the end zone, a touchback) is lost when the first wasn't. Against Sleeper's own
+    fum_lost on every player-game where this and the old way differ, 2011-2026: right in 27 of 29, the old way in 2 (scripts/backtests/past_games)."""
+    none = pd.Series(None, index=p.index, dtype=object)
+    g = lambda c: p[c] if c in p.columns else none
+    lost, two = pd.to_numeric(p.fumble_lost, errors="coerce").fillna(0).eq(1), g("fumbled_2_player_id").notna()
+    r1, r2, t1, t2 = g("fumble_recovery_1_team"), g("fumble_recovery_2_team"), g("fumbled_1_team"), g("fumbled_2_team")
+    first = lost & (~two | (r1.notna() & r1.ne(t1)))
+    second = lost & two & ((r2.notna() & r2.ne(t2)) | (r2.isna() & ~first))
+    return first.astype(int), second.astype(int)
+
+
 def build(y):
     # fetch_nflverse.py downloads the weekly files from 2015 on; an older season is built once (it's final), so its
     # files are downloaded here, only when that season's output doesn't exist yet
@@ -349,6 +364,7 @@ def build(y):
         "fum": col(wk, "sack_fumbles") + col(wk, "rushing_fumbles") + col(wk, "receiving_fumbles"),
         "fl": col(wk, "sack_fumbles_lost") + col(wk, "rushing_fumbles_lost") + col(wk, "receiving_fumbles_lost"),
         "sttd": col(wk, "special_teams_tds"),
+        "frtd": col(wk, "fumble_recovery_tds").where(col(wk, "fumble_recovery_own") > 0, 0),   # his own team's fumble only: Sleeper gives a man on the kick or punt coverage none for the other team's
         "tsh": col(wk, "target_share"), "ay": col(wk, "receiving_air_yards"), "aysh": col(wk, "air_yards_share"),
         "wopr": col(wk, "wopr"),
         "epa": col(wk, "passing_epa") + col(wk, "rushing_epa") + col(wk, "receiving_epa"),
@@ -375,7 +391,8 @@ def build(y):
             ppos = dict(zip(pl.gsis_id, pl.position))
             pname = dict(zip(pl.gsis_id, pl.display_name)) if "display_name" in pl.columns else {}
             src = raw_sn.loc[add.index]
-            apos = [ppos.get(g) if ppos.get(g) in POS else sp for g, sp in zip(src.gsis_id, src.position)]
+            # (Dec 31) alt first: a fullback the snap counts call RB in some weeks and FB in others is one man all season (15 of them, 2019-2021, lacked 65 games)
+            apos = [ppos.get(g) if ppos.get(g) in POS else alt.get(g, sp) for g, sp in zip(src.gsis_id, src.position)]
             keep = [p in POS for p in apos]
             src, add = src[pd.Series(keep, index=src.index).values], add[pd.Series(keep, index=add.index).values]
             apos = [p for p in apos if p in POS]
@@ -402,7 +419,8 @@ def build(y):
     if get(EXTRA["pbp"](y), pbp_path, optional=True):
         use = ["game_id", "play_id", "week", "season_type", "yards_gained", "pass_touchdown", "rush_touchdown",
                "passer_player_id", "receiver_player_id", "rusher_player_id", "qb_dropback",
-               "fumble", "fumble_lost", "fumbled_1_player_id", "fumbled_2_player_id"]
+               "fumble", "fumble_lost", "fumbled_1_player_id", "fumbled_2_player_id", "fumbled_1_team", "fumbled_2_team",
+               "fumble_recovery_1_team", "fumble_recovery_2_team"]
         pbp = pd.read_csv(pbp_path, usecols=lambda c: c in use, low_memory=False)
         pbp = pbp[pbp.season_type == "REG"]
         yds = pd.to_numeric(pbp.yards_gained, errors="coerce").fillna(0)
@@ -418,13 +436,14 @@ def build(y):
         drop = pbp[pbp.qb_dropback == 1][["game_id", "play_id", "week"]]
         # Fumbles from play-by-play: the weekly stats leave out fumbles on kick and punt returns, which Sleeper scores
         # (fumble lost = the fumbler's team lost it). Replaces fum / fl for every player with pbp coverage.
+        # (Dec 31 2026) who lost it when two men fumbled on one play: lost_by below. The first man was always blamed (Baker Mayfield, 2026 Week 8: he
+        # fell on his own and Bucky Irving lost the next one)
         if {"fumbled_1_player_id", "fumble_lost"} <= set(pbp.columns):
-            fparts = []
-            for c in ("fumbled_1_player_id", "fumbled_2_player_id"):
+            fparts, lost = [], lost_by(pbp)
+            for i, c in enumerate(("fumbled_1_player_id", "fumbled_2_player_id")):
                 if c in pbp.columns:
                     f = pbp.dropna(subset=[c])
-                    fparts.append(pd.DataFrame({"id": f[c], "w": f.week.astype(int), "fum_p": 1,
-                                                "fl_p": pd.to_numeric(f.fumble_lost, errors="coerce").fillna(0).astype(int) if c == "fumbled_1_player_id" else 0}))
+                    fparts.append(pd.DataFrame({"id": f[c], "w": f.week.astype(int), "fum_p": 1, "fl_p": lost[i].loc[f.index]}))
             if fparts:
                 fb = pd.concat(fparts).groupby(["id", "w"])[["fum_p", "fl_p"]].sum().reset_index()
                 pbp_fum = fb
@@ -441,7 +460,7 @@ def build(y):
     # that scores (returners, coverage players). They aren't offensive games, so they'd cut xFP/G, PPG and every
     # per-game rate (2026: 199 rows, e.g. Max Hurleman Week 12). Dropped only where snap counts exist for that
     # team-week (snap files can lag Monday night; then every row is kept). A return fumble lost or return TD keeps the row.
-    zero = d[["att", "car", "tgt", "rec", "py", "ry", "cy", "ptd", "rtd", "ctd", "int", "fl", "sttd"]].fillna(0).abs().sum(axis=1).eq(0)
+    zero = d[["att", "car", "tgt", "rec", "py", "ry", "cy", "ptd", "rtd", "ctd", "int", "fl", "sttd", "frtd"]].fillna(0).abs().sum(axis=1).eq(0)
     ghost = d.snp.fillna(0).eq(0) & zero & pd.Series([(t, w) in snap_cov for t, w in zip(d.tm, d.w)], index=d.index)
     if ghost.any():
         print(f"  {y}: dropped {int(ghost.sum())} special-teams-only rows (0 offensive snaps, nothing scored)")
