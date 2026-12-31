@@ -2,6 +2,7 @@
 
 **Status:** version 3, Dec 30 2026: the owner has answered all four calls (at the end), and two things are new, the look and the draft guide. Version 2 had Fable's ten points in and was confirmed; version
 3's new parts were read by Fable the same day, seven points, all in (listed at the end). Nothing goes live on either site before Week 18 ends (Jan 10 2027); work that changes nothing live may start now ("start whenever we are ready").
+**The move has been rehearsed (Dec 31, branch `one-site`):** see "The rehearsal" below. Nothing of it is on either site.
 **Read from:** this repo's `lineups-all` branch (off main d8cecb12) and `redraft-trade-calc` main of Dec 30 2026. It builds on that repo's `docs/one-engine-plan.md` (Dec 24, confirmed by Gemini, three calls
 made by the owner), called "the Dec 24 plan" here.
 
@@ -65,6 +66,18 @@ filed test.
 - **What comes in** is scanned for league IDs, trade IDs, names and e-mail addresses first, history included if the history comes along.
 - **Audit status.** Its pages get rows in ours. Moved isn't confirmed: Gemini reads each here once, as for any other page.
 - **ESPN leagues** come through a small go-between of ours that answers only to the site's address. The address stays the same, so it should go on working; one league opened after the move shows it.
+
+## The rehearsal (Dec 31 2026, branch `one-site`; not read by the checker yet)
+
+`scripts/onesite/move_in.py` makes the folder from any version of the redraft site, so step 1 can be done again on the day in a minute, from that day's version; `scripts/onesite/README.md` there has the details. What it
+changes in this plan:
+
+- **Seven shared files, not nine.** The season being played and the list of seasons stay the folder's own: ours are made on Tuesdays and Wednesdays, its own every morning, and Buy & Sell, the Waiver Wire and its Stats
+  page live on them.
+- **Step 0 mostly falls away.** From the first day its pages read our projections, lines and weather. What is left of it: its January list, and the rest-of-season model, which only it has.
+- **Same numbers:** every tab's words at 69 moments of a season, the old address (with our shared files) against the folder: 2,641 views, 2.7 million words, none different.
+- **The three timed jobs** are on the clock (15 jobs, its limit 6 minutes instead of 5) and pass `check_clock.py`. FantasyCalc's dynasty lists are no longer asked for twice.
+- **A fifth call for the owner, after Week 18:** the folder's refresh an hour before each group of kickoffs also freshens the forecast in `data/proj.json`, which the dynasty Proj reads. Recommended: yes, both get it.
 
 ## The look (owner, Dec 30)
 
