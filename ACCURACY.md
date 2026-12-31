@@ -6,15 +6,15 @@ Dec 31 2026. The owner asked for this on the night of Dec 30: "There are a lot o
 
 | | |
 |---|---|
-| Tested | 163 |
+| Tested | 164 |
 | Partly tested | 136 |
 | Never tested | 27 |
-| Just a fact (a score, a price, a schedule) | 74 |
+| Just a fact (a score, a price, a schedule) | 73 |
 | **Keep** | 224 |
 | **Tuck away** (behind a tap) | 122 |
 | **Cut** | 54 |
 
-"Keep", "tuck away" and "cut" are advice. **Nothing comes off the site until the owner says yes.**
+"Keep", "tuck away" and "cut" are advice. **The owner said yes to all 54 cuts on Dec 31.** 40 only change what is shown: they are built on the branch `first-cuts` and go live after the checker's read, Gemini's, and the owner's "push". 10 change a call, a grade or a trade idea, so they wait until Week 18 is over; they are built too, on `cuts-january`. 4 go with the switch to 2.0. Tucking away waits for its own yes.
 
 ## Don't trust these yet
 
@@ -28,8 +28,10 @@ Weakest first. Each is on the live site today.
 | Scout & Waivers | "30d riser" in green | A month of rising price doesn't last: 37% beat players like them six weeks on, 44% a year on. A coin flip is 50%. | Cut |
 | Stats | WOPR and target share, "the best predictor" | Neither is. WOPR did worst of five simple numbers. His expected points and his points a game both do better. | Cut both charts |
 | Trade Calc | "To flip it to Take it, ask for about +N" | The pick it names did that 11 times in 40. It counted the pick at its full price; the card doesn't. | Fix. Built and held: it now tries every pick they own on the card and names the cheapest that works. |
+| Trade Calc | "Balance by adding" | 1 in 4 of the pieces it offered didn't make the trade fair, and 45 in 100 were picks that team doesn't own. | Fix. Built and held: every piece is now one they own and makes it fair. |
+| Trade Calc | The note you copy to the other manager | It promised "future draft capital" in 238 of 625 notes where they gave up as much in picks, or more. | Fix. Built and held: it says only what the trade does. |
 | Stats, player card | Points a game in past seasons, 2016 to 2025 | Games he played without touching the ball were left out, so his average came out too high. About 1 in 4 was off by half a point or more; among players at 10+ a game, about 1 in 18. This season is right. | Fix. Built and tested, waits for the second check |
-| Profile Buckets, Prospects | "Early declare" for a receiver | Wrong for 93 of 550 since 2011. Many of them played four years (Odunze, Egbuka). It feeds our receiver odds, so those run too high for them. | Fix with the 2.0 switch. Counted right, the odds get better. |
+| Profile Buckets, Prospects | "Early declare" for a receiver | Wrong for 93 of 550 since 2011. Many of them played four years (Odunze, Egbuka). It feeds our receiver odds, so those run too high for them. | Fix with the 2.0 switch. Counted right, the odds are a little more honest. The order is no better. |
 | Weekly Report | WATCH (small role, don't buy yet) | Those players gained as often as the ones tagged BUY: 77% against 74%. | Cut the tag |
 
 ### Says more than we know
@@ -92,7 +94,7 @@ Weakest first. Each is on the live site today.
 
 ## What hasn't been checked
 
-- Tonight's tests (REGISTER J96 to J100, J102 to J113) were each run once, with the plan and the pass rule written down first. The second model hasn't read them yet.
+- Tonight's tests (REGISTER J96 to J100, J102 to J114) were each run once, with the plan and the pass rule written down first. The second model hasn't read them yet.
 - The plain stats were rebuilt from outside files on Dec 31 (what was off: `scripts/backtests/past_games/README.md` on branch `past-seasons`). Every weekly line since 2018 was then held against Sleeper's own: once mended, they agree. Not reachable: a man on the field without a stat in 2011 and 2012, live prices, the real leagues.
 - The list itself was made by four readers, one for each part of the site. Their figures were spot-checked against the test records, not all of them.
 - "Tested" means somebody held it against what happened. It doesn't mean it passed: read the result beside it.
@@ -119,6 +121,7 @@ Weakest first on each page.
 | Reasons with points: positional fit, roster spots, league depth, pick timing, sources … | Why the call came out as it did, each with the points it added or took away. | Partly | Fit +0.059 for contenders (9 of 9), +0.002 for rebuilders (4 of 9). Roster 8 and 7 of 9, depth 4 and 7 of 9: no sign either way. Age +0.261 for rebuilders (9 of 9), +0.251 for contenders (6 of 9, no sign). | **Tuck away.** Fit and age are useful words; the untested parts should lose their points. |
 | Closest / Upgrade Young-Core / Chance at a Hit / Rebuild / Win-Now | What kind of trade you want it to look for. | Partly | Win-Now -0.01 against Closest, Rebuild +0.05: none passed. Chance at a Hit +0.94% for rebuilders against +0.48%, but on the 2.0 odds, not this page's, and the other team lost 0.06%. Upgrade Young-Core was never run. | **Tuck away.** Five choices where the default does as well as any; keep Closest and, once on the 2.0 odds, Chance at a Hit. |
 | Chips: Hold, Hit, Even / Edge / Pay, You / Them verdicts | The verdict card's tiles in small, for each idea. | Partly | See Hold, Hit and the call. Four or more chips an idea. | **Tuck away.** One verdict and the lineup change are enough on a small card. |
+| Suggested picks to even the trade | Picks and players whose price would close the gap. | Yes | 1 in 4 of the picks it offered left a "Slight edge", and 45 in 100 were picks that team doesn't have (691 uneven made-up trades). Rebuilt and held: now every piece is one they own and makes the trade Fair. | **Keep.** It gives you the counter-offer, once mended. |
 | The call: Take it / Lean yes / Coin flip / Lean no / Pass (and its score) | Our overall advice: a points total for price, this season, the next two years, team fit, roster spots and age. | Yes | For a contender the words mean something: Take it helped his season 61 times in 100, Lean yes 55, Coin flip 48, Lean no 42, Pass 34. For a rebuilder they say little: 58, 58, 51, 49, 46 over the two seasons after. | **Keep.** Show the chance itself in place of the points total (draft ready; decided after Week 18). |
 | Market | The price gap again, from your side. | Partly | One card point of value went with -0.008% real points for contenders (4 of 9 summers) and -0.030 for rebuilders: no sign either way. These were near-even trades. | **Cut.** It repeats the headline a few inches above. |
 | "in simulated player trades like this, ahead about X% after 2 years" | The chance the deal looks good on price two years from now. | Yes | True of price: within 5 in 100 of what happened at every step from 25 to 70 (5 to 11 too sure in 2015 to 2017). It says nothing about points. | **Cut.** The edge above it says the same; two numbers for one thing. |
@@ -140,7 +143,6 @@ Weakest first on each page.
 | 7-day change | How much the price moved this week. | A fact | No test found for a 7-day move. For 30 days see the chart row. | **Tuck away.** Noise for most trades. |
 | Value (Blend 50/50 by default) | What fantasy managers currently say a player is worth: half a crowd ranking site, half completed trades. | A fact | Prices are fair by kind; a lean only: quarterbacks 4% to 16% dearer in trades, young receivers 4% to 5% cheaper. On the real trades the side the market favoured led by +1.2% and scored more 50% of the time. | **Keep.** It is the price list every trade starts from. |
 | FantasyCalc value "on KTC's scale" | FantasyCalc's number stretched so it can be compared with KeepTradeCut's: the 10th best asset on one gets the 10th price on the other. | A fact | A method, not a tuned number; 25 shared assets is a safety floor. TE premium multipliers x1.149 and x1.29 checked Dec 1 against FantasyCalc's own. | **Keep.** Without it the two sources cannot be averaged or compared. |
-| Suggested picks to even the trade | Picks and players whose price would close the gap. | A fact | arithmetic | **Keep.** It gives you the counter-offer. |
 | Pick tier chips | Which third of the round the pick is priced at. | A fact | A setting; it follows the current draft order | **Keep.** You need it to price next year's pick. |
 | This season | How much better or worse your starting lineup gets. | Yes | The strongest part of the card: +0.283 for contenders (9 of 9 summers); the side it favoured in even player trades scored more that season 62.6% of the time. The lineup read alone ordered trades at 0.29. | **Keep.** It is the best-tested read on the page and should lead it. |
 | Contender / Retool / Rebuild | Whether a team should be playing for this season or later, from its record and lineup. | Yes | Contenders finished in the top half 88.0%; Rebuilds were right 96.7%. In winter the lineup order matched next season 0.416 against 0.368 for last year's record. | **Keep.** It steers the whole verdict and it holds up. |
@@ -253,7 +255,7 @@ Weakest first on each page.
 | EPA/G | How many real-football points a quarterback's plays added per game. | A fact | none | **Tuck away.** It rates real quarterbacking, not fantasy points; no start, trade or pick-up on the page uses it. |
 | Split | How far apart KTC and FantasyCalc are on his price, shown at 10% or more. | No | none | **Tuck away.** Useful when making an offer, and the Trade Chart already shows it. |
 | Floor vs ceiling chart (weekly spread, Boom %) | How steady or streaky he has been week to week. | A fact | none | **Tuck away.** The Projections range answers the question for this week, and is tested. |
-| Waiver Breakouts | Free agents with a good workload and few points so far. | Yes | They score 0.9 a game more than other free men, 14 of 15 seasons, but miss the bar by a hair. | **Tuck away.** Leans the right way; Scout gives nearly the same names. |
+| Waiver Breakouts | Free agents with a good workload and few points so far. | Yes | They score 0.9 a game more than other free men, 14 of 15 seasons, but miss the bar by a hair. With the WOPR chart gone it lists by expected points for everybody: as good a list (J114). | **Tuck away.** Leans the right way; Scout gives nearly the same names. |
 | Median · P50 | The middle week: half his weeks land above it. | Partly | range fit against a flat band: QB -0.073, RB -0.037, WR -0.027 pinball | **Tuck away.** Two middle numbers confuse; Proj does the job. |
 | Raw FPA | Fantasy points a defense has given up to the position. | Yes | next 4 weeks 0.092; one game with a line 0.091 | **Tuck away.** It is what other sites show; ours is better, so it is only for the curious. |
 | ± xFP, with ▲ Over / ▼ Under | Points a game above or below what his workload is worth, with an arrow when the gap is big. | Yes | ▲ is right for WRs and TEs: they score 1.4 a game less than men like them, 12 of 13 seasons. Nothing at RB or QB. ▼ only leans its way. Prices go the other way: ▲ men keep gaining value. | **Keep.** True for WRs and TEs; take the arrows off RBs and QBs. |
