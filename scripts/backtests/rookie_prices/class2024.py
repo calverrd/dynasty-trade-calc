@@ -69,7 +69,7 @@ def main():
         if os.path.exists(OUT): sys.exit("out/class2024.txt is there already: the run is made once")
         top = git("rev-parse", "--show-toplevel").stdout.strip(); f = [HERE, *(os.path.join(repo, V2, x) for x in ("locked24.csv", "locked24.sha256", *(f"{p.lower()}_{k}.csv" for p in L.POS for k in ("ahead", "weeks", "rookies"))))]
         if not top or os.path.realpath(repo) != os.path.realpath(top) or git("status", "--porcelain", "--", *f).stdout.strip() or any(git("ls-files", "--error-unmatch", "--", x).returncode for x in (os.path.join(HERE, "class2024.py"), os.path.join(HERE, "PLAN_2.md"), os.path.join(HERE, "lab.py"), *f[1:])): sys.exit("commit the plan, the code and the files they read first")
-        require_final(os.path.join(a[2], "games.csv")); h = hashlib.sha256(); [h.update(x.encode() + open(os.path.join(folder, x), "rb").read()) for x in sorted(os.listdir(folder)) if x.endswith(".csv")]
+        require_final(os.path.join(a[2], "games.csv"), ()); h = hashlib.sha256(); [h.update(x.encode() + open(os.path.join(folder, x), "rb").read()) for x in sorted(os.listdir(folder)) if x.endswith(".csv")]
         say(f"stamp: rookie_prices/class2024.py, commit {git('log', '-1', '--format=%h at %cI').stdout.strip()}; price files {h.hexdigest()[:12]}")
     book = L.Book(L.load(folder)); five = L.priced(L.odds(repo), book)
     if real:
