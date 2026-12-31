@@ -1,7 +1,7 @@
 From 853ffed97a044e28e8fe0088834fae8e5a353f89 Mon Sep 17 00:00:00 2001
 From: calverrd <360054749+calverrd@users.noreply.github.com>
 Date: Wed, 30 Dec 2026 18:36:06 -0600
-Subject: [PATCH 1/8] Draft guide: a dated edition every week from the middle
+Subject: [PATCH 01/10] Draft guide: a dated edition every week from the middle
  of July (engine, build step, tests; not on a page yet)
 
 Calls, odds and lists come out on Saturdays and once more the day before the season, and stay as they came out.
@@ -589,7 +589,7 @@ index 0000000..b12ae8c
 From e18cd35c132bf157f6ff90fcbd44a76b3222f3d8 Mon Sep 17 00:00:00 2001
 From: calverrd <360054749+calverrd@users.noreply.github.com>
 Date: Wed, 30 Dec 2026 18:37:02 -0600
-Subject: [PATCH 2/8] Editions: a close change is called a close call
+Subject: [PATCH 02/10] Editions: a close change is called a close call
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_016rdbNwhen2xJHZ4txo7z3k
@@ -645,8 +645,8 @@ index e35012f..5d9945b 100644
 From 870839d8b11d7a63744996dabb634dbf878648b0 Mon Sep 17 00:00:00 2001
 From: calverrd <360054749+calverrd@users.noreply.github.com>
 Date: Wed, 30 Dec 2026 19:01:19 -0600
-Subject: [PATCH 3/8] Editions: only from a whole morning, reasons that are the
- reason, lists that stand still
+Subject: [PATCH 03/10] Editions: only from a whole morning, reasons that are
+ the reason, lists that stand still
 
 After Fable's check. A short answer from Sleeper or FantasyPros makes no edition (red, the
 next morning tries again); the last one never waits; each holds the season its fit is from.
@@ -1300,8 +1300,8 @@ index b12ae8c..5e85923 100644
 From af8650ece9c0f3d62b84244d2a2bb1562e14df11 Mon Sep 17 00:00:00 2001
 From: calverrd <360054749+calverrd@users.noreply.github.com>
 Date: Wed, 30 Dec 2026 19:02:06 -0600
-Subject: [PATCH 4/8] Stamps up to date (check_stamps failed since editions.js
- came in)
+Subject: [PATCH 04/10] Stamps up to date (check_stamps failed since
+ editions.js came in)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_016rdbNwhen2xJHZ4txo7z3k
@@ -1329,7 +1329,7 @@ index cea9327..f483850 100644
 From 770eeaecba3067e1fd6f1ec7f5e1d476dcb03fc7 Mon Sep 17 00:00:00 2001
 From: calverrd <360054749+calverrd@users.noreply.github.com>
 Date: Wed, 30 Dec 2026 19:15:53 -0600
-Subject: [PATCH 5/8] Editions: each holds what every change did to a man on
+Subject: [PATCH 05/10] Editions: each holds what every change did to a man on
  its own; the log names only that
 
 After Fable's second read. moves (editions.py): his call and his odds of starting with only
@@ -1921,7 +1921,7 @@ index 5e85923..87aa3a5 100644
 From 1e6633d0615098cddfa8bac93350b4925f43d169 Mon Sep 17 00:00:00 2001
 From: calverrd <360054749+calverrd@users.noreply.github.com>
 Date: Wed, 30 Dec 2026 19:26:28 -0600
-Subject: [PATCH 6/8] Editions: no place that isn't there, no reason that did
+Subject: [PATCH 06/10] Editions: no place that isn't there, no reason that did
  nothing
 
 After Fable's third read. A man the experts dropped the week his price slipped read "QB4 to
@@ -2117,7 +2117,7 @@ index a249923..845aeb4 100644
 From dd2584674a0d2635cff696b24a56bc8417adad4f Mon Sep 17 00:00:00 2001
 From: calverrd <360054749+calverrd@users.noreply.github.com>
 Date: Wed, 30 Dec 2026 21:40:46 -0600
-Subject: [PATCH 7/8] The draft guide: My picks and the one-page sheet, the
+Subject: [PATCH 07/10] The draft guide: My picks and the one-page sheet, the
  engine and its tests
 
 Facts by round for one spot in a snake draft, and a printable sheet. No new call, no page yet. 37 checks; every hand-set number does something and is written down in docs/reports/guide-my-picks.md.
@@ -2325,7 +2325,7 @@ index 0000000..ef8daac
 From 31a846f80bba5b2c655bc293a998e488ff975525 Mon Sep 17 00:00:00 2001
 From: calverrd <360054749+calverrd@users.noreply.github.com>
 Date: Wed, 30 Dec 2026 21:56:13 -0600
-Subject: [PATCH 8/8] The guide's My picks: the faults the first check found,
+Subject: [PATCH 08/10] The guide's My picks: the faults the first check found,
  mended
 
 Three planted faults the tests let through are caught now (37 tests to 47, 13 of 13 faults). Picks 12 and 13 show the same chances, a target isn't dropped for his position, a spot must be a whole number, and those who can wait are worth this pick.
@@ -2494,6 +2494,865 @@ index ef8daac..5cdc98d 100644
  // ---------- faults put in ----------
  { const t = plan(W, 5)[0].there[0].r, w = world(12, B.map(x => (x.id === t.id ? { ...x, out: true } : x))), has = p => ids([...p.there, ...p.slip, ...p.wait, ...p.leave]).split(',').includes(String(t.id));
    ok(plan(W, 5).some(has) && !plan(w, 5).some(has), 'a man out for the season is in no line'); }
+-- 
+2.50.1 (Apple Git-155)
+
+
+From 7de6820f0b9fefe0000e13710798889753191f50 Mon Sep 17 00:00:00 2001
+From: calverrd <360054749+calverrd@users.noreply.github.com>
+Date: Wed, 30 Dec 2026 23:46:08 -0600
+Subject: [PATCH 09/10] The draft guide page: targets, avoids, late round,
+ positions, my picks, what changed, and a sheet to print
+
+Reads the dated editions; opens first on the pre-season tab, with the full board one tap away. Checks: guide page 201, engines 80 and 52, preseason page 212, shell 254.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_016rdbNwhen2xJHZ4txo7z3k
+---
+ assets/css/guide.css                 | 113 +++++++++++++++++
+ assets/js/app.js                     |   4 +-
+ assets/js/engines/editions.js        |   9 ++
+ assets/js/engines/plan.js            |  22 ++--
+ assets/js/views/draft.js             |  26 ++--
+ assets/js/views/guide.js             | 179 +++++++++++++++++++++++++++
+ assets/js/views/nextDraft.js         |  14 +++
+ assets/js/views/preseason.js         |  42 +++++--
+ data/preseason/index.json            |   2 +-
+ data/preseason/positions.json        |   1 +
+ index.html                           |   3 +-
+ scripts/preseason/build_preseason.py |   3 +-
+ tests/engines/check_editions.mjs     |  12 +-
+ tests/engines/check_plan.mjs         |   9 ++
+ tests/site/check_guide_page.mjs      | 121 ++++++++++++++++++
+ tests/site/check_preseason_page.mjs  |   1 +
+ 16 files changed, 519 insertions(+), 42 deletions(-)
+ create mode 100644 assets/css/guide.css
+ create mode 100644 assets/js/views/guide.js
+ create mode 100644 assets/js/views/nextDraft.js
+ create mode 100644 data/preseason/positions.json
+ create mode 100644 tests/site/check_guide_page.mjs
+
+diff --git a/assets/css/guide.css b/assets/css/guide.css
+new file mode 100644
+index 0000000..8c96223
+--- /dev/null
++++ b/assets/css/guide.css
+@@ -0,0 +1,113 @@
++/* guide.css: the draft guide on the Pre-Season tab (views/guide.js, classes gd-). The Obsidian Glass look the dynasty site has, with this site's orange where that one is blue
++   (owner, Dec 30 2026: "just replace the blue from the dynasty ui with orange" / "only orange obsidian for the redraft/keeper"). Only the guide: the other pages keep glass.css until they
++   move over. Fallbacks first, so it reads the same with glass off (?glass=0) and in either theme. At the end: the printed sheet, one letter page. */
++.gd { --ink: #0f172a; --mut: #5b6472; --line: rgba(15, 23, 42, .08); --line2: rgba(184, 86, 54, .3); --card: #fff; --inset: #f3f2f0; --track: linear-gradient(180deg, #e3e1de, #ebe9e6); --trackline: rgba(15, 23, 42, .11);
++  --pill: #fff; --pillsh: 0 0 0 1px rgba(15, 23, 42, .07), 0 3px 8px -3px rgba(15, 23, 42, .22); --lit: linear-gradient(90deg, transparent 18%, rgba(15, 23, 42, .13), transparent 82%) top / 100% 1px no-repeat; --sh: 0 10px 28px -10px rgba(15, 23, 42, .1);
++  --on: #a04628; --fill: #b85636; --up: #065f46; --upb: rgba(16, 185, 129, .14); --dn: #9f1239; --dnb: rgba(244, 63, 94, .11); --mid: rgba(15, 23, 42, .13); --gd-QB: #be123c; --gd-RB: #047857; --gd-WR: #0369a1; --gd-TE: #92400e;
++  color: var(--ink); font-size: 13px; line-height: 1.4; font-weight: 500; font-variant-numeric: tabular-nums; }
++html.dark .gd { --ink: #f3f5f8; --mut: #98a2b1; --line: rgba(255, 255, 255, .08); --line2: rgba(255, 255, 255, .18); --card: linear-gradient(180deg, rgba(24, 27, 34, .92), rgba(14, 16, 21, .96)); --inset: rgba(255, 255, 255, .035); --track: linear-gradient(180deg, #0c0e12, #15181e); --trackline: rgba(255, 255, 255, .11);
++  --pill: linear-gradient(180deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, .12)); --pillsh: inset 0 1px 0 rgba(255, 255, 255, .3), 0 2px 7px -2px rgba(0, 0, 0, .7); --lit: linear-gradient(90deg, transparent 18%, rgba(255, 255, 255, .42), transparent 82%) top / 100% 1px no-repeat; --sh: 0 16px 40px -12px rgba(0, 0, 0, .65);
++  --on: #e08a6a; --fill: #d97757; --up: #6ee7b7; --upb: rgba(16, 185, 129, .13); --dn: #fda4af; --dnb: rgba(244, 63, 94, .13); --mid: rgba(255, 255, 255, .13); --gd-QB: #fb7185; --gd-RB: #34d399; --gd-WR: #38bdf8; --gd-TE: #fbbf24; }
++.gd button { font: inherit; color: inherit; cursor: pointer; }
++.gd button:focus-visible { outline: 2px solid #d97757; outline-offset: 2px; }
++.gd .gd-top h2 { font-size: 22px; line-height: 1.2; font-weight: 700; letter-spacing: -.01em; margin: 0; }
++.gd .gd-top { margin-bottom: 12px; }
++.gd-q { color: var(--mut); font-size: 12px; margin: 0; }
++.gd-out > * + * { margin-top: 12px; }
++.gd-foot { margin-top: 16px; }
++.gd .gd-link { border: 0; background: none; padding: 4px 0; color: var(--on); font-weight: 600; text-decoration: underline; }
++/* one of several to pick from: a track with a lit block, never orange */
++.gd-strip { display: flex; gap: 4px; background: var(--track); border: 1px solid var(--trackline); border-radius: 13px; padding: 4px; overflow-x: auto; scrollbar-width: none; margin-bottom: 14px; }
++.gd-strip::-webkit-scrollbar { display: none; }
++.gd .gd-strip button { flex: 1 0 auto; border: 0; background: none; border-radius: 9px; padding: 0 12px; min-height: 40px; font-weight: 600; color: var(--mut); white-space: nowrap; }
++.gd .gd-strip button[aria-pressed="true"] { background: var(--pill); box-shadow: var(--pillsh); color: var(--ink); }
++/* cards */
++.gd-card { background: var(--lit), var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--sh); padding: 16px; min-width: 0; }
++.gd .gd-card h3 { font-size: 14px; font-weight: 700; letter-spacing: 0; margin: 0 0 6px; color: var(--ink); }
++.gd-card p { margin: 0 0 6px; color: var(--mut); }
++.gd-card p strong { color: var(--ink); font-weight: 700; }
++.gd .gd-say h3 { font-size: 15px; margin-bottom: 4px; }
++.gd-say p { margin: 0; }
++.gd .gd-sec { font-size: 15px; margin: 18px 2px 10px; font-weight: 700; letter-spacing: 0; }
++.gd-sec .gd-q { font-weight: 500; }
++.gd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr)); gap: 12px; }
++.gd-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); gap: 12px; }
++/* a man */
++.gd-who { display: flex; align-items: center; gap: 10px; }
++.gd-mk { flex: none; width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; font-size: 11px; font-weight: 700; color: var(--c); border: 1px solid color-mix(in srgb, var(--c) 42%, transparent); background: color-mix(in srgb, var(--c) 11%, transparent); }
++.gd-mk.s { width: 26px; height: 26px; font-size: 10px; }
++.gd-nm { flex: 1; min-width: 0; }
++.gd-nm b { display: block; font-size: 15px; line-height: 20px; font-weight: 600; }
++.gd-big { text-align: right; line-height: 1.1; }
++.gd-big b { font-size: 24px; font-weight: 700; letter-spacing: -.02em; }
++.gd-big span { display: block; font-size: 11px; color: var(--mut); margin-top: 2px; }
++.gd-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
++.gd-tiles.one { grid-template-columns: 1fr; }
++.gd-tiles > div { background: var(--inset); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; }
++.gd-tiles span { display: block; font-size: 11px; color: var(--mut); }
++.gd-tiles b { font-size: 15px; font-weight: 700; }
++.gd-tiles i { font-style: normal; color: var(--mut); font-size: 12px; }
++.gd-bar { display: flex; gap: 2px; height: 8px; }
++.gd-bar i { border-radius: 3px; display: block; min-width: 2px; }
++.gd-bar .lo { background: #e11d48; } .gd-bar .mid { background: var(--mid); } .gd-bar .hi { background: #10b981; }
++.gd-key { display: flex; justify-content: space-between; gap: 6px; font-size: 11px; color: var(--mut); margin: 5px 0 11px; }
++.gd-pills { display: flex; flex-wrap: wrap; gap: 5px; }
++.gd-pl { font-size: 11px; font-weight: 600; border-radius: 99px; padding: 3px 9px; color: var(--mut); border: 1px solid color-mix(in srgb, currentColor 34%, transparent); }
++.gd-pl.up { color: var(--up); background: var(--upb); } .gd-pl.dn { color: var(--dn); background: var(--dnb); }
++.gd-pl[data-inj] { padding: 1px 7px; white-space: nowrap; }
++.gd-up { color: var(--up); font-weight: 600; } .gd-dn { color: var(--dn); font-weight: 600; } .gd-tg { color: var(--on); font-weight: 700; }
++.gd .gd-flip { margin: 11px 0 0; padding-top: 10px; border-top: 1px solid var(--line); color: var(--mut); font-size: 12px; }
++.gd .gd-flip strong { color: var(--on); font-weight: 600; }
++/* rows */
++.gd-row { display: flex; align-items: center; gap: 10px; background: var(--inset); border: 1px solid var(--line); border-radius: 12px; padding: 9px 12px; }
++.gd-row + .gd-row { margin-top: 8px; }
++.gd-hd { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
++.gd-row .gd-nm b { display: inline; font-size: 14px; }
++.gd-ln, .gd-l3 { padding: 5px 0; border-top: 1px solid var(--line); font-size: 12.5px; }
++.gd-ln { display: flex; justify-content: space-between; gap: 8px; }
++.gd-l3 { display: grid; grid-template-columns: minmax(0, 1fr) 34px 48px; gap: 6px; }
++.gd h3 + .gd-ln, .gd-l3.hd { border-top: 0; }
++.gd-l3.hd { font-size: 11px; padding: 0 0 3px; color: var(--mut); }
++.gd-ln span:last-child { color: var(--mut); white-space: nowrap; } .gd-l3 span + span { text-align: right; color: var(--mut); }
++.gd-tiers { columns: 4 170px; column-gap: 20px; }
++.gd-tiers.two { columns: 2 170px; }
++.gd-tn { font-size: 11px; font-weight: 700; color: var(--mut); border-top: 1px solid var(--line); margin-top: 8px; padding-top: 7px; break-after: avoid; }
++.gd-tn:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
++.gd-tp { display: flex; gap: 6px; justify-content: space-between; padding: 2px 0; font-size: 12.5px; break-inside: avoid; } .gd-tp > span:last-child { color: var(--mut); }
++/* what each part of the draft bought */
++.gd-bars { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 9px 12px; align-items: center; margin-top: 12px; }
++.gd-bars .lb { font-size: 12px; color: var(--mut); white-space: nowrap; }
++.gd-bars .bk { display: flex; align-items: center; gap: 8px; border-left: 1px solid var(--line2); padding: 3px 0; }
++.gd-bars .bk i { display: block; height: 20px; background: var(--fill); border-radius: 0 4px 4px 0; } .gd-bars .bk b { font-size: 13px; font-weight: 600; }
++.gd-tb { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 12px; }
++.gd-tb th { font-weight: 500; color: var(--mut); text-align: right; padding: 6px 4px; font-size: 11px; vertical-align: bottom; } .gd-tb td { text-align: right; padding: 6px 4px; border-top: 1px solid var(--line); }
++.gd-tb tbody th { border-top: 1px solid var(--line); font-size: 12px; } .gd-tb.part tbody th { white-space: nowrap; } .gd-tb :is(td, th):first-child { text-align: left; padding-left: 0; }
++/* my picks */
++.gd-spots { display: flex; flex-wrap: wrap; gap: 5px; }
++.gd .gd-spots button { flex: 1 0 44px; max-width: 76px; border: 1px solid var(--line2); background: var(--inset); border-radius: 10px; min-height: 44px; font-weight: 600; padding: 0; } .gd .gd-spots .own { flex: 0 0 auto; max-width: none; padding: 0 14px; }
++.gd .gd-spots button[aria-pressed="true"] { background: #b85636; color: #fff; border-color: transparent; }
++.gd-spots + .gd-q { margin-top: 9px; }
++.gd-pks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); gap: 12px; }
++.gd-pkh { display: flex; align-items: baseline; gap: 8px; justify-content: space-between; } .gd .gd-pkh h3 { font-size: 16px; margin: 0 0 8px; }
++.gd-pr { display: grid; grid-template-columns: 26px minmax(0, 1fr) 66px 72px 36px; gap: 8px; align-items: center; padding: 7px 0; border-top: 1px solid var(--line); }
++.gd-pr.hd { border-top: 0; padding: 0 0 5px; font-size: 11px; color: var(--mut); }
++.gd-pr .n { font-weight: 600; font-size: 13.5px; line-height: 1.2; } .gd-pr .n small { display: block; font-size: 11px; font-weight: 500; color: var(--mut); } .gd-pr .r { text-align: right; } .gd-pr .c { text-align: center; }
++.gd-tag { font-size: 11px; font-weight: 700; text-align: center; border-radius: 8px; padding: 4px 0; border: 1px solid color-mix(in srgb, currentColor 34%, transparent); }
++.gd-tag.up { color: var(--up); background: var(--upb); } .gd-tag.dn { color: var(--dn); background: var(--dnb); } .gd-tag.none { border-color: transparent; color: var(--mut); font-weight: 500; }
++.gd-od b { display: block; font-size: 12.5px; line-height: 1.1; margin-bottom: 3px; font-weight: 700; } .gd-od i { display: block; height: 6px; border-radius: 3px; background: var(--mid); overflow: hidden; } .gd-od u { display: block; height: 100%; background: var(--fill); border-radius: 3px; }
++.gd .gd-sub { margin: 9px 0 0; padding-top: 9px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--mut); } .gd-sub b { color: var(--ink); font-weight: 600; }
++.gd-wc { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 6px; } .gd-wc span { background: var(--inset); border: 1px solid var(--line); border-radius: 10px; padding: 5px 4px; text-align: center; font-size: 11px; } .gd-wc b { display: block; font-size: 14px; } .gd-wc .hot { border-color: color-mix(in srgb, var(--fill) 60%, transparent); }
++/* the one-page sheet: black on white in either theme */
++.gd .gd-go { background: linear-gradient(180deg, #bb5836, #b85636 60%); color: #fff; border: 0; border-radius: 12px; min-height: 44px; padding: 0 18px; font-weight: 700; margin-top: 12px; } .gd .gd-go:hover { background: #a04628; }
++.gd-sheet { background: #fff; color: #111; border-radius: 12px; padding: 14px; font-size: 11px; line-height: 1.25; border: 1px solid var(--line); }
++.gd .gd-sheet h2 { font-size: 15px; font-weight: 700; margin: 0; color: #111; letter-spacing: 0; } .gd-sheet .sq { color: #444; font-size: 10.5px; margin: 2px 0 8px; }
++.gd-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 4px 14px; } .gd-sheet h4 { margin: 0 0 2px; font-size: 12px; font-weight: 700; border-bottom: 1.5px solid #111; padding-bottom: 2px; } .gd-sheet .gd-sr + h4 { margin-top: 8px; }
++.gd-sr { display: grid; grid-template-columns: 18px minmax(0, 1fr) 24px; gap: 4px; padding: 1.5px 0; } .gd-sr span:first-child, .gd-sr span:last-child { color: #555; text-align: right; } .gd-sr.target { font-weight: 700; } .gd-sr.avoid span:nth-child(2) { color: #666; } .gd-sr.nt { border-top: 1px solid #999; }
++.gd-mine { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 10px; } .gd-mine div { border: 1px solid #999; border-radius: 4px; min-height: 34px; padding: 2px 4px; font-size: 9.5px; color: #555; } .gd-mine b { color: #111; font-size: 10.5px; }
++@media (max-width: 460px) { .gd-card { padding: 13px; } .gd .gd-strip button { padding: 0 11px; } .gd-pr { grid-template-columns: 26px minmax(0, 1fr) 58px 58px 32px; gap: 7px; } .gd-cols { grid-template-columns: 1fr 1fr; } .gd-mine { grid-template-columns: repeat(4, 1fr); } .gd-tiers { columns: 2 130px; } }
++@page { size: letter portrait; margin: 9mm; }
++@media print {
++  html:has(.gd-sheet) :is(body, body > header, #bar, footer, main) { background: #fff !important; } html:has(.gd-sheet) :is(body > header, #bar, body > footer, #view > :not([data-pre-body]), [data-pre-body] > :not(.gd), .gd > :not(.gd-out), .gd-nopr) { display: none !important; }
++  html:has(.gd-sheet) :is(body, #view) { padding: 0 !important; margin: 0 !important; max-width: none !important; } .gd-sheet { padding: 0; border: 0; border-radius: 0; font-size: 11.4px; } .gd-sheet .sq { font-size: 11px; } .gd-sheet h4 { font-size: 13px; }
++  .gd-cols { grid-template-columns: repeat(4, 1fr); gap: 4px 16px; } .gd-sr { padding: 2.3px 0; } .gd-mine { grid-template-columns: repeat(7, 1fr); } .gd-mine div { min-height: 46px; font-size: 11px; } .gd-mine b { font-size: 12px; }
++}
+diff --git a/assets/js/app.js b/assets/js/app.js
+index 07a27e2..01a63a6 100644
+--- a/assets/js/app.js
++++ b/assets/js/app.js
+@@ -5,8 +5,8 @@ import * as chart from './views/chart.js?v=f1a301f9';
+ import * as keepers from './views/keepers.js?v=7a0a8843';
+ import * as weekly from './views/weekly.js?v=46a04467';
+ import * as stats from './views/stats.js?v=cef17b82';
+-import * as draft from './views/draft.js?v=fe8546fc';
+-import * as preseason from './views/preseason.js?v=d86af242';
++import * as draft from './views/draft.js?v=e1435b7e';
++import * as preseason from './views/preseason.js?v=43cde4f0';
+ import { ACC } from './views/dom.js?v=f1d33c6b';
+ import * as buysell from './views/buysell.js?v=f2999c17';
+ import * as waivers from './views/waivers.js?v=6bc194bc';
+diff --git a/assets/js/engines/editions.js b/assets/js/engines/editions.js
+index 9dc1ab2..4d9a4df 100644
+--- a/assets/js/engines/editions.js
++++ b/assets/js/engines/editions.js
+@@ -158,6 +158,15 @@ export function sinceEdition(players, e, settings, top = 200) {
+   return out;
+ }
+ 
++/** What a page shows this morning, the same on the Pre-Season and Draft tabs: {ranked, lists, off, since, e (editionFor of the latest), eds}. Before the first edition, and on a
++ *  look-back, the morning's own board and lists. From then on this morning's prices with the latest edition's calls, and its lists less the men who are out or gone. */
++export function boardNow(board, file, curves, settings) {
++  const eds = board.kind === 'lookback' ? [] : readEditions(file), last = eds[eds.length - 1];
++  if (!last) { const ranked = rankBoard(board.players, curves, settings); return { ranked, lists: draftLists(ranked, settings.numTeams), off: [], since: null, e: null, eds }; }
++  const e = editionFor(last, curves, settings), { lists, off } = listsNow(e, board.players);
++  return { ranked: rankBoard(withEdition(board.players, last), curves, settings), lists, off, since: sinceEdition(board.players, e, settings), e, eds };
++}
++
+ const NAMES = { target: 'Targets', avoid: 'Avoids', dart: 'late-round list' }, PART = { early: 'rounds 1 to 5', mid: 'rounds 6 to 10', late: 'the late rounds' };
+ const TAG = { IR: ['He is on injured reserve.', 'He is off injured reserve.'], PUP: ['He is on the PUP list: hurt, and not practicing yet.', 'He is off the PUP list.'], Sus: ['He is suspended.', 'He is no longer suspended.'], NA: ['Sleeper lists him as not active.', 'Sleeper lists him as active again.'], DNR: ["He hasn't reported to his team.", 'He has reported to his team.'] };
+ const names = a => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`), rose = (from, to) => (to < from ? 'rose' : 'fell');
+diff --git a/assets/js/engines/plan.js b/assets/js/engines/plan.js
+index 3a607e4..ea743af 100644
+--- a/assets/js/engines/plan.js
++++ b/assets/js/engines/plan.js
+@@ -18,19 +18,21 @@ export const PLAN = {
+ /** Names on the printed sheet by position in a 12-team league (scaled to the league): about one draft's worth. Hand-set. */
+ export const SHEET = { QB: 18, RB: 54, WR: 60, TE: 18 };
+ 
+-/** ranked: preseason.js rankBoard's rows (best first); lists: draftLists' Map id -> target / avoid / dart; spot: 1 to numTeams.
+- *  Returns one entry a round: {round, no, next (null in the last round), late, turn, there: [{r, now, then}], slip, wait, leave: the same, more: how many other targets worth this pick should be there, cost: waitCost's rows}.
++/** ranked: preseason.js rankBoard's rows (best first), less anybody kept; lists: draftLists' Map id -> target / avoid / dart. Whose picks: spot (1 to numTeams) for `rounds` rounds, or
++ *  cells, a league's own ([{round, no}], traded picks and all). used: overall numbers of picks that keepers take: nobody is drafted there.
++ *  Returns one entry a pick: {round, no, next (null at the last one), late, turn, there: [{r, now, then}], slip, wait, leave: the same, more: how many other targets worth this pick should be there, cost: waitCost's rows}.
+  *  now = the chance he lasts to your pick; then = to your next one, if you pass on him. r.inj is his injury tag: the page shows it beside his name. */
+-export function myPicks(ranked, lists, { spot, numTeams, rounds, order = 'snake', reversalRound = 0, set = PLAN }) {
+-  if (!(Number.isInteger(spot) && spot >= 1 && spot <= numTeams)) return [];   // "5" or 2.5 would count wrong picks
++export function myPicks(ranked, lists, { spot, numTeams, rounds, order = 'snake', reversalRound = 0, cells = null, used = new Set(), set = PLAN }) {
++  if (!cells && !(Number.isInteger(spot) && spot >= 1 && spot <= numTeams)) return [];   // "5" or 2.5 would count wrong picks
++  const picks = (cells || Array.from({ length: rounds }, (_, i) => ({ round: i + 1, no: pickNoAt(i + 1, spot, numTeams, { order, reversalRound }) }))).filter(c => !used.has(c.no)).sort((a, b) => a.no - b.no);
+   // everybody with a price can be drafted, a man known to be out too; the lists leave him off
+   const pool = ranked.filter(r => Number.isFinite(r.price)), R0 = race(pool.map(r => ({ id: r.id, price: r.price, gone: false })), 0);
+-  const at = r => pickNoAt(r, spot, numTeams, { order, reversalRound }), mine = new Set(Array.from({ length: rounds }, (_, i) => at(i + 1)));
+-  // two picks in a row (12 and 13): nobody else picks in between, so the second has the first one's chances. Any other pick of yours counts like a pick: that man would mostly have gone by then
+-  const odds = { at: no => R0(no - 1 - (mine.has(no - 1) ? 1 : 0)) }, is = (q, l) => lists.get(q.r.id) === l;
+-  return Array.from({ length: rounds }, (_, i) => {
+-    const round = i + 1, no = at(round), after = at(round + 1), next = round < rounds ? after : null, late = round >= DART_FROM_ROUND, turn = next !== null && next - no <= set.turn;
+-    const A = odds.at(no), B = odds.at(after), all = pool.filter(r => !r.out).map(r => ({ r, now: A.get(r.id) || 0, then: next === null ? null : B.get(r.id) || 0 }));
++  const taken = [...used].sort((a, b) => a - b), before = no => no - 1 - taken.filter(u => u < no).length, mine = new Set(picks.map(c => before(c.no)));   // men drafted before a pick: a keeper's pick drafts nobody
++  // picks in a row (12 and 13): nobody else picks in between, so the second has the first one's chances. Any other pick of yours counts like a pick: that man would mostly have gone by then
++  const odds = { at: no => { const n = before(no); let run = 0; while (mine.has(n - run - 1)) run++; return R0(n - run); } }, is = (q, l) => lists.get(q.r.id) === l;
++  return picks.map(({ round, no }, i) => {
++    const next = picks[i + 1]?.no ?? null, late = round >= DART_FROM_ROUND, turn = next !== null && before(next) - before(no) <= set.turn;
++    const A = odds.at(no), B = next === null ? null : odds.at(next), all = pool.filter(r => !r.out).map(r => ({ r, now: A.get(r.id) || 0, then: B && (B.get(r.id) || 0) }));
+     // from the round the late list starts in, nobody has beaten draft order (lab J89): draft price decides. Before that, our own order.
+     all.sort((a, b) => (late ? a.r.price - b.r.price : a.r.rank - b.r.rank) || a.r.rank - b.r.rank);
+     const waits = q => next !== null && !turn && q.then >= set.waits, n = {}, there = [];
+diff --git a/assets/js/views/draft.js b/assets/js/views/draft.js
+index 8635ea4..3b3fb80 100644
+--- a/assets/js/views/draft.js
++++ b/assets/js/views/draft.js
+@@ -9,16 +9,15 @@
+ import { h, ACC, warnings, segGroup, segBtn } from './dom.js?v=f1d33c6b';
+ import { getModel, fmt, myTeam, teamName } from '../model.js?v=1294c4b3';
+ import { save, load } from '../state/leagueState.js?v=23d65e3d';
+-import { marketFormat } from '../engines/trade.js?v=745e9356';
+-import { buildKeeperCtx, solve } from '../engines/keeper.js?v=aff17af0';
+ import { ALPHA, TILT, oneQb, marketDollars, draftValues, draftVorp, baseDollars, keeperInflation, liveInflation } from '../engines/auction.js?v=d1b34557';
+ import { boardGrid, rosterNeeds, bestAvailable, drainNominations } from '../engines/draft.js?v=e4e5d2e8';
+ import { boardOdds, waitCost, SLID } from '../engines/availability.js?v=8b82a018';
+ import { pollSleeperDraft, sleeperDraftNow } from '../adapters/sleeper.js?v=8ed7c772';
+ import { pollEspnDraft } from '../adapters/espn.js?v=74a8f475';
+-import { savedKeeperRules, savedKeeperLocks } from './keepers.js?v=7a0a8843';
+-import { rankBoard, draftLists, fitFor, priceAge, isSuperflex } from '../engines/preseason.js?v=bdb68c3c';
+-import { LIST_BADGE } from './preseason.js?v=d86af242';
++import { nextDraft } from './nextDraft.js?v=05fd75a3';
++import { fitFor, priceAge, isSuperflex } from '../engines/preseason.js?v=bdb68c3c';
++import { boardNow } from '../engines/editions.js?v=7b135dcb';
++import { LIST_BADGE } from './preseason.js?v=43cde4f0';
+ 
+ // Polling interval while a draft is on: 10 s for Sleeper (a pick clock is usually 30 s or more, so a new pick shows
+ // within a third of one); 20 s for ESPN (each poll re-reads the whole league). Judgement, not measured.
+@@ -45,10 +44,10 @@ async function tabOrders(seasons, settings) {
+   try {
+     const [index, model] = await Promise.all([get('./data/preseason/index.json'), get('./data/preseason_model.json')]);
+     for (const s of seasons) {
+-      if (!(index.boards || []).some(b => b.season === s && b.status === 'ready' && b.players > 0)) continue;
+-      const b = await get(`./data/preseason/${s}.json`), curves = fitFor(model.curves, s);
+-      const ranked = rankBoard(b.players, curves, settings), kd = (b.kdst || []).map(p => ({ ...p, price: p.adp, adjAdp: p.adp, spots: 0 }));
+-      out.set(s, { rows: [...ranked, ...kd].sort((x, y) => x.adjAdp - y.adjAdp), lists: draftLists(ranked, settings.numTeams), age: b.kind === 'upcoming' ? priceAge(b.built, s) : null });
++      const has = (index.boards || []).find(b => b.season === s && b.status === 'ready' && b.players > 0); if (!has) continue;
++      const b = await get(`./data/preseason/${s}.json`), file = has.editions ? await get(`./data/preseason/editions/${s}.json`) : null;
++      const { ranked, lists } = boardNow(b, file, fitFor(model.curves, s), settings), kd = (b.kdst || []).map(p => ({ ...p, price: p.adp, adjAdp: p.adp, spots: 0 }));
++      out.set(s, { rows: [...ranked, ...kd].sort((x, y) => x.adjAdp - y.adjAdp), lists, age: b.kind === 'upcoming' ? priceAge(b.built, s) : null });
+     }
+   } catch { /* no order from the tab: the market-value list still works */ }
+   return out;
+@@ -75,14 +74,7 @@ export async function render(el) {
+     board: viewSaved(), open: null, every: false, moreP: false, moreO: false };
+ 
+   // the next draft's keepers, from the Keepers tab (its rules and locks); keeper leagues only
+-  function plan() {
+-    if (state.mode !== 'keeper') return null;
+-    const ctx = buildKeeperCtx({ state, values, format: marketFormat(state.settings), names: id => index.player(id), rules: savedKeeperRules(state.leagueId), locks: savedKeeperLocks(state.leagueId) });
+-    const res = solve(ctx);
+-    const kept = [...res.kept].map(pid => ({ playerId: pid, teamId: res.keeperTeam.get(pid), round: res.effRound.get(pid) ?? ctx.seqOf(pid)[0], cost: ctx.seqOf(pid)[0] }));
+-    const slotToTeam = Object.fromEntries(Object.entries(ctx.teamSlot).map(([t, s]) => [String(s), t]));
+-    return { kept, slotToTeam, season: ctx.nextSeason, own: ctx.own, orderSet: ctx.orderSet };
+-  }
++  const plan = () => nextDraft(state, values, index);
+ 
+   const body = h('div', { class: 'space-y-4' }), warn = warnings(m.notes(['league', 'values']));
+   if (warn) el.append(warn);
+diff --git a/assets/js/views/guide.js b/assets/js/views/guide.js
+new file mode 100644
+index 0000000..2b826de
+--- /dev/null
++++ b/assets/js/views/guide.js
+@@ -0,0 +1,179 @@
++// The draft guide, on the Pre-Season tab beside the full board: targets, avoids, late-round names, each position by itself, who should be
++// there at each of your picks, what changed since the last weekly edition, and one page to print. (owner, Dec 30 2026: "i want targets,
++// busts, and late round dart throws"; "an evolving draft guide over the summer")
++// Nothing is worked out here. Calls, odds and lists: engines/preseason.js and editions.js. My picks and the sheet: engines/plan.js. How the calls
++// have done: data/preseason_model.json. What each part of the draft has bought: data/preseason/positions.json, copied out of two filed lab runs.
++import { h } from './dom.js?v=f1d33c6b';
++import { tiers, QB_TE, TARGET_ROUNDS, fitFor } from '../engines/preseason.js?v=bdb68c3c';
++import { myPicks, sheet } from '../engines/plan.js?v=0e86f337';
++import { boardGrid } from '../engines/draft.js?v=e4e5d2e8';
++import { editionFor, editionLog, closeCalls, words, nextDay } from '../engines/editions.js?v=7b135dcb';
++
++const TABS = [['target', 'Targets'], ['avoid', 'Avoids'], ['dart', 'Late round'], ['pos', 'Positions'], ['picks', 'My picks'], ['news', 'What changed'], ['sheet', 'Print']];
++const NAME = { QB: ['Quarterbacks', 'quarterback'], RB: ['Running backs', 'running back'], WR: ['Receivers', 'receiver'], TE: ['Tight ends', 'tight end'] };
++const ON = { target: ['● ', 'Target', 'up'], avoid: ['▼ ', 'Avoid', 'dn'], dart: ['', 'Late round', ''] };
++/** The model's eleven signals in a reader's words (scripts/preseason/fit_model.py names them). */
++export const SIGNAL = { expert: 'Experts rank him above his price', targets: 'Big share of his team’s targets', hands: 'High catch rate', moved: 'On a new team', finish: 'Finished last season hot', prime: 'In years 3 to 5', td_rate: 'High touchdown rate last year', missed: 'Missed games last year', rushing: 'Lots of rushing points', chains: 'Many first downs per route', receiving: 'Lots of receiving work' };
++const TIERED = { QB: 18, RB: 40, WR: 40, TE: 18 };   // display: names in a position's tier list
++const DEPTH = { QB: 18, RB: 48, WR: 60, TE: 18 };    // tiers are cut among this many, about a 12-team draft's worth (judgement, as on the sheet)
++const SPOT_KEY = 'rtc_guide_spot';
++const G = { tab: 'target', pos: 'QB', spot: null };  // what's open, kept while the page is
++
++const pc = x => `${Math.round(100 * x)}%`, odds = x => (x >= 0.995 ? '99%+' : x < 0.005 ? '<1%' : pc(x));
++const sg = (v, d = 1) => { const a = Math.abs(v).toFixed(d); return Number(a) === 0 ? a : `${v > 0 ? '+' : '−'}${a}`; };
++const day = (d, long) => new Date(`${d}T12:00`).toLocaleDateString('en-US', { weekday: long ? 'long' : undefined, month: 'long', day: 'numeric' });
++const cap = s => s[0].toUpperCase() + s.slice(1);
++const B = t => h('strong', {}, t);
++const mark = (pos, small) => h('span', { class: `gd-mk${small ? ' s' : ''}`, style: `--c:var(--gd-${pos})`, 'aria-hidden': small ? null : 'true' }, pos);
++const inj = r => (r.inj || r.out ? [' ', h('span', { class: 'gd-pl dn', 'data-inj': '1' }, r.inj || 'out Week 1')] : []);
++const card = (title, ...kids) => h('section', { class: 'gd-card' }, title ? h('h3', {}, title) : null, ...kids);
++const say = (title, ...p) => h('section', { class: 'gd-card gd-say' }, h('h3', {}, title), h('p', {}, ...p));
++const strip = (label, items, on, pick, attr) => h('div', { class: 'gd-strip', role: 'group', 'aria-label': label }, ...items.map(([k, t]) => h('button', { type: 'button', 'aria-pressed': String(k === on), [attr]: k, onclick: () => pick(k) }, t)));
++/** What a set plan did against taking the best man left, in words. diff: points a week (data/preseason_model.json, plans). */
++const did = diff => (Math.abs(diff) < 0.15 ? 'made no difference' : `${diff > 0 ? 'gained' : 'cost'} ${Math.abs(diff).toFixed(1)} points a week`);
++
++/** x: {season, look, N, sf, ranked, lists, kept (Map id -> team), board, model, facts, totals, fmtLine, state, mine, next: () => the next draft of a keeper league,
++ *  now: editions.js boardNow's answer (ranked, lists, eds and what has happened since), file: the editions file, first: the day they start, curves, settings, today, changes: () => the board's own weekly changes, toBoard} */
++export function guide(x) {
++  const root = h('div', { class: 'gd', 'data-guide': String(x.season) }), out = h('div', { class: 'gd-out' });
++  const tabs = TABS.filter(([k]) => (k !== 'news' || !x.look) && (k !== 'pos' || x.facts)); if (!tabs.some(([k]) => k === G.tab)) G.tab = 'target';
++  const { N, ranked, lists, kept, facts, totals: T } = x, round = p => Math.ceil(p / N), at = p => { const n = Math.max(1, Math.round(p)), r = round(n); return `${r}.${String(n - (r - 1) * N).padStart(2, '0')}`; };
++  const tier = new Map(); for (const p of QB_TE) for (const [id, t] of tiers(ranked.filter(r => r.pos === p), Math.round(DEPTH[p] * N / 12))) tier.set(id, t);
++  const on = k => ranked.filter(r => lists.get(r.id) === k && !kept.has(r.id)), keptOn = k => ranked.filter(r => lists.get(r.id) === k && kept.has(r.id)).length;
++
++  // ---------- one man, on Targets, Avoids or Late round ----------
++  const MAIN = { target: ['beat', 'beats his price'], avoid: ['flop', 'flops'], dart: ['start', 'becomes a starter'] };
++  const RIGHT = { target: r => r.vs_price > 0, avoid: r => r.vs_price < 0, dart: r => !!r.starter };
++  function man(r, k) {
++    const [f, b] = [r.flop, r.beat], mid = Math.max(0, 1 - f - b), w = Math.max(1, Math.round(r.adjAdp)), far = Math.abs(r.price - r.adjAdp) >= N - 0.01;
++    const signs = (r.reasons || []).map(t => ({ t: t.replace(/\s*[▲▼]/, ''), up: t.includes('▲'), dn: t.includes('▼') })).filter(s => s.up || s.dn).slice(0, 4);
++    const flip = k === 'target' ? (w === 1 ? ['Worth the ', B('first pick'), ' of the draft.'] : far ? ['Worth taking up to a round early, from about ', B(`pick ${w}`), '. We never go further than that.'] : ['Worth taking from about ', B(`pick ${w}`), '. If he climbs past that, leave him.'])
++      : k === 'avoid' ? (far ? ['Wait a full round, until about ', B(`pick ${w}`), '. We never move anyone further than that.'] : ['Wait until about ', B(`pick ${w}`), '. Before that, let someone else take him.']) : null;
++    return h('article', { class: 'gd-card gd-man', 'data-man': r.id, 'data-list': k },
++      h('div', { class: 'gd-who' }, mark(r.pos), h('div', { class: 'gd-nm' }, h('b', {}, r.name, ...inj(r)), h('span', { class: 'gd-q' }, [`${r.pos}, ${r.team || 'FA'}`, r.rookie ? 'rookie' : r.age].filter(Boolean).join(', '))),
++        h('div', { class: 'gd-big' }, h('b', { 'data-main': '1' }, pc(r[MAIN[k][0]])), h('span', {}, MAIN[k][1]))),
++      h('div', { class: `gd-tiles${k === 'dart' ? ' one' : ''}` }, h('div', {}, h('span', {}, 'Costs'), h('b', {}, `Pick ${Math.max(1, Math.round(r.price))}`), h('i', {}, ` ${at(r.price)}`)), k === 'dart' ? null : h('div', {}, h('span', {}, 'Worth'), h('b', {}, `Pick ${w}`), h('i', {}, ` ${at(w)}`))),
++      h('div', { class: 'gd-bar', 'aria-hidden': 'true' }, h('i', { class: 'lo', style: `width:${f * 100}%` }), h('i', { class: 'mid', style: `width:${mid * 100}%` }), h('i', { class: 'hi', style: `width:${b * 100}%` })),
++      h('div', { class: 'gd-key' }, h('span', {}, `Flops ${pc(f)}`), h('span', {}, `Close to price ${pc(mid)}`), h('span', {}, `Beats it ${pc(b)}`)),
++      h('div', { class: 'gd-pills' }, ...(signs.length ? signs.map(s => h('span', { class: `gd-pl ${s.up ? 'up' : 'dn'}` }, `${s.up ? '▲' : '▼'} ${s.t}`)) : [h('span', { class: 'gd-q' }, 'No strong sign either way: his odds come from his price.')])),
++      flip ? h('p', { class: 'gd-flip' }, ...flip) : null,
++      x.look && Number.isFinite(r.vs_price) ? h('p', { class: 'gd-flip', 'data-went': RIGHT[k](r) ? '1' : '0' }, h('span', { class: RIGHT[k](r) ? 'gd-up' : 'gd-dn' }, RIGHT[k](r) ? '✓ Right. ' : '✗ Wrong. '), r.gp ? `${sg(r.vs_price)} points a week against his price, ${r.gp} game${r.gp === 1 ? '' : 's'}.` : 'He didn’t play.') : null);
++  }
++  const men = (rows, k) => (rows.length ? h('div', { class: 'gd-grid' }, ...rows.map(r => man(r, k))) : h('p', { class: 'gd-q' }, 'Nobody.'));
++  const H = (t, ...more) => h('h3', { class: 'gd-sec' }, t, ...more);
++  const byRounds = k => { const rows = on(k).sort((a, b) => (k === 'target' ? b.beat - a.beat : b.flop - a.flop)), early = r => round(r.price) <= 5, n = keptOn(k);
++    return [H('Rounds 1 to 5'), men(rows.filter(early), k), H(`Rounds 6 to ${TARGET_ROUNDS}`), men(rows.filter(r => !early(r)), k), n ? h('p', { class: 'gd-q', 'data-kept-note': '1' }, `${n} more ${n === 1 ? 'is' : 'are'} kept in your league.`) : null]; };
++  const span = `${T.from} to ${T.to}`, usual = T.typical.beat / (T.typical.n || 1), nT = T.target_early.n + T.target_mid.n, nA = T.avoid_early.n + T.avoid_mid.n;
++
++  // ---------- your picks: the synced league's own when it has them, else a spot in a snake draft ----------
++  const kd = x.settings.starterSlots.filter(s => ['K', 'DST'].includes(s.slot)).reduce((a, s) => a + s.count, 0);
++  function league() {
++    const s = x.state; if (!s || s.draftType === 'auction' || !x.mine) return null;
++    const cur = s.season === x.season, plan = cur ? null : x.next(); if (!cur && plan?.season !== x.season) return null;
++    const { grid } = boardGrid({ rounds: s.draft.rounds || 15, numTeams: N, slotToTeam: cur ? s.draft.slotToTeam : plan.slotToTeam, picks: cur ? s.draft.picks.filter(p => p.isKeeper) : [], planned: cur ? [] : plan.kept,
++      traded: (s.tradedPicks || []).filter(t => t.season === x.season), order: s.draft.order, reversalRound: s.draft.reversalRound });
++    const all = grid.flat(), used = new Set(all.filter(c => c.keeper || c.planned).map(c => c.pickNo)), cells = all.filter(c => c.ownerId === x.mine && !used.has(c.pickNo)).map(c => ({ round: c.round, no: c.pickNo }));
++    return cells.length ? { cells, used, set: cur || plan.orderSet } : null;
++  }
++  const own = league(), rounds = Math.max(1, (x.state?.draft?.rounds || 15) - kd);
++  const saved = () => { try { const n = Number(localStorage.getItem(SPOT_KEY)); return Number.isInteger(n) && n >= 1 && n <= N ? n : null; } catch { return null; } };
++  const spot = () => (G.spot === 'own' && own ? 'own' : Number.isInteger(G.spot) && G.spot <= N ? G.spot : own ? 'own' : saved() || Math.min(N, 5));
++  const free = ranked.filter(r => !kept.has(r.id));
++  const picksFor = s => (s === 'own' ? myPicks(free, lists, { numTeams: N, cells: own.cells.filter(c => c.round <= rounds), used: own.used }) : myPicks(free, lists, { spot: s, numTeams: N, rounds, order: x.state?.draft?.order === 'linear' ? 'linear' : 'snake', reversalRound: x.state?.draft?.reversalRound || 0 }));
++  const spots = then => h('div', { class: 'gd-spots', role: 'group', 'aria-label': 'Your spot' }, own ? h('button', { type: 'button', class: 'own', 'data-spot': 'own', 'aria-pressed': String(spot() === 'own'), onclick: () => { G.spot = 'own'; then(); } }, 'My league') : null,
++    ...Array.from({ length: N }, (_, i) => h('button', { type: 'button', 'data-spot': String(i + 1), 'aria-pressed': String(spot() === i + 1), onclick: () => { G.spot = i + 1; try { localStorage.setItem(SPOT_KEY, String(i + 1)); } catch { /* not remembered */ } then(); } }, String(i + 1))));
++
++  function pick(p) {
++    const nm = q => h('span', {}, h('b', {}, q.r.name), ` (${q.r.pos})`, ...inj(q.r)), list = (a, f) => a.flatMap((q, i) => [i ? ', ' : '', f(q)]), top = p.cost.length ? Math.max(...p.cost.map(c => c.lost)) : 0;
++    const line = (key, ...kids) => h('p', { class: 'gd-sub', 'data-line': key }, ...kids);
++    return h('section', { class: 'gd-card', 'data-round': String(p.round), 'data-no': String(p.no) },
++      h('div', { class: 'gd-pkh' }, h('h3', {}, `Round ${p.round}, pick ${p.no}`), p.next ? h('span', { class: 'gd-q' }, `you pick again at ${p.next}`) : null),
++      p.late && p.first ? h('p', { class: 'gd-q', 'data-late': '1' }, 'From here on nobody has shown an edge over plain draft order, us included. Take the next name you like, and drop him first when a better free agent shows up.') : null,
++      h('div', { class: 'gd-pr hd' }, h('span', {}), h('span', {}, 'Should be there'), h('span', { class: 'c' }, 'Our call'), h('span', {}, 'There now'), h('span', { class: 'r' }, p.next ? 'Next' : '')),
++      ...p.there.map(q => { const l = lists.get(q.r.id); return h('div', { class: 'gd-pr', 'data-there': q.r.id }, mark(q.r.pos, 1), h('div', { class: 'n' }, q.r.name, ...inj(q.r), h('small', {}, `about pick ${Math.max(1, Math.round(q.r.price))}`)),
++        h('span', { class: `gd-tag ${l ? ON[l][2] : 'none'}` }, l ? ON[l][1] : 'Fair price'), h('div', { class: 'gd-od' }, h('b', {}, odds(q.now)), h('i', { 'aria-hidden': 'true' }, h('u', { style: `width:${q.now * 100}%` }))), h('span', { class: 'r' }, q.then === null ? '' : odds(q.then))); }),
++      p.slip.length ? line('slip', 'Take him if he slips to you: ', ...list(p.slip, q => h('span', {}, nm(q), ` ${pc(q.now)}`))) : null,
++      p.wait.length ? line('wait', 'Targets worth this pick who can wait a round: ', ...list(p.wait, nm)) : null,
++      p.more ? line('more', `And ${p.more} more ${p.more === 1 ? 'target' : 'targets'} should be there.`) : null,
++      p.leave.length ? line('leave', 'Let someone else take: ', ...list(p.leave, nm)) : null,
++      p.cost.length ? h('div', { class: 'gd-sub' }, `Points a week you give up by waiting until pick ${p.next}`, h('div', { class: 'gd-wc' }, ...p.cost.map(w => h('span', { class: w.lost === top ? 'hot' : '' }, w.pos, h('b', {}, Math.max(0, w.lost).toFixed(1)))))) : null);
++  }
++
++  // ---------- the tabs ----------
++  const V = {
++    target: () => [say('Players we like more than their price', 'Our targets beat their price ', B(pc(T.rate.target)), ` of the time in ${span} (${nT} players). A typical player did ${pc(usual)} of the time. We never move a player more than one round from his price.`), ...byRounds('target')],
++    avoid: () => [say('Players who cost too much', 'These came up short of their price ', B(pc(T.rate.avoid)), ` of the time in ${span} (${nA} players). A flop is at least two points a week under his price.`,
++      ...(facts ? [' ', B(`${Math.round(facts.flop.avoid)}%`), ` of them flopped, against ${Math.round(facts.flop.all)}% of everyone in rounds 1 to ${TARGET_ROUNDS}.`] : []), ' We tried to build a separate bust list from age, injuries, workload and touchdowns, and it did no better than this one.'), ...byRounds('avoid')],
++    dart: () => [say('Dart throws for the last rounds', B('No proven edge here.'), ` ${pc(T.rate.dart)} of our late picks became starters, against ${pc(T.dart.byAdp / (T.dart.n || 1))} for simply taking the next player in draft order. We’ve tried four ways to beat that and none did. Use this as a list of names, not a ranking, and drop these players first when a better free agent shows up.`),
++      ...QB_TE.flatMap(p => [H(NAME[p][0]), men(on('dart').filter(r => r.pos === p).sort((a, b) => b.start - a.start), 'dart')])],
++    pos: () => position(G.pos),
++    picks: () => { const s = spot(), P = picksFor(s), first = P.findIndex(p => p.late); P.forEach((p, i) => { p.first = i === first; });
++      return [say('Who should be there at each of your picks', '“There now” is the chance he lasts to that pick, and “Next” the chance he’s still there the time after. ', B('This isn’t a script.'), ' We tested set plans, such as backs first or waiting on a quarterback, and none was clearly better than taking the best player left.'),
++        x.state?.draftType === 'auction' ? h('p', { class: 'gd-q', 'data-auction': '1' }, 'Your league drafts by auction. This is for a snake draft: the Draft tab has your prices.') : null,
++        card('Your spot', spots(() => go('picks')), s === 'own' ? h('p', { class: 'gd-q', 'data-own': '1' }, `Your own picks${own.used.size ? `, with ${own.used.size} keepers off the board` : ''}${own.set ? '' : '. No draft order is set yet, so this goes by last season’s record'}.`) : null),
++        s !== 'own' && kept.size ? h('p', { class: 'gd-q', 'data-kept-note': '1' }, `The ${kept.size} players your league keeps are left out, but the picks they use up aren’t. My league counts both.`) : null,
++        h('div', { class: 'gd-pks' }, ...P.map(pick)), kd ? h('p', { class: 'gd-q' }, `Your last ${kd === 1 ? 'pick is' : `${kd} picks are`} left for a kicker or a defense.`) : null]; },
++    news: () => (x.now.eds.length ? news() : [say(x.first ? `The first weekly update comes ${day(x.first, 1)}` : 'Weekly updates start in the middle of July', 'From the middle of July the lists change once a week, every Saturday, and one last time the day before the season. Every change stays here with its date and reason. Until then the lists move every morning with the prices.'), x.changes(), summer()]),
++    sheet: () => { const S = sheet(ranked.filter(r => !kept.has(r.id)), lists, tier, N), cut = (p, a, b) => { const rows = S[p].slice(a, b); return rows.length ? [h('h4', {}, `${NAME[p][0]}${a ? ', continued' : ''}`), ...rows.map((r, i) => h('div', { class: `gd-sr ${r.list}${r.line && i ? ' nt' : ''}`, 'data-sheet': r.r.id }, h('span', {}, String(r.n)), h('span', {}, `${r.list && r.list !== 'dart' ? ON[r.list][0] : ''}${r.r.name}${r.r.inj ? ` (${r.r.inj})` : ''}`), h('span', {}, String(Math.max(1, Math.round(r.r.price))))))] : []; };
++      const col = Math.ceil(Math.max(S.RB.length, S.WR.length) * 2 / 3);
++      return [h('div', { class: 'gd-nopr' }, say('One page for draft day', 'Cross names off as they go. A line starts a new tier. Your picks come from My picks.'), h('button', { type: 'button', class: 'gd-go', 'data-print': '1', onclick: () => window.print() }, 'Print this page')),
++        h('div', { class: 'gd-sheet', 'data-sheet-page': '1' }, h('h2', {}, `Draft sheet ${x.season}`), h('p', { class: 'sq' }, `${x.fmtLine}. In our order, with the pick he usually goes at. ● is a target, ▼ costs too much, and a line starts a new tier. Prices from ${x.priced}.`),
++          h('div', { class: 'gd-cols' }, h('div', {}, ...cut('QB', 0, 99), ...cut('TE', 0, 99)), h('div', {}, ...cut('RB', 0, col)), h('div', {}, ...cut('WR', 0, col)), h('div', {}, ...cut('WR', col, 199), ...cut('RB', col, 199))),
++          h('div', { class: 'gd-mine' }, ...picksFor(spot()).map(p => h('div', {}, h('b', {}, `Rd ${p.round}`), ` pick ${p.no}`))))]; },
++  };
++
++  // ---------- one position by itself ----------
++  function position(p) {
++    const F = facts.pos[p], b = F.parts, plan = k => Object.values(x.model.plans).map(P => P.find(q => q.key === k)?.diff ?? 0), W = v => v.toFixed(1), shapes = ['a 12-team league', 'a 10-team one with half a point a catch and three flex spots'];
++    const tested = k => { const [a, c] = plan(k), [u, v] = [did(a), did(c)]; return u === v ? `${u} in ${shapes[0]} or ${shapes[1]}` : `${u} in ${shapes[0]} and ${v} in ${shapes[1]}`; };
++    const words1 = { QB: [B('The first few stand apart, then it flattens.'), ` Rounds 1 and 2 bought ${W(b[0].ppw)} points a week over a waiver quarterback. Rounds 3 and 4 bought ${W(b[1].ppw)} and rounds 5 to 7 bought ${W(b[2].ppw)}. In our draft tests, waiting for round 6 ${tested('qb6')}.`],
++      RB: [B('The most points early, and the most busts.'), ` Backs from rounds 1 and 2 gave ${W(b[0].ppw)} points a week over a waiver back, but ${b[0].flop}% of them flopped, the most of any position. Late ones rarely pay: ${b[4].starter}% became weekly starters. In our draft tests, one back in round 1 and no more until round 6 ${tested('hero_rb')}. Both are too small to be sure of.`],
++      WR: [B('The steadiest early pick.'), ` ${b[0].starter}% of receivers from rounds 1 and 2 were weekly starters, against ${facts.pos.RB.parts[0].starter}% of backs. ${b[2].starter}% of those from rounds 5 to 7 still were. But in our draft tests, taking one in each of rounds 1 to 3 ${tested('wr3')}.`],
++      TE: [B('The middle buys little extra.'), ` Rounds 5 to 7 bought ${W(b[2].ppw)} points a week over a waiver tight end, and rounds 8 to 10 bought ${W(b[3].ppw)}. In our draft tests, planning on one in round 6 ${tested('te6')}. Waiting until round 10 ${tested('te10')}.`] }[p];
++    const mx = Math.max(...QB_TE.flatMap(q => facts.pos[q].parts.map(r => r.ppw))), C = F.calls, share = (a, n) => Math.round(100 * a / n), row = (t, v, cls = '') => h('div', { class: 'gd-ln' }, h('span', { class: cls }, t), h('span', {}, v));
++    const weight = Object.entries(fitFor(x.model.models, x.season).w[p]).map(([k, v]) => { const i = v.reduce((m, y, j) => (Math.abs(y) > Math.abs(v[m]) ? j : m), 0); return [k, v[i], i]; }).sort((a, c) => Math.abs(c[1]) - Math.abs(a[1])).slice(0, 5);
++    const short = (title, k, head, f) => { const rows = on(k).filter(r => r.pos === p).sort((a, c) => a.price - c.price); return card(title, h('div', { class: 'gd-l3 hd' }, h('span', {}), h('span', {}, 'Pick'), h('span', {}, head)), ...(rows.length ? rows.map(r => h('div', { class: 'gd-l3', 'data-short': r.id }, h('span', {}, r.name, ...inj(r)), h('span', {}, String(Math.max(1, Math.round(r.price)))), h('span', {}, pc(f(r))))) : [h('p', {}, 'None this year.')])); };
++    let t = 0; const list = [];
++    for (const r of ranked.filter(q => q.pos === p && !kept.has(q.id)).slice(0, TIERED[p])) { const l = lists.get(r.id); if (tier.get(r.id) !== t) { t = tier.get(r.id); list.push(h('div', { class: 'gd-tn' }, `Tier ${t}`)); }
++      list.push(h('div', { class: 'gd-tp' }, h('span', { class: l === 'target' ? 'gd-tg' : l === 'avoid' ? 'gd-dn' : '' }, `${l && l !== 'dart' ? ON[l][0] : ''}${r.name}`, ...inj(r)), h('span', {}, String(Math.max(1, Math.round(r.price)))))); }
++    return [strip('Position', QB_TE.map(q => [q, q]), p, q => { G.pos = q; go('pos'); }, 'data-gpos'), say(NAME[p][0], ...words1),
++      card('What each part of the draft has bought', h('p', {}, `Points a week over a waiver ${NAME[p][1]}, ${facts.from} to ${facts.to}. 12 teams, PPR, one quarterback.`),
++        h('div', { class: 'gd-bars' }, ...b.flatMap(q => [h('span', { class: 'lb' }, cap(q.part)), h('span', { class: 'bk' }, h('i', { 'aria-hidden': 'true', style: `width:${Math.max(0, q.ppw) / mx * 82}%` }), h('b', {}, sg(q.ppw)))])),
++        h('table', { class: 'gd-tb part' }, h('thead', {}, h('tr', {}, h('th', {}, h('span', { class: 'sr-only' }, 'Part of the draft')), ...['Weekly starter', `Top ${p === 'QB' || p === 'TE' ? 5 : 12}`, 'Flopped', 'Missed 4+ games'].map(c => h('th', {}, c)))), h('tbody', {}, ...b.map(q => h('tr', {}, h('th', { scope: 'row' }, cap(q.part)), ...[q.starter, q.top, q.flop, q.missed].map(v => h('td', {}, `${v}%`))))))),
++      h('div', { class: 'gd-two' }, card('What waiting two rounds costs', ...F.wait.map(w => row(`From pick ${w[0]}`, `${W(w[1])} points a week`))),
++        card('Why early ones flop', h('p', {}, B(`${F.flops.pct}%`), ` of those from rounds 1 to 5 flopped (${F.flops.n} of ${F.flops.of}). ${F.flops.missed}% of the flops missed 4 or more games. The other ${100 - F.flops.missed}% played and scored too little.`)),
++        card('How our calls have done', h('p', {}, 'Targets beat their price ', B(`${C.target} of ${C.targets}`), ` times (${share(C.target, C.targets)}%; everyone in rounds 1 to 10, ${share(C.typical, C.everyone)}%). Avoids fell short `, B(`${C.avoid} of ${C.avoids}`), ` (${share(C.avoid, C.avoids)}%). ${p === 'TE' ? 'That is too few to tell if our tight end calls work. ' : ''}No position’s calls are clearly better or worse than the others’. Most of these seasons helped pick our signals, so expect a little less from a new one.`)),
++        card('What moves our calls most', ...weight.map(k => row(`${k[1] > 0 ? '▲' : '▼'} ${SIGNAL[k[0]] || k[0]}`, ['rounds 1-5', 'rounds 6-10', 'round 11 on'][k[2]])))),
++      h('div', { class: 'gd-two' }, short('Targets', 'target', 'Beats it', r => r.beat), short('Avoids', 'avoid', 'Flops', r => r.flop), short('Late round', 'dart', 'Starts', r => r.start)),
++      card('Tiers', h('p', {}, 'A new tier starts where the points drop. In our draft tests, picking by tiers did no better than taking the next player in order. ', h('span', { class: 'gd-tg' }, '● Target'), '  ', h('span', { class: 'gd-dn' }, '▼ Avoid')), h('div', { class: `gd-tiers ${p === 'QB' || p === 'TE' ? 'two' : ''}` }, ...list))];
++  }
++
++  // ---------- the weekly editions ----------
++  function news() {
++    const all = x.now.eds.map(e => editionFor(e, x.curves, x.settings)), log = editionLog(x.now.eds, x.curves, x.settings), nx = nextDay(x.file, x.today), cc = closeCalls(all[all.length - 1]), S = x.now.since;
++    const cls = c => (c.list === 'dart' ? '' : (c.list === 'target') === c.joined ? 'up' : 'dn'), line = (r, badge, k, why) => h('div', { class: 'gd-row' }, mark(r.pos, 1), h('div', { class: 'gd-nm' }, h('div', { class: 'gd-hd' }, h('b', {}, r.name), badge ? h('span', { class: `gd-pl ${k}` }, badge) : null), h('span', { class: 'gd-q' }, why)));
++    const edition = l => [H(day(l.due), h('span', { class: 'gd-q' }, ` update ${l.no}${l.first ? ', the first of the summer' : ''}`)), h('div', { 'data-edition': String(l.no) }, ...(l.first ? [h('p', { class: 'gd-q' }, `${l.sizes[0]} targets, ${l.sizes[1]} avoids and ${l.sizes[2]} late-round names to start from.`)] : l.changes.length ? l.changes.map(c => { const w = words(c); return line(c, w.head, cls(c), w.why); }) : [h('p', { class: 'gd-q' }, 'Nobody joined or left a list.')]))];
++    const li = rows => (rows.length ? rows.map(r => h('div', { class: 'gd-ln' }, h('span', {}, r.name), h('span', {}, `${r.pos}, pick ${Math.max(1, Math.round(r.price))}`))) : [h('p', {}, 'Nobody.')]), TEAM = t => t || 'no team';
++    const since = [...S.out.map(r => line(r, r.inj, 'dn', r.list ? 'Off his list at once.' : 'Hurt or suspended since the update.')), ...S.gone.map(r => line(r, 'Gone', 'dn', 'Nobody drafts him any more.')), ...S.team.map(r => line(r, 'New team', '', `From ${TEAM(r.fromTeam)} to ${TEAM(r.team)}.`)), ...S.moved.map(r => line(r, r.price < r.from ? 'Price up' : 'Price down', r.price < r.from ? 'up' : 'dn', `From pick ${Math.round(r.from)} to ${Math.round(r.price)}.`)), ...S.fresh.map(r => line(r, 'New', '', `Now drafted, about pick ${Math.round(r.price)}. We have no call on him until the next update.`))];
++    return [say(`Updated ${day(log[0].due, 1)}.${nx ? ` Next update ${day(nx, 1)}.` : ' That was the last one.'}`, 'From the middle of July the lists change once a week, every Saturday, and one last time the day before the season. Prices, injuries and team changes update every morning. Every change stays here with its date and reason. ', B('July’s lists are untested.'), ' Our record is of the lists on the day before the season.'),
++      since.length ? H('Since the update') : null, since.length ? h('div', { 'data-since': '1' }, ...since) : null, ...edition(log[0]),
++      H('Close calls'), h('div', { class: 'gd-two', 'data-close': '1' }, card('Barely a target', ...li(cc.target.on)), card('Almost a target', ...li(cc.target.off)), card('Barely an avoid', ...li(cc.avoid.on)), card('Almost an avoid', ...li(cc.avoid.off))),
++      h('p', { class: 'gd-q' }, 'About 1 in 6 of the names in these boxes switched sides the next week, over seven summers of expert ranks.'), ...log.slice(1).flatMap(edition), summer()];
++  }
++  function summer() {
++    const s = facts?.summer; if (!s) return null;
++    return card('Summer moves mean something', h('p', {}, `In each of the seven summers from ${s.from} to ${s.to}, the more the experts raised a player between June and kickoff, the better he tended to do against his draft price.`),
++      h('table', { class: 'gd-tb' }, h('thead', {}, h('tr', {}, ...['His place at his position', 'Players', 'Beat his price', 'Flopped'].map(t => h('th', {}, t)))), h('tbody', {}, ...[['up', '▲ Up a third or more'], ['mid', 'In between'], ['down', '▼ Down a quarter or more']].map(([k, t]) => h('tr', {}, h('th', { scope: 'row' }, t), h('td', {}, s[k].n.toLocaleString('en-US')), h('td', {}, `${Math.round(s[k].beat)}%`), h('td', {}, `${Math.round(s[k].flop)}%`))))),
++      h('p', { class: 'gd-q' }, 'That is the whole summer’s move, read at kickoff. We haven’t tested a move partway through, so in July treat it as a hint.'));
++  }
++
++  let bar;
++  function go(k) {
++    G.tab = k; const b = strip('Draft guide', tabs, k, go, 'data-gtab'); if (bar) bar.replaceWith(b); bar = b; out.replaceChildren(...V[k]().flat().filter(Boolean));
++    const o = b.querySelector('[aria-pressed="true"]'); if (o) b.scrollLeft = o.offsetLeft - b.offsetLeft - 40;
++  }
++  root.append(h('div', { class: 'gd-top' }, h('div', {}, h('h2', {}, `Draft guide ${x.season}${x.look ? ', looking back' : ''}`), h('p', { class: 'gd-q' }, `${x.fmtLine}. Prices from ${x.priced}.`))));
++  bar = h('div', {}); root.append(bar, out, h('p', { class: 'gd-q gd-nopr gd-foot' }, 'How the calls did season by season, and every player: ', h('button', { type: 'button', class: 'gd-link', onclick: x.toBoard }, 'Full board'), '.'));
++  go(G.tab); requestAnimationFrame(() => { const o = bar.querySelector('[aria-pressed="true"]'); if (o) bar.scrollLeft = o.offsetLeft - bar.offsetLeft - 40; });
++  return root;
++}
+diff --git a/assets/js/views/nextDraft.js b/assets/js/views/nextDraft.js
+new file mode 100644
+index 0000000..72b488b
+--- /dev/null
++++ b/assets/js/views/nextDraft.js
+@@ -0,0 +1,14 @@
++// The next draft of a keeper league: its planned keepers (the Keepers tab's rules and locks), the round or price each costs, and who picks where.
++// The Draft tab's plan and the draft guide's My picks read it from here, so the two can't differ. null for a league that keeps nobody.
++import { marketFormat } from '../engines/trade.js?v=745e9356';
++import { buildKeeperCtx, solve } from '../engines/keeper.js?v=aff17af0';
++import { savedKeeperRules, savedKeeperLocks } from './keepers.js?v=7a0a8843';
++
++export function nextDraft(state, values, index) {
++  if (state?.mode !== 'keeper') return null;
++  const ctx = buildKeeperCtx({ state, values, format: marketFormat(state.settings), names: id => index.player(id), rules: savedKeeperRules(state.leagueId), locks: savedKeeperLocks(state.leagueId) });
++  const res = solve(ctx);
++  const kept = [...res.kept].map(pid => ({ playerId: pid, teamId: res.keeperTeam.get(pid), round: res.effRound.get(pid) ?? ctx.seqOf(pid)[0], cost: ctx.seqOf(pid)[0] }));
++  const slotToTeam = Object.fromEntries(Object.entries(ctx.teamSlot).map(([t, s]) => [String(s), t]));
++  return { kept, slotToTeam, season: ctx.nextSeason, own: ctx.own, orderSet: ctx.orderSet };
++}
+diff --git a/assets/js/views/preseason.js b/assets/js/views/preseason.js
+index afd00d0..489fad5 100644
+--- a/assets/js/views/preseason.js
++++ b/assets/js/views/preseason.js
+@@ -5,16 +5,23 @@
+ // data/preseason_model.json, written by scripts/preseason/fit_model.py. The 2026 board is a look-back: what the board
+ // would have said before the season (model fit on 2012-2025), next to how each player did.
+ import { h, ACC, POS_TEXT, searchKey } from './dom.js?v=f1d33c6b';
+-import { getModel, fmt } from '../model.js?v=1294c4b3';
++import { getModel, fmt, myTeam } from '../model.js?v=1294c4b3';
+ import { marketFormat } from '../engines/trade.js?v=745e9356';
+ import { buildKeeperCtx, solve } from '../engines/keeper.js?v=aff17af0';
+-import { rankBoard, tiers, draftLists, weeklyChanges, recordTotals, closestShape, fitFor, priceAge, orderVerdict, heldBackVerdict, SLEEPER_FROM, isSuperflex, QB_TE, TARGET_ROUNDS, DART_FROM_ROUND } from '../engines/preseason.js?v=bdb68c3c';
++import { tiers, weeklyChanges, recordTotals, closestShape, fitFor, priceAge, orderVerdict, heldBackVerdict, SLEEPER_FROM, isSuperflex, QB_TE, TARGET_ROUNDS, DART_FROM_ROUND } from '../engines/preseason.js?v=bdb68c3c';
+ import { savedKeeperRules, savedKeeperLocks } from './keepers.js?v=7a0a8843';
++import { boardNow } from '../engines/editions.js?v=7b135dcb';
++import { guide } from './guide.js?v=0389a9a4';
++import { nextDraft } from './nextDraft.js?v=05fd75a3';
+ 
+ const MODEL_URL = './data/preseason_model.json';
+ const INDEX_URL = './data/preseason/index.json';
+ const boardUrl = s => `./data/preseason/${s}.json`;
+ const historyUrl = s => `./data/preseason/history/${s}.json`;
++const editionsUrl = s => `./data/preseason/editions/${s}.json`;
++const FACTS_URL = './data/preseason/positions.json';
++const MODE_KEY = 'rtc_pre_view_v1';   // the guide or the full board, as it was left
++const modeSaved = () => { try { return localStorage.getItem(MODE_KEY) === 'board' ? 'board' : 'guide'; } catch { return 'guide'; } };
+ const LISTS = [['all', 'All'], ['target', 'Targets'], ['avoid', 'Avoids'], ['dart', 'Dart throws']];
+ export const LIST_BADGE = { target: ['Target', 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200'], avoid: ['Avoid', 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-200'], dart: ['Dart', 'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-200'] };
+ const VIEWS = ['Overall', 'QB', 'RB', 'WR', 'TE', 'K', 'DST'];
+@@ -45,7 +52,7 @@ export async function render(el) {
+   if (!boards.length) { status.textContent = 'No pre-season board yet.'; return; }
+   status.remove();
+ 
+-  const S = { season: boards[0].season, view: 'Overall', hideKept: false, late: false, q: '', list: 'all' };
++  const S = { mode: modeSaved(), season: boards[0].season, view: 'Overall', hideKept: false, late: false, q: '', list: 'all' };
+   const shape = closestShape(Object.keys(model.plans), settings), totals = recordTotals(model.record, shape), recent = recordTotals(model.record.filter(r => r.season >= SLEEPER_FROM), shape), sf = isSuperflex(settings);
+   const cache = new Map();
+   const body = h('div', { class: 'space-y-4' });
+@@ -72,6 +79,9 @@ export async function render(el) {
+     return cache.get(k);
+   }
+ 
++  // the other files, once each: a season's weekly editions, and the guide's facts by position
++  async function side(url) { if (!cache.has(url)) cache.set(url, await getJson(url)); return cache.get(url); }
++
+   async function load(season) {
+     if (!cache.has(season)) cache.set(season, await getJson(boardUrl(season)));
+     return cache.get(season);
+@@ -83,9 +93,11 @@ export async function render(el) {
+     const look = board.kind === 'lookback';
+     const curves = fitFor(model.curves, board.season), fit = fitFor(model.fit_seasons, board.season);
+     const N = settings.numTeams, lateFrom = 10 * N;
+-    const ranked = rankBoard(board.players, curves, settings);
+-    const lists = draftLists(ranked, N);
+-    const hist = !look && boards.find(b => b.season === board.season)?.history ? await loadHistory(board.season) : [];
++    const meta = boards.find(b => b.season === board.season);
++    let file = null;
++    if (meta?.editions && !look) { try { file = await side(editionsUrl(board.season)); } catch (e) { body.replaceChildren(h('p', { class: 'text-sm text-red-600' }, `Couldn't load the weekly updates (${e.message}). Try again in a moment.`)); return; } }
++    const now = boardNow(board, file, curves, settings), { ranked, lists } = now;
++    const hist = !look && meta?.history ? await loadHistory(board.season) : [];
+     const { kept, planned } = keptFor(board), age = priceAge(board.built, board.season);
+     const posTier = new Map();   // each player's tier at his position
+     for (const p of QB_TE) for (const [id, t] of tiers(ranked.filter(r => r.pos === p && (r.price <= POS_MAX_ADP || kept.has(r.id))), TIER_DEPTH[p])) posTier.set(id, t);
+@@ -96,14 +108,26 @@ export async function render(el) {
+       ...boards.map(b => h('button', { type: 'button', 'data-season': String(b.season), 'aria-pressed': String(S.season === b.season), class: `px-3 py-1 ${S.season === b.season ? ACC : 'bg-white dark:bg-slate-900'}`, onclick: () => { S.season = b.season; draw(); } },
+         b.kind === 'lookback' ? `${b.season} look-back` : `${b.season}`)));
+     const fmtLine = `${N}-team, ${settings.starterSlots.filter(s => s.count > 0).map(s => `${s.count > 1 ? s.count : ''}${s.slot}`).join(' ')}${state ? '' : ' (default; sync a league to use yours)'}`;
+-    kids.push(h('div', { class: 'flex flex-wrap items-center gap-3' }, seasonBtns,
++    const to = k => { S.mode = k; try { localStorage.setItem(MODE_KEY, k); } catch { /* not remembered */ } draw(); };
++    const modeBtns = h('div', { class: 'inline-flex rounded border border-slate-300 dark:border-slate-700 overflow-hidden text-sm', role: 'group', 'aria-label': 'What to show' },
++      ...[['guide', 'Draft guide'], ['board', 'Full board']].map(([k, t]) => h('button', { type: 'button', 'data-mode': k, 'aria-pressed': String(S.mode === k), class: `px-3 py-1 ${S.mode === k ? ACC : 'bg-white dark:bg-slate-900'}`, onclick: () => to(k) }, t)));
++    kids.push(h('div', { class: 'flex flex-wrap items-center gap-3' }, modeBtns, seasonBtns, S.mode === 'guide' ? null :
+       h('p', { class: 'text-sm text-slate-600 dark:text-slate-300' }, look
+         ? `What this board would have said before the ${board.season} season, next to how each player did through Week ${board.weeks}.`
+         : `Your ${board.season} draft board · ${fmtLine} · prices from ${age.date}`)));
+     if (!look && age.stale) kids.push(h('p', { class: 'text-sm text-rose-700 dark:text-rose-300', role: 'alert', 'data-stale': '1' }, `These prices are from ${age.date}. They update every morning, so something is wrong with the daily update. Check Sleeper's ADP before you draft.`));
+-    if (board.notes?.length) kids.push(h('p', { class: 'text-xs text-amber-700 dark:text-amber-300', 'data-note': '1' }, board.notes.join(' ')));
+-    if (sf) kids.push(h('p', { class: 'text-sm text-amber-700 dark:text-amber-300', 'data-sf-note': '1' }, 'Your league can start two quarterbacks, so this board goes by superflex ADP. Only six seasons of those prices exist, and the calls showed no clear gain over them, so lean on ADP more than usual.'));
++    // on the guide a note folds up to its first sentence, so the calls come sooner
++    const note = (text, attr, cls) => { const cut = text.indexOf('. ') + 1; kids.push(S.mode === 'guide' && cut ? h('details', { class: 'text-xs text-amber-700 dark:text-amber-300', [attr]: '1' }, h('summary', { class: 'cursor-pointer' }, text.slice(0, cut)), h('p', { class: 'mt-1' }, text.slice(cut + 1))) : h('p', { class: `${cls} text-amber-700 dark:text-amber-300`, [attr]: '1' }, text)); };
++    if (board.notes?.length) note(board.notes.join(' '), 'data-note', 'text-xs');
++    if (sf) note('Your league can start two quarterbacks, so this board goes by superflex ADP. Only six seasons of those prices exist, and the calls showed no clear gain over them, so lean on ADP more than usual.', 'data-sf-note', 'text-sm');
+ 
++    if (S.mode === 'guide') {
++      const facts = await side(FACTS_URL).catch(() => null);   // without it the guide leaves its Positions tab out
++      const box = hist.length ? changesBox(board, hist, curves, settings) : null; if (box) box.open = true;
++      kids.push(guide({ season: board.season, look, N, sf, ranked, lists, kept, board, model, facts, totals, fmtLine, priced: look ? `kickoff ${board.season}` : age.date, state, mine: myTeam(state), next: () => nextDraft(state, values, pidx), now, file, first: meta?.first, curves, settings,
++        today: (board.built || new Date().toISOString()).slice(0, 10), changes: () => box, toBoard: () => { to('board'); window.scrollTo(0, 0); } }));
++      body.replaceChildren(...kids); return;
++    }
+     kids.push(look ? lookBox(ranked, lists, board, fit, kept) : recordBox());
+ 
+     const viewBtns = h('div', { class: 'flex flex-wrap gap-1', role: 'group', 'aria-label': 'Position' },
+diff --git a/data/preseason/index.json b/data/preseason/index.json
+index f1803bd..6d2eb0a 100644
+--- a/data/preseason/index.json
++++ b/data/preseason/index.json
+@@ -1 +1 @@
+-{"built":"2026-12-30T17:01:26Z","boards":[{"season":2027,"kind":"upcoming","status":"ready","players":244,"history":true},{"season":2026,"kind":"lookback","status":"ready","players":606,"history":false}]}
+\ No newline at end of file
++{"built":"2026-12-30T17:01:26Z","boards":[{"season":2027,"kind":"upcoming","status":"ready","players":244,"history":true,"editions":false,"first":"2027-07-17"},{"season":2026,"kind":"lookback","status":"ready","players":606,"history":false,"editions":false,"first":"2026-07-18"}]}
+\ No newline at end of file
+diff --git a/data/preseason/positions.json b/data/preseason/positions.json
+new file mode 100644
+index 0000000..2e0f1e3
+--- /dev/null
++++ b/data/preseason/positions.json
+@@ -0,0 +1 @@
++{"source":"dynasty repo, scripts/backtests/guide_positions/out/lab.txt (J91) and guide_signals/out/lab.txt (J90), both run once on Dec 30 2026; written by guide_positions/export.py","basis":"12 teams, PPR, one quarterback, Weeks 1-15; points a week over a waiver player, a missed week counted as one","from":2012,"to":2026,"seasons":15,"calls":[2016,2026],"pos":{"QB":{"parts":[{"part":"rounds 1-2","n":26,"ppw":5.2,"starter":92,"top":65,"flop":19,"missed":12},{"part":"rounds 3-4","n":34,"ppw":2.88,"starter":74,"top":29,"flop":26,"missed":21},{"part":"rounds 5-7","n":73,"ppw":2.33,"starter":62,"top":30,"flop":25,"missed":15},{"part":"rounds 8-10","n":81,"ppw":0.87,"starter":43,"top":12,"flop":21,"missed":22},{"part":"round 11 on","n":147,"ppw":-0.08,"starter":27,"top":8,"flop":22,"missed":26}],"wait":[[12,2.5],[24,1.6],[48,0.9],[72,0.6],[96,0.5],[120,0.4]],"flops":{"n":23,"of":87,"pct":26,"missed":39},"calls":{"target":9,"targets":13,"avoid":15,"avoids":25,"typical":73,"everyone":153}},"RB":{"parts":[{"part":"rounds 1-2","n":169,"ppw":6.98,"starter":81,"top":54,"flop":36,"missed":22},{"part":"rounds 3-4","n":128,"ppw":4.1,"starter":64,"top":30,"flop":29,"missed":26},{"part":"rounds 5-7","n":160,"ppw":2.34,"starter":38,"top":14,"flop":26,"missed":32},{"part":"rounds 8-10","n":145,"ppw":1.04,"starter":26,"top":10,"flop":28,"missed":34},{"part":"round 11 on","n":255,"ppw":-0.3,"starter":11,"top":4,"flop":23,"missed":36}],"wait":[[12,2.6],[24,1.6],[48,1.0],[72,0.7],[96,0.5],[120,0.4]],"flops":{"n":108,"of":343,"pct":31,"missed":45},"calls":{"target":50,"targets":100,"avoid":59,"avoids":95,"typical":195,"everyone":429}},"WR":{"parts":[{"part":"rounds 1-2","n":136,"ppw":6.86,"starter":88,"top":60,"flop":29,"missed":18},{"part":"rounds 3-4","n":156,"ppw":4.52,"starter":71,"top":31,"flop":27,"missed":21},{"part":"rounds 5-7","n":204,"ppw":2.74,"starter":50,"top":15,"flop":22,"missed":19},{"part":"rounds 8-10","n":184,"ppw":1.15,"starter":29,"top":7,"flop":25,"missed":23},{"part":"round 11 on","n":296,"ppw":-0.29,"starter":15,"top":2,"flop":24,"missed":30}],"wait":[[12,3.2],[24,2.0],[48,1.2],[72,0.8],[96,0.6],[120,0.5]],"flops":{"n":95,"of":361,"pct":26,"missed":39},"calls":{"target":68,"targets":109,"avoid":59,"avoids":103,"typical":234,"everyone":504}},"TE":{"parts":[{"part":"rounds 1-2","n":17,"ppw":6.21,"starter":100,"top":82,"flop":6,"missed":18},{"part":"rounds 3-4","n":39,"ppw":3.69,"starter":87,"top":51,"flop":21,"missed":28},{"part":"rounds 5-7","n":68,"ppw":1.28,"starter":59,"top":26,"flop":28,"missed":24},{"part":"rounds 8-10","n":66,"ppw":1.01,"starter":52,"top":15,"flop":12,"missed":29},{"part":"round 11 on","n":157,"ppw":-0.52,"starter":26,"top":6,"flop":17,"missed":23}],"wait":[[12,2.8],[24,1.8],[48,1.1],[72,0.7],[96,0.6],[120,0.5]],"flops":{"n":18,"of":81,"pct":22,"missed":33},"calls":{"target":14,"targets":23,"avoid":16,"avoids":21,"typical":67,"everyone":140}}},"flop":{"avoid":33.2,"all":25.4},"summer":{"from":2020,"to":2026,"up":{"n":72,"beat":56.9,"flop":15.3},"mid":{"n":1039,"beat":44.9,"flop":23.8},"down":{"n":49,"beat":38.8,"flop":38.8}}}
+diff --git a/index.html b/index.html
+index ae0328b..7706db2 100644
+--- a/index.html
++++ b/index.html
+@@ -22,6 +22,7 @@
+   html.nl body, body { padding-bottom: calc(86px + env(safe-area-inset-bottom, 0px)); }
+ </style>
+ <link rel="stylesheet" href="./assets/css/tailwind.css?v=f69b5c88">
++<link rel="stylesheet" href="./assets/css/guide.css?v=34a63875">
+ </head>
+ <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col">
+ 
+@@ -66,6 +67,6 @@
+   <a href="#draft" data-group="more" class="bar-item"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="19" cy="12" r="1.3" fill="currentColor"/></svg><span>More</span></a>
+ </nav>
+ 
+-<script type="module" src="./assets/js/app.js?v=157a0d71"></script>
++<script type="module" src="./assets/js/app.js?v=4cc64a9f"></script>
+ </body>
+ </html>
+diff --git a/scripts/preseason/build_preseason.py b/scripts/preseason/build_preseason.py
+index 301bda7..ff0ae58 100644
+--- a/scripts/preseason/build_preseason.py
++++ b/scripts/preseason/build_preseason.py
+@@ -245,7 +245,8 @@ def main():
+         b = json.load(open(os.path.join(ROOT, f'data/preseason/{s}.json')))
+         boards.append(dict(season=s, kind=b.get('kind'), status=b.get('status', 'ready'), players=len(b.get('players', [])),
+                            history=os.path.exists(os.path.join(ROOT, f'data/preseason/history/{s}.json')),
+-                           editions=os.path.exists(os.path.join(ROOT, f'data/preseason/editions/{s}.json'))))
++                           editions=os.path.exists(os.path.join(ROOT, f'data/preseason/editions/{s}.json')),
++                           first=editions.dates(s)[0]))   # the day the weekly editions start: the page says it until the first is out
+     write(os.path.join(ROOT, 'data/preseason/index.json'), dict(built=built, boards=boards))
+     print('boards:', boards)
+     if not ok: sys.exit(1)   # the run shows red; the other data still commits (the workflow's last step runs either way)
+diff --git a/tests/engines/check_editions.mjs b/tests/engines/check_editions.mjs
+index 845aeb4..8ccdbf8 100644
+--- a/tests/engines/check_editions.mjs
++++ b/tests/engines/check_editions.mjs
+@@ -1,6 +1,6 @@
+ // The draft guide's weekly editions, offline: node tests/engines/check_editions.mjs
+ import fs from 'node:fs';
+-import { readEditions, nextDay, editionFor, why, changes, editionLog, onList, closeCalls, listsNow, withEdition, sinceEdition, sentence, words, CLOSE, CLOSE_MAX, LEAST } from '../../assets/js/engines/editions.js';
++import { readEditions, nextDay, editionFor, why, changes, editionLog, onList, closeCalls, listsNow, withEdition, sinceEdition, boardNow, sentence, words, CLOSE, CLOSE_MAX, LEAST } from '../../assets/js/engines/editions.js';
+ import { rankBoard, draftLists, canList, QB_TE } from '../../assets/js/engines/preseason.js';
+ import { DEFAULT_SETTINGS } from '../../assets/js/engines/vorp.js';
+ 
+@@ -164,4 +164,14 @@ const today = B.players.map(p => ({ ...p, call: 9, beat: .99, flop: .01, start:
+   ok([...same.lists].join() === [...a.lists].join() && same.off.length === 0, 'every price upside down: the same lists');
+   const now = listsNow(a, wild.filter(p => p.id !== v.id).map(p => (p.id === t.id ? { ...p, inj: 'IR' } : p))); ok(now.lists.size === a.lists.size - 2 && !now.lists.has(t.id) && !now.lists.has(v.id) && now.lists.get(u.id) === 'avoid' && now.off.map(o => `${o.id} ${o.list} ${o.why} ${o.tag}`).sort().join() === [`${t.id} target out IR`, `${v.id} dart gone null`].sort().join(), 'one tagged out, one nobody drafts: off, and it says why', JSON.stringify(now.off)); }
+ ok(QB_TE.length === 4 && why.length === 6, 'the shapes this test leans on');
++// ---------- boardNow: what both tabs show this morning ----------
++{ const board = { kind: 'upcoming', players: base }, none = boardNow(board, null, C, SET), plain = rankBoard(base, C, SET), same = (x, y) => [...x].sort().join() === [...y].sort().join();
++  ok(none.e === null && none.since === null && none.eds.length === 0 && same(none.lists, draftLists(plain, 12)) && none.ranked.map(r => r.id).join() === plain.map(r => r.id).join(), "boardNow: no edition yet: the morning's own board");
++  // an edition where one man was a target; this morning he is out, another man's price halved, and the model would call a third one differently
++  const t = on('target', 'early'), m = on('target', 'mid'), d = on('avoid', 'early'), ed = file(base), today = { kind: 'upcoming', players: base.map(p => (p.id === t.id ? { ...p, inj: 'IR' } : p.id === m.id ? { ...p, adp: p.adp / 2 } : p.id === d.id ? { ...p, call: 9, beat: .9 } : p)) }, now = boardNow(today, ed, C, SET), was = E(base)[0].lists;
++  ok(!now.lists.has(t.id) && now.lists.size === was.size - 1 && [...now.lists].every(([id, l]) => was.get(id) === l), "boardNow: the edition's lists, less the man who is out since", `${now.lists.size} of ${was.size}`);
++  ok(now.off.length === 1 && now.off[0].id === t.id && now.since.out[0]?.id === t.id && now.since.moved.some(r => r.id === m.id), 'boardNow: and what has happened since');
++  const r = now.ranked.find(q => q.id === d.id), q = now.ranked.find(x => x.id === m.id); ok(r.call === base.find(p => p.id === d.id).call && q.price === m.price / 2 && now.lists.get(m.id) === 'target', "boardNow: today's prices with the edition's calls");
++  ok(boardNow({ ...today, kind: 'lookback' }, ed, C, SET).e === null, 'boardNow: a look-back has its own board, whatever file is there'); }
++
+ console.log(`${pass} passed, ${fails.length} failed`); for (const f of fails) console.log('FAIL:', f); process.exit(fails.length ? 1 : 0);
+diff --git a/tests/engines/check_plan.mjs b/tests/engines/check_plan.mjs
+index 5cdc98d..8504064 100644
+--- a/tests/engines/check_plan.mjs
++++ b/tests/engines/check_plan.mjs
+@@ -79,5 +79,14 @@ ok(every(p => (p.late || p.turn || p.next === null ? !p.cost.length : p.cost.len
+   ok(sheet(world(10).ranked, new Map(), new Map(), 10).RB.length === 45, 'scaled to the league');
+   const w = world(12, B.map(x => (x.id === S.RB[0].r.id ? { ...x, out: true } : x))); ok(sheet(w.ranked, w.lists, T, 12).RB[0].r.id !== S.RB[0].r.id, 'a man out for the season is off the sheet'); }
+ 
++// ---------- a league's own picks (cells) and the picks its keepers use up (used) ----------
++{ const snake = Array.from({ length: 14 }, (_, i) => ({ round: i + 1, no: i % 2 ? (i + 1) * 12 - 4 : i * 12 + 5 })), a = plan(W, 5), b = plan(W, undefined, { cells: snake }), eq = (x, y) => JSON.stringify(x) === JSON.stringify(y);
++  ok(eq(a, b), 'the same picks given as cells: the same answer as the spot');
++  ok(eq(plan(W, undefined, { cells: [...snake].reverse() }), a), 'cells in any order');
++  const two = plan(W, undefined, { cells: [{ round: 1, no: 3 }, { round: 1, no: 8 }, { round: 4, no: 40 }] }); ok(two.length === 3 && two[0].next === 8 && two[1].next === 40 && two[2].next === null && two[1].round === 1, 'traded picks: two in one round, none in the next two');
++  // twelve keepers take the whole first round: pick 13 is the first man drafted, so everybody is still there
++  const kept = new Set(Array.from({ length: 12 }, (_, i) => i + 1)), k = plan(W, undefined, { cells: snake, used: kept }); ok(k.length === 13 && k[0].no === 20 && k.every(p => !kept.has(p.no)), 'a pick a keeper uses up is not yours to make');
++  const f = plan(W, undefined, { cells: [{ round: 2, no: 13 }, { round: 3, no: 30 }], used: kept }), first = plan(W, undefined, { cells: [{ round: 1, no: 1 }, { round: 2, no: 18 }] }); ok(f[0].there.every(q => q.now === 1) && eq(f[0].there.map(q => q.r.id), first[0].there.map(q => q.r.id)) && eq(f[0].there.map(q => q.then), first[0].there.map(q => q.then)), 'and nobody is drafted there: pick 13 after twelve kept is like the first pick'); }
++
+ console.log(`${pass} passed, ${fails.length} failed`); for (const f of fails) console.log(`  FAIL ${f}`);
+ process.exit(fails.length ? 1 : 0);
+diff --git a/tests/site/check_guide_page.mjs b/tests/site/check_guide_page.mjs
+new file mode 100644
+index 0000000..c26e025
+--- /dev/null
++++ b/tests/site/check_guide_page.mjs
+@@ -0,0 +1,121 @@
++// The draft guide on the Pre-Season tab, in a browser: [PART=a|b|c|d] node tests/site/check_guide_page.mjs
++//   a: without a league, phone: every tab against the engines  b: the same on a computer, and the printed sheet  c: a synced keeper league: my own picks, nobody kept
++//   d: the 2026 look-back; the summer's weekly updates (a made-up file); the facts file missing
++import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path';
++import { chromium } from 'playwright';
++import * as F from '../state/fixtures.mjs';
++import { recordTotals, closestShape, fitFor, QB_TE } from '../../assets/js/engines/preseason.js';
++import { boardNow } from '../../assets/js/engines/editions.js';
++import { myPicks } from '../../assets/js/engines/plan.js';
++import { DEFAULT_SETTINGS } from '../../assets/js/engines/vorp.js';
++
++const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..'), PART = process.env.PART || 'abcd';
++const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css' };
++const server = http.createServer((req, res) => {
++  const u = decodeURIComponent(new URL(req.url, 'http://x').pathname), f = path.join(ROOT, u === '/' ? 'index.html' : u);
++  if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end(); }
++  res.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res);
++});
++await new Promise(r => server.listen(0, '127.0.0.1', r));
++const BASE = `http://127.0.0.1:${server.address().port}/`, read = p => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
++let pass = 0; const fails = [];
++const ok = (c, n, x = '') => { if (c) pass++; else fails.push(`${n}${x !== '' ? ` (${x})` : ''}`); };
++const M = read('data/preseason_model.json'), IDX = read('data/preseason/index.json'), FACTS = read('data/preseason/positions.json'), UP = IDX.boards.find(b => b.kind === 'upcoming'), B27 = read(`data/preseason/${UP.season}.json`), B26 = read('data/preseason/2026.json');
++const sleeper = F.sleeperBodies(), pc = v => `${Math.round(100 * v)}%`, SET = DEFAULT_SETTINGS, N = SET.numTeams, KD = SET.starterSlots.filter(s => ['K', 'DST'].includes(s.slot)).reduce((a, s) => a + s.count, 0);
++// the made-up league's rosters get real men from the board, so its keepers are men the guide would show: each team's first is its round 1 pick, the rest came off waivers
++{ const top = B27.players.filter(p => !p.inj).map(p => p.id), was = sleeper[`/league/${F.SLEEPER_LEAGUE}/rosters`].map(r => [...r.players]), to = new Map(was.flatMap((ps, t) => ps.slice(0, 12).map((id, i) => [id, top[(i % 2 ? was.length - 1 - t : t) + i * was.length]])));
++  for (const r of sleeper[`/league/${F.SLEEPER_LEAGUE}/rosters`]) r.players = r.players.map(id => to.get(id) || id);
++  for (const p of sleeper[`/draft/${F.SLEEPER_DRAFT}/picks`]) p.player_id = to.get(p.player_id) || p.player_id;
++  for (const k in sleeper) if (/matchups/.test(k)) for (const m of sleeper[k]) m.starters = m.starters.map(id => to.get(id) || id); }
++const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
++
++async function open({ width = 390, files = {}, league = false, store = {} } = {}) {
++  const ctx = await browser.newContext({ viewport: { width, height: 900 } }), errors = [];
++  await ctx.route('**/*', route => {
++    const u = new URL(route.request().url());
++    if (u.hostname === '127.0.0.1') { const k = Object.keys(files).find(f => u.pathname.endsWith(f)); if (!k) return route.continue(); return files[k] === null ? route.fulfill({ status: 404, body: '' }) : route.fulfill({ contentType: 'application/json', body: JSON.stringify(files[k]) }); }
++    if (u.hostname === 'api.sleeper.app') { const p = u.pathname.replace(/^\/v1/, ''); return sleeper[p] !== undefined ? route.fulfill({ contentType: 'application/json', body: JSON.stringify(sleeper[p]) }) : route.fulfill({ status: 404, body: '' }); }
++    return route.abort();
++  });
++  const page = await ctx.newPage(); page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
++  await page.addInitScript(s => { if (!sessionStorage.getItem('t')) { sessionStorage.setItem('t', '1'); for (const k in s) localStorage.setItem(k, s[k]); } }, store);
++  if (league) { await page.goto(`${BASE}#league`); await page.waitForSelector('#sync-id, input[type="text"], input:not([type])'); await page.locator('input[type="text"], input:not([type])').first().fill(F.SLEEPER_LEAGUE); await page.keyboard.press('Enter'); await page.waitForFunction(() => !/No league synced/.test(document.querySelector('#league-pill').textContent), null, { timeout: 15000 }); }
++  await page.goto(`${BASE}#preseason`); await page.waitForSelector('[data-guide], [data-board]', { timeout: 15000 });
++  const tab = async k => { await page.click(`[data-gtab="${k}"]`); }, text = () => page.textContent('.gd'), men = () => page.$$eval('[data-man]', a => a.map(x => [x.dataset.man, x.dataset.list, x.querySelector('[data-main]').textContent]));
++  return { ctx, page, errors, tab, text, men };
++}
++/** Nothing sticks out sideways, no broken words, on every tab. */
++async function sound(o, tag, tabs, widths) {
++  for (const k of tabs) { await o.tab(k); const t = await o.text(); ok(!/undefined|NaN|\bnull\b|Infinity|\[object/.test(t), `${tag}, ${k}: no broken words`, t.match(/.{30}(undefined|NaN|\bnull\b|Infinity|\[object).{20}/)?.[0]);
++    for (const w of widths) { await o.page.setViewportSize({ width: w, height: 900 }); const over = await o.page.evaluate(() => { const W = innerWidth, bad = [...document.querySelectorAll('.gd *')].filter(e => !e.closest('.gd-strip') && !e.closest('.sr-only') && e.getClientRects().length && e.getBoundingClientRect().right > W + 1); return [document.documentElement.scrollWidth - W, bad.length, bad[0]?.className || '']; }); ok(over[0] <= 0 && !over[1], `${tag}, ${k}: fits at ${w}`, over.join(' ')); }
++    await o.page.setViewportSize({ width: widths[0], height: 900 }); }
++}
++/** The three lists on the page, man for man and odds for odds, against a board worked out here by the engines. */
++async function listsMatch(o, tag, now, kept = new Set()) {
++  for (const [k, f] of [['target', 'beat'], ['avoid', 'flop'], ['dart', 'start']]) { await o.tab(k);
++    const got = await o.men(), want = now.ranked.filter(r => now.lists.get(r.id) === k && !kept.has(r.id)).map(r => [r.id, k, pc(r[f])]);
++    ok(want.length > 3 && JSON.stringify([...got].sort()) === JSON.stringify([...want].sort()), `${tag}: ${k}s are the engine's, with their odds`, `${got.length} on the page, ${want.length} expected`); }
++}
++const ALL = ['target', 'avoid', 'dart', 'pos', 'picks', 'news', 'sheet'], now27 = boardNow(B27, null, fitFor(M.curves, UP.season), SET), T = recordTotals(M.record, closestShape(Object.keys(M.plans), SET));
++
++if (/[ab]/.test(PART)) for (const width of [/a/.test(PART) && 390, /b/.test(PART) && 1280].filter(Boolean)) {
++  const o = await open({ width }), { page, tab, text } = o, tag = `no league at ${width}`;
++  ok(await page.locator('.gd-strip [data-gtab]').count() === 7 && await page.getAttribute('[data-mode="guide"]', 'aria-pressed') === 'true' && await page.locator('[data-tile]').count() === 0, `${tag}: opens on the guide, seven tabs`);
++  await sound(o, tag, ALL, width === 390 ? [390, 360, 320] : [1280, 700]); await listsMatch(o, tag, now27);
++  // the record in words is the model file's
++  await tab('target'); ok((await text()).includes(`beat their price ${pc(T.rate.target)} of the time in ${T.from} to ${T.to} (${T.target_early.n + T.target_mid.n} players)`), `${tag}: the targets' record`);
++  await tab('avoid'); ok((await text()).includes(`fell short`) || (await text()).includes(`came up short of their price ${pc(T.rate.avoid)}`), `${tag}: the avoids' record`); await tab('dart'); ok((await text()).includes(`${pc(T.rate.dart)} of our late picks became starters`) && (await text()).includes('No proven edge'), `${tag}: the late list says it has no edge`);
++  // each position's facts are the file's
++  await tab('pos'); for (const p of QB_TE) { await page.click(`[data-gpos="${p}"]`); const P = FACTS.pos[p], row = await page.$$eval('.gd-tb tbody tr', a => a.map(r => [...r.querySelectorAll('td')].map(c => c.textContent)));
++    ok(JSON.stringify(row) === JSON.stringify(P.parts.map(q => [q.starter, q.top, q.flop, q.missed].map(v => `${v}%`))) && (await text()).includes(`${P.calls.target} of ${P.calls.targets}`), `${tag}: ${p}: the table and the calls' record are the facts file's`);
++    const names = await page.$$eval('[data-short]', a => a.map(x => x.dataset.short)); ok(names.length === now27.ranked.filter(r => r.pos === p && now27.lists.has(r.id)).length, `${tag}: ${p}: his lists in short`, names.length); }
++  // my picks: the engine's, for two spots; the spot is remembered
++  await tab('picks'); for (const spot of [1, 9]) { await page.click(`[data-spot="${spot}"]`); const want = myPicks(now27.ranked, now27.lists, { spot, numTeams: N, rounds: 15 - KD }), got = await page.$$eval('[data-round]', a => a.map(x => [Number(x.dataset.no), [...x.querySelectorAll('[data-there]')].map(y => y.dataset.there)]));
++    ok(want.length === 15 - KD && JSON.stringify(got) === JSON.stringify(want.map(p => [p.no, p.there.map(q => q.r.id)])), `${tag}: spot ${spot}: the engine's picks and names`, got.map(g => g[0]).join()); }
++  ok(await page.locator('[data-late]').count() === 1, `${tag}: "nobody has an edge from here on" said once`); await page.reload(); await page.waitForSelector('[data-guide]'); await tab('picks'); ok(await page.getAttribute('[data-spot="9"]', 'aria-pressed') === 'true', `${tag}: the spot is remembered`);
++  await tab('news'); ok((await text()).includes(`The first weekly update comes Saturday, July 17`) && await page.locator('[data-changes]').count() === 1, `${tag}: before July: when the first update comes, and the board's own changes`);
++  // the sheet: the four positions in our order
++  await tab('sheet'); const sh = await page.$$eval('[data-sheet]', a => a.map(x => x.dataset.sheet)), first = now27.ranked.filter(r => r.pos === 'QB' && !r.out)[0].id; ok(sh.length === 18 + 18 + 54 + 60 && new Set(sh).size === sh.length && sh[0] === first, `${tag}: the sheet: 150 names, once each`, sh.length);
++  ok((await page.$$eval('.gd-mine div', a => a.map(x => x.textContent)))[0] === 'Rd 1 pick 9', `${tag}: the sheet has my picks`);
++  if (width === 1280) { const pdf = (await page.pdf({ preferCSSPageSize: true })).toString('latin1'), n = (pdf.match(/\/Type\s*\/Page[^s]/g) || []).length; ok(n === 1, `${tag}: it prints on one page`, n); await page.emulateMedia({ media: 'print' }); const seen = await page.evaluate(() => [...document.querySelectorAll('header, #bar, footer, .gd-strip, .gd-top, .gd-foot, .gd-go, [data-mode], [data-season], [data-note]')].filter(e => e.getClientRects().length).length); ok(seen === 0, `${tag}: only the sheet prints`, seen); await page.emulateMedia({ media: 'screen' }); }
++  // the full board is one tap away, remembered, and has the same lists
++  await page.click('.gd-foot .gd-link'); await page.waitForSelector('tr[data-player]'); ok(await page.locator('.gd').count() === 0 && await page.locator('[data-tile]').count() === 4, `${tag}: the full board`); await page.reload(); await page.waitForSelector('tr[data-player]'); ok(await page.getAttribute('[data-mode="board"]', 'aria-pressed') === 'true', `${tag}: and it stays`);
++  ok(!o.errors.length, `${tag}: no errors`, o.errors.join(' | ')); await o.ctx.close();
++}
++
++if (/c/.test(PART)) {
++  const o = await open({ league: true }), { page, tab, text } = o;
++  await sound(o, 'keeper league', ALL, [390, 360]); await tab('picks');
++  const own = await page.locator('[data-spot="own"]').count(), nos = await page.$$eval('[data-round]', a => a.map(x => [Number(x.dataset.round), Number(x.dataset.no)])), there = await page.$$eval('[data-there]', a => a.map(x => x.dataset.there));
++  ok(own === 1 && await page.getAttribute('[data-spot="own"]', 'aria-pressed') === 'true' && nos.length > 5 && nos.every((x, i) => !i || x[1] > nos[i - 1][1]), 'keeper league: opens on my own picks, in order', JSON.stringify(nos));
++  await page.click('[data-mode="board"]'); await page.waitForSelector('tr[data-player]'); const kept = await page.$$eval('tr[data-player]', a => a.filter(r => r.querySelector('[data-kept]')).map(r => r.dataset.player)); await page.click('[data-mode="guide"]'); await page.waitForSelector('[data-guide]');
++  ok(kept.length > 0 && !there.some(id => kept.includes(id)), 'keeper league: nobody who is kept should be there', kept.length);
++  for (const k of ['target', 'avoid', 'dart', 'sheet']) { await tab(k); const ids = await page.$$eval('[data-man], [data-sheet]', a => a.map(x => x.dataset.man || x.dataset.sheet)); ok(!ids.some(id => kept.includes(id)), `keeper league: ${k}: nobody who is kept`); }
++  await tab('picks'); await page.click('[data-spot="3"]'); ok(await page.locator('[data-kept-note]').count() === 1 && (await page.$$eval('[data-round]', a => a.map(x => Number(x.dataset.no))))[0] === 3, 'keeper league: a plain spot says whose picks it leaves in');
++  ok(!o.errors.length, 'keeper league: no errors', o.errors.join(' | ')); await o.ctx.close();
++}
++
++if (/d/.test(PART)) {
++  const o = await open(), { page, tab, text } = o; await page.click('[data-season="2026"]'); await page.waitForSelector('[data-guide="2026"]');
++  ok(await page.locator('[data-gtab="news"]').count() === 0, 'look-back: no weekly updates'); await sound(o, 'look-back', ALL.filter(k => k !== 'news'), [390, 360]); const now26 = boardNow(B26, null, fitFor(M.curves, 2026), SET); await listsMatch(o, 'look-back', now26);
++  const RIGHT = { target: r => r.vs_price > 0, avoid: r => r.vs_price < 0, dart: r => !!r.starter }, by = new Map(now26.ranked.map(r => [r.id, r]));
++  for (const k in RIGHT) { await tab(k); const m = await page.$$eval('[data-man]', a => a.map(x => [x.dataset.man, x.querySelector('[data-went]')?.dataset.went])); ok(m.length && m.every(([id, w]) => w === (RIGHT[k](by.get(id)) ? '1' : '0')) && new Set(m.map(x => x[1])).size === 2, `look-back: ${k}: right and wrong as they went`); }
++  ok(!o.errors.length, 'look-back: no errors', o.errors.join(' | ')); await o.ctx.close();
++
++  // a summer with two updates out. Since the second, one Target went on IR and one Avoid's price halved
++  const FIELDS = ['id', 'name', 'pos', 'team', 'adp', 'adp_sf', 'call', 'beat', 'flop', 'start', 'inj', 'experts_place', 'price_place', 'reasons', 'moves'], seen = {}, base = B27.players.filter(p => p.adp <= 300).map(p => { seen[p.pos] = (seen[p.pos] || 0) + 1; return { ...p, experts_place: seen[p.pos], price_place: seen[p.pos], reasons: [0], moves: null }; });
++  const inOrder = now27.ranked.filter(r => now27.lists.get(r.id)), t = inOrder.find(r => now27.lists.get(r.id) === 'target'), v = inOrder.find(r => now27.lists.get(r.id) === 'avoid' && r.price > 30), was = inOrder.filter(r => now27.lists.get(r.id) === 'target')[1];
++  const ed = (no, due, players) => ({ no, due, built: due, experts: due, basis: { model: 'a', experts: true, routes: true }, last: false, p: players.map(p => FIELDS.map(f => p[f] ?? null)) });
++  const file = { season: UP.season, fields: FIELDS, words: ['big target share for his price ▲'], dates: ['2027-07-17', '2027-07-24', '2027-07-31'], editions: [ed(1, '2027-07-17', base.map(p => (p.id === was.id ? { ...p, call: -.05, beat: .4, experts_place: p.experts_place + 6 } : p))), ed(2, '2027-07-24', base.map(p => (p.id === was.id ? { ...p, moves: [p.call + .05, 0, 0, 0, 0, 0] } : p)))] };
++  const board = { ...B27, built: '2027-07-27T10:00:00Z', players: B27.players.map(p => (p.id === t.id ? { ...p, inj: 'IR' } : p.id === v.id ? { ...p, adp: p.adp / 2 } : p)) }, files = { [`/data/preseason/${UP.season}.json`]: board, [`/data/preseason/editions/${UP.season}.json`]: file, '/data/preseason/index.json': { ...IDX, boards: IDX.boards.map(b => (b === UP ? { ...b, editions: true } : b)) } };
++  const s = await open({ files }), want = boardNow(board, file, fitFor(M.curves, UP.season), SET); ok(!want.lists.has(t.id) && want.lists.get(v.id) === 'avoid', 'summer: the made-up file does what it should'); await sound(s, 'summer', ALL, [390, 360]); await listsMatch(s, 'summer', want);
++  await s.tab('news'); const w = await s.text(); ok(w.includes('Updated Saturday, July 24.') && w.includes('Next update Saturday, July 31.') && await s.page.locator('[data-edition]').count() === 2, 'summer: both updates, and when the next one comes', w.slice(0, 160));
++  const last = await s.page.textContent('[data-edition="2"]'), since = await s.page.textContent('[data-since]'); ok(last.includes(was.name) && last.includes('Joined Targets') && last.includes('The experts moved him up'), 'summer: who joined, and why', last.slice(0, 200)); ok(since.includes(t.name) && since.includes('Off his list at once') && since.includes(v.name) && since.includes('Price up'), 'summer: what has happened since', since);
++  ok(await s.page.locator('[data-close]').count() === 1, 'summer: close calls'); await s.page.click('[data-mode="board"]'); await s.page.waitForSelector('tr[data-player]'); await s.page.click('[data-list="avoid"]');
++  ok((await s.page.$$eval('tr[data-player]', a => a.map(r => r.dataset.player))).includes(v.id), "summer: the full board keeps the update's lists too"); ok(!s.errors.length, 'summer: no errors', s.errors.join(' | ')); await s.ctx.close();
++
++  const m = await open({ files: { '/data/preseason/positions.json': null } }); ok(await m.page.locator('[data-gtab="pos"]').count() === 0 && await m.page.locator('[data-gtab]').count() === 6, 'no facts file: no Positions tab, the rest works'); await sound(m, 'no facts', ALL.filter(k => k !== 'pos'), [390]); ok(!m.errors.length, 'no facts: no errors', m.errors.join(' | ')); await m.ctx.close();
++}
++await browser.close(); server.close();
++if (fails.length) { console.log(fails.map(f => `FAIL ${f}`).join('\n')); }
++console.log(`${pass} passed, ${fails.length} failed`); process.exit(fails.length ? 1 : 0);
+diff --git a/tests/site/check_preseason_page.mjs b/tests/site/check_preseason_page.mjs
+index 215e2e8..a115735 100644
+--- a/tests/site/check_preseason_page.mjs
++++ b/tests/site/check_preseason_page.mjs
+@@ -39,6 +39,7 @@ for (const width of [1280, 390]) {
+     return route.abort();
+   });
+   const page = await ctx.newPage();
++  await page.addInitScript(() => { if (!localStorage.getItem('rtc_pre_view_v1')) localStorage.setItem('rtc_pre_view_v1', 'board'); });   // the full board; the guide beside it has its own check (check_guide_page.mjs)
+   page.on('pageerror', e => errors.push(e.message));
+   page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
+   const rows = () => page.locator('tr[data-player]').count();
+-- 
+2.50.1 (Apple Git-155)
+
+
+From e080e763f5f90c662b4a3b831186e1451aad8642 Mon Sep 17 00:00:00 2001
+From: calverrd <360054749+calverrd@users.noreply.github.com>
+Date: Wed, 30 Dec 2026 23:46:47 -0600
+Subject: [PATCH 10/10] The guide page in its report
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_016rdbNwhen2xJHZ4txo7z3k
+---
+ docs/reports/guide-my-picks.md | 15 +++++++++++++++
+ 1 file changed, 15 insertions(+)
+
+diff --git a/docs/reports/guide-my-picks.md b/docs/reports/guide-my-picks.md
+index 00d003a..ec37ec9 100644
+--- a/docs/reports/guide-my-picks.md
++++ b/docs/reports/guide-my-picks.md
+@@ -38,6 +38,21 @@ Two more limits use the league's size: nobody is listed, or named as one who can
+ - Show a man's injury tag beside his name (`r.inj`); the engine doesn't leave him out.
+ - Say "and 2 more targets" when `more` is above zero.
+ 
++## The page (December 30, `assets/js/views/guide.js`)
++
++The Pre-Season tab opens on the guide; "Full board" beside it is the old view, and the choice is remembered. Seven parts: Targets, Avoids, Late round, Positions, My picks, What changed, Print.
++
++- **Each man** has his price, our price, the chance his kind of call has come true, one line of why, his injury tag and his bye. Kept players leave every list in a keeper league.
++- **Positions** says what each part of the draft has bought at that position since 2011 (`data/preseason/positions.json`, copied out of two filed runs by `export.py` in the dynasty repo; nothing typed in).
++- **My picks** asks for your spot and shows who should be there at each pick. "Two more targets" when there are more than the page lists.
++- **What changed** reads the dated weekly editions. The first one is due July 17, 2027; until then the page shows the 2026 look-back with how each call did.
++- **Print** is one page: the board by position with the calls marked.
++- The words, the odds and the order all come from the engines. The page works nothing out.
++
++Checked: `tests/site/check_guide_page.mjs` (201 checks in four parts; phone, desktop, dark, light, keeper league, 2026 look-back, missing files), and twelve faults put in by hand were all caught. The full board's own checks pass (212, 94, 254), and the season walk-through 17,365 with 3 failures of one older check ("a starter on IR: says since when") that fails the same way without this page.
++
++Not checked by a second model yet.
++
+ ## First check (Fable, December 30, stopped on its usage limit before a verdict)
+ 
+ Its notes held three faults the 37 tests let through: the late list starting a round late, men out for the season counted in what waiting costs, and slips read at the wrong pick. There are 47 tests now, and all three are caught, with ten others put in by hand.
 -- 
 2.50.1 (Apple Git-155)
 
