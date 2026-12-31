@@ -1,0 +1,11 @@
+2022: 17391 throws with a receiver, 17325 charted (99.6%), first reads 53.3%
+2023: 17558 throws with a receiver, 17558 charted (100.0%), first reads 52.4%
+2024: 17103 throws with a receiver, 17103 charted (100.0%), first reads 56.7%
+2025: 16699 throws with a receiver, 16699 charted (100.0%), first reads 58.3%
+forecasts: {('WR', 2022): 979, ('WR', 2023): 1065, ('WR', 2024): 1002, ('WR', 2025): 983, ('TE', 2022): 461, ('TE', 2023): 470, ('TE', 2024): 487, ('TE', 2025): 502}
+player-games with no charting for his team: 0 of 14272
+WR scrambled: nothing there   3050 forecasts, 468 player-seasons: typical miss 3.379 -> 3.380 (+0.0007 [-0.0032, +0.0049]), by season 2023 +0.002, 2024 +0.001, 2025 -0.001, order -0.0008  no
+TE scrambled: nothing there   1459 forecasts, 245 player-seasons: typical miss 3.003 -> 3.007 (+0.0039 [-0.0050, +0.0133]), by season 2023 +0.011, 2024 -0.003, 2025 +0.004, order -0.0028  no
+WR planted: something there   3050 forecasts, 468 player-seasons: typical miss 3.379 -> 2.774 (-0.6049 [-0.6915, -0.5197]), by season 2023 -0.628, 2024 -0.631, 2025 -0.554, order +0.1149  PASS
+TE planted: something there   1459 forecasts, 245 player-seasons: typical miss 3.003 -> 2.518 (-0.4850 [-0.5644, -0.4003]), by season 2023 -0.414, 2024 -0.470, 2025 -0.566, order +0.1344  PASS
+self-test ok: a planted signal passes, scrambled ones don't
