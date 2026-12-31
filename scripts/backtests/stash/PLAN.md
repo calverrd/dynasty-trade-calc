@@ -29,3 +29,22 @@ Whole men drawn again 4,000 times, two looks share the 5% (97.5% each, one-sided
 2. **Experts' lists stand in for KeepTradeCut and FantasyCalc.** A man can move on them because the experts are slow; and the lists differ in length, so a man near place 350 can drop off for no reason. Nobody near 150 is touched by that.
 3. The same men a few weeks apart: men are drawn again, not leagues. 2024 and 2025 have fewer men, since the newest classes are shut, and only the in-season lists of 2025 have a year behind them.
 4. The page also lifts men at a position of need (x 1.25, J101) and leaves hurt men in; neither is here.
+
+## Result (Dec 31 2026, once, commit d980b13c; out/lab.txt)
+64 lists of 2020-2025, 1,260 made-up leagues, five men named in each; full-sample averages, every list counting once; brackets are the one-sided 97.5% ends, whole men drawn again.
+
+| Of 100 men named | Worth keeping a year on | At any time in the year (from six weeks on) | Among the first 100 a year on |
+|---|---|---|---|
+| Any free man on the list | 1.7 | | |
+| Youngest | 4.2 | 9.3 | 2.0 |
+| Most recent points | 5.9 | 14.6 | 1.2 |
+| Dynasty value alone | 12.3 | 25.4 | 3.5 |
+| **The page's order** | **13.5** | **26.0** | **4.1** |
+| The learned order | 13.7 | 27.9 | 3.6 |
+
+- **Look 1 passes:** +7.6 [+5.0, +10.3] over recent points, 6 of 6 seasons.
+- **Look 2 fails:** +0.2 [-0.8, +1.2], 3 of 6. Age, draft place, touches and points say nothing here that the price and the page's age table don't. No second learned order on these seasons.
+- The age table and the x 0.4 help a little: +1.2 [0.0, +2.5] over dynasty value alone (no rule).
+- It holds in both formats, both roster sizes, in season (13.0 against 7.7) and between seasons (14.0 against 3.9).
+
+**What follows:** nothing changes on the page. The list may say what it's worth: "about 1 in 4 of the first five are worth keeping at some time in the next year; 1 in 7 when you go by recent points". Not read by the checker yet.
