@@ -191,6 +191,22 @@
     @media (max-width: 639px) { body { overflow-x: clip; } }   /* clip, not hidden: no new scroll box, so sticky parts still stick */
     /* (Dec 30, Gemini) no league, or another one that hasn't come: the last one's teams and picks don't stay up under it, nor empty boxes and buttons for a draft that isn't there */
     body[data-bare] main > :not(header), body[data-bare] #draftSel, body[data-bare] #pauseBtn, body[data-bare="none"] #syncBtn { display: none !important; }
+    /* the draft list in Prospects 2.0's look (Dec 30, owner: "This graphic is really clean. When we update, we should do something a little closer to this"): one clean value in each column, the same grid in every row */
+    #rail { --bt-line: #e3e6eb; --bt-card: #fff; --bt-head: #f6f7f9; --bt-track: #dfe4ea; --bt-mut: #5b6675; } .dark #rail { --bt-line: #262b33; --bt-card: #0f172a; --bt-head: #161c26; --bt-track: #303846; --bt-mut: #9aa6b5; }
+    html.nl.tidy-fr #rail { --bt-line: var(--ob-border); --bt-card: var(--ob-card); --bt-head: var(--ob-inset); }
+    .dl-list { --dl-cols: 27px minmax(0, 1fr) 36px 42px 42px 38px; border: 1px solid var(--bt-line); border-radius: 14px; overflow: hidden; background: var(--bt-card); }
+    .dl-r, .dl-h { display: grid; grid-template-columns: var(--dl-cols); column-gap: 6px; align-items: center; padding: 7px 8px 8px 6px; text-align: center; } .dl-r { border-top: 1px solid var(--bt-line); cursor: pointer; }
+    .dl-h { align-items: end; padding-block: 7px 5px; background: var(--bt-head); font-size: 10.5px; line-height: 1.15; font-weight: 700; color: var(--bt-mut); } .dl-h > :nth-child(2) { text-align: left; }
+    .dl-r.gone { opacity: .45; } .dl-r.hit { background: rgba(245, 158, 11, .12); }
+    .dl-v { line-height: 1.15; font-variant-numeric: tabular-nums; } .dl-v b { display: block; font-size: 14px; font-weight: 800; } .dl-v i { display: block; font-style: normal; font-size: 10.5px; font-weight: 700; }
+    .dl-n { text-align: left; min-width: 0; } .dl-n b { display: block; font-size: 14px; line-height: 1.25; overflow-wrap: anywhere; } .dl-n small { display: block; font-size: 11px; line-height: 1.35; color: var(--bt-mut); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dl-n .dl-p { display: inline-block; width: 78px; margin-top: 4px; padding: 2px 0; border-radius: 7px; font-size: 11px; font-weight: 800; text-align: center; white-space: nowrap; }
+    .dl-k { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; } .dl-k small { display: block; font-size: 10px; font-weight: 500; color: var(--bt-mut); }
+    .dl-c { display: block; padding: 4px 0; border-radius: 8px; color: #0f172a; font-size: 13px; line-height: 1.25; font-weight: 800; font-variant-numeric: tabular-nums; } .dl-c.no { background: var(--bt-track); color: var(--bt-mut); }
+    .dl-b { display: block; height: 5px; margin-top: 3px; border-radius: 3px; background: var(--bt-track); overflow: hidden; } .dl-b i { display: block; height: 100%; min-width: 2px; border-radius: 3px; }
+    @media (min-width: 700px) { .dl-list { --dl-cols: 44px minmax(0, 1fr) 96px 64px 200px 92px 92px; } .dl-r, .dl-h { column-gap: 12px; padding-inline: 14px; } .dl-n .dl-p { display: none; } .dl-t { display: block; }
+      .dl-r > .dl-o { display: grid; grid-template-columns: 54px 1fr; gap: 8px; align-items: center; } .dl-b { height: 9px; margin: 0; border-radius: 5px; } .dl-c { font-size: 14px; } }
+    @media (max-width: 699.98px) { .dl-t { display: none; } }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased">
@@ -401,7 +417,7 @@
       let sw = document.getElementById('dbNlSub');
       if (!sw) { sw = document.createElement('div'); sw.id = 'dbNlSub'; sw.setAttribute('role', 'tablist'); $('#rail').parentElement.before(sw); }
       const cur = main.dataset.dbsub;
-      sw.innerHTML = [['board', 'Picks'], ['players', 'Players'], ['odds', 'Odds'], ['avail', 'Best left']].map(([k, l]) => `<button type="button" role="tab" data-dbsub="${k}" aria-selected="${cur === k}">${l}</button>`).join('');
+      sw.innerHTML = [['avail', 'Draft list'], ['board', 'Picks'], ['players', 'Players'], ['odds', 'Odds']].map(([k, l]) => `<button type="button" role="tab" data-dbsub="${k}" aria-selected="${cur === k}">${l}</button>`).join('');
       // what the bar means, above the board (kept across redraws, so it stays open)
       let key = document.getElementById('dbNlKey');
       if (!x.odds) { key?.remove(); NLX.key = ''; return; }
@@ -662,7 +678,7 @@
           rows = [...old, ...window.betaOdds.move(P, left, at, pos === 'WR' ? ST.others('WR', k => keys.has(k)).map(o => o.pick) : [], left.length < now.length)]; }
         rows.forEach(r => { if (r.h == null) return; const k = `${r.yr}|${pos}|${keyName(r.n)}`; DLO[k] = [r.t, r.h, r.s]; if (r.lost) return;
           // own: the class's odds as the file has them, at the board's pick, because the weights aren't here to move them
-          const x = DLT[k] = { tier: r.tier, h: r.h, mark: v.head, pb: r.pb, pk: r.pk, yr: r.yr, own: r.yr === BETA.season && !P }, k1 = `${pos}|${keyName(r.n)}`; if (!DLN[k1] || DLN[k1].yr < r.yr) DLN[k1] = x; });
+          const x = DLT[k] = { tier: r.tier, h: r.h, any: r.any, sc: r.sc, top: v.top, bc: v.tiers[0].min, mark: v.head, pb: r.pb, pk: r.pk, yr: r.yr, own: r.yr === BETA.season && !P }, k1 = `${pos}|${keyName(r.n)}`; if (!DLN[k1] || DLN[k1].yr < r.yr) DLN[k1] = x; });
       });
     }
     Promise.all(['prospects-beta', 'prospects-beta-fit'].map(f => fetch(`./data/${f}.json`, { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null))).then(([d, w]) => { if (!d || !d.pos) return;
@@ -1261,7 +1277,7 @@
     function lasts(M, OD, rid) {
       const mine = []; M.rows.forEach(r => r.cells.forEach(c => { if (c && !c.made && c.owner === rid) mine.push(c); })); mine.sort((a, b) => a.no - b.no);
       const c = rid == null || OD.done ? null : mine[OD.now === (mine[0] || {}).no ? 1 : 0]; if (!c) return null;
-      const od = OD.at(c.no); return { label: c.label, of: e => (od.has(e.k) ? `${pct(od.get(e.k))} there at ${c.label}` : '') };
+      const od = OD.at(c.no); return { label: c.label, p: e => (od.has(e.k) ? od.get(e.k) : null), of: e => (od.has(e.k) ? `${pct(od.get(e.k))} there at ${c.label}` : '') };
     }
     function renderRail(M, PL, GH, me, madeAt, name, there) {
       const rail = $('#rail');
@@ -1291,8 +1307,22 @@
           <div class="shrink-0 text-right"><div class="num text-[11px] font-semibold" title="${e.val ? 'Market value' : e.est ? `Estimate (${CTX.sf ? 'superflex' : '1QB'}) from ${e.st && e.st.made ? '' : 'his projected '}pick #${e.estPick}${e.board ? (!e.st ? ' (consensus big board)' : e.st.made ? ` (his real pick${e.st.src === 'typed' ? ', entered on Prospects' : ''})` : e.st.src === 'edit' ? ' (your what-if, set on Prospects)' : ' (his big-board number has passed, so the next pick)') : ` (no board slot: the ${EST.season} ${e.pos} no. ${e.late} after pick 100 went #${e.estPick})`}` : !e.board && e.late && EST && EST.late ? `No estimate: he is ${e.pos} no. ${e.late} with no slot on the consensus board, and ${EST.season} had ${(EST.late[e.pos] || []).length} ${e.pos}s drafted after pick 100` : ''}">${e.val ? fmtV(e.val) : e.est ? `<span class="text-slate-500 dark:text-slate-400 font-normal">~</span>${fmtV(e.est)}` : e.board ? `${pkWord(e, 'BB')} #${e.board}` : '—'}</div>${!e.val && e.board ? `<div class="text-[9px] text-slate-500 dark:text-slate-400 num">${pkWord(e, 'BB')} #${e.board}</div>` : ''}
             <div class="num text-[10px] font-bold ${hitCls}">${e.hit != null ? `${e.hit}% hit <span class="font-semibold opacity-75">${e.mark || ''}+</span>` : e.src === 'Pending' ? 'Pending' : '—'}</div></div></div>`;
       };
-      rail.innerHTML = `<div class="flex items-baseline gap-2"><h2 class="text-sm font-extrabold">Best available</h2><span class="text-xs text-slate-500">${list.length}${OPT.pos !== 'ALL' ? ' ' + OPT.pos : ''}</span></div>
-        <div data-rknote class="text-[10.5px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">${OPT.sort === 'list' ? dlNote(M, PL) : OPT.sort === 'odds' ? 'Sorted by hit odds; # is still the market rank' : OPT.sort === 'b2s' ? 'Sorted by "proj", the projected best two of Years 1–3 (QB: the best one; PPR PPG); # is still the market rank. Handy for telling late picks apart; as a draft order it tested no better than the market. No projection goes last' : `Ranked by ${esc(basis)}`}${OPT.sort === 'list' && PL.dl ? '' : '. '}${!BETA ? 'The hit odds haven\'t loaded; reload the page to try again.' : `Hit % and proj = Prospects 2.0 ${nflKnown(M.season) && !BFIT ? 'from before the draft (what moves them to his real pick hasn\'t loaded)' : `at the pick he has now${nflReal(M.season) ? '' : M.season === nextSeason() ? ', the big board\'s until the draft' : ''}`}: his best two of Years 1–3 at the mark beside it (QB: one season). ${nflReal(M.season) ? 'A man without a pick has none.' : 'Pending = no 2.0 odds yet, mostly men with no big-board rank.'} With 2+ NFL games he shows his ${mf('rookie.name')} instead, for one season at the mark (RB ${HIT_MARK.RB}+).`} Marks differ by position, so compare odds within a position.</div><div data-dbfeed="${M.season}">${liveLine(M)}</div>
+      // the clean list (Dec 30): his place, how far that is from the market's, his tier, NFL pick, odds, the chance he's there at your next pick, and what he projects to
+      const HT = [[230, 124, 115], [255, 214, 102], [87, 187, 138]], hot = v => { const t = Math.max(0, Math.min(1, v)) * 2, i = Math.min(1, Math.floor(t)), f = t - i; return `background:rgb(${HT[i].map((c, k) => Math.round(c + (HT[i + 1][k] - c) * f)).join(',')})`; };
+      const clean = e => { const z = DLT[`${M.season}|${e.k}`] || {}, gone = madeAt[e.k], on = STARS.has(e.k), pl = DLON && e.dl ? e.dl : e.mk, d = DLON && e.dl ? e.dm - e.dl : 0, odds = e.hit != null, p = there ? there.p(e) : null, bc = z.bc || 50, top = z.top || 16;
+        const pk = e.board || e.estPick, tier = TIER_CLS[e.tier] ? `${TIER_CLS[e.tier]}` : '';
+        return `<div data-find="${esc(e.k)}" class="dl-r${gone ? ' gone' : ''}${FIND === e.k ? ' hit' : ''}">
+          <div class="dl-v"><b>${pl}</b>${d ? `<i class="${d > 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}">${d > 0 ? '▲' : '▼'}${Math.abs(d)}</i>` : ''}</div>
+          <div class="dl-n"><b>${on ? '<span class="text-amber-500">★</span> ' : ''}${esc(e.name)}</b><small><span class="${POS[e.pos].txt} font-bold">${e.pos}</span>${z.sc ? ` · ${esc(z.sc)}` : e.vet ? ' · veteran' : ''}</small>${tier ? `<span class="dl-p ${tier}">${esc(e.tier)}</span>` : ''}</div>
+          <div class="dl-t">${tier ? `<span class="inline-block w-[90px] py-0.5 rounded-lg text-[12px] font-extrabold ${tier}">${esc(e.tier)}</span>` : ''}</div>
+          <div class="dl-k">${pk ? `#${pk}` : '—'}</div>
+          <div class="dl-o"><span class="dl-c${odds ? '' : ' no'}"${odds ? ` style="${hot(e.hit / bc)}"` : ''}>${odds ? `${e.hit}%` : '—'}</span><span class="dl-b"><i style="width:${e.hit || 0}%;${odds ? hot(e.hit / bc) : ''}"></i></span></div>
+          <div><span class="dl-c${e.b2 != null ? '' : ' no'}"${e.b2 != null ? ` style="${hot(2 * e.b2 / top - 1)}"` : ''}>${e.b2 != null ? e.b2.toFixed(1) : '—'}</span></div>
+          <div class="dl-k">${gone ? gone.label : p != null ? pct(p) : '—'}</div></div>`; };
+      const cleanHead = () => `<div class="dl-h"><span>#</span><span>Prospect</span><span class="dl-t">Tier</span><span>${nflReal(M.season) ? 'Pick' : 'Proj pick'}</span><span>B2S odds</span><span>Proj B2S</span><span>${there ? `There at ${there.label}` : 'There'}</span></div>`;
+      const CLEAN = !CTX.vetPool || OPT.who !== 'VET';
+      rail.innerHTML = `<div class="flex items-baseline gap-2"><h2 class="text-sm font-extrabold">${CLEAN && DLON ? 'Draft list' : 'Best available'}</h2><span class="text-xs text-slate-500">${list.length}${OPT.pos !== 'ALL' ? ' ' + OPT.pos : ''}</span></div>
+        ${CLEAN ? `<p class="text-[12px] text-slate-600 dark:text-slate-300 mt-0.5">${DLON ? '<b>Take the top name left.</b> The arrow is how far that is from where the market has him.' : 'The market’s order.'}</p><details class="mt-1"><summary class="cursor-pointer text-[11px] font-semibold text-sky-700 dark:text-sky-300 py-1">What the columns mean, and how the list has done</summary>` : ''}<div data-rknote class="text-[10.5px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">${OPT.sort === 'list' ? dlNote(M, PL) : OPT.sort === 'odds' ? 'Sorted by hit odds; # is still the market rank' : OPT.sort === 'b2s' ? 'Sorted by "proj", the projected best two of Years 1–3 (QB: the best one; PPR PPG); # is still the market rank. Handy for telling late picks apart; as a draft order it tested no better than the market. No projection goes last' : `Ranked by ${esc(basis)}`}${OPT.sort === 'list' && PL.dl ? '' : '. '}${!BETA ? 'The hit odds haven\'t loaded; reload the page to try again.' : `Hit % and proj = Prospects 2.0 ${nflKnown(M.season) && !BFIT ? 'from before the draft (what moves them to his real pick hasn\'t loaded)' : `at the pick he has now${nflReal(M.season) ? '' : M.season === nextSeason() ? ', the big board\'s until the draft' : ''}`}: his best two of Years 1–3 at the mark beside it (QB: one season). ${nflReal(M.season) ? 'A man without a pick has none.' : 'Pending = no 2.0 odds yet, mostly men with no big-board rank.'} With 2+ NFL games he shows his ${mf('rookie.name')} instead, for one season at the mark (RB ${HIT_MARK.RB}+).`} Marks differ by position, so compare odds within a position.</div>${CLEAN ? '</details>' : ''}<div data-dbfeed="${M.season}">${liveLine(M)}</div>
         <div class="flex flex-wrap gap-1 mt-2">${btn('sort', 'market', 'Market')}${dlOff() ? '' : btn('sort', 'list', 'Draft list')}${btn('sort', 'odds', 'Hit odds')}${btn('sort', 'b2s', 'Proj best 2 yrs')}<span class="w-2"></span>${CTX.vetPool ? btn('who', 'ALL', 'Everyone') + btn('who', 'ROOK', 'Rookies') + btn('who', 'VET', 'Veterans') + '<span class="w-2"></span>' : ''}${['ALL', 'QB', 'RB', 'WR', 'TE'].map(p => btn('pos', p, p === 'ALL' ? 'All' : p)).join('')}</div>
         ${CTX.vetPool ? '<p class="mt-1.5 text-[10.5px] text-slate-500 dark:text-slate-400">This league drafts unrostered veterans too: everyone valued and not on a roster here is in the pool (rosters as of the hub\'s last sync; players dropped mid-draft appear after the next sync).</p>' : ''}
         ${OPT.sort === 'b2s' && OPT.pos === 'ALL' ? '<p class="mt-1.5 text-[10.5px] leading-snug rounded bg-amber-50 dark:bg-amber-500/10 text-amber-800 dark:text-amber-200 px-2 py-1">A point a game means different things by position (QBs score more; TEs get +0.5 a catch). Pick a position to compare like with like.</p>' : ''}
@@ -1300,7 +1330,7 @@
         ${DLON ? dlNext(PL, there) : ''}
         <div class="mt-2">
           ${starred.length ? `<div class="text-[10.5px] font-bold uppercase tracking-wide text-amber-600 dark:text-amber-400 mt-1">★ Your targets (${starred.length})</div><div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-x-5">${starred.map(row).join('')}</div><div class="text-[10.5px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 mt-2">Everyone else</div>` : '<p class="text-[10.5px] text-slate-500 dark:text-slate-400 mb-1">☆ Star 4–6 targets to pin them here (saved for this league).</p>'}
-          ${shown.length ? `<div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-x-5">${shown.map(row).join('')}</div>` : `<div class="text-xs text-slate-500 py-3">${PL.size ? 'Everyone in the pool has been drafted.' : `No ${M.season} player list yet. Prospects come from the Prospects tab; drafted players appear as picks are made.`}</div>`}
+          ${shown.length ? `${CLEAN ? `<div class="dl-list">${cleanHead()}${shown.map(clean).join('')}</div>` : `<div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-x-5">${shown.map(row).join('')}</div>`}` : `<div class="text-xs text-slate-500 py-3">${PL.size ? 'Everyone in the pool has been drafted.' : `No ${M.season} player list yet. Prospects come from the Prospects tab; drafted players appear as picks are made.`}</div>`}
           ${list.length > shown.length ? `<button data-opt="more" class="mt-2 w-full text-xs font-semibold py-1 rounded-md bg-slate-100 dark:bg-slate-800">Show all ${list.length}</button>` : ''}</div>`;
     }
     // next open pick for the highlighted team (or you), who's likely left, tier runout and what waiting costs, from the odds above
