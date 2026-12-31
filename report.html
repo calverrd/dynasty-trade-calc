@@ -322,9 +322,8 @@
       const tk = (ART.takeaways || []).map((t, i) => `<div class="take"><div class="hd"><h3>${i + 1}. ${esc(t.h)}</h3>${pill(t.tag)}</div>${(t.p || []).map(x => `<p>${esc(x)}</p>`).join('')}</div>`).join('');
       return `<section class="card art"><div class="xs mute" style="font-weight:700;text-transform:uppercase;letter-spacing:.05em">Week ${ED.week} column</div><h2>${esc(ART.title)}</h2><p class="dek">${esc(ART.dek || '')}</p>${ART.auto ? `<p class="hint">Written automatically from this week's numbers and Sleeper's injury list; it does not read the news. The rates quoted are this report's own grades on ${esc(String((ED.graded || {}).seasons || '2016–2025').replace(/(\d{4})-(\d{4})/g, '$1–$2'))}. The starter odds (top-24 RB or WR, top-12 TE, over the next five weeks or the weeks left) were fitted on 2016–2021 risers and fallers and tested on 2022–2025: in most ranges they were within 10 points of what happened, and off by up to 16 in the worst. They aren't given with two weeks or fewer left, where they run low.</p>` : ''}${tk}</section>`;
     }
-    // (Dec 23) a riser the column wrote nothing about: WATCH when his role is still small, the column's own line (write_column.py: expect
-    // next under 8; NUMBERS.md N44), as Scout and the player card (index.html riserCall). Nothing for the rest, or for a hurt one
-    const upTag = (m, dir, note) => (note ? note.tag : dir === 'up' && !HURT(m) && (Number(m.exp) || 0) < 8 ? 'WATCH' : '');
+    // a riser the column wrote nothing about gets no tag (Dec 31 2026: no WATCH for a small role any more, NUMBERS.md N44)
+    const upTag = (m, dir, note) => (note ? note.tag : '');
     function moverCard(m, dir) {
       const note = ART && ART.notes && ART.notes[m.n], col = dir === 'up' ? 'var(--up)' : 'var(--dn)';
       const lo = Math.min(m.was, m.now), hi = Math.max(m.was, m.now);
@@ -405,7 +404,7 @@
     st.mv = 'up'; st.hc = 'hot'; st.sc = 'i10';
     const N_TAG = { UPGRADE: 't-up', BUY: 't-up', DOWNGRADE: 't-dn', DROP: 't-dn', OUT: 't-dn', SELL: 't-dn', 'SELL-LEAN': 't-dn', 'SELL HIGH': 't-am', WATCH: 't-am', 'WAIT A GAME': 't-am', HOLD: '', INJURY: 't-vi' };
     // WATCH on a riser whose newest game fell off is Scout's "WAIT A GAME" (same signal, same words); other WATCH tags
-    // (a small role, an under-half-snaps faller) stay WATCH
+    // (an under-half-snaps faller; a small role in an edition written before Jan 2027) stay WATCH
     const nTagOf = (t, m) => (t === 'WATCH' && m && m.late && m.late.off ? 'WAIT A GAME' : t);
     const nTag = (t, m) => { const x = nTagOf(t, m); return x ? `<span class="n-tag ${N_TAG[x] || ''}">${esc(x)}</span>` : ''; };
     const nPos = p => (p ? `<span class="n-pos ${esc(p)}">${esc(p)}</span>` : '');

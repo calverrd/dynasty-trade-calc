@@ -219,7 +219,7 @@ Non-weekly leads (young TE paid competition, contracts_lab) stay. See REGISTER.
 
 ## 8. Advice signals (Fable's sixth review, Dec 20)
 Done Dec 20 on main (15e7b96, awaiting Gemini): the tag records count players once, say they're in-sample and name
-their sources; csell_ir has no percentage; cbuy_top12 is too few to grade; rbuy_ir and rsell_gap are not shown to beat
+their sources; csell_ir has no percentage; cbuy_top12 is too few to grade; rbuy_ir and rsell_gap (both off from `cuts-january` on) are not shown to beat
 a coin flip; the starter odds say "if he plays"; Streamers quotes 2026's 29%.
 
 Before January (re-grades, no new looks):

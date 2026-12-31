@@ -32,3 +32,21 @@ first, and points say something about next month too. 60%.
 **Not shown by this:** whether anyone could still add these men that week (no old rosters), nor trade value.
 **Where I'd look hardest for my own error:** the free-agent pool is a stand-in; back-to-back weeks list the same men, so weeks aren't
 independent (that is why seasons are drawn, and 15 is few); xFP reaches the page a week late and here it doesn't.
+
+## Result (one run, Dec 31 2026; out/run.txt)
+15 seasons, 2011-2025, 600 position-weeks, the first 5 of each list, points a team game over the next four weeks (a missed game counts 0), full PPR.
+
+| Look | Difference | 97.5% range | Better in | Rule |
+|---|---|---|---|---|
+| 1. xFP list (B) against today's WOPR list (A), receivers and tight ends | +0.06 a game | -0.39 to +0.51 | 9 of 15 | **B takes A's place** |
+| 2. Most xFP, no line (C) against B, all four positions | +0.28 | -0.11 to +0.69 | 9 of 15 | **Doesn't pass: the line stays** |
+
+So the button opens on xFP a game at every position, and nothing about the list gets worse. It gets no better either: the men differ (four or
+five in ten are the same) and score alike. My guess on look 1 was right and on look 2 it wasn't: the lean is the way I said, but the range holds 0. Most points (D)
+is no better than B (-0.20 [-0.77, +0.38]). In the deep pool all of it is within 0.05 a game.
+
+What the list is worth, for scale: its first 5 score 6.1 (backs) to 8.6 (quarterbacks) a game, against 5.03 for every free agent with enough usage. That is a
+picked five against everybody, not a test that was filed.
+
+**Where I'd look hardest for my own error:** the ranges draw 15 seasons; 9 of 15 is what a coin gives. "Level" here means "not shown to be worse",
+by up to 0.39 a game. The free agents are a rule of thumb (points so far), not old rosters. No other form is to be tried on these seasons.

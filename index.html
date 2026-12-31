@@ -302,7 +302,7 @@
        with padding and a matching negative margin, so the cards don't get taller. */
     @media (max-width: 639.98px) {
       html.nl #view-league details > summary { padding-block: max(0px, calc((44px - 1lh) / 2)); }
-      html.nl #view-league :is([data-mu-week], [data-mu-refresh], [data-mu-all], [data-useadj], [data-thopen]) { min-height: 44px; min-width: 44px; }
+      html.nl #view-league :is([data-mu-week], [data-mu-refresh], [data-mu-all], [data-thopen]) { min-height: 44px; min-width: 44px; }
       html.nl #tradeHistoryBox button[data-player] { padding-block: 14px; margin-block: -14px; }
     }
     /* ---- Scout tab, New look (Dec 8, Gemini's design): a "for my team this week" strip, four sub-tabs, flat signal cards
@@ -445,7 +445,7 @@
             <input id="blendSlider" type="range" min="0" max="100" step="5" value="50" class="w-16 accent-blue-600 cursor-pointer" />
           </label>
           <span class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] font-medium text-[#5d6672] dark:text-[#98a2ae]">
-            <label class="flex items-center gap-1.5" title="Value adjustment for the side giving up the better single asset. ×1.00 = KeepTradeCut's setting, 0 = off. Auto keeps KTC at its own ×1.00; FC (from ×0.15) and Blend (from ×0.50) move toward your league's recent trades as more uneven trades come in. Blend's Auto never goes below ×0.40 (×0.50 in leagues that start 8 or fewer).">
+            <label class="flex items-center gap-1.5" title="Value adjustment for the side giving up the better single asset. ×1.00 = KeepTradeCut's setting, 0 = off. Standard is KTC ×1.00 and FantasyCalc ×0.15, the same in every league: leagues don't have a price of their own.">
               <span>Value adj. <strong id="adjLbl" class="text-[#111827] dark:text-white">×1.00</strong></span>
               <input id="adjSlider" type="range" min="0" max="1.5" step="0.05" value="1" class="w-16 accent-blue-600 cursor-pointer" />
             </label>
@@ -854,7 +854,7 @@
       </nav>
       <details class="bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl px-4 py-3 text-xs sm:text-sm">
         <summary class="cursor-pointer font-bold">How to use this tab</summary>
-        <ul class="list-disc pl-5 mt-2 space-y-1.5 text-[#3d4652] dark:text-[#c3cad3] leading-relaxed"><li><strong>Draft order:</strong> the strip projects the next rookie draft, or shows the order once it's set on Sleeper. Choose whether your league orders it by standings or by Max PF; it's saved per league and sets every pick's Early / Mid / Late value and odds.</li><li><strong>Sell windows on your roster:</strong> your players at the age where production usually drops, with the contenders weakest at that position as likely buyers.</li><li><strong>Value rank:</strong> the rank is total roster value, players plus picks; click any column to sort. Position columns rank each team's value at that spot; Fit scores how well a team's surpluses match your needs (it wasn't shown to pick the best partner: How it works, Report card); Max PF and Win Now show who's actually strong this season.</li><li><strong>Find a partner:</strong> filter to Contenders, Rebuilders or teams with next year's 1st, then tap <strong>Trade →</strong> to open the calculator against that team.</li><li><strong>Playoff odds:</strong> simulates the rest of the regular season. Selling a veteran? Ask the teams on top first: in 2,373 real trades of older players for youth or picks, the teams that finished in the top third bought the most.</li><li><strong>Team timeline:</strong> ages every team's Win Now lineup 1 and 2 years forward on historical production curves, to show whose window is closing and who is a year away (current rosters only).</li><li><strong>Pick ownership:</strong> who holds extra or missing picks for the next three drafts.</li><li><strong>Trade history</strong> at the bottom grades every trade in the league at today's values, so you can see who tends to win deals.</li></ul>
+        <ul class="list-disc pl-5 mt-2 space-y-1.5 text-[#3d4652] dark:text-[#c3cad3] leading-relaxed"><li><strong>Draft order:</strong> the strip projects the next rookie draft, or shows the order once it's set on Sleeper. Choose whether your league orders it by standings or by Max PF; it's saved per league and sets every pick's Early / Mid / Late value and odds.</li><li><strong>Sell windows on your roster:</strong> your players at the age where production usually drops, with the contenders weakest at that position as likely buyers.</li><li><strong>Value rank:</strong> the rank is total roster value, players plus picks; click any column to sort. Position columns rank each team's value at that spot; Fit says what each side has extra that the other is short of (it wasn't shown to pick the best partner: How it works, Report card); Max PF and Win Now show who's actually strong this season.</li><li><strong>Find a partner:</strong> filter to Contenders, Rebuilders or teams with next year's 1st, then tap <strong>Trade →</strong> to open the calculator against that team.</li><li><strong>Playoff odds:</strong> simulates the rest of the regular season. Selling a veteran? Ask the teams on top first: in 2,373 real trades of older players for youth or picks, the teams that finished in the top third bought the most.</li><li><strong>Team timeline:</strong> ages every team's Win Now lineup 1 and 2 years forward on historical production curves, to show whose window is closing and who is a year away (current rosters only).</li><li><strong>Pick ownership:</strong> who holds extra or missing picks for the next three drafts.</li><li><strong>Trade history</strong> at the bottom grades every trade in the league at today's values, so you can see who tends to win deals.</li></ul>
       </details>
       <!-- 2027 Draft Order Strip -->
       <div class="bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-4 space-y-2.5">
@@ -889,7 +889,7 @@
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
           <div>
             <h2 class="text-sm font-bold">League Value Rankings &amp; Trade Partner Matcher</h2>
-            <p class="text-xs text-[#5d6672] dark:text-[#98a2ae]">Rank (#) = total roster value today, players plus picks (the active value source), highest first: a value rank, not a record or strength-of-schedule rank. Auto-tagged by Contender/Rebuild status, weakest starting position, and next-draft 1st ownership. QB–TE columns rank each team's value at that position; QB–TE and Max PF are shaded red → yellow → green from lowest to highest in the league. Age is value-weighted (blue = youngest quarter, amber = oldest). Fit (0–100) scores how well a team's surpluses and needs complement yours; "you→WR" means you can send them WR value they lack. Max PF is what each team's best possible lineup scored; it shows true strength better than record. Win Now ranks each team's best lineup by FantasyCalc redraft (this-season) value, so rosters stacked with future value don't look like contenders. Young Core is the other side: expected hits among Years 0–3 players and rookie picks (sum of their projected hit odds; a Year 1–3 player who already had a hit season counts as 1; small number = players counted). Click a column header to sort, or a row to expand.</p>
+            <p class="text-xs text-[#5d6672] dark:text-[#98a2ae]">Rank (#) = total roster value today, players plus picks (the active value source), highest first: a value rank, not a record or strength-of-schedule rank. Auto-tagged by Contender/Rebuild status, weakest starting position, and next-draft 1st ownership. QB–TE columns rank each team's value at that position; QB–TE and Max PF are shaded red → yellow → green from lowest to highest in the league. Age is value-weighted (blue = youngest quarter, amber = oldest). Fit says what each side has extra that the other lacks: "you→WR" means you can send them WR value they're short of. It isn't a ranking of partners. Max PF is what each team's best possible lineup scored; it shows true strength better than record. Win Now ranks each team's best lineup by FantasyCalc redraft (this-season) value, so rosters stacked with future value don't look like contenders. Young Core is the other side: expected hits among Years 0–3 players and rookie picks (sum of their projected hit odds; a Year 1–3 player who already had a hit season counts as 1; small number = players counted). Click a column header to sort, or a row to expand.</p>
             <button type="button" data-tpmore="league" aria-expanded="false" class="tp-only tp-link"><span class="tp-a">All columns</span><span class="tp-b">Fewer columns</span></button>
           </div>
           <div id="leagueFilterBar" class="inline-flex flex-wrap rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] overflow-hidden text-xs bg-[#f6f7f9] dark:bg-[#0f1216]">
@@ -914,7 +914,7 @@
                 <th class="py-2 px-1.5 text-center cursor-pointer select-none hover:text-blue-600" data-lsort="posWR" title="Sort by WR rank (value of WRs on roster)">WR<span class="lsort-arrow"></span></th>
                 <th class="py-2 px-1.5 text-center cursor-pointer select-none hover:text-blue-600" data-lsort="posTE" title="Sort by TE rank (value of TEs on roster)">TE<span class="lsort-arrow"></span></th>
                 <th class="hidden sm:table-cell py-2 px-1.5 text-center cursor-pointer select-none hover:text-blue-600" data-lsort="age" title="Value-weighted roster age (players only)">Age<span class="lsort-arrow"></span></th>
-                <th class="py-2 px-1.5 text-center cursor-pointer select-none hover:text-blue-600" data-lsort="fit" title="How well this team's needs and surpluses complement yours (0-100). Read it for who needs what: replayed on past summers, it wasn't shown to pick the partner whose trades helped most (How it works, Report card)">Fit<span class="lsort-arrow"></span></th>
+                <th class="py-2 px-1.5 text-center" title="What each side has extra that the other is short of: you→RB means your backs fill their thin spot, WR→you means their receivers fill yours. It isn't a ranking of partners: replayed on past summers, a score made from it wasn't shown to pick the partner whose trades helped most (How it works, Report card)">Fit</th>
                 <th class="py-2 px-1.5 text-right cursor-pointer select-none hover:text-blue-600" data-lsort="now" title="Win-now: best starting lineup by FantasyCalc redraft (this-season) value. Separates real contenders from rosters full of future value.">Win Now<span class="lsort-arrow"></span></th>
                 <th class="py-2 px-1.5 text-right cursor-pointer select-none hover:text-blue-600" data-lsort="young" data-mf title="Young core: expected hits among Years 0–3 players and rookie picks = the sum of their projected hit odds ({rookie.name}, else pre-draft odds; picks: Hit share at the slot). A Year 1–3 player who already had a hit season counts as 1 (Dec 14). Future strength, beside Win Now's this-season strength.">Young Core<span class="lsort-arrow"></span></th>
                 <th class="py-2 pr-2 text-right hidden sm:table-cell cursor-pointer select-none hover:text-blue-600" data-lsort="picks" title="Sort by draft pick value">Picks<span class="lsort-arrow"></span></th>
@@ -1202,7 +1202,7 @@
         <ul class="space-y-1.5 text-[#3d4652] dark:text-[#c3cad3] leading-relaxed">
           <li><b>Values</b> blend KeepTradeCut and FantasyCalc (KTC share on the slider), refreshed every morning, and adjusted to your league's format once you sync it.</li>
           <li><b>Trade calculator</b> adds a stud premium so two good players don't automatically beat one great one; within 5% is fair. <b>League</b> shows every roster, playoff odds, pick odds and this week's matchups.</li>
-          <li><b>Stats</b>: Players (every stat in your scoring), Schedule Edge (which matchups are easy, by position, from points allowed), Usage Chart (6 views in one menu; the default, xFP/G vs PPG, puts players scoring below their role under the diagonal).</li>
+          <li><b>Stats</b>: Players (every stat in your scoring), Schedule Edge (which matchups are easy, by position, from points allowed), Usage Chart (5 views in one menu; the default, xFP/G vs PPG, puts players scoring below their role under the diagonal).</li>
           <li><b>Scout &amp; Waivers</b>: injury fill-ins at the top, then buy / sell signals checked on past seasons, movers, depth charts, the waiver scanner and a cheat sheet of every position with who's available.</li>
           <li><b>Weather</b>: this week's live forecasts, game by game from kickoff on, with what each kind of weather has done to fantasy points at every position since 2000, and which of your players are in it.</li>
           <li data-mf><b>Rookies, Profile Buckets, Prospects, Draft Board</b>: rookie usage models and the Prospect Models, for dynasty decisions. Profile Buckets opens with the Prospect Models, with a WR / RB / TE / QB toggle: every player drafted since 2011, tiered by his odds of a big season (WRs: draft capital, early declare, early breakout; RBs: draft capital and reception share; TEs: draft capital and weight, with receiving-yard share added for {prospect.elite.TE}+, 1.5 TEP; QBs: draft capital and college rushing-yard share, typed Konami / Scramble / Pocket).</li>
@@ -1232,7 +1232,7 @@
         <details class="rounded-lg border border-[#e3e6eb] dark:border-[#2a3039] px-3 py-2">
           <summary class="cursor-pointer font-bold">Show the math</summary>
           <ul class="list-disc pl-5 mt-2 space-y-1.5 text-[#3d4652] dark:text-[#c3cad3] font-mono text-[11px] leading-relaxed">
-            <li>Auto adj: KTC 1.00, in every league. FC = 0.15 + (league fit − 0.15) × uneven ÷ (uneven + 25). Blend on Auto grades its KTC and FC legs at each source's own factor. Blend's own Auto factor (0.50 start, moved toward Blend's own fit, never below 0.40, or 0.50 in leagues that start 8 or fewer) sets the 2-year value on Blend: the card's Hold read and 2-year line, and the Finder's Hold. Set by hand, the slider's one value grades both legs and the 2-year value.</li>
+            <li>Value adj, standard: KTC 1.00, FC 0.15, the same in every league. Blend grades its KTC and FC legs at each source's own factor; its own 0.50 sets the 2-year value on Blend: the card's Hold read and 2-year line, and the Finder's Hold. Set by hand, the slider's one value grades both legs and the 2-year value.</li>
             <li>Value adjustment: each asset's raw adjustment grows faster than its value (≈10% of value for depth, up to ≈42% for the best player); the credit is figured for the side holding the best single player, even when its raw total is the smaller one, and sized to the extra the other side would need to add; when the other side's package is the more consolidated one, the credit goes to that side instead.</li>
             <li>Spread % = (KTC − rank-matched FC) ÷ max(KTC, FC) × 100. Blank under 1,000 or when only one source lists him.</li>
             <li>Fair squeeze: gap z (%) inside ±Fair scores z × 0.3; beyond it, sign(z) × (|z| − 0.7 × Fair).</li>
@@ -1607,7 +1607,7 @@
       src: 'blend',
       w: 50,
       adj: 1.0,   // value-adjustment strength (replaces the old per-asset stud exponent)
-      adjAuto: true, // Auto: source default shrunk toward this league's fit (see autoAdjFor)
+      adjAuto: true, // each source at its own standard setting (ADJ_OWN); false = the slider was moved by hand
       fair: 5,    // % gap still graded Fair
       theme: 'system',
       tab: 'calc',
@@ -2546,7 +2546,7 @@
         const num = (v, lo, hi) => typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : null;   // the sliders' own ranges
         if (['ktc', 'fc', 'blend'].includes(raw.src)) st.src = raw.src;
         if (num(raw.w, 0, 100) !== null) st.w = num(raw.w, 0, 100);
-        // Older saves have no adjAuto key: they move to Auto (a manual setting is kept only once the slider is dragged again)
+        // Older saves have no adjAuto key: they move to the standard (a manual setting is kept only once the slider is dragged again)
         if (num(raw.adj, 0, 1.5) !== null && raw.adjModel === 'ktc' && raw.adjAuto === false) { st.adj = num(raw.adj, 0, 1.5); st.adjAuto = false; }
         if (num(raw.fair, 2, 15) !== null) st.fair = num(raw.fair, 2, 15);
         if (['light', 'dark', 'system'].includes(raw.theme)) st.theme = raw.theme;
@@ -2610,7 +2610,6 @@
     function applyActiveLeagueConfig() {
       ME = activeLeague.me || '';
       try { renewDraw(); } catch (e) { /* before the page is up */ }
-      loadAutoFit();
       applyAutoAdj();
       const titleEl = document.getElementById('headerTitle');
       const subEl = document.getElementById('headerSubtitle');
@@ -2808,16 +2807,14 @@
     // blend weight (each normalized to its own top value), so a Blend verdict always lands between the
     // KTC and FC verdicts. Mixing asset values first could put it outside them, because FC is
     // rescaled onto KTC's curve and the value adjustment is non-linear.
-    function evalIds(aIds, bIds, mode, strength, given) {
+    function evalIds(aIds, bIds, mode, strength) {
       mode = mode || st.src;
       if (mode !== 'blend') {
         const mv = modeValues(mode);
         return evalValues(aIds.map(i => (i != null && mv.vals[i]) || 0), bIds.map(i => (i != null && mv.vals[i]) || 0), strength, mv.max);
       }
-      // Auto: each leg at its own source's Auto strength (KTC ×1.00-ish, FC ×0.15-ish), so Blend always lands between the
-      // KTC and FC verdicts shown beside it. A hand-set slider applies the one strength to both legs.
-      const autoLegs = st.adjAuto && !given && (strength == null || Math.abs(strength - srcAdj('blend')) < 1e-9);   // given: a sweep value (calibrateAdj) is used as it is. (Dec 24) Without it, the one step
-      // of the sweep that equals Blend's own Auto value was graded on the Auto legs instead: League C's best fit read ×0.50, and it's about ×0.30
+      // Each leg at its own source's strength (KTC ×1.00, FC ×0.15), so Blend always lands between the KTC and FC verdicts shown beside it. A hand-set slider applies the one strength to both legs.
+      const autoLegs = st.adjAuto && (strength == null || Math.abs(strength - srcAdj('blend')) < 1e-9);
       const kS = autoLegs ? srcAdj('ktc') : strength, fS = autoLegs ? srcAdj('fc') : strength;
       return blendOnRows(mixEvals(evalIds(aIds, bIds, 'ktc', kS), evalIds(aIds, bIds, 'fc', fS)), aIds, bIds);
     }
@@ -3112,7 +3109,7 @@
         const { rows } = getLeaguePartnerProfiles();
         const fit = computeFit(rows);
         const teams = {};
-        rows.forEach(r => { teams[r.o] = { n: r.t.n, me: r.o === ME, arch: r.arch.label, fit: fit[r.o] ? fit[r.o].score : null, send: fit[r.o]?.send || null, recv: fit[r.o]?.recv || null }; });
+        rows.forEach(r => { teams[r.o] = { n: r.t.n, me: r.o === ME, arch: r.arch.label, send: fit[r.o]?.send || null, recv: fit[r.o]?.recv || null }; });
         const players = {};
         const playersPos = {};   // Profile Buckets: the same owners by position, so namesakes at other positions don't collide
         Object.entries(OWN).forEach(([pid, o]) => { const p = P[pid]; if (p && !p.pick) { players[normName(p.name)] = o; playersPos[`${p.pos}|${normName(p.name)}`] = o; } });
@@ -3970,8 +3967,7 @@
         SLOT_BY_RID = slotByRosterId;
         RID_TO_KEY = rosterIdToKey;
         if (TH_LID !== activeLeague.id) st.thFilter = 'ALL';   // (Dec 14, Gemini) a new league starts on every manager's trades
-        TRADE_HISTORY = null; TH_BAD = 0; PLAYOFF.failed = 0; // re-load for the newly synced league (in the background when Auto is on)
-        loadAutoFit();
+        TRADE_HISTORY = null; TH_BAD = 0; PLAYOFF.failed = 0; // re-load for the newly synced league
         applyAutoAdj();
         owners = Object.keys(T).sort((a, b) => T[a].n.localeCompare(T[b].n)); TEAMS_LID = owners.length ? lid : null;
         if (!owners.length && lid) SYNC_FAILED = rRes.ok ? 'other' : 'sleeper';   // the values came, the rosters didn't
@@ -4033,7 +4029,7 @@
         else if (!isAuto || (kept && kept.say)) toast(!lid ? 'Player values are up to date.' : owners.length ? `Synced ${activeLeague.name}!` : `${activeLeague.name} didn't load. Player values are up.`);
         pageDay(); if (lid) renewAsk(activeLeague, users);
         loadHistory().then(() => { if (HISTORY) all(); });
-        if (st.adjAuto || st.tab === 'league') loadTradeHistory();   // (Dec 14) the League tab's list too, with Auto off
+        if (st.tab === 'league') loadTradeHistory();
       } catch (err) {
         console.error('Sync error:', err);
         if (run !== SYNC_RUN) return;   // a newer load has the page
@@ -4727,36 +4723,18 @@
           ${in2 != null ? `<div class="text-right shrink-0" title="His value in about 2 years from the age curve (share of today's value kept 2 years out, by position and age; DynastyProcess consensus history, players worth 3,000+)">${pmnLbl('Est. in 2 yrs')}<div class="pmn-mono text-sm font-extrabold mt-0.5">${fmt(in2)}</div></div>` : ''}
         </div>`;
     }
-    // (Dec 22, card audit; owner: 11 cards had a SELL badge over a contender BUY, "if both are right, the card should say why") each call on the
-    // card answers its own question. When two point opposite ways, one line says what each is about; only the ones that disagree are named.
-    // Words that hold all year: the SELL odds are for the year after the PPG season (2027 from one September to the next), so it names the year.
-    function pmnWhyBoth(p, t, sig) {
-      const si = sellInfo(p), has = k => (sig || []).some(x => x[0].startsWith(k)), own = [], tiles = [];   // [direction, its name, the question it answers]
-      if (si && si.flag) own.push(['SELL', 'SELL badge', `${PPG_SEASON + 1}, by his age`]);
-      if (has('ROLE RISER · BUY')) own.push(['BUY', 'Role riser', 'his trade value over the next six weeks']);
-      // (Dec 23, review) it said "his trade value usually beats similar players'" with no look at the record. It quotes the edition's own number now, and only
-      // while more than half of them gained: on half or fewer, or with no record, a hot call says nothing about his value, so nothing here needs explaining
-      const hb = Number(((sig || []).find(x => x[0].startsWith('RUNNING HOT')) || [])[3]) || 0;
-      if (hb > 50) own.push(['BUY', 'Running hot', `his points may dip, but ${hb}% like him gained on similar players' trade values`]);
-      if (has('RUNNING COLD')) own.push(['SELL', 'Running cold', 'his trade value over the next six weeks']);
-      // a HOLD under a SELL badge reads as a disagreement too
-      if (t && (t.c !== 'HOLD' || (si && si.flag))) tiles.push([t.c === 'HOLD' ? 'BUY' : t.c, `Contender ${t.c}`, 'win-now points for his price']);
-      if (t && t.r !== 'HOLD') tiles.push([t.r, `Rebuild ${t.r}`, "what he'll be worth later"]);
-      // Contender against Rebuild alone needs no line: the two tiles are the two answers
-      const L = [...own.filter(o => [...own, ...tiles].some(x => x[0] !== o[0])), ...tiles.filter(x => own.some(o => o[0] !== x[0]))];
-      if (L.length < 2) return '';
-      return `<div class="text-[11px] ${PMN_MUT} leading-snug" data-pmnwhy="${L.length}"><strong class="text-[#14181d] dark:text-[#f3f5f7]">${L.length === 2 ? 'Both can be right.' : 'These can all be right.'}</strong> ${L.map(x => `${esc(x[1])}: ${esc(x[2])}.`).join(' ')}</div>`;
-    }
+    // (Dec 22, card audit; owner: 11 cards had a SELL badge over a contender BUY, "if both are right, the card should say why".) Dec 31 2026, the
+    // owner's yes to the accuracy list: the line that explained it is gone, and each call names its own time frame instead (the SELL badge and
+    // the Scout signals name theirs already), so two calls that differ read as answers to two questions
     function pmnStratPanel(p) {
       const m = !p.pick ? strategyTagMap() : null, t = m && m.get(p.id);
       if (!t) return '';
       const cls = x => x === 'BUY' ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30' : x === 'SELL' ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30' : 'bg-[#e9ecf0] dark:bg-[#232933] text-[#697480] dark:text-[#98a3af] border-[#d6dbe3] dark:border-[#2e3540]';
-      const tile = (l, x) => `<div class="pmn-tile px-3 py-2 flex items-center justify-between gap-2"><span class="pmn-lbl">${l}</span><span class="px-2 py-0.5 rounded-md border text-[11px] font-extrabold ${cls(x)}">${x}</span></div>`;
+      const tile = (l, when, x) => `<div class="pmn-tile px-3 py-2 flex items-center justify-between gap-2"><span class="min-w-0"><span class="pmn-lbl block">${l}</span><span class="block text-[10.5px] ${PMN_MUT}">${when}</span></span><span class="px-2 py-0.5 rounded-md border text-[11px] font-extrabold ${cls(x)}">${x}</span></div>`;
       const trC = t.kc ? stratTrack(t.kc) : '', trR = t.kr ? stratTrack(t.kr) : '';
       return `<div class="pmn-panel p-3.5 space-y-2">
           <div class="flex items-center justify-between">${pmnLbl('Strategy call')}<span class="px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-800 dark:text-amber-300 text-[9.5px] font-bold">BETA</span></div>
-          <div class="grid grid-cols-2 gap-2">${tile('Contender', t.c)}${tile('Rebuild', t.r)}</div>
-          ${pmnWhyBoth(p, t, pmnSignalList(p))}
+          <div class="grid grid-cols-2 gap-2">${tile('Contender', seasonDone() ? 'next season' : 'this season', t.c)}${tile('Rebuild', 'value in a year', t.r)}</div>
           <details class="text-[11px] ${PMN_MUT}"><summary class="pmn-h44 flex items-center font-semibold select-none">Reasons &amp; track record</summary>
             <div class="mt-1 space-y-1.5 leading-relaxed">
               <div><strong class="text-[#14181d] dark:text-[#f3f5f7]">Contender:</strong> ${esc(t.whyC)}${trC ? `<div class="text-[10.5px] opacity-80">${esc(trC)}</div>` : ''}</div>
@@ -4779,23 +4757,23 @@
       const onList = L => (L || []).find(r => { const n = Array.isArray(r) ? r[0] : r.n, pos = Array.isArray(r) ? r[1] : r.pos; return pos === p.pos && (normName(n) === normName(p.name) || aliasKey(n) === aliasKey(p.name)); });
       if (R) {
         const u = onList(R.up), h = onList(R.hot), c = onList(R.cold);
-        // (Dec 22, card audit) Scout's call for a riser (riserCall: the report's own HOLD / WATCH first, an IR riser isn't a buy), not this card's
-        // own rule: 4 of 15 risers read BUY or WAIT A GAME here and WATCH or HOLD on Scout. Out / Doubtful / IR: no points number, as Scout
+        // (Dec 22, card audit) Scout's call for a riser (riserCall: the report's own HOLD first, an IR riser isn't a buy), not this card's
+        // own rule: 4 of 15 risers read BUY or WAIT A GAME here and another word on Scout. Out / Doubtful / IR: no points number, as Scout
         const LG = R.graded && R.graded.late, ul = u ? rptLateTxt(u) : '', call = u ? riserCall(u, p) : '', sit = u ? String(injNow(p) || '') : '';
         const wkT = `Weekly Report Week ${R.recap}: `, role = u ? `${wkT}role ${Math.round(u.was)} → ${Math.round(u.now)}, ${INJ_OUT_WK.test(sit) ? `${sit.split(' ')[0]} now` : `expect ${u.exp != null ? u.exp.toFixed(1) : '—'} PPG next`}` : '';
         if (call === 'WAIT A GAME' && LG) out.push(['ROLE RISER · WAIT A GAME', `${role}. ${ul}. Only ${LG.off_beat}% of risers whose newest game fell off like that gained on similar players' trade values over six weeks, against ${LG.clean_beat}%${VG ? ` (${VG.seasons})` : ''}`, 'amber']);
         else if (call === 'INJURY') out.push(['ROLE RISER · INJURY', `${role}, so he isn't a buy while he's out`, 'down']);
-        else if (call && call !== 'BUY') out.push([`ROLE RISER · ${call}`, `${wkT}${rptNoteTxt(u) || role.slice(wkT.length) + '.'}${call === 'WATCH' ? ' Still a small role, so the report says watch, not buy.' : ''}`, 'amber']);
+        else if (call && call !== 'BUY') out.push([`ROLE RISER · ${call}`, `${wkT}${rptNoteTxt(u) || role.slice(wkT.length) + '.'}`, 'amber']);
         else if (u) out.push(['ROLE RISER · BUY', `${role}${VG ? `; ${VG.up_beat}% of risers gained on similar players' trade values over six weeks (${VG.up_cheap_beat}% of those valued under ${VG.cheap.toLocaleString()}, ${VG.up_priced_beat}% of pricier ones; ${VG.seasons})` : ''}${ul ? `. ${ul}` : ''}`, 'up']);
-        if (h) out.push(['RUNNING HOT · HOLD', `${wkT}${h[4].toFixed(1)} PPR PPG on ${aNum(h[5].toFixed(1))}-point PPR workload: plan on fewer points${VG ? `, but don't sell on it (${VG.hot_beat}% gained on similar players' trade values over six weeks)` : ''}`, 'amber', VG ? VG.hot_beat : null]);   // its record goes along: pmnWhyBoth quotes it
+        if (h) out.push(['RUNNING HOT · HOLD', `${wkT}${h[4].toFixed(1)} PPR PPG on ${aNum(h[5].toFixed(1))}-point PPR workload: plan on fewer points${VG ? `, but don't sell on it (${VG.hot_beat}% gained on similar players' trade values over six weeks)` : ''}`, 'amber']);
         if (c) out.push(['RUNNING COLD · SELL-LEAN', `${wkT}${c[4].toFixed(1)} PPR PPG on ${aNum(c[5].toFixed(1))}-point PPR workload${VG ? `; only ${VG.cold_beat}% kept up with similar players' trade values over six weeks` : ''}`, 'down']);
       }
       return out;
     }
     function pmnSignalsPanel(p, onlyIfAny) {
-      const L = pmnSignalList(p), tags = strategyTagMap(), why = tags && tags.get(p.id) ? '' : pmnWhyBoth(p, null, L);   // with a strategy call, the line sits there
+      const L = pmnSignalList(p);
       if (!L.length && onlyIfAny) return '';
-      return `<div class="pmn-panel p-3.5 space-y-2">${pmnLbl('Scout signals')}${L.length ? `<div class="space-y-1.5">${L.map(([k, txt, tone]) => `<div class="flex items-start gap-2 text-[11px]"><span class="shrink-0 px-2 py-0.5 rounded-md font-extrabold text-[10.5px] ${PMN_TONE[tone]}">${k}</span><span class="${PMN_MUT} leading-snug pt-0.5">${esc(txt)}</span></div>`).join('')}</div>${why}` : `<div class="text-xs ${PMN_MUT}">No Scout signals on him right now.</div>`}</div>`;
+      return `<div class="pmn-panel p-3.5 space-y-2">${pmnLbl('Scout signals')}${L.length ? `<div class="space-y-1.5">${L.map(([k, txt, tone]) => `<div class="flex items-start gap-2 text-[11px]"><span class="shrink-0 px-2 py-0.5 rounded-md font-extrabold text-[10.5px] ${PMN_TONE[tone]}">${k}</span><span class="${PMN_MUT} leading-snug pt-0.5">${esc(txt)}</span></div>`).join('')}</div>` : `<div class="text-xs ${PMN_MUT}">No Scout signals on him right now.</div>`}</div>`;
     }
     // the Tate-style line chart: gridlines, soft fill, labeled first / last point
     function pmnCurveSvg(pts, opts = {}) {
@@ -5465,8 +5443,7 @@
         else TH_AGAIN = false;   // back on the league it loaded (A -> B -> A): nothing left to start
       }
       TH_BAD = bad;
-      if (refreshAutoFit()) all(); else renderTradeHistory();
-      if (st.tab === 'about') { try { renderAbout(); } catch (e) {} }   // the Auto pill reads the fit
+      renderTradeHistory();
       syncControls();
     }
     function tradeAssetValue(kind, a) {
@@ -5525,101 +5502,15 @@
     // Twice the Fair setting if that's more, so a strict one can't make an ordinary win look insulting. Blend has no line: it's between the two (scripts/backtests/offer_line; NUMBERS.md N201)
     const REJECT_AT = { ktc: 44, fc: 36 };
     const rejectAt = m => (REJECT_AT[m] ? Math.max(REJECT_AT[m], st.fair * 2) : Infinity);
-    // ---- Auto value adjustment ----
-    // KTC keeps its own x1.00 (J54, below). FantasyCalc (whose steeper curve already prices studs, so it starts near 0) and
-    // Blend (between the two) start from their own default and move toward this league's best fit by
-    // uneven / (uneven + 25): 10 uneven trades = under a third of the way, 25 = half, 75 = three quarters.
-    // Blend's Auto never drops below x0.40, or x0.50 in leagues that start 8 or fewer (fewer starters make studs worth
-    // more, not less; League C's 9 trades alone had pulled it to x0.26, Nov 29).
-    // On Auto, Blend grades a trade with its KTC and FC legs, each at that source's own Auto value (evalIds); Blend's own
-    // value here sets the 2-year value on Blend (the card's Hold read and 2-year line, the Finder's Hold: evalValues).
-    // starts and pull: NUMBERS.md P15 (the owner's setting; Lab 62 tested the start and the owner kept it, Dec 13; the pull
-    // couldn't be tested → R48)
-    const ADJ_PRIOR = { ktc: 1.0, blend: 0.5, fc: 0.15 };
-    // (J54) KTC's stays at its own ×1.00 in every league. A league's trades used to move it, to anywhere from 0.71 to 1.28, and on 330 real leagues that came no closer to what the league paid next (mean miss 1.217 with it,
-    // 1.219 without): leagues don't have a price of their own, and the fit reads low. FantasyCalc's and Blend's own weren't tested and still move (scripts/backtests/league_rate; NUMBERS.md P15)
-    const ADJ_OWN = { ktc: true };
-    const ADJ_SHRINK_N = 25;
-    function adjFloor(src) {
-      if (src !== 'blend') return 0;
-      return ((activeLeague.slots || []).length || 10) <= 8 ? 0.5 : 0.4;
-    }
-    let AUTO_FIT = null; // { league, w, n, uneven, fit: { ktc, fc, blend } } (fit is {} when too few trades)
-    const autoFitKey = () => `dtc_autoadj_${activeLeague.id}`;
-    function loadAutoFit() {
-      AUTO_FIT = null;
-      try { const f = JSON.parse(localStorage.getItem(autoFitKey()) || 'null'); if (f && f.league === activeLeague.id && f.fit) AUTO_FIT = f; } catch (e) {}
-    }
-    function autoAdjFor(src) {
-      const prior = ADJ_PRIOR[src] ?? 1;
-      const f = AUTO_FIT;
-      const fit = !ADJ_OWN[src] && f && f.league === activeLeague.id && (src !== 'blend' || f.w === st.w) ? f.fit[src] : null;
-      const floor = adjFloor(src);
-      if (fit == null) return { k: Math.max(floor, prior), prior, fit: null, uneven: 0, n: f && f.league === activeLeague.id ? f.n : null, floor, floored: false };
-      const u = f.uneven || 0;
-      const k0 = Math.round((prior + (fit - prior) * u / (u + ADJ_SHRINK_N)) * 100) / 100;
-      return { k: Math.max(floor, k0), prior, fit, uneven: u, n: f.n, floor, floored: k0 < floor };
-    }
-    function applyAutoAdj() { if (st.adjAuto) st.adj = autoAdjFor(st.src).k; }
-    // Each source at its own adjustment: on Auto that's the source's own Auto value, on manual the slider for all
-    function srcAdj(m) { return st.adjAuto ? autoAdjFor(m).k : st.adj; }
-    // Fit every source on this league's recent trades (only once trade history is loaded)
-    function refreshAutoFit() {
-      if (!TRADE_HISTORY || TH_BAD) return false;   // nor from part of the list: Sleeper down for a minute had wiped the league's saved fit
-      const at = () => ['ktc', 'fc', st.src].map(m => srcAdj(m).toFixed(4)).join(), before = at();   // KTC's and FantasyCalc's too: the consensus check and Blend read them
-      const cal = calibrateAdj(TRADE_HISTORY.map(gradeTrade));
-      AUTO_FIT = { league: activeLeague.id, w: st.w, n: cal.n, uneven: cal.uneven || 0,
-        fit: cal.best == null ? {} : { ktc: cal.bestK, fc: cal.bestF, blend: cal.bestB } };
-      try { localStorage.setItem(autoFitKey(), JSON.stringify(AUTO_FIT)); } catch (e) {}
-      applyAutoAdj();
-      return at() !== before;
-    }
-    function autoAdjNote() {
-      const a = autoAdjFor(st.src);
-      if (ADJ_OWN[st.src]) return "KTC's own setting, in every league";
-      if (a.fit != null) return a.floored ? `floor ×${a.floor.toFixed(2)}; the fit from ${a.uneven} uneven trade${a.uneven === 1 ? '' : 's'} is lower` : `fit from ${a.uneven} uneven trade${a.uneven === 1 ? '' : 's'}`;
-      if (a.n != null) return 'too few recent trades to fit — source default';
-      return 'source default until league trades load';
-    }
-
-    // Which value-adjustment strength makes this league's recent real trades look fairest?
-    // Only 2-team trades from the last 120 days where every asset still has a value are used
-    // (values are today's, so older trades say more about value changes than about the formula).
-    function calibrateAdj(graded) {
-      const cutoff = Date.now() - 120 * 864e5;   // fit settings (120 days, 4 trades, 0-1.50 by 0.05, median): NUMBERS.md N100
-      const usable = graded.filter(g => g.sides.length === 2 && !g.faabOnly && g.when.getTime() >= cutoff   // (Dec 24) a player for FAAB alone isn't graded, so it isn't fitted either: it read as a 100% gap
-        && g.sides.every(sd => sd.got.length && sd.got.every(a => a.v > 0 || a.pos === 'FAAB')));
-      if (usable.length < 4) return { n: usable.length };
-      const median = arr => { const a = arr.slice().sort((x, y) => x - y); const m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; };
-      // (Dec 11, patch 113; Fable R31-03) the fit uses uneven trades only (like 1-for-2). In a 1-for-1 (or any equal
-      // count) the adjustment only adds to the side that is already ahead, so those trades always look fairest with it
-      // off; counted in, they pulled every league's fit to about x0 (12-team leagues: every trade x0.00, uneven only
-      // x1.30 on KTC). The shrink toward the source default already counted only uneven trades.
-      const fitSet = usable.filter(g => g.sides[0].got.filter(x => x.pos !== 'FAAB').length !== g.sides[1].got.filter(x => x.pos !== 'FAAB').length);
-      if (!fitSet.length) return { n: usable.length, uneven: 0 };
-      let best = null;
-      const curve = [];
-      for (let k = 0; k <= 1.5001; k += 0.05) {
-        const gaps = fitSet.map(g => evalIds(g.sides[0].got.map(x => x.id), g.sides[1].got.map(x => x.id), st.src, k, true).gapPct);
-        const med = median(gaps);
-        curve.push([Math.round(k * 100) / 100, med]);
-        if (!best || med < best.med - 1e-9) best = { k: Math.round(k * 100) / 100, med };
-      }
-      const at = kk => curve.find(c => Math.abs(c[0] - kk) < 1e-6)?.[1];
-      // How many trades actually move with the adjustment (uneven piece counts), and what KTC and FC
-      // each prefer on their own (FC's steeper curve may want a lighter adjustment)
-      const uneven = fitSet.length;
-      const bestFor = m => {
-        let b = null;
-        for (let k = 0; k <= 1.5001; k += 0.05) {
-          const med = median(fitSet.map(g => evalIds(g.sides[0].got.map(x => x.id), g.sides[1].got.map(x => x.id), m, k, true).gapPct));
-          if (!b || med < b.med - 1e-9) b = { k: Math.round(k * 100) / 100, med };
-        }
-        return b.k;
-      };
-      const bestK = bestFor('ktc'), bestF = bestFor('fc'), bestB = bestFor('blend');
-      return { n: usable.length, uneven, bestK, bestF, bestB, best: best.k, bestMed: best.med, ktcMed: at(1), offMed: at(0), curMed: at(Math.round(st.adj * 20) / 20) };
-    }
+    // ---- Value adjustment: one setting per source, the same in every league ----
+    // KTC's is KeepTradeCut's own; FantasyCalc's steeper curve already prices studs, so its is near 0; Blend is between the two. Blend grades a trade with its KTC and FC legs, each at that source's own setting (evalIds); its own
+    // number here sets the 2-year value on Blend (the card's Hold read and 2-year line, the Finder's Hold: evalValues). The owner's settings: NUMBERS.md P15.
+    // (Dec 31, the owner's yes to the accuracy list) FantasyCalc's and Blend's moved toward the league's own recent trades until January, and the League tab showed the fit. Leagues don't have a price of their own: 0.2% of the spread
+    // between real trades is between leagues, and on 330 of them KTC's fitted strength came no closer to what the league paid next than the plain one (scripts/backtests/league_rate). FantasyCalc's and Blend's own fits weren't tested
+    const ADJ_OWN = { ktc: 1.0, blend: 0.5, fc: 0.15 };
+    // Each source at its own adjustment, or a slider moved by hand for all of them
+    function srcAdj(m) { return st.adjAuto ? ADJ_OWN[m] ?? 1 : st.adj; }
+    function applyAutoAdj() { if (st.adjAuto) st.adj = srcAdj(st.src); }
 
     function renderTradeHistory() {
       const box = document.getElementById('tradeHistoryBox');
@@ -5648,29 +5539,13 @@
         });
       });
       const rows = Object.entries(sum).sort((a, b) => b[1].net - a[1].net);
-      const cal = calibrateAdj(graded);
-      const calHtml = cal.best == null
-        ? `<div class="p-2.5 rounded-xl bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039] text-[11px] text-[#5d6672] dark:text-[#98a2ae]"><strong>Value adjustment check:</strong> needs at least 4 recent (last 120 days) two-team trades with every asset still valued, and at least one uneven trade (like 1-for-2) — found ${cal.n}${cal.n >= 4 ? ', none uneven' : ''}. Using the source's default setting.</div>`
-        : `<div class="p-2.5 rounded-xl bg-blue-500/5 border border-blue-500/25 text-xs space-y-1">
-            <div><strong>Value adjustment vs. your league’s real trades</strong> <span class="text-[#5d6672] dark:text-[#98a2ae]">(${cal.n} recent two-team trades, ${cal.uneven} uneven)</span></div>
-            <div>Median gap between sides in the uneven trades: <strong>${cal.ktcMed.toFixed(1)}%</strong> at KTC’s setting (×1.00) · <strong>${cal.offMed.toFixed(1)}%</strong> with no adjustment · smallest at <strong>×${cal.best.toFixed(2)}</strong> (${cal.bestMed.toFixed(1)}%).</div>
-            <div class="text-[#5d6672] dark:text-[#98a2ae]">Only uneven trades (like 1-for-2) move with this setting, so these numbers use those: <strong>${cal.uneven}</strong> of the ${cal.n}. Graded on each source alone, the gap is smallest at ×${cal.bestK.toFixed(2)} on KTC and ×${cal.bestF.toFixed(2)} on FantasyCalc. The smallest gap isn't the right setting: in made-up leagues that trade at exactly ×1.00, it comes out at ×0.25 to ×0.40.
-              ${(() => { const a = autoAdjFor(st.src), bl = st.src === 'blend', aK = autoAdjFor('ktc'), aF = autoAdjFor('fc'), pctOf = z => z.fit != null ? Math.round(100 * z.uneven / (z.uneven + ADJ_SHRINK_N)) : 0;
-                const kTxt = bl ? `KTC ×${aK.k.toFixed(2)} / FC ×${aF.k.toFixed(2)}` : `×${a.k.toFixed(2)}`;
-                const why = bl ? `Blend grades the KTC half at KTC's own ×${aK.k.toFixed(2)}, whatever your league's trades say, and the FantasyCalc half at FantasyCalc's Auto, which starts at ×${aF.prior.toFixed(2)} and moves ${pctOf(aF)}% of the way to its best fit, based on ${aF.uneven} uneven trades`
-                  : ADJ_OWN[st.src] ? `KTC's own setting. Your league's trades don't move it: on 330 real leagues, a league's past trades said nothing about what it paid next`
-                  : `starts at ×${a.prior.toFixed(2)} and moves ${pctOf(a)}% of the way to the best fit, based on ${a.uneven} uneven trades`;
-                return `<span class="block mt-0.5">Auto for ${esc(st.src === 'ktc' ? 'KTC' : st.src === 'fc' ? 'FantasyCalc' : 'Blend')}: <strong>${kTxt}</strong> <span class="text-[#5d6672] dark:text-[#98a2ae]">(${why})</span>${st.adjAuto ? ' <span class="px-1.5 py-0.5 rounded bg-blue-500/12 text-blue-700 dark:text-blue-300 text-[10px] font-bold">In use</span>' : ` <button type="button" data-useadj="auto" class="ml-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer">Back to Auto (${kTxt})</button>`}</span>`; })()}
-              ${Math.abs(st.adj - 1) > 0.001 || st.adjAuto ? `<button type="button" data-useadj="1" class="ml-1 px-2 py-0.5 rounded-md text-[11px] font-bold border border-blue-500/40 text-blue-700 dark:text-blue-300 cursor-pointer">Back to KTC ×1.00</button>` : ''}</div>
-          </div>`;
       // (Dec 14, Gemini's League audit) a manager picked in another league's list shows this league's every trade
       if (st.thFilter && st.thFilter !== 'ALL' && !sum[st.thFilter]) st.thFilter = 'ALL';
       const filt = st.thFilter || 'ALL';
       const list = graded.filter(g => filt === 'ALL' || g.sides.some(sd => sd.key === filt));
       // (Dec 9 League audit L-02) "Show all" shows all: 60 on wide screens and 5 on phones until it's tapped, then every trade
       const thCap = (st.scoutAll || {}).th ? list.length : scoutCap('th', 60, 5);
-      const calFold = window.innerWidth < 640 ? `<details class="rounded-xl border border-[#e3e6eb] dark:border-[#2a3039] px-2.5 py-2 text-xs"><summary class="cursor-pointer font-bold">Value adjustment check</summary><div class="pt-2">${calHtml}</div></details>` : calHtml;
-      box.innerHTML = `${TH_BAD ? `<div class="text-xs text-[#5d6672] dark:text-[#98a2ae]" data-thmissing="1">Sleeper didn't answer for part of this list, so some trades may be missing.${again}</div>` : ''}${calFold}
+      box.innerHTML = `${TH_BAD ? `<div class="text-xs text-[#5d6672] dark:text-[#98a2ae]" data-thmissing="1">Sleeper didn't answer for part of this list, so some trades may be missing.${again}</div>` : ''}
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs sm:text-sm">
             <thead><tr class="border-b border-[#e3e6eb] dark:border-[#2a3039] text-[11px] uppercase tracking-wider text-[#5d6672] dark:text-[#98a2ae]">
@@ -5746,11 +5621,9 @@
       const ptSel = document.getElementById('ideaPartnerSel');
       if (ptSel) {
         const prev = ptSel.value;
-        const fit = curTeam === ME ? computeFit(getLeaguePartnerProfiles().rows) : {};
-        const others = owners.filter(o => o !== curTeam)
-          .sort((a, b) => ((fit[b]?.score ?? -1) - (fit[a]?.score ?? -1)) || T[a].n.localeCompare(T[b].n));
+        const others = owners.filter(o => o !== curTeam).sort((a, b) => T[a].n.localeCompare(T[b].n));
         ptSel.innerHTML = `<option value="">Mode: shop one player (all teams)</option><option value="__all">Mode: all my players (all teams)</option>` +
-          others.map(o => `<option value="${esc(o)}">Ideas with: ${esc(T[o].n)}${archTag(o) ? ` · ${archTag(o)}` : ''}${fit[o] ? ` · fit ${fit[o].score}` : ''}</option>`).join('');
+          others.map(o => `<option value="${esc(o)}">Ideas with: ${esc(T[o].n)}${archTag(o) ? ` · ${archTag(o)}` : ''}</option>`).join('');
         ptSel.value = others.includes(prev) || prev === '__all' ? prev : '';
         pSel.disabled = !!ptSel.value;
         pSel.classList.toggle('opacity-50', !!ptSel.value);
@@ -5988,19 +5861,14 @@
         // Rebuilder
         let r = 'HOLD', whyR = `Young core or fair price: ${rk}`, kr = '';
         const si = sellInfo(p);
-        // (Dec 11, patch 112) a young player with model odds must pass the same model gate before the injury rule calls
-        // him a buy: the rule bets on his price bouncing back, and that bet needs the model behind a Year 1-3 player
-        // (Jadarian Price, Year 2-3 odds 17%, was a BUY). Veterans with no odds keep the rule as tested.
+        // (Dec 31 2026, the owner's yes to the accuracy list; live after Week 18) no BUY on a hurt young star any more: 57% of 21 players counted once
+        // each at 6 months and 55% at 12, a coin flip. He gets no rebuild call while he's out, as the test never graded the young BUY on him either.
         const irOk = loS && age != null && age <= YOUNG_IR[p.pos] && v >= 3500;
-        if (irOk && (!yo || q)) { r = 'BUY'; kr = 'rbuy_ir'; whyR = `Young and out for the season (${lo}): buy the injury discount, then sell once he's back; his lost points don't cost a rebuilder`; }
-        else if (irOk) { r = 'HOLD'; kr = 'rhold_ir'; whyR = `Out for the season (${lo}) at a discount, but ${yo.src === 'y2' ? (yo.L.y.s2on ? y2Lbl(yo.L.y) : `${yw(yo.L.y, 'name')} ${Math.round(yo.odds)}% at ${yo.L.y.mark}+`) : `${yo.L.m.r.tier} prospect tier`}: the injury buy needs a model behind a young player (${mf('rookie.name')} 50%+, or ${stratPreTxt(p.pos)} before 2 NFL games)`; }
+        if (irOk) { kr = 'rhold_ir'; whyR = `Out for the season (${lo}): no call while he's out. Buying hurt young stars on the dip did no better than a coin flip when we tested it`; }
         else if (age != null && age <= YOUNG[p.pos] && gap <= -4 && q) { r = 'BUY'; kr = 'live'; whyR = `Young, priced on his future (${qWhy}): ${rk}`; }
         else if (si && si.flag) { r = 'SELL'; kr = 'rsell_age'; whyR = si.last ? `Age cliff: SELL ${si.flag === 'now' ? 'NOW' : 'WINDOW'} (under 8 games in ${PPG_SEASON}, so no repeat odds)` : `Age cliff: SELL ${si.flag === 'now' ? 'NOW' : 'WINDOW'} (${si.odds}% of similar players repeat 12+ PPG${si.thin ? `: ${si.k} of ${si.n}` : ''})`; }
         // (backtest: no "productive RB" sell and no RBs in the win-now gap sell; RBs held their value there)
-        // (Dec 11, patch 113) WR / TE 28+ only, no QBs: as shipped (WR / TE 26+, QB 29+) it trailed same-tier Holds 53% of
-        // the time (48% counting each player once); 26-28 and QBs went the wrong way (44%). The 28 cut was read off the
-        // same 2020-25 seasons, so its track line says partly in-sample.
-        else if (gap >= th && (p.pos === 'WR' || p.pos === 'TE') && age >= 28) { r = 'SELL'; kr = 'rsell_gap'; whyR = `Worth more to a contender this season than in dynasty: ${rk}`; }
+        // (Dec 31 2026, the same yes) nor any SELL on a WR / TE 28+ who's dearer this season than in dynasty: 57% of 103 players counted once each, a coin flip
         else if (c === 'SELL' && !lo && !q && yrsIn != null && yrsIn >= 3) { r = 'SELL'; kr = 'rsell_gate'; whyR = `Year ${yrsIn}, dynasty price ahead of the production and no model signal backing it: ${rk}`; }   // (Dec 13) usage signals retired Dec 10 (R19-04)
         map.set(p.id, { c, r, whyC, whyR, kc, kr, gap, dr, rr });
       });
@@ -6012,24 +5880,23 @@
     // 2020–2025 backtest of the trimmed rules (DynastyProcess / FantasyPros history, superflex, Weeks 5 / 9 / 12):
     // [% right, average edge, player-snapshots, metric]. Right = beat (buys) or trailed (sells) the median Hold player at
     // the same position, value band and week: C: on rest-of-season points per team game; R: on dynasty value change
-    // (12 months; IR star dip at 6 months, the pre-draft rebound).
+    // (12 months).
     const STRAT_TRACK = {
       cbuy_gap: [67, 2.0, 781, 'pts'], cbuy_top8: [63, 1.5, 49, 'pts'], cbuy_top12: [86, 1.5, 7, 'pts'],
       csell_ir: [100, -10.3, 116, 'pts'], csell_gap: [72, -2.2, 1429, 'pts'],
-      rbuy_ir: [69, 8.0, 42, 'v6'], rbuy_bucket: [59, 8.3, 228, 'v12'],
-      rsell_age: [73, -14.0, 275, 'v12'], rsell_gap: [61, -10.7, 345, 'v12'], rsell_gate: [70, -9.7, 556, 'v12'], dsell: [71, -10.3, 597, 'v12'],
+      rsell_age: [73, -14.0, 275, 'v12'], rsell_gate: [70, -9.7, 556, 'v12'], dsell: [71, -10.3, 597, 'v12'],
       // (Dec 11, Fable brief 36) the young BUY, graded on point-in-time Year 2-3 odds rebuilt for 2021-24 (the rank archive
       // has no 2020 or 2025 rest-of-season pages): 62% [54, 69], edge +6.6 [+2.4, +10.4], 51 players (75% counting each
       // once). Same rule with the odds check removed: 45%, -1.0 (915 rows). 5th field = the test's seasons.
       live: [62, 6.6, 130, 'v12', '2021–24']
     };
     // (Dec 20, Fable review 6) each rule's rate counting every player once, and how many players: the n above counts
-    // snapshots (Weeks 5 / 9 / 12 of each season). scripts/backtests/strategy_tags/cuts_out.txt and gapvar_out.txt (the
-    // shipped rsell_gap: WR / TE 28+, no QBs); live from brief 36 (NOTES). csell_ir and rbuy_bucket weren't counted by player.
-    const STRAT_ONCE = { cbuy_gap: [67, 239], cbuy_top8: [69, 32], cbuy_top12: [86, 7], csell_gap: [73, 456], rbuy_ir: [57, 21],
-      rsell_age: [76, 66], rsell_gap: [57, 103], rsell_gate: [72, 229], dsell: [73, 241], live: [75, 51] };
+    // snapshots (Weeks 5 / 9 / 12 of each season). scripts/backtests/strategy_tags/cuts_out.txt; live
+    // from brief 36 (NOTES). csell_ir wasn't counted by player.
+    const STRAT_ONCE = { cbuy_gap: [67, 239], cbuy_top8: [69, 32], cbuy_top12: [86, 7], csell_gap: [73, 456],
+      rsell_age: [76, 66], rsell_gate: [72, 229], dsell: [73, 241], live: [75, 51] };
     // (Dec 20, Fable review 6) rules whose players-once rate doesn't clear a coin flip, and rules with too few players to grade
-    const STRAT_COIN = { rbuy_ir: 1, rsell_gap: 1 }, STRAT_FEW = { cbuy_top12: 1 };
+    const STRAT_FEW = { cbuy_top12: 1 };
     function stratTrack(k) {
       const t = STRAT_TRACK[k];
       if (!t) return '';
@@ -6043,11 +5910,10 @@
       if (STRAT_FEW[k]) return `${when}: too few to grade (${once ? once[1] : n} players).${src}`;
       const cnt = once ? `${once[0]}% counting each of ${once[1]} players once` : `n = ${n} snapshots, players not counted`;
       const small = (once ? once[1] : n) < 60 ? ', small sample' : '';
-      const note = k === 'rbuy_ir' ? '; at 12 months it was a coin flip (55%), so it\'s a short flip: sell once he\'s back; that test had no model check on young players'
-        : k === 'live' ? `; strongest for rookies early in the season. Without the ${mf('rookie.name')} check, young players priced ahead of redraft did no better than Holds (45%)` : '';
-      return `${when}: ${e > 0 ? 'beat' : 'trailed'} same-tier Hold ${w}% of the time (${cnt}; 50% = no edge; ${edge})${small}${STRAT_COIN[k] ? '; not shown to beat a coin flip' : ''}${note}.${src}`;
+      const note = k === 'live' ? `; strongest for rookies early in the season. Without the ${mf('rookie.name')} check, young players priced ahead of redraft did no better than Holds (45%)` : '';
+      return `${when}: ${e > 0 ? 'beat' : 'trailed'} same-tier Hold ${w}% of the time (${cnt}; 50% = no edge; ${edge})${small}${note}.${src}`;
     }
-    const STRAT_INSAMPLE = { rsell_age: 'age-cliff table', rbuy_bucket: 'bucket hit rates', rsell_gap: 'age 28 cutoff' };
+    const STRAT_INSAMPLE = { rsell_age: 'age-cliff table' };
     // (Dec 13, Gemini chart audit) where the live rule differs from the one its record was graded on. The backtest's quality
     // check (ctags_backtest.py: a high bucket in Years 1-2) never passed a Year 3+ player; live, the check is the model
     // (youngOdds), which can pass a Year 3 player, so he isn't tagged. On Dec 13 that changed none of the live tags.
@@ -8353,7 +8219,6 @@
           posWR: r => posRanks.WR[r.o] ?? 99,
           posTE: r => posRanks.TE[r.o] ?? 99,
           age: r => r.age ?? 99,
-          fit: r => (fit[r.o] ? fit[r.o].score : -1),
           mpf: r => r.t.mpf || 0,
           now: r => r.winNow || 0,
           young: r => r.yHits || 0
@@ -8483,7 +8348,7 @@
             return `<td class="py-2.5 px-1.5 text-center"><span class="lg-heat inline-block min-w-[2.2rem] px-1.5 py-0.5 rounded-md text-xs font-bold tabular-nums"${heatStyle(posHeat[pos](Number(r.posTotals[pos]) || 0))} title="${pos}: ${fmt(r.posTotals[pos])} value · #${rk} of ${nTeams}">#${rk}</span></td>`;
           }).join('')}
           <td class="hidden sm:table-cell py-2.5 px-1.5 text-center text-xs tabular-nums ${r.age == null ? '' : r.age <= youngCut ? 'text-sky-600 dark:text-sky-400 font-bold' : r.age >= oldCut ? 'text-amber-600 dark:text-amber-400 font-bold' : ''}" title="Value-weighted roster age${r.age == null ? '' : r.age <= youngCut ? ' · one of the youngest rosters' : r.age >= oldCut ? ' · one of the oldest rosters' : ''}">${r.age == null ? '—' : r.age.toFixed(1)}</td>
-          <td class="py-2.5 px-1.5 text-center">${r.o === ME ? '<span class="text-[10px] text-[#5d6672] dark:text-[#98a2ae]">you</span>' : fit[r.o] ? `<div class="inline-block min-w-[2.2rem] px-1.5 py-0.5 rounded-md text-xs font-extrabold tabular-nums ${fit[r.o].score >= 70 ? 'bg-blue-500/15 text-blue-700 dark:text-blue-300' : fit[r.o].score >= 40 ? 'text-blue-700 dark:text-blue-300' : 'text-[#5d6672] dark:text-[#98a2ae]'}" title="Fit with your roster (0-100, best partner = 100)">${fit[r.o].score}</div><div class="text-[10px] text-[#5d6672] dark:text-[#98a2ae] whitespace-nowrap mt-0.5">${fit[r.o].send ? `you→${fit[r.o].send}` : ''}${fit[r.o].send && fit[r.o].recv ? ' · ' : ''}${fit[r.o].recv ? `${fit[r.o].recv}→you` : ''}</div>` : '—'}</td>
+          <td class="py-2.5 px-1.5 text-center">${r.o === ME ? '<span class="text-[10px] text-[#5d6672] dark:text-[#98a2ae]">you</span>' : fit[r.o] && (fit[r.o].send || fit[r.o].recv) ? `<div class="text-[10px] leading-tight text-[#5d6672] dark:text-[#98a2ae] whitespace-nowrap">${[fit[r.o].send ? `you→${fit[r.o].send}` : '', fit[r.o].recv ? `${fit[r.o].recv}→you` : ''].filter(Boolean).join('<br>')}</div>` : '—'}</td>
           <td class="py-2.5 px-1.5 text-right text-xs tabular-nums whitespace-nowrap" title="Best lineup by FantasyCalc redraft (this-season) value">${hasRdv && r.winNow != null ? `<span class="font-semibold ${nowRank[r.o] <= topQ ? 'text-emerald-600 dark:text-emerald-400' : nowRank[r.o] >= botQ ? 'text-rose-600 dark:text-rose-400' : ''}">${fmt(r.winNow)}</span><div class="text-[10px] text-[#5d6672] dark:text-[#98a2ae]">#${nowRank[r.o]}</div>` : '—'}</td>
           <td class="py-2.5 px-1.5 text-right text-xs tabular-nums whitespace-nowrap" title="Young core: ${(r.yHits || 0).toFixed(1)} expected hits (sum of projected hit odds) from ${r.yN || 0} Years 0–3 players and rookie picks">${r.yN ? `<span class="font-semibold ${yRank[r.o] <= topQ ? 'text-emerald-600 dark:text-emerald-400' : yRank[r.o] >= botQ ? 'text-rose-600 dark:text-rose-400' : ''}">${r.yHits.toFixed(1)}</span><div class="text-[10px] text-[#5d6672] dark:text-[#98a2ae]">#${yRank[r.o]} · ${r.yN}</div>` : '—'}</td>
           <td class="py-2.5 pr-2 text-right hidden sm:table-cell text-[#5d6672] dark:text-[#98a2ae]">${fmt(r.posTotals.PICK)}</td>
@@ -8508,10 +8373,10 @@
     // Draft & Picks · History) instead of eight stacked cards, phone team cards (under 640 px) instead of the 17-column
     // table, and method paragraphs behind a tap. Built at runtime under html.nl only, from the same rows, Fit and ranks
     // the table uses; lgNlOff() takes every piece out again, so Classic's markup is untouched.
-    let LG_NL = null, LG_DRAFT_ALL = false;   // the last render's rows / Fit (renderMatchups redraws the snapshot)
+    let LG_NL = null, LG_DRAFT_ALL = false;   // the last render's rows (renderMatchups redraws the snapshot)
     const LG_SUBS = [['rankings', 'Rankings'], ['season', 'Season'], ['draft', 'Draft &amp; Picks'], ['history', 'History']];
     // (Dec 9 League audit L-05) "Total value" was the same order as Value rank, so it's gone
-    const LG_SORTS = [['rank', 'Value rank (total value)'], ['fit', 'Best trade fit'], ['now', 'Win Now'], ['young', 'Young core'], ['mpf', 'Max PF'], ['age', 'Youngest roster'], ['record', 'Record']];
+    const LG_SORTS = [['rank', 'Value rank (total value)'], ['now', 'Win Now'], ['young', 'Young core'], ['mpf', 'Max PF'], ['age', 'Youngest roster'], ['record', 'Record']];
     function lgSub() { let s = 'rankings'; try { s = localStorage.getItem('dtc_lgsub') || 'rankings'; } catch (e) { /* storage off */ } return LG_SUBS.some(x => x[0] === s) ? s : 'rankings'; }
     function lgSecs() {   // each card of the tab: [element, sub-tab, order inside it]
       const card = id => { const el = document.getElementById(id); return el ? el.closest('#view-league > *') : null; };
@@ -8549,7 +8414,7 @@
       const me = c.allRows.find(r => r.o === ME), t = T[ME];
       if (!me || !t) { el.classList.add('hidden'); el.innerHTML = ''; return; }
       el.classList.remove('hidden');
-      const tile = (sub, lbl, val, note, extra = '') => `<button type="button" data-lgsub="${sub}"${extra} class="min-w-0 text-left min-h-[44px] px-2.5 py-2 rounded-lg bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039] hover:border-blue-500/50 cursor-pointer">
+      const tile = (sub, lbl, val, note, extra = '', cls = '') => `<button type="button" data-lgsub="${sub}"${extra} class="min-w-0${cls} text-left min-h-[44px] px-2.5 py-2 rounded-lg bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039] hover:border-blue-500/50 cursor-pointer">
           <div class="text-[10px] uppercase font-bold tracking-wider ${MUTED} truncate">${lbl}</div><div class="font-extrabold tabular-nums truncate">${val}</div>${note ? `<div class="text-[10px] ${MUTED} truncate">${note}</div>` : ''}</button>`;
       // my next-draft 1sts (own or acquired), best slot first
       const firsts = (t.pk || []).filter(([id]) => P[id] && P[id].rd === 1 && (P[id].year || DRAFT_YEARS[0]) === DRAFT_YEARS[0]).sort((a, b) => (P[a[0]].slot || 99) - (P[b[0]].slot || 99));
@@ -8571,25 +8436,21 @@
         else if (m.idle) { muVal = / bye$/.test(m.idle) ? 'Bye' : 'No game'; muNote = m.idle; }
         else { muVal = m.bye ? 'Bye' : 'No game'; }
       }
-      const best = c.allRows.filter(r => r.o !== ME && c.fit[r.o]).sort((a, b) => c.fit[b.o].score - c.fit[a.o].score)[0];
-      const fb = best ? c.fit[best.o] : null, nm = x => (x === 'PICK' ? 'picks' : `${x}s`);
-      const fitNote = fb ? [fb.recv ? `their ${nm(fb.recv)} for you` : '', fb.send ? `your ${nm(fb.send)} for them` : ''].filter(Boolean).join(' · ') : '';
       const rk = c.allRows.indexOf(me) + 1, aCls = c.archStyles[me.arch.archetype] || c.archStyles.neutral;
       el.innerHTML = `<div class="flex items-center justify-between gap-2 flex-wrap">
           <div class="flex items-center gap-1.5 min-w-0"><strong class="text-sm sm:text-base truncate">${esc(t.n)}</strong><span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-blue-600 text-white">YOU</span><span class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${aCls}">${esc(me.arch.label)}</span></div>
           <span class="text-xs ${MUTED} tabular-nums">${esc(t.r || '0-0')} · Max PF ${fmt(t.mpf || 0)}${DRAFT_DUE && DRAFT_DUE.last ? ` in ${DRAFT_DUE.last}` : ''}</span>
         </div>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
           ${tile('draft', `${DRAFT_YEARS[0]} 1st`, pickVal, pickNote)}
           ${tile('season', muLbl, muVal, muNote)}
-          ${best ? tile('rankings', 'Best trade fit', `${esc(best.t.n)} <span class="text-blue-700 dark:text-blue-300">${fb.score}</span>`, fitNote, ` data-lgopen="${esc(best.o)}" title="Who needs what, on paper. Replayed on past summers, it wasn't shown to pick the partner whose trades helped most."`) : tile('rankings', 'Best trade fit', '—', '')}
-          ${tile('rankings', 'Value rank', `#${rk} of ${c.allRows.length}`, `${fmt(me.totalVal)} total value`)}
+          ${tile('rankings', 'Value rank', `#${rk} of ${c.allRows.length}`, `${fmt(me.totalVal)} total value`, '', ' col-span-2 sm:col-span-1')}
         </div>`;
     }
     // the League tab while it has no teams: the saved league is loading, or didn't load and why. "No league synced yet" is only for when none is saved (Dec 21, Dec 22)
     function lgNoTeams() {
       const nm = esc(activeLeague.name || 'Your league');
-      const [t, p, again] = !activeLeague.id ? [esc(LG_FIND) || 'No league added yet', 'Add your Sleeper league to see your matchups, playoff odds, value rankings, trade fits and pick ownership.', 'add']
+      const [t, p, again] = !activeLeague.id ? [esc(LG_FIND) || 'No league added yet', 'Add your Sleeper league to see your matchups, playoff odds, value rankings and pick ownership.', 'add']
         : !SYNC_FAILED ? [`Loading ${nm}…`, 'Its teams are on the way from Sleeper. On a slow connection this can take a few seconds.']
         : SYNC_FAILED === 'gone' ? [`Sleeper can't find ${nm}`, 'No league has its ID any more. Pick another league in the top bar, or add the new one with + League (in the settings beside Search).']
         : [`${nm} didn't load`, `${{ sleeper: "Sleeper isn't answering right now.", values: "The site's player values didn't come through." }[SYNC_FAILED] || 'Something went wrong on the way.'} The league is still saved here.`, true];
@@ -8631,9 +8492,10 @@
       const ls = st.leagueSort || { k: 'rank', dir: 1 };
       sr.querySelector('select').value = LG_SORTS.some(x => x[0] === ls.k) ? ls.k : '';
       const cards = make('lgCards', 'div', 'space-y-2.5', el => wrap.before(el));
-      const metric = { fit: ['Fit', r => (r.o === ME ? '—' : c.fit[r.o] ? c.fit[r.o].score : '—')], now: ['Win Now', r => (c.hasRdv && r.winNow != null ? fmt(r.winNow) : '—')],
+      const metric = { now: ['Win Now', r => (c.hasRdv && r.winNow != null ? fmt(r.winNow) : '—')],
         young: ['Young core', r => (r.yN ? r.yHits.toFixed(1) : '—')], mpf: ['Max PF', r => fmt(r.t.mpf || 0)], age: ['Age', r => (r.age == null ? '—' : r.age.toFixed(1))],
         record: ['Record', r => esc(r.t.r || '0-0')] }[ls.k] || ['Total value', r => fmt(r.totalVal)];
+      const nm = x => (x === 'PICK' ? 'picks' : `${x}s`);
       cards.innerHTML = c.rows.length ? c.rows.map(r => {
         const open = st.open === r.o, mine = r.o === ME, f = c.fit[r.o], aCls = c.archStyles[r.arch.archetype] || c.archStyles.neutral;
         return `<div data-lgcard="${esc(r.o)}" class="scroll-mt-28 p-3 rounded-xl bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039]${mine ? ' ring-1 ring-blue-500/50' : ''}">
@@ -8646,7 +8508,7 @@
               <div class="text-right shrink-0"><div class="text-sm font-extrabold tabular-nums">${metric[1](r)}</div><div class="text-[10px] ${MUTED}">${metric[0]}</div></div>
             </div>
             <div class="grid grid-cols-4 gap-1 text-center text-[10.5px] font-bold tabular-nums">${['QB', 'RB', 'WR', 'TE'].map(pos => `<span class="lg-heat rounded-md py-1"${heatStyle(c.posHeat[pos](Number(r.posTotals[pos]) || 0))} title="${pos}: ${fmt(r.posTotals[pos])} value · #${c.posRanks[pos][r.o]} of ${c.allRows.length}">${pos} #${c.posRanks[pos][r.o]}</span>`).join('')}</div>
-            <div class="flex items-center justify-between text-[10.5px] ${MUTED}"><span>${mine ? 'Your team' : f ? `Fit <b class="tabular-nums">${f.score}</b> with you` : ''}</span><span class="font-semibold text-blue-700 dark:text-blue-300">${open ? 'Hide ▴' : 'Roster &amp; picks ▾'}</span></div>
+            <div class="flex items-center justify-between text-[10.5px] ${MUTED}"><span>${mine ? 'Your team' : f && f.recv && f.send ? `Their ${nm(f.recv)} for your ${nm(f.send)}` : f && f.recv ? `Their ${nm(f.recv)} would help you` : f && f.send ? `Your ${nm(f.send)} would help them` : ''}</span><span class="font-semibold text-blue-700 dark:text-blue-300">${open ? 'Hide ▴' : 'Roster &amp; picks ▾'}</span></div>
           </div>
           ${mine ? '' : `<div class="grid grid-cols-2 gap-1.5 mt-2.5"><button type="button" data-ideapartner="${esc(r.o)}" class="min-h-[44px] rounded-xl text-xs font-bold border border-blue-500/40 text-blue-700 dark:text-blue-300 bg-white dark:bg-[#171b21] cursor-pointer">Ideas</button><button type="button" data-tradewith="${esc(r.o)}" class="min-h-[44px] rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer">Trade →</button></div>`}
           ${open ? `<div class="mt-2.5 pt-2.5 border-t border-[#e3e6eb] dark:border-[#2a3039] space-y-3">${c.detailInner(r)}</div>` : ''}
@@ -10058,19 +9920,19 @@
       const bs = document.getElementById('blendSlider');
       if (bs) bs.value = st.w;
       const al = document.getElementById('adjLbl');
-      // Blend on Auto grades the KTC half at KTC's Auto value and the FantasyCalc half at FantasyCalc's: say so
+      // Blend grades the KTC half at KTC's own setting and the FantasyCalc half at FantasyCalc's: say so
       const blendAuto = st.adjAuto && st.src === 'blend', legsTxt = blendAuto ? `KTC ×${srcAdj('ktc').toFixed(2)} / FC ×${srcAdj('fc').toFixed(2)}` : '';
-      if (al) al.textContent = blendAuto ? `Auto: ${legsTxt}` : `${st.adjAuto ? 'Auto ' : ''}×${Number(st.adj).toFixed(2)}${!st.adjAuto && Math.abs(st.adj - 1) < 0.001 ? ' (KTC)' : ''}`;
+      if (al) al.textContent = blendAuto ? legsTxt : `×${Number(st.adj).toFixed(2)}`;
       const an = document.getElementById('adjNote');
       if (an) an.innerHTML = st.adjAuto
-        ? `(${esc(autoAdjNote())})`
-        : `<button type="button" id="adjBackAuto" class="font-semibold underline text-blue-700 dark:text-blue-300 hover:text-blue-600 cursor-pointer">Back to auto</button>`;
+        ? '(standard)'
+        : `<button type="button" id="adjBackAuto" class="font-semibold underline text-blue-700 dark:text-blue-300 hover:text-blue-600 cursor-pointer">Back to standard</button>`;
       const as = document.getElementById('adjSlider');
       if (as) as.value = st.adj;
       const fl = document.getElementById('fairLbl');
       if (fl) fl.textContent = `${st.fair}%`;
       const vs = document.getElementById('valSummary');
-      if (vs) vs.textContent = `${st.src === 'blend' ? `Blend ${st.w}% KTC` : st.src.toUpperCase()} · adj ${blendAuto ? `Auto ${legsTxt}` : `${st.adjAuto ? 'Auto ' : ''}×${Number(st.adj).toFixed(2)}`} · Fair ±${st.fair}%`;
+      if (vs) vs.textContent = `${st.src === 'blend' ? `Blend ${st.w}% KTC` : st.src.toUpperCase()} · adj ${blendAuto ? legsTxt : `×${Number(st.adj).toFixed(2)}`} · Fair ±${st.fair}%`;
       const fs = document.getElementById('fairSlider');
       if (fs) fs.value = st.fair;
       const wt = document.getElementById('btnWaiverTrend');
@@ -10158,16 +10020,15 @@
       return [z.off ? `Newest game (Wk ${z.w}): ${b.join(', ')}` : '', z.back ? `${z.back} back in Wk ${z.w}` : ''].filter(Boolean).join(' · ');
     }
     // (Dec 22, card audit) shared with the player card, which had a rule of its own. A riser's tag: the Weekly Report column's own call when
-    // it makes one (HOLD = a borrowed role, WATCH = a small role or, when his newest game fell off, WAIT A GAME), else BUY / WAIT A GAME
+    // it makes one (HOLD = a borrowed role; its WATCH on a riser whose newest game fell off reads WAIT A GAME), else BUY / WAIT A GAME
     // (Dec 9 Scout audit S-02). (Dec 21) Today's status, not Tuesday's: a riser now on IR (or PUP / NFI / suspended) isn't a buy, as in the report itself.
-    // (Dec 23) No note: the column's own line for a small role (write_column.py: expect next under 8 is WATCH, not BUY; NUMBERS.md N44). It writes
-    // nothing about the smallest risers, and those read BUY here. report.html's upTag is the same rule.
-    const RISER_BUY = 8;
+    // (Dec 31 2026, the owner's yes to the accuracy list; live after Week 18) no WATCH for a role that is still small: those risers gained on
+    // similar players as often as the BUYs (77% of 31, 74% of 93; NUMBERS.md N44). An edition written before then still says WATCH, and reads BUY here.
     const rptNote = m => (SCOUT_RPT && SCOUT_RPT.art && SCOUT_RPT.art.notes && SCOUT_RPT.art.notes[m.n]) || null;
     function riserCall(m, q) {
       if (/^(IR|PUP|NFI|Sus)/i.test(q ? String(injNow(q) || '') : '')) return 'INJURY';
       const ed = SCOUT_RPT && SCOUT_RPT.ed, nt = rptNote(m), t = nt && nt.tag, off = !!(ed && ed.graded && ed.graded.late && m.late && m.late.off);
-      return t ? (t === 'WATCH' && off ? 'WAIT A GAME' : t) : off ? 'WAIT A GAME' : (Number(m.exp) || 0) < RISER_BUY ? 'WATCH' : 'BUY';
+      return t && t !== 'WATCH' ? t : off ? 'WAIT A GAME' : 'BUY';
     }
     const rptNoteTxt = m => { const nt = rptNote(m); return nt && nt.t ? nt.t.replace(/^Takeaway \d+\.\s*/, '').replace(/\s*His newest game fell off: wait a game\./, '') : ''; };
     // an edition's calls are graded over the next six weeks (graded.value: up_beat, hot_beat, cold_beat); past that they are over. NUMBERS.md N193
@@ -10311,7 +10172,7 @@
           return rowHtml(x.p, x.o, `${tg !== 'BUY' && !NL ? scTag(tg) + ' ' : ''}Role ${Math.round(m.was)} → ${Math.round(m.now)} · ${out ? `${esc(sit.split(' ')[0])} now` : `expect ${m.exp != null ? m.exp.toFixed(1) : '—'} PPG next`}`,
             (nt ? sameLine(esc(nt.t.replace(/^Takeaway \d+\.\s*/, '').replace(/\s*His newest game fell off: wait a game\./, '').replace(out ? /[.;]?\s*(?:Plan on|expect) about [\d.]+ a game\./ : /$^/, '.'))) : esc((m.why || []).join('; '))) + (lt ? `<div class="font-semibold text-violet-700 dark:text-violet-300">${esc(lt)}</div>` : '') + (rg ? `<div>${rg}</div>` : ''), x.o && x.o !== ME && tg === 'BUY' ? offerBtn(x.p) : '', tg, 'buy'); }),
         notYet || (view === 'mine' ? 'No role risers on your roster this week.' : 'No role risers on other rosters this week.'), rptWk,
-        (VG ? `${VG.up_beat}% gained on similar players' trade values over six weeks (${VG.up_cheap_beat}% of cheaper risers, ${VG.up_priced_beat}% of those valued ${VG.cheap.toLocaleString()}+, marked mostly priced).` : 'Role score up 8+ over his last 3 games.') + `<span data-tpx> Tags are the Weekly Report\'s: HOLD for a borrowed role, WATCH for one that is still small (expect next under ${RISER_BUY}), WAIT A GAME when his newest game fell off (listed last), otherwise BUY.</span>`);
+        (VG ? `${VG.up_beat}% gained on similar players' trade values over six weeks (${VG.up_cheap_beat}% of cheaper risers, ${VG.up_priced_beat}% of those valued ${VG.cheap.toLocaleString()}+, marked mostly priced).` : 'Role score up 8+ over his last 3 games.') + `<span data-tpx> Tags are the Weekly Report\'s: HOLD for a borrowed role, WAIT A GAME when his newest game fell off (listed last), otherwise BUY.</span>`);
       // 2. Age sells
       const sells = [];
       P.forEach(p => { if (!p || p.pick) return; const si = sellInfo(p); if (!si || !si.flag) return; const o = OWN[p.id]; if (!keep(o, 'sell')) return;
@@ -12258,6 +12119,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Jan 11', 'The last ten cuts from the list of things we checked. These waited for the season to end, because a call, a grade or a list moves with them. Trade Calc: the value adjustment is one setting for every league (KTC ×1.00, FantasyCalc ×0.15); it used to follow your league\'s own trades, and on 330 leagues those said nothing about what a league paid next, so a FantasyCalc or Blend grade can move a little. Trade Chart and player card: no rebuilder BUY on a hurt young star, and no rebuilder SELL on a receiver or tight end of 28 and up who is dearer this season: both did no better than a coin flip. The card\'s two calls now say what they are about (this season; value in a year) instead of explaining themselves when they differ. Scout and the Weekly Report: no more WATCH for a role that is still small; those risers gained as often as the BUYs. Usage Chart: WOPR vs PPG is gone, and Waiver Breakouts uses expected points at every position (as good a list for receivers and tight ends, 2011–2025). League: no 0–100 Fit score and no "Best trade fit", since the score did not pick the better partner; who has what the other needs is still there in words, and the Finder lists the teams by name.'],
       ['Jan 11', 'Scout & Waivers, Signals: new cards for the buys and sells that held up when we tested the Trade Chart\'s tags on nine summers. Contenders see who scores more this season than he costs, and who is priced for later; rebuilders see who is priced ahead of what he does. Everyone with a synced league sees the free running back who is next in line behind a starter who\'s out. The tags that didn\'t hold up have no card.'],
       ['Jan 11', 'Scout & Waivers, Rebuild: the "30d riser" chip was tested and isn\'t a reason to add a player. Free players marked like that beat similar ones a year later 44% of the time. It\'s gone; the list\'s order didn\'t change.'],
       ['Dec 31', 'Fewer things to read. We held every number and tag on the site against what really happened, and took off the ones that said nothing true, or said again what stands beside them. No ranking, projection, value, grade or call changed. Trade Calc: the Market tile, "ahead about X%", the two guesses at whether an offer gets accepted, Mixed market, the Young-core edge line, and the Finder\'s check marks and playoff-odds line. Trade Chart: the ⚡ beside the price gap (the KTC vs FC column stays). Player card: the dynasty place (it\'s in the header), PPG ahead of odds, Sources disagree, and the projected best Year 2–3 season. Stats: the WOPR column, four Usage Chart views (Role Forecast, target share, role momentum, dynasty value), the breakout filter, the kicker range and PAE. TD regression no longer says buy or sell. Scout & Waivers: the "30d riser" chip, "% of the backfield" and the filler notes (the expected points stay). League: the two buyer and seller flags (in 2,373 real trades the teams on top bought the most veterans, not the ones in the middle), Start Value, Title %, the week-by-week trend, the percents in the Team timeline and "Which source fits your league best". Weekly Report: Team trends, "also Running hot / cold", the list of quarterbacks forecast down, and D/ST in Streamers (Stats has them in your league\'s scoring). Profile Buckets: the Tier record column, the same-tier hits and misses, the Safe / Upside switch and the share image. Draft Board: "costs most" (the costs stay).'],
@@ -12569,7 +12431,6 @@
       const hist = HISTORY && HISTORY.dates ? Math.min(30, HISTORY.dates.length) : null;
       const lg = activeLeague || {};
       const fmtLg = synced ? `${esc(lg.name || 'League')} · ${lg.numTeams || dash}T · ${useSfValues(lg) ? (lg.isSf ? 'SF' : '1-QB, SF values') : '1-QB'}${lg.tep ? ` · ${lg.tep} TEP` : ''}` : dash;
-      const auto = src => { try { return autoAdjFor(src).k.toFixed(2); } catch (e) { return dash; } };
       box.innerHTML = [
         pill('KTC', P.length && KTC_UPDATED_AT ? day(KTC_UPDATED_AT) : P.length && KTC_SOURCE === 'local' ? 'saved copy' : P.length && KTC_SOURCE === 'manual' ? 'pasted' : dash, 'Last KTC update loaded (ktc.json, or your saved / pasted copy)'),
         pill('FC', P.length && FC_UPDATED ? day(FC_UPDATED) : dash, 'Last FantasyCalc cache loaded (data/fc)'),
@@ -12578,7 +12439,7 @@
         pill('Stats', (() => { const I = STATS.index, f = I && STATS.files[I.current], si = I && (I.seasons || []).find(x => x.season === I.current); return f ? `Week ${f.weeks}` : si && si.weeks ? `Week ${si.weeks}` : dash; })(), 'Latest week in this season\'s stats file (nflverse)'),
         pill('League', fmtLg),
         pill('Draft', synced ? draftRule(lg) : dash),
-        pill('Auto', synced ? `KTC ×${auto('ktc')} · FC ×${auto('fc')} · Blend: each leg at its own` : dash, st.adjAuto ? 'Auto values for this league' : `Auto values for this league (you're on manual ×${Number(st.adj).toFixed(2)})`)
+        pill('Value adj.', st.adjAuto ? `KTC ×${ADJ_OWN.ktc.toFixed(2)} · FC ×${ADJ_OWN.fc.toFixed(2)}` : `×${Number(st.adj).toFixed(2)}, set by hand`, 'How much extra the best single piece in a trade counts; the same in every league')
       ].join('');
       const glo = document.getElementById('aboutGlossary');   // (Dec 10) Classic: the same glossary as the New look
       if (glo) glo.innerHTML = abGlossHtml(AB_GLOSS);
@@ -12590,7 +12451,7 @@
         ['SF values in 1-QB leagues', '20+ starting QBs league-wide', 'Every tab'],
         ['Blend', 'Each side graded on KTC and FC separately, mixed by the blend weight, so the verdict sits between the two. Totals: Raw = the sum of the side\'s Blend row values; one side gets the adjustment that puts the totals at that mixed verdict', 'Calculator, Finder'],
         ['FantasyCalc-only players', 'A player FantasyCalc lists but KTC doesn\'t rank (KTC ranks 500 assets): his KTC value is KTC\'s lowest listed value at his position at most, and Blend mixes that with FantasyCalc\'s. FantasyCalc mode shows FantasyCalc\'s own number', 'Chart, Calculator'],
-        ['Value adjustment', 'Auto by default. KTC at its own ×1.00 in every league: on 330 real leagues, a league\'s past trades said nothing about what it paid next. FC starts at ×0.15 and moves toward the league fit as uneven trades come in. Blend on Auto grades its KTC and FC legs at each source\'s own factor; Blend\'s own Auto factor (×0.50 start, never below ×0.40, or ×0.50 in leagues that start 8 or fewer) sets the 2-year value on Blend: the card\'s Hold read and the Finder\'s Hold (math below)', 'Calculator, Finder, League'],
+        ['Value adjustment', 'Standard: KTC ×1.00, FC ×0.15, the same in every league. It used to follow your league\'s own trades; on 330 real leagues, a league\'s past trades said nothing about what it paid next. Blend grades its KTC and FC legs at each source\'s own; its own ×0.50 sets the 2-year value on Blend: the card\'s Hold read and the Finder\'s Hold (math below)', 'Calculator, Finder, League'],
         ['Fair range', '±5% of the larger side by default (slider)', 'Calculator'],
         ['Consensus caps', 'KTC and FantasyCalc vote (Blend doesn\'t). Both say you lose → Coin flip at best. One says you lose by more than Fair → Lean yes at best ("split market")', 'Card, Finder'],
         ['2-year edge', 'Adjusted values, today and in 2 years. Players: value × the share of market value players that age kept 2 years later in DynastyProcess history 2020–2024 (fades from ~23 for RBs, ~26 for WRs and TEs, ~31 for QBs; thin old ages follow a smooth decay; 21–22 get 3% / 1%). Picks: the next draft held flat, later years rise to today\'s next-draft pick at the same round and tier', 'Card, Finder, Est. in 2 yrs, Finder rebuild sort'],
@@ -12621,7 +12482,7 @@
         ['Depth charts', 'Scout & Waivers → Depth Charts: Sleeper\'s QB / RB / WR / TE depth charts for every team (data/depth-chart.json, rebuilt each morning). By position (the first four) or by team (QB, RB, LWR, RWR, SWR, TE, and a WR line for receivers who are out and whose side Sleeper dropped). Players who are out go behind the healthy ones, and past the fourth name they are still listed (also out) when they have a trade value or are on a roster in your league. WRs share one order across their three spots; ties go to the higher-valued player. Synced leagues: bold blue = yours, green FA = free agent, grey = another team; All / Available / My roster fade the rest (in New look, By team with Available or My roster lists only the teams that have such a player). 🧲 = the first healthy (not Out / IR) unrostered back behind an RB1 who is injured or 26.5 or older (replaced Backfield Stash Alerts). Tested Dec 30, 2026: behind one who is out he scored about 2.2 a game over his own usage; behind one who is only older, nothing was shown', 'Scout & Waivers'],
         ['Player card stats', 'Stats toggle on any player card: this season week by week (or any season back to 1999) with the Stats tab\'s columns, or Career (one row per season). Points use your league\'s scoring; regular season only', 'Player card'],
         ['Schedule Edge names', 'Each team row lists its starters at the position: QB 1, RB 2 (RB1 + handcuff), WR 3, TE 1. QB and RB come from Sleeper\'s depth chart in its order, with injury tags (QB from the daily depth chart; if it hasn\'t loaded, the most pass attempts over the last 4 weeks). WR / TE starters = most snaps over the last 4 weeks (routes once nflverse publishes them after the season), on the player\'s current team. Every player\'s team comes from Sleeper\'s player list, refreshed daily, so cuts and trades show the next morning. Your players in blue (plus any other players of yours there), free agents in green with FA. In a synced league a Roster column at the right end lists each named player with the team that has him (FA in green, yours in blue). QBs and RBs on IR / PUP / NFI / suspended are skipped', 'Stats → Schedule Edge'],
-        ['Usage Chart', 'One menu, 6 views, QB / RB / WR / TE. xFP/G vs PPG (default): league-scored expected points a game vs points a game on the same partial scoring (rec, TE premium, pass TD, INT), the Players table\'s ± xFP; diagonal = break-even, below = role ahead of points (a rest-of-season points read, not a dynasty buy). WOPR vs PPG (WR / TE): least-squares trend line, dashed lines = 25th / 50th / 75th / 90th percentile of usage. Role split: WR / TE target share vs air-yard share with WOPR 0.3 / 0.5 / 0.7 bands; RB share of team RB carries vs target share (Workhorse 50%+ and 10%+, Grinder, Satellite, Committee); QB passing vs rushing xFP/G. Floor vs ceiling: PPG vs weekly standard deviation (4+ games), boom weeks QB 25+, RB / WR 20+, TE 15+ league points. TD regression: expected TDs a game (ffopportunity, QBs include passing) vs actual; a read on points, not on trade value. Team environment: pass rate vs team xFP/G; tap a team to filter the Players table. Qualify: 3+ games (2+ of the last 4) and 6%+ target share (RB: 4+ xFP a game; QB: 15+ pass attempts). A view that doesn\'t fit the position shows xFP/G vs PPG. Rookies only and Waiver Breakouts sit on the two usage-vs-points views: Rookies only shows first-year players (Sleeper years_exp 0) with lines still fit on everyone; Waiver Breakouts (synced leagues): last 4 weeks (WR / TE on WOPR, RB / QB on xFP/G), free agents at or above median usage and below the line, most below first; if none, above the 25th percentile; if still none, the 5 highest-usage free agents. Highlight: All / My roster / Free agents dims everyone else. Picked over a composite usage score (target share + air-yard share + YAC per catch): in a 2016–2025 backtest, YAC per catch barely predicted future PPG (+0.07–0.10) and the composite trailed plain target share, WOPR and xFP/G at every horizon. Weeks: Season, Last 4 or Custom (any range); on xFP/G, PPG uses the same weeks as xFP (it can publish a week after the box scores)', 'Stats → Usage Chart'],
+        ['Usage Chart', 'One menu, 5 views, QB / RB / WR / TE. xFP/G vs PPG (default): league-scored expected points a game vs points a game on the same partial scoring (rec, TE premium, pass TD, INT), the Players table\'s ± xFP; diagonal = break-even, below = role ahead of points (a rest-of-season points read, not a dynasty buy). Role split: WR / TE target share vs air-yard share with WOPR 0.3 / 0.5 / 0.7 bands; RB share of team RB carries vs target share (Workhorse 50%+ and 10%+, Grinder, Satellite, Committee); QB passing vs rushing xFP/G. Floor vs ceiling: PPG vs weekly standard deviation (4+ games), boom weeks QB 25+, RB / WR 20+, TE 15+ league points. TD regression: expected TDs a game (ffopportunity, QBs include passing) vs actual; a read on points, not on trade value. Team environment: pass rate vs team xFP/G; tap a team to filter the Players table. Qualify: 3+ games (2+ of the last 4) and 6%+ target share (RB: 4+ xFP a game; QB: 15+ pass attempts). Rookies only and Waiver Breakouts sit on xFP/G vs PPG: Rookies only shows first-year players (Sleeper years_exp 0); Waiver Breakouts (synced leagues): last 4 weeks, free agents at or above median usage and below the line, most below first; if none, above the 25th percentile; if still none, the 5 highest-usage free agents. Highlight: All / My roster / Free agents dims everyone else. Picked over a composite usage score (target share + air-yard share + YAC per catch): in a 2016–2025 backtest, YAC per catch barely predicted future PPG (+0.07–0.10) and the composite trailed plain target share, WOPR and xFP/G at every horizon. Weeks: Season, Last 4 or Custom (any range); on xFP/G, PPG uses the same weeks as xFP (it can publish a week after the box scores)', 'Stats → Usage Chart'],
         ['Stats search', 'Typing a name shows every player with 1+ game in the view, whatever the Min games setting (it greys out while you search)', 'Stats'],
         ['Waiver schedule chip', 'Sched #N on each Waiver Scanner row = that player\'s NFL team\'s Schedule Edge rank at his position for the next 4 weeks, or up to your league\'s championship week when that comes first (1 = easiest; green = top 8, red = bottom 8), in your league\'s scoring, by the Edge (or by Raw FPA when that is what Schedule Edge is set to)', 'Scout & Waivers'],
         ['Stats scoring', 'Your league\'s own Sleeper scoring applied to weekly nflverse stats (matches Sleeper\'s points to 0.05 on about 99.5% of player-weeks: 2026 Weeks 1–13, rostered QB / RB / WR / TE in four leagues; most misses are under 2 points); yardage bonuses are ranges and don\'t stack', 'Stats'],
@@ -12635,10 +12496,10 @@
         ['Roster room', 'A team\'s players + a rookie for each of its next picks − its roster spots. Kickers, defenses and the spots they start in don\'t count; a taxi spot does if someone may sit there; players on IR do, since those spots are gone once they\'re healthy. Past the limit the least valuable go first, a late pick among them. Good enough, but no room for him = worth more than the league\'s last spot: with 240 spots in all, the 240th best player or rookie, free agents included', 'League'],
         ['A league that renews', 'Sleeper gives it a new ID. Once last season is complete, your leagues for the next one (then its commissioners\') are searched for the league that came from it, and a bar offers to switch. Until its rookie draft, that draft\'s picks stay in play, in last season\'s final order until yours is set on Sleeper; records, points and Max PF are last season\'s, and team types go by the lineup', 'Every tab'],
         ['Weather', 'Forecasts from Open-Meteo, asked for when you open the tab and again after an hour. A game is read from the hour it kicks off through the fourth: average wind and temperature, the rain or snow that falls, the highest chance. Heavy rain is 6 mm (¼ inch) or more, rain 1 mm or more or a 50% chance, a little rain 0.2 mm or more or a 30% chance; heavy snow ½ inch or more; wind 10–19 and 20+ mph; 21–32°F, 20°F or colder, above 85°F. Each has its own change in points, from every game since 2000: 5,080 outdoors with the weather measured during the game, 1,745 indoors (least squares on all of them at once, full PPR, against each player\'s other games that season), and a game adds up its own. Level = the passing game\'s sum (QB, WR, TE): −10% or worse Big, −5% Some, −2% Slight. Fit on earlier seasons only, 2010–2026: Big games came in −14% (−15% expected), Some −7% (−8%), Slight −3% (−3%), None about 0. Proj takes in a share of it by itself (see Projections)', 'Weather'],
-        ['Weekly Report', `Every Tuesday, written from the edition's own numbers (it does not read the news): role risers → BUY (WATCH when the role is small; HOLD when it was borrowed while a teammate missed games; WATCH, wait a game, when his newest game fell off), role drops → DOWNGRADE, running hot → HOLD, running cold on a big workload → SELL-LEAN, big moves in rookie and ${mf('rookie.name')}. Top-24 odds for each mover (a rank, not the ${mf('season.starter.RB')}+ starter mark): his chance to score like a top-24 RB / WR (top-12 TE) over the next five weeks`, 'Weekly Report'],
+        ['Weekly Report', `Every Tuesday, written from the edition's own numbers (it does not read the news): role risers → BUY (HOLD when the role was borrowed while a teammate missed games; WATCH, wait a game, when his newest game fell off), role drops → DOWNGRADE, running hot → HOLD, running cold on a big workload → SELL-LEAN, big moves in rookie and ${mf('rookie.name')}. Top-24 odds for each mover (a rank, not the ${mf('season.starter.RB')}+ starter mark): his chance to score like a top-24 RB / WR (top-12 TE) over the next five weeks`, 'Weekly Report'],
         ['Buys & sells', 'Scout & Waivers: one card per signal that held up when re-tested on 2020–2025 trade values: Buy · role risers, Sell · age (SELL NOW / SELL WINDOW), Sell-lean · running cold, Hold · running hot, and Young players · live odds (information only). By points on nine summers (tested Dec 30, 2026): Buy · points this season and Sell · paid for the future for a contender, Sell · price ahead of production for a rebuilder. With a synced league, Add · next man up: a free back next behind a starter who is out. WR BUY, Y2 JUMPED, BREAKOUT and CHEAP / PRICEY were retired on Dec 8, 2026', 'Scout & Waivers'],
         ['Player card', 'One card with Overview, Value, Outlook and Stats. Where he ranks: at his position this week (Proj, as on Stats), over the weeks your league has left (the Cheat Sheet\'s numbers) and in the calculator\'s value. His game: Schedule Edge\'s rank for the week, 1 = the easiest matchup, and the Weather tab\'s forecast. Rest-of-season finish ranges (RB / WR / TE): from his role and scoring (the earlier Role Forecast, the one its table was built on) and the weeks left, how the 100 past player-weeks (2016–2025) nearest to him finished at his position by PPR PPG (top 6 / 7–12 / 13–24 / 25–36 / 37+, or under half the weeks played)', 'Player card'],
-        ['Strategy call (beta)', `BUY / HOLD / SELL for a contender (C:) and a rebuilder (R:), from where he ranks at his position on dynasty value vs FantasyCalc redraft value (counted to QB 16 (24 in superflex), RB 36, WR 48, TE 18; a gap means 5+ places for QB / TE, 6+ for RB / WR). No tag under 1,500 when he ranks outside the redraft count. Contender: SELL when he is worth 2,000+ and ranks that much higher in dynasty than in redraft, or inside the count in dynasty but outside it in redraft (or is out for the season at 2,500+); BUY when he is inside the redraft count and ranks that much higher there (or top 8 in redraft by 4+, or top 12 in redraft and 16th or worse in dynasty). Rebuilder: BUY a young player (RB 23.5 or under, WR / TE 25.5, QB 26.5) priced 4+ places higher in dynasty when a model backs him (${mf('rookie.name')} 50%+, a Blue Chip / Cornerstone prospect before 2 NFL games (QBs: Blue Chip), or a hit season already), or a player worth 3,500+ who is out for the season (RB 24.5 or under, WR / TE 27, QB 29; on IR with under a quarter of a typical starter's redraft value left), with the same model check for a Year 1–3 player; SELL on an age-table flag (SELL NOW / SELL WINDOW), a WR / TE 28+ ranking that much higher in redraft, or a Year 3+ contender SELL with no model or usage signal behind him. Each tag's tooltip has that rule's 2020–2025 track record. Scout → Signals shows the ones that held up when tested, each to the kind of team it was tested for`, 'Player card, Trade Chart']
+        ['Strategy call (beta)', `BUY / HOLD / SELL for a contender (C:) and a rebuilder (R:), from where he ranks at his position on dynasty value vs FantasyCalc redraft value (counted to QB 16 (24 in superflex), RB 36, WR 48, TE 18; a gap means 5+ places for QB / TE, 6+ for RB / WR). No tag under 1,500 when he ranks outside the redraft count. Contender: SELL when he is worth 2,000+ and ranks that much higher in dynasty than in redraft, or inside the count in dynasty but outside it in redraft (or is out for the season at 2,500+); BUY when he is inside the redraft count and ranks that much higher there (or top 8 in redraft by 4+, or top 12 in redraft and 16th or worse in dynasty). Rebuilder: BUY a young player (RB 23.5 or under, WR / TE 25.5, QB 26.5) priced 4+ places higher in dynasty when a model backs him (${mf('rookie.name')} 50%+, a Blue Chip / Cornerstone prospect before 2 NFL games (QBs: Blue Chip), or a hit season already); no call on a young star worth 3,500+ who is out for the season (RB 24.5 or under, WR / TE 27, QB 29; on IR with under a quarter of a typical starter's redraft value left); SELL on an age-table flag (SELL NOW / SELL WINDOW), or a Year 3+ contender SELL with no model or usage signal behind him. Each tag's tooltip has that rule's 2020–2025 track record. Scout → Signals shows the ones that held up when tested, each to the kind of team it was tested for`, 'Player card, Trade Chart']
       ];
       const cards = document.getElementById('aboutRulesCards');
       if (cards) cards.innerHTML = R.map(r => `<div class="rounded-lg border border-[#e3e6eb] dark:border-[#2a3039] px-3 py-2 space-y-0.5 text-[11px] leading-snug">
@@ -12699,7 +12560,7 @@
       'Depth charts': ['weekly', 'scout', 'Sleeper\'s depth chart for every team, colored by who rosters each player.'],
       'Player card stats': ['values', '', 'Week-by-week and career stats on any player card, in your league\'s scoring.'],
       'Schedule Edge names': ['weekly', 'stats', 'Each Schedule Edge row names the team\'s starters, from Sleeper\'s depth chart and recent snaps.'],
-      'Usage Chart': ['weekly', 'stats', 'Six usage views (expected points vs points by default) to spot roles running ahead of points.'],
+      'Usage Chart': ['weekly', 'stats', 'Five usage views (expected points vs points by default) to spot roles running ahead of points.'],
       'Stats search': ['weekly', 'stats', 'Typing a name shows him even below the Min games filter.'],
       'Waiver schedule chip': ['weekly', 'scout', 'Sched #N = the next 4 weeks\' Schedule Edge rank for that player\'s team, up to your league\'s final (1 = easiest).'],
       'Stats scoring': ['weekly', 'stats', 'Your league\'s own Sleeper scoring applied to weekly stats (matches Sleeper on about 99.5% of player-weeks this season).'],
@@ -12794,12 +12655,12 @@
     // Badges & tags, one glossary (colors as on the pages that show them)
     const AB_BADGES = [
       ['Scout and Weekly Report', [
-        ['BUY', 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300', 'Role riser: his role score jumped over his last 3 games. 69% gained on similar players\' trade values over six weeks (75% of those valued under 4,100; pricier ones are marked mostly priced). A riser expected under 8 points a game reads WATCH, and a borrowed role HOLD, on Scout and in the Weekly Report.'],
+        ['BUY', 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300', 'Role riser: his role score jumped over his last 3 games. 69% gained on similar players\' trade values over six weeks (75% of those valued under 4,100; pricier ones are marked mostly priced). A borrowed role reads HOLD on Scout and in the Weekly Report.'],
         ['WAIT A GAME', 'bg-amber-400/20 text-amber-800 dark:text-amber-300', 'A riser whose newest game fell off (snap share or role score 15+ under his other recent games). Wait one game.'],
         ['HOLD', 'bg-amber-400/20 text-amber-800 dark:text-amber-300', 'Running hot (points over his workload: they usually dip, but values kept rising), or a role borrowed while a teammate is out.'],
         ['SELL-LEAN', 'bg-rose-500/15 text-rose-700 dark:text-rose-300', 'Running cold on a big workload: only 39% kept up with similar players\' trade values over six weeks (about −2% on KTC\'s scale) and points barely bounce. The same word on Scout and the Weekly Report since Dec 9 (the report said SELL).'],
         ['SELL NOW · SELL WINDOW', 'bg-rose-500/15 text-rose-700 dark:text-rose-300', 'At the age where players like him usually decline, with his odds to post 12+ PPG again next season.'],
-        ['WATCH', 'bg-amber-400/20 text-amber-800 dark:text-amber-300', 'Scout and Weekly Report: a rising role that is still small (expect next under 8 points a game). Weekly Report: a faller whose newest game was under half his usual snaps.'],
+        ['WATCH', 'bg-amber-400/20 text-amber-800 dark:text-amber-300', 'Weekly Report: a riser whose newest game fell off (Scout says Wait a game), or a faller whose newest game was under half his usual snaps.'],
         ['DOWNGRADE', 'bg-rose-500/15 text-rose-700 dark:text-rose-300', 'Weekly Report: one of the biggest role drops (drops stick more than jumps).'],
         ['INJURY', 'bg-violet-500/15 text-violet-700 dark:text-violet-300', 'Weekly Report: a drop with a Sleeper injury status behind it.'],
         ['INFO', 'bg-blue-600/15 text-blue-700 dark:text-blue-300', `Young players' live ${mf('rookie.name')}: information only (the market already prices them about right).`]
@@ -12845,7 +12706,7 @@
         ['Take it … Pass', 'Score +5 Take it · +1.5 Lean yes · between Coin flip · −1.5 Lean no · −5 Pass.'],
         ['Hold', 'Your edge in 2 years on the value age curves, with the change from today beside it.'],
         ['Offer check', 'You\'re ahead by more than 44% on KTC and 36% on FantasyCalc (or 2 × Fair, if that\'s more) → "Lopsided your way"; on one, with the two far apart → "Split market"; on one, with the two close → "Might be rejected".'],
-        ['Weekly Report tags', 'BUY · WATCH (small role, or wait a game) · HOLD (borrowed role, or running hot) · DOWNGRADE (role drop) · SELL-LEAN (running cold).'],
+        ['Weekly Report tags', 'BUY · WATCH (wait a game) · HOLD (borrowed role, or running hot) · DOWNGRADE (role drop) · SELL-LEAN (running cold).'],
         ['Streamers', 'Projected QB13–28 · RB25–45 · WR30–55 · TE10–20 this week (PPR blend, whole week\'s slate), healthy. Tiers by Sleeper rostered %. A usable start = QB1 · RB2 · WR3 · TE1 finish; "% usable" = that slot\'s 2022–25 rate (1 in 3 overall). "If he sits" = the backup behind a Questionable / Doubtful / Out starter. D/ST in a synced league lists only D/STs nobody has; when every one still to play is taken, a Show everyone button lists them all.'],
         ['Scout cards', 'Buy · role risers (marked "mostly priced" at 4,100+) · Sell · age · Sell-lean · running cold · Hold · running hot · Young players · live odds (information only). Contender: Buy · points this season, Sell · paid for the future. Rebuilder: Sell · price ahead of production. Synced league: Add · next man up.'],
         ['C: / R: (beta)', 'Strategy call for a contender and a rebuilder, from dynasty rank vs redraft rank; each tag shows its 2020–25 record.']]],
@@ -13983,8 +13844,7 @@
       renderStream();
     });
     // ---- Usage Chart (Stats → Usage Chart): usage vs fantasy points per game ----
-    // x = usage (WR/TE: WOPR, target share or xFP/G; RB: xFP/G only, since WOPR ignores carries), y = PPG in league scoring.
-    // Line = least-squares fit over qualified players; distance below the line = usage ahead of points,
+    // x = expected points a game (xFP/G), y = PPG on the same scoring. Line = the diagonal; below it = usage ahead of points,
     // above = points ahead of usage (rest-of-season points reads, not dynasty buy / sell: Dec 2026 signal audit). Chosen over a composite usage score (target share + air-yard share +
     // YAC/catch): in a 2016–2025 backtest YAC/catch barely predicted future PPG and dragged the composite below plain
     // target share, WOPR and xFP/G. Usage is averaged over every game played (0-target games count).
@@ -13993,7 +13853,6 @@
     // points read, same numbers as the Players table's ± xFP). Each entry: [key, label, one-line how-to-read].
     const UV_VIEWS = [
       ['xfp', 'xFP/G vs PPG', 'x = expected points a game from his carries and targets, y = points a game, both in your league\'s rec / TE premium / pass TD / INT values (the Players table\'s ± xFP). Below the diagonal = role ahead of points (due to score more the rest of the season), above = points ahead of role (due to score less). A points read, not a dynasty buy / sell: dynasty values kept following points in 2020–2025.'],
-      ['wopr', 'WOPR vs PPG', 'WOPR = 1.5 × target share + 0.7 × air-yard share. Tested on 2014–2025, it says a little less about a WR\'s or TE\'s next games than his points a game or his xFP a game do. Line = trend over every qualified player.'],
       ['split', 'Role split', 'What kind of role. WR / TE: target share vs air-yard share (dashed = WOPR 0.3 / 0.5 / 0.7). RB: share of his team\'s RB carries vs target share. QB: passing vs rushing xFP/G.'],
       ['floor', 'Floor vs ceiling', 'x = points a game, y = week-to-week spread (standard deviation, 4+ games). Low and right = steady scorer; high = boom / bust. Boom = a week at or above the position\'s boom line.'],
       ['td', 'TD regression', 'x = expected TDs a game (from where his carries and targets happen; QBs include passing TDs), y = actual TDs a game. Above the diagonal = scoring TDs faster than his usage supports, below = slower. Tested on 2011–2025: the lucky ones scored 1.3 points a game less over their next games than players like them, the ones due 0.9 more. Their trade values didn\'t follow, so it isn\'t a buy or sell.'],
@@ -14001,8 +13860,7 @@
     ];
     const UV_SPLIT_NOTE = { WR: 'Target share vs air-yard share: up and to the right = a bigger, deeper role. Dashed lines = WOPR 0.3 / 0.5 / 0.7 (1.5 × target share + 0.7 × air-yard share).', RB: 'Share of his team\'s RB carries vs target share. Workhorse = 50%+ of the carries and 10%+ of the targets; Grinder = carries without targets; Satellite = targets without the carries.', QB: 'Passing vs rushing xFP/G (expected points from his throws and from his carries, in your league\'s pass TD / INT values). Rushing xFP is the steadier floor.' };
     UV_SPLIT_NOTE.TE = UV_SPLIT_NOTE.WR;
-    const UV_POS_OK = { wopr: ['WR', 'TE'] };   // views not listed: every position
-    const UV_RES_VIEWS = ['xfp', 'wopr'];   // usage-vs-points views: Rookies, Waiver Breakouts
+    const UV_RES_VIEWS = ['xfp'];   // the usage-vs-points view: Rookies, Waiver Breakouts
     // display definitions: NUMBERS.md N91
     const UV_BOOM = { QB: 25, RB: 20, WR: 20, TE: 15 };   // league points in a week that count as a boom week (Floor vs ceiling)
     const UV_HIT = [];   // dot centers in chart units, for taps that land near (not on) a dot
@@ -14013,11 +13871,6 @@
       if (x && x.length > 3 && x[3] !== '' && x[3] != null) return Number(x[3]) === 0 && season === STATS.index.current;
       const yr = Number(SIGNALS && SIGNALS.season) || season;
       return !!(SIGNALS && SIGNALS.players && SIGNALS.players.some(r => r.yr === season && normName(r.n) === normName(name)) && yr >= season);
-    }
-    // the view actually drawn: a view that doesn't fit the position falls back to xFP/G vs PPG
-    function uvView() {
-      const ok = UV_POS_OK[UV.view];
-      return ok && !ok.includes(UV.pos) && UV.view !== 'team' ? 'xfp' : UV.view;
     }
     function uvWindow(F) {
       // Weeks: whole season, last 4, or a custom range (games needed scale with the range: 1 for 1-2 weeks, 2 for 3-4, else 3)
@@ -14053,14 +13906,14 @@
     function usageData() {
       const cur = STATS.index.current, F = STATS.files[cur];
       if (!F) return { F: null };
-      const { sc } = statsScoringNow(), psx = xfpParitySc(sc), view = uvView();
+      const { sc } = statsScoringNow(), psx = xfpParitySc(sc), view = UV.view;
       const { lo, hi, minG } = uvWindow(F);
       const synced = owners.length > 0 && !F.final;
       const posOf = pl => { const pid = statsPid(pl.sl, pl), vp = pid != null ? P[pid] : null; return (vp && ['QB', 'RB', 'WR', 'TE'].includes(vp.pos)) ? vp.pos : pl.pos; };
       // team RB carries by week (Role split, RBs): his carries / every RB carry his team had that week
       const rbCar = new Map();
       F.players.forEach(pl => { if (posOf(pl) !== 'RB') return; pl.rows.forEach(r => { const k = `${r.w}|${r.tm}`; rbCar.set(k, (rbCar.get(k) || 0) + (Number(r.car) || 0)); }); });
-      const pts = [], fitOnly = [];   // with Rookies only on, everyone else still sets the trend line but isn't drawn
+      const pts = [], fitOnly = [];   // with Rookies only on, everyone else still sets the axes but isn't drawn
       F.players.forEach(pl => {
         const pid = statsPid(pl.sl, pl), vp = pid != null ? P[pid] : null, pos = posOf(pl);
         if (pos !== UV.pos) return;
@@ -14072,7 +13925,6 @@
         const xView = ['xfp', 'td'].includes(view) || (view === 'split' && pos === 'QB');
         if (xView && a.xg < need) return;   // expected points publish a week after the box scores
         if (view === 'xfp') { if (!(a.xfpg > 0)) return; x = a.xfpg; y = a.ppgPar; }
-        else if (view === 'wopr') { x = a.wopr; y = a.ppgL; }
         else if (view === 'split') { if (pos === 'QB') { if (!a.hasEp) return; x = a.px; y = a.rx; } else if (pos === 'RB') { x = a.rbcs; y = a.tsh; } else { x = a.tsh; y = a.aysh; } }
         else if (view === 'floor') { if (a.sd == null) return; x = a.ppgL; y = a.sd; }
         else if (view === 'td') { if (!a.hasEp) return; x = a.tdx; y = a.tda; }
@@ -14085,18 +13937,10 @@
         pts.push({ pl, pid, name, team, g: a.g, a, x, y, own, grp: !synced ? 'none' : own === ME ? 'mine' : own ? 'other' : 'fa' });
       });
       const all = pts.concat(fitOnly), N = all.length;
-      // least-squares trend (WOPR); the diagonal views measure against y = x instead
-      let a0 = 0, b0 = 0;
-      if (N >= 3) {
-        const mx = all.reduce((t, p) => t + p.x, 0) / N, my = all.reduce((t, p) => t + p.y, 0) / N;
-        const sxx = all.reduce((t, p) => t + (p.x - mx) ** 2, 0), sxy = all.reduce((t, p) => t + (p.x - mx) * (p.y - my), 0);
-        b0 = sxx ? sxy / sxx : 0; a0 = my - b0 * mx;
-      }
-      const line = view === 'wopr' ? 'fit' : ['xfp', 'td'].includes(view) ? 'diag' : 'none';
-      pts.forEach(p => { p.fit = line === 'fit' ? a0 + b0 * p.x : line === 'diag' ? p.x : null; p.res = p.fit == null ? null : p.y - p.fit; });
-      const xs = all.map(p => p.x).sort((m, k) => m - k), pct = q => xs.length ? xs[Math.min(xs.length - 1, Math.floor(q * (xs.length - 1)))] : 0;
-      const tiers = view === 'wopr' ? [['Below avg', pct(0.25)], ['League avg', pct(0.5)], ['Above avg', pct(0.75)], ['Elite', pct(0.9)]] : [];
-      return { F, view, pts, all, a: a0, b: b0, line, lo, hi, minG, synced, tiers };
+      // xFP and TDs are measured against the diagonal, y = x
+      const line = ['xfp', 'td'].includes(view) ? 'diag' : 'none';
+      pts.forEach(p => { p.fit = line === 'diag' ? p.x : null; p.res = p.fit == null ? null : p.y - p.fit; });
+      return { F, view, pts, all, line, lo, hi, minG, synced };
     }
     // Team environment: one row per team over the chosen weeks
     function uvTeams(F, lo, hi) {
@@ -14131,7 +13975,7 @@
       if (!pane) return;
       const cur = STATS.index.current;
       if (!STATS.files[cur]) { statsLoad(cur); pane.innerHTML = `<div class="p-4 text-xs ${MUTED}">${statsWait(cur)}</div>`; return; }
-      const F0 = STATS.files[cur], phone = window.innerWidth < 640, view = uvView(), isTeam = view === 'team';
+      const F0 = STATS.files[cur], phone = window.innerWidth < 640, view = UV.view, isTeam = view === 'team';
       const synced0 = owners.length > 0 && !F0.final;
       if (!synced0 && UV.roster !== 'all') UV.roster = 'all';
       if (!synced0 || !UV_RES_VIEWS.includes(view)) UV.wb = false;
@@ -14141,7 +13985,7 @@
       const grp = (inner, label) => `<div class="inline-flex rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] overflow-hidden bg-[#f6f7f9] dark:bg-[#0f1216]" role="group" aria-label="${label}">${inner}</div>`;
       const selCls = 'bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#d6dbe3] dark:border-[#2e3540] rounded-lg px-2 py-1.5 font-semibold';
       const { lo, hi } = uvWindow(F0);
-      const viewSel = `<select id="uvView" aria-label="Chart view" class="${selCls} max-w-[15rem]">${UV_VIEWS.map(([k, l]) => { const ok = !UV_POS_OK[k] || UV_POS_OK[k].includes(UV.pos); return `<option value="${k}"${UV.view === k ? ' selected' : ''}${ok ? '' : ' disabled'}>${esc(l)}${ok ? '' : ` (${UV_POS_OK[k].join(' / ')})`}</option>`; }).join('')}</select>`;
+      const viewSel = `<select id="uvView" aria-label="Chart view" class="${selCls} max-w-[15rem]">${UV_VIEWS.map(([k, l]) => `<option value="${k}"${UV.view === k ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
       const controls = `<div class="flex flex-wrap items-center gap-2 text-xs">
           ${viewSel}
           ${isTeam ? '' : grp(['WR', 'TE', 'RB', 'QB'].map(x => pill('data-uvpos', x, UV.pos === x, x)).join(''), 'Position')}
@@ -14159,7 +14003,6 @@
       };
       const viewNote = NLON() ? `<details class="nl-fold text-[11px] ${MUTED}"><summary class="cursor-pointer select-none font-semibold">About this view: ${esc((UV_VIEWS.find(v => v[0] === view) || [])[1] || '')} · tap a dot for his card</summary><p class="mt-1 leading-relaxed">${view === 'split' ? UV_SPLIT_NOTE[UV.pos] : (UV_VIEWS.find(v => v[0] === view) || [])[2] || ''}</p></details>`
         : `<div class="text-[11px] ${MUTED}"><b>${esc((UV_VIEWS.find(v => v[0] === view) || [])[1] || '')}:</b> ${view === 'split' ? UV_SPLIT_NOTE[UV.pos] : (UV_VIEWS.find(v => v[0] === view) || [])[2] || ''}</div>`;
-      const fellBack = view !== UV.view ? `<div class="text-[11px] font-semibold text-amber-700 dark:text-amber-300">${esc((UV_VIEWS.find(v => v[0] === UV.view) || [])[1])} covers ${UV_POS_OK[UV.view].join(' / ')}s, so ${UV.pos}s show xFP/G vs PPG.</div>` : '';
       const xLagOf = F => (F.xfpThru && F.xfpThru < hi ? F.xfpThru : 0);
       // ---- shared plot pieces ----
       const W = phone ? 360 : 1000, H = phone ? 300 : 440, L = phone ? 40 : 52, R = 10, T = 18, B = 34;
@@ -14201,13 +14044,12 @@
         return;
       }
       // ---- player views ----
-      const D = usageData(), { pts, all, a, b, line, minG, synced, tiers } = D;
+      const D = usageData(), { pts, all, line, minG, synced } = D;
       const xLag = ['xfp', 'td'].includes(view) || (view === 'split' && UV.pos === 'QB') ? xLagOf(D.F) : 0;
       const isRes = UV_RES_VIEWS.includes(view);
       const pctF = v => `${v.toFixed(1)}%`, f1 = v => v.toFixed(1), f2 = v => v.toFixed(2);
       const C = {
         xfp: { xl: 'xFP/G', yl: 'PPG', fx: f1, fy: f1, zone: ['↑ Points ahead of xFP', 'xFP ahead of points ↓'], lists: ['xFP ahead of points', 'Points ahead of xFP'], sub: '(xFP/G · PPG · ± xFP)' },
-        wopr: { xl: 'WOPR', yl: 'PPG', fx: f2, fy: f1, zone: ['↑ Points ahead of usage', 'Usage ahead of points ↓'], lists: ['Usage ahead of points', 'Points ahead of usage'], sub: '(WOPR · PPG · vs line)' },
         floor: { xl: 'PPG', yl: 'Weekly spread (SD)', fx: f1, fy: f1 },
         td: { xl: 'Expected TDs a game', yl: 'TDs a game', fx: f2, fy: f2, zone: ['↑ TD-lucky: likely to score less', 'Due for TDs: likely to score more ↓'], lists: ['Due for TDs', 'TD-lucky'], sub: '(expected · actual TDs a game · gap)' },
         split: UV.pos === 'QB' ? { xl: 'Passing xFP/G', yl: 'Rushing xFP/G', fx: f1, fy: f1 } : UV.pos === 'RB' ? { xl: 'Share of team RB carries', yl: 'Target share', fx: pctF, fy: pctF, xt: v => `${v}%`, yt: v => `${v}%` } : { xl: 'Target share', yl: 'Air-yard share', fx: pctF, fy: pctF, xt: v => `${v}%`, yt: v => `${v}%` },
@@ -14215,13 +14057,13 @@
       const winTxt = UV.win === 'last4' ? 'last 4 weeks' : UV.win === 'custom' ? `Weeks ${lo}–${hi}` : 'season';
       const floorTxt = UV.pos === 'QB' ? '15+ pass attempts a game' : UV.pos === 'RB' ? '4+ xFP a game' : '6%+ target share';
       // which scoring the axes use: expected points in league values (xFP views), league
-      // points (WOPR / floor), or none (shares, raw TD counts)
+      // points (floor), or none (shares, raw TD counts)
       const lgS = synced ? 'your league\'s' : 'standard PPR';
       const scoreTxt = view === 'xfp' || (view === 'split' && UV.pos === 'QB') ? `expected points in ${lgS} scoring`
-        : ['wopr', 'floor'].includes(view) ? `points in ${lgS} scoring` : '';
+        : view === 'floor' ? `points in ${lgS} scoring` : '';
       const note = `<div class="text-[11px] ${MUTED}">${UV.pos}s with ${view === 'floor' ? `${Math.max(4, minG)}+ games` : UV.win === 'last4' ? '2+ of the last 4 games' : `${minG}+ game${minG === 1 ? '' : 's'}`} and ${floorTxt} · Weeks ${lo}–${hi}${xLag ? ` (xFP through Week ${xLag}, so PPG uses the same weeks)` : ''}${scoreTxt ? ` · ${scoreTxt}` : ''}. Tap a dot for the player card.</div>`;
-      const rookNote = UV.rook ? `<div class="text-[11px] font-semibold text-violet-700 dark:text-violet-300">Rookies only: ${pts.length} ${UV.pos}${pts.length === 1 ? '' : 's'} in their first NFL season. ${line === 'fit' ? `The line and the dashed usage lines still use every qualified ${UV.pos}, so a rookie below the line is behind veterans with the same usage.` : 'The diagonal is the same for everyone.'}</div>` : '';
-      const head = viewNote + fellBack;
+      const rookNote = UV.rook ? `<div class="text-[11px] font-semibold text-violet-700 dark:text-violet-300">Rookies only: ${pts.length} ${UV.pos}${pts.length === 1 ? '' : 's'} in their first NFL season. The diagonal is the same for everyone.</div>` : '';
+      const head = viewNote;
       if (UV.rook && !pts.length) { uvPut(head + rookNote + note + `<div class="p-4 text-xs ${MUTED}">No rookie ${UV.pos}s qualify yet. Try Season instead of Last 4.</div>`); return; }
       // Rookies only can leave a handful of dots: draw them as long as the full pool behind
       // the line has 5+, and size the axes on that pool so the trend and usage-tier lines stay on the chart
@@ -14233,17 +14075,14 @@
       const ax = axisPool.map(p => p.x), ay = axisPool.map(p => p.y);
       if (line === 'diag') { xmin = ymin = Math.min(0, ...ax, ...ay); xmax = ymax = Math.max(...ax, ...ay) * 1.06; }
       else {
-        xmax = Math.max(...ax, ...tiers.map(t => t[1])) * 1.05; xmin = Math.min(0, ...ax);
+        xmax = Math.max(...ax) * 1.05; xmin = Math.min(0, ...ax);
         ymax = Math.max(...ay) * 1.08; ymin = Math.min(0, ...ay);
         if (view === 'split' && UV.pos !== 'QB' && UV.pos !== 'RB') ymin = Math.min(ymin, -2);
       }
       if (!(xmax > xmin)) xmax = xmin + 1; if (!(ymax > ymin)) ymax = ymin + 1;
       const { sx, sy, grid, lab } = axes(xmin, xmax, ymin, ymax, C.xl, C.yl, C.xt, C.yt);
-      const tierCol = ['#ef4444', '#3b82f6', '#22c55e', '#eab308'];
-      const tierSvg = tiers.map(([lb, v], i) => `<line x1="${sx(v)}" x2="${sx(v)}" y1="${T}" y2="${H - B}" stroke="${tierCol[i]}" stroke-opacity="0.55" stroke-dasharray="3 3"/>${phone && i % 2 ? '' : `<text x="${sx(v) + 2}" y="${T - 5}" font-size="8.5" fill="${tierCol[i]}">${lb}</text>`}`).join('');
       let guide = '';
-      if (line === 'fit') { const x0 = b > 0 ? Math.max(xmin, (ymin - a) / b) : xmin, x1 = b > 0 ? Math.min(xmax, (ymax - a) / b) : xmax; guide = `<line x1="${sx(x0)}" y1="${sy(a + b * x0)}" x2="${sx(x1)}" y2="${sy(a + b * x1)}" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.75"/>`; }
-      else if (line === 'diag') guide = `<line x1="${sx(xmin)}" y1="${sy(ymin)}" x2="${sx(xmax)}" y2="${sy(ymax)}" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.6"/><text x="${sx(xmax) - 4}" y="${sy(ymax) + 12}" text-anchor="end" font-size="9" fill="currentColor" fill-opacity="0.55">y = x</text>`;
+      if (line === 'diag') guide = `<line x1="${sx(xmin)}" y1="${sy(ymin)}" x2="${sx(xmax)}" y2="${sy(ymax)}" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.6"/><text x="${sx(xmax) - 4}" y="${sy(ymax) + 12}" text-anchor="end" font-size="9" fill="currentColor" fill-opacity="0.55">y = x</text>`;
       else if (view === 'split' && UV.pos === 'RB') {
         const qx = Math.min(Math.max(50, xmin), xmax), qy = Math.min(Math.max(10, ymin), ymax), fs = phone ? 8.5 : 10;
         guide = `<line x1="${sx(qx)}" x2="${sx(qx)}" y1="${T}" y2="${H - B}" stroke="currentColor" stroke-opacity="0.3" stroke-dasharray="3 3"/><line x1="${L}" x2="${W - R}" y1="${sy(qy)}" y2="${sy(qy)}" stroke="currentColor" stroke-opacity="0.3" stroke-dasharray="3 3"/>`
@@ -14289,7 +14128,6 @@
         const who = p.grp === 'mine' ? ' · your roster' : p.grp === 'fa' ? ' · free agent' : p.grp === 'other' ? ' · rostered' : '';
         const A = p.a;
         const body = view === 'xfp' ? `xFP/G ${f1(p.x)} · PPG before bonuses ${f1(p.y)} · ± xFP ${sgn(p.res)}`   // (Dec 10, R20-01) the Players table's PPG includes yardage / first-down bonuses
-          : view === 'wopr' ? `${C.xl} ${C.fx(p.x)} · ${f1(p.y)} PPG · line ${f1(p.fit)} · ${sgn(p.res)} vs line`
           : view === 'floor' ? `PPG ${f1(p.x)} · SD ${f1(p.y)} · boom ${Math.round(A.boom)}% (${UV_BOOM[UV.pos]}+) · low Wk ${A.min.w} ${f1(A.min.p)} · high Wk ${A.max.w} ${f1(A.max.p)}`
           : view === 'td' ? `expected TDs/G ${f2(p.x)} · actual ${f2(p.y)} · ${sgn(p.res)}`
           : UV.pos === 'QB' ? `passing xFP/G ${f1(p.x)} · rushing xFP/G ${f1(p.y)}` : UV.pos === 'RB' ? `${f1(p.x)}% of team RB carries · ${f1(p.y)}% target share` : `target share ${f1(p.x)}% · air-yard share ${f1(p.y)}% · WOPR ${f2(A.wopr)}`;
@@ -14306,7 +14144,7 @@
         return `<g ${p.pid != null ? `data-player="${p.pid}"` : `data-uvgid="${esc(p.pl.gid)}"`} style="cursor:pointer" data-uvtip="${esc(tip)}"><circle cx="${cx}" cy="${cy}" r="${r2}" fill="${col(p)}" fill-opacity="${fo}" ${ring}/>${lb}</g>`;
       }).join('');
       const legend = synced ? `<div class="flex flex-wrap gap-3 text-[11px] ${MUTED}"><span><span class="inline-block w-2.5 h-2.5 rounded-full align-middle" style="background:#2563eb"></span> Your roster</span><span><span class="inline-block w-2.5 h-2.5 rounded-full align-middle" style="background:#059669"></span> Free agent</span><span><span class="inline-block w-2.5 h-2.5 rounded-full align-middle opacity-60" style="background:#64748b"></span> Other teams</span></div>` : '';
-      const svg = svgWrap(grid + tierSvg + guide + zoneLab + dots + lab, `${UV.pos} ${C.xl} vs ${C.yl}`);
+      const svg = svgWrap(grid + guide + zoneLab + dots + lab, `${UV.pos} ${C.xl} vs ${C.yl}`);
       // lists (respect the highlight filter)
       const pool = wbSet ? [...wbSet] : UV.roster !== 'all' ? pts.filter(p => p.grp === UV.roster) : pts;
       const nL = phone ? 5 : 6;
@@ -14330,7 +14168,7 @@
         const sub = UV.pos === 'QB' ? '(passing · rushing xFP/G)' : UV.pos === 'RB' ? '(carry share · target share)' : ['(target · air-yard share · WOPR)', '(target · air-yard share · air-yard minus target share)'];
         lists = `<div class="grid sm:grid-cols-2 gap-2">${A2.map(([t, key, show], i) => box(t, Array.isArray(sub) ? sub[i] : sub, pool.slice().sort((m, k) => key(k) - key(m)).filter(p => key(p) > -1e8).slice(0, nL).map(p => li(p, `${C.fx(p.x)} · ${C.fy(p.y)}`, UV.pos === 'RB' || UV.pos === 'QB' ? '' : show(p), null)).join(''))).join('')}</div>`;
       }
-      const wbNote = wbSet ? `<div class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">Waiver Breakouts (${winTxt}): free agents whose points trail the line, at league-average usage or higher when any qualify.</div>` : '';
+      const wbNote = wbSet ? `<div class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">Waiver Breakouts (${winTxt}): free agents whose points trail their xFP, at league-average usage or higher when any qualify.</div>` : '';
       uvPut(head + wbNote + rookNote + note + legend + info + svg + lists);
     }
     // ---- Weekly projections (Stats tab "Projections" view + Matchups) ----
@@ -15153,7 +14991,7 @@ ${isKP ? '' : `          ${rngCell(r)}\n`}          <td class="px-2 py-1 text-ri
           else if (d.uvwin) UV.win = d.uvwin;
           else if (d.uvroster) { UV.roster = UV.roster === d.uvroster ? 'all' : d.uvroster; UV.wb = false; }
           else if (d.uvrook) UV.rook = !UV.rook;
-          else if (d.uvwb) { UV.wb = !UV.wb; if (UV.wb) { UV.win = 'last4'; UV.view = ['WR', 'TE'].includes(UV.pos) ? 'wopr' : 'xfp'; UV.roster = 'all'; UV.rook = false; } }   // WR / TE on WOPR (as backtested); RB / QB on xFP/G
+          else if (d.uvwb) { UV.wb = !UV.wb; if (UV.wb) { UV.win = 'last4'; UV.view = 'xfp'; UV.roster = 'all'; UV.rook = false; } }   // (Dec 31 2026, J114) xFP/G at every position: receivers and tight ends were on WOPR, whose view is gone; the xFP list's men scored as well
           renderUsage(); return;
         }
         const v = e.target.closest('[data-statsview]'); if (v) { const was = STV.view; STV.view = v.dataset.statsview; if (STV.view === 'week') { if (STV.sort === 'dxp') { STV.sort = 'pts'; STV.dir = -1; } if (STV.sort === 'ppg') STV.sort = 'pts'; if (STV.sort === 'xfpt') STV.sort = 'xfpg'; } if (was === 'week' && STV.view !== 'week' && STV.sort === 'pts') STV.sort = 'ppg'; renderStats(); return; }   // (Dec 29) back to PPG only on the way out of a week: Season to Last 4 undid a sort by points. Most first on the way in: "Under" sorts lowest first, and One week kept that
@@ -15468,14 +15306,14 @@ ${isKP ? '' : `          ${rngCell(r)}\n`}          <td class="px-2 py-1 text-ri
       })();
 
       document.querySelectorAll('.src-btn').forEach(btn => {
-        btn.addEventListener('click', () => { st.src = btn.dataset.src; refreshAutoFit(); applyAutoAdj(); recompute(); });
+        btn.addEventListener('click', () => { st.src = btn.dataset.src; applyAutoAdj(); recompute(); });
       });
-      document.getElementById('blendSlider')?.addEventListener('input', e => { st.w = Number(e.target.value); MODE_CACHE = {}; if (st.src === 'blend' && st.adjAuto && !refreshAutoFit()) applyAutoAdj(); recompute(); });
+      document.getElementById('blendSlider')?.addEventListener('input', e => { st.w = Number(e.target.value); MODE_CACHE = {}; recompute(); });
       document.getElementById('adjSlider')?.addEventListener('input', e => { st.adj = Number(e.target.value); st.adjAuto = false; all(); });
       document.getElementById('adjNote')?.addEventListener('click', e => {
         if (!e.target.closest('#adjBackAuto')) return;
-        st.adjAuto = true; refreshAutoFit(); applyAutoAdj(); all();   // the kept fit may be for another blend: with the slider moved in between, Auto came back without it
-        toast(`Value adjustment back to Auto ×${st.adj.toFixed(2)}`);
+        st.adjAuto = true; applyAutoAdj(); all();
+        toast('Value adjustment back to standard');
         if (!TRADE_HISTORY) loadTradeHistory();
       });
       document.getElementById('fairSlider')?.addEventListener('input', e => { st.fair = Number(e.target.value); all(); });
@@ -15776,14 +15614,6 @@ ${isKP ? '' : `          ${rngCell(r)}\n`}          <td class="px-2 py-1 text-ri
         if (playerBtn) {
           e.stopPropagation();
           openPlayerModal(Number(playerBtn.dataset.player));
-          return;
-        }
-        const useAdj = e.target.closest('[data-useadj]');
-        if (useAdj) {
-          if (useAdj.dataset.useadj === 'auto') { st.adjAuto = true; refreshAutoFit(); applyAutoAdj(); }
-          else { st.adj = Number(useAdj.dataset.useadj); st.adjAuto = false; }
-          all();
-          toast(`Value adjustment set to ${st.adjAuto && st.src === 'blend' ? `Auto: KTC ×${srcAdj('ktc').toFixed(2)} / FC ×${srcAdj('fc').toFixed(2)}` : `${st.adjAuto ? 'Auto ' : ''}×${st.adj.toFixed(2)}`}`);
           return;
         }
         const thBtn = e.target.closest('[data-thfilter]');

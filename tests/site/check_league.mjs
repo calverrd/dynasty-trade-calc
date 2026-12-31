@@ -11,7 +11,7 @@
 //   5. a league's own playoff field (a 4-team division bracket, injected): the playoff model, the matchups' round count
 //      and the champion's week use the same field size
 //   6. Rankings: Win Now = the playoff model's winNowOf for every team, also a team with no QB (injected: the old column
-//      left his QB slot empty), and Team timeline's Now = Win Now for every team (Dec 14, LG-C3); Young Core = sideModelStats' yHits; Fit scores the best partner 100; all 5 filter pills
+//      left his QB slot empty), and Team timeline's Now = Win Now for every team (Dec 14, LG-C3); Young Core = sideModelStats' yHits; Fit is words only, who has what the other is short of (no 0-100 score, no sort: Dec 31 2026); all 5 filter pills
 //   7. matchups: your game first, with a win chance between 0 and 1
 //   7b. the pick grid: a traded 1st (injected) moves to its new team, marked *, and the old team has none
 //   8. Trade History: a FAAB-only trade reads "Not graded · FAAB only"; a manager filter filters, and a switch to a
@@ -180,6 +180,8 @@ const switchTo = id => `(() => { const s = document.getElementById('leagueSel');
   const fit = await J(`(() => { const rows = getLeaguePartnerProfiles().rows, f = computeFit(rows), v = Object.values(f).map(x => typeof x === 'number' ? x : x && (x.score ?? x.fit)).filter(x => x != null);
     return { n: v.length, max: v.length ? Math.max(...v) : null, min: v.length ? Math.min(...v) : null, sample: JSON.stringify(Object.values(f)[0]).slice(0, 200) }; })()`);
   ok(`Fit: the best partner scores 100 (${fit.n} partners, lowest ${fit.min})`, fit.n === 11 && fit.max === 100 && fit.min < 100, JSON.stringify(fit));
+  const fw = await J(`(() => { const rows = getLeaguePartnerProfiles().rows, f = computeFit(rows); return [...document.querySelectorAll('#leagueBody tr[data-openrow]')].map(t => { const o = t.dataset.openrow, z = f[o] || {}; return { o, me: o === ME, got: t.children[10].textContent.trim(), want: o === ME ? 'you' : [z.send ? 'you→' + z.send : '', z.recv ? z.recv + '→you' : ''].join('') || '—' }; }); })()`);
+  ok(`Fit's column: words, right for all ${fw.length} teams, and no number`, fw.length === 12 && fw.every(x => x.got === x.want && !/\d/.test(x.got)) && fw.some(x => /→you/.test(x.got)), JSON.stringify(fw.filter(x => x.got !== x.want).slice(0, 3)));
   const pills = await J(`(() => { const out = {}; const { rows } = getLeaguePartnerProfiles();
     ['ALL', 'contender', 'retool', 'rebuild', 'has27'].forEach(f => { const b = document.querySelector('[data-lfilter="' + f + '"]'); b.click();
       const want = rows.filter(r => f === 'ALL' || (f === 'has27' ? r.count27First > 0 : r.arch.archetype === f)).map(r => r.o).sort();

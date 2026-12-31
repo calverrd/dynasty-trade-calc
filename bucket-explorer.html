@@ -746,7 +746,7 @@
       if (!o) return (p.isRookie || p.year >= (wrmS(p.pos).lcs || 2025)) ? '<span class="ml-1 text-[10px] font-bold text-emerald-600 dark:text-emerald-400" title="Not on a roster in your league">FA</span>' : '';
       const t = LEAGUE.teams[o] || { n: o };
       if (t.me) return '<span class="ml-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400">YOU</span>';
-      return `<span class="ml-1 inline-flex items-center gap-1 align-middle"><span class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 max-w-[6rem] truncate" title="${esc(t.n)}${t.fit != null ? ` · Fit ${t.fit}` : ''}">${esc(t.n)}</span><button type="button" data-bm-offer="${esc(p.name)}" data-bm-pos="${esc(p.pos)}" class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer" title="Open the trade calculator with the best-fitting package">Offer</button></span>`;
+      return `<span class="ml-1 inline-flex items-center gap-1 align-middle"><span class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 max-w-[6rem] truncate" title="${esc(t.n)}">${esc(t.n)}</span><button type="button" data-bm-offer="${esc(p.name)}" data-bm-pos="${esc(p.pos)}" class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer" title="Open the trade calculator with the best-fitting package">Offer</button></span>`;
     }
 
     // Live market from the hub (Profile Buckets inside the calculator): value on the hub's source, and the Trade Chart's

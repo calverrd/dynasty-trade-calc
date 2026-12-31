@@ -2,7 +2,7 @@
 
 Owner, Dec 30 2026: "Since the 2.0 prospect models and 2.0 rookie models are basically done, can't everything be switched over and updated once week 18 is over?" and "there will be a lot of things that need to be switched over from the new models (player cards, draft board, etc)".
 
-It goes with JANUARY_PLAN step 5. `readers.py` finds every reader in the code and fails if one isn't in the tables below, or if a row's reader is gone. Run it again the day of the switch: pages change until then. 116 readers on Dec 30, with `one-place` in.
+It goes with JANUARY_PLAN step 5. `readers.py` finds every reader in the code and fails if one isn't in the tables below, or if a row's reader is gone. Run it again the day of the switch: pages change until then. 116 readers on Dec 30, with `one-place` in. 118 on Dec 31 on `cuts-january`: two rows went with the "PPG ahead of odds" mark, which came off the pages (N105, R52).
 
 ## The marks, tier lines, years and words: one line (Dec 30, branch `one-place`)
 They are set once, in `model-facts.js`, for the original models and for 2.0. On the day: put `"two"` for `prospect`, `rookie`, `pick` and `season` in its `use` line, in the same commit as the files behind them. `young` stays `"one"` (gap 1).
@@ -54,13 +54,11 @@ Also: Prospects 2.0 has no refresh job. Prospects works the odds out itself at a
 | `index.html · modelRow` | Finds his prospect row by name | Follows |
 | `index.html · y2Live` | Tooltip: this season's points a game behind the live odds | Gap 1; words |
 | `index.html · y2HitTxt` | Card: 'Had a 14+ season in Year 2' | Gap 2; words |
-| `index.html · y2AheadChip` | 'PPG ahead of odds' (85% of the mark, under 25%; N105, no source) | The 25% was never tested on either set of odds: test the cut or drop the chip |
 | `index.html · careerBadge` | '7x 14+' and the pre-draft tier in its tooltip | Backs 15 -> 14 (gap 5) |
 | `index.html · modelBar` | Card: his tier's past hits, starters, busts | Track record from 2.0's own matrix, best two of Years 1-3 |
 | `index.html · modelBadge` | 'Pre-draft: Cornerstone, 64%' | Words |
 | `index.html · bucketBar` | Card: tier bar, live odds, comps link | Words |
 | `index.html · bucketBadge` | The badge on the Trade Chart, League, Scout and trade cards | Words |
-| `index.html · pmnSignalList` | Card, Signals: 'PPG AHEAD OF ODDS' | With the chip above |
 | `index.html · pmnPriorTable` | Card, Outlook: odds before the draft beside now | Both columns then mean different years (Years 1-3, Years 2-4): show 2.0's own draft-day Years 2-4 number (`dd`) as 'before' |
 | `index.html · pmnTrackLine` | Card: how past rookies at his odds did | From Rookies 2.0's bands |
 | `index.html · pmnCurvePanel` | Card: his weekly odds curve | 2.0's weekly odds start at Game 1, the old ones at Game 4. The forty note: rebuild after the forty flags are mended |
