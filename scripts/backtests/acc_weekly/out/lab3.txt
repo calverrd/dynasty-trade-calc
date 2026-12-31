@@ -1,0 +1,13 @@
+J100 part 3. End-zone targets, his share of his team's over the last three weeks: the next four weeks. commit 0546e458 2026-12-30T23:29:18-06:00, clean 
+28626 player-weeks of 1165 men (RB, WR, TE at 2+ targets a game), report weeks 4-13 of 15 seasons (2011-2025). A team throws 6 end-zone targets in three weeks (middle team). 4 looks, ranges 98.75%.
+
+A. ON TOP OF what is already there (ppg, tg, tg3, tdg): the drop in average squared miss when the share is added, each season 2014-2025 by a line learned on earlier ones (% of the miss)
+  receiving touchdowns a game  -0.023 [-0.115, +0.120], 4 of 12 seasons  => not shown
+       ten more points of share, all seasons: RB +0.008, WR +0.004, TE +0.000 | no rule, 95%: the season's count a game instead +0.228 [-0.131, +0.645], 6 of 12 seasons; the share on top of that count -0.045 [-0.136, +0.044], 5 of 12 seasons
+  PPR points a game            -0.066 [-0.291, +0.180], 6 of 12 seasons  => not shown
+       ten more points of share, all seasons: RB +0.268, WR +0.046, TE +0.033 | no rule, 95%: the season's count a game instead -0.003 [-0.259, +0.298], 5 of 12 seasons; the share on top of that count -0.088 [-0.239, +0.031], 5 of 12 seasons
+
+B. THE PAGE'S 15 against men like them: same position and week, points a game within 1.5, targets a game over three weeks within 1.5, not in the 15
+  1232 of 2184 listed player-weeks matched, 282 men; points so far 12.1 and 12.0, targets 7.0 and 6.9, share 45% and 20%
+  receiving touchdowns a game  0.353 against 0.313: +0.039 [-0.005, +0.083], 11 of 15 seasons  => not shown  | TE -0.002 (185), WR +0.048 (1047)
+  PPR points a game            11.241 against 11.195: +0.054 [-0.515, +0.589], 8 of 15 seasons  => not shown  | TE -0.189 (185), WR +0.088 (1047)
