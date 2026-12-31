@@ -11,6 +11,14 @@
 
 ## Handoff Log
 
+- **Dec 31, 9:05 AM, builder: Schedule Edge's single week as a list, defenses tested against the shown number (J116, J117), and shorter-page samples (branches `first-cuts`, `cuts-january`, `one-place`, `tuck-away`; all held, the checker hasn't read any of it).**
+  **The owner:** "Draft the schedule edge visual so I can see it first", then "Sure. Make the change". On `first-cuts` (70273f86): when the window is one week, Schedule Edge shows each position's teams in order with the same number as before, and a tap opens what the defense gives up, the line and the best free agents. Two weeks or more, a hand-picked From / To, Raw FPA, K and D/ST keep the table. Display only (NUMBERS N320). New test `check_se_week.mjs` (50 checks, 7 of 7 deliberate breaks caught); check_se_edge 54, check_se_roster 69, check_mine I 23, check_kdst 54, check_proj_ranges 84.
+  Two faults found on the way and mended there: the player card said nothing when this season's stats didn't load (the word went out with the "This season" line), and check_moments still looked for that line (9416159e).
+  **J116 and J117 (on `cuts-january`: 22159dd7 and b658b79c filed, 8786f011 and 4ce756df results):** the owner asked whether a top pass or run defense should move our projections, and showed an analyst's public matchup tables. The shown number already takes most of it off; none of 7 added inputs passes. REGISTER has both rows.
+  **`one-place` (e29a7a8b):** the tiers you didn't pick on Prospects 2.0 turn grey instead of fading (2.4 to 1 before).
+  **`cuts-january` (c63e7cb4)** holds both: quick.py 14 of 14, readers 118 with 0 to settle, and the nine page checks it touches pass.
+  **`tuck-away` (on this Mac only)** has samples of a shorter Scout, player card Outlook, League and Weekly Report for the owner to look at. Nothing moves before their yes.
+
 - **Dec 31, 8:15 AM, builder: four cuts taken back, three edits of the player card, and its rest-of-season bar graded (branches `first-cuts`, `cuts-january`, `one-place`; all held, the checker hasn't read any of it).**
   **The owner, this morning:** "Get rid of the role forecast chart but make sure it stays in the stats columns. Keep the rest." Back as they were: the card's dynasty place, "ahead about X%", the Tier record, the Share image (cea53185) and "Both can be right." (f01a1c9e, `cuts-january`). So **37 on `first-cuts`, 9 on `cuts-january`, 4 with the 2.0 switch.**
   **The player card, from their phone (e58f2747):** "The box in red can probably be removed" (Overview's "This season" line; the Stats tab has all of it, and his points a game stay at the top of the card), "I kind of like the rest of season bar to stay but not sure if that is accurate or been backtested" (own box), "just have a button that says trade log" (Value). A small edit of tidy.js goes with it (the number at the top comes with the value box now): the layout's other builder, take note.
