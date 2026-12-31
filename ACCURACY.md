@@ -6,12 +6,12 @@ Dec 31 2026. The owner asked for this on the night of Dec 30: "There are a lot o
 
 | | |
 |---|---|
-| Tested | 158 |
-| Partly tested | 138 |
-| Never tested | 30 |
+| Tested | 161 |
+| Partly tested | 136 |
+| Never tested | 29 |
 | Just a fact (a score, a price, a schedule) | 74 |
-| **Keep** | 222 |
-| **Tuck away** (behind a tap) | 124 |
+| **Keep** | 224 |
+| **Tuck away** (behind a tap) | 122 |
 | **Cut** | 54 |
 
 "Keep", "tuck away" and "cut" are advice. **Nothing comes off the site until the owner says yes.**
@@ -28,6 +28,7 @@ Weakest first. Each is on the live site today.
 | Scout & Waivers | "30d riser" in green | A month of rising price doesn't last: 37% beat players like them six weeks on, 44% a year on. A coin flip is 50%. | Cut |
 | Stats | WOPR and target share, "the best predictor" | Neither is. WOPR did worst of five simple numbers. His expected points and his points a game both do better. | Cut both charts |
 | Stats, player card | Points a game in past seasons, 2016 to 2025 | Games he played without touching the ball were left out, so his average came out too high. About 1 in 4 was off by half a point or more; among players at 10+ a game, about 1 in 18. This season is right. | Fix. Built and tested, waits for the second check |
+| Profile Buckets, Prospects | "Early declare" for a receiver | Wrong for 93 of 550 since 2011. Many of them played four years (Odunze, Egbuka). It feeds our receiver odds, so those run too high for them. | Fix with the 2.0 switch. Counted right, the odds get better. |
 | Weekly Report | WATCH (small role, don't buy yet) | Those players gained as often as the ones tagged BUY: 77% against 74%. | Cut the tag |
 
 ### Says more than we know
@@ -76,16 +77,19 @@ Weakest first. Each is on the live site today.
 | Weather | Big, Some and Slight each came out about as large as we say. |
 | Streamers | Said 33% usable, 33% were. |
 | "Next up" behind a hurt running back or quarterback | A free back in that spot scores 2.2 a game more than his usage says, a quarterback 2.6. At receiver and tight end only half a point, so skip those. |
+| "Likely drop" | You would have wanted 2 in 100 of them back. Going by recent points it is 6, for an average bench man 30. |
+| Scout's Rebuild list | Its top five were worth keeping a year on more than twice as often as the free agents with the most recent points: 13.5 in 100 against 6. About 1 in 4 is worth something at some time in the year. |
 | Usage 2.0: gaining and losing work | 67% and 74% went the way it said. |
 | Rookies 2.0 | By the end of a season it orders rookies better than the draft did: 5 to 8 more pairs right in every 100 at QB, RB and WR. Tight ends: not shown. |
 | "~ value" for a prospect with no price yet | Better than the price of his draft slot in 7 of 7 classes. Still a rough guess: a man shown at 3,000 is worth somewhere from 1,900 to 4,700. |
 | "Cheap for his odds" | A year on, those players were worth more than others at their price in 4 of 4 classes, when the gap in odds was 10 points or more. Four classes only. |
+| What goes into the prospect odds | Picks, weights, shares of catches and yards, breakout ages: held against a second source, and true. Two weren't: the receivers' early declare (above) and 13 late backs' Combine forty, which changes next to nothing. |
 | Prospects 2.0 | Orders them a little better than the draft: about 1 more pair right in every 100, 10 of 13 classes. A tie-breaker, not a crystal ball. |
 
 ## What hasn't been checked
 
-- Tonight's tests (REGISTER J96 to J100, J102 to J104) were each run once, with the plan and the pass rule written down first. The second model hasn't read them yet.
-- The plain stats were rebuilt from outside files on Dec 31 (what was off: `scripts/backtests/past_games/README.md` on branch `past-seasons`). Not reachable: a man on the field without a stat in 2011 and 2012, live prices, the real leagues.
+- Tonight's tests (REGISTER J96 to J100, J102 to J108) were each run once, with the plan and the pass rule written down first. The second model hasn't read them yet.
+- The plain stats were rebuilt from outside files on Dec 31 (what was off: `scripts/backtests/past_games/README.md` on branch `past-seasons`). Every weekly line since 2018 was then held against Sleeper's own: once mended, they agree. Not reachable: a man on the field without a stat in 2011 and 2012, live prices, the real leagues.
 - The list itself was made by four readers, one for each part of the site. Their figures were spot-checked against the test records, not all of them.
 - "Tested" means somebody held it against what happened. It doesn't mean it passed: read the result beside it.
 
@@ -288,7 +292,7 @@ Weakest first on each page.
 
 ## Scout & Waivers
 
-49 numbers: keep 31, tuck away 13, cut 5.
+49 numbers: keep 32, tuck away 12, cut 5.
 
 | Number | What it tells you | Tested | What the test said | Needed? |
 |---|---|---|---|---|
@@ -300,7 +304,6 @@ Weakest first on each page.
 | Waiver Note: Spot start: X expected points a game lately | His recent workload is big enough to start him in a pinch. | Yes | Men with this note had a week you could use 22% of the time. The number behind it is a good one: +1.7 points over free men with the same average. | **Cut.** Keep the number, drop the words: 4 of 5 "spot starts" weren't. |
 | HOLD (borrowed role) | His role is bigger only because a teammate is hurt. | Partly | kept 59% of the extra work when the teammate was on reserve or gone, 47% when still active; beating their average 68% vs 63%, inside luck. On trade value 'borrowed roles included' in the 69% | **Tuck away.** The fact (who is hurt) matters more than the tag. |
 | Usage-based value ('Est. ~N') | A stand-in price for a free agent the market doesn't price, from his workload. | Yes | order 0.460, beaten by a fitted forecast at 0.486 | **Tuck away.** The workload line under his name says it without inventing a price. |
-| List order: Rebuild ('2-yr' value) | Ranks free agents by what they might be worth in two years. | Partly | dropping the age penalty did worse (626 -> 596 on KTC's scale, better in 1 of 5 seasons), so it stayed. The 2-yr number itself against today's value: none found | **Tuck away.** Free agents are cheap either way; the order matters, the number doesn't. |
 | BUY (role risers) | Trade for this player: his role just jumped. | Partly | risers as a group 69% gained, about +4%. BUY 74% of 93 vs WATCH 67% of 78: +8 points [-6, +21], fails its test. What splits them is price: cheap risers 82% of 89, pricier 57% of 35; | **Keep.** A real edge on cheap players; let the price decide the tag, not the 8-point line. |
 | Best free agents (3 names) | The top free agents to fill the hurt starter's spot this week. | Yes | ordering by projection gives 4.41 PPR points against 3.74 for the live order, +0.67 [+0.20, +1.17], 4 of 4 seasons; on the real blend in deep leagues +0.42 [-0.00, +0.78] | **Keep.** A real pick-up list ordered by the weaker number. |
 | 🧲 handcuff | A free backup runner worth holding because the starter is hurt or getting old. | No | none | **Keep.** Handcuffs are a real roster choice; say it's a rule of thumb. |
@@ -322,7 +325,6 @@ Weakest first on each page.
 | Aging vet (moves him down 60%) | He is past the age where his value drops. | Partly | keeping it was better in 4 of 5 seasons (626 vs 596) | **Keep.** Right idea for a rebuild. |
 | Box-score fluke? / 1-game spike | His points came from touchdowns, not workload. | Partly | kept 41% (fluke) and 35% (spike) of their points; free agents scoring 8+ kept 76% | **Keep.** Right warning; say how few players it rests on. |
 | Starts for you / Wk N fill-in / On bye | He would crack your best lineup. | Partly | none for the tag | **Keep.** The most useful pick-up tag; add the points gained. |
-| Who to drop | Your least valuable bench player, to make room. | No | none | **Keep.** Every pick-up needs a drop. |
 | DNP / HURT: half his projection | Gives a player hurt last week half his points until the new report. | Yes | 0.2216 against 0.2323 for ignoring the tag, 5 of 7 seasons; the 73 scored 56% of Sleeper's number | **Keep.** Right idea; use it on Projections too. |
 | K and D/ST, week and rest of season | Which kickers and defenses to pick up, now and later. | Partly | as those rows | **Keep.** Weekly yes; ignore the kicker season rank. |
 | X% of the backfield (last 4) | A back's share of his team's running-back work lately. | A fact | It never shows: nothing on the page calls that line. | **Cut.** Dead code. |
@@ -333,11 +335,13 @@ Weakest first on each page.
 | Depth chart order | Who starts and who backs up on every NFL team. | A fact | none | **Keep.** Shows open backups in your league at a glance. |
 | 'Handcuff to X' (moves him up 15%) | He is the backup to a runner you start. | Yes | A handcuff at the same price gains a little: passes, barely, 8 of 10 seasons (J80). | **Keep.** Small and real; best when the starter is already out. |
 | Out / no NFL team / 'Missed last N team games' (moves him down 70%) | Drops players who are hurt or not playing. | Partly | they scored 0.41 of what active players with the same usage did (the page uses 0.3). For one missed game, x 0.5 helps: +0.038 rank match, 13 of 13 seasons; not live | **Keep.** Keeps dead names off the top. |
+| List order: Rebuild ('2-yr' value) | Ranks free agents by what they might be worth in two years. | Yes | Its top five free agents were worth keeping a year on (among the first 150) 13.5 times in 100, against 5.9 for the free agents with the most recent points. 6 of 6 seasons. At some time in that year 26 against 15. | **Keep.** Say the odds on it: about 1 in 4 is worth something within a year. |
 | Strong role | A free agent with a real workload. | Partly | +1.12 PPG [+0.92, +1.33] over same-PPG free agents, 10 of 10 seasons; only +0.18 [-0.02, +0.37] over players with the same xFP. The cut points were never compared | **Keep.** The best-backed pick-up tag on the page. |
 | Hasn't played since Wk N | He has been inactive for weeks. | A fact | none | **Keep.** Stops a wasted pick-up. |
 | 🔥 Trending adds | How many Sleeper teams picked him up in the last day. | A fact | none | **Keep.** Tells you to hurry. |
 | 📈 Usage sort / xFP chip | Orders free agents by expected points over their last three games. | Partly | +1.12 PPG over same-PPG free agents | **Keep.** Simple and backed. |
 | Sched #N | How easy his next four games are: 1 is the easiest. | Yes | 0.092 -> 0.131, 12 of 12 seasons | **Keep.** A fair tie-breaker. |
+| Who to drop | Your least valuable bench player, to make room. | Yes | It finds the right man. Of the players it told a contender to drop, 2.4 in 100 were ones you would have wanted back; dropping whoever has scored least lately, 6.1; an average bench man, 30. For a rebuilder 1.3, 3.2 and 16. | **Keep.** Better than going by recent points, and a tried and learned order beat it by nothing. |
 | This week | Every position ranked by projected points, with who is free. | Yes | as Proj | **Keep.** Best view for a quick pick-up: rank and 'free' together. |
 | Rest of season points, and later weeks | Points we expect from him over the fantasy weeks left, counting byes and injuries. | Yes | average miss 3.88 PPR points a team game against 4.72 for the season average; 4.05 on a Tuesday or Wednesday; 2026 3.87 / 4.00 against 4.73. QB 5.05, RB 3.80, WR 3.78, TE 3.13 | **Keep.** The right number for a trade or pick-up this season. |
 | Chance to be back after an injury tag | How often hurt players were back one, two or three games later. | Yes | miss score 0.2175 against 0.2489 (Out, Doubtful), 6 of 7 seasons; 0.1626 against 0.2051 (IR), 3 of 3 | **Keep.** Tells you whether to hold a hurt player. |
@@ -590,11 +594,11 @@ Weakest first on each page.
 
 ## Profile Buckets
 
-17 numbers: keep 7, tuck away 7, cut 3.
+17 numbers: keep 8, tuck away 6, cut 3.
 
 | Number | What it tells you | Tested | What the test said | Needed? |
 |---|---|---|---|---|
-| Early declare / Early dec. | Whether he left college early. | Partly | 64% of receivers count as "early"; only 25% were three years out of high school or fewer | **Tuck away.** Costs the odds nothing, but tells the fan something untrue. |
+| Early declare / Early dec. | Whether he left college early. | Yes | Wrong for 93 of 550 receivers since 2011: it counts only seasons in which he touched the ball in six games, at one school, so many four-year men read as leaving early (Rome Odunze, Emeka Egbuka). | **Keep.** Keep it, counted right, and call it a short college career. January, with the 2.0 switch. |
 | Ranking #1, #2 ... (rookies) | Which of two to four young players we would rather have. | Partly | Old rule: WR 0.0675 v 0.0701; TE 0.121 on 64 players, 8 hits. The page now ranks on Year 2-3 starter odds: my count, odds v rookie PPG: WR .924 v .901, RB .794 v .780, TE .872 v .763, QB .904 v .863 | **Keep.** People use it to choose between two trade targets. |
 | Tier record 75% 14+ · 88% 12+ | What past players in his tier did. | A fact | none found | **Cut.** Sits beside his own odds and reads as a second set. |
 | Same-tier hits / Same-tier misses | The best and worst past players from his tier. | A fact | none found | **Cut.** Hand-picked extremes of a tier. |
