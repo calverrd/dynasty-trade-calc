@@ -1,0 +1,25 @@
+# J112: which of the Stats tab's columns say anything about the weeks ahead?
+
+Filed Dec 31 2026 with its code, before its run. The owner: "Those are the kinds of things we need to be catching. There are a lot of
+things that I don't know of they are actually accurate" and "We probably need to simplify some of the data we are showing." The box-score
+columns are facts, so nothing is wrong with them. The question is which of them tell a reader more than points a game already does.
+
+**Rows.** The site's own season files, 2011 to 2025 (the mended ones of `past-seasons`, where a game counts once he plays a snap; 2011 and
+2012 have no snap counts, so a game there is a week with a stat). Weeks 1 to 17. After Weeks 4, 8 and 12: QB, RB, WR and TE with 3+
+games so far and 3+ after, at 5+ points a game so far. Full PPR. Target: points a game after the cutoff.
+
+**Each column, per position, as the page shows it** (a game, not a total): QB 9, RB 11, WR and TE 14 each, 48 in all. Counts a game;
+Snap%, Rush%, Tgt%, AY% and WOPR as averages of his games; aDOT, Y/Tgt, TPRR, YPRR and Tgt/Snap from the sums, 0 without a target. Snap
+columns start in 2013 and route columns in 2016 (no data before).
+
+**One look a column.** A straight line on points a game and the column, against points a game alone, on the same rows, fitted per position
+on earlier seasons only, three or more of them. Score: average miss. A column **adds something** when the miss is smaller by 3.3 standard
+errors (about 1 in 1,000 each way, for 48 columns; players drawn 1,000 times, all of a man's rows together) and it is better in two
+seasons of three.
+
+**What comes of it.** An order, by position, for what the page puts in front and what it tucks away. It feeds no model: the weekly
+projections and the Role Forecast already read most of these, and re-fitting those has had its looks (REGISTER.md). No column is dropped
+for failing: a fact can be worth reading. The owner decides.
+
+**Said before the run.** xFP/G is already known to add (J111, run today on nearly the same rows with another count of games), so it is here
+as the yardstick, not as a find. I expect the shares and counts of chances to add and yards, touchdowns, aDOT and Y/Tgt not to.

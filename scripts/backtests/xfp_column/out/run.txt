@@ -1,0 +1,8 @@
+Seasons 2011-2025 (15), graded 2014-2025; 9740 rows, 7819 graded, 992 players; full PPR; after Weeks (4, 8, 12); rows without any xFP 0
+linked with the weeks ahead (1 = perfectly): QB points 0.482, xFP 0.461; RB points 0.654, xFP 0.640; TE points 0.575, xFP 0.620; WR points 0.649, xFP 0.648
+1. xFP/G alone against points a game: miss 3.168 -> 3.169, +0.001 [97.5% -0.048, +0.048], better in 5 of 12 seasons: no
+   QB 3.25 -> 3.31 (1080 rows, 4 of 12); RB 3.38 -> 3.44 (2088 rows, 5 of 12); TE 2.70 -> 2.59 (1290 rows, 10 of 12); WR 3.19 -> 3.18 (3361 rows, 6 of 12)
+   after Week 4 3.10 -> 3.01 (2509 rows, 10 of 12); after Week 8 3.10 -> 3.12 (2754 rows, 6 of 12); after Week 12 3.31 -> 3.37 (2556 rows, 2 of 12)
+2. both against points a game: miss 3.168 -> 3.103, -0.065 [97.5% -0.089, -0.042], better in 11 of 12 seasons: PASSES
+   QB 3.25 -> 3.24 (1080 rows, 6 of 12); RB 3.38 -> 3.34 (2088 rows, 10 of 12); TE 2.70 -> 2.57 (1290 rows, 11 of 12); WR 3.19 -> 3.11 (3361 rows, 10 of 12)
+   after Week 4 3.10 -> 2.98 (2509 rows, 12 of 12); after Week 8 3.10 -> 3.04 (2754 rows, 11 of 12); after Week 12 3.31 -> 3.28 (2556 rows, 10 of 12)
