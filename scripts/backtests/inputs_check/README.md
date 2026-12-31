@@ -68,3 +68,19 @@ Dec 30 (`ages.py`, `who.mjs`).
   number of games there. Among the 85 men at 12+ points this season, where the number is used, one moves by more than 0.2: Ollie Gordon
   II, 12.0 against 11.0. The next-year table and formula were counted the same way as `ppg.json`, so they fit it. To bring in line when those are
   rebuilt in the spring; no change before.
+
+## Kickers, defenses, points allowed and the schedule (Dec 31)
+
+Against Sleeper's own weekly lines for kickers and defenses, 2018-2026 (2026 to Week 15): 4,703 kicker games and 4,704 defense games.
+
+| What | Different | Why |
+|---|---|---|
+| Kickers: made field goals by length, yards, extra points | 21 of 4,703 | Mostly a yard, or a man who kicked for one play |
+| Kickers: misses | 205 (67 of them extra points) | Sleeper books some blocked kicks another way; ours follow the play-by-play |
+| Defenses: sacks, interceptions, yards, blocks, safeties, touchdowns | 35 of 4,704 | A play scored one way by one source and the other way by the other |
+| Defenses: fumbles forced and recovered | 209, 127 of them in 2018 and 2019 | Fumbles on special teams, which Sleeper counted with the defense in those years |
+| Defenses: points allowed | 203; none in 2026 | 2018-2020: Sleeper charged the points the other defense scored, ours don't. 2024-2025: ours still charge a safety (2 points, 27 games). `build_stats.py` has had that right since `kdst_v2/audit_scores.py`; the past files get it in January's rebuild (JANUARY_PLAN step 4.5) |
+| Points allowed by position (Schedule Edge), PPR, 2024-2026 | 94 to 100% of 1,536 games within 0.2 points at each position, no average gap over 0.1 | The big ones are men whose position differs: a two-way player Sleeper books as a cornerback, a few fullbacks |
+
+The 2026 schedule against nflverse's: 272 games, the same teams and kickoffs, no score different; stadiums, cities and roofs right for all 38, with the overseas games in the open air as they are (the lines file says "dome" for three of them; the weather goes by the stadium).
+**Nothing to mend.** Sleeper's file is another company's, but both start from the league's own book, so a mistake in the book itself wouldn't show.
