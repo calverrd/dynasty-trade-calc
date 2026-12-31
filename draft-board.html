@@ -1494,7 +1494,7 @@
           if (changed || !S.league) loadLeague(); else { buildDraftSelect(); render(); }
         }
       });
-      if ('ResizeObserver' in window) new ResizeObserver(post).observe(document.body);
+      if ('ResizeObserver' in window) new ResizeObserver(post).observe(document.body, { box: 'border-box' });   // its padding too: Glass on or off changes only that (Dec 30, Gemini)
       // ask the hub for league context; load standalone defaults if none arrives
       try { window.parent.postMessage({ type: 'dtc-ready', frame: 'draft' }, location.origin); } catch (e) {}
       setTimeout(() => { if (!S.league && !S.loading) loadLeague(); }, 1500);
