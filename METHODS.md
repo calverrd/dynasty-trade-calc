@@ -34,7 +34,7 @@ are under `scripts/backtests/`. Results quoted here are the ones recorded in the
   - **Pick curve:** interpolated between the published anchors (N81–N83).
 - **Weak spots:**
   - the pick-curve caps (R40);
-  - the 24-team multipliers, set from 5 trades (R41).
+  - (the 24-team multipliers of 5 trades are gone: Lab 60 retired them, R41 closed Dec 13).
 
 ## 2. Weekly projections (Projections, Lineup, Streamers)
 
@@ -196,7 +196,7 @@ are under `scripts/backtests/`. Results quoted here are the ones recorded in the
 - **Starter odds:** a logistic of finishing at starter level over the next 5 weeks, fit 2016–2021 and tested 2022–2025.
   Brier skill RB 28%, WR 26%, TE 26% (N43).
 - **Finish ranges:** the 100 nearest past player-weeks. Brier skill 10.0% / 10.3%, positive every season (N45).
-- **Weak spots:** the list cut points were never compared (R20–R25).
+- **Weak spots:** the list cut points were compared Dec 21 (report_cuts/): most settings read the same, and BUY doesn't clearly beat WATCH on trade values (74% against 67%, range −6 to +21), because price does the separating. Still open: the starter-level definition (R23), the teammate-back and odds-mover cuts (R21, R22), the finish-range cuts (R25).
 
 ## 11. Schedule Edge (matchup rating)
 
