@@ -4697,7 +4697,7 @@
       const d = t7 && t7.delta ? pmnChip(`${t7.delta > 0 ? '+' : '−'}${fmt(Math.abs(t7.delta))} ${t7.full ? '7d' : `since ${shortDate(t7.from)}`}`, t7.delta > 0 ? 'up' : 'down') : '';
       const in2 = !p.pick && p.age ? in2Of(p.id) : null;
       const S = p.pick ? null : pmnSeasonAgg(p);   // his points a game, for the four numbers the New layout puts at the top of the card (tidy.js); the Stats tab has the season
-      return `<div class="pmn-panel p-3.5 flex items-center justify-between gap-2"${S && !S.none ? ` data-ppg="${statsFmt('ppg', S.A.ppg)}" data-ppgl="${pmnPast(S.y) ? 'a game last season' : 'a game'}"` : ''}>
+      return `<div class="pmn-panel p-3.5 flex items-center justify-between gap-2"${S && !S.none && S.A.ppg ? ` data-ppg="${statsFmt('ppg', S.A.ppg)}" data-ppgl="${pmnPast(S.y) ? 'a game last season' : 'a game'}"` : ''}>
           <div class="min-w-0">${pmnLbl(`Calculator value · ${esc(src)}`)}<div class="flex items-baseline gap-2 mt-0.5 flex-wrap"><span class="pmn-mono text-2xl font-extrabold">${fmt(V[p.id])}</span>${d}</div></div>
           ${in2 != null ? `<div class="text-right shrink-0" title="His value in about 2 years from the age curve (share of today's value kept 2 years out, by position and age; DynastyProcess consensus history, players worth 3,000+)">${pmnLbl('Est. in 2 yrs')}<div class="pmn-mono text-sm font-extrabold mt-0.5">${fmt(in2)}</div></div>` : ''}
         </div>`;
