@@ -53,4 +53,31 @@ def priced(sign):
     for k in d: d[k] = [r + [sign * r[7] + rng.normal(0, 3) if r[0] <= 2021 else np.nan] for r in d[k]]
     return d
 ok("part 2: chances that keep their worth may speak alone", C.worth(priced(1), "long")["alone"]); x = C.worth(priced(-1), "long"); ok("part 2: chances bought with worth may not", not x["alone"] and x["top"] < 0 and np.mean(x["order"]["chance"]) < 0, x)
+# part 3
+import chance as H  # noqa: E402
+sq = lambda z: z * .3 if abs(z) <= 5 else np.sign(z) * (abs(z) - 3.5)      # the page's squeeze, written again
+ok("part 3: the page's weights are the ones used here", "contender: [1.0, 0.25], retool: [0.5, 0.5], rebuild: [0.15, 1.0]" in html and "fK = A0 === 'rebuild' ? 1 : 0.5" in html and "clamp(nowPct * lsc, -25, 25) * 0.6" in html and "Math.abs(z) <= st.fair ? z * 0.3 : Math.sign(z) * (Math.abs(z) - st.fair * 0.7)" in html)
+e = []
+for kind, (a, b, h) in dict(contender=(1., .25, .5), retool=(.5, .5, .5), rebuild=(.15, 1., 1.)).items():
+    for v in (-4.9, -1, 0, 3, 5):
+        for L, f in ((8., 12.), (-25., -25.), (1.2, -3.), (0., 0.)): z = H.natural(dict(value=sq(v), now=a * L * .6, fut=sq(v + b * h * f) - sq(v)), kind); e.append(max(abs(z[0] - L), abs(z[1] - f)))
+ok("part 3: a card's points turn back into the lineup and 2-year change", max(e) < 1e-9, max(e))
+H.say = lambda s="": None
+def six(truth_now, truth_long, swap=False, seed=3):
+    rng = np.random.default_rng(seed); D = {}
+    for k in "ABCD":
+        R = []
+        for y in C.YEARS:
+            for t in range(9):
+                for _ in range(60):
+                    L, f = rng.normal(0, 8), rng.normal(0, 10); f = 0. if abs(f) < 3 else f; junk = rng.normal(0, 4)
+                    for side, (l1, f1) in enumerate(((L, f), (-L, -f if not swap else f))):
+                        g = []
+                        for tr in (truth_now, truth_long): p = 1 / (1 + np.exp(-tr(H.root(l1), H.root(f1), t % 3))); g.append(abs(rng.normal()) + .01 if rng.random() < p else -abs(rng.normal()) - .01)
+                        R.append([y, 0, t, side, t % 3, l1, f1, .6 * l1 + junk, .6 * l1, 0., f1, 0., *g])
+        D[k] = R
+    return D
+x = H.judge(six(lambda a, b, k: .3 * a, lambda a, b, k: .15 * a + .1 * b)); ok("part 3: the truth is the two numbers: passes", x["passes"], x["rule"]); ok("and the line comes back", abs(x["line"]["now"][1] - .3) < .03 and abs(x["line"]["long"][2] - .1) < .03, x["line"])
+x = H.judge(six(lambda a, b, k: .3 * a, lambda a, b, k: .15 * a + .1 * b + (.6 if k == 1 else 0))); ok("part 3: in-between teams that do better than said are caught", not x["passes"] and not x["rule"]["2 said and happened within 5 points in every fifth, all six"], x["cells"]["long retool"]["gap"])
+x = H.judge(six(lambda a, b, k: .3 * a, lambda a, b, k: .15 * a + .1 * b, swap=True)); ok("part 3: a card read back wrong is caught", not x["rule"]["3 read back right"], x["seats"])
 print(f"\n{n - bad} of {n} passed"); sys.exit(bool(bad))

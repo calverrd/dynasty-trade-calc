@@ -1,0 +1,31 @@
+stamp: PLAN8.md 497db7d217b8, calls.py eab04487ce62, whole.py 6a53a5b8b386, commit a6edcdc6 at 2026-12-31T01:08:46-06:00; real results; summers 2015-2023 (9), results through 2025; players only; each summer's chances from summers that share no season with it
+
+CONTENDERS, this season: worth at the market two summers later, my side less theirs in % of the bigger (page's formula), summers 2015-2021
+  chance 0 to 40: +1.1% (3 of 7 summers above 0), 9,583 sides
+  chance 40 to 45: +0.1% (2 of 7 summers above 0), 4,732 sides
+  chance 45 to 55: +2.8% (7 of 7 summers above 0), 20,046 sides
+  chance 55 to 60: +4.5% (6 of 7 summers above 0), 2,850 sides
+  chance 60 to 100: +1.4% (3 of 7 summers above 0), 3,931 sides
+  today's Take it: +6.1% (6 of 7 summers above 0)
+  today's Lean yes: +6.5% (7 of 7 summers above 0)
+  today's Coin flip: +3.9% (7 of 7 summers above 0)
+  today's Lean no: -3.3% (1 of 7 summers above 0)
+  today's Pass: -1.6% (3 of 7 summers above 0)
+  order within a team's own trades against that worth (rank correlation): the chance +0.02 [-0.03, +0.08], 4 of 7 summers above 0; today's total +0.06 [+0.02, +0.09], 6 of 7 summers above 0; the 2-year line alone +0.25 [+0.22, +0.29], 7 of 7 summers above 0
+  chances of 55 and up: +2.6% => the chance may speak alone
+
+REBUILDERS, seasons two and three: worth at the market two summers later, my side less theirs in % of the bigger (page's formula), summers 2015-2021
+  chance 0 to 40: -23.8% (0 of 7 summers above 0), 3,333 sides
+  chance 40 to 45: -19.8% (0 of 7 summers above 0), 5,320 sides
+  chance 45 to 55: -3.9% (0 of 7 summers above 0), 18,178 sides
+  chance 55 to 60: +9.4% (7 of 7 summers above 0), 7,174 sides
+  chance 60 to 100: +13.0% (6 of 7 summers above 0), 7,215 sides
+  today's Take it: +18.4% (7 of 7 summers above 0)
+  today's Lean yes: +12.0% (7 of 7 summers above 0)
+  today's Coin flip: -0.4% (5 of 7 summers above 0)
+  today's Lean no: -4.2% (1 of 7 summers above 0)
+  today's Pass: -17.8% (0 of 7 summers above 0)
+  order within a team's own trades against that worth (rank correlation): the chance +0.18 [+0.12, +0.24], 7 of 7 summers above 0; today's total +0.22 [+0.17, +0.27], 7 of 7 summers above 0; the 2-year line alone +0.24 [+0.19, +0.29], 7 of 7 summers above 0
+  chances of 55 and up: +11.5% => the chance may speak alone
+
+26 seconds
