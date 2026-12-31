@@ -2,7 +2,7 @@
 
 Owner, Dec 30 2026: "Since the 2.0 prospect models and 2.0 rookie models are basically done, can't everything be switched over and updated once week 18 is over?" and "there will be a lot of things that need to be switched over from the new models (player cards, draft board, etc)".
 
-It goes with JANUARY_PLAN step 5. `readers.py` finds every reader in the code and fails if one isn't in the tables below, or if a row's reader is gone. Run it again the day of the switch: pages change until then. 116 readers on Dec 30, with `one-place` in. 118 on Dec 31 on `cuts-january`: two rows went with the "PPG ahead of odds" mark, which came off the pages (N105, R52).
+It goes with JANUARY_PLAN step 5. `readers.py` finds every reader in the code and fails if one isn't in the tables below, or if a row's reader is gone. Run it again the day of the switch: pages change until then. 116 readers on Dec 30, with `one-place` in. 118 on Dec 31 on `cuts-january`: two rows went with the "PPG ahead of odds" mark, which came off the pages (N105, R52). 120 with the two closed lines on the player card (`shorter-pages`).
 
 ## The marks, tier lines, years and words: one line (Dec 30, branch `one-place`)
 They are set once, in `model-facts.js`, for the original models and for 2.0. On the day: put `"two"` for `prospect`, `rookie`, `pick` and `season` in its `use` line, in the same commit as the files behind them. `young` stays `"one"` (gap 1).
@@ -64,8 +64,10 @@ Also: Prospects 2.0 has no refresh job. Prospects works the odds out itself at a
 | `index.html · pmnCurvePanel` | Card: his weekly odds curve | 2.0's weekly odds start at Game 1, the old ones at Game 4. The forty note: rebuild after the forty flags are mended |
 | `index.html · pmnLivePanel` | Card: a second- or third-year man's live odds | Gap 1 |
 | `index.html · pmnLadderPanel` | Card: seasons at each PPG level | Marks and counts for backs (gap 5) |
+| `index.html · pmnRecLine` | Card, Outlook: the closed line over that panel ("2× 14+ in 2023–2025") | The same counts, so with it: marks and counts for backs (gap 5). A rookie's "counts from March" line reads the file's own year |
 | `index.html · modelTierStats` | Card: his tier's row from Profile Buckets | From 2.0's matrix |
 | `index.html · pmnTierPanel` | Card: tier table | 2.0's cuts (receivers 35 / 20 / 10 / 5, tight ends 25 / 12.5 / 5) |
+| `index.html · pmnTierLine` | Card, Outlook: the closed line over it, his draft-day tier and odds | Follows. Words: "to hit 14+" becomes "to average 14+ in his best two", as in the panel |
 | `index.html · pmnCompsPanel` | Card: three closest past prospects | Stays on the facts; already shows best two of Years 1-3. Mark for backs |
 | `index.html · pmnPickOdds` | A pick's card: Hit / Starter / Bust | Gap 3 |
 | `index.html · renderPickOddsGraph` | Pick odds chart | Gap 3 |
