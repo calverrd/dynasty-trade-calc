@@ -1,0 +1,35 @@
+PLAN.md, J90. python3 lab.py --run. 2541 player seasons, picks 1-200, 2012-2026, results Weeks 1-15, PPR; each season from the seasons before it, 2016-2026 graded (look 3: the summers of 2020-2026)
+
+LOOK 1, BUSTS. A flop: 2+ points a week below his price, a missed week counted as a waiver player's. Log loss a man, by season: 2016 +0.0019 2017 +0.0002 2018 +0.0064 2019 -0.0001 2020 -0.0028 2021 -0.0017 2022 +0.0018 2023 +0.0003 2024 +0.0025 2025 +0.0043 2026 -0.0006
+  our bust list                          n  244 | flopped 34.4% | QB 12 RB 165 WR 65 TE 2 | against the price -0.58 a week | 4+ a week below 13.1% | points a game, 8+ games: 2+ below 34%, 4+ below 17% of 214
+  the tab's own flop odds, same number   n  244 | flopped 33.2% | QB 11 RB 157 WR 73 TE 3 | against the price -0.38 a week | 4+ a week below 12.3% | points a game, 8+ games: 2+ below 32%, 4+ below 15% of 219
+  the tab's Avoids                       n  244 | flopped 33.2% | QB 25 RB 95 WR 103 TE 21 | against the price -0.70 a week | 4+ a week below 11.1% | points a game, 8+ games: 2+ below 38%, 4+ below 19% of 221
+  everyone in rounds 1-10                n 1226 | flopped 25.4% | QB 153 RB 429 WR 504 TE 140 | against the price +0.02 a week | 4+ a week below 6.5% | points a game, 8+ games: 2+ below 26%, 4+ below 11% of 1091
+  said and did, our odds: 0%-15%: 13.1% and 17.2% (64)   15%-25%: 20.4% and 21.5% (599)   25%-35%: 29.1% and 28.4% (440)   35%-100%: 41.8% and 37.4% (123)   
+  weights on 2012-2025 (log-odds for one standard deviation; + means more flops): QB: split -0.04, age -0.03, missed2 +0.00, touches -0.01, tds +0.03, swing -0.04, rookie +0.04 | RB: split -0.03, age -0.04, missed2 +0.02, touches -0.02, tds +0.03, swing +0.00, rookie +0.03 | WR: split +0.02, age -0.04, missed2 +0.03, touches -0.01, tds +0.03, swing -0.06, rookie +0.04 | TE: split -0.02, age -0.03, missed2 +0.02, touches -0.01, tds +0.04, swing -0.01, rookie +0.05
+
+LOOK 2, TARGETS. Correlation of the call with the result against the price, nineteen signals less eleven, by season: 2016 -0.000 2017 +0.017 2018 +0.026 2019 -0.058 2020 -0.013 2021 +0.002 2022 -0.039 2023 -0.024 2024 +0.036 2025 -0.016 2026 -0.017
+  targets: eleven +0.89 a week, 57.6% right of 245; nineteen +0.81, 55.5% of 245
+  avoids: eleven -0.70 a week, 61.1% right of 244; nineteen -0.51, 60.4% of 245
+  weights of the new ones on 2012-2025 (points a week for one standard deviation; rounds 1-5 / 6-10 / 11 on): QB: epa -0.06/-0.10/-0.03, capital +0.09/-0.00/+0.07 | RB: crowd +0.10/-0.04/+0.00, passer +0.09/-0.04/+0.02, after +0.20/+0.08/-0.01, burst +0.04/+0.04/+0.06, capital +0.23/+0.11/+0.21, growth +0.03/-0.12/-0.08 | WR: crowd -0.01/-0.14/-0.09, passer +0.02/-0.09/-0.04, depth -0.15/+0.01/+0.06, after +0.23/+0.12/+0.04, capital +0.12/+0.01/+0.09, growth +0.08/-0.05/-0.02 | TE: crowd +0.03/-0.07/-0.04, passer +0.04/-0.06/-0.01, depth -0.15/-0.02/+0.02, after +0.19/+0.11/+0.04, capital +0.11/+0.03/+0.09, growth +0.05/-0.05/-0.02
+
+LOOK 3, SUMMER. Correlation of the experts' move from June to kickoff with what the price and the call missed (+: risers still did better than their price), by season: 2020 +0.080 2021 +0.047 2022 +0.072 2023 +0.105 2024 +0.148 2025 +0.095 2026 +0.074
+  rose a third or more: 72 men, +0.44 a week against the price, beat it 56.9%, flopped 15.3%
+  in between: 1039 men, -0.04 a week against the price, beat it 44.9%, flopped 23.8%
+  fell a quarter or more: 49 men, -0.80 a week against the price, beat it 38.8%, flopped 38.8%
+
+THE RULES
+look 1, BUSTS: DOES NOT PASS
+  1 a lower error than the tab's flop odds, picks 1-120: +0.0011 [95% -0.0007, +0.0029]: FAILS
+  2 in 8 or more of 11 seasons (4): FAILS
+  3 our list flops more often than the Avoids: +1.2 points (by season +1.2 [90% -3.5, +5.9]): holds
+  4 said and did within 8 points in every band of 60 men or more: holds
+  5 the signs do it, not the level: a lower error than the tab's odds with only their level learned again: +0.0012 [95% -0.0005, +0.0029]: FAILS
+look 2, TARGETS: DOES NOT PASS
+  1 the call lines up better with the results: 0.165 to 0.157, -0.0079 [95% -0.0266, +0.0108]: FAILS
+  2 in 8 or more of 11 seasons (4): FAILS
+  3 the target list isn't shown worse: -0.08 a week [90% -0.22, +0.06]: holds
+  4 each season of 2012-2025 called from the other 13: better in 9 or more of 14 (5; -0.0145): FAILS
+look 3, SUMMER: PASSES
+  1 the rise says something beyond the price and the call: +0.089 [95% +0.059, +0.118]: holds
+  2 the same way in 6 or more of 7 summers (7): holds

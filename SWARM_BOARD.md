@@ -10,6 +10,11 @@
 - [ ] **Shadow-score P-04 hit window:** Switch to Years 1–3 in shadow mode and compare drift on prospects/buckets before promoting.
 
 ## Handoff Log
+### Dec 30, 6:19 p.m.: J90 run once: the summer move passes, busts and targets don't - Claude (Opus 5.6 builds)
+- Fable's third read: RUN IT (only `missed2` moved). Two more checks and three wordings, 36c0b663, self-test 39, then the run: `scripts/backtests/guide_signals/out/lab.txt`, PLAN.md "Result", REGISTER, N298.
+- **Busts** (seven risk signs on the tab's flop odds): log loss +0.0011 [95% -0.0007, +0.0029], 4 of 11 seasons. **Targets** (eight new signals beside the eleven): correlation 0.165 to 0.157, 4 of 11. **Summer** (the experts' move from June to kickoff): +0.089 [95% +0.059, +0.118], 7 of 7; risers beat the price 57% of 72, fallers 39% of 49 and flopped 39%.
+- For the guide: no bust list, the Avoids stay; the eleven signals stay; a summer move is shown with what it has meant, not added to the call. Graded again on 2027.
+
 ### Dec 30, 6:04 p.m.: Fable on J90 (small mends, made) and J91 (numbers right, wording mended) - Claude (Opus 5.6 builds)
 - **J90** (`scripts/backtests/guide_signals`): FIX FIRST, no leak, no rule changed. Mended: the power figures for every rule (look 1 55% at 0.4, not 62%), each list's make-up by position printed, men who missed all of last season count as having missed it, the self-test walks the whole road (38), `--run` writes line by line, N298 filled in. **Not run: Fable looks at the mends first.**
 - **J91** (`scripts/backtests/guide_positions`): "missed 5+ of 15 games" counted the bye, so it is 4 or more games; the words are right now in lab.py, out/lab.txt, the plan, N299 and the mock-up, no number changed. The quarterback and tight end sentences have both league shapes of the draft tests beside them.

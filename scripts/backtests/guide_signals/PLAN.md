@@ -42,6 +42,23 @@ Three looks: at 95% each, the chance that one passes on luck alone is a few in a
 - **Look 3 passes:** the guide says which way a summer move points and by how much, as a fact beside the player; it isn't added to the call without a test of its own. **Fails:** the guide says that a rise or fall since June has told nothing beyond today's price, and shows the move as a fact.
 - Whatever passes is graded again on 2027, the first clean season.
 
+## Result (Dec 30 2026, the one run at 36c0b663; `out/lab.txt`)
+**Look 1, busts: does not pass.** The seven signs make the flop odds no better: log loss +0.0011 a man on picks 1-120 [95% -0.0007, +0.0029], better in 4 of 11 seasons; against the tab's odds with only their level learned again +0.0012 [-0.0005, +0.0029]. Their list flopped 34.4% of 244, the tab's own flop odds 33.2%, the Avoids 33.2%, everyone in rounds 1-10 25.4% of 1,226. Every weight is near nothing (0.06 log-odds at most).
+**Look 2, targets: does not pass.** Nineteen signals line up no better than eleven: 0.165 to 0.157, -0.0079 [95% -0.0266, +0.0108], better in 4 of 11 seasons and 5 of 14 left out. Targets 57.6% right with eleven, 55.5% with nineteen.
+**Look 3, summer: passes.** Men who rose with the experts from June to kickoff did better than the price and the call said, men who fell did worse: correlation +0.089 [95% +0.059, +0.118], the same way in 7 of 7 summers.
+| Against June, his place at his position | Men | A week against the price | Beat it | Flopped |
+|---|---|---|---|---|
+| Rose a third or more | 72 | +0.44 | 57% | 15% |
+| In between | 1,039 | -0.04 | 45% | 24% |
+| Fell a quarter or more | 49 | -0.80 | 39% | 39% |
+
+**How to read it.**
+- The seven seasons lie closer together (0.03 apart) than about 166 men a season should allow (0.08), which is luck and makes the range too narrow. By the noise that size of season has, it is +0.03 to +0.15: still above 0.
+- One look in three passed; look 3 passes on luck alone about 6 times in 100, though seldom by this much.
+- It is the whole move at kickoff, against the kickoff price. Part of it may be a draft price that is slow to follow the experts in the last weeks. A move part of the way through a summer isn't tested.
+- 72 and 49 men: the size of it is rough.
+- **As filed:** no bust list, the Avoids keep their name, with how often they flopped beside how often they fell short; the eleven signals stay and no smaller set of the eight is tried; the guide shows a summer move with what it has meant, and it isn't added to the call without a test of its own. All of it is graded again on 2027.
+
 ## The closed classes
 Rookies and young players of the 2024 to 2026 draft classes are among these rows, as in J87 and J89. Only totals and weights over all seasons are printed, never a player's or a class's result; nothing reads the 2.0 odds and nothing here goes to the Prospects or Rookies 2.0 work.
 
