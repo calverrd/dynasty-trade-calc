@@ -212,7 +212,7 @@ const switchTo = id => `(() => { const s = document.getElementById('leagueSel');
 
   // 8. Trade History
   const th = await J(`(() => { renderTradeHistory(); const box = document.getElementById('tradeHistoryBox'), t = box.textContent;
-    return { n: TRADE_HISTORY.length, faab: /Not graded · FAAB only/.test(t), all: (t.match(/(\\d+) trades/) || [])[1] }; })()`);
+    return { n: TRADE_HISTORY.length, faab: /Not graded · FAAB only/.test(t), all: (t.match(/(\\d+) trades(?! closer to even)/) || [])[1] }; })()`);
   ok(`Trade History: ${th.n} trades, the FAAB-only one reads "Not graded · FAAB only"`, th.n === 7 && th.faab && th.all === '7', JSON.stringify(th));
   const k1 = await ev(`RID_TO_KEY[1]`);
   const f1 = await J(`(() => { document.querySelector('#tradeHistoryBox [data-thfilter="${k1}"]').click(); const t = document.getElementById('tradeHistoryBox').textContent;
