@@ -6,8 +6,8 @@ Dec 31 2026. The owner asked for this on the night of Dec 30: "There are a lot o
 
 | | |
 |---|---|
-| Tested | 161 |
-| Partly tested | 136 |
+| Tested | 162 |
+| Partly tested | 135 |
 | Never tested | 29 |
 | Just a fact (a score, a price, a schedule) | 74 |
 | **Keep** | 224 |
@@ -69,6 +69,8 @@ Weakest first. Each is on the live site today.
 | The plain stats | About 3.1 million of them rebuilt from the official play-by-play files tonight. More than 99.9% the same: box scores, points, snap shares, ranks, schedules, prices. The ones that were off are at the top of this page. |
 | Trade Calc: edge in 2 years | What a trade will be worth later. On 50,400 made-up trades at past prices it said -24 to +24% and -26 to +26% came true, on average. A single trade can land far off. |
 | Weekly projections | Closer than Sleeper's: right order in 57.3% of close start or sit calls, Sleeper 55.9%. 5 of 5 seasons. |
+| Target share, snap share, rush share | The stat columns that tell you something points a game doesn't. Two backs scoring the same: the one on the field a lot more goes on to score 2.5 a game more. Two receivers: the one with a much bigger share of the targets, 2.2 more. The one who got there on touchdowns, 1.6 less. |
+| xFP a game | As good a guide as his points a game, and better read together. 11 of 12 seasons. |
 | Start or sit percentages | Said 52, 56, 60 and 73%. Happened 52, 56.5, 60 and 73%. |
 | Matchup win chances | Said 71%, it was 71%, and so on up the scale. |
 | Contender, Retool, Rebuild | 88% of Contenders finished in the top half. 97% of Rebuilds were right. |
@@ -84,11 +86,11 @@ Weakest first. Each is on the live site today.
 | "~ value" for a prospect with no price yet | Better than the price of his draft slot in 7 of 7 classes. Still a rough guess: a man shown at 3,000 is worth somewhere from 1,900 to 4,700. |
 | "Cheap for his odds" | A year on, those players were worth more than others at their price in 4 of 4 classes, when the gap in odds was 10 points or more. Four classes only. |
 | What goes into the prospect odds | Picks, weights, shares of catches and yards, breakout ages: held against a second source, and true. Two weren't: the receivers' early declare (above) and 13 late backs' Combine forty, which changes next to nothing. |
-| Prospects 2.0 | Orders them a little better than the draft: about 1 more pair right in every 100, 10 of 13 classes. A tie-breaker, not a crystal ball. |
+| Prospects 2.0 | Orders them a little better than the draft: about 1 more pair right in every 100. A tie-breaker, not a crystal ball. For receivers that lead shrinks once "early declare" is counted right, to where it could be luck (7 of 13 classes); their odds get better. |
 
 ## What hasn't been checked
 
-- Tonight's tests (REGISTER J96 to J100, J102 to J108) were each run once, with the plan and the pass rule written down first. The second model hasn't read them yet.
+- Tonight's tests (REGISTER J96 to J100, J102 to J112) were each run once, with the plan and the pass rule written down first. The second model hasn't read them yet.
 - The plain stats were rebuilt from outside files on Dec 31 (what was off: `scripts/backtests/past_games/README.md` on branch `past-seasons`). Every weekly line since 2018 was then held against Sleeper's own: once mended, they agree. Not reachable: a man on the field without a stat in 2011 and 2012, live prices, the real leagues.
 - The list itself was made by four readers, one for each part of the site. Their figures were spot-checked against the test records, not all of them.
 - "Tested" means somebody held it against what happened. It doesn't mean it passed: read the result beside it.
@@ -188,7 +190,7 @@ Weakest first on each page.
 |---|---|---|---|---|
 | Projected best Year 2-3 season (PPG) | Our middle guess at his best season soon. | Partly | Average miss WR 3.4, RB 4.2, TE 3.2, QB 6.1 PPG. 25 of 588 had odds over 50% with a guess under the mark. | **Cut.** A second model that sometimes contradicts the first. |
 | Est. in 2 yrs | What his price might be in two years if he ages like past players. | Partly | In trades 58% / 61% simulated, 50% on real trades (points). It only knows his age and position. | **Tuck away.** Same for every player of that age, so it says little about him. |
-| plain stats (28: Wk, Opp, Pts, PPG, G, Tm, Cmp/Att, Pa Yd, Pa TD, INT, Ru Yd, Ru TD … | The box score and usage numbers. | A fact | The whole record rebuilt from the official play-by-play files on Dec 31 2026: about 3.1 million numbers, more than 99.9% the same. | **Tuck away.** Nine to thirteen columns a position; show about six and fold the rest. Past seasons need the mended files. |
+| plain stats (28: Wk, Opp, Pts, PPG, G, Tm, Cmp/Att, Pa Yd, Pa TD, INT, Ru Yd, Ru TD … | The box score and usage numbers. | A fact | The whole record rebuilt from the official play-by-play files on Dec 31 2026: about 3.1 million numbers, more than 99.9% the same. | **Tuck away.** Nine to thirteen columns a position; put points, xFP and those shares in front and fold the rest. |
 | Contender / Rebuild tiles: BUY, HOLD, SELL | The chart's strategy tags with the reason and record. | Partly | C: BUY 67%, C: SELL 72%, R: BUY young 62% (clean test), R: BUY injured 57% and R: SELL gap 57% (coin flips), R: SELL age 73%, R: SELL odds 70% | **Keep.** The clearest advice on the card; drop the two coin-flip rules. |
 | "Both can be right." | A line explaining why two tags on the same player disagree. | A fact | wording | **Cut.** Fewer tags would make it unnecessary. |
 | PPG AHEAD OF ODDS | A rookie is scoring like a hit but our odds are still low. | No | Can't be tested: 12 men in 13 classes. | **Cut.** Too rare to know. |
@@ -252,7 +254,6 @@ Weakest first on each page.
 | Waiver Breakouts | Free agents with a good workload and few points so far. | Yes | They score 0.9 a game more than other free men, 14 of 15 seasons, but miss the bar by a hair. | **Tuck away.** Leans the right way; Scout gives nearly the same names. |
 | Median · P50 | The middle week: half his weeks land above it. | Partly | range fit against a flat band: QB -0.073, RB -0.037, WR -0.027 pinball | **Tuck away.** Two middle numbers confuse; Proj does the job. |
 | Raw FPA | Fantasy points a defense has given up to the position. | Yes | next 4 weeks 0.092; one game with a line 0.091 | **Tuck away.** It is what other sites show; ours is better, so it is only for the curious. |
-| xFP/G | How many fantasy points a game an average player would score with his carries and targets. | Partly | none found for the column itself | **Keep.** It is the base for buy, hold and pick-up calls; one opportunity number is enough. |
 | ± xFP, with ▲ Over / ▼ Under | Points a game above or below what his workload is worth, with an arrow when the gap is big. | Yes | ▲ is right for WRs and TEs: they score 1.4 a game less than men like them, 12 of 13 seasons. Nothing at RB or QB. ▼ only leans its way. Prices go the other way: ▲ men keep gaining value. | **Keep.** True for WRs and TEs; take the arrows off RBs and QBs. |
 | Proj (QB, RB, WR, TE) | The fantasy points we expect from him this week. | Yes | squared error -0.773 [-0.916, -0.632], 5 of 5 seasons; close start / sit pairs 57.3% vs 55.9% (+1.37 [+0.71, +1.99]). | **Keep.** The start / sit number. A real edge, but a small one. |
 | Floor · P20 | A bad week: he should do worse only 1 week in 5. | Yes | below the floor: QB 17%, RB 17%, WR 23%, TE 20% (target 20%); as built Dec 28 20.2% pooled; 2026 Weeks 1-15 23.1%. Every week on the field under 5 projected points: RB 33%, WR 43%, TE 48% | **Keep.** Helps pick a safe start; the label should change on low players. |
@@ -270,6 +271,7 @@ Weakest first on each page.
 | Team environment | How often each team passes and how many fantasy chances it makes. | A fact | none | **Tuck away.** Background; no decision rests on it. |
 | Sleeper column | Sleeper's own projection in your scoring. | Yes | close pairs 55.9%; live 2026 Weeks 13-16 average miss 4.03 against 4.11 for our old mix and 4.45 for Ours (1,304 player-weeks) | **Tuck away.** Helpful only when you want to see why Proj moved. |
 | D/ST floor / ceiling | A defense's bad week and big week. | Yes | True: 20% land below and 20% above. Same order as the projection, always. | **Tuck away.** True and no help in choosing. |
+| xFP/G | How many fantasy points a game an average player would score with his carries and targets. | Yes | As good a guide to the weeks ahead as his points a game, not a better one (misses by 3.17 points either way), and the two read together beat both, in 11 of 12 seasons. Best early in the year and for tight ends. | **Keep.** Read it beside points a game. |
 | ≈ PPG (Role Forecast) | The points a game we expect from him over his next four games. | Yes | Closer to his next four games than his points a game: by 0.38 for RBs, 0.42 for WRs, 0.24 for TEs, 10 of 10 seasons each. | **Keep.** One of the best numbers on the site. |
 | Red / yellow / green cell colors | How his number ranks against others at his position. | A fact | pool sizes QB / TE / K top 24, RB / WR top 60: 'Display choices; no reason recorded' | **Keep.** Speeds up reading a wide table. |
 | Value | What he is worth in dynasty trades on the source you picked (KTC, FantasyCalc or a blend). | A fact | none | **Keep.** Lets you see price beside production. |
@@ -521,6 +523,7 @@ Weakest first on each page.
 | Number | What it tells you | Tested | What the test said | Needed? |
 |---|---|---|---|---|
 | Career 14+ N% | His chance of one season at the mark at any point in his career. | Partly | In-season error 0.3238 -> 0.3204, 7 of 10 classes; marks during the season ran 4-20% low | **Tuck away.** A second, bigger percent under the first, on a weaker test: easy to quote by mistake. |
+| plain stats | Counts, not claims. | A fact | Points a game here leaves out games he played without a stat, the player card counts them: the two differ for 20 of this season's 42 rookie receivers and tight ends (Reggie Virgil 9.5 here, 5.2 on his card). | **Keep.** One way of counting on both pages, with the 2.0 switch (built and held). |
 | Tier A / B / C / D | A letter for his odds. | Partly | Tier A hits: WR 27 of 34, RB 8 of 12, TE 3 of 6, QB 15 of 20 | **Cut.** The same number twice on one row; six tight ends in tier A is too few to mean anything. |
 | Odds at six marks, Years 2-4 and any year | His chance at each points level. | Partly | Said / did over all marks under 10%: 3/3 (724 rookies) up to 90%+: 94/77 (10) | **Tuck away.** Twelve more percentages; a trade turns on one of them. |
 | 14+ / 12+ / 20+ odds bar (hit / starter / bust) | His chance that his best two seasons of Years 2-4 average the mark (QB: one season at 20+). | Yes | Season-end error against draft-day odds [90%]: WR -0.0734 [-0.0992, -0.0504], RB -0.0175 [-0.0297, -0.0055], TE -0.0138 [-0.0345, +0.0065], QB -0.0336 [-0.0506, -0.0157]. | **Keep.** It is the rookie number the site will stand on. |
@@ -531,7 +534,6 @@ Weakest first on each page.
 | Tier table, pairs table, AUC table | The record behind the odds. | A fact | see above | **Tuck away.** Three proof tables; one is enough for a fan. |
 | 3rd of 36 · drafted 7th ▲4 | Where we rank him in his class beside where he was drafted. | Yes | Season end, ours v draft [95%]: WR 89.6% v 81.5% (+8.05 [+5.97, +10.22]), RB 86.2 v 80.9 (+5.34 [+2.16, +8.21]), TE 85.8 v 82.9 (+2.83 [-0.62, +6.23]), QB 92.1 v 85.5 (+6.59 [+0.98, +13.04]). | **Keep.** The clearest buy or sell hint on the page, and tested. |
 | Said / Happened table | Whether past odds came true as often as they said. | Yes | said/did: under 10% 3/3; 10-30 18/17; 30-50 39/42; 50-70 59/65; 70-90 78/71; 90+ 94/77. At 80%+: 28 rookies, said 88%, did 82% [66, 96] | **Keep.** The one honest answer to "is it accurate?" on the site. |
-| plain stats | Counts, not claims. | A fact | none found | **Keep.** Six: rookie PPG, games played and "out", pick and round, "with Week 18" PPG, Result, "Career: x of y seasons". |
 
 ## Prospects
 
