@@ -90,7 +90,7 @@ for (const pos of ['WR', 'TE']) {
 }
 for (const width of [1280, 390]) {
   const { page, errs } = await open(width);
-  await ev(page, `(() => { activeLeague.startSlots = [...new Set([...(activeLeague.startSlots || []), 'K', 'DEF'])]; switchTab('stats'); STV.sub = 'stream'; SF.preset = 'next4'; SF.open = null; SF.all = true; })()`);
+  await ev(page, `(() => { activeLeague.startSlots = [...new Set([...(activeLeague.startSlots || []), 'K', 'DEF'])]; switchTab('stats'); STV.sub = 'stream'; SF.preset = null; SF.from = 14; SF.to = 17; SF.open = null; SF.all = true; })()`);   // (Dec 31) four weeks, whatever today's week: one week alone is the list by position (check_se_week)
   const seenOwned = { owned: 0, fa: 0 };
   for (const pos of ['RB', 'QB', 'WR', 'TE', 'DST', 'K']) {
     await ev(page, `(() => { SF.pos = '${pos}'; SF.open = null; renderStats(); })()`);
