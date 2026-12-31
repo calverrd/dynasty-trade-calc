@@ -4,6 +4,8 @@
 //   B. no cheaper pick they own would have done it (each is put in the trade and drawn), and where the line says no single pick does, none does
 //   D. a pick already in the deal is never offered again, also when it's set to Early or Late there (one trade in three has one of theirs in it, as Early, Mid or Late)
 //   C. the line comes up on the trades it's for, both kinds of line turn up, and no sum ("about +N more value") is left
+//   E. "Balance by adding to Side X": every piece offered is one that team owns and doesn't send already, and after a tap the trade reads FAIR; "Closest" comes up only when nothing it owns does that,
+//      with the gap it says; without teams the picks offered do the same
 // Negative control: BASE=1 counts the old line instead (on a tree before Dec 31): the pick it named gave a Take it in about 3 of 10 (scripts/backtests/flip_ask/README.md); A and C fail there.
 // Usage: PW_MODULE=<playwright> [CHROME_PATH=<chrome>] OFFLINE=1 [TEAMS=12] [SF=0] [N=6] node tests/site/check_flip_ask.mjs [repo root]
 import http from 'http'; import fs from 'fs'; import path from 'path';
@@ -63,6 +65,13 @@ async function league(n, sf) {
       const pks = [...new Set((T[b].pk || []).map(([x]) => x))].filter(x => V[x] > 0 && copies(x) > 0).sort((x, y) => V[x] - V[y]);
       if (r0.btn) { const id = +r0.btn.dataset.flipadd; o.v = V[id]; o.left = copies(id); r0.btn.click(); const r1 = read(); o.me1 = r1 && r1.me; o.them1 = r1 && r1.them; o.inTrade = st.B.some(e => e.id === id) && st.B.length === B.size + 1; }
       if (o.said || o.none) { o.all = pks.map(x => { st.B = set(B, [x]); const r = read(); return [V[x], r && r.me, r && r.them]; }); }
+      // the pieces that even it out, on the trade as it stands
+      const badge = () => { renderCalc(); return [document.getElementById('verdictBadge').textContent.trim(), +((document.getElementById('verdictHeadline').textContent.match(/\\(([\\d.]+)% ?(?:gap)?\\)/) || [])[1])]; };
+      const chips = (A0, B0, tA, tB) => { st.tA = tA; st.tB = tB; st.A = set(A0); st.B = set(B0); const b0 = badge()[0], box = document.getElementById('balanceChips'), closest = /^Closest/.test(box.textContent.trim());
+        const list = [...box.querySelectorAll('[data-fix]')].map(x => [x.dataset.fix, +x.dataset.id, +((x.textContent.match(/leaves ([\\d.]+)%/) || [])[1])]), side = b0 === 'FAIR' ? '' : document.getElementById('verdictHeadline').textContent.startsWith((T[tA] ? T[tA].n : 'Side A') + ' wins') ? 'A' : 'B', team = T[side === 'A' ? tA : tB];
+        const put = (d, id) => { st.A = set(A0, d === 'A' ? [id] : []); st.B = set(B0, d === 'B' ? [id] : []); return badge(); }, has = id => !team || (P[id].pick ? (side === 'B' ? copies(id) > 0 : (team.pk || []).some(([x]) => x === id)) : team.ids.includes(id) && !A0.has(id) && !B0.has(id));
+        return { b0, side, closest, list: list.map(([d, id, g]) => { const [b, gap] = put(d, id); return { d, id, g, b, gap, has: has(id), man: !P[id].pick }; }), could: closest || !list.length ? team && [...new Set([...(team.pk || []).map(([x]) => x).filter(x => side === 'A' || copies(x) > 0)])].filter(x => V[x] > 0 && !inTradeOnce(x)).some(x => put(side, x)[0] === 'FAIR') : false }; };
+      o.even = chips(A, B, a, b); if (k % 4 === 0) o.bare = chips(A, B, '', '');
       out.push(o);
     }
     st.A = []; st.B = []; renderCalc(); return JSON.stringify(out); })()`)));
@@ -90,6 +99,12 @@ const skip = said.filter(o => !o.pass && o.all.some(([v, me]) => v < o.v && yes(
 ok(`B. where a cheaper one makes them Pass, the line says it's the cheapest that doesn't (${skip.length} trades)`, said.every(o => o.pass === !/not a Pass for them/.test(o.t)), JSON.stringify(said.find(o => o.pass === /not a Pass for them/.test(o.t))));
 const missed = none.filter(o => o.all.some(([, me]) => yes(me)));
 ok(`B. where no single pick does it, none does (${none.length} trades)`, none.length && !missed.length, JSON.stringify(missed[0]));
+const E = all.map(o => o.even).filter(x => x && x.b0 !== 'FAIR'), Eb = all.map(o => o.bare).filter(x => x && x.b0 !== 'FAIR'), on = E.filter(x => x.list.length && !x.closest), near = E.filter(x => x.closest), pcs = on.flatMap(x => x.list);
+ok(`E. ${pcs.length} pieces on ${on.length} of ${E.length} uneven trades (${pcs.filter(x => x.man).length} of them players): each makes it FAIR`, pcs.length && pcs.some(x => x.man) && pcs.some(x => !x.man) && pcs.every(x => x.b === 'FAIR'), JSON.stringify(on.find(x => x.list.some(c => c.b !== 'FAIR'))));
+ok('E. each is one that team has to give, on the side that is short', [...on, ...near].every(x => x.list.every(c => c.has && c.d === x.side)), JSON.stringify([...on, ...near].find(x => x.list.some(c => !c.has || c.d !== x.side))));
+ok(`E. "Closest" (${near.length}) only when no pick of theirs makes it fair, with the gap it says`, near.length && near.every(x => x.list.length === 1 && !x.could && x.list[0].b !== 'FAIR' && Math.abs(x.list[0].g - x.list[0].gap) < .06), JSON.stringify(near.find(x => x.could || x.list.length !== 1 || Math.abs(x.list[0].g - x.list[0].gap) >= .06)));
+ok(`E. nothing offered (${E.length - on.length - near.length}): no pick of theirs would do it`, E.filter(x => !x.list.length).every(x => !x.could), JSON.stringify(E.find(x => !x.list.length && x.could)));
+ok(`E. without teams (${Eb.length} trades): the picks offered make it FAIR too`, Eb.some(x => x.list.length && !x.closest) && Eb.filter(x => !x.closest).every(x => x.list.every(c => c.b === 'FAIR')), JSON.stringify(Eb.find(x => !x.closest && x.list.some(c => c.b !== 'FAIR'))));
 const no = g(o => (o.me.startsWith('Lean no') || o.me === 'Pass')), shown = no.filter(o => o.said || o.none);
 ok(`C. the line comes up on ${shown.length} of ${no.length} trades that are a no for you, with a pick that leaves them content and with one that doesn't`, shown.length >= .5 * no.length && said.some(o => o.pass) && said.some(o => !o.pass), `${shown.length} of ${no.length}`);
 ok('C. no sum is left on the card', all.length && !g(o => o.sum).length, JSON.stringify(g(o => o.sum)[0]));

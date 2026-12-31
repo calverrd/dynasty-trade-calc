@@ -6563,33 +6563,21 @@
         </div>
         ${NLON() ? '<details class="nl-fold text-[10px] mt-0.5 opacity-80"><summary class="cursor-pointer select-none font-semibold">About “Est. in 2 yrs”</summary>' : '<div class="text-[10px] mt-0.5 opacity-80">'}“Est. in 2 yrs” is a rough age-curve estimate (market value fades: RBs from ~23, WRs and TEs from ~26, QBs from ~31); later-year picks rise to today’s value of a mid-round pick in your league’s next draft (pick ${Math.ceil((owners.length || 12) / 2)} of ${owners.length || 12}${(owners.length || 12) !== 12 ? `, priced like a 12-team ${Math.ceil(Math.ceil((owners.length || 12) / 2) / 12)}.${String(Math.ceil((owners.length || 12) / 2) - (Math.ceil(Math.ceil((owners.length || 12) / 2) / 12) - 1) * 12).padStart(2, '0')}` : ''}), next-draft picks are held flat.${NLON() ? '</details>' : '</div>'}`;
 
-      // Balancing suggestion chips if gap > 5%
+      // "Even it out": pieces for the short side that put the deal inside the Fair range, each tried in the trade first. With a team there, only what it owns: its picks, then men who don't start for it.
+      // (Dec 31) It had offered any pick up to 1.5 times the Fair range: 1 in 4 left a "Slight edge", and 45 in 100 were picks the team doesn't have (scripts/backtests/flip_ask). When nothing gets it inside, the one
+      // that comes nearest (still 1.5 times at most, N316) and the gap it leaves
       if (pct > st.fair) {
-        const shortSide = diff > 0 ? 'A' : 'B';
-        // Picks that would bring the deal inside the Fair range once the value adjustment is applied
-        const seenNames = new Set();
-        // picks the short side's team actually owns come first (tagged), then generic picks
-        const shortTeam = shortSide === 'A' ? st.tA : st.tB, mineIn = (shortSide === 'A' ? st.A : st.B).map(x => x.id), times = (L, id) => L.filter(x => x === id).length;
-        // (Dec 24) his while he owns more of it than he's sending: the other side's 2029 1st has the same row, and kept his own from being offered first and tagged
-        const pkIds = shortTeam && T[shortTeam] ? (T[shortTeam].pk || []).map(([id]) => id) : [], ownedPk = new Set(pkIds.filter(id => times(pkIds, id) > times(mineIn, id) && !inTradeOnce(id)));
-        const fitCands = pool => pool
-          .map(p => {
-            const A2 = shortSide === 'A' ? [...st.A, { id: p.id }] : st.A;
-            const B2 = shortSide === 'B' ? [...st.B, { id: p.id }] : st.B;
-            return { p, gap: evalTrade(A2, B2).gapPct };
-          })
-          .filter(x => x.gap <= st.fair * 1.5)
-          .sort((a, b) => a.gap - b.gap)
-          .map(x => x.p);
-        const own = fitCands(P.filter(p => p.pick && ownedPk.has(p.id) && V[p.id] > 0)).slice(0, 3);
-        own.forEach(p => seenNames.add(`${p.year}_${p.rd}_${p.tier}`));
-        const gen = fitCands(P.filter(p => p.pick && !p.alt && !ownedPk.has(p.id) && !inTradeOnce(p.id) && V[p.id] > 0))   // (Dec 24) not a slot already in the deal: there's only one 2027 1.24
-          .filter(p => { const k = `${p.year}_${p.rd}_${p.tier}`; if (seenNames.has(k)) return false; seenNames.add(k); return true; });
-        const pickCands = [...own, ...gen].slice(0, 4);
-        chips.innerHTML = pickCands.length
-          ? `<span class="text-[11px] font-semibold text-[#5d6672] dark:text-[#98a2ae]">Balance by adding to Side ${shortSide}:</span> ` +
-            pickCands.map(pk => `<button type="button" data-fix="${shortSide}" data-id="${pk.id}"
-              class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-purple-500/12 hover:bg-purple-500/20 text-purple-700 dark:text-purple-300 cursor-pointer">+ ${esc(pk.name)} (${fmt(V[pk.id])})${ownedPk.has(pk.id) ? ` <span class="font-extrabold">· theirs</span>` : ''}</button>`).join('')
+        const shortSide = diff > 0 ? 'A' : 'B', team = T[shortSide === 'A' ? st.tA : st.tB], mineIn = (shortSide === 'A' ? st.A : st.B).map(x => x.id), free = x => V[x] > 0 && !inTradeOnce(x);
+        const tried = ids => ids.map(id => ({ p: P[id], gap: evalTrade(shortSide === 'A' ? [...st.A, { id }] : st.A, shortSide === 'B' ? [...st.B, { id }] : st.B).gapPct })).filter(x => x.gap <= st.fair * 1.5).sort((a, b) => a.gap - b.gap);
+        const seen = new Set(), once = x => { const k = x.p.pick ? `${x.p.year}_${x.p.rd}_${x.p.tier}` : x.p.id; return !seen.has(k) && seen.add(k); };
+        // his while he owns more of it than he's sending (dropPicks; Early and Late count as the pick itself): the other side's 2029 1st has the same row
+        const pks = tried(team ? [...new Set(dropPicks((team.pk || []).map(([id]) => id), mineIn))].filter(free) : P.filter(p => p.pick && !p.alt && free(p.id)).map(p => p.id)).filter(once);
+        const first = team ? new Set(solveLineup(team.ids).filled.map(f => f.id)) : null, men = team ? tried(team.ids.filter(id => P[id] && !P[id].pick && !first.has(id) && free(id))) : [];
+        const inside = L => L.filter(x => x.gap <= st.fair), fits = [...inside(pks).slice(0, team ? 3 : 4), ...inside(men).slice(0, 2)].slice(0, 4), show = fits.length ? fits : [...pks, ...men].sort((a, b) => a.gap - b.gap).slice(0, 1);
+        chips.innerHTML = show.length
+          ? `<span class="text-[11px] font-semibold text-[#5d6672] dark:text-[#98a2ae]">${fits.length ? 'Balance' : 'Closest'} by adding to Side ${shortSide}:</span> ` +
+            show.map(({ p: pk, gap }) => `<button type="button" data-fix="${shortSide}" data-id="${pk.id}"
+              class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-purple-500/12 hover:bg-purple-500/20 text-purple-700 dark:text-purple-300 cursor-pointer">+ ${esc(pk.name)} (${fmt(V[pk.id])})${fits.length ? '' : ` · leaves ${gap.toFixed(1)}%`}</button>`).join('')
           : '';
       } else {
         chips.innerHTML = '';
