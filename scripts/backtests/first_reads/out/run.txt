@@ -1,0 +1,11 @@
+2022: 17391 throws with a receiver, 17325 charted (99.6%), first reads 53.3%
+2023: 17558 throws with a receiver, 17558 charted (100.0%), first reads 52.4%
+2024: 17103 throws with a receiver, 17103 charted (100.0%), first reads 56.7%
+2025: 16699 throws with a receiver, 16699 charted (100.0%), first reads 58.3%
+forecasts: {('WR', 2022): 979, ('WR', 2023): 1065, ('WR', 2024): 1002, ('WR', 2025): 983, ('TE', 2022): 461, ('TE', 2023): 470, ('TE', 2024): 487, ('TE', 2025): 502}
+player-games with no charting for his team: 0 of 14272
+WR first-read share           3050 forecasts, 468 player-seasons: typical miss 3.080 -> 3.080 (+0.0001 [-0.0091, +0.0094]), by season 2023 +0.007, 2024 -0.003, 2025 -0.004, order -0.0001  no
+TE first-read share           1459 forecasts, 245 player-seasons: typical miss 2.448 -> 2.448 (-0.0005 [-0.0099, +0.0087]), by season 2023 -0.002, 2024 +0.003, 2025 -0.002, order +0.0000  no
+WR (report) most of his targets first reads +0.19 points a game against his average, fewest -0.24
+TE (report) most of his targets first reads +0.12 points a game against his average, fewest -0.46
+Neither passes.
