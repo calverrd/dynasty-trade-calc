@@ -6,11 +6,11 @@ Owner, Dec 28: "Instead of asking all four positions at once, why don't you atta
 | Position | Finding | Source, and how good it is |
 |---|---|---|
 | WR | Rookie yards per route: 2.00+ on 250+ routes, 11 of 12 later had a WR1 season; 1.50-1.99, 10 of 33; 1.00-1.49, 4 of 39 | FantasyPros, Feb 2020, 165 rookies of 2010-2018. Not set against his points or draft slot |
-| WR | Receivers who broke out in Years 2-3 had more first downs a route (8.9% against 7.8%) and target share (19% against 15%) as rookies than those who broke out later | NBC Sports, search summary only. Small groups |
-| WR | Plain rookie production predicts Year 2 best | Fantasy Points, 2025, search summary only: the page is paywalled |
-| RB | Receiving yards (0.50), catches (0.47) and routes (0.39) a game go with next season's points; the first rushing stat is more than six places down. Targets a game repeat (0.70); yards a carry doesn't (0.16) | 4for4, search summary only. Backs with 100+ touches, not rookies |
-| TE | No study of rookie seasons with numbers found. Yards a route is called a solid sign | Fantasy Footballers, 2023, a list of cases |
-| QB | Rush attempts a game repeat most (0.89). Sack rate: 0.50, 0.20 and 0.04 in three studies. Passing efficiency and touchdown rate don't hold | 4for4, a 2024 study and PFF (47 QBs since 2006), partly search summaries |
+| WR | Receivers who broke out in Years 2-3 had more first downs a route (8.9% against 7.8%) and target share (19% against 15%) as rookies than those who broke out later | A public article, search summary only. Small groups |
+| WR | Plain rookie production predicts Year 2 best | A paid site, 2025, search summary only: the page is paywalled |
+| RB | Receiving yards (0.50), catches (0.47) and routes (0.39) a game go with next season's points; the first rushing stat is more than six places down. Targets a game repeat (0.70); yards a carry doesn't (0.16) | A fantasy site, search summary only. Backs with 100+ touches, not rookies |
+| TE | No study of rookie seasons with numbers found. Yards a route is called a solid sign | A fantasy site, 2023, a list of cases |
+| QB | Rush attempts a game repeat most (0.89). Sack rate: 0.50, 0.20 and 0.04 in three studies. Passing efficiency and touchdown rate don't hold | Three public studies (one of 47 QBs since 2006), partly search summaries |
 | All | Teams give early picks more chances | Common ground, no number read |
 
 None of them asks our question: does it say something his points and draft-day odds don't?

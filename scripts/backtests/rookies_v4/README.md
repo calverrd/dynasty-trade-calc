@@ -43,7 +43,7 @@ New classes would settle it slowly: if it is exactly right, 13% of the time with
 ## QB late form
 By itself -0.0138 against the tab, 8 of 13 classes. That is the lead seen before (rookies_v3, PR #4), on the same 84 QBs, so it adds nothing new.
 
-## Against the Late-Round Year 2 Model
+## Against guide A's Year 2 model
 His scores for the 2022 and 2023 classes came out before those players' Years 2 and 3. On the players he scored:
 | | Players, hits | Order of the best season in Years 2-3: his / the tab / rookie points | Telling hits apart (AUC): his / the tab |
 |---|---|---|---|
@@ -60,4 +60,4 @@ His scores for the 2022 and 2023 classes came out before those players' Years 2 
 1. About 28 forms, and 21 inputs one at a time, have now been scored on these classes. The second set was written after the first failed, and the six tests together spend 6.7%, not 5%.
 2. The late-back finding rests on 11 players.
 3. Routes are estimated from snaps, and 2011 and 2012 have none. TE games with no stat line are left out (10 to 14% of their snaps, Fable's count), which flatters blocking TEs. True route counts could do better at WR.
-4. The studies were mostly read through search summaries; two of the best pages (Fantasy Points, RotoViz) were paywalled.
+4. The studies were mostly read through search summaries; two of the best pages were paywalled.

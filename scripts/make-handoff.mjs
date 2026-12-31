@@ -142,7 +142,7 @@ const base = OUT.replace(/\.md$/, '');
 const backCode = code.filter(p => !p.endsWith('.html'));
 const sk = listData.skipped || {};
 let back = header('backend: data samples, scripts, workflows') + `
-- Not here: index.html and the other pages (the ui files), prospects.html (frozen), research / one-off backtest scripts, PFF data (never committed).
+- Not here: index.html and the other pages (the ui files), prospects.html (frozen), research / one-off backtest scripts, paid data (never committed).
 - Data samples keep the shape and cut the bulk: arrays of records cut to 2 with a count, big objects to 3 keys; column lists stay whole.
 ${Object.entries(sk).map(([d, v]) => `- ${d}/: ${v.total} files of the same shape, ${v.shown} shown`).join('\n')}
 

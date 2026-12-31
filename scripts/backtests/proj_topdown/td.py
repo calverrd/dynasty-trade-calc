@@ -1,4 +1,4 @@
-"""Top-down check (the Koerner idea): make each team's player projections add up to a team total taken from the betting
+"""Top-down check (a public ranker's idea): make each team's player projections add up to a team total taken from the betting
 line. Uses the walk-forward projections from pl.py (test seasons 2022-2026). Team total model is fitted on earlier
 seasons only. Miss = mean absolute error, PPR points."""
 import pickle, warnings, numpy as np, pandas as pd

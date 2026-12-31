@@ -7,14 +7,14 @@ import importlib.util, multiprocessing as mp, os, sys, warnings; warnings.filter
 def mod(n, f): s = importlib.util.spec_from_file_location(n, os.path.join(HERE, "..", f)); m = importlib.util.module_from_spec(s); sys.modules[n] = m; s.loader.exec_module(m); return m
 sys.argv = ["lab.py"]; P2 = mod("p2lab", "p2_refine/lab.py"); LV, ROOT, DP, _ = P2.load(WORK); os.environ["BASE"] = ROOT; os.environ.setdefault("RAW_DIR", "."); PR = mod("prlab", "prospect_rank/lab.py")      # the tab's own fit and grader (p2_refine), the pairs measure (prospect_rank)
 import numpy as np, pandas as pd; from sklearn.ensemble import GradientBoostingClassifier; from sklearn.linear_model import LogisticRegression
-REC = {"WR": dict(mcfarland=["early", "rating"], heath=["best2", "fd"], elequin=["xp", "xpos", "ok"], gilworth=["epa", "catch"]),
-       "RB": dict(mcfarland=["wyd_car", "best1", "ss"], heath=["scrim", "tshare"], elequin=["xp", "xpos", "ok", "ath"]),
-       "TE": dict(mcfarland=["early", "rating", "ss"], heath=["rshare", "ath"], elequin=["best1", "xp", "xpos", "ath"])}      # PLAN.md: what each stands in for
+REC = {"WR": dict(analyst1=["early", "rating"], analyst2=["best2", "fd"], analyst3=["xp", "xpos", "ok"], analyst4=["epa", "catch"]),
+       "RB": dict(analyst1=["wyd_car", "best1", "ss"], analyst2=["scrim", "tshare"], analyst3=["xp", "xpos", "ok", "ath"]),
+       "TE": dict(analyst1=["early", "rating", "ss"], analyst2=["rshare", "ath"], analyst3=["best1", "xp", "xpos", "ath"])}      # PLAN.md: what each stands in for
 CL, DEALS, NEED = list(range(2011, 2024)), 60, 8; L = []; say = lambda s="": (print(s, flush=True), L.append(str(s))); lo, sg = P2.lo, lambda v: 1 / (1 + np.exp(-v)); new_names = lambda p: list(REC[p]) + ["average"]
 
 
 def trees(X, b, yr, Q, marks):
-    """Gilworth's second half: small boosted trees a mark (his settings), put on a true scale by scores held out four ways by class (N253)"""
+    """Analyst 4's second half: small boosted trees a mark (his settings), put on a true scale by scores held out four ways by class (N253)"""
     m = np.nanmedian(X, 0); X, Q = np.where(np.isnan(X), m, X), np.where(np.isnan(Q), m, Q); mk = lambda: GradientBoostingClassifier(n_estimators=150, max_depth=3, learning_rate=.05, subsample=.8, max_features=.8, min_samples_leaf=5, random_state=0); out = []
     for k in marks:
         y = b >= k - 1e-9; f = yr % 4; h = np.zeros(len(y))
@@ -38,7 +38,7 @@ def held(s, E, forward=False):
         te = s.yr == c; tr = s.new & ((s.yr < c) if forward else ~te); O["tab"][te] = s.fit(("add", []), tr, te, s.ALL)
         for n, cols in REC[s.pos].items():
             P = s.fit(("add", cols), tr, te, s.ALL, E)
-            if n == "gilworth": X = np.column_stack([s.lp] + [E[c2] for c2 in cols]); P = sg((lo(P) + lo(trees(X[tr], s.best[tr], s.yr[tr], X[te], s.ALL))) / 2)
+            if n == "analyst4": X = np.column_stack([s.lp] + [E[c2] for c2 in cols]); P = sg((lo(P) + lo(trees(X[tr], s.best[tr], s.yr[tr], X[te], s.ALL))) / 2)
             O[n][te] = np.minimum.accumulate(P, 1)
         O["average"][te] = sg(np.mean([lo(O[n][te]) for n in N[:-1]], 0))
     return O
@@ -68,7 +68,7 @@ def main():
     p = POS; say(f"# The analysts' recipes on the Prospects 2.0 model; {MODE}; {pd.Timestamp.now(tz='UTC'):%Y-%m-%d %H:%MZ}; drafted players of 2011-2023 (13 classes), each class held out; best two of Years 1-3 averaged. Error: average log loss over the position's marks, new minus the tab's, below 0 is better")
     if MODE == "check":
         s = setup(p); say(f"\n{p}: the tab's own fit rebuilt, gap {s.gap:.0e}, error at {s.head}+ {s.err0:.4f} (its file {P2.TAB_ERR[p]:.4f}). RESULTS SCRAMBLED FROM HERE"); s = setup(p, 7); _, o = grade(s, 6); fails = sum(v["ok"] for v in o.values())
-        keep = dict(s.E); c = REC[p]["heath"][0]; s.E[c] = s.best + np.random.default_rng(3).normal(0, 3, s.n); say("  the same with a planted input (the scrambled result + noise 3) in place of Heath's first:"); _, o = grade(s, 6); assert o["heath"]["ok"], "the planted input didn't pass"; s.E = keep
+        keep = dict(s.E); c = REC[p]["analyst2"][0]; s.E[c] = s.best + np.random.default_rng(3).normal(0, 3, s.n); say("  the same with a planted input (the scrambled result + noise 3) in place of Analyst 2's first:"); _, o = grade(s, 6); assert o["analyst2"]["ok"], "the planted input didn't pass"; s.E = keep
         say(f"\nscrambled results: {fails} of {len(new_names(p))} recipes pass; the planted input passes"); open(os.path.join(HERE, "out", f"check_{p}.txt"), "w").write("\n".join(L) + "\n"); return
     f = os.path.join(HERE, "out", f"run_{p}.txt"); assert not os.path.exists(f), "it has been run: one run only"; assert not P2.git("-C", HERE, "status", "--porcelain", "--", "PLAN.md", "lab.py", "inputs.py", "out/inputs_WR.csv", "out/inputs_RB.csv", "out/inputs_TE.csv"), "commit PLAN.md, the code and the inputs first"
     s = setup(p); O, o = grade(s); won = [n for n, v in o.items() if v["ok"]]; T = s.D[["yr", "pick", "name", "best_two"]].copy()

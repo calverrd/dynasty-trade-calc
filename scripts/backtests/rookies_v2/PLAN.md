@@ -102,13 +102,13 @@ The owner asked for the order from the Rookies 2.0 order lab (`../rookies_v5`, b
 - This shows it isn't worse than the odds at its own question. It does not prove it better. The 2024 class grades it once in January, by a rule filed first; if it fails there, it comes off.
 - No result of the 2024 class or later is read.
 - **Changed once, before the full run (Dec 28, night).** The first version aimed at the average of Years 2 and 3. Its run stopped after the receivers, on a check that a coin's order is right half the time: one coin is too few with this many backs (it can read 61%), so now it is the average of 60.
-  What it had shown, receivers only, Years 2-3: +0.7 at the end of the rookie year, +0.1 over games 4-15, +0.4 over games 12-15, and it met the rule. Then the owner asked for a number that lines up with the Late-Round Year 2 Model, whose 2026 guide says it predicts B2S over Years 2-4. So the target is now that.
+  What it had shown, receivers only, Years 2-3: +0.7 at the end of the rookie year, +0.1 over games 4-15, +0.4 over games 12-15, and it met the rule. Then the owner asked for a number that lines up with guide A's Year 2 model, whose 2026 guide says it predicts B2S over Years 2-4. So the target is now that.
   The reason is the comparison, not the score: the order lab had already found the two targets give almost the same order. The rule is the same.
 
 ## Amendment 6 (Dec 28, late, Chicago): the odds over Years 2-4, from the first game
 Owner: "When it says 80%, I expect that the player has an 80% chance at a particular points threshold in years 2-4." And: "Ours is weekly. Technically it starts week 4 but there wasn't a particular reason for that. We could start it in week 1 if you can find supporting data. Week 1 would start at what their prospect model predicts and it would adjust from there."
 Filed with its code (`ahead.py`) before any real outcome is scored by it. Trial runs before filing: outcomes dealt to the wrong rookies only (`--shuffle`).
-- **The question:** the chance his best two of Years 2-4, averaged, reach each of the position's six marks (QB: his best season of Years 2-4). The Late-Round Year 2 Model's target since its 2026 guide. His rookie year is what the odds learn from; it doesn't count toward them.
+- **The question:** the chance his best two of Years 2-4, averaged, reach each of the position's six marks (QB: his best season of Years 2-4). Guide A's Year 2 model's target since its 2026 guide. His rookie year is what the odds learn from; it doesn't count toward them.
 - **When:** at the draft, after each of his team's games 1-15 (QB 16), and at the end of the season. Every drafted rookie, played or not.
 - **How:** draft-day odds, and points a game pulled toward them. The pull is learned from finished rookie years, so one game moves him little and fifteen a lot. One fit for the whole season. Three forms, each plain or stretched to match what happened; picked on the other classes only.
 - **Classes:** 2011-2023, each by fits that never saw it. Graded on 2011-2022: 2023 has no Year 4. 2024 on is not read.
@@ -147,7 +147,7 @@ From Fable's check of Amendments 6 and 7 (8cfd02c: the numbers reproduce, not re
 - The 80%+ group is printed with its count by position. No bend or cap is fitted: Fable tried one and it didn't help.
 
 ## Amendment 9 (same filing): which number the tab opens sorted by
-The owner: "Optimize our rookie 2.0 and prospect 2.0. I want to be able to check it with draft capital and JJ to see how we compare." The tab opens on the odds of one mark, while each rookie's place in his class is by the projection (the middle of his odds). On Prospects 2.0 sorting receivers by one mark cost about 3 pairs in 100.
+The owner: "Optimize our rookie 2.0 and prospect 2.0. I want to be able to check it with draft capital and guide A to see how we compare." The tab opens on the odds of one mark, while each rookie's place in his class is by the projection (the middle of his odds). On Prospects 2.0 sorting receivers by one mark cost about 3 pairs in 100.
 - **Read:** pairs of one class in the right order (`nextup.pairs`), classes 2011-2022, every drafted rookie: the projection against the odds at the hit mark; both against draft order, at the draft, after games 1, 4, 8, 12, and at the season's end. Six-mark points too, reported only.
 - **The rule:** the tab opens on the projection unless it is shown worse than the odds at any position (95% range wholly below 0) over games 4-15 or at the season's end, or comes out below them there with the four positions together. No odds, tier or projection changes either way.
 - **Shown on the page:** how the order does against draft order, better or worse, by position, and each rookie's place by us beside his place in the draft.

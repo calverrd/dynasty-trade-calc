@@ -1,6 +1,6 @@
-# Do our prospect odds beat draft capital, and where do they stand beside the Late-Round scores? (filed Dec 28 2026 with its code, before its run)
+# Do our prospect odds beat draft capital, and where do they stand beside guide A's scores? (filed Dec 28 2026 with its code, before its run)
 
-Owner, Dec 28: "Is our prospect model better than draft capital? Rank ours to JJs. Remember that his model has changed over time." Builder: Opus 5.6. Checker: Fable 5.2. A comparison of odds already on file; no model is chosen or changed.
+Owner, Dec 28: "Is our prospect model better than draft capital? Rank ours to [guide A]'s. Remember that his model has changed over time." Builder: Opus 5.6. Checker: Fable 5.2. A comparison of odds already on file; no model is chosen or changed.
 
 **Graded on** the best two of Years 1-3 averaged (7+ games, Weeks 1-17; QB the best one; TE 1.5 a catch). Two prospects of one class and position: is the one who did better ranked higher? Pairs count by the points a game between them.
 

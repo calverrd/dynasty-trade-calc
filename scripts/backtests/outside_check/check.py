@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""J95: two checks on our weekly number, from Sean Koerner's free Week 17 page (PLAN.md, filed with this file before its run). Report only; nothing on the site reads it.
+"""J95: two checks on our weekly number, from a public ranker's free Week 17 page (PLAN.md, filed with this file before its run). Report only; nothing on the site reads it.
     PYTHONPATH=../dec24_day:$HOME/proj_lab/sl python3 check.py --selftest | --run OUT
 A: a man we cut a lot below Sleeper (the experts doubt him) who then plays: is our number too low? B: do our 20-80 ranges hold for the kinds of players he says swing more or less?
 Rows: ~/proj_lab/injury/scored.pkl (S4, the number the page shows since Dec 28, 2022-2025 walk-forward) and ~/dec22_lab/{stack,frame}.pkl. No 2026."""

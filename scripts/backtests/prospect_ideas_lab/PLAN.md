@@ -1,8 +1,8 @@
 # Prospect model ideas from a public WR model (pre-registered Dec 20 2026, before any run)
 
 Three ideas from a public, well-documented WR rookie model (its author's name stays out of the repo, Patch 123). Its
-college inputs are PFF-only (yards per route run, catch rate above expected, contested catches, avoided tackles), so
-they're out (no PFF data). These three ideas need only data we already have. Labs only, on `swarm/dec-updates`; no
+college inputs are paid charting only (yards per route run, catch rate above expected, contested catches, avoided tackles), so
+they're out (no paid data). These three ideas need only data we already have. Labs only, on `swarm/dec-updates`; no
 `data/` file or model script changes. Test 1 runs now; tests 2 and 3 run in the January model window, on the same rows.
 
 ## Shared rows, labels and scoring (all three tests)
@@ -103,7 +103,7 @@ CSV. It matched 91–94% of drafted players. Class year is counted from a player
   well on old classes and fails on new ones is the overfitting this rule was written to catch.
 
 **Reading:** with draft capital already in, our free college inputs are at their limit. These reshapings of the same
-receiving share don't add signal. The public model's edge, if it has one, is in its PFF inputs (yards per route run,
+receiving share don't add signal. The public model's edge, if it has one, is in its paid charting inputs (yards per route run,
 catch rate above expected), which we can't use. Filed: the WR class-year version as a weak lead to recheck in January
 on the Years 1–3 labels.
 
@@ -111,7 +111,7 @@ on the Years 1–3 labels.
 
 The owner asked to dig further into the WR side. That model's edge is its inputs. The usage files we already read
 have targets, catches, yards, EPA per target and explosive plays for every college season, so its main inputs can be
-approximated without PFF.
+approximated without the paid service.
 
 **Rows, labels and scoring:** as tests 1–3, with WR only (414 players, classes 2011–2023), separate fits per rung,
 RPS, leave one class out. Each variant is **added** to the WR builder's inputs (log class rank, early declare, early
@@ -139,7 +139,7 @@ of whether it adds anything at all.
 
 **Where I'd look hardest:**
 - Yards per catch is a weak stand-in for depth of target.
-- Catch rate here includes uncatchable targets, which PFF removes.
+- Catch rate here includes uncatchable targets, which the paid service removes.
 - The expected-catch fit uses every season in the pool, all classes, so it isn't fit fold by fold. Its two
   constants are fit on 2,341 WR seasons, so the leak is small, but it's said here.
 
@@ -249,7 +249,7 @@ The weight was built for raw EPA, which is always positive. Same frame, scoring 
 
 Owner, Dec 20: a public RB rookie model's write-up says receiving ability is the strongest college signal for RBs and
 rushing stats add little. It also says athleticism adds nothing once pick and production are in, which matches ours:
-no forty only, Day 3. Its routes and grades are PFF, which we don't use. These are the free stand-ins from the
+no forty only, Day 3. Its routes and grades are paid charting, which we don't use. These are the free stand-ins from the
 sportsdataverse usage files the dataset build reads (seasons with 1+ games).
 
 - **Frame and scoring:** the RB frame, classes 2011–2023 (283 RBs); rungs 10–20; the test 4 scoring and pass rule.

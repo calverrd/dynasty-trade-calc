@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Rookies 2.0: a better order for what comes next (PLAN.md, filed with this file before any new order is scored). Classes 2011-2023 only.
-usage: rookies_v3/lab.py's environment (BASE, RAW_DIR, SLOTS, OMP_NUM_THREADS=1, VECLIB_MAXIMUM_THREADS=1); python3 lab.py {check|score}. JJ=<file> adds the head to head, as rookies_v4/lab2.py
+usage: rookies_v3/lab.py's environment (BASE, RAW_DIR, SLOTS, OMP_NUM_THREADS=1, VECLIB_MAXIMUM_THREADS=1); python3 lab.py {check|score}. GUIDE_A=<file> adds the head to head, as rookies_v4/lab2.py
   check   Year 4 built by the tab's own season rule, how well the tab orders players now, and how big a gain could be proved. Scores no new order
   score   the four tests, once -> out/run.txt, out/order.csv"""
 import os, sys; MODE = sys.argv[1] if len(sys.argv) > 1 else ""; sys.argv = ["lab.py", ""]; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, "..", "rookies_v4"))
 import importlib.util, numpy as np, pandas as pd
 from scipy.optimize import lsq_linear
-_l = lambda n, f: (lambda s: (lambda m: (sys.modules.__setitem__(n, m), s.loader.exec_module(m), m)[2])(importlib.util.module_from_spec(s)))(importlib.util.spec_from_file_location(n, f)); V4 = os.path.join(HERE, "..", "rookies_v4"); Q2 = _l("v4lab2", os.path.join(V4, "lab2.py")); M = Q2.M; F, RAW, FIN, POS, CL = M.F, M.RAW, M.FIN, M.POS, M.CL   # lab2 puts the Late-Round inputs into rates() and column()
+_l = lambda n, f: (lambda s: (lambda m: (sys.modules.__setitem__(n, m), s.loader.exec_module(m), m)[2])(importlib.util.module_from_spec(s)))(importlib.util.spec_from_file_location(n, f)); V4 = os.path.join(HERE, "..", "rookies_v4"); Q2 = _l("v4lab2", os.path.join(V4, "lab2.py")); M = Q2.M; F, RAW, FIN, POS, CL = M.F, M.RAW, M.FIN, M.POS, M.CL   # lab2 puts guide A's inputs into rates() and column()
 L = []; say = lambda s="": (print(s, flush=True), L.append(str(s)))
 INS = {"WR": {"yprr": 1, "fdrr": 1, "tshare": 1, "tprr": 1}, "RB": {"tgt": 1, "recyd": 1, "ryoe": 1, "tshare": 1, "rshare": 1, "ytpp": 1, "fade": -1}, "TE": {"yprr": 1, "fdrr": 1, "age": -1}, "QB": {"rush": 1, "sack": -1, "late": 1}}      # rookies_v4's inputs and directions
 WAYS = ["today", "proj", "line23", "line24", "inputs", "blend"]     # the orders the choosing step picks from (PLAN.md)
@@ -86,7 +86,7 @@ def orders_only(p, U):
 
 
 def head(path, N):      # prints totals only; the scores in the file are from paid guides
-    h = pd.read_csv(os.path.expanduser(path)); h = h[h.yr.isin([2022, 2023])]; key = lambda s: s.str.lower().str.replace(r"[^a-z ]", "", regex=True).str.replace(r" (jr|sr|ii|iii|iv)$", "", regex=True).str.strip(); say("\n## Head to head with the Late-Round Year 2 Model, classes 2022 and 2023, his players only, no verdict. Best season of Years 2-3, his target in those guides")
+    h = pd.read_csv(os.path.expanduser(path)); h = h[h.yr.isin([2022, 2023])]; key = lambda s: s.str.lower().str.replace(r"[^a-z ]", "", regex=True).str.replace(r" (jr|sr|ii|iii|iv)$", "", regex=True).str.strip(); say("\n## Head to head with guide A's Year 2 model, classes 2022 and 2023, his players only, no verdict. Best season of Years 2-3, his target in those guides")
     for p in ("WR", "RB"):
         U = UU[p]; a = U["a"]; d = pd.DataFrame(dict(yr=a.yr, k=key(a["name"]), tab=U["T"][:, F.SPEC[p]["rungs"].index(14)], new=N[p][0], best=a[["y2", "y3"]].max(axis=1), use=U["use"], **{w: N[p][1][w] for w in WAYS[1:]})); x = h[h.pos == p].assign(k=lambda d: key(d["name"])).merge(d[d.use], on=["yr", "k"]).reset_index(drop=True); al = np.ones(len(x), bool); one = ["y2", "tab", "new"] + WAYS[1:]
         s = lambda v, x=x, al=al: share(pairs(x[v].values, x.best.values, x.yr.values, np.ones(len(x), bool))); c = lambda v: np.mean([np.corrcoef(g[v].rank(), g.best.rank())[0, 1] for _, g in x.groupby("yr")])
@@ -109,7 +109,7 @@ def main():
         U = UU[p]; new, alone, pick = N[p]; old = U["T"][:, F.SPEC[p]["rungs"].index(F.SPEC[p]["head"])]; z = compare(p, new, old); v = passes(z); say(f"\n## {p}: {int(U['use'].sum())} rookies\n  chosen inside the other twelve: " + ", ".join(f"{w} {sum(x == w for x in pick.values())}" for w in WAYS if w in pick.values()) + f"\n  pairs right {z['was']:.1%} -> {z['now']:.1%}, {z['d']:+.1%} [{z['lo']:+.1%}, {z['hi']:+.1%}], better in {z['up']} of 13 classes, same in {z['same']}; counted evenly {z['even'][0]:.1%} -> {z['even'][1]:.1%}"); [say(f"  rule {n}: {'holds' if o else 'FAILS'}") for n, o in v.items()]; say("  => " + ("PASSES" if all(v.values()) else "DOES NOT PASS"))
         say("  each way by itself against today, no verdict: " + "; ".join((lambda q: f"{w} {q['d']:+.1%} [{q['lo']:+.1%}, {q['hi']:+.1%}] {q['up']} of 13")(compare(p, alone[w], old)) for w in WAYS[1:])); q = compare(p, alone["line24"], alone["line23"]); say(f"  the Years 2-4 idea alone (line24 against line23): {q['d']:+.1%} [{q['lo']:+.1%}, {q['hi']:+.1%}], better in {q['up']}, same in {q['same']}")
         rows.append(pd.DataFrame(dict(pos=p, name=U["a"]["name"].values, yr=U["yr"], pick=U["a"].pick.values, today=old, new=new, future=U["fut"], **{w: alone[w] for w in WAYS[1:]}))[U["use"]])
-    if os.environ.get("JJ"): head(os.environ["JJ"], N)
+    if os.environ.get("GUIDE_A"): head(os.environ["GUIDE_A"], N)
     pd.concat(rows).round(4).to_csv(os.path.join(HERE, "out", "order.csv"), index=False); open(out, "w").write("\n".join(L) + "\n")
 
 

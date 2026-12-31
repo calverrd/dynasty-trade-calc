@@ -38,7 +38,7 @@ That is one correlation between score and result over all players. By it the new
 
 The other positions, held out against the log of the pick: RB .626 and .653, TE .585 and .651, QB .716 and .723.
 
-Grading a model on players it learned from stretches the gap (.631 to .643 here), and so does setting it against the plain pick number. McFarland's figures: pick .59, pick on a value curve .66, his model .68, his model without draft capital .64. **His own yardstick is the curve, so his claim is .02.** The Late-Round guides say they beat it and don't print how far. We don't know whether either was graded on players the model hadn't seen.
+Grading a model on players it learned from stretches the gap (.631 to .643 here), and so does setting it against the plain pick number. Analyst 1's figures: pick .59, pick on a value curve .66, his model .68, his model without draft capital .64. **His own yardstick is the curve, so his claim is .02.** Guide A says it beats it and doesn't print how far. We don't know whether either was graded on players the model hadn't seen.
 
 ## Where I'd look hardest for my own error
 1. The sort is a look I didn't name before the run. Fable judged: not a pass.

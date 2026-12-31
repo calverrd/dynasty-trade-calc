@@ -1,7 +1,7 @@
 # Weekly projections against the top analysts' methods: plan (filed Dec 28 2026, before any candidate is scored)
 
 **Owner, Dec 28:** "Next look at our projections model for each position. Try to make them more accurate. Take a look the attached photo. These are FantasyPros most accurate
-in-season analysts since 2021. See what you can find on their methods to help ours. Subvertadown is another analyst to check out. Don't forget to do kicker and dst. Have
+in-season analysts since 2021. See what you can find on their methods to help ours. The streaming site is another analyst to check out. Don't forget to do kicker and dst. Have
 model:claudeAgent/claude-opus-5-6 check and refine your work."
 
 Shadow only. The playoff pause holds: nothing live changes, nothing is pushed. A pass here earns a place on the January list, no more.
@@ -10,12 +10,12 @@ Shadow only. The playoff pause holds: nothing live changes, nothing is pushed. A
 
 ## What the research found (RESEARCH.md has the sources)
 
-- **Leaders, 2021-2025 in-season:** Patrick Thorman, Sean Koerner, Jeff Ratcliffe, Joe Bond, Tyler Orginski (a tally of the yearly top 10; FantasyPros prints no multi-year table).
-- **Most have published almost nothing about how they rank.** What is on record: start from volume and team totals (Thorman, Ratcliffe / PFF, Draft Sharks), update late in the
-  week (Koerner, Boone), game simulations (Koerner, 2019), expected touchdowns over a player's own rate (Spratt).
-- **Subvertadown is the one full account:** plain linear models, 10 to 15 inputs kept only if they help with each season held out, betting lines near the top, models tuned to the
+- **Leaders, 2021-2025 in-season:** five rankers, from a tally of the yearly top 10 (FantasyPros prints no multi-year table). Names left out (owner, Dec 30).
+- **Most have published almost nothing about how they rank.** What is on record: start from volume and team totals, update late in the
+  week, simulate the game, and use expected touchdowns over a player's own rate.
+- **The streaming site is the one full account:** plain linear models, 10 to 15 inputs kept only if they help with each season held out, betting lines near the top, models tuned to the
   time of season, and stated levels: kickers 0.15 for most sources, about 0.20 for the best, 0.30 his target; D/ST 0.35 to 0.40.
-- **The strongest public finding is not a method.** An average of sources beat a single source in 63% of comparisons, 2015-2025 (Fantasy Football Analytics); FantasyPros' own
+- **The strongest public finding is not a method.** An average of sources beat a single source in 63% of comparisons, 2015-2025 (a public study); FantasyPros' own
   consensus finished second of all its experts in 2010.
 
 ## What that means here: 20 ideas against the record
@@ -62,7 +62,7 @@ season, RB work split by role (REGISTER.md, "Weekly projections 2013-2026" and "
 Rows, live form, measures: weekly_dec25's, imported. The live form is the fixed blend plus the learned correction (ridge 3000 and trees, averaged) on its 85 inputs, team
 context in, no expert ranks. 2018-2021: each season held out of the other three. 2022-2025: walk-forward from 2018.
 
-- **S1. Time of season.** Two inputs added to the correction: the week, and a flag for Weeks 1-4. Source: Subvertadown fits "different models tuned to the time of season".
+- **S1. Time of season.** Two inputs added to the correction: the week, and a flag for Weeks 1-4. Source: the streaming site fits a different model by time of season.
 - **S2. The startable pool.** The correction is fit with rows inside FantasyPros' weekly pool (by Sleeper's number: QB 20, RB 40, WR 50, TE 15) counted twice. Source: the
   contest scores only that pool. One weight, no grid.
 - **S3. QBs only: a lighter penalty.** Dec 25's form A (the ridge penalty half the position's rows) gained only at QB (-0.145 [-0.245, -0.046]) and failed on a pairs tie
@@ -85,7 +85,7 @@ Rows, base, fit, measure: kdst_v2's table and kdst_v3's helpers, imported from m
 
 - **K1. The live kicker form fit from 2011** (not 2000). The floor needs this answer: January either refits from 2011 or the owner states an exception (NUMBERS R77).
 - **K2f. Field goals only in the pace.** K1 with the team's pace counted on field-goal points alone (makes at 3 / 4 / 5; no extra points, no misses), the same 8-game pull.
-  Source: Subvertadown, "'sum of all FGs' is the component with the highest predictive value"; misses carry nothing forward. Extra points follow touchdowns, which the implied
+  Source: the streaming site finds field goals made say the most about later weeks, and misses nothing. Extra points follow touchdowns, which the implied
   total already carries.
 - **D1. The live D/ST inputs refit from 2011** (kdst_v3's control, against the same from 2000). Same reason as K1.
 

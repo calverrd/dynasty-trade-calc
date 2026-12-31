@@ -14,7 +14,7 @@ Rules 1, 2, 3 and 5 fail.
 
 **One weak lead, not a finding: yards per air yard** (how much of the downfield work he turned into yards). Printed with no verdict, one of six side readings: error -0.0029 [90% -0.0050, -0.0009], up in 13 of 13 fits, but the order hardly moves (+0.14 pairs, range through 0). Over all eleven things printed its range crosses 0, and 148 of the 319 receivers with a value have so few air yards (under 300) that more than half their number is the league average. Its kin, yards a route, failed here before. If looked at again, on classes not used here, with its own plan.
 
-Beside the Late-Round Year 2 Model on the 33 receivers of 2022-23 he scored, graded on Years 2-4: his 84.7% of pairs, the new tab 83.3%, points a game alone 77.9%. Inside luck.
+Beside guide A's Year 2 model on the 33 receivers of 2022-23 he scored, graded on Years 2-4: his 84.7% of pairs, the new tab 83.3%, points a game alone 77.9%. Inside luck.
 
 ## Where I'd look hardest for my own error
 1. The one-way rule was set from what I expected. It hid the direction until after.py.
