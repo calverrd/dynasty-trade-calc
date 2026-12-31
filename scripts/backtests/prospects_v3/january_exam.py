@@ -60,6 +60,7 @@ def main():
     elif mode == "grade":
         assert hashlib.sha256(open(FROZEN, "rb").read()).hexdigest() == SHA256, "the frozen odds have changed since Dec 21 2026"
         k = raw.csv(f"{NFLV}/stats_player/stats_player_week_2026.csv", "nfl_week_2026.csv", usecols=["season_type", "week"]); assert k[k.season_type == "REG"].week.max() == 18, "Week 18 of 2026 isn't in the file yet (delete nfl_week_2026.csv and rerun after it is)"
+        sys.path.insert(0, os.path.join(HERE, "..")); from season_final import require_final; require_final(os.path.join(raw.d, "games.csv"), ("nfl_week",))      # Amendment 4: some Week 18 lines isn't the whole season
         import january_exam_pos as JP; assert JP.sha(JP.DRAFT) == JP.SHA_DRAFT, "the no-college-input odds have changed since Dec 22 2026"
         F = pd.read_csv(FROZEN); G = pd.read_csv(JP.DRAFT); G = G[G.pos == "WR"].drop(columns=["name", "gsis", "rank", "years", "pos"]).assign(label="two"); F = F.merge(G, on=["label", "yr", "pick"], how="left"); assert len(F) == 204
         for label in EXAM: print(("THE EXAM: " if label == "two" else "\nbeside it, not used by the rule: ") + EXAM[label]); score(F[F.label == label], season_ppg(raw, 2024, 2026, label), exam=label == "two")

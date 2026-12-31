@@ -77,7 +77,9 @@ def main():
         F = pd.concat(F, ignore_index=True); F.to_csv(DRAFT, index=False); print("wrote", DRAFT, F.groupby(["pos", "yr"]).size().to_dict(), "\nsha256", sha(DRAFT))
     elif mode == "grade":
         assert sha(FROZEN) == SHA256 and sha(DRAFT) == SHA_DRAFT and sha(RIGHT) == SHA_RIGHT, "the frozen odds have changed since December 2026"
-        k = raw.csv(f"{NFLV}/stats_player/stats_player_week_2026.csv", "nfl_week_2026.csv", usecols=["season_type", "week"]); assert k[k.season_type == "REG"].week.max() == 18, "Week 18 of 2026 isn't in the file yet (delete nfl_week_2026.csv and rerun after it is)"; F = pd.read_csv(FROZEN); G = pd.read_csv(DRAFT); F = F.merge(G[G.pos != "WR"].drop(columns=["name", "gsis", "rank", "years"]), on=["pos", "yr", "pick"], how="left"); assert len(F) == 141
+        k = raw.csv(f"{NFLV}/stats_player/stats_player_week_2026.csv", "nfl_week_2026.csv", usecols=["season_type", "week"]); assert k[k.season_type == "REG"].week.max() == 18, "Week 18 of 2026 isn't in the file yet (delete nfl_week_2026.csv and rerun after it is)"
+        sys.path.insert(0, os.path.join(HERE, "..")); from season_final import require_final; require_final(os.path.join(raw.d, "games.csv"), ("nfl_week",))      # Amendment 4: some Week 18 lines isn't the whole season
+        F = pd.read_csv(FROZEN); G = pd.read_csv(DRAFT); F = F.merge(G[G.pos != "WR"].drop(columns=["name", "gsis", "rank", "years"]), on=["pos", "yr", "pick"], how="left"); assert len(F) == 141
         K = pd.read_csv(RIGHT)
         for pos in PM.SPEC: print("THE EXAM:", pos); q = points(pos, raw, 2026); score(pos, F, q); [put_right(pos, K, q)] if pos in ("RB", "TE") else None
     elif mode == "rehearse":
