@@ -10,7 +10,7 @@ J92 used the same men and the same three lines (5'11"+, 195+ lb, BMI 26+). On wh
 ## Sizes
 The owner: "That's using height, weight, and bmi from combine I should add." They are the Combine's, but nflverse's file rounds heights to whole inches, and 5'11" and a BMI of 26 both turn on eighths of an inch. Fable's read of J92 found it: Nacua (6'1 5/8", 201 lb) and Smith-Njigba (6'0 5/8", 196 lb) are alphas, and J92 had them as not. So the labels are made again before this runs (`labels.py`, `labels.csv`):
 - 325 of the 414 drafted receivers: the owner's Hit Rates sheet, made with exact heights, and the whole-inch sizes say the same.
-- 44: his own pre-draft table on Wikipedia (Combine or pro day, CC BY-SA), asked for only where those two disagree or the sheet has no label. 44: the sheet alone, mostly men with no size in the Combine file. 1: whole inches alone.
+- 46: his own pre-draft table on Wikipedia (Combine or pro day, CC BY-SA), asked for only where those two disagree or the sheet has no label. 43: the sheet alone, mostly men with no size in the Combine file. (Filed as 44, 44 and one on whole inches alone; the reader missed one way of writing eighths, and one page was saved a minute after the file. Put right after Fable's check: no man's label changed.)
 - 217 alphas, 197 others. 17 labels change from J92's. A.J. Green stays "not an alpha" by a hair (BMI 25.9; the sheet calls him one).
 
 ## The three looks
@@ -46,3 +46,8 @@ Made-up results on the real men (`--check`, out/check.txt; 200 worlds each). The
 - **Not like the tight ends' elite signal.** That one is a gate: nobody under the line got there. Here 12 of the 38 men with a top season weren't alphas.
 
 **What follows:** no badge and no change to 2.0. It stays J92's lead, read once on the class of 2024 in January, with these lines and these labels. The tests here miss a doubling of the odds three times in four, so this isn't a no.
+
+## Checked (Fable, Dec 30 2026: READY)
+Every number came out again from a second hand's code. Two notes for January's read:
+- 43 labels rest on the sheet alone. Against exact heights the sheet is wrong on 11 men, so the class of 2024 gets exact heights for everyone.
+- The stats files give a man one position for all his seasons: Jordan Matthews is a tight end there in 2014-2019, so a few of his seasons are missing from look 3. No top season is.
