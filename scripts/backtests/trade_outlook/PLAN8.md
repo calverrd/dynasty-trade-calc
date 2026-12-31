@@ -88,3 +88,10 @@ All of J73 to J79 and this plan read the summers of 2015 to 2023. **The summer o
 - 27 made-up leagues a type at the summer of 2024's prices, drawn and run through the page as J74's were (`leagues.py`, `finder.mjs`), more drafts instead of more summers, no line fitted again: part 1's lines from `out/lines.json` and part 3's from `out/chance.json`.
 - **Part 1's forms go live only if** their miss is below today's total's in both horizons and no fifth is more than 8 points off (one summer is noisier: 8 is judgement). **Part 3's form takes their place if** its miss is no more than 0.1 above theirs in both horizons and its six rows are within 8 points too.
 - One summer can't show an edge by itself; it can stop one that was luck.
+
+## Side checks (Dec 31, after the results; report only, no rule; `sides/`, `out/sides.txt`)
+Looked at once each on the same rows, so none of them is a test.
+- **By kind of trade.** Inside 14 kinds of trade by position and age, said and happened are mostly within 5 points. A rebuilder who sends a running back of 27 or older for a man under 25: said 56, happened 58, 32% ahead at the market two summers later.
+- **One blind spot.** A rebuilder who gets a running back of 27 or older and whose lineup goes up 10% or more by it (1,026 sides): said 62, happened 51, too high in 8 of 9 summers; at 29 and older 63 and 43. The other way round (252 sides): said 40, happened 48. The card counts this season's lineup as if it lasted. PLAN9.md (J103) tests a lineup read as it will be.
+- **The page's "edge in 2 years"** (50,400 trades, summers 2015-2021): said -24, -16, -9, 0, +9, +16, +24%, turned out -26, -13, -10, +1, +12, +14, +26%. The favoured side was ahead 66 to 69% of the time at the two ends. One trade's typical miss is about 50 points.
+- **The page's "ahead about X%" (N154)** on the same trades: within 5 points of what happened at every step from 25 to 70; in 2015-2017, before the years its curve was made on, 5 to 11 points too sure at the ends.
