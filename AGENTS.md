@@ -54,4 +54,9 @@ works. If this file and CLAUDE.md ever seem to disagree, CLAUDE.md wins.
 
   Use the GitHub noreply address. Keep Sleeper league IDs and
   trade IDs out.
+- Public repo: no outside analyst, their guide or site, and no paid
+  service, named anywhere (owner, Dec 17 and again Dec 30 2026): files,
+  folder names, code, commit messages. Say "guide A", "analyst 2",
+  "a paid service". Sources the site credits (its value, projection,
+  stats, news and schedule feeds) keep their names. No paid service's data goes in.
 - Say plainly when something is untested or a guess.

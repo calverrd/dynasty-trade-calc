@@ -40,7 +40,7 @@
   each way by itself against today, no verdict: proj -0.8% [-4.5%, +2.1%] 3 of 13; line23 -0.8% [-7.8%, +3.3%] 4 of 13; line24 -0.8% [-7.8%, +3.3%] 4 of 13; inputs -0.8% [-9.1%, +3.8%] 5 of 13; blend +0.4% [-5.5%, +4.5%] 4 of 13
   the Years 2-4 idea alone (line24 against line23): +0.0% [+0.0%, +0.0%], better in 0, same in 13
 
-## Head to head with the Late-Round Year 2 Model, classes 2022 and 2023, his players only, no verdict. Best season of Years 2-3, his target in those guides
+## Head to head with guide A's Year 2 model, classes 2022 and 2023, his players only, no verdict. Best season of Years 2-3, his target in those guides
   WR, 33 players. Pairs right / rank correlation within a class: his 88.3% / 0.73; the tab 84.9% / 0.69; NEW 86.0% / 0.69; proj 85.0%; line23 86.5%; line24 86.8%; inputs 86.0%; blend 86.8%
     new minus his: 90% range by redrawing players [-6.3%, +0.7%]
   RB, 17 players. Pairs right / rank correlation within a class: his 75.3% / 0.46; the tab 74.2% / 0.37; NEW 77.5% / 0.48; proj 73.5%; line23 77.5%; line24 75.9%; inputs 78.4%; blend 75.4%

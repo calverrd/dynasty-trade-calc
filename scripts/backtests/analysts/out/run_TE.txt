@@ -2,9 +2,9 @@
 
 TE: 183 drafted, 14 hits at 12+; marks [4, 6, 8, 10, 12, 14, 16, 18]; 4 looks, so each range is 97.5%. The tab's error over the marks 0.2522. Pairs right: tab 85.6% (sorted by expected points), draft order 84.7%
   recipe        error              range hit mark classes  forward no best 3  luck | pairs v tab            v draft [95%] | rules 1-7
-  mcfarland   +0.0009 [-0.0087, +0.0120]  +0.0038    6/13  -0.0040   +0.0033  0.15 |       -1.57   -0.72 [-4.36, +2.52] | nnnYnnn no
-  heath       +0.0005 [-0.0082, +0.0107]  +0.0004    7/13  -0.0031   +0.0036  0.12 |       -0.63   +0.22 [-2.52, +2.84] | nnnYnnn no
-  elequin     +0.0001 [-0.0119, +0.0144]  -0.0001    8/13  -0.0045   +0.0026  0.08 |       -1.64   -0.79 [-4.82, +2.58] | nYYYnnn no
+  analyst1    +0.0009 [-0.0087, +0.0120]  +0.0038    6/13  -0.0040   +0.0033  0.15 |       -1.57   -0.72 [-4.36, +2.52] | nnnYnnn no
+  analyst2    +0.0005 [-0.0082, +0.0107]  +0.0004    7/13  -0.0031   +0.0036  0.12 |       -0.63   +0.22 [-2.52, +2.84] | nnnYnnn no
+  analyst3    +0.0001 [-0.0119, +0.0144]  -0.0001    8/13  -0.0045   +0.0026  0.08 |       -1.64   -0.79 [-4.82, +2.58] | nYYYnnn no
   average     -0.0018 [-0.0089, +0.0066]  -0.0004    8/13  -0.0046   +0.0002  0.08 |       -1.28   -0.43 [-3.86, +2.56] | nYYYnnn no
 
 passes: none

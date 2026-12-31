@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Rookies 2.0, WR and RB again with the inputs the Late-Round Year 2 Model leans on (PLAN2.md, filed with this file before any score). Same way of testing as lab.py, classes 2011-2023 only.
-usage: lab.py's environment; python3 lab2.py {check|score}. JJ=<yr, pos, name, his score before the draft, his score before Year 2, his expected best season> adds the head to head; that file is from paid guides and stays off the repo"""
+"""Rookies 2.0, WR and RB again with the inputs guide A's Year 2 model leans on (PLAN2.md, filed with this file before any score). Same way of testing as lab.py, classes 2011-2023 only.
+usage: lab.py's environment; python3 lab2.py {check|score}. GUIDE_A=<yr, pos, name, his score before the draft, his score before Year 2, his expected best season> adds the head to head; that file is from paid guides and stays off the repo"""
 import os, sys; MODE = sys.argv[1] if len(sys.argv) > 1 else ""; sys.argv = ["lab.py", ""]; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, pandas as pd, lab as M   # noqa: E402
 F, RAW, FIN, HERE, say = M.F, M.RAW, M.FIN, M.HERE, M.say; POS = ["WR", "RB"]
@@ -39,7 +39,7 @@ def test(p):
 
 def head(path, P):
     """his score before Year 2 against the tab's odds, on the players he scored: classes 2022 and 2023, whose Years 2-3 came after his guides. Totals only"""
-    h = pd.read_csv(os.path.expanduser(path)); h = h[h.yr.isin([2022, 2023])]; key = lambda s: s.str.lower().str.replace(r"[^a-z ]", "", regex=True).str.replace(r" (jr|sr|ii|iii|iv)$", "", regex=True).str.strip(); say("\n## Head to head with the Late-Round Year 2 Model, classes 2022 and 2023, his players only, no verdict")
+    h = pd.read_csv(os.path.expanduser(path)); h = h[h.yr.isin([2022, 2023])]; key = lambda s: s.str.lower().str.replace(r"[^a-z ]", "", regex=True).str.replace(r" (jr|sr|ii|iii|iv)$", "", regex=True).str.strip(); say("\n## Head to head with guide A's Year 2 model, classes 2022 and 2023, his players only, no verdict")
     for p in POS:
         U = M.UU[p]; j = F.SPEC[p]["rungs"].index(F.SPEC[p]["head"]); a = U["a"]; d = pd.DataFrame(dict(yr=a.yr, k=key(a.name if isinstance(a.name, pd.Series) else a["name"]), tab=U["T"][:, j], new=P[p][:, j], y=U["Y"][:, j], best=a[["y2", "y3"]].max(axis=1), ppg=a.ppg, use=U["use"])); x = h[h.pos == p].assign(k=lambda d: key(d["name"])).merge(d[d.use], on=["yr", "k"], how="left"); say(f"  {p}: he scored {len(x)}, matched {int(x.tab.notna().sum())}; not matched: {', '.join(x['name'][x.tab.isna()]) or 'none'}"); x = x.dropna(subset=["tab"]); c = lambda v: np.corrcoef(x[v].rank(), x.best.rank())[0, 1]; u = lambda v: F.auc(x.y.values.astype(int), x[v].values)
         say(f"    {len(x)} players, {int(x.y.sum())} hits. Order of the best season in Years 2-3 (rank correlation): his {c('y2'):.2f}, the tab {c('tab'):.2f}, rookie points a game {c('ppg'):.2f}, his before the draft {c('pre'):.2f}. Telling hits apart (AUC): his {u('y2'):.2f}, the tab {u('tab'):.2f}, rookie points {u('ppg'):.2f}")
@@ -55,12 +55,12 @@ def main():
             for s in OWN[p]: x = column(s, U["a"], U["V"], u); k = u & ~np.isnan(x); i = np.argsort(-np.where(k, x, -9))[:4]; say(f"{p} {s}: known {k.sum() / u.sum():.0%}, average {x[k].mean():.3f}, sd {x[k].std():.3f}, with his points {np.corrcoef(U['base'][2023][k, 1], x[k])[0, 1]:+.2f}; top: " + ", ".join(f"{U['a']['name'].values[q]} {x[q]:.2f}" for q in i))
         a = M.UU["RB"]["a"]; u = M.UU["RB"]["use"]; say(f"RB picked after {LATE} with 10+ points a game: {int((u & (a.pick > LATE) & (a.ppg >= 10)).sum())}"); open(os.path.join(HERE, "out", "check2.txt"), "w").write("\n".join(M.L) + "\n"); return
     out = os.path.join(HERE, "out", "run2.txt"); assert not os.path.exists(out), "it has been run: one run only"; PP = {}
-    say(f"# Rookies 2.0, WR and RB with the Late-Round Year 2 Model's inputs; {pd.Timestamp.now(tz='UTC'):%Y-%m-%d %H:%MZ}; classes 2011-2023 (13), each held out; rookies with 2+ games; season end; log loss, lower is better; point differences; {100 - 200 * AL:.2f}% ranges by redrawing classes; against what the tab shows today")
+    say(f"# Rookies 2.0, WR and RB with guide A's Year 2 model's inputs; {pd.Timestamp.now(tz='UTC'):%Y-%m-%d %H:%MZ}; classes 2011-2023 (13), each held out; rookies with 2+ games; season end; log loss, lower is better; point differences; {100 - 200 * AL:.2f}% ranges by redrawing classes; against what the tab shows today")
     for p, (P, b, z, luck, one) in zip(POS, M.go(test, POS, 2)):
         U = M.UU[p]; u = U["use"]; j = F.SPEC[p]["rungs"].index(F.SPEC[p]["head"]); PP[p] = P; v = M.passes(z, 0); v.pop(list(v)[-1]); v[f"4 beats dealt-out inputs (p at most {LUCK:.4f})"] = luck <= LUCK
         say(f"\n## {p}: {int(u.sum())} rookies, {int(U['Y'][u, j].sum())} hits\n  all its inputs: hit mark {z['was']:.4f} -> {z['now']:.4f}, {z['d']:+.4f} [{z['lo']:+.4f}, {z['hi']:+.4f}], better in {z['up']} of 13 classes, without its best class {z['best']:+.4f}; six marks {z['r']:+.4f} [{z['rl']:+.4f}, {z['rh']:+.4f}]; dealt-out inputs do as well {luck:.1%} of the time"); [say(f"  rule {n}: {'holds' if o else 'FAILS'}") for n, o in v.items()]; say("  => " + ("PASSES" if all(v.values()) else "DOES NOT PASS"))
         say("  push a standard deviation, log-odds, average of 13 fits: " + ", ".join(f"{s} {x:.2f}" for s, x in zip(OWN[p], b.mean(0)))); say("  each by itself, no verdict (hit mark / six marks / classes): " + "; ".join(f"{s} {q['d']:+.4f} / {q['r']:+.4f} / {q['up']}" for s, q in one.items()))
-    if os.environ.get("JJ"): head(os.environ["JJ"], PP)
+    if os.environ.get("GUIDE_A"): head(os.environ["GUIDE_A"], PP)
     open(out, "w").write("\n".join(M.L) + "\n")
 
 

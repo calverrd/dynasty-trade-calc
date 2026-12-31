@@ -19,7 +19,7 @@ All four together: 2.0 -0.66 [95% -1.85, +0.41]; the original +0.28 [-0.67, +1.1
 - In picks 1-100, the seven receivers 2.0 moved up five or more places had no hits.
 - Adding up its three marks instead of using one takes the gap to -0.7 [95% -2.0, +0.2]. That is a hint for a fix, not a tested one.
 
-## Beside the Late-Round scores
+## Beside guide A's scores
 Paid scores stay off the repo; totals only. Pairs right:
 
 | His version | Class | | His | Prospects 2.0 | Draft pick |

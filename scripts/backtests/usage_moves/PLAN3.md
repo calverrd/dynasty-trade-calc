@@ -31,7 +31,7 @@ his season average is from his position's average, walk-forward, risers and fall
 ## Look 7: quarterbacks
 The report has no QBs. List A-QB: the change in expected points a game (passing and rushing), last 3 games against earlier ones, top 5 each way. List C-QB: a ridge on expected passing points, expected rushing points, carries, attempts and
 snap share in three windows, walk-forward from 2013 (scored 2016–2025), usage having moved the same way. Outcome as the other lists (expected points beyond what his average predicts).
-**Pass:** C-QB better than A-QB with its 90% range above 0 (seasons resampled), 75%+ of seasons, and its own gain above 0. Prior 45%. (McFarland says publicly that no QB usage score beat points a game, so real points are printed beside it.)
+**Pass:** C-QB better than A-QB with its 90% range above 0 (seasons resampled), 75%+ of seasons, and its own gain above 0. Prior 45%. (One analyst says publicly that no QB usage score beat points a game, so real points are printed beside it.)
 
 ## Where I'd look hardest for my own error
 - Four seasons is a thin test for look 5; a real but small gain can fail.

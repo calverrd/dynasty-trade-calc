@@ -1,4 +1,4 @@
-# Rookies 2.0, WR and RB with the Late-Round Year 2 Model's inputs; 2026-12-29 00:53Z; classes 2011-2023 (13), each held out; rookies with 2+ games; season end; log loss, lower is better; point differences; 99.17% ranges by redrawing classes; against what the tab shows today
+# Rookies 2.0, WR and RB with guide A's Year 2 model's inputs; 2026-12-29 00:53Z; classes 2011-2023 (13), each held out; rookies with 2+ games; season end; log loss, lower is better; point differences; 99.17% ranges by redrawing classes; against what the tab shows today
 
 ## WR: 327 rookies, 39 hits
   all its inputs: hit mark 0.1653 -> 0.1658, +0.0006 [-0.0001, +0.0021], better in 3 of 13 classes, without its best class +0.0006; six marks +0.0003 [+0.0000, +0.0013]; dealt-out inputs do as well 64.1% of the time
@@ -20,7 +20,7 @@
   push a standard deviation, log-odds, average of 13 fits: tshare 0.06, rshare 0.00, ytpp 0.00, fade 0.20
   each by itself, no verdict (hit mark / six marks / classes): tshare +0.0004 / +0.0005 / 9; rshare +0.0000 / +0.0000 / 1; ytpp +0.0000 / +0.0000 / 1; fade -0.0070 / -0.0024 / 10
 
-## Head to head with the Late-Round Year 2 Model, classes 2022 and 2023, his players only, no verdict
+## Head to head with guide A's Year 2 model, classes 2022 and 2023, his players only, no verdict
   WR: he scored 33, matched 33; not matched: none
     33 players, 4 hits. Order of the best season in Years 2-3 (rank correlation): his 0.74, the tab 0.69, rookie points a game 0.62, his before the draft 0.41. Telling hits apart (AUC): his 0.90, the tab 0.85, rookie points 0.85
     his minus the tab, rank correlation: 90% range by redrawing players [-0.03, +0.13]

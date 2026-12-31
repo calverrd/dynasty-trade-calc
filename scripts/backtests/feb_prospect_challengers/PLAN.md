@@ -1,7 +1,7 @@
 # February prospect challengers, run early in shadow (filed Dec 18 2026, before any run)
 
 Owner (Dec 18): "If these are ideas that we can test ahead of time, like we've been doing all day, then let's do it."
-Two of the three ideas from the Elequin / SHARK review need only finished classes, so they run now in shadow. Nothing
+Two of the three ideas from an outside review need only finished classes, so they run now in shadow. Nothing
 ships from these runs: the shipping decision is the February rerun on the B2S per-mark target (JANUARY_RUNBOOK step 16,
 b2s_migration/PLAN_permark.md), with the same rules as below. The third idea (an agreement flag across two models) waits:
 it needs a second model's grades, and none are on file.

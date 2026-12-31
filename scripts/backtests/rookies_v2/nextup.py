@@ -4,7 +4,7 @@
     python3 nextup.py      # the test on past classes: nextup.txt, nextup.json
 
 A straight line on two things: his draft-day odds, and his points a game pulled toward them (forms.shown, what the tab's odds already use). It is fit to his best two seasons of Years 2-4, averaged, where a year that doesn't count is a 0.
-That is what the Late-Round Year 2 Model has predicted since its 2026 guide (receivers and backs; it has no tight ends), so the two can be laid side by side.
+That is what guide A's Year 2 model has predicted since its 2026 guide (receivers and backs; it has no tight ends), so the two can be laid side by side.
 The class of 2023 hasn't finished Year 4: it is graded on Years 2 and 3 and no fit learns from it.
 The form comes from scripts/backtests/rookies_v5 (branch swarm/dec-updates), where it was tested at the end of the rookie year. Here: does it also hold up during the season?
 Classes 2011-2023 only, each by a fit without it. Quarterbacks have none: their order did worse with it.

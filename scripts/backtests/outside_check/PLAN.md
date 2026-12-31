@@ -1,8 +1,8 @@
-# J95: two checks from Sean Koerner's Week 17 page
+# J95: two checks from a public ranker's Week 17 page
 
 Filed Dec 30 2026 with its code (`check.py`), before its run. Report only: no number, model or page changes from it (the freeze runs until after Week 18).
 
-**Owner (Dec 30):** "sean koerner is great at projections. he usually has his stuff paywalled but this weeks is free. take a look at this weeks projections and see if there is anything in it that makes our model better."
+**Owner (Dec 30):** "[he] is great at projections. he usually has his stuff paywalled but this weeks is free. take a look at this weeks projections and see if there is anything in it that makes our model better."
 
 The page is his; it stays on the owner's Mac. None of his numbers, names or text are in this repo, only the two questions below.
 
