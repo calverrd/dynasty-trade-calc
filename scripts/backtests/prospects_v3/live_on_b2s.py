@@ -37,10 +37,12 @@ def frame(pos):
     f, d = live(pos); I = pd.read_csv(os.path.join(HERE, f"{pos.lower()}_inputs.csv")); assert I.yr.is_monotonic_increasing, pos; f = f.drop(columns=["wt"] if pos == "WR" else [])      # in order: what older classes lack is filled by row number below
     # (Dec 25) a class still on the mock boards moves most mornings and has no results: its rows are the live file's, with the school and status by name. Asked to match the inputs
     # file pick for pick, as the drafted classes must, it stopped this file, and with it the Tuesday job of the Rookies 2.0 tab, from the first board after that file was built (Dec 23)
-    last = f.yr[f.st != "proj"].max(); board, f, who, I = f[f.yr > last], f[f.yr <= last], I[I.yr > last], I[I.yr <= last]
+    # (Dec 31) and so is a class that has been drafted since that file was built (it has them as "projected" until its next build): real picks, no results yet. Until then the day after the NFL draft stopped this file, wr-model.yml's test
+    # and, in September, the Rookies 2.0 tab. A class the file does have as drafted still has to match pick for pick
+    last = I.yr[I.status != "projected"].max(); board, f, who, I = f[f.yr > last], f[f.yr <= last], I[I.yr > last], I[I.yr <= last]
     D = I.merge(f, on=["yr", "pick"], how="left", suffixes=("", "_l")); new = D.yr >= FIRST; assert D[new].n.notna().all() and new.sum() == len(f), (pos, "the live file and the results file don't line up")
-    board = board.merge(who[["yr", "name", "college", "last_college", "status"]].drop_duplicates(["yr", "name"]).rename(columns={"name": "n"}), on=["yr", "n"], how="left"); board["status"] = board.status.fillna("projected")
-    D = pd.concat([D, board.rename(columns={c: f"{c}_l" for c in board if f"{c}_l" in D})], ignore_index=True); new = D.yr >= FIRST; lp = np.log(D.pick)
+    board = board.merge(who[["yr", "name", "college", "last_college", "status"]].drop_duplicates(["yr", "name"]).rename(columns={"name": "n"}), on=["yr", "n"], how="left"); board["status"] = np.where(board.st == "proj", "projected", "drafted")
+    D = pd.concat([D, board.rename(columns={c: f"{c}_l" for c in board if f"{c}_l" in D})], ignore_index=True); new = D.yr >= FIRST; D["fresh"] = D.yr > last; lp = np.log(D.pick)      # fresh: not in the inputs file as he is now
     if pos == "RB":
         who = list(zip(D["name"].where(D["name"].notna(), D.n), D.yr)); rs = "rs_l" if "rs_l" in D else "rs"
         for c, m in (("nf", mended.NO_FORTY), (rs, mended.CATCH_SHARE)): D[c] = [m.get(w, v) for w, v in zip(who, D[c])]
@@ -89,7 +91,7 @@ def position(pos):
     # (Dec 31) the odds, the "any year" odds and the projection are this file's own fits, all three. Until then the quarterbacks' odds, the receivers' and tight ends' "any year" and everybody's projection were copied from the original model's
     # files, so they learned from other classes than the rest once DONE moved, and what mended.py puts right never reached them
     if pos == "QB": say(f"QB: this fit is within {np.abs(col[h] - F.ph.values).max():.2f} points of the original model's file (the same form; that one learned from classes to {d['last_b2s']})")
-    slot = W.draft_only if pos == "WR" else PM.others(pos)["draft slot"]; Z = lambda B: (W.on(W.load(os.path.join(HERE, "wr_inputs.csv")), "two") if pos == "WR" else PM.on(PM.load(pos), "two")).merge(B[["yr", "pick"]], on=["yr", "pick"]).sort_values(["yr", "pick"], kind="stable").reset_index(drop=True); ja = (W.MARKS if pos == "WR" else PM.SPEC[pos]["marks"]).index(h); m = (N.st == "proj").values; a0, o0 = Z(A), Z(O); n0 = N.loc[~m, ["yr", "pick"]].merge(Z(N[~m]), on=["yr", "pick"], how="left")
+    slot = W.draft_only if pos == "WR" else PM.others(pos)["draft slot"]; Z = lambda B: (W.on(W.load(os.path.join(HERE, "wr_inputs.csv")), "two") if pos == "WR" else PM.on(PM.load(pos), "two")).merge(B[["yr", "pick"]], on=["yr", "pick"]).sort_values(["yr", "pick"], kind="stable").reset_index(drop=True); ja = (W.MARKS if pos == "WR" else PM.SPEC[pos]["marks"]).index(h); m = N.fresh.values.astype(bool); a0, o0 = Z(A), Z(O); n0 = N.loc[~m, ["yr", "pick"]].merge(Z(N[~m]), on=["yr", "pick"], how="left")
     # (Dec 25, Gemini) a class still on the mock boards: his pick and rank as they are now. The inputs file has them as they were, and anyone who had moved got the middle rookie's odds
     up = N.loc[m, ["yr", "pick"]].assign(rank=N.rk[m].astype(float)); up["lp"], up["lr"], up["sq"] = np.log(up.pick), np.log(up["rank"] + 2), np.sqrt(up.pick); assert (np.diff(m * 1) >= 0).all(); n0 = pd.concat([n0, up], ignore_index=True)
     sl = np.r_[(W.held_out if pos == "WR" else PM.held_out)(a0, slot)[:, ja], slot(a0, n0)[:, ja]]

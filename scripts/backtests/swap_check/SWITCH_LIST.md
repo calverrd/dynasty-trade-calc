@@ -27,7 +27,7 @@ What it does **not** do: sentences that say "any season so far" where 2.0 means 
 5. **2.0's prospect file lacks some facts:** seasons at each mark, board rank, height and weight, the forty flag, the comps' inputs. Keep the old files for facts and join 2.0's odds on by class, position and name (checked Dec 30: every man of 2011-2023, 2025 and 2026 in the old files is in 2.0's). Backs need season counts at 14+.
 6. **171 prospects of 2027 on no mock board** are listed as Pending today and aren't on 2.0. With the facts file kept, they can stay as Pending at no cost.
 
-Also: Prospects 2.0 has no refresh job. Prospects works the odds out itself at any pick (`beta-odds.js` on `draft-live`). **The Draft Board does so only for typed and real picks:** when the big board moves before the draft, its odds stay at the file's pick while the row's own "BB #N" moves (corrected Dec 30, Fable). So the refresh job
+Also: Prospects 2.0 had no refresh job until Dec 31 (`prospects_v3/refresh_board.py`, a step in `wr-model.yml` on `board-job`: built, held with the rest). Prospects works the odds out itself at any pick (`beta-odds.js` on `draft-live`). **The Draft Board does so only for typed and real picks:** when the big board moves before the draft, its odds stay at the file's pick while the row's own "BB #N" moves (corrected Dec 30, Fable). So the refresh job
 (JANUARY_PLAN step 5, item 7) has to land together with the Draft Board (item 5), and every other reader needs it anyway.
 
 ## How to check it on the day
@@ -154,6 +154,7 @@ Also: Prospects 2.0 has no refresh job. Prospects works the odds out itself at a
 |---|---|---|
 | `tests/predraft/check_combine_join.py` |  | Follow their page |
 | `tests/predraft/test_fetch_board.py` |  | Follow their page |
+| `tests/predraft/test_refresh_board.py` |  | Follow their page |
 | `tests/proj/test_j7_lab.py` |  | Follow their page |
 | `tests/proj/test_jan_labs.py` |  | Follow their page |
 | `tests/proj/test_refit.py` |  | Follow their page |

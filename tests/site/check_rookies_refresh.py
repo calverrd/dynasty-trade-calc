@@ -7,6 +7,7 @@ The page was first built with a weekly file from Monday night and a schedule fro
   5. old team codes and playoff rows: no false alarm, no false comfort
   6. the page's own data: its season and week, and the week files it was built from, are the ones the check passed on; a changed file or another week is refused
   7. the Tuesday run's two looks at what changed, on copies of the real files with one thing altered: a normal week and a few stat corrections pass; games already counted that moved, a past class, a grade, a lost rookie, a week going back don't
+  7b. the first run of a new season: a class nobody has seen comes in and last season's is a past one; what only that week may change passes, anything else doesn't
   8. the Tuesday run itself, its builders replaced by stand-ins: a gap (a yellow note, or red on the week's last slot), nothing new, a step that fails, data that looks wrong, a good week. Whatever goes wrong, every file is what it was
   9. its job in stats-refresh.yml: after the live one, on main as it is by then, committing the files the run writes and no others; the live job never touches them
 usage: python3 tests/site/check_rookies_refresh.py [repo root]"""
@@ -110,6 +111,38 @@ for name, f in {"a past rookie's odds moved": alter("h", 12.3, yr=2019), "last s
                 "how the 90%+ rookies did changed": lambda d: d["high"].update(hit=3), "a rookie is gone": lose, "a rookie lost two games": fewer, "his games don't add up": alter("be", lambda x: x + 1), "a team played twice in a week": alter("k", lambda x: x + 1), "odds over 100": alter("s", 101.0), "the marks are out of order": alter("t", 99.0), "a rookie has no odds": alter("h", None), "odds of 100 over Years 2-4": alter("s", 100), "his draft-day odds moved": alter("dd", lambda x: x + 1), "a projection that can't be one": alter("p", 99.0), "his place in his class is past its size": alter("rk", 99), "the table of what the odds said changed": lambda d: d["bands"][4].update(did=.8), "when they start changed": lambda d: d["pos"]["QB"].update(start=1), "a career number under his odds": alter("c", 0.0), "the week went back": lambda d: d.update(through=W - 1)}.items():
     why = R.odd(D, page(f)); ok(f"7. {name}: stopped ({why[0] if why else 'nothing said'})", bool(why))
 now_only = page(); now_only["pos"]["RB"]["matrix"][0]["now"][str(NOW)] += 1; ok("7. this season's count in the tier table may change", R.odd(D, now_only) == [])
+
+# ---------------------------------------------------------------- 7b. the first run of a new season (Dec 31 2026): seasons.NOW has moved on, last season's class is finished, a class nobody has seen comes in
+def turn(f=None, over=True):
+    """(the page as January leaves it, the page after Week 1 of the next season). f alters the second"""
+    a = copy.deepcopy(D)
+    for v in a["pos"].values(): v["over"] = over
+    b = copy.deepcopy(a); b.update(season=NOW + 1, through=1)
+    for p, v in b["pos"].items():
+        i = {c: j for j, c in enumerate(v["fields"])}; mine = [r for r in v["rows"] if r[i["yr"]] == NOW]; new = [list(r) for r in mine[:3]]; v["over"] = False
+        for r in mine: r[i["k"]] = None; r[i["v"]] = [int(x) for x in r[i["v"]]]
+        for n, r in enumerate(new):
+            for c, x in dict(n=f"Rookie {n}", yr=NOW + 1, k=1, g=1, os=0, hu=0, be=0, rk=n + 1, of=3, v=[r[i["dd"]]]).items(): r[i[c]] = x
+        v["rows"] = new + v["rows"]
+        for m in v["matrix"]: m["now"] = {str(NOW + 1): sum(r[i["tier"]] == m["tier"] for r in new), str(NOW): sum(r[i["tier"]] == m["tier"] for r in mine)}
+    if f: f(b)
+    return a, b
+why = R.odd(*turn()); ok("7b. a new season's first week: fine", why == [], why)
+def two_on(d): d["season"] += 1
+def nobody(d): v = d["pos"]["TE"]; i = v["fields"].index("yr"); v["rows"] = [r for r in v["rows"] if r[i] != NOW + 1]
+for name, pair in {"last season's rookie year isn't finished on the page": turn(over=False), "a past rookie's odds moved": turn(alter("h", 12.3, yr=2019)), "last season's rookie changed": turn(alter("g", 1)), "a grade changed": turn(lambda d: d["pos"]["WR"]["grade"].update(hits=40)), "the past half of the tier table changed": turn(lambda d: d["pos"]["RB"]["matrix"][0]["hit"].__setitem__(0, 1)),
+                   "the tier table counts the new class wrong": turn(lambda d: d["pos"]["RB"]["matrix"][0]["now"].update({str(NOW + 1): 9})), "a position has no new class": turn(nobody), "a new rookie with no odds": turn(alter("h", None, yr=NOW + 1)), "his games don't add up": turn(alter("be", 1, yr=NOW + 1)), "it starts at Week 0": turn(lambda d: d.update(through=0)),
+                   "two seasons at once": turn(two_on)}.items(): why = R.odd(*pair); ok(f"7b. {name}: stopped ({why[0] if why else 'nothing said'})", bool(why))
+d = made_up(open_games=[(1, "KC"), (1, "LV"), (2, "NE"), (2, "DAL")]); ok("7b. the next season has begun: from its first finished game on, not before, and a playoff game isn't one", R.begun(made_up(), 2026) and not R.begun(d, 2026) and not R.begun(made_up(), 2027))
+def monday(season):
+    """main() --weekly with last season's date still in seasons.py"""
+    argv, sys.argv, keep, said = sys.argv, ["refresh.py", made_up(), "--weekly"], (R.fetch, R.weekly, R.constants), io.StringIO(); ran = []; R.fetch, R.weekly, R.constants = (lambda *a: None), (lambda *a: ran.append(a)), (lambda: dict(NOW=season, REL="", FIRST=1999))
+    try:
+        with contextlib.redirect_stdout(said): R.main()
+        return 0, said.getvalue(), ran
+    except SystemExit as e: return e.code, said.getvalue(), ran
+    finally: sys.argv = argv; R.fetch, R.weekly, R.constants = keep
+c, said, ran = monday(2025); ok("7b. the date in seasons.py is a season old: red, it says what to change, and nothing is built", c == 1 and "Set NOW = 2026" in said and not ran, (c, said)); c, said, ran = monday(2026); ok("7b. the date is right: on to the run", c == 0 and len(ran) == 1, (c, said))
 
 # ---------------------------------------------------------------- 8. the Tuesday run
 FILES = [f"{p}_{k}.csv" for k in ("weeks", "rookies", "current") for p in R.POS] + ["source_check.json"]

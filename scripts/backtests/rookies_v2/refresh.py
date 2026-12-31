@@ -56,6 +56,11 @@ def gaps(raw, season):
     return len(want) // 2, max((w for w, _ in want), default=0), miss, sorted(w for w, v in weeks.items() if v == {True, False})
 
 
+def begun(raw, season):
+    """is a regular-season game of that season over? seasons.NOW is moved by hand; without this the Tuesday run would find nothing new, all season, and say so in green (Dec 31 2026)"""
+    return any(r["season"] == str(season) and r["game_type"] == "REG" and r["home_score"] not in ("", "NA") for r in csv.DictReader(open(os.path.join(raw, "games.csv"), newline="", encoding="utf-8")))
+
+
 def lacking(miss, part):
     """the gaps in words"""
     return "; ".join([f"finished games with no {k}: " + ", ".join(f"week {w} {t}" for w, t, m in miss if m == k) for k in dict.fromkeys(m for _, _, m in miss)] + [f"week {w} isn't over" for w in part])
@@ -84,6 +89,7 @@ def earlier(old, new, season):
 
 def odd(old, new):
     """what looks wrong in the page's new data next to the data it replaces: [] when nothing does. Only this season's rows, their counts by tier, the week and the season's end may differ"""
+    if new["season"] != old["season"]: return turned(old, new) if new["season"] == old["season"] + 1 else [f"it goes from the season of {old['season']} to {new['season']}"]
     bad, now, weeks = [], old["season"], new["through"] - old["through"]; bad += [f"{k} changed" for k in sorted(set(old) | set(new)) if k not in ("through", "pos") and old.get(k) != new.get(k)]
     if not 0 <= weeks <= 18: bad.append(f"it goes from Week {old['through']} to Week {new['through']}")
     if set(old["pos"]) != set(new["pos"]): return bad + ["the positions changed"]
@@ -97,6 +103,26 @@ def odd(old, new):
             q = x[k]; ok = 0 <= r["k"] - q["k"] <= weeks and r["g"] >= q["g"] - 1 and r["g"] + r["os"] + r["hu"] + r["be"] == r["k"]; o = [r["t"], r["h"], r["s"]]
             ok = ok and None not in o and 0 <= o[0] <= o[1] <= o[2] < 100 and (r["c"] is None or r["c"] >= o[1]) and 0 <= r["p"] <= 40 and 1 <= r["rk"] <= r["of"] == len(y) and r["dd"] == q["dd"]      # his draft-day odds are fixed
             if not ok: bad.append(f"{p}: {r['n']} went from {q['g']} of {q['k']} games to {r['g']} of {r['k']}, odds {o}")
+    return bad
+
+
+def turned(old, new):
+    """`odd` for the first run of a new season (seasons.NOW moved on, Dec 31 2026): a class nobody has seen comes in, last season's becomes a past one. Its rookie year has to be over by then, and every class the page had stays as it was
+    but for what only the season under way has: his team's games (k), and his odds after each game to a decimal (v), whole numbers from then on"""
+    bad = [f"{k} changed" for k in sorted(set(old) | set(new)) if k not in ("through", "pos", "season") and old.get(k) != new.get(k)]; now = new["season"]
+    if not 1 <= new["through"] <= 18: bad.append(f"it starts at Week {new['through']}")
+    if set(old["pos"]) != set(new["pos"]): return bad + ["the positions changed"]
+    for p, a in old["pos"].items():
+        b = new["pos"][p]; bad += [f"{p}: {k} changed" for k in sorted(set(a) | set(b)) if k not in ("rows", "matrix", "over") and a.get(k) != b.get(k)]; still = lambda v: [{k: x for k, x in m.items() if k != "now"} for m in v["matrix"]]
+        if a["fields"] != b["fields"]: continue
+        if not a["over"]: bad.append(f"{p}: the rookie year of {old['season']} isn't finished on the page: refit.py comes first"); continue
+        plain = lambda r: {**r, "k": None, "v": [int(x) for x in r["v"]]}; A, B = ([dict(zip(v["fields"], r)) for r in v["rows"]] for v in (a, b)); past, mine = [plain(r) for r in B if r["yr"] != now], [r for r in B if r["yr"] == now]
+        if still(a) != still(b) or [plain(r) for r in A] != past: bad.append(f"{p}: a class before {now} changed")
+        if not mine: bad.append(f"{p}: nobody in the class of {now}")
+        if {m["tier"]: m["now"].get(str(now)) for m in b["matrix"]} != {m["tier"]: sum(r["tier"] == m["tier"] for r in mine) for m in b["matrix"]}: bad.append(f"{p}: the tier table doesn't count the class of {now}")
+        for r in mine:
+            o = [r["t"], r["h"], r["s"]]
+            if not (None not in o and 0 <= o[0] <= o[1] <= o[2] < 100 and 0 <= r["k"] <= new["through"] and r["g"] + r["os"] + r["hu"] + r["be"] == r["k"] and 0 <= r["p"] <= 40 and 1 <= r["rk"] <= r["of"] == len(mine)): bad.append(f"{p}: {r['n']} comes in with {r['g']} of {r['k']} games, odds {o}")
     return bad
 
 
@@ -148,7 +174,9 @@ def main():
         for y in range(C["FIRST"], now + 1): n, w, miss, part = gaps(raw, y); bad += bool(miss and y >= 2011); print(f"{y}: {n} games through week {w}" + ("" if not miss else "; missing " + ", ".join(f"week {a} {b} {c}" for a, b, c in miss)))
         sys.exit(1 if bad else 0)
     if "--check" not in sys.argv: fetch(raw, now, C["REL"])
-    if "--weekly" in sys.argv: return weekly(raw, now, "--last-slot" in sys.argv)
+    if "--weekly" in sys.argv:
+        if begun(raw, now + 1): stop(f"The season of {now + 1} has begun and Rookies 2.0 is still on {now}'s rookies. Set NOW = {now + 1} in scripts/predraft/seasons.py, nothing else, and run this workflow again")
+        return weekly(raw, now, "--last-slot" in sys.argv)
     n, week, miss, part = gaps(raw, now)
     if miss or part: sys.exit("NOT BUILT. " + lacking(miss, part))
     print(f"{now}: all {n} games through week {week} have stats, snap counts, rosters and injury reports for both teams")

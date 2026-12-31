@@ -41,7 +41,7 @@ const q_ = (odds, proj, mark) => (odds >= 50.1 && proj < mark - 1e-3) || (odds <
 const HEAT = [[248, 180, 180], [253, 230, 138], [134, 239, 172]], heat = v => { const t = Math.max(0, Math.min(1, v)) * 2, i = Math.min(1, Math.floor(t)); return `rgb(${HEAT[i].map((c, k) => Math.round(c + (HEAT[i + 1][k] - c) * (t - i))).join(', ')})`; };
 
 // ---------------------------------------------------------------- A. the file
-const N24 = {}; ok(`A. four positions, and the season, the closed class (${SHUTS}) and the graded classes are seasons.py's`, Object.keys(D.pos).sort().join() === 'QB,RB,TE,WR' && D.held.join() === HELD.join() && D.season === NOW && D.through >= 15 && POS.every(p => D.pos[p].span.join() === `2011,${FOUR}`), [Object.keys(D.pos), D.held, D.season, D.through]);
+const N24 = {}; ok(`A. four positions, and the season, the closed class (${SHUTS}) and the graded classes are seasons.py's`, Object.keys(D.pos).sort().join() === 'QB,RB,TE,WR' && D.held.join() === HELD.join() && D.season === NOW && D.through >= 1 && D.through <= 18 && POS.every(p => D.pos[p].span.join() === `2011,${FOUR}`), [Object.keys(D.pos), D.held, D.season, D.through]);
 const BANDS = [[0, .1], [.1, .3], [.3, .5], [.5, .7], [.7, .9], [.9, 1.01]].map(([lo, hi]) => ({ lo, hi, w: 0, said: 0, did: 0, who: new Set() })), TOP = { w: 0, said: 0, did: 0, who: new Set() };      // TOP: the main odds at 80% or more, for the line above that table
 for (const p of POS) {
   const V = D.pos[p], L = R[p], one = p === 'QB', F = L.filter(r => r.yr <= FOUR), id = x => `${+x.yr}-${+x.pick}`, low = p.toLowerCase(); N24[p] = Y.pos[p].players.filter(x => HELD.includes(x.yr)).map(x => x.n);
