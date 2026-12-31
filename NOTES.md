@@ -2297,7 +2297,7 @@ different filter, and it silently looks like a worse model rather than a wrong t
     with that day's injuries. The test had no injury lists. Grade the rule itself from data/stats (`fit_usage.py --grade`, as J70 did), and the saved files beside it, not instead.
   - First looks go game by game: FTN charts a game or two late. A game not charted yet leaves the newest and last-3 numbers blank for its two teams, and out of their season share (N263).
   - First looks need the credit "FTN Data via nflverse, CC BY-SA 4.0" on the page. Routes run aren't there: nflverse has them only after a season.
-  - The ideas come from what Analyst 1's Utilization Report and Analyst 2's Everything Report show for free; no numbers of theirs are used.
+  - The ideas come from what two analysts' weekly usage reports show for free; no numbers of theirs are used.
   - Tests: tests/report/test_usage.py, tests/site/check_usage.mjs (both in site-checks.yml).
 - **Small risers read WATCH everywhere (Dec 23, branch `fix/small-risers`; owner, asked WATCH or BUY: "go with that", WATCH).** The fifth of those bugs. The report's column tags a riser WATCH when he's expected
   under 8 points (N44) but writes nothing about the smallest ones, and Scout called those BUY. `riserCall` (Scout and the player card) and report.html's `upTag` now give a riser with no note the column's own line.

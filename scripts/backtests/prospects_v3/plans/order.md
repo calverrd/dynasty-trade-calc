@@ -1,6 +1,6 @@
 # Prospects 2.0: the order the tab opens on, and how it does against draft order (filed Dec 28 2026 with its code, before the run)
 
-Owner, Dec 28: "Optimize our rookie 2.0 and prospect 2.0. I want to be able to check it with draft capital and guide A to see how we compare."
+Owner, Dec 28: "Optimize our rookie 2.0 and prospect 2.0. I want to be able to check it with draft capital and [guide A] to see how we compare."
 
 **Why.** The tab opens sorted by the odds of one mark. At receiver only 39 of 414 reached it, and that sort puts receivers in the right order less often than plain draft order (-2.4 pairs in 100; `prospect_rank`, on `swarm/dec-updates`). The same odds added up over all six marks were about 3 better than the tab's sort and level with draft order (`wr_fix`). The owner first picked "Proj best 2"; a check with a stop rule found it worse than today's sort at running back (-1.2 [95% -2.2, -0.1]; `sort_best_two`), so six-mark points is the one left.
 
