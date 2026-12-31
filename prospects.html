@@ -775,7 +775,7 @@
     function betaPos(host, pos, focus) {   // the classes, the tier (where the position has it) and the search stay when the position changes; the sort and open rows don't
       BT.pos = pos; BT.v = pos === 'ALL' ? BT.all : BT.d.pos[pos]; if (!BT.v.tiers.some(t => t.name === BT.tier)) BT.tier = ''; BT.k = btOpens(); BT.dir = -1; BT.n = BT.max = pos === 'ALL' ? 24 : 12; BT.open.clear(); BT.edit = BT.froz = null; betaFrame(host); betaRows(); if (focus) host.querySelector(`[data-btp="${pos}"]`).focus();
     }
-    const BT_TINK = { 'Blue Chip': 'text-sky-700 dark:text-sky-300', Cornerstone: 'text-emerald-700 dark:text-emerald-300', Contributor: 'text-violet-700 dark:text-violet-300', Upside: 'text-amber-700 dark:text-amber-300', Longshot: 'text-rose-700 dark:text-rose-300' };
+    const btInk = t => (TIER_CLS[t] || '').split(' ').filter(c => /text-/.test(c)).join(' ');   // the tier's own ink, without its pill
     const btMost = () => (BT.pos === 'ALL' ? 130 : 60);   // the longest list Show all opens in one tap; past it, 50 more at a time
     const btCard = 'rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4';
     function betaFrame(host) {
@@ -797,7 +797,7 @@
             <input id="btQ" type="search" value="${esc(BT.q)}" placeholder="Search ${w.many}…" aria-label="Search ${w.many}" class="${ctl} min-w-0 w-full sm:w-auto sm:flex-1">
           </div>
         </div>
-        <div id="btTier" class="bt-tiles mb-3" data-n="${v.tiers.length}" role="group" aria-label="Model tier: tap one to see only its players">${v.tiers.map(t => `<button type="button" data-bttier="${esc(t.name)}" aria-pressed="false" class="${BT_TINK[t.name]}"><b>0</b><span>${esc(t.name)}</span></button>`).join('')}</div>
+        <div id="btTier" class="bt-tiles mb-3" data-n="${v.tiers.length}" role="group" aria-label="Model tier: tap one to see only its players">${v.tiers.map(t => `<button type="button" data-bttier="${esc(t.name)}" aria-pressed="false" class="${btInk(t.name)}"><b>0</b><span>${esc(t.name)}</span></button>`).join('')}</div>
         <p id="btCount" class="mb-2 px-1 text-xs text-slate-500 dark:text-slate-400"></p>
         <table class="bt-list w-full text-sm mb-3">
           <thead><tr class="bt-cols">${th('rank', all ? '' : 'x', '#')}<th data-c="name">Prospect <button type="button" data-btk="up" class="hidden lg:inline ml-2 font-bold hover:text-sky-600 cursor-pointer" aria-pressed="${BT.k === 'up'}">Vs draft</button></th>${th('pick', 'pk', '<span data-pickw>Pick</span>')}${th('tier', '', 'Tier')}${th('odds', 'h', w.odds2)}${th('any', 'any', 'Career odds')}${th('b2', 'pb', w.pts)}${th('res', 'b2s', 'Result')}</tr></thead>
