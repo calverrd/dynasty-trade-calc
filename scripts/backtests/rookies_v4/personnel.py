@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rookies' yards a route, plain and set right for how many receivers were on the field (the owner's list of Year 2 ideas, Dec 30 2026). Not a look: no season after the rookie one is read. It only asks whether
+"""Rookies' yards a route, plain and set right for how many receivers were on the field (the owner's list of Year 2 ideas, Dec 30 2026). Not a look: a man's later seasons count only toward the league's rate by number of receivers (2016-2023), never as his result. It only asks whether
 the second number says anything the first doesn't, because the first was already tested and added nothing (README.md).
     python3 personnel.py PART PBP      PART: nflverse pbp_participation_YYYY.csv saved as p_YYYY.csv; PBP: pbp_YYYY.csv.gz; 2016-2023, the seasons that say who was on the field
 A route = on the field for a dropback, so a tight end who stays in to block is counted."""
@@ -19,7 +19,7 @@ def year(a):
 if __name__ == "__main__":
     with ProcessPoolExecutor(3) as ex: G = pd.concat(ex.map(year, [(sys.argv[1], sys.argv[2], y) for y in range(2016, 2024)]))
     for pos in ("wr", "te"):
-        R = pd.read_csv(os.path.join(HERE, "..", "rookies_v2", f"{pos}_rookies.csv"))[["gsis", "yr"]].dropna().drop_duplicates(); L = G[G.pid.isin(set(R.gsis))]; s = L.groupby(["yr", "nwr"])[["r", "y"]].sum(); rate = s.y / s.r; n = L.groupby("nwr")[["r", "y"]].sum()
+        R = pd.read_csv(os.path.join(HERE, "..", "rookies_v2", f"{pos}_rookies.csv"), usecols=["gsis", "yr"]).dropna().drop_duplicates(); L = G[G.pid.isin(set(R.gsis))]; s = L.groupby(["yr", "nwr"])[["r", "y"]].sum(); rate = s.y / s.r; n = L.groupby("nwr")[["r", "y"]].sum()
         print(pos.upper(), "yards a route by receivers on the field:", ", ".join(f"{int(k)}{'+' if k == 4 else ''}: {v.y / v.r:.2f} ({v.r / n.r.sum():.0%} of routes)" for k, v in n.iterrows()))
         q = G.merge(R, left_on=["pid", "yr"], right_on=["gsis", "yr"]); q["ey"] = [rate[(y, k)] * r for y, k, r in zip(q.yr, q.nwr, q.r)]; t = q.groupby("pid").agg(r=("r", "sum"), y=("y", "sum"), ey=("ey", "sum"), yr=("yr", "first")); lg = L.y.sum() / L.r.sum()
         for m in FEW:

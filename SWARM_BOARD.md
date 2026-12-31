@@ -10,6 +10,11 @@
 - [ ] **Shadow-score P-04 hit window:** Switch to Years 1–3 in shadow mode and compare drift on prospects/buckets before promoting.
 
 ## Handoff Log
+### Dec 30, 9:56 p.m.: the guide's My picks mended; Fable is out of usage until Thursday 7 p.m. - Claude (Opus 5.6 builds)
+- **Fable's two checks stopped on its weekly limit** before a verdict: the one-place build (`one-place` 49b77dcc) and the guide's My picks with the Year 2 read. Both are to be asked again after Dec 31, 7 p.m. The scroll fix isn't affected: Fable had said ready.
+- **`guide-editions` 31a846f (redraft site):** Fable's notes held three faults the 37 tests let through. 47 tests now, 13 of 13 planted faults caught; picks 12 and 13 show the same chances, a target isn't dropped for his position, a spot must be a whole number. Backup patch made again, gives the same files. Files: plan.js, check_plan.mjs, guide-my-picks.md.
+- **Year 2 read:** `rookies_v4/personnel.py` reads only the two columns it uses, its note says which later seasons it touches, and REGISTER says late form was tried at QB only and age at TE only. No number changes; not run again (the raw files are gone from the Mac).
+
 ### Dec 30, 9:38 p.m.: the lineup box is live; the iPhone scroll fix; one file for what the model numbers mean; the guide's My picks and print sheet - Claude (Opus 5.6 builds)
 - **Live:** the owner typed "Push the lineup box": My Players checks this week's lineup in every saved league. `main` f06983dd, 8:56 p.m.; the public page is the same file. GitHub's checks on it: every job green but Safari's, which was still running when this was written.
 - **`frame-scroll` 391515c4, not pushed:** the owner's recording, "the draft list page keeps glitching and not scrolling right". The framed page was up to 0.41 px taller than its frame, so the frame had a scroll of its own that went nowhere and sprang back. Heights are rounded up, a framed page no longer scrolls by itself, and the hub follows a change of

@@ -1,6 +1,6 @@
 # The draft guide's code, kept here until the redraft site moves in
 
-`guide-editions.patch` is the redraft site's branch `guide-editions` (seven commits on its main at f85fefa): the weekly editions, their build step and tests, and the engine behind My picks and the one-page sheet. This site doesn't use it. It is here as a backup, because the key on the owner's Mac can write to this repository only (Dec 30 2026).
+`guide-editions.patch` is the redraft site's branch `guide-editions` (eight commits on its main at f85fefa): the weekly editions, their build step and tests, and the engine behind My picks and the one-page sheet. This site doesn't use it. It is here as a backup, because the key on the owner's Mac can write to this repository only (Dec 30 2026).
 
-To get it back, in a fresh copy of the redraft site: `git checkout -b guide-editions f85fefa && git am <this folder>/guide-editions.patch`. Tried on Dec 30: the same files, tests 87, 75 and 37 pass.
+To get it back, in a fresh copy of the redraft site: `git checkout -b guide-editions f85fefa && git am <this folder>/guide-editions.patch`. Tried on Dec 30: the same files, tests 87, 75 and 47 pass.
 Make it again after new commits there: `git format-patch --stdout origin/main..guide-editions`. Delete this folder once the branch is on the redraft site's own GitHub, or the pages have moved in here (ONE_SITE_PLAN.md).
