@@ -39,8 +39,8 @@ function want(st) {
     const L = [...LIST, ...OFFB].filter(m => m.p === p).map(m => ({ m, a: at(m) })).filter(x => x.a), all = p === 'WR' ? [...L, ...(st.extra || []).map(k => ({ a: [k, true, -1], m: { n: '', dk: 0 } }))] : L, by = (a, b) => a.a[0] - b.a[0] || a.a[2] - b.a[2] || a.m.dk - b.m.dk || (a.m.n < b.m.n ? -1 : 1);
     const rank = new Map([...all].sort(by).map((x, i) => [x, i + 1])), full = [];
     for (const x of L) { const { m, a: [k, made] } = x, rk = p === 'WR' ? rank.get(x) : null, same = !made && k === m.pk && (p !== 'WR' || rk === m.rk); let r;
-      if (same) r = { pk: k, h: m.h, s: m.s, any: m.any, pb: m.pb, tier: m.tier, x: m.x, rk }; else { const o = BO.work(P, P.who[m.n], k, rk, made); r = { pk: k, h: dn(o.h), s: dn(o.s), any: dn(o.any), pb: Math.round(10 * o.pb) / 10, tier: Object.keys(P.tiers).find(t => o.h >= P.tiers[t]), x: o.x, rk }; } r.t = same ? m.t : dn(BO.work(P, P.who[m.n], k, rk, made).t); out[id(m)] = r; full.push([x, r]); }
-    full.sort((a, b) => b[1].x - a[1].x || b[1].h - a[1].h || a[1].pk - b[1].pk).forEach(([, r], i) => { r.us = i + 1; }); [...full].sort((a, b) => by(a[0], b[0])).forEach(([, r], i) => { r.dk = i + 1; });
+      if (same) r = { pk: k, h: m.h, s: m.s, any: m.any, pb: m.pb, tier: m.tier, x: m.x, rk }; else { const o = BO.work(P, P.who[m.n], k, rk, made); r = { pk: k, h: dn(o.h), s: dn(o.s), any: dn(o.any), pb: Math.round(10 * o.pb) / 10, tier: Object.keys(P.tiers).find(t => o.h >= P.tiers[t]), x: o.x, rk }; } r.t = same ? m.t : dn(BO.work(P, P.who[m.n], k, rk, made).t); out[id(m)] = r; r.us0 = same ? m.us : null; full.push([x, r]); }
+    full.sort((a, b) => b[1].x - a[1].x || b[1].h - a[1].h || (a[1].us0 && b[1].us0 ? a[1].us0 - b[1].us0 : 0) || a[1].pk - b[1].pk).forEach(([, r], i) => { r.us = i + 1; }); [...full].sort((a, b) => by(a[0], b[0])).forEach(([, r], i) => { r.dk = i + 1; });
   } return out; }
 const cell = r => [r.pk, Math.floor(r.h), Math.floor(r.any), r.pb.toFixed(1), r.tier, r.us, r.dk].join('/');
 

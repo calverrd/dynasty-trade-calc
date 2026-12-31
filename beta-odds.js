@@ -33,7 +33,8 @@ window.betaOdds = (() => {
       const o = work(P, who, q.pick, rk, q.made), tier = Object.keys(P.tiers).find(n => o.h >= P.tiers[n]);
       return { ...r, ed: q.ed, pk: q.pick, was: r.pk, made: q.made, ...(place ? { rk } : {}), h: down(o.h), s: down(o.s), t: down(o.t), any: down(o.any), b6: whole(o.b6), c6: whole(o.c6), slot: down(o.slot), pb: Math.round(10 * o.pb) / 10, x: Math.round(100 * o.x) / 100, full: o.x, tier, mv: q.pick !== r.pk || q.made ? 'pick' : 'rank' };
     });
-    const us = order(out, (a, b) => (b.full ?? b.x) - (a.full ?? a.x) || b.h - a.h || a.pk - b.pk), dk = order(out, (a, b) => a.pk - b.pk || a.ed - b.ed || a.dk - b.dk);
+    // two who didn't move and are level in the file (x is kept to two decimals) stay in the file's order: it was made on all the decimals (Dec 31)
+    const us = order(out, (a, b) => (b.full ?? b.x) - (a.full ?? a.x) || b.h - a.h || (a.mv || b.mv ? 0 : a.us - b.us) || a.pk - b.pk), dk = order(out, (a, b) => a.pk - b.pk || a.ed - b.ed || a.dk - b.dk);
     return out.map(r => { const o = { ...r, us: us.get(r), dk: dk.get(r) }; o.up = o.dk - o.us; delete o.full; delete o.ed; return o; });
   }
   // Do these weights belong to this page file (both as saved)? The same build by name and board, and every man of the class, at the pick the file has him on, comes out at the file's own numbers. A file rebuilt on the
