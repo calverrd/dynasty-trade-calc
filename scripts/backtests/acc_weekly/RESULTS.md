@@ -69,6 +69,33 @@
 
 - **"1 in 5 below, 1 in 5 above" is true** for both, inside the site's 17-23% bar, with the shipped numbers too (19.6% to 19.9%).
 - **The kicker's band is a little too narrow at the bottom and too wide at the top:** the lowest third of projections fall outside 24% at each end; for the highest third 17% beat the high end. Defenses are even throughout.
-- **Neither end can ever put two men in another order than Proj does.** A kicker's usual range is 4 to 11, whoever he is.
+- **Neither end can ever put two men in another order than Proj does.** The weaker kickers show about 3 to 10, the better ones 4 to 13.
 
 **What the data supports:** true, so nothing on the page is wrong. As a choice it says nothing Proj doesn't: tuck away the defenses' (it is in a drawer already), cut or tuck away the kickers'.
+
+## Part 4. Scout's boosts and "Spot start" (run once, Dec 30 2026, at 0b1ccd28; `out/lab4.txt`)
+Free agents past the top 30 QB, 60 RB, 72 WR, 24 TE, after Weeks 4-16 of 2011-2025 (15 seasons, 2,149 men). 98.75% ranges.
+
+| Look | Result | Rule |
+|---|---|---|
+| 1. "Fills X need" x1.25: men it lets into the first 20 against men it pushes out, next four weeks | 4.70 against 5.72 points a game: **-1.05 [-1.63, -0.42], 2 of 15 seasons** | the wrong way |
+| 2. "Spot start" against free men with the same points so far, next week | 5.96 against 4.29: **+1.69 [+1.26, +2.10], 15 of 15** | passes |
+| 3. Its four lines against expected points alone, usable weeks | 22.0% against 22.4%: -0.4 [-1.1, +0.4], 4 of 15 | not shown |
+| 4. The note against points a game so far, usable weeks | 21.7% against 20.3%: **+1.4 [+0.1, +2.5], 13 of 15** | passes |
+
+- **The need boost costs points.** It raises RBs 12 places, TEs 9, WRs 3, over men who go on to score about a point a game more. Shuffled worlds never got past -0.40. That is what a matter of taste does; "Starts for you" already asks the real question.
+- **The handcuff's x1.15 wasn't run again** (J80: passes, barely, +0.0078 rank match, 8 of 10 seasons).
+- **"Spot start" is a true sign and the wrong words.** Recent expected points do say more than points so far. But the men it marks had a usable week 22% of the time: QB 21% [18, 24], RB 23% [20, 26], WR 24% [23, 26], TE 18% [17, 20]. About 4 of 5 "spot starts" weren't one. The Streamers list, by projected points, has 33% on record (fewer men, other seasons, so a loose comparison).
+- **The four lines do nothing the number doesn't.** The usable rate climbs evenly through them (RB 13% at 4-6, 19% at 6-8, 26% at 8-10), with no step where the note starts.
+
+**What the data supports:** cut the need boost from the order (the chip can stay as a plain fact). Keep the expected points number, drop the words "Spot start". Handcuff: keep, and the case that matters is a starter who is already out.
+
+## Slips, all of them
+1. Part 1's first trial showed the real game-day table (no rule on it). 2. Part 2's first planted trial showed the real figures; that part isn't blind. 3. Part 4's trial count was filed before I had it and was wrong; corrected in PLAN.md. No rule, cut-off or row changed after any of them. No shut week or held-back class was opened; 2026 wasn't read.
+
+## Where I'd look hardest for my own error
+- **Part 2 first:** it isn't blind, and "Throwing more" misses its bar by one season.
+- **Part 4, look 1:** one exchange rate for RB, WR and TE stands in for FantasyCalc's prices, which have no history. Another rate would move other men.
+- **Part 1:** Sleeper's return dates can't be had, so this is every man ruled out, not only those the page shows in full.
+- **Part 5 against raw points allowed:** 11 of 15 seasons twice, on a look the trial showed is weak.
+- Free agents everywhere are "past the top N by points", not real waiver wires.

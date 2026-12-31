@@ -1,0 +1,50 @@
+deal 1
+the men let into the first 20: 2.39 points, the men they pushed out 2.42: -0.03 [-0.53, +0.50], 6 of 15 seasons  => not shown
+Look 2. Noted men against free men of the same position, week and points a game so far (within 1): 3351 matched, 2.36 against 2.43 next week (5.0 and 4.9 so far): -0.08 [-0.32, +0.16], 7 of 15 seasons  => not shown; usable 6% against 6%
+Look 3. The note's four lines against expected points alone (as many men a week, the highest numbers whatever the position): usable 6.0% against 6.1%: -0.1 [-0.4, +0.3], 6 of 15 seasons  => not shown; 19% of the second list are quarterbacks
+Look 4. The note against points a game so far (as many men at each position each week): usable 5.9% against 5.6%: +0.3 [-0.2, +0.9], 8 of 15 seasons  => not shown
+deal 2
+the men let into the first 20: 2.40 points, the men they pushed out 2.12: +0.28 [-0.16, +0.69], 12 of 15 seasons  => not shown
+Look 2. Noted men against free men of the same position, week and points a game so far (within 1): 3325 matched, 2.42 against 2.49 next week (5.0 and 4.9 so far): -0.07 [-0.28, +0.15], 7 of 15 seasons  => not shown; usable 6% against 6%
+Look 3. The note's four lines against expected points alone (as many men a week, the highest numbers whatever the position): usable 6.0% against 6.5%: -0.5 [-1.0, -0.0], 4 of 15 seasons  => THE WRONG WAY; 19% of the second list are quarterbacks
+Look 4. The note against points a game so far (as many men at each position each week): usable 6.0% against 6.6%: -0.6 [-1.4, +0.1], 4 of 15 seasons  => not shown
+deal 3
+the men let into the first 20: 2.29 points, the men they pushed out 2.42: -0.13 [-0.47, +0.17], 5 of 15 seasons  => not shown
+Look 2. Noted men against free men of the same position, week and points a game so far (within 1): 3340 matched, 2.48 against 2.55 next week (5.0 and 4.9 so far): -0.07 [-0.31, +0.15], 8 of 15 seasons  => not shown; usable 7% against 7%
+Look 3. The note's four lines against expected points alone (as many men a week, the highest numbers whatever the position): usable 6.7% against 6.7%: +0.0 [-0.5, +0.6], 7 of 15 seasons  => not shown; 19% of the second list are quarterbacks
+Look 4. The note against points a game so far (as many men at each position each week): usable 6.5% against 6.7%: -0.2 [-0.9, +0.5], 7 of 15 seasons  => not shown
+deal 4
+the men let into the first 20: 2.36 points, the men they pushed out 2.47: -0.12 [-0.46, +0.23], 7 of 15 seasons  => not shown
+Look 2. Noted men against free men of the same position, week and points a game so far (within 1): 3348 matched, 2.48 against 2.42 next week (5.0 and 4.9 so far): +0.06 [-0.11, +0.23], 10 of 15 seasons  => not shown; usable 6% against 7%
+Look 3. The note's four lines against expected points alone (as many men a week, the highest numbers whatever the position): usable 6.4% against 6.5%: -0.1 [-0.3, +0.2], 6 of 15 seasons  => not shown; 19% of the second list are quarterbacks
+Look 4. The note against points a game so far (as many men at each position each week): usable 6.3% against 6.8%: -0.5 [-1.2, +0.1], 6 of 15 seasons  => not shown
+deal 5
+the men let into the first 20: 2.29 points, the men they pushed out 2.17: +0.12 [-0.17, +0.44], 10 of 15 seasons  => not shown
+Look 2. Noted men against free men of the same position, week and points a game so far (within 1): 3342 matched, 2.43 against 2.40 next week (5.0 and 4.9 so far): +0.02 [-0.25, +0.28], 8 of 15 seasons  => not shown; usable 6% against 6%
+Look 3. The note's four lines against expected points alone (as many men a week, the highest numbers whatever the position): usable 6.0% against 6.3%: -0.3 [-0.8, +0.4], 2 of 15 seasons  => not shown; 19% of the second list are quarterbacks
+Look 4. The note against points a game so far (as many men at each position each week): usable 5.9% against 6.0%: -0.1 [-0.7, +0.5], 9 of 15 seasons  => not shown
+deal 6
+the men let into the first 20: 2.32 points, the men they pushed out 2.51: -0.18 [-0.58, +0.33], 5 of 15 seasons  => not shown
+Look 2. Noted men against free men of the same position, week and points a game so far (within 1): 3326 matched, 2.41 against 2.51 next week (5.0 and 4.9 so far): -0.11 [-0.34, +0.13], 6 of 15 seasons  => not shown; usable 6% against 7%
+Look 3. The note's four lines against expected points alone (as many men a week, the highest numbers whatever the position): usable 6.1% against 6.5%: -0.4 [-0.9, -0.0], 6 of 15 seasons  => THE WRONG WAY; 19% of the second list are quarterbacks
+Look 4. The note against points a game so far (as many men at each position each week): usable 6.0% against 6.5%: -0.5 [-0.9, +0.0], 4 of 15 seasons  => not shown
+deal 7
+the men let into the first 20: 2.26 points, the men they pushed out 2.51: -0.26 [-0.61, +0.13], 3 of 15 seasons  => not shown
+Look 2. Noted men against free men of the same position, week and points a game so far (within 1): 3311 matched, 2.39 against 2.58 next week (5.0 and 4.9 so far): -0.19 [-0.47, +0.08], 5 of 15 seasons  => not shown; usable 6% against 7%
+Look 3. The note's four lines against expected points alone (as many men a week, the highest numbers whatever the position): usable 6.1% against 6.6%: -0.5 [-0.9, -0.1], 2 of 15 seasons  => THE WRONG WAY; 19% of the second list are quarterbacks
+Look 4. The note against points a game so far (as many men at each position each week): usable 6.0% against 5.9%: +0.1 [-0.4, +0.8], 5 of 15 seasons  => not shown
+deal 8
+the men let into the first 20: 2.28 points, the men they pushed out 2.68: -0.40 [-0.72, -0.08], 4 of 15 seasons  => THE WRONG WAY
+Look 2. Noted men against free men of the same position, week and points a game so far (within 1): 3367 matched, 2.40 against 2.40 next week (5.0 and 4.9 so far): +0.01 [-0.24, +0.28], 6 of 15 seasons  => not shown; usable 6% against 6%
+Look 3. The note's four lines against expected points alone (as many men a week, the highest numbers whatever the position): usable 6.4% against 6.7%: -0.4 [-0.7, +0.0], 3 of 15 seasons  => not shown; 18% of the second list are quarterbacks
+Look 4. The note against points a game so far (as many men at each position each week): usable 6.3% against 6.5%: -0.3 [-1.0, +0.4], 7 of 15 seasons  => not shown
+deal 9
+the men let into the first 20: 2.33 points, the men they pushed out 2.60: -0.27 [-0.61, +0.06], 4 of 15 seasons  => not shown
+Look 2. Noted men against free men of the same position, week and points a game so far (within 1): 3363 matched, 2.49 against 2.38 next week (5.0 and 4.9 so far): +0.10 [-0.13, +0.30], 9 of 15 seasons  => not shown; usable 7% against 7%
+Look 3. The note's four lines against expected points alone (as many men a week, the highest numbers whatever the position): usable 6.6% against 6.7%: -0.1 [-0.7, +0.3], 7 of 15 seasons  => not shown; 18% of the second list are quarterbacks
+Look 4. The note against points a game so far (as many men at each position each week): usable 6.5% against 6.2%: +0.3 [-0.2, +0.9], 10 of 15 seasons  => not shown
+deal 10
+the men let into the first 20: 2.60 points, the men they pushed out 2.44: +0.16 [-0.30, +0.59], 9 of 15 seasons  => not shown
+Look 2. Noted men against free men of the same position, week and points a game so far (within 1): 3343 matched, 2.43 against 2.42 next week (5.0 and 4.9 so far): -0.01 [-0.21, +0.16], 10 of 15 seasons  => not shown; usable 6% against 6%
+Look 3. The note's four lines against expected points alone (as many men a week, the highest numbers whatever the position): usable 6.0% against 6.2%: -0.1 [-0.5, +0.2], 5 of 15 seasons  => not shown; 19% of the second list are quarterbacks
+Look 4. The note against points a game so far (as many men at each position each week): usable 5.9% against 6.0%: -0.2 [-0.7, +0.3], 5 of 15 seasons  => not shown
