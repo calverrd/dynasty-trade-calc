@@ -79,6 +79,10 @@ Practised on `january-merge`: ten files clashed and all are solved there. It add
 Do it again on the day (main will have moved), with the same solutions; then the site suites; then the owner's `push`. Three one-time tests that sat on stray branches are now in it: `p2-average-january`,
 `year2-price-fresh`, `rk-v3-prior`. **The page branches after it, in this order** (practised Dec 30): `small-fixes`, `mine-new`, `scout-january` (it holds `scout-labs`), `trade-outlook`, `calc-january-3`; `draft-live` (odds at the pick for draft night; started Dec 30, off `small-fixes`); and `board-two` (the Draft Board on Prospects 2.0 all year; off `draft-live`). Only NUMBERS.md clashes: keep both sides' rows, and N281 from `mine-new`. The syntax
 and quick checks pass on the joined tree. What of these goes live when is steps 5 and 6. Take the unused `JAN` switches (J17) out of index.html here.
+**Practised again Dec 31 with everything built since** (branch `all-in-trial`, a throwaway to look at, never to be pushed to main), in this order: `inputs-mended` (it holds `one-place` and all of the above), `take-it`, `swarm/dec-updates`, `fixes-dec31`, `first-cuts`,
+`second-source` (it holds `past-seasons`; never without it). What clashed, and the answer: NUMBERS N44 and N148 (`one-place`'s words with dec-updates' source note added); REGISTER, the workflow list and index.html's report card: keep both; `fixes-dec31` in index.html: its tested words for
+Contender and Retool, January's for the ⚑, Pick ownership and "Value adjustment"; prospects.html: the redraw, with the sentence "It replaces the live board after the season"; `first-cuts`: its own version of check_calc_tests, "If you wait until …" on the Draft Board, and the "30d riser" line in What changed goes.
+`board-list` was left out: one clash in draft-board.html ("Best available"), after the owner has seen it. On the joined tree check_rookies_beta (12) and check_prospects_beta (1, "no fullback is on the tab") fail until the 2.0 data are rebuilt with the mended inputs (step 5); the other suites pass on the saved prices.
 
 ## Step 3. The class of 2024, once each, before any refit takes the class in
 The odds and lists were locked in December. **Order matters:** what decides something first, the exams for the record last, so that they can't steer the others.
@@ -136,7 +140,7 @@ Runs beside step 3; the two share nothing. **Order inside it** (Fable, Dec 30): 
 8. Tiers, track records, "How it works", the pinned scorecard, NUMBERS. Fable, Gemini, then `push`.
 
 ## Step 6. The trade pages and the lists
-1. **Trade Calc:** the owner's calls above, one replay of real trades with each change alone and all together (`scripts/log/card_replay.mjs`), then `calc-january-3`. The 2.0 odds go in after step 5.
+1. **Trade Calc:** the owner's calls above, one replay of real trades with each change alone and all together (`scripts/log/card_replay.mjs`), then `calc-january-3`. The 2.0 odds go in after step 5. **"Ask for this" on the trade card** (Dec 31, on `take-it`): the pick it names is now one that does what the line says; it did 3 times in 10 (`scripts/backtests/flip_ask`).
 2. **Trade Chart:** the tags' own records in their tooltips (J79). Four of the six hold: contender BUY and SELL, and the rebuilder's age and price sells. Not shown: the young BUY and the 28+ receiver and tight end SELL.
 3. **Scout and Waivers:** the table in `scripts/backtests/scout_audit/EVIDENCE.md` says what to add, keep and reword. The waiver order and the injury fill-ins each get their one unseen look at 2026 first.
 4. **My Players and the card's Overview** (built on `mine-new`), if they aren't live by then; the page's order for the rest of the season and dynasty comes from J82.
@@ -147,6 +151,10 @@ Runs beside step 3; the two share nothing. **Order inside it** (Fable, Dec 30): 
 then J33 (`j33_rookie_order`). J50, `winter_types.py --jan`, one look.
 
 **The pre-season guide's spring refit** (`fit_model.py` in the redraft site) reads this site's season files of 2009-2025, so `past-seasons` has to be live first (J110: with the mended files nothing the guide says changes).
+- **The price in the backs' and tight ends' "12+ again next season" (J113, Dec 31; Fable reads it first).** It failed on all positions together, but ordered backs and tight ends of the same season 5 to 7 pairs in 100 better than the table (7 to 9 across seasons, which flatters it). One read on base season 2025: `python scripts/backtests/next_year_price/freeze.py RAW PRICES.csv DP_DIR REPO --jan`. It refuses until 2026 is final, and goes after step 3 (it shows the class of 2024's second seasons). About 35 men: it can stop the idea, not prove it. The owner decides.
+
+**How far a winter board misses (from Dec 31).** The Prospects page's odds hang on a projected pick, and no public archive of old December and January boards was found, so nobody knows how far they miss. `data/archive/predraft-snapshots/` has kept ours since December. After the April 2027 draft: each week's projected pick against the real one,
+by position and by round, and how many players change tier on the real pick. It says how much to trust the page in January 2028; it can't change 2027's odds.
 
 ## Step 8. Draft night (JANUARY_PROCESS section 17), live by April 10, practised by April 17
 Built so far, on `draft-live`: the page can work out Prospects 2.0's odds for any pick by itself (`beta-odds.js`, checked against the builder on 296 men). Run `prospects_v3/export_fit.py` after every `make_beta_json.py`, or it stops. Since then, on the same branch: typing the picks in, and the live picks from Wikipedia's page (`draft-feed.js`). Still to do: Fable's and Gemini's checks, the practice on 2026's saved pages after step 5, a look at the 2027 page's template in April.

@@ -53,3 +53,34 @@ The owner settled this on Dec 21: a back, receiver or tight end has played when 
 1. Two sources can share a parent. The id table and Sleeper may take birthdays from the same place; the college box scores and the play-by-play are both ESPN's. So "true" here means the counting is right, not that ESPN is.
 2. Matching is by name and class. 20 backs and 18 tight ends weren't found in the college files (small schools, other spellings) and weren't checked.
 3. Early breakout and short career were held against this repo's own second count, by the same hands. Fable reads J107.
+
+## Ages and names on the site (Dec 31)
+
+The page reads a man's age from KeepTradeCut and joins `ppg.json` to him by name. Both checked for all 464 players KeepTradeCut priced on
+Dec 30 (`ages.py`, `who.mjs`).
+
+- **Ages hold.** 449 agree with nflverse and Sleeper to about six weeks. For the other 15 the sources disagree with each other, and
+  KeepTradeCut's age matches at least one of them every time. None of the 15 crosses a line that sets a flag (the backs' 27 and 28, the
+  receivers' 29 and 31, the tight ends' 31 and 32) with 12+ points a game. Nothing to mend.
+- **Names hold.** No two players in the 2025 and 2026 files share a name once it is cleaned the page's way, and nobody is joined to
+  another man's points.
+- **`ppg.json` counts a game by its stat line, the player card by the snap** (the owner's rule of Dec 21). 98 of the 464 have another
+  number of games there. Among the 85 men at 12+ points this season, where the number is used, one moves by more than 0.2: Ollie Gordon
+  II, 12.0 against 11.0. The next-year table and formula were counted the same way as `ppg.json`, so they fit it. To bring in line when those are
+  rebuilt in the spring; no change before.
+
+## Kickers, defenses, points allowed and the schedule (Dec 31)
+
+Against Sleeper's own weekly lines for kickers and defenses, 2018-2026 (2026 to Week 15): 4,703 kicker games and 4,704 defense games.
+
+| What | Different | Why |
+|---|---|---|
+| Kickers: made field goals by length, yards, extra points | 21 of 4,703 | Mostly a yard, or a man who kicked for one play |
+| Kickers: misses | 205 (67 of them extra points) | Sleeper books some blocked kicks another way; ours follow the play-by-play |
+| Defenses: sacks, interceptions, yards, blocks, safeties, touchdowns | 35 of 4,704 | A play scored one way by one source and the other way by the other |
+| Defenses: fumbles forced and recovered | 209, 127 of them in 2018 and 2019 | Fumbles on special teams, which Sleeper counted with the defense in those years |
+| Defenses: points allowed | 203; none in 2026 | 2018-2020: Sleeper charged the points the other defense scored, ours don't. 2024-2025: ours still charge a safety (2 points, 26 games). `build_stats.py` has had that right since `kdst_v2/audit_scores.py`; the past files get it in January's rebuild (JANUARY_PLAN step 4.5) |
+| Points allowed by position (Schedule Edge), PPR, 2024-2026 | 94 to 100% of 1,536 games within 0.2 points at each position, no average gap over 0.1 | The big ones are men whose position differs: a two-way player Sleeper books as a cornerback, a few fullbacks |
+
+The 2026 schedule against nflverse's: 272 games, the same teams and kickoffs, no score different; stadiums, cities and roofs right for all 38, with the overseas games in the open air as they are (the lines file says "dome" for three of them; the weather goes by the stadium).
+**Nothing to mend.** Sleeper's file is another company's, but both start from the league's own book, so a mistake in the book itself wouldn't show.

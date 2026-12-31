@@ -1,0 +1,61 @@
+Site season files 2011-2025 (15 seasons), after Weeks (4, 8, 12), 3+ games each side, 5+ points a game; 8907 rows, 1102 players: WR 3805, RB 2380, TE 1378, QB 1344
+
+QB: points a game alone misses by 3.26
+  column      gain   standard errors  seasons   column alone  rows
+  Ru Yd       +0.4%   +0.7             8 of 12  3.63          1075  
+  Pa Yd       +0.4%   +0.9             7 of 12  3.57          1075  
+  xFP/G       +0.2%   +0.5             6 of 12  3.32          1075  
+  EPA/G       +0.2%   +0.6             7 of 12  3.38          1075  
+  Snap%       +0.1%   +0.6             6 of 10  3.69          892  
+  Ru TD       -0.2%   -1.0             7 of 12  3.69          1075  
+  INT         -0.2%   -1.9             3 of 12  3.71          1075  
+  Pa TD       -0.2%   -0.9             7 of 12  3.46          1075  
+  Cmp/Att     -0.3%   -0.8             7 of 12  3.67          1075  
+
+RB: points a game alone misses by 3.45
+  column      gain   standard errors  seasons   column alone  rows
+  Snap%       +3.3%   +3.6             9 of 10  3.59          1611  ADDS
+  Rush%       +2.8%   +4.2            10 of 12  3.70          1938  ADDS
+  Car         +1.7%   +3.0             8 of 12  3.75          1938  
+  xFP/G       +1.4%   +2.8            10 of 12  3.46          1938  
+  Ru TD       +1.3%   +2.0             8 of 12  4.20          1938  
+  Ru Yd       +1.0%   +2.2             8 of 12  3.70          1938  
+  Re TD       +0.4%   +1.7             7 of 12  4.41          1938  
+  Tgt%        +0.1%   +0.3             7 of 12  4.06          1938  
+  Tgt         +0.1%   +0.4             7 of 12  4.11          1938  
+  Rec         +0.0%   +0.0             8 of 12  4.11          1938  
+  Re Yd       -0.0%   -0.7             4 of 12  4.15          1938  
+
+WR: points a game alone misses by 3.27
+  column      gain   standard errors  seasons   column alone  rows
+  Tgt%        +3.1%   +7.0            11 of 12  3.27          3027  ADDS
+  WOPR        +2.8%   +6.5            11 of 12  3.33          3027  ADDS
+  xFP/G       +2.5%   +5.4            11 of 12  3.23          3027  ADDS
+  Tgt         +2.2%   +5.5            10 of 12  3.29          3027  ADDS
+  Re TD       +1.8%   +4.2            10 of 12  4.00          3027  ADDS
+  Snap%       +1.7%   +2.9             8 of 10  3.72          2537  
+  Rec         +1.5%   +3.1            10 of 12  3.29          3027  
+  AY%         +1.4%   +4.2            10 of 12  3.63          3027  ADDS
+  TPRR        +1.1%   +2.2             6 of  7  3.67          1753  
+  Y/Tgt       +0.8%   +3.1            10 of 12  4.24          3027  
+  Re Yd       +0.7%   +3.3             9 of 12  3.29          3027  
+  Tgt/Snap    +0.1%   +0.6             6 of 10  3.78          2537  
+  YPRR        +0.0%   +0.2             2 of  7  3.88          1753  
+  aDOT        -0.0%   -0.4             5 of 12  4.26          3027  
+
+TE: points a game alone misses by 2.77
+  column      gain   standard errors  seasons   column alone  rows
+  Tgt%        +4.1%   +3.4            11 of 12  2.72          1091  ADDS
+  xFP/G       +3.6%   +2.5            10 of 12  2.67          1091  
+  WOPR        +3.6%   +3.1            11 of 12  2.74          1091  
+  Re TD       +3.5%   +3.1            11 of 12  3.29          1091  
+  Tgt         +3.4%   +2.3             9 of 12  2.71          1091  
+  Snap%       +3.0%   +3.1            10 of 10  2.92          893  
+  Rec         +2.8%   +2.2            11 of 12  2.73          1091  
+  AY%         +1.4%   +1.6             8 of 12  2.92          1091  
+  Re Yd       +1.2%   +1.6             9 of 12  2.76          1091  
+  Y/Tgt       +1.0%   +1.5             9 of 12  3.35          1091  
+  YPRR        +0.7%   +1.2             5 of  7  3.24          625  
+  aDOT        -0.2%   -0.7             6 of 12  3.35          1091  
+  TPRR        -0.3%   -1.0             4 of  7  3.24          625  
+  Tgt/Snap    -0.5%   -0.7             3 of 10  3.15          893  

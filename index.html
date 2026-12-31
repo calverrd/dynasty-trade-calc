@@ -7037,40 +7037,22 @@
         if (nowP[x] != null) cells.push(cell(CAT.now, pc(nowP[x]), tone(nowP[x], 1), `${mine ? 'your' : 'this side’s'} starting lineup, after vs before`, "This side's starting lineup after the trade vs before (long-term injuries left out)."));
         return `<div class="mt-1.5"><div class="text-[11px] text-[#5d6672] dark:text-[#98a2ae] mb-1"><strong>${mine ? 'For you' : esc(nm[x])}</strong>, ${cells.length === 4 ? 'four' : 'three'} separate reads (the call is scored mostly on Market and your timeline):</div><div class="grid grid-cols-2 ${cells.length === 4 ? 'sm:grid-cols-4' : 'sm:grid-cols-3'} gap-1.5">${cells.join('')}</div>${stale.length ? `<div class="mt-1 text-[10px] text-amber-800 dark:text-amber-300">Hit uses last season's end-of-rookie-year odds for ${esc(stale.join(', '))}: too early this season to move them, so read it loosely.</div>` : ''}</div>`;
       })();
-      // "What flips this": value the user's side would need, matched to a pick; acceptance cue when it's lopsided for them
+      // "Ask for this": each pick they own is put into the trade and read by this same card, cheapest first; the first that makes it a yes for you and not a Pass for them is
+      // offered, or the first yes at all, and the line says so. (Dec 31) It was a sum, "ask for about +N", 1 point for 1% of value: the pick it named gave a Take it in 3 trades of 10
+      // (scripts/backtests/flip_ask), because a piece added to the smaller side counts for less than its price and a gap inside the Fair range counts 0.3
       let youLine = '';
       if (mine) {
         const me = take[mine], them = take[other(mine)], c = me.call[0];
         let tip = '';
         if (((c.startsWith('Lean no') || c === 'Pass') && me.score > -15) || consVal[mine].maj === 'lose') {
-          const need = (5 - me.score) / 100 * maxT;   // ~1 point per 1% of value beyond the fair range
-          const pk = P.filter(p => p.pick && !p.alt && V[p.id] > 0).sort((p, q) => Math.abs(V[p.id] - need) - Math.abs(V[q.id] - need))[0];
-          // a pick the other team actually owns, closest to the target, becomes a one-click add
-          const theirPks = teams ? (T[key[other(mine)]].pk || []).map(([id]) => id).filter(id => V[id] > 0 && !list[other(mine)].some(e => e.id === id)) : [];
-          const own = theirPks.sort((p, q) => Math.abs(V[p] - need) - Math.abs(V[q] - need))[0];
-          const btn = own != null ? ` <button type="button" data-flipadd="${own}" data-flipside="${other(mine)}" class="ml-1 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-purple-500/12 hover:bg-purple-500/20 text-purple-700 dark:text-purple-300 cursor-pointer" title="The pick they own closest to the target">+ Ask for ${esc(P[own].name)} (${fmt(V[own])}, closest pick they own)</button>` : '';
-          tip = ` To flip it to Take it, ask for about <strong>+${fmt(Math.round(need / 50) * 50)}</strong> more value${own == null && pk ? ` (roughly ${esc(pk.name)})` : ''}.${btn || ' Or use the balance suggestions above.'}`;
-          // Most sources say you lose: the counter has to clear that, not just the selected source's score.
-          // Try each pick they own (cheapest first) and offer the first that leaves no majority calling it a loss.
-          if (consVal[mine].maj === 'lose' && teams) {
-            const loses = addId => {
-              const ids = { A: st.A.map(e => e.id), B: st.B.map(e => e.id) };
-              ids[other(mine)] = [...ids[other(mine)], addId];
-              let n = 0, l = 0;
-              ['ktc', 'fc', 'blend'].forEach(m => {
-                const mv = modeValues(m);
-                if (!ids.A.some(id => (mv.vals[id] || 0) > 0) || !ids.B.some(id => (mv.vals[id] || 0) > 0)) return;
-                const e = evalIds(ids.A, ids.B, m, srcAdj(m)); n++;
-                if (e.gapPct > st.fair && (mine === 'A' ? e.effA > e.effB : e.effB > e.effA)) l++;
-              });
-              return l > n / 2;
-            };
-            const fix = theirPks.slice().sort((p, q) => V[p] - V[q]).find(id => !loses(id));
-            const fbtn = fix != null ? ` <button type="button" data-flipadd="${fix}" data-flipside="${other(mine)}" class="ml-1 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-purple-500/12 hover:bg-purple-500/20 text-purple-700 dark:text-purple-300 cursor-pointer" title="The cheapest pick they own that stops most value sources from calling this a loss">+ Ask for ${esc(P[fix].name)} (${fmt(V[fix])})</button>` : '';
-            tip = fix != null
-              ? ` ${cons[mine].lose} of ${nSrc} value sources have you losing. The cheapest pick they own that fixes that:${fbtn}`
-              : ` ${cons[mine].lose} of ${nSrc} value sources have you losing, and no single pick they own fixes that. Ask for a player, or use the balance suggestions above.`;
-          }
+          const o = other(mine), pkIds = (T[key[o]].pk || []).map(([id]) => id), sent = list[o].map(e => e.id), times = (L, id) => L.filter(x => x === id).length;
+          const theirs = [...new Set(pkIds)].filter(id => V[id] > 0 && times(pkIds, id) > times(sent, id)).sort((p, q) => V[p] - V[q]);
+          const yes = r => r && (r.me === 'Take it' || r.me === 'Lean yes');
+          let ask = null, any = null;
+          for (const id of theirs) { const r = cardRead(key[mine], key[o], list[mine], [...list[o], { id, via: '' }]); if (!yes(r)) continue; if (!any) any = [id, r]; if (r.them !== 'Pass') { ask = [id, r]; break; } }
+          const got = ask || any, both = consVal[mine].maj === 'lose' ? ' Both value sources have you losing.' : '';
+          tip = !got ? `${both} No single pick they own makes it a yes for you. Ask for a player, or use the balance suggestions above.`
+            : `${both} The cheapest pick they own that makes it a ${got[1].me} for you: <button type="button" data-flipadd="${got[0]}" data-flipside="${o}" data-flipto="${got[1].me}"${ask ? '' : ' data-flippass="1"'} class="ml-1 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-purple-500/12 hover:bg-purple-500/20 text-purple-700 dark:text-purple-300 cursor-pointer" title="The cheapest pick they own that does it: each was put into this trade and read by this card">+ Ask for ${esc(P[got[0]].name)} (${fmt(V[got[0]])})</button>${ask ? '' : ' Their side then reads as a Pass.'}`;
         } else if ((c === 'Take it' || c === 'Lean yes') && them.call[0] === 'Pass') tip = ' Strong for you, but likely rejected: their side reads as a Pass (their own verdict; not tested on real offers). Consider sweetening it a little.';
         else if ((c === 'Take it' || c === 'Lean yes') && (them.call[0] === 'Take it' || them.call[0] === 'Lean yes')) tip = ' Good for both sides, so it has a real chance of being accepted.';
         youLine = `<div class="take-you text-xs"><strong>For you (${esc(nm[mine])}):</strong> ${c}.${tip}</div>`;
@@ -7676,6 +7658,13 @@
     function ideaCard(tKey, partner, send, recv, meArch) {
       const key = `${tKey}>${partner}|${meArch || ''}|${send.map(x => x.id).join(',')}|${recv.map(x => x.id).join(',')}|${ideaRev()}`;
       if (IDEA_TAKE_CACHE.has(key)) return IDEA_TAKE_CACHE.get(key);
+      const out = cardRead(tKey, partner, send, recv, meArch);
+      if (IDEA_TAKE_CACHE.size > 5000) IDEA_TAKE_CACHE.clear();
+      IDEA_TAKE_CACHE.set(key, out);
+      return out;
+    }
+    // the trade card's own read of a trade that isn't on the page (the Finder's ideas, and the picks tried for "ask for this" on the card)
+    function cardRead(tKey, partner, send, recv, meArch) {
       const keep = { A: st.A, B: st.B, tA: st.tA, tB: st.tB };
       let out = null;
       try {
@@ -7686,8 +7675,6 @@
         if (r) out = { me: r.take.A.call[0], them: r.take.B.call[0], meScore: r.take.A.score, themScore: r.take.B.score, reason: r.reason, reasonThem: r.reasonThem, hit: ideaHit(send, recv), hold: r.fut ? r.fut.A : null };
       } catch (e) { console.error(e); }
       finally { st.A = keep.A; st.B = keep.B; st.tA = keep.tA; st.tB = keep.tB; TAKE_ARCH = null; }
-      if (IDEA_TAKE_CACHE.size > 5000) IDEA_TAKE_CACHE.clear();
-      IDEA_TAKE_CACHE.set(key, out);
       return out;
     }
     const CALL_RANK = { 'Take it': 0, 'Lean yes': 1, 'Coin flip': 2 };
@@ -9993,7 +9980,7 @@
               const y = cls.get(p.id);
               if (y && SIGNALS && y === SIGNALS.season) tg.push(['Rookie', 'emerald']);
               else if (y && SIGNALS && y === SIGNALS.season - 1) tg.push(['Yr 2', 'emerald']);
-              // the "30d riser" chip came off here (lab J81, Dec 30 2026): free players up 15% in 30 days beat similar players over the next year 44% of the time (286 cases, 2019-2025), 37% over six weeks
+              // the chip for a price up 15% in 30 days came off here (lab J81, Dec 30 2026): free players up 15% in 30 days beat similar players over the next year 44% of the time (286 cases, 2019-2025), 37% over six weeks
             }
             score.set(p.id, sc); tags.set(p.id, tg);
           });
