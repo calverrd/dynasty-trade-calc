@@ -22,7 +22,7 @@ and stop. Every test keeps its own PLAN.md, and that file's rule decides the tes
 **Hard date: March 1.** From March the live jobs count the class of 2024 as finished and refit the old models on it by themselves. Every one-time test on that class has to be done before then.
 
 **Your calls** (nothing waits on the ones marked *can wait*):
-1. **Strike the work on the old rookie and prospect models?** (list under "What I'd take off".) I say yes: those models are leaving.
+1. ~~Strike the work on the old rookie and prospect models?~~ **Yes** (Dec 30). Struck, row by row, further down.
 2. **The calculator:** J51 (flag thin lineups only), J53 (the offer check's line at 44% / 36%), J54 (KTC trades graded at KTC's own strength), J56 (the 1.01 at 1.30 times KTC's Early 1st, in January or
    after the spring's trades), J59 (stop naming a "best source for your league"). All built on `calc-january-3`.
 3. **R68**, kickers under a retractable roof: keep the frozen form, refit from 2011, or drop it.
@@ -137,17 +137,20 @@ then J33 (`j33_rookie_order`). J50, `winter_types.py --jan`, one look.
 ## Step 8. Draft night (JANUARY_PROCESS section 17), live by April 10, practised by April 17
 Built so far, on `draft-live`: the page can work out Prospects 2.0's odds for any pick by itself (`beta-odds.js`, checked against the builder on 296 men). Run `prospects_v3/export_fit.py` after every `make_beta_json.py`, or it stops. Since then, on the same branch: typing the picks in, and the live picks from Wikipedia's page (`draft-feed.js`). Still to do: Fable's and Gemini's checks, the practice on 2026's saved pages after step 5, a look at the 2027 page's template in April.
 
-## What I'd take off, for Fable's view and the owner's yes
-Each of these improves a model that step 5 retires. None is struck yet.
-| Item | Why |
+## Struck: the work on the old models (owner, Dec 30 2026)
+The owner: "Yes. Drop January work on the old models. Everything will be switched over to 2.0". None of these runs. The plans stay in the repo as they were filed.
+| Item | Why it can go |
 |---|---|
-| The switch of the old models to Years 1-3, and `labels.py` (section 1) | 2.0 has its own label on both pages. `labels.py`, `p04_lab.py` and their checks were never written |
+| The switch of the old models to Years 1-3, `labels.py`, `p04_lab.py` | 2.0 has its own label on both pages. Neither script was ever written |
 | R30's tiers, the 15+ cap for backs, R64's check by era, the move to best two seasons (runbook 16) | For the old odds. 2.0 already is best two, with tiers of its own |
-| Challenger M, its gate and its 2024 tripwire | It replaces the old rookie-year odds, which 2.0 replaces. **Unless** the Hold card stays on Years 2-3 |
-| ~~The shared Year 2-3 update (`y2_shared`)~~ | **Not off the list** (corrected Dec 30). It was here as "replaced by 2.0", but 2.0 has nothing for a man's second and third seasons. Lab J88 built the same thing for Years 2-4 and didn't pass (Dec 30), so this row is open again as drafted: it answers the old question, on the update that stays. The owner's call whether it's worth a run |
-| The Hold card's rookie-odds test (`hold_read/ROOKIE_PLAN.md`) | Written for M's odds. The question is still good on the 2.0 odds: it needs a new plan |
-| WR EPA (JANUARY_SPEC) | **Not mine to strike:** it is frozen and filed to run. It challenges the old receiver odds. Two ways: run it as filed, for the record; or ask the same of Prospects 2.0 as a new look. Fable's view, then the owner's |
+| Challenger M, its gate and its 2024 tripwire | It replaces the old rookie-year odds, which 2.0 replaces. The Hold card moves to 2.0 with the rest (step 5, item 6), so nothing waits for M |
+| The shared Year 2-3 update (`y2_shared`) | It would improve the old update. That one keeps running as it is for second- and third-year men (below); nobody works on it |
+| The Hold card's rookie-odds test (`hold_read/ROOKIE_PLAN.md`) | Written for M's odds. Asking it of the 2.0 odds would be a new plan |
+| WR EPA (JANUARY_SPEC) | It challenges the old receiver odds. Asking it of Prospects 2.0 would be a new look with its own plan |
 | J17, J13, J7's old rule, the garbage-free shares, P1 / R4 / R2, J64 | Closed or recommended closed already (section 14) |
+
+**What 2.0 has nothing for: second- and third-year players.** Rookies 2.0's odds stop moving after the rookie year. J88 tried to carry them on through Years 2 and 3 and didn't pass (better odds, a worse order of receivers). Until something does, the old update goes on for those men (73 in Year 2, 63 in
+Year 3 on Dec 30), labeled as the old question. So `y2_model.py`, `y2_stage2.py`, the old models under them and their weekly jobs keep running after the switch. The owner was told Dec 30.
 
 ## New since the lists were written
 - **J83, the rest-of-season model's first season.** `scripts/proj/ros_model.py` learns from 2016 (N195) and no reason is on file. The files it reads exist from 2011, and rule 5 asks for every season. Test: from 2011 against from
@@ -161,7 +164,7 @@ Each of these improves a model that step 5 retires. None is struck yet.
 | Three of those tests were only on this Mac, on branches nobody would have merged | Merged into `january-merge` |
 | Five scripts crash at the very end if OUT is a folder: it has to be a file name | Said in the runbook |
 | `scripts/predraft/labels.py` and `p04_lab.py` don't exist, though CLAUDE.md's checklist runs them | This plan |
-| J64's first step needs a file (`wk_page.pkl`) that isn't on this Mac | Closed or rebuilt: "What I'd take off" |
+| J64's first step needs a file (`wk_page.pkl`) that isn't on this Mac | Closed: "Struck" |
 | The second build for Rookies 2.0 is for the old odds | Step 5, item 4 |
 | Runbook steps 4 and 14 ran two scripts with 2022-2025 written into them: they would have run, said something, and never read 2026 | 4 out, 14 the owner's call: step 4.2 |
 
@@ -171,7 +174,7 @@ Each of these improves a model that step 5 retires. None is struck yet.
 step 4.3. The practice season was made up, so a surprise in the real files (a new column, a game moved) is still possible.
 
 ## Where I'd look hardest for my own error
-1. **What I'd take off.** I read each plan for what it feeds; a page I missed that still reads an old file would be left with a stale number. Step 5, item 5 is a search of the code for the file names, not a reading of every line.
+1. **What was struck.** I read each plan for what it feeds; a page I missed that still reads an old file would be left with a stale number. Step 5, item 5 is a search of the code for the file names, not a reading of every line.
 2. **The order in step 3.** I put the tests that can change a page first. If one of them prints something about the class as a whole, it is seen before the later ones run.
 3. **Thursday Jan 14** is my judgement for "final". The league's corrections usually come midweek; nothing in the repo records when nflverse has them.
 4. **The count of looks** in step 0 is mine, from each plan's own words. A plan that calls a question a "check" isn't in it.

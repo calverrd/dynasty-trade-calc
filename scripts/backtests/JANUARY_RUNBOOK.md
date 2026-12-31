@@ -4,7 +4,8 @@
 > **OUT is a file name, not a folder,** in steps 8, 10, 12, 13 and 15: with a folder each of them crashes at the very end. RAW also needs `draft_picks.csv` (step 16 and `open_2024.py`).
 
 > **Commands only (Dec 21).** JANUARY_PROCESS.md (swarm/dec-updates) decides what runs, in what order and what counts as a pass; where the
-> two differ, it wins. Step 6 below was stopped there. The one chain is: label switch, challengers, refit, Year 2–3 challenger M, Hold test.
+> two differ, it wins. Step 6 below was stopped there.
+> **Dec 30 2026, the owner:** "Drop January work on the old models. Everything will be switched over to 2.0". Any step here that refits, relabels or tests the old prospect or rookie models is struck; JANUARY_PLAN.md has the list. The one chain is: label switch, challengers, refit, Year 2–3 challenger M, Hold test.
 
 Staged Dec 18 2026. Every script below refuses to score, or reports "waiting", until the 2026 regular season is
 final. Run on `swarm/dec-updates`; nothing here writes the site unless a step says `--write` (owner's go first).

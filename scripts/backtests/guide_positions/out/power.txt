@@ -1,0 +1,9 @@
+2541 player seasons, 2012-2026, picks 1-200
+Made-up results: what the labels and the test of a difference see (300 tries each). A live position's results move one point for each point called
+  nothing in no position  QB held up 55%, wrong way 0% | RB held up 100%, wrong way 0% | WR held up 98%, wrong way 0% | TE held up 70%, wrong way 0% | a difference seen 11%
+  nothing in QB           QB held up 5%, wrong way 4% | RB held up 100%, wrong way 0% | WR held up 98%, wrong way 0% | TE held up 70%, wrong way 0% | a difference seen 56%
+  nothing in RB           QB held up 55%, wrong way 0% | RB held up 3%, wrong way 4% | WR held up 98%, wrong way 0% | TE held up 70%, wrong way 0% | a difference seen 50%
+  nothing in WR           QB held up 55%, wrong way 0% | RB held up 100%, wrong way 0% | WR held up 3%, wrong way 5% | TE held up 70%, wrong way 0% | a difference seen 56%
+  nothing in TE           QB held up 55%, wrong way 0% | RB held up 100%, wrong way 0% | WR held up 98%, wrong way 0% | TE held up 6%, wrong way 6% | a difference seen 52%
+  nothing in QB+RB+WR+TE  QB held up 5%, wrong way 4% | RB held up 3%, wrong way 4% | WR held up 3%, wrong way 5% | TE held up 6%, wrong way 6% | a difference seen 11%
+~/draft_lab/venv/bin/python -W ignore lab.py --power  15.36s user 0.10s system 99% cpu 15.461 total

@@ -4,6 +4,10 @@ How every January challenger is judged and in what order. It replaces the "Go" c
 CLAUDE.md's checklist still says *when* to run (after Week 18, on swarm/dec-updates); this file says *how* to decide.
 RED_TEAM_CHECKLIST.md lists the runnable checks each prospect lab prints.
 
+> **Struck, Dec 30 2026.** The owner: "Yes. Drop January work on the old models. Everything will be switched over to 2.0". Whatever sections 1 to 6, 10, 13 and 16 say about improving the **old** prospect and rookie models no longer runs: the Years 1-3 label switch
+> and `labels.py`, P-04, R30's tiers, R64, the cap for backs, the WR EPA challenger, challenger M and its gate, the shared Year 2-3 update, and the Hold test on M's odds. What they say about how to judge a test (the bar, one look, the order, the checks) still holds, and so does everything
+> about 2.0, the weekly numbers, the trade pages and the lists. JANUARY_PLAN.md (branch `january-merge`) has the list row by row, and what 2.0 has nothing for.
+
 ## 1. The page's label (decided)
 - **Hit** = a season at the mark in **Years 1–3**, 8+ games: WR 14+, RB 15+, TE 12+ at +0.5 per catch, QB 20+ with
   6-point passing TDs. **Starter** = the second mark, same window. The owner decided this Dec 20; it replaces "a
@@ -561,7 +565,7 @@ A draft of what the swap needs. Fable reads it at the first checkpoint (section 
 
 **It changes earlier decisions, so settle these first:**
 - **The label.** Section 1 (Dec 20) defines a hit as one season at the mark in Years 1-3. Prospects 2.0 means the best two of Years 1-3 averaged; Rookies 2.0 means the best two of Years 2-4 averaged (QB: best one, both pages). The 2.0 labels win, so sections 1 to 3 need rewriting before step 2, and the challengers need judging on the new label.
-- **The refit of the originals** (P-04's Years 1-3 switch, challenger M, the shared Year 2-3 update) is only worth running where something still reads the original after the swap, or as the yardstick 2.0 is checked against. Go through the list one at a time; nothing is struck yet.
+- **The refit of the originals** (P-04's Years 1-3 switch, challenger M, the shared Year 2-3 update) is only worth running where something still reads the original after the swap, or as the yardstick 2.0 is checked against. Go through the list one at a time. **Struck Dec 30 by the owner** (the note at the top).
 
 **The double check, shown to the owner before the swap:**
 - **Prospects 2.0 against the original.** On record: 2.0 puts best-two hits in order slightly worse than the live odds do (AUC, classes 2011-2023, each held out: WR .822 v .833, RB .863 v .870, TE .869 v .884) and about as well as plain draft order (.820, .857, .877). QB is the same model on both. So today the case for it is the better question and one meaning across pages, not better picks.
@@ -603,14 +607,14 @@ Owner, Dec 28: "our prospects model has to be updated quickly and not several we
 
 **What to build (after the swap in section 16, live by April 10):**
 1. **Freeze the model before the draft.** College numbers are final in January. On draft night only the pick changes, so nothing is refit and no input may wait on anything after it. New inputs that aren't known on draft night are out.
-2. **The page reads the picks itself, live.** ESPN's draft feed is free and has every pick. Checked Dec 28 on the 2026 draft: its pick matches the site's for 80 of 80 players. Web pages may read `sports.core.api.espn.com` directly; the simpler `site.api.espn.com` draft address doesn't say they may. Prospects 2.0 needs the original page's recalculation in the browser.
+2. **The page reads the picks itself, live.** (Dec 30: from Wikipedia's page for the draft, not ESPN; see "The live source" below.) ESPN's draft feed is free and has every pick. Checked Dec 28 on the 2026 draft: its pick matches the site's for 80 of 80 players. Web pages may read `sports.core.api.espn.com` directly; the simpler `site.api.espn.com` draft address doesn't say they may. Prospects 2.0 needs the original page's recalculation in the browser.
 3. **It says what it is showing:** "real picks through Round N, 5:42 pm", a mark on every player still on a projected pick, and a plain warning if the feed stops.
 4. **Typing picks in as the draft goes (owner, Dec 28: "Can I have the option of updating player draft picks as the draft goes on? I think our draft board already does that").** A main way to use the page on the night, not only a fallback.
    - **Today:** on the original Prospects board a tap on a pick changes it, the odds (and every receiver's class rank) follow at once, and the Draft Board reads the same edit. **Prospects 2.0 can't:** its odds are worked out beforehand and saved in the file, so it needs the models' weights in the file and the same recalculation.
    - **A trap in today's page:** once a draft file for the class loads, every player missing from it reads "Undrafted", typed picks are ignored and the tap is gone. The file is accepted from 40 QB/RB/WR/TE picks (`MIN_DRAFT_PICKS`), and Rounds 1-4 alone held 35-50 of them in 2011-2026 (Rounds 1-3 never more than 36). So a file saved partway through Saturday would lock typing for Rounds 5-7. "Undrafted" may only show once all seven rounds are in.
    - **Order of trust:** a pick typed by hand, then the live feed, then the saved file, then the board. When a typed pick and the feed differ, show both and one tap to take the feed's.
    - **Quick entry:** find the player, the next pick number is already filled in, one tap to save, one to undo; a player can be marked undrafted. A typed real pick is marked apart from a "what if", also when it equals the board's number (today that clears the edit).
-   - It moves Prospects, Prospects 2.0 and the Draft Board together and works with no signal once the page is open. Edits stay on the device they were typed on; they don't travel from phone to laptop.
+   - It moves Prospects, Prospects 2.0 and the Draft Board together and works with no signal once the page and the box are open (not after a reload). Edits stay on the device they were typed on; they don't travel from phone to laptop.
    - The nflverse file stays as the slower second source and is compared with the feed.
 5. **The two weeks after:** the saved files catch up on their own (picks, KeepTradeCut and FantasyCalc values daily, rookie draft averages every two hours, already scheduled from April 25), and undrafted players drop off.
 
@@ -624,6 +628,12 @@ Owner, Dec 28: "our prospects model has to be updated quickly and not several we
 - **That Saturday:** rookie-adp.yml reads the real drafts every half hour from 3 pm to midnight Central, but GitHub can start a job an hour late: press Run workflow at 6:30 pm.
 - **January, one QB (draft_list_v2/PLAN.md, "After Fable's check", 3):** half and half against today's list on the class of 2024, one look, beside J65's own. The scorer is `draft_list_v2/jan_oneqb.py`; it refuses until the 2026 season is final, and the sign of 2024 decides. After any `draft_list/lab.py --build` run `draft_list_v2/record.py`.
 - **Fit the price again in the winter after,** with the class of 2027 in it (`draft_night/build.py`).
+
+**The live source (Dec 30, built on `draft-live`: draft-feed.js, NUMBERS N292).**
+- **ESPN: not used.** Its terms, as quoted by others, bar a "robot, spider, scraper or other automated means" without written permission. We haven't read them on Disney's own page. The owner can decide otherwise; until then nothing here reads it.
+- **Wikipedia's page for the draft**, through its own API, credited (CC BY-SA). On Saturday April 25 2026 it had Rounds 4 to 6 in step without a hole from 11:24 am (#105) to 4:06 pm (#207) Central; then holes up to 15 deep and 31 minutes without an edit from 4:31 pm; #254 at 5:58 pm and all 257 at 6:07 pm. When each pick was really made isn't on record here, so how far behind it ran isn't measured.
+- **What that means for a 7 pm draft:** on that day's pace it would have been whole 53 minutes before. The last two rounds are where to look and type.
+- **Still to do:** Fable's and Gemini's checks; after the January swap the rehearsal below on 2026's saved versions; **in April, once the 2027 page has pick rows, read one version through `draftFeed.parse` and compare every row** (the page exists since 2025, with none yet); the start time in `DRAFTS`.
 
 **Rehearsal, by April 17:** replay the 2026 draft pick by pick through the real page on a phone, with the feed stopped halfway once; time it from pick to new odds. **Pass:** every drafted QB, RB, WR and TE on his real pick within 2 minutes of the feed, the odds equal to the model's own to 0.1 point, a hand-typed pick works with the feed off, and typing still works with only Rounds 1-4 in the saved file. A second rehearsal the week of the draft. **Not provable before the night:** how fast the feed itself moves live.
 Then Fable, Gemini's pass and the owner's `push`, like any page.
@@ -640,3 +650,19 @@ A second view on Movers: who is gaining and losing work, by a forecast of usage 
    (look 10: +0.002, 3 of 7 seasons). Free pages show them in season for reading by eye (SumerSports' receiver and tight end pages, ESPN's receiver page, The Fantasy Footballers' weekly targets-per-route article); SumerSports' terms and ESPN's
    robots file rule out automatic use, and no terms were found for the third. nflverse posts them after the season.
 6. **Label to check on the live report:** its trade-value record says 2020–2025. The source has no usable 2020 weeks, so it probably means 2021–2025. A wording fix once recounted.
+
+## 19. The old look comes out (owner, Dec 30)
+
+Owner, Dec 30: "make New layout the default for everyone", then "i'd just have everyone use the new layout and phase out the old". Built on `new-layout-default`: New layout is on for everybody, whoever had switched it off
+too, and the switch stays as a way back until Week 18 is over. The page tells visitors the old look goes away after this season, so this is a promise with a date.
+1. **After Week 18, on a branch of its own,** once New layout has been everybody's for the last weeks of the season. Ask the owner first whether anybody needed the way back.
+2. **What goes:** the switch (More -> New layout on a phone, `#btnTidy` behind the settings button on a computer, `data-tidysw`); `dtc_tidy`, `dtc_tidy_visit` and `?layout=` in tidy.js and tidy-frames.js `wanted()`;
+   the old look's own drawing. **Not simply "whatever only the old look shows"** (Fable, Dec 30): New layout stands on some of it. tidy.js builds no phone bars without `#nlBar`, opens More by pressing `#nlBar`'s own button, takes
+   `#nlSheet`'s links and its search, and the settings button shows the old header's rows. The classes `tidy`, `tidy-pc`, `tidy-fr` can stay as names: the sheets hang on them.
+3. **What hangs on it in the tests:** `LOOK=old` (tests/site/look.mjs, prices.mjs), check_header part D, check_tidy's parts that compare on with off (base: "off, the page is as it was"), and the "off" halves of check_news, check_outside, check_new_year L and
+   check_own_leagues A and B. `LOOK=old` runs any check on the old look until then. check_tidy's on-against-off parts are also the proof that no number changed: record their last run before the off path goes, and say what later layout changes
+   are compared with instead (the page before the change).
+4. **If a sheet, or tidy.js itself, fails to load,** the page falls back to the old look today. With the old header gone, a phone without tidy.js would have no bars at all. Decide what it falls back to before taking it out.
+5. **Not part of it:** Glass is its own switch, off by default. Whether it stays is the owner's call; nothing is decided.
+6. No number may change: the same pages, text and values before and after, checked as in the build.
+7. **It touches every page,** so every row in NOTES "Audit status" needs Gemini's pass again (CLAUDE.md rule 7). Plan Neon's usage for it.
