@@ -33,10 +33,13 @@ def main():
         for nm, lop in (("lopsided", True), ("even", False)):
             r = np.random.default_rng(5); D = R.copy(); k = 1.5; D["ppr"] = D.S4 * (r.gamma(k, 1 / k, len(D)) if lop else 1 + r.normal(0, .5, len(D))); E = pd.concat([put(D[D.season < y], D[D.season == y]) for y in (2023, 2024, 2025)]).reset_index(drop=True); got = (E.mid - E.ppr).abs().mean() - (E.S4 - E.ppr).abs().mean(); print(f"{nm}: {got:+.4f}"); assert (got < -.05) if lop else abs(got) < .01
         return
-    print(stamp(__file__))
     if ARGS[0] == "--jan":
-        N = pd.read_pickle(ARGS[1]); N = N[(N.season == 2026) & N.week.between(16, 18)].reset_index(drop=True); assert N.week.nunique() == 3, "2026 Weeks 16-18 aren't whole"      # jan_rows.py made them and stops unless every game is over and every team is in
-        print("PASSES" if show(put(R, N)) else "doesn't pass"); return
+        from season_final import once      # kept, filed, then shown, and once (Jan 1 2027)
+        with once(os.path.join(HERE, "out", "jan.txt")):
+            print(stamp(__file__)); N = pd.read_pickle(ARGS[1]); N = N[(N.season == 2026) & N.week.between(16, 18)].reset_index(drop=True); assert N.week.nunique() == 3, "2026 Weeks 16-18 aren't whole"      # jan_rows.py made them and stops unless every game is over and every team is in
+            print("PASSES" if show(put(R, N)) else "doesn't pass")
+        return
+    print(stamp(__file__))
     E = pd.concat([put(R[R.season < y], R[R.season == y]) for y in (2023, 2024, 2025)]).reset_index(drop=True); print(f"Rehearsal, 2023-2025, {len(E)} player-games, each season by lines from the seasons before (2022 on). Points off"); show(E); L = lines(R, "S4"); print("the lines on 2022-2025: " + ", ".join(f"{p} {a:+.2f} + {b:.3f} x" for p, (a, b) in L.items()))
     E["wk"] = E.season * 100 + E.week; ws = sorted(E.wk.unique()); r = np.random.default_rng(3); n = 0
     for _ in range(200): d = pd.concat([E[E.wk == w].assign(week=i + 16, season=2026) for i, w in enumerate(r.choice(ws, 3, replace=False))]).reset_index(drop=True); n += all(np.quantile((lambda g: g[r.integers(0, 3, (400, 3))].mean(1))(np.array([((q.mid - q.ppr).abs() - (q[c] - q.ppr).abs()).mean() for _, q in d.groupby("week")])), .95) < 0 for c in ("S4", "sl"))

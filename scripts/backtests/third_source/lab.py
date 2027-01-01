@@ -1,28 +1,49 @@
 #!/usr/bin/env python3
 """J24's first half (PLAN.md): ESPN's weekly projection as a third source in the live weekly number (S4: our model, Sleeper, the experts' consensus and team context).
-usage: SL=~/proj_lab/sl REPO=~/proj_lab/repo RAW_DIR=~/dec22_raw LAB_DIR=~/dec22_lab ESPN_DIR=~/more_raw/espn python3 lab.py {--check | --selftest | --run | --hole}
---check: who has an ESPN number; no result is read. --selftest: made-up ESPN numbers only. --run: once. Never reads 2026."""
+usage: SL=~/proj_lab/sl REPO=~/proj_lab/repo RAW_DIR=~/dec22_raw LAB_DIR=~/dec22_lab ESPN_DIR=~/more_raw/espn python3 lab.py {--check | --selftest | --run | --hole | --practice | --jan}
+--check: who has an ESPN number; no result is read. --selftest: made-up ESPN numbers only. --run: once, spent. None of these reads 2026.
+--jan: the exam, once, when 2026 is final and ESPN's 2026 file is in ESPN_DIR (PLAN.md, "January's exam" and its amendment); --check --jan: who has an ESPN number in 2026, no result read. --practice: the exam's own steps on 2025, all seen before"""
 import glob, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); ARGS = sys.argv[1:]; sys.path[:0] = [os.path.join(HERE, "..", "proj_dec28"), os.path.join(HERE, "..")]; sys.argv = ["cons.py", "check"]
 from stamp import stamp                     # noqa: E402
 import numpy as np, pandas as pd            # noqa: E402,E401
 import cons as C                            # noqa: E402
+JAN = "--jan" in ARGS; LAST = 2026 if JAN else 2025; C.W26 = 18 if JAN else C.W26
+HALF = .09                                  # the exam's first line: 2026's own gain is at least this, half of what 2022-2025 showed (0.18 with the hole mended). Filed Jan 1 2027 before any 2026 number with ESPN was scored (NUMBERS N325; power.py)
 NEW = ["es", "esgap", "has_es"]; YEARS = (2022, 2023, 2024, 2025)
 HOLE = .2                                   # a week where more than this share of the men Sleeper has at 4 or more stand at 0 with ESPN is a hole in the file, not a forecast. Hand-set after the run (Fable, Dec 31): 86% in 2023's Week 1, 1.7% at most in any other
 LATE = (1., 4.)                             # a late scratch: ESPN at 1 or under where Sleeper still has 4 or more. The result has to hold without them: they are news, not a better forecast
 
 
 def espn():
-    E = pd.concat([pd.read_csv(f, dtype={"espn_id": str}, usecols=["season", "week", "espn_id", "pos", "proj"]) for f in sorted(glob.glob(os.path.join(os.path.expanduser(os.environ["ESPN_DIR"]), "espn_proj_20*.csv.gz")))]); E = E[E.pos.isin(C.POS) & E.season.between(2018, 2025)]
+    E = pd.concat([pd.read_csv(f, dtype={"espn_id": str}, usecols=["season", "week", "espn_id", "pos", "proj"]) for f in sorted(glob.glob(os.path.join(os.path.expanduser(os.environ["ESPN_DIR"]), "espn_proj_20*.csv.gz")))]); E = E[E.pos.isin(C.POS) & E.season.between(2018, LAST)]
     I = pd.read_csv(os.path.join(os.path.expanduser(os.environ["RAW_DIR"]), "db_playerids.csv"), low_memory=False)[["gsis_id", "espn_id"]].dropna(); I["espn_id"] = pd.to_numeric(I.espn_id, errors="coerce"); I = I.dropna(); I["espn_id"] = I.espn_id.astype(int).astype(str); I = I.drop_duplicates("espn_id").drop_duplicates("gsis_id")
     E = E.merge(I, on="espn_id").rename(columns={"gsis_id": "player_id", "proj": "es_raw"}); E["player_id"] = E.player_id.astype(object); assert not E.duplicated(["season", "week", "player_id"]).any(); return E[["season", "week", "player_id", "es_raw"]]
 
 
 def rows():
-    G, F = C.rows(); G = G[G.season <= 2025].reset_index(drop=True); n = len(G); G = G.merge(espn(), on=["season", "week", "player_id"], how="left"); assert len(G) == n; return put(G), F
+    G, F = C.rows(); G = G[G.season <= LAST].reset_index(drop=True); n = len(G); G = G.merge(espn(), on=["season", "week", "player_id"], how="left"); assert len(G) == n; return put(G), F
 def holes(G): q = G[(G.sl >= LATE[1]) & G.es_raw.notna()]; z = (q.es_raw <= 0).groupby([q.season, q.week]).mean(); return z[z > HOLE]
 def mended(G): h = set(holes(G).index); G = G.copy(); G.loc[[k in h for k in zip(G.season, G.week)], "es_raw"] = np.nan; return put(G)      # a hole is no number, as the form has it for any man without one
 def put(G): G = G.copy(); G["has_es"] = G.es_raw.notna() * 1.0; G["es"] = G.es_raw.fillna(G.sl); G["esgap"] = G.es - G.sl; return G
+
+
+def full(G, games, season, gone=()):
+    """stops unless every game of the season is over, every team that played in a week has rows in it, and those rows hold the experts' ranks, the team context and ESPN's number: each falls back without a word where it is missing. gone: the weeks that are a hole in ESPN's file"""
+    g = games[(games.season == season) & (games.game_type == "REG")]; N = G[G.season == season]; assert len(g) == 272 and g.home_score.notna().all(), f"{len(g)} games in the schedule file, {int(g.home_score.isna().sum())} without a score"; tm = "team" if "team" in N else "recent_team"
+    for w in range(1, 19): miss = (set(g[g.week == w].home_team) | set(g[g.week == w].away_team)) - set(N[N.week == w][tm]); assert not miss, f"Week {w}: no rows for {sorted(miss)}"
+    for nm, ok, least, to in (("an experts' rank", N.ecr.notna(), .7, range(2, 18)), ("team context", N[C.TC.NEW].notna().all(axis=1), .99, range(1, 19)), ("an ESPN number", N.has_es > 0, .9, range(1, 19))):
+        s = ok.groupby(N.week).mean(); low = [w for w in to if s.get(w, 0) < least and not (nm == "an ESPN number" and (season, w) in gone)]; assert not low, f"Weeks {low}: too few men with {nm} ({', '.join(f'{s.get(w, 0):.0%}' for w in low)})"
+
+
+def exam(G, F, S, say=print):
+    """the exam's lines on season S by itself, fitted on the seasons before it. G: the hole already read as no number"""
+    R = season(G, S, F).reset_index(drop=True); d, lo, hi, _, _ = gap(R, "new", "now"); a, b, k = pairs(R, "new", "now"); g = lambda q: q.assign(wk=q.week); bad = []
+    say(f"{S}, Weeks {R.week.min()}-{R.week.max()}, {len(R)} games: squared error {((R.now - R.ppr) ** 2).mean():.2f} to {((R.new - R.ppr) ** 2).mean():.2f}, {d:+.3f} [95% {lo:+.3f}, {hi:+.3f}]; close calls right {b:.2f} to {a:.2f} in 100 ({k})")
+    W = np.array([(lambda z: (z[0] * z[2], z[1] * z[2], z[2]))(pairs(q.reset_index(drop=True), "new", "now")) for _, q in R.groupby("week")]); i = np.random.default_rng(24).integers(0, len(W), (2000, len(W))); c = (W[i, 0] - W[i, 1]).sum(1) / W[i, 2].sum(1); cl, ch = np.quantile(c, [.025, .975])
+    for p in C.POS: q = R[R.position == p].reset_index(drop=True); e, l, u, _, _ = gap(q, "new", "now"); x, y, _ = pairs(q, "new", "now"); bad.append(l > 0); say(f"  {p} ({len(q)}): {e:+.3f} [{l:+.3f}, {u:+.3f}]; close calls {y:.2f} to {x:.2f}")
+    late = (R.es_raw <= LATE[0]) & (R.sl >= LATE[1]); e, l, u, _, _ = gap(R[~late].reset_index(drop=True), "new", "now"); say(f"  without {int(late.sum())} late scratches: {e:+.3f} [{l:+.3f}, {u:+.3f}]")
+    r = {f"its gain is {HALF} or more": d <= -HALF, f"close calls not shown worse ({a - b:+.2f} [{cl:+.2f}, {ch:+.2f}])": ch >= 0, "no position shown worse": not any(bad), "a gain without the late scratches": e < 0}; say("  " + "; ".join(f"{x}: {'yes' if y else 'NO'}" for x, y in r.items())); return all(r.values())
 
 
 def season(G, S, F):
@@ -45,7 +66,19 @@ def verdict(R, say=print):
 
 
 if __name__ == "__main__":
+    if JAN and ARGS[0] == "--jan":
+        import contextlib, subprocess; from season_final import BUILD, once, require_final; raw = os.path.expanduser(os.environ["RAW_DIR"]); games = require_final(os.path.join(raw, "games.csv"), BUILD); files = ["PLAN.md", "lab.py"]; assert not subprocess.run(["git", "-C", HERE, "status", "--porcelain", "--", *files], capture_output=True, text=True).stdout.strip(), "commit the plan and the code first"
+        with once(os.path.join(HERE, "out", "jan.txt"), raw): print(stamp(__file__)); G, F = rows(); gone = set(holes(G).index); G = mended(G); full(G, games, 2026, gone); print("THE EXAM: " + ("PASS" if exam(G, F, 2026) else "no pass"))
+        sys.exit()
     print(stamp(__file__)); G, F = rows()
+    if ARGS[0] == "--practice":
+        games = pd.read_csv(os.path.join(os.path.expanduser(os.environ["RAW_DIR"]), "games.csv"), low_memory=False); H = mended(G); full(H, games, 2025); print("PRACTICE on 2025, all seen before: no verdict"); exam(H, F, 2025)
+        at = lambda *w: (H.season == 2025) & H.week.isin(w)
+        for what, bad, g in (("a game not over", H, games.assign(home_score=games.home_score.where(~((games.season == 2025) & (games.week == 18))))), ("the rows cut at Week 15", H[~at(16, 17, 18)], games), ("old experts' ranks", H.assign(ecr=H.ecr.where(~at(17))), games), ("old team context", H.assign(**{C.TC.NEW[0]: H[C.TC.NEW[0]].where(~at(18))}), games), ("no ESPN file for two weeks", put(H.assign(es_raw=H.es_raw.where(~at(17, 18)))), games)):
+            try: full(bad, g, 2025)
+            except AssertionError as e: print(f"{what}: stops ({str(e)[:70]})")
+            else: raise SystemExit(f"{what} got through")
+        sys.exit()
     if ARGS[0] == "--check":
         print("games with a Sleeper number, and how many have an ESPN number (no result is read here)"); g = G.groupby(["season", "position"]).has_es.agg(["size", "mean"]).unstack(); print((g["mean"] * 100).round(1).to_string()); print(g["size"].to_string())
         x = G[G.has_es > 0]; print(f"ESPN and Sleeper: correlation {x.es.corr(x.sl):.3f}, {(x.es - x.sl).abs().mean():.2f} points apart on average; late scratches {int(((x.es_raw <= LATE[0]) & (x.sl >= LATE[1])).sum())}"); z = holes(G); print("weeks ESPN's file has no numbers for (0 for men Sleeper has at 4 or more): " + (", ".join(f"{y} Week {w} ({v:.0%})" for (y, w), v in z.items()) or "none")); sys.exit()

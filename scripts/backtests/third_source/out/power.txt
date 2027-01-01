@@ -1,0 +1,5 @@
+whole: 0.390625 51456.0
+gain as seen lines: [0.822 0.912 0.835 0.997 0.992 0.995] | as filed (1,3,5,6): 0.717 | amended (2,4,5,6): 0.908
+half the gain lines: [0.31  0.553 0.663 0.995 0.96  0.932] | as filed (1,3,5,6): 0.262 | amended (2,4,5,6): 0.548
+no gain lines: [0.048 0.107 0.498 0.957 0.827 0.495] | as filed (1,3,5,6): 0.035 | amended (2,4,5,6): 0.102
+as bad as it seemed good lines: [0.    0.    0.162 0.782 0.19  0.007] | as filed (1,3,5,6): 0.0 | amended (2,4,5,6): 0.0
