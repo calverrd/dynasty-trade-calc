@@ -12,6 +12,8 @@
 Usage: python3 tests/proj/test_mix_cons.py
 """
 import ast, contextlib, io, json, os, sys, tempfile, unittest
+from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "scripts", "proj"))
@@ -31,7 +33,7 @@ def quiet(f, *a, **k):
 
 def builder(*names, **ns):
     """functions out of build_proj.py without running the script (it reads sys.argv and downloads on import)"""
-    ns = {"pd": pd, "np": np, "os": os, "json": json, **ns}
+    ns = {"pd": pd, "np": np, "os": os, "json": json, "tempfile": tempfile, **ns}
     for n in ast.parse(SRC).body:
         if isinstance(n, ast.FunctionDef) and n.name in names: exec(compile(ast.Module([n], []), n.name, "exec"), ns)
     return ns
@@ -189,12 +191,12 @@ class Build(unittest.TestCase):
             quiet(ns["snapshot"], {**doc, "built": "b3", "wx": None, "mix": None}, None, self.feed, None)
             with open(os.path.join(d, "projlog", "2026-w17.json")) as fh: log = json.load(fh)
         import wx
-        self.assertEqual(log["fields"][8:], ["shown_ppr", "consensus_ppr", "shown_no_ranks_ppr"]); s1, s2, s3 = log["snaps"]; k = wx.of(wxd, "AAA", "WR"); self.assertLess(k, 1)
+        self.assertEqual(log["fields"][8:], ["shown_ppr", "ranks_in", "shown_no_ranks_ppr"]); s1, s2, s3 = log["snaps"]; k = wx.of(wxd, "AAA", "WR"); self.assertLess(k, 1)
         for r in D.itertuples():
             row = s1["p"][r.sid]; self.assertEqual(len(row), 11); self.assertEqual(row[8], round(r.shown * k, 2)); self.assertEqual(row[10], round(r.no_ranks * k, 2))
             self.assertEqual(s2["p"][r.sid][10], s2["p"][r.sid][8])       # a frame with no such column (an older caller): the shown number
             self.assertEqual(len(s3["p"][r.sid]), 8)                      # no mix this run: the row as it always was
-        self.assertTrue(any(s1["p"][s][10] != s1["p"][s][8] for s in s1["p"])); self.assertIsNone(s1["p"]["5"][9])
+        self.assertTrue(any(s1["p"][s][10] != s1["p"][s][8] for s in s1["p"])); self.assertEqual([s1["p"][str(i)][9] for i in range(6)], [1] * 5 + [None])   # whether he was ranked, never where
         self.assertEqual(s1["p"]["77"], [None, None, 3.0, None, "", "BBB", "WR", None, None, None, None])   # a player the mix has no row for: still 11 fields, the last three blank
         self.assertEqual((s1["model"]["mix"], s3["model"]["mix"]), (info["form"], None))
 
@@ -278,6 +280,55 @@ class MissedPractice(unittest.TestCase):
         """The set starts empty, is filled from the same report as the rest of the injuries, reaches build_mix, and a failure leaves it empty."""
         self.assertEqual(SRC.count("missed_prac: set = set()"), 1); self.assertEqual(SRC.count("missed_prac = MX0.missed_last_practice(inj, cur, wk)"), 1); self.assertEqual(SRC.count("missed=missed_prac)"), 1)
         i = SRC.index("missed_prac = MX0"); self.assertLess(SRC.rindex("try:", 0, i), i); self.assertIn("except Exception", SRC[i:i + 120])
+
+
+class NothingGivesARankAway(unittest.TestCase):
+    """(Jan 1 2027, owner: no expert's rank in the public repo; Fable's check 37) a made-up list of 96 receivers goes through the real reader, the real mix and the real log. Nothing the run writes or prints may
+    hold a rank, or stand in the same order as the ranks: a number worked out from the rank alone can be turned back into it. The log's "consensus_ppr" was one until this day."""
+    def run_it(self, d, src=SRC):
+        rng = np.random.default_rng(5); n = 96; kick = datetime.now(timezone.utc) + timedelta(days=2); day = kick.astimezone(ZoneInfo("America/New_York")).strftime("%Y-%m-%d")
+        ecr = np.round(np.sort(rng.uniform(1, 110, n)) + np.linspace(.001, .004, n), 4); rng.shuffle(ecr)
+        text = "pos,player_name,team,fantasypros_id,rank,ecr,sd,best,worst,player_opponent,player_game_kickoff_ts,r2p_pts,scrape_date\n" + "".join(
+            f"WR,Made Up {i},AAA,{9000 + i},{int((ecr < e).sum()) + 1},{e},2.5,1,200,at BBB,{kick.timestamp()},9.9,2026-12-31\n" for i, e in enumerate(ecr))
+        raw = os.path.join(d, "raw"); os.makedirs(raw); open(os.path.join(raw, "games.csv"), "w").write(f"game_type,season,week,gameday,home_team,away_team\nREG,2026,17,{day},BBB,AAA\n")
+        open(os.path.join(raw, "fp_latest_weekly.csv"), "w").write(text); got = []
+        def get(url, name, optional=False, fresh=False): p = os.path.join(raw, name); open(p, "w").write(text); got.append(p); return p
+        keep = [x for x in ast.parse(src).body if (isinstance(x, ast.FunctionDef) and x.name in ("consensus_ranks", "build_mix", "snapshot", "write_json_atomic")) or (isinstance(x, ast.Assign) and getattr(x.targets[0], "id", "") in ("RULED_OUT", "QB6"))]
+        ns = {"pd": pd, "np": np, "os": os, "json": json, "tempfile": tempfile, "RAW": raw, "get": get, "OUT": os.path.join(d, "proj.json"), "MIX_ON": True, "CONSENSUS_ON": True, "TEAM_FIX": {}, "BLEND": BLEND, "SL_STATUS_SID": {}, "FIRST_TRAIN": 2013}
+        exec(compile(ast.Module(keep, []), "build", "exec"), ns); ids = pd.DataFrame({"fantasypros_id": [9000 + i for i in range(n)], "sleeper_id": list(range(n))})
+        need = [c for c in MX.load_model(MX.MODEL_TEAM_CONS)["features"] if c not in MX.OWN]; sl = np.round(rng.uniform(3, 18, n), 2); ours = np.round(rng.uniform(3, 18, n), 2)
+        t = pd.DataFrame({c: rng.uniform(0, 5, n) for c in need}).assign(sleeper_id=[str(i) for i in range(n)], position="WR", proj=ours)
+        feed = [{"player_id": str(i), "team": "AAA", "stats": {"pts_ppr": float(sl[i])}, "player": {"position": "WR"}} for i in range(n)]
+        (D, info), a = quiet(ns["build_mix"], t, feed, None, ids, 2026, 17, {"AAA"}, team=True); self.assertEqual(info["ranked"], n, a)
+        # an older run in this week's log, from before the change: put right when the next run adds to it
+        os.makedirs(os.path.join(d, "projlog")); open(os.path.join(d, "projlog", "2026-w17.json"), "w").write(json.dumps({"season": 2026, "week": 17, "blend": {}, "fields": [], "snaps": [{"run": "b0", "p": {str(i): [None] * 8 + [1.0, 20 - ecr[i] / 9, 1.0] for i in range(n)}}]}))
+        _, b = quiet(ns["snapshot"], {"season": 2026, "week": 17, "built": "b1", "teams": ["AAA"], "blend": {}, "p": {str(i): [float(ours[i])] for i in range(n)}, "mix": info}, None, feed, D)
+        return ecr, got, a + b
+
+    def give_away(self, d, ecr, said):
+        bad = [f"{e} in the log" for e in ecr if str(e) in said]; n = len(ecr); place = ecr.argsort().argsort()
+        for at, _, names in os.walk(d):
+            for f in names:
+                if f == "games.csv": continue
+                s = open(os.path.join(at, f)).read(); bad += [f"{f}: a rank" for e in ecr if str(e) in s]
+                if not f.endswith(".json"): bad += [f"{f}: a file of its own"] * ("Made Up" in s); continue
+                for sn in json.loads(s)["snaps"]:
+                    for k in range(max(map(len, sn["p"].values()))):
+                        v = np.array([x if isinstance(x := (sn["p"][str(i)] + [None] * 12)[k], (int, float)) else np.nan for i in range(n)], float)
+                        if np.isfinite(v).sum() > n / 2 and np.nanstd(v) > 0 and abs(np.corrcoef(pd.Series(v).rank(), place)[0, 1]) > .97: bad.append(f"{f} {sn['run']}: field {k + 1} stands in the ranks' order")
+        return sorted(set(bad))
+
+    def test_the_morning_build(self):
+        with tempfile.TemporaryDirectory() as d:
+            ecr, got, said = self.run_it(d); self.assertEqual(self.give_away(d, ecr, said), [])
+            self.assertEqual(len(got), 1); self.assertFalse(os.path.exists(got[0])); self.assertEqual(os.listdir(os.path.join(d, "raw")), ["games.csv"])   # the list, and a copy an older run left where GitHub keeps files
+
+    def test_it_sees_each_way_out(self):
+        for name, a, b in (("the points from the rank alone", "None if pd.isna(r.consensus) else 1,", "None if pd.isna(r.consensus) else round(float(r.consensus), 2),"), ("an older run left as it was", "                r[9] = 1\n", "                pass\n"),
+                           ("the list kept in RAW", 'os.path.join(tmp, "list.csv")', '"list.csv"'), ("the older copy left", "            os.remove(old)", "            pass"),
+                           ("the ranks printed", 'print(f"  consensus ranks: list is for {key}', 'print(got); print(f"  consensus ranks: list is for {key}')):
+            self.assertEqual(SRC.count(a), 1, name)
+            with tempfile.TemporaryDirectory() as d: ecr, _, said = self.run_it(d, SRC.replace(a, b).replace("    for sn in log[\"snaps\"]:", "    for sn in log[\"snaps\"][:0]:" if name.startswith("the points") else "    for sn in log[\"snaps\"]:")); self.assertTrue(self.give_away(d, ecr, said), name)
 
 
 class Switch(unittest.TestCase):

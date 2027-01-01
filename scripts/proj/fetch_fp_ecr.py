@@ -3,8 +3,9 @@
 (fp_latest_weekly.csv; the PPR pages for RB / WR / TE), for the morning's projections (build_proj.py, NUMBERS N237).
 
 It keeps nothing. Until Jan 1 2027 it also saved each week's ranks to data/ecrlog, four times a week, to grade our numbers against them; the owner had
-that taken out ("We should take them out of the public repo"). No rank may be written to a file here, and tests/proj/test_fetch_fp_ecr.py looks
-through the repo's data for one. Our own weekly numbers, with and without the ranks heard, are in data/projlog.
+that taken out ("We should take them out of the public repo"). No rank may be written to a file here, nor a number worked out from the rank alone (the
+projection log held one until that day): tests/proj/test_fetch_fp_ecr.py looks through the repo's data, and tests/proj/test_mix_cons.py sends a made-up list
+through the morning build and searches what it writes and prints. Our own weekly numbers, with and without the ranks heard, are in data/projlog.
 """
 from __future__ import annotations
 
