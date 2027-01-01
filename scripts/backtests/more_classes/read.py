@@ -30,7 +30,11 @@ def prospects(N):
         for c in c_:
             oth = c_[c_ != c]; q = yr == c
             for s in SHARE:
-                for j in range(1 if s == 1 else N): a = np.isin(yr, oth if s == 1 else rng.choice(oth, int(round(s * len(oth))), replace=False)); P = L.odds(p, B[a], B[q], "two", m); O.append(pd.DataFrame(dict(pos=p, yr=c, share=s, draw=j, err=X.ll(Y[q], P).mean(1), score=P @ w, y=B.best_two.values[q])))
+                for j in range(1 if s == 1 else N):
+                    while True:      # a half without one hit at the top mark can't be fitted: drawn again
+                        a = np.isin(yr, oth if s == 1 else rng.choice(oth, int(round(s * len(oth))), replace=False))
+                        if Y[a].any(0).all(): break
+                    P = L.odds(p, B[a], B[q], "two", m); O.append(pd.DataFrame(dict(pos=p, yr=c, share=s, draw=j, err=X.ll(Y[q], P).mean(1), score=P @ w, y=B.best_two.values[q])))
     return pd.concat(O)
 
 
