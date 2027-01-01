@@ -7,6 +7,7 @@ on the same men, every class or season by fits that never saw it. All of these c
 guide A's scores are private and aren't here.
   `two` (Jan 1 2027, filed before its run): Rookies 2.0 against the plainest model that knows what ours knows, one logistic fit a mark on his draft slot (log) and his points a game as a rookie, each class by a fit without it. Fable: a rival that hasn't seen the rookie
   year can hardly win. It's the headline rival of the locked picks (challenge/score.py `ladder`), so this says beforehand what ours has been worth against it: the order, and the error of the six odds (squared error and log loss). Nothing is picked from it
+  `two 4`, `two 8`, `two 12` (the same night, filed before their run): the same after that many of his team's games, both sides knowing only what had happened by then. At the season's end ours is hardly ahead; early on, a few games say little and ours knows how much to trust them, so if the model earns its keep it should be there
 usage: PYTHONPATH=~/jan_practice/nonet RAW_DIR=~/dec22_raw LAB_DIR=~/dec22_lab SL=~/proj_lab/sl REPO=~/proj_lab/repo python3 board.py {models|weekly|two} > NAME.txt"""
 import os, sys, warnings
 import numpy as np, pandas as pd
@@ -27,13 +28,13 @@ def table(name, S):      # S: {pos: (result, class, {name: score})}, ours first
         P = {k: [pairs(np.asarray(S[p][2][k], float), np.asarray(S[p][0], float), np.asarray(S[p][1]), np.ones(len(S[p][0]), bool)) for p in ps] for k in ks}; r = against(P[ks[0]], P[ks[0]]); print(f"  {lab} ({sum(len(S[p][0]) for p in ps)}): ours {100 * r['now']:.1f}"); [row(k, P[ks[0]], P[k]) for k in ks[1:]]
 
 
-def rookies():
+def rookies(at=None):
     """Rookies 2.0's odds at the end of the rookie year, each class of 2011-2022 by fits without it: ceiling/read.py's own lines"""
     out = {}
     for pos, S in F.SPEC.items():
         R, W = G.load(pos); D0, _ = L.frame(pos); keep = pd.MultiIndex.from_frame(D0[["yr", "pick"]]); R, W = (x[(x.yr <= G.LAST) & pd.MultiIndex.from_frame(x[["yr", "pick"]]).isin(keep)].reset_index(drop=True) for x in (R, W)); know = future(pos, R)[1]; pr = A.draft_day(pos, R)
-        D = A.season(R, W, S, [0, 4, 8, 12, F.FINAL]); var = A.spread(W, R, S); yr = R.yr.values; O = np.full((len(R), 6), np.nan); E = D[D.k == F.FINAL].set_index("i")
-        for c in np.unique(yr[~np.isnan(know)]): f, *_ = A.blend(D, pr[c], var, know, yr, S, (c,), pos); q = D[(D.k == F.FINAL) & (yr[D.i.values] == c)]; O[q.i.values] = f(q, pr[c], True)[0]
+        D = A.season(R, W, S, [0, 4, 8, 12, F.FINAL]); var = A.spread(W, R, S); yr = R.yr.values; O = np.full((len(R), 6), np.nan); K = at or F.FINAL; assert K in (4, 8, 12, F.FINAL); E = D[D.k == K].set_index("i")
+        for c in np.unique(yr[~np.isnan(know)]): f, *_ = A.blend(D, pr[c], var, know, yr, S, (c,), pos); q = D[(D.k == K) & (yr[D.i.values] == c)]; O[q.i.values] = f(q, pr[c], True)[0]
         g = ~np.isnan(know); o = np.r_[S["rungs"][0], np.diff(S["rungs"])]; T = R.assign(pos=pos, **{f"o{j + 1}": O[:, j] for j in range(6)}, odds=O @ o, know=know, ppg=(E.pts / E.n.where(E.n > 0)).reindex(range(len(R))).fillna(0).values)[g].reset_index(drop=True); out[pos] = T
     return out
 
@@ -45,13 +46,13 @@ def load():
 
 
 def two():
-    load(); sys.path.insert(0, os.path.join(BT, "challenge")); import score as C; T, S, out = rookies(), {}, []
+    load(); sys.path.insert(0, os.path.join(BT, "challenge")); import score as C; AT = int(ARGS[2]) if ARGS[2:] else None; T, S, out = rookies(AT), {}, []
     for p, q in T.items():
         m = list(C.MARKS[p]); assert m == list(F.SPEC[p]["rungs"]); X = np.c_[np.log(q.pick.values.astype(float)), q.ppg.values]; y = q.know.values; yr = q.yr.values; P, Z = (np.full((len(q), 6), np.nan) for _ in "ab")
         for c in np.unique(yr): a, b = yr != c, yr == c; P[b] = np.array(C.ladder(X[a], y[a], X[b], p)).T; Z[b] = np.array(C.ladder(X[a][:, :1], y[a], X[b][:, :1], p)).T
         S[p] = (y, yr, {"ours": q.odds.values, "slot and points a game": P.sum(1), "rookie points a game": q.ppg.values, "draft order": -q.pick.values.astype(float)}); H = (y[:, None] >= np.array(m)[None] - 1e-9).astype(float); O = q[[f"o{j}" for j in range(1, 7)]].values
         f = lambda V: np.clip(V, .005, .995); ll = lambda V: -(H * np.log(f(V)) + (1 - H) * np.log(1 - f(V))).mean(1); out.append(pd.DataFrame(dict(pos=p, yr=yr, **{f"{k}_{w}": v for k, V in (("ours", O), ("plain", P), ("slot", Z)) for w, v in (("sq", ((V - H) ** 2).mean(1)), ("ll", ll(V)))})))
-    table(f"Rookies 2.0 at the end of the rookie year, classes 2011-{LEARN}, best two seasons of Years 2-4 (a quarterback's best one)", S); D = pd.concat(out); ys = np.unique(D.yr); g = np.random.default_rng(11); W = g.integers(0, len(ys), (4000, len(ys)))
+    table(f"Rookies 2.0 {f'after {AT} of his team games' if AT else 'at the end of the rookie year'}, classes 2011-{LEARN}, best two seasons of Years 2-4 (a quarterback's best one)", S); D = pd.concat(out); ys = np.unique(D.yr); g = np.random.default_rng(11); W = g.integers(0, len(ys), (4000, len(ys)))
     print("\nError of the six odds, the average man (lower is better); ours less theirs, 95% range by drawing classes")
     for lab, d in [("all four", D), *((p, D[D.pos == p]) for p in POS)]:
         for w, nm in (("sq", "squared error"), ("ll", "log loss")):
