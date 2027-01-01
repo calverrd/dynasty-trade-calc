@@ -49,6 +49,8 @@ KEEP = [
     ("bucket-explorer.html", "TE: 12+ only (too few 17+ seasons to model)", "the older usage model in Compare, on its own marks"),
     ("bucket-explorer.html", "2011-24 TEs at 20%+: 11% reached 17+ PPG", "a tested record, on the mark it was counted with"),
     ("bucket-explorer.html", "Every 17+ PPG TE since 2011 had 17%+", "a tested record, on the mark it was counted with"),
+    ("index.html", "10 of 27 Konami QBs had a 20+ season", "a tested record (J160, NUMBERS.md N348), on the marks it was counted with"),
+    ("bucket-explorer.html", "13 of 27 Konami QBs had a 16+ season", "a tested record (J160, NUMBERS.md N348), on the marks it was counted with"),
     ("report.html", "const SM_SAT = {", "how many backups were counted"),
     ("bucket-explorer.html", "const ELITE_LBL = {", "the older usage model in Compare, on its own marks"),
     ("bucket-explorer.html", "const ELT = {", "draft-slot history in Compare: counts made on these marks"),
