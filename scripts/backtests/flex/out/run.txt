@@ -1,0 +1,11 @@
+stamp: plan flex/PLAN.md sha256 cded28149e65, commit a13fdb8e at 2027-01-01T03:39:02-06:00; script sha256 d0326e7d95c6; run started 2027-01-01T03:39:03-06:00
+9761 men at 6+ on both numbers, 2022-2025: WR 4998, RB 3119, TE 1644
+across positions: 204,592 pairs, right in 100: ours 57.3, Sleeper 56.5; ours less Sleeper +0.84 [+0.50, +1.17]; 2022-2025 +0.76 +1.23 +1.07 +0.30
+inside a position: 132,600 pairs, right in 100: ours 57.2, Sleeper 56.2; ours less Sleeper +0.94 [+0.56, +1.33]; 2022-2025 +0.73 +1.64 +1.16 +0.19
+What each position scored at the same number (points less ours | points less Sleeper's), men
+  6-9: RB -0.24 (747) | +0.14; WR -0.20 (1599) | -0.01; TE +0.28 (853) | +0.21
+  9-12: RB +0.35 (808) | +0.29; WR -0.09 (1452) | -0.43; TE +0.31 (562) | -0.06
+  12-16: RB +0.17 (1024) | +0.29; WR -0.07 (1444) | -0.24; TE +0.23 (200) | +0.26
+a quarterback against one of the three: 102,633 pairs, ours 57.4, Sleeper 56.6; +0.75 [+0.18, +1.34]; 2022-2025 +1.53 +0.64 +0.71 +0.19
+  quarterbacks, points less ours: 9-13 +0.29 (446); 13-17 +0.11 (926); 17-25 -0.41 (774)
+by season, points less ours at 6 to 16: RB -0.24 +0.36 +0.43 -0.12; WR -0.43 +0.17 +0.31 -0.56; TE -0.40 +0.56 +0.48 +0.44
