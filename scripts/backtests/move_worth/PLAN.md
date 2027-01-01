@@ -30,3 +30,5 @@ Filed Jan 1 2027 with its code, before the run. Builder: Opus 5.6.
 | men who went from one team to another | 1.14 [1.04, 1.24] | 0.84, 0.94, 1.33, 1.35, 1.20 |
 
 Better lineups after trades 0.98, worse ones 1.22: a team that sells also scores a little less than its lineup says. By size, projected and brought: +4.9 / +5.3, +11.2 / +9.6, -5.1 / -7.2, -13.2 / -16.0. **A trade counts in full or nearly**, not at 0.57, so the redraft site's playoff swing for a trade is about half of what it should be. The League tab already adds a trade in full, on market prices. Nothing changes on this alone: J149 asks it on new leagues with the rule filed first.
+
+**Asked again on 1,179 new leagues (J149, `fresh_leagues/`): a trade counts in full**, 1.10 [1.03, 1.18].

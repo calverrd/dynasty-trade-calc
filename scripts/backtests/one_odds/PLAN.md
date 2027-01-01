@@ -46,3 +46,5 @@ The League tab takes each team's strength as known; the redraft formula draws it
 3. **"That is the fix" is wrong.** Drawing each team's strength anew is worth 0.3%; the rest is how the redraft formula weighs the lineup. Most of the gain is early: 2% after Week 4, nothing by Week 12.
 
 The collector now leaves such leagues out and the self-test plants four. J149 (`fresh_leagues/`) asks again on new leagues.
+
+**Asked again on 1,179 new leagues (J149, `fresh_leagues/`): holds**, -0.0011 [-0.0015, -0.0007], 1.2% better, 5 of 5 seasons.

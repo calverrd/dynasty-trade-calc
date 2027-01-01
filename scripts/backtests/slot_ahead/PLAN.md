@@ -44,3 +44,5 @@ Better in 5 of 5 seasons in both looks; the five seasons alone leave 0 far away.
 **What it doesn't say:** what managers pay for those picks; Max PF leagues, lotteries and division leagues; the order among playoff teams, which goes by when they lose.
 
 **Nothing ships now.** It goes in with J143's odds, on the owner's say, before September 2027: from Week 1 to the end of the regular season this year's picks are priced at the played-out place and named "about 1.05".
+
+**Asked again on 1,179 new leagues (J149, `fresh_leagues/`): holds**, 334 points against 383 after Weeks 4 to 12, 554 against 642 after Weeks 1 to 3, every season and every week.
