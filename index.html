@@ -12709,7 +12709,7 @@
         ...MF.TIERS.map((t, i) => { const x = MF.across('prospect', t); return [t, MF.tones('key')[t], i ? `${x[0].toUpperCase()}${x.slice(1)}.` : `Prospect Models: ${x.replace(/( \(|$)/, ' odds of a big season$1')}.`]; }),
         [['A', 'B', 'C', 'D'].map(t => [t, Y2_TIER[t]]), null, `${mf('rookie.yr')} season-end tiers: ${mf('rookie.tiers')}.`],
         ['thin', 'text-[#5d6672] dark:text-[#98a2ae]', 'Rookies: 5 or fewer games played, too few to tier.'],
-        [[['Konami', PMN_QTY.Konami], ['Scramble', PMN_QTY.Scramble], ['Pocket', PMN_QTY.Pocket]], null, 'QB type, from his college rushing-yard share (final season, sacks taken out): Konami 25%+, Scramble 12–25%, Pocket under 12%. Groups for comparing like with like (about the lower half, the middle and the top fifth of drafted QBs); they don\'t change the odds.']
+        [[['Konami', PMN_QTY.Konami], ['Scramble', PMN_QTY.Scramble], ['Pocket', PMN_QTY.Pocket]], null, 'QB type, from his college rushing-yard share (final season, sacks taken out): Konami 25%+, Scramble 12–25%, Pocket under 12%. Groups for comparing like with like (about the lower half, the middle and the top fifth of drafted QBs); they don\'t change the odds, which count his running already. Drafted 2011–2023, by Year 3: 10 of 27 Konami QBs had a 20+ season where their draft spots alone said 6 or 7, 14 of 46 Scramble (12) and 6 of 77 Pocket (12). Running lifts the floor as much as the ceiling, but from week to week a runner is no safer than a passer who scores the same.']
       ]],
       ['Values, trades and league', [
         ['Amber split', 'bg-amber-400/20 text-amber-800 dark:text-amber-300', 'KTC (crowd) higher than FantasyCalc.'],
