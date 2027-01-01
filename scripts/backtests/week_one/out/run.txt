@@ -1,0 +1,27 @@
+stamp: plan week_one/PLAN.md sha256 271783b219b0, commit c21f82e1 at 2026-12-31T22:51:26-06:00; script sha256 f9827a407979; run started 2026-12-31T22:51:31-06:00
+picks 1-200, 1508 men, summers 2018-2026, results Weeks 1-15, PPR, against what his position at his price gave
+
+PART 1. What the first week's number says beyond the price and today's call (correlation within position)
+  by summer: 2018 +0.114 2019 +0.063 2020 -0.095 2021 -0.017 2022 +0.123 2023 +0.147 2024 +0.109 2025 +0.101 2026 +0.105
+  well over what his price is given (1 standard deviation or more): 169 men, +0.50 a week against the price, beat it 49.7%, flopped 21.3%
+  in between: 1022 men, +0.12 a week against the price, beat it 47.7%, flopped 22.6%
+  well under: 187 men, -0.72 a week against the price, beat it 37.4%, flopped 32.1%
+  QB alone: +0.120, 7 of 9
+  RB alone: +0.085, 7 of 9
+  WR alone: +0.059, 6 of 9
+  TE alone: +0.055, 5 of 9
+  no number: 130 men, -0.82 a week against the price (they get no sign)
+
+PART 2. Both signs in the call, weighed on the summers before
+  by summer, now to new: 2021 +0.154 to +0.159 2022 +0.212 to +0.197 2023 +0.280 to +0.294 2024 +0.065 to +0.109 2025 +0.232 to +0.258 2026 +0.076 to +0.120
+  weights (first week, summer move), points a week for a standard deviation: 2021 -0.11/0.10 2022 -0.10/0.11 2023 -0.01/0.12 2024 0.07/0.14 2025 0.10/0.18 2026 0.12/0.18
+
+THE RULES
+part 1: PASSES
+  1 says something beyond the price and the call: +0.072 [97.5% +0.000, +0.144]: holds
+  2 that way in 7 or more of 9 summers (7): holds
+  3 still there without the men on Week 1's injury report: +0.070: holds
+part 2: DOES NOT PASS
+  1 the call lines up better with the results: +0.170 to +0.190, +0.020 [97.5% -0.010, +0.049]: FAILS
+  2 in 5 or more of 6 summers (5): holds
+  3 Targets and Avoids right at least as often: 155 of 267 (58.1%) to 156 of 268 (58.2%): holds
