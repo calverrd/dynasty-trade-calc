@@ -14,3 +14,10 @@ where the experts disagree among themselves most (top fifth of `ecr_sd` at his p
 A kind is called a place where we lose only if the experts are closer with the whole 95% range on their side and in at least 3 of 4 seasons. With 31 kinds about one would do that by luck.
 
 Run: see `lab.py`'s head.
+
+## Result (Dec 31 2026, one run; `out/run.txt`): nowhere
+
+On the 17,924 ranked player-games our number is closer than the experts' by 1.40 in squared error [95% 1.19, 1.62], 4 of 4 seasons, and puts 58.9% of close pairs in the right order against 57.2%. **In none of the 31 kinds are the experts closer;** in every one the whole range is on our side, in at least 3 of 4 seasons.
+Where the two are 2 or more points apart (951 games) ours is the one to go by: when we are over them they come in 3.9 points low on average, when we are under them 2.7 high.
+Three things it doesn't say. The form was chosen on these same seasons, so the lead is a little flattered. The experts give ranks, and turning a rank into points is our curve; the pairs don't depend on it, the squared errors do. Games without a rank (Thursdays, Weeks 1 and 18) aren't here. Pairs inside a kind need both men to be of that kind, so most of those counts are small.
+No new form is filed from this: there is no weak spot to mend.
