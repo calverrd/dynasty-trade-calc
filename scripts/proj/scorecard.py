@@ -58,7 +58,7 @@ Weather in the shown number (Dec 23 2026, scripts/proj/wx.py): from the first ru
 the shown number beside the same number without it.
 
 Two more kept the same way (Dec 30 2026, JANUARY_PLAN step 0), because one January can't settle either; both get a verdict after the 2027 season:
-  - "ranks": the experts' ranks in the number (NUMBERS N237). Players with a rank, the shown number beside the same number with the ranks off (field 11, logged since Dec 28).
+  - "ranks": the experts' ranks in the number (NUMBERS N237). Players with a rank, the shown number beside the same number with the ranks off (field 11: kept Dec 28 2026 to Jan 1 2027, blank in the log since; the block shows only where it's filled).
   - "missed_practice": the point off a man who missed the last practice (N260). The men in the snapshot's "missed", the shown number beside the same number with the point back (its weather too).
     One cut to exactly 0 is left out: how much came off him isn't known.
 And a third, held with its source (Jan 1 2027, build_proj.ESPN_ON): "espn", every player of a run with ESPN's points in, the shown number beside the same number without them (field 13), and how many
