@@ -84,4 +84,6 @@ At the same average in his other starts a Konami man scores 1.7 points more that
 - **"7+ games" in Part A is wrong in the words:** the tab's best season for a quarterback counts years of 8+ games (`prospects_v3/qb_build_inputs.py`). Part A reads the tab's own file, so its numbers are the tab's. Parts B and C use 7+ as written. That is why 9 of 150 men differ (Watson's 2017, Locker's 2013 and seven others with exactly 7 games).
 - `after.py` (run after the result, a description): leaving out starts of under 20 plays, Konami's very bad weeks are 13 v 9 in 100 and no longer "shown". They come from the ordinary scorers among them (Mariota 25 in 100, Kizer 40, Dobbs 25), not from Allen, Jackson or Newton (2 to 4).
 - The selection in Part B: Konami men with seven other starts are 16 of the 27.
-
+- `arm_legs.py` (Jan 1 2027, after the result; the owner: "Konami have high ceilings but oftentimes can also be too dependent on their legs. Scramble can sometimes be the sweet spot."). A description; nothing is to be picked from it. Starts of Years 1 to 5, men with 7 or more:
+  Konami 15.1 points a start from throwing and 5.5 from running, Scramble 14.3 and 2.8, Pocket 13.6 and 1.5. Konami men with a 20+ season threw for 17.6 and ran for 6.0; the seven starters without one 11.5 and 4.8: the arm parts them, not the legs. In round 1, 8 of 10 Konami, 9 of 19 Scramble
+  and 5 of 12 Pocket reached 20; later 2 of 17, 5 of 27 and 1 of 65. The tab's odds, each class held out, had said 9.6, 12.3 and 8.1 in all against 10, 14 and 6, so nothing changes.

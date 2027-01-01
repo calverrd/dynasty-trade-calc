@@ -1,0 +1,31 @@
+stamp: plan qb_types/PLAN.md sha256 5241a2299d6b, commit f2a944ba at 2027-01-01T13:57:28-06:00; script sha256 000377fc4022; run started 2027-01-01T14:12:22-06:00
+Classes 2011-2023, 6-point passing touchdowns. Starts of Years 1 to 5, each man with 7+ starts counted once
+  Konami                              17 men,  753 starts | 20.6 a start = 15.1 throwing [90% 13.4, 16.8] + 5.5 running | adjusted yards a throw 6.9 [6.4, 7.4] | worth of 100 dropbacks +2.5 points [-2.2, +7.2]
+  Scramble                            26 men, 1235 starts | 17.1 a start = 14.3 throwing [90% 13.3, 15.4] + 2.8 running | adjusted yards a throw 6.5 [6.3, 6.8] | worth of 100 dropbacks -1.7 points [-4.7, +1.1]
+  Pocket                              32 men,  932 starts | 15.1 a start = 13.6 throwing [90% 12.6, 14.6] + 1.5 running | adjusted yards a throw 6.3 [6.0, 6.5] | worth of 100 dropbacks -4.2 points [-7.2, -1.2]
+The same, by what he became (best season of Years 1-3)
+  Konami, 20+ men                     10 men,  630 starts | 23.6 a start = 17.6 throwing [90% 15.9, 19.5] + 6.0 running | adjusted yards a throw 7.6 [7.3, 7.9] | worth of 100 dropbacks +9.2 points [+6.3, +12.7]
+  Konami, 16 to 20                     3 men,   75 starts | 17.2 a start = 12.0 throwing [90% nan, nan] + 5.2 running | adjusted yards a throw 6.2 [nan, nan] | worth of 100 dropbacks -5.5 points [+nan, +nan]
+  Konami, under 16                     4 men,   48 starts | 15.5 a start = 11.1 throwing [90% 8.9, 13.2] + 4.5 running | adjusted yards a throw 5.8 [4.7, 7.1] | worth of 100 dropbacks -8.3 points [-16.6, +0.8]
+  Scramble, 20+ men                   14 men,  910 starts | 19.3 a start = 16.3 throwing [90% 15.2, 17.4] + 3.0 running | adjusted yards a throw 7.0 [6.7, 7.3] | worth of 100 dropbacks +3.1 points [-0.0, +6.6]
+  Scramble, 16 to 20                   1 men,   41 starts | 14.4 a start = 11.9 throwing [90% nan, nan] + 2.5 running | adjusted yards a throw 5.6 [nan, nan] | worth of 100 dropbacks -12.8 points [+nan, +nan]
+  Scramble, under 16                  11 men,  284 starts | 14.6 a start = 12.0 throwing [90% 10.9, 13.3] + 2.5 running | adjusted yards a throw 6.0 [5.7, 6.4] | worth of 100 dropbacks -6.9 points [-10.5, -3.0]
+  Pocket, 20+ men                      6 men,  361 starts | 20.0 a start = 18.0 throwing [90% 16.9, 19.0] + 2.0 running | adjusted yards a throw 7.3 [7.1, 7.5] | worth of 100 dropbacks +6.9 points [+4.6, +9.2]
+  Pocket, 16 to 20                     4 men,  174 starts | 16.7 a start = 14.6 throwing [90% 13.1, 16.9] + 2.1 running | adjusted yards a throw 6.4 [6.1, 6.7] | worth of 100 dropbacks -1.7 points [-6.0, +2.6]
+  Pocket, under 16                    22 men,  397 starts | 13.5 a start = 12.2 throwing [90% 11.3, 13.2] + 1.3 running | adjusted yards a throw 6.0 [5.7, 6.3] | worth of 100 dropbacks -7.7 points [-11.2, -4.0]
+Who got there, men, by where he went (best season of Years 1-3); page = how many our odds said, each class held out
+  picks 1-32  Konami     10 men | 16+ 9 | 20+ 8, page 6.4 | 24+ 6
+  picks 1-32  Scramble   19 men | 16+ 10 | 20+ 9, page 9.8 | 24+ 3
+  picks 1-32  Pocket     12 men | 16+ 7 | 20+ 5, page 4.6 | 24+ 2
+  33-100      Konami      4 men | 16+ 2 | 20+ 1, page 1.3 | 24+ 1
+  33-100      Scramble    9 men | 16+ 3 | 20+ 3, page 1.2 | 24+ 0
+  33-100      Pocket     18 men | 16+ 2 | 20+ 1, page 1.4 | 24+ 1
+  101 on      Konami     13 men | 16+ 2 | 20+ 1, page 2.0 | 24+ 0
+  101 on      Scramble   18 men | 16+ 2 | 20+ 2, page 1.3 | 24+ 0
+  101 on      Pocket     47 men | 16+ 1 | 20+ 0, page 2.0 | 24+ 0
+  all         Konami     27 men | 16+ 13 | 20+ 10, page 9.6 | 24+ 7
+  all         Scramble   46 men | 16+ 15 | 20+ 14, page 12.3 | 24+ 3
+  all         Pocket     77 men | 16+ 10 | 20+ 6, page 8.1 | 24+ 3
+  Konami at 20+: Lamar Jackson 32.5, Patrick Mahomes 32.3, Josh Allen 29.4, Jalen Hurts 28.1, Kyler Murray 26.9, Cam Newton 25.8, Deshaun Watson 24.9, Robert Griffin III 23.8, Dak Prescott 20.8, Marcus Mariota 20.8
+  Scramble at 20+: Carson Wentz 26.7, Joe Burrow 26.3, Blake Bortles 24.1, Russell Wilson 23.0, Brock Purdy 22.4, Mitchell Trubisky 22.2, Andy Dalton 22.1, Justin Fields 22.0, Derek Carr 21.6, Gardner Minshew II 21.4, Baker Mayfield 21.0, Ryan Tannehill 20.8, Trevor Lawrence 20.3, Daniel Jones 20.2
+  Pocket at 20+: Andrew Luck 27.0, Justin Herbert 26.9, Nick Foles 24.1, Jared Goff 23.4, Tua Tagovailoa 21.6, C.J. Stroud 21.5
