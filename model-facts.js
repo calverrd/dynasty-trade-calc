@@ -16,15 +16,16 @@ window.modelFacts = (() => {
     },
     "one": {
       "prospect": {   // hit marks NUMBERS.md N47 (the owner's Hit Rates sheet), tier lines N53. years: null = any season so far; marks: the matrix's columns, b2m: the same for his best two seasons. elite (tight ends): the mark the pages call Elite, from which his share of the receiving yards counts
-        "best": 1, "years": null, "early": "early declare",
+        "best": 1, "years": null, "early": "early declare", "aHit": "a hit season",
         "WR": { "hit": 14, "second": 12, "marks": [10, 12, 14, 16, 18, 20], "b2m": [10, 12, 14, 16, 18, 20], "tiers": { "Blue Chip": 70, "Cornerstone": 40, "Contributor": 20, "Upside": 10, "Longshot": 0 } },
         "RB": { "hit": 15, "second": 12, "marks": [10, 12, 15, 18, 20, 22], "b2m": [10, 12, 14, 16, 18, 20], "tiers": { "Blue Chip": 70, "Cornerstone": 40, "Contributor": 20, "Upside": 10, "Longshot": 0 } },
         "TE": { "hit": 12, "second": 17, "elite": 17, "marks": [8, 10, 12, 14, 17, 20], "b2m": [8, 10, 12, 14, 16, 18], "tiers": { "Blue Chip": 50, "Cornerstone": 25, "Upside": 10, "Longshot": 0 } },
         "QB": { "hit": 20, "second": 16, "top": 24, "marks": [12, 16, 20, 22, 24, 26], "b2m": [12, 16, 20, 22, 24, 26], "years": [1, 3], "tiers": { "Blue Chip": 50, "Cornerstone": 25, "Upside": 10, "Longshot": 0 } }
       },
       "rookie": {   // N28 (marks), N27 (letters)
-        "name": "Year 2–3 odds", "best": 1, "years": [2, 3], "tiers": { "A": 50, "B": 25, "C": 10, "D": 0 },
-        "WR": { "hit": 14, "starter": 12 }, "RB": { "hit": 15, "starter": 12 }, "TE": { "hit": 12, "starter": 10 }, "QB": { "hit": 20, "starter": 16 }
+        "name": "Year 2–3 odds", "best": 1, "years": [2, 3], "games": 8, "tiers": { "A": 50, "B": 25, "C": 10, "D": 0 },   // games: the fewest that make a season
+        "core": "a Year 1–3 player who already had a hit season counts as 1", "coreTip": "A Year 1–3 player who already had a hit season counts as 1 (Dec 14)", "live": "Year 2–3 odds in Years 1–3", "blank": "from Year 4, or once he has a hit season",      // what League's Young Core adds up, in words
+        "WR": { "hit": 14, "starter": 12 }, "RB": { "hit": 15, "starter": 12 }, "TE": { "hit": 12, "starter": 10 }, "QB": { "hit": 20, "starter": 16, "games": 8 }
       },
       "pick": {   // N70
         "best": 1, "years": null,
@@ -37,15 +38,16 @@ window.modelFacts = (() => {
     },
     "two": {
       "prospect": {   // the owner's marks of Dec 28 2026 (backs 14); tier lines: scripts/backtests/prospects_v3
-        "best": 2, "years": [1, 3], "early": "short college career",   // early: the receivers' input in words. 2.0 counts seasons at the top level (J107), not who declared early
+        "best": 2, "years": [1, 3], "early": "short college career", "aHit": "a hit: his best two of Years 1–3 averaged, QBs their best one",   // early: the receivers' input in words. 2.0 counts seasons at the top level (J107), not who declared early
         "WR": { "hit": 14, "second": 12, "top": 16, "marks": [10, 12, 14, 16, 18, 20], "b2m": [10, 12, 14, 16, 18, 20], "tiers": { "Blue Chip": 35, "Cornerstone": 20, "Contributor": 10, "Upside": 5, "Longshot": 0 } },
         "RB": { "hit": 14, "second": 12, "top": 16, "marks": [10, 12, 14, 16, 18, 20], "b2m": [10, 12, 14, 16, 18, 20], "tiers": { "Blue Chip": 50, "Cornerstone": 25, "Contributor": 10, "Upside": 5, "Longshot": 0 } },
         "TE": { "hit": 12, "second": 10, "elite": 14, "top": 14, "marks": [8, 10, 12, 14, 16, 18], "b2m": [8, 10, 12, 14, 16, 18], "tiers": { "Blue Chip": 25, "Cornerstone": 12.5, "Upside": 5, "Longshot": 0 } },
         "QB": { "hit": 20, "second": 16, "top": 24, "best": 1, "marks": [16, 18, 20, 22, 24, 26], "b2m": [16, 18, 20, 22, 24, 26], "tiers": { "Blue Chip": 50, "Cornerstone": 25, "Upside": 10, "Longshot": 0 } }
       },
       "rookie": {
-        "name": "Years 2–4 odds", "best": 2, "years": [2, 4], "tiers": { "A": 50, "B": 25, "C": 10, "D": 0 },
-        "WR": { "hit": 14, "starter": 12, "top": 16 }, "RB": { "hit": 14, "starter": 12, "top": 16 }, "TE": { "hit": 12, "starter": 10, "top": 14 }, "QB": { "hit": 20, "starter": 16, "top": 24, "best": 1 }
+        "name": "Years 2–4 odds", "best": 2, "years": [2, 4], "games": 7, "tiers": { "A": 50, "B": 25, "C": 10, "D": 0 },
+        "core": "rookies and picks by their best two seasons averaged, QBs by one; second- and third-year players by one season at the mark in Year 2 or 3, and one who has had it counts as 1", "coreTip": "Rookies and picks count by their best two seasons averaged (QBs by one), second- and third-year players by one season at the mark in Year 2 or 3: one who has had it counts as 1", "live": "Years 2–4 odds as a rookie, Year 2–3 odds in his second and third seasons", "blank": "from Year 4",
+        "WR": { "hit": 14, "starter": 12, "top": 16 }, "RB": { "hit": 14, "starter": 12, "top": 16 }, "TE": { "hit": 12, "starter": 10, "top": 14 }, "QB": { "hit": 20, "starter": 16, "top": 24, "best": 1, "games": 8 }
       },
       "pick": {   // N297
         "best": 2, "years": [1, 3],

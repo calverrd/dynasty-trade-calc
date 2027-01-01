@@ -98,6 +98,9 @@ def data(F, read):
     turned = {k: F["use"][k] for k in ("prospect", "rookie", "pick", "season")}
     if len(set(turned.values())) > 1:
         bad.append(f'"use" is turned for some and not for others: {turned}')
+    held = read("data/prospects-beta.json").get("held")
+    if F["use"]["prospect"] == "two" and held:      # site_two.py refuses it, its test fails in site-checks.yml after the push, and this check, the one run before a push, said nothing (Fable, Jan 1 2027)
+        bad.append(f'"use" says 2.0, and the class of {held} is still held back (scripts/predraft/seasons.py HELD)')
     for s in ("one", "two"):
         where = lambda kind, pos="": F["files"][s][kind].replace("{pos}", pos.lower())
         for pos in MF.POS:
@@ -196,7 +199,7 @@ NODE = r"""
 const [paths, text] = JSON.parse(require('fs').readFileSync(0, 'utf8')); const vm = require('vm'), out = { bad: [], facts: null, said: {} };
 const at = t => { const w = {}; vm.runInNewContext(t, { window: w }); return w.modelFacts; };
 const two = text.replace(/("use": \{)([^}]*)(\})/, (_, a, b, c) => a + b.replace(/"one"/g, '"two"') + c);
-[['one', at(text)], ['two', at(two)]].forEach(([n, f]) => { if (n === 'one') out.facts = f.F; paths.forEach(p => { try { const v = f.ask(p); if (n === 'one') out.said[p] = v; if (v === '' && !/^prospect\.yrs?\./.test(p)) throw new Error('says nothing: ' + p); } catch (e) { out.bad.push(`set ${n}: ${e.message}`); } }); });
+[['one', at(text)], ['two', at(two)]].forEach(([n, f]) => { if (n === 'one') out.facts = f.F; paths.forEach(p => { try { const v = f.ask(p); if (n === 'one') out.said[p] = v; if (v === '' && !/^(one:)?prospect\.yrs?\./.test(p)) throw new Error('says nothing: ' + p); } catch (e) { out.bad.push(`set ${n}: ${e.message}`); } }); });
 process.stdout.write(JSON.stringify(out));
 """
 

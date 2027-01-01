@@ -6,6 +6,7 @@ import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); ARGS = sys.argv[1:]; sys.path[:0] = [os.path.join(HERE, "..", "proj_dec28")]; sys.argv = ["cons.py", "check"]
 import numpy as np, pandas as pd            # noqa: E402,E401
 import cons as C                            # noqa: E402
+sys.path.insert(0, os.path.join(HERE, "..")); from season_final import made      # noqa: E402,E702
 WEEKS = (16, 17, 18)
 
 
@@ -40,4 +41,5 @@ if __name__ == "__main__":
             except AssertionError as e: print(f"{what}: stops ({str(e)[:60]})")
             else: raise SystemExit(f"{what} got through")
         sys.exit()
-    C.W26 = 18; N = build(2026); whole(N, games, 2026); fed(N); N.to_pickle(os.path.expanduser(ARGS[0])); print(f"{len(N)} rows, 2026 Weeks 16-18")
+    C.W26 = 18; N = build(2026); whole(N, games, 2026); fed(N); N["made_up"] = made(os.path.expanduser(os.environ["RAW_DIR"])) or made(os.path.expanduser(os.environ["LAB_DIR"])); N.to_pickle(os.path.expanduser(ARGS[0]));      # the mark goes with the rows: the pickle can be written anywhere, and a practice folder's rows were read as the real exam (Fable, Jan 1 2027)
+    print(f"{len(N)} rows, 2026 Weeks 16-18")

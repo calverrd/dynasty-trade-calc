@@ -12,7 +12,8 @@ Left without odds or a tier: a prospect on no board yet, a fullback (out of the 
 """
 import json, os, sys
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."), os.path.dirname(os.path.abspath(__file__))]
+import mended
 import model_facts
 
 POS, ODDS = ("WR", "RB", "TE", "QB"), {"WR": ("p14", "p12"), "RB": ("ph", "p2"), "TE": ("ph", "p2"), "QB": ("ph", "p2")}
@@ -24,23 +25,27 @@ def load(root, f):
     with open(os.path.join(root, f), encoding="utf-8") as fh: return json.load(fh)
 
 
-def prospects(old, new, pos, done, version):
+def prospects(old, new, pos, done, version, held=()):
     """The old file's men and facts with 2.0's odds, tiers and results."""
     assert old["lcs"] >= done + 2, f"{pos}: 2.0's results go through the class of {done}, whose third season was {done + 2}, and predraft-{pos.lower()}.json stops at the season of {old['lcs']}: run the model builders before this"
     F, G = old["fields"], new["fields"]; i, j = F.index, G.index; by = {(r[j("yr")], r[j("n")]): r for r in new["rows"]}; assert len(by) == len(new["rows"]), f"{pos}: a man twice in 2.0's file"
     head, second = new["head"], new["second"]; h, s = ODDS[pos]; lh, ls = LABEL[pos]; counts = "sc6" if pos == "WR" else "sc2"; assert counts in F, f"{pos}: no season counts at 2.0's marks (sc2): run the model builder first"
     facts = [k for k in ("rk", "ed", "bo", "rs", "nf", "ty") if k in F and k in G]      # mended in 2.0's file: seasons in college, the forty flag, blank catch shares. Not "ms": a share here, a percent there, the same number
-    fields = [k for k in F if k not in ("sc", "sc2", "oof")] + [k for k in ("pe",) if k not in F] + ["oof", "sc1"]; rows, seen = [], set()      # pe: his odds at the top mark (the old file has it for quarterbacks)
+    fields = [k for k in F if k not in ("sc", "sc2", "oof")] + [k for k in ("pe",) if k not in F] + ["oof", "sc1"]; rows, seen, left = [], set(), []      # left: who has odds in the old file and none in 2.0's. pe: his odds at the top mark (the old file has it for quarterbacks)
     for r in old["rows"]:
         o = dict(zip(F, r)); t = by.get((o["yr"], o["n"])); o["sc1"], o["sc6"] = o["sc6"], o[counts]; o.pop("sc", None); o.pop("sc2", None); o["pe"] = None
-        if t is None: o.update({h: None, s: None, "tier": None, "b2s": None, "up": None, "safe": None, "oof": 0}); o["st"] = "final" if o["st"] == "oof" else o["st"]
+        if t is None:
+            if o["tier"] is not None and o["yr"] not in held and (o["n"], o["yr"]) not in mended.FULLBACKS: left.append(f"{o['n']} {o['yr']}")
+            o.update({h: None, s: None, "tier": None, "b2s": None, "up": None, "safe": None, "oof": 0}); o["st"] = "final" if o["st"] == "oof" else o["st"]
         else:
-            seen.add((o["yr"], o["n"])); g = dict(zip(G, t)); over = o["yr"] <= done; assert o["pk"] is None or o["pk"] == g["pk"], f"{pos} {o['n']}: pick {o['pk']} in one file, {g['pk']} in the other"
+            seen.add((o["yr"], o["n"])); g = dict(zip(G, t)); over = o["yr"] <= done; want = o["pk"] if o["pk"] is not None else o.get("ep"); assert want is None or want == g["pk"], f"{pos} {o['n']}: pick {want} in one file, {g['pk']} in the other"      # before the draft, his place on the boards
+            assert o["pk"] is not None or "ep" in o or o["rk"] == g["rk"], f"{pos} {o['n']}: {pos}{o['rk']} in one file, {pos}{g['rk']} in the other"      # the receivers' file has his place among them
             assert over == (g["b2s"] is not None), f"{pos} {o['n']} {o['yr']}: results and {done} don't agree"
             assert "ms" not in F or "ms" not in G or None in (o["ms"], g["ms"]) or abs(100 * o["ms"] - g["ms"]) < .06, f"{pos} {o['n']}: yard share {o['ms']} and {g['ms']}"
             o.update({h: g["h"], s: g["s"], "pe": g["t"], "tier": g["tier"], "b2s": g["b2s"], lh: int(g["b2s"] >= head) if over else None, ls: int(g["b2s"] >= second) if over else None, "oof": int(over), "st": "oof" if over else "proj" if o["st"] == "proj" else "final"}, **{k: g[k] for k in facts if g[k] is not None})
         rows.append([o[k] for k in fields])
     lost = sorted(set(by) - seen); assert not lost, f"{pos}: in 2.0's file and not in predraft-{pos.lower()}.json: {lost[:5]}"
+    assert not left, f"{pos}: {len(left)} men with odds in predraft-{pos.lower()}.json aren't in 2.0's file and would lose theirs without a word ({', '.join(left[:5])}): only the fullbacks (J109) and a class held back may"
     i6, blank = fields.index("sc6"), lambda last: [r[fields.index("n")] for r in rows if r[fields.index("yr")] <= last and r[i6] is None]
     assert not blank(done), f"{pos}: no season counts at 2.0's marks for {len(blank(done))} men whose three seasons are over ({blank(done)[0]} first): run the model builder (rbte_model.py, qb_model.py) before this"
     if blank(old["lcs"]): print(f"{pos}: no season counts at 2.0's marks yet for {len(blank(old['lcs']))} younger men; the model builder's next run writes them")
@@ -75,7 +80,7 @@ def build(root):
     assert use["prospect"] == "one" or not P["held"], f"model-facts.js says 2.0, and the class of {P['held']} is still held back (scripts/predraft/seasons.py HELD): every man in it would lose his odds and his card"
     for p in POS:
         K, N = F["prospect"][p], P["pos"][p]; assert (N["head"], N["second"], N["marks"]) == (K["hit"], K["second"], K["marks"]) and [(t["name"], t["min"]) for t in N["tiers"]] == list(K["tiers"].items()), f"{p}: 2.0's file and model-facts.js don't say the same marks or tier lines"
-        out[p] = prospects(load(root, f"data/predraft-{p.lower()}.json"), N, p, P["done"], P["version"])
+        out[p] = prospects(load(root, f"data/predraft-{p.lower()}.json"), N, p, P["done"], P["version"], P["held"] or ())
     return {**{f"data/two/{p.lower()}.json": out[p] for p in POS}, "data/two/rookies.json": rookies(Y, R, out, F["rookie"])}
 
 

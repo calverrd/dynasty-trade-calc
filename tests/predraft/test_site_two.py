@@ -52,6 +52,15 @@ class Files(unittest.TestCase):
     def test_another_pick(self):
         i = self.col("data/prospects-beta.json", "WR"); self.edit("data/prospects-beta.json", lambda d: next(r for r in d["pos"]["WR"]["rows"] if r[i("yr")] == d["done"]).__setitem__(i("pk"), 250)); self.refused("pick")
 
+    def test_a_man_2_0_lacks(self):
+        """a man with odds in the old file and no row in 2.0's would lose his odds and tier without a word; only the fullbacks and a class held back may"""
+        i = self.col("data/prospects-beta.json", "WR"); self.edit("data/prospects-beta.json", lambda d: d["pos"]["WR"]["rows"].remove(next(r for r in d["pos"]["WR"]["rows"] if r[i("yr")] == d["done"] + 2))); self.refused("lose theirs")
+
+    def test_another_place_on_the_boards(self):
+        """before the draft a prospect's place on the boards is his pick"""
+        for p, f in (("RB", "pk"), ("WR", "rk")):
+            self.setUp(); i = self.col("data/prospects-beta.json", p); self.edit("data/prospects-beta.json", lambda d: next(r for r in d["pos"][p]["rows"] if r[i("yr")] == 2027 and r[i("rd")] is None).__setitem__(i(f), 250)); self.refused("in one file")
+
     def test_a_man_the_page_lacks(self):
         i = self.col("data/prospects-beta.json", "TE")("n"); self.edit("data/prospects-beta.json", lambda d: d["pos"]["TE"]["rows"][0].__setitem__(i, "Nobody Atall")); self.refused("Nobody Atall")
 
@@ -77,13 +86,33 @@ class Files(unittest.TestCase):
 
     def test_a_held_class_stops_the_switch(self):
         self.edit("data/prospects-beta.json", lambda d: d.update(held=[self.J("data/rookie-y2.json")["season"] - 2])); self.turn(**{k: "two" for k in ALL}); self.refused("held back")
-        self.edit("data/prospects-beta.json", lambda d: d.update(held=[])); self.assertEqual(T.main(self.d), 0)
+        self.edit("data/prospects-beta.json", lambda d: d.update(held=[])); self.refused("lose theirs")      # "not held" in words only: its men still have no row
+        self.edit("data/prospects-beta.json", self.opened); self.assertEqual(T.main(self.d), 0)
+
+    def opened(self, d):
+        """the class with a row for every man, in the shape of the class after it (made-up odds)"""
+        y = self.J("data/rookie-y2.json")["season"] - 2; mended = T.mended.FULLBACKS
+        for p in T.POS:
+            o, v = self.J(f"data/predraft-{p.lower()}.json"), d["pos"][p]; G = v["fields"]; like = dict(zip(G, next(r for r in v["rows"] if r[G.index("yr")] == y + 1))); there = {r[G.index("n")] for r in v["rows"] if r[G.index("yr")] == y}
+            for x in (dict(zip(o["fields"], r)) for r in o["rows"]):
+                if x["yr"] == y and x["n"] not in there and (x["n"], y) not in mended: v["rows"].append([{**like, **{k: x.get(k) for k in G if k in ("n", "yr", "pk", "rd", "rk", "ed", "bo")}, "ms": None}[k] for k in G])
 
     def test_opening_weekend(self):
         """the Year 2-3 file is on the new season from its first game, Rookies 2.0 from its first finished week: nothing is written in between, and the run stays green"""
         was = {f: open(os.path.join(self.d, f)).read() for f in T.OUT}; self.edit("data/rookie-y2.json", lambda d: d.update(season=d["season"] + 1)); self.assertEqual(T.main(self.d), 0); self.assertEqual(was, {f: open(os.path.join(self.d, f)).read() for f in T.OUT})
 
-    def test_pick_odds(self): self.assertEqual(self_read("data/two/pick-odds.json"), self_read("scripts/backtests/swap_check/pick_odds_two.json"))
+    def test_pick_odds(self):
+        """the table is the lab's while it's the lab's run; pick-odds.yml writes a new one (the class of 2024, a corrected season) without touching the lab's copy, and then it has to be whole and say what it was counted on (Fable, Jan 1 2027: the daily check would have gone red)"""
+        d, lab = self_read("data/two/pick-odds.json"), self_read("scripts/backtests/swap_check/pick_odds_two.json"); self.whole(d)
+        if d["built"] == lab["built"]: self.assertEqual(d, lab)
+        for bad in (dict(d, sf=d["sf"][:-1]), dict(d, sf=[[*d["sf"][0][:2], 99, 99, 99], *d["sf"][1:]]), dict(d, classes=[2011, d["classes"][1] - 1]), dict(d, definitions=dict(d["definitions"], hit=dict(d["definitions"]["hit"], RB=15)))):
+            with self.assertRaises(AssertionError): self.whole(bad)
+
+    def whole(self, d):
+        F = T.model_facts.load(os.path.join(ROOT, "model-facts.js"))["two"]["pick"]; done = self_read("data/prospects-beta.json")["done"]; self.assertEqual(d["classes"], [2011, done]); self.assertGreaterEqual(d["seasonsThrough"], done + 2)
+        self.assertEqual(d["definitions"]["hit"], {p: F[p]["hit"] for p in d["definitions"]["hit"]})
+        for k in ("sf", "oneQb"):
+            R = d[k]; self.assertEqual([r[0] for r in R], [1, 5, 9, 13, 19, 25, 37, 49]); self.assertTrue(all(abs(sum(r[2:5]) - 100) <= 1 for r in R), k); self.assertEqual([r[2] for r in R], sorted((r[2] for r in R), reverse=True), k)
 
 
 def self_read(f): return json.load(open(os.path.join(ROOT, f), encoding="utf-8"))
