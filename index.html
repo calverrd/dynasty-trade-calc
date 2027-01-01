@@ -935,7 +935,7 @@
       <div class="bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-4 space-y-3">
         <div>
           <h2 class="text-sm font-bold">League Trade History</h2>
-          <p class="text-xs text-[#5d6672] dark:text-[#98a2ae]">Every completed trade this season and last, graded at today’s values. Under By manager, pick one to see only their trades.</p>
+          <p class="text-xs text-[#5d6672] dark:text-[#98a2ae]">Every completed trade this season and last, graded at today’s values. Tap a manager’s row to see only their trades.</p>
         </div>
         <div id="tradeHistoryBox" class="space-y-3"></div>
       </div>
@@ -14172,7 +14172,7 @@
         pane.innerHTML = `<div id="uvCtl">${controls}</div><div id="uvBody" class="space-y-2">${rest}</div>`;
       };
       const viewNote = NLON() ? `<details class="nl-fold text-[11px] ${MUTED}"><summary class="cursor-pointer select-none font-semibold">About this view: ${esc((UV_VIEWS.find(v => v[0] === view) || [])[1] || '')} · tap a dot for his card</summary><p class="mt-1 leading-relaxed">${view === 'split' ? UV_SPLIT_NOTE[UV.pos] : (UV_VIEWS.find(v => v[0] === view) || [])[2] || ''}</p></details>`
-        : `<div class="text-[11px] ${MUTED}"><b>${esc((UV_VIEWS.find(v => v[0] === view) || [])[1] || '')}:</b> ${view === 'split' ? UV_SPLIT_NOTE[UV.pos] : (UV_VIEWS.find(v => v[0] === view) || [])[2] || ''}</div>`;
+        : `<div class="text-[11px] ${MUTED}"><b>${esc((UV_VIEWS.find(v => v[0] === view) || [])[1] || '')}:</b> ${view === 'split' ? UV_SPLIT_NOTE[UV.pos] : (UV_VIEWS.find(v => v[0] === view) || [])[2] || ''} Tap a dot for the player card.</div>`;
       const fellBack = view !== UV.view ? `<div class="text-[11px] font-semibold text-amber-700 dark:text-amber-300">${esc((UV_VIEWS.find(v => v[0] === UV.view) || [])[1])} covers ${UV_POS_OK[UV.view].join(' / ')}s, so ${UV.pos}s show xFP/G vs PPG.</div>` : '';
       const xLagOf = F => (F.xfpThru && F.xfpThru < hi ? F.xfpThru : 0);
       // ---- shared plot pieces ----
