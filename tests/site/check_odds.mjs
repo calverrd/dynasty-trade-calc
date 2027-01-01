@@ -5,7 +5,7 @@
 //   B. Week 3: the older blend, its formula worked out again here (P6 to P10), and the trade strip's "Not tested"
 //   C. files that come late: the card, Matchups and the trade strip say they're loading, then fill in by themselves, once; a file that doesn't come: the older blend, no error, nothing left loading
 //   D. a trade: only its two teams move, by the points a week their best lineups gain or lose (worked out here), counted in full; picks alone move nothing; on Friday nobody gets a game that's over
-//   E. other leagues: a weekly game against the median, four playoff teams, divisions, divisions with their own quotas, a fixed bracket, lowest Max PF: each on the new strengths, the chances adding up
+//   E. other leagues: a weekly game against the median, four playoff teams, divisions (each one's best team in and seeded first), divisions with their own quotas, a fixed bracket, lowest Max PF: each on the new strengths, the chances adding up
 //   F. a season that's over, and a phone: nothing breaks, nothing sticks out
 // Planted faults (each on a changed copy, run by hand): see the end of the file.
 // Usage: [OFFLINE=1] node tests/site/check_odds.mjs [repo root]. Env: PW_MODULE, CHROME_PATH, PORT (default 8847), PART=A,B,… , V=1.
@@ -28,6 +28,18 @@ const strip = S => S.page.evaluate(() => [...document.querySelectorAll('[data-tp
 /** The engine's own answer: strengths and, over 10,000 seasons, the chances in percent. */
 async function engine(S, plain) { const st = await state(S), L = await points(S), now = plain ? null : LM.projectedStrength(st, L), sc = now ? LM.withStrength(LM.teamScoring(st), now) : LM.teamScoring(st), o = LM.playoffOdds(st, { sims: 10000, strength: now }), n = st.teams.length;
   return { st, L, now, sc, po: Object.fromEntries(st.teams.map(t => [t.teamId, 100 * o.odds[t.teamId].playoff])), bye: Object.fromEntries(st.teams.map(t => [t.teamId, 100 * o.odds[t.teamId].bye])), last: Object.fromEntries(st.teams.map(t => [t.teamId, 100 * o.odds[t.teamId].at[n - 1]])) }; }
+/** The rest of the season played out again here, from the engine's strengths: the chances of the playoffs, a bye and the title in percent. div: each team's division (its best team is in and seeded first), or {}. Six places,
+ *  two byes, one week a round, nobody seeded again: 1 meets the winner of 4 and 5, 2 that of 3 and 6. */
+function mine(E, div, sims, far = 1) {
+  let q = 159; const rnd = () => { q = (q + 0x6D2B79F5) | 0; let x = Math.imul(q ^ (q >>> 15), 1 | q); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };   // the same luck every run
+  const { st, sc } = E, T = st.teams.map(t => t.teamId), mid = avg(T.map(t => sc[t].mean)), now = st.currentWeek, left = {}, z = () => Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(2 * Math.PI * rnd()), c = { po: {}, bye: {}, title: {} }; for (const k of Object.keys(c)) T.forEach(t => { c[k][t] = 0; });
+  st.matchups.filter(m => m.week >= now).forEach(m => { const k = `${m.week}|${m.matchupId}`; (left[k] = left[k] || []).push(m.teamId); });
+  for (let i = 0; i < sims; i++) { const good = {}, w = {}, pf = {}; st.teams.forEach(t => { good[t.teamId] = mid + far * (sc[t.teamId].mean - mid) + sc[t.teamId].meanSd * z(); w[t.teamId] = t.record.wins; pf[t.teamId] = t.pf; }); const pts = t => good[t] + sc[t].sd * z(), win = (a, b) => (pts(a) > pts(b) ? a : b);
+    for (const [a, b] of Object.values(left)) { const x = pts(a), y = pts(b); pf[a] += x; pf[b] += y; w[x > y ? a : b]++; }
+    const table = [...T].sort((a, b) => w[b] - w[a] || pf[b] - pf[a]), seen = new Set(), lead = table.filter(t => div[t] && !seen.has(div[t]) && seen.add(div[t])), s = [...lead, ...table.filter(t => !lead.includes(t))].slice(0, 6);
+    s.forEach(t => c.po[t]++); c.bye[s[0]]++; c.bye[s[1]]++; c.title[win(win(s[0], win(s[3], s[4])), win(s[1], win(s[2], s[5])))]++; }
+  for (const k of Object.keys(c)) T.forEach(t => { c[k][t] *= 100 / sims; }); return c;
+}
 const gap = (a, b) => Object.keys(b).map(k => a[k] - b[k]);
 const ids = S => S.ev(`Object.fromEntries(owners.map(k => [T[k].rid, { k, ids: T[k].ids.filter(i => P[i] && !P[i].pick && P[i].sleeperId && /^(QB|RB|WR|TE)$/.test(P[i].pos)).map(i => ({ id: i, sid: String(P[i].sleeperId) })) }]))`);
 
@@ -38,6 +50,9 @@ if (RUN('A') || RUN('D')) {
     ok("A. every team's strength is the engine's own", R.every(r => near(m.mu[r], E.sc[r].mean, 1e-9)), R.map(r => [r2(m.mu[r]), r2(E.sc[r].mean)]));
     ok("A. and so are the spreads, week to week and of a team's true strength", near(m.sdW, E.sc[R[0]].sd, 1e-9) && near(m.sdT, E.sc[R[0]].meanSd, 1e-9) && near(m.sdG, Math.hypot(m.sdW, m.sdT), 1e-9) && m.sdT > 0, [m.sdW, m.sdT]);
     for (const [what, k] of [['the playoffs', 'po'], ['a bye', 'bye'], ['last place', 'last']]) { const g = gap(m[k], E[k]); ok(`A. the chances of ${what} are its simulator's: no team over 4 points off, 1.2 on average`, top(g) < 4 && avg(g.map(Math.abs)) < 1.2, g.map(r2)); }
+    { const W = mine(E, {}, 20000), g = gap(m.title, W.title); ok('A. the title chances are the ones worked out here, round by round', top(g) < 4 && avg(g.map(Math.abs)) < 1.2, g.map(r2));
+      // and with the teams four times as far apart, where one playoff game's luck decides most
+      const far = await S.ev(`(() => { const m = playoffModel(), a = m.mu.reduce((x, y) => x + y, 0) / m.mu.length, r = runPlayoffSim(m, m.mu.map(x => a + 4 * (x - a))); return Object.fromEntries(m.keys.map((k, i) => [T[k].rid, r.title[i]])); })()`), V = mine(E, {}, 20000, 4).title, h = gap(far, V); ok('A. and with the teams four times as far apart', top(h) < 4 && Math.max(...Object.values(V)) > 30, [h.map(r2), Math.max(...Object.values(V))]); }
     ok('A. the chances add up: six playoff places, two byes, one champion, one last', near(sum(Object.values(m.po)), 600, 1) && near(sum(Object.values(m.bye)), 200, 1) && near(sum(Object.values(m.title)), 100, 1) && near(sum(Object.values(m.last)), 100, 1));
     const P0 = await engine(S, true), g = gap(m.po, P0.po); ok('A. the lineups matter: without them a team is over 4 points away', top(g) > 4, g.map(r2));
     const flat = await S.ev(`(() => { const m = playoffModel(), r = runPlayoffSim({ ...m, sdT: 0 }, m.mu); return Object.fromEntries(m.keys.map((k, i) => [T[k].rid, r.po[i]])); })()`), ext = o => avg(Object.values(o).map(x => Math.abs(x - 50))); ok("A. so does the draw of each team's true strength: without it the odds are more extreme", ext(flat) > ext(m.po) + .3, [ext(flat), ext(m.po)]);
@@ -98,6 +113,13 @@ if (RUN('E')) {
   { const S = await open(KO.w10, { league: l => { l.settings.league_average_match = 1; } }); await settle(S); const f = await S.ev(`(c => c && Object.fromEntries(owners.map(k => [T[k].rid, [...c[k]]])))(firstOdds())`), w = f && await chances(S, true), far = f ? Math.max(...Object.keys(w.at).flatMap(r => f[r].reverse().map((q, i) => Math.abs(q - w.at[r][i])))) : 9;      // a place to a slot: last picks first
     ok('E. and the chances of every finish behind the prices of firsts count that game too', far < 1e-9, far); await S.ctx.close(); }
   { const S = await open(KO.w10, { league: l => { l.settings.playoff_teams = 4; } }), m = await settle(S), E = await engine(S), g = gap(m.po, E.po); ok('E. four playoff teams, no byes: the engine\'s chances again', m.now && m.pt === 4 && !m.byes && near(sum(Object.values(m.po)), 400, 1) && top(g) < 4 && avg(g.map(Math.abs)) < 1.2 && !S.errs.length, [m.pt, g.map(r2), S.errs]); await S.ctx.close(); }
+  // three divisions, one of them the four worst records: its best team is in and seeded with the other two winners (Sleeper's rule, lab J158). The chances are worked out again here, title and all (mine)
+  { const rec = r => r.settings.wins * 1e5 + r.settings.fpts, by = {}; const weak = (l, B) => { l.settings.divisions = 3; B.body[`/league/${B.L}/rosters`].slice().sort((a, b) => rec(b) - rec(a)).forEach((r, i) => { r.settings.division = by[r.roster_id] = i >= 8 ? 3 : (i % 2) + 1; }); };
+    const S = await open(KO.w10, { league: weak }), m = await settle(S), E = await engine(S), W = mine(E, by, 20000), plain = mine(E, {}, 20000);
+    for (const [what, k] of [['the playoffs', 'po'], ['a bye', 'bye'], ['the title', 'title']]) { const g = gap(m[k], W[k]); ok(`E. a weak division: the chances of ${what} are the ones worked out here, each division's best in and seeded first`, top(g) < 4 && avg(g.map(Math.abs)) < 1.2, g.map(r2)); }
+    const d3 = Object.keys(by).filter(r => by[r] === 3), at = o => sum(d3.map(r => o[r])); ok('E. and that rule matters: the weak division has a place for certain, over 30 points more than by the overall table', at(m.po) > 99.9 && at(m.po) - at(plain.po) > 30, [at(m.po), at(plain.po)]);
+    const t = await card(S), first = await S.ev(`(() => { const m = playoffModel(), r = poRankOf(m); return owners.map(k => T[k].rid).sort((a, b) => r(a) - r(b)); })()`), R = S.B.body[`/league/${S.B.L}/rosters`].slice().sort((a, b) => rec(b) - rec(a)).map(r => r.roster_id);
+    ok('E. the card says so, and the seeds are in that order today', /Each division's winner is in and seeded first, as Sleeper does it/.test(t) && first.map(Number).join() === [R[0], R[1], R[8], ...R.filter((_, i) => ![0, 1, 8].includes(i))].join() && !S.errs.length, [first, R, t.slice(0, 300), S.errs]); await S.ctx.close(); }
   { const S = await open(KO.w10, { league: divs(2) }), m = await settle(S), E = await engine(S); ok('E. divisions: the same strengths, six places', m.now && gap(m.mu, Object.fromEntries(Object.entries(E.sc).map(([k, v]) => [k, v.mean]))).every(x => near(x, 0, 1e-9)) && near(sum(Object.values(m.po)), 600, 1) && !S.errs.length, [m.now, S.errs]);
     for (const [name, rules, places] of [['quotas by division', '{ quota: [[1, 4, "East"], [2, 2, "West"]] }', [4, 2]], ['a fixed bracket', '{ bracket: [[1, 1], [2, 2], [2, 1], [1, 2]], text: "top 2 of each division" }', [2, 2]]]) {
       await S.ev(`(LEAGUE_RULES[activeLeague.id] = ${rules}, renderPlayoffCard())`); const q = await model(S), of = d => sum(E.st.teams.filter((t, i) => S.B.body[`/league/${S.B.L}/rosters`].find(r => String(r.roster_id) === t.teamId).settings.division === d).map(t => q.po[t.teamId]));
@@ -113,4 +135,5 @@ if (RUN('F')) {
 // Planted in the page, one at a time, and caught here (Jan 1 2027): this week left out of the week the engine counts from; no draw for how good a team really is; one game's spread without that draw; the older strengths
 // under the new spread; a trade counted by half; a man who has played still counted this week; the man who leaves kept on the roster; the man who comes never counted; the lineups used from Week 3 on; a file still loading
 // read as not there; a file that failed read as still loading; the median game left out of the finishes; the card not drawn again once the file is in.
+// Later the same day, caught too: the playoff games 1.5 times as wild as the others (Fable's find: it got past the first version); division winners not in by right, or in but not seeded first, or not in the seeds shown today.
 console.log(`\n${pass} passed, ${fail} failed`); await close(); process.exit(fail ? 1 : 0);

@@ -1,0 +1,17 @@
+stamp: plan title_odds/PLAN.md sha256 cc267bec426a, commit ab37a70c at 2027-01-01T14:10:22-06:00; script sha256 02470a3faff7; run started 2027-01-01T14:10:23-06:00
+981 league seasons, 2021:186 2022:196 2023:203 2024:190 2025:206; teams 10:152 12:784 14:45; in the playoffs 4:14 5:1 6:930 7:9 8:27; two-week finals 12, two weeks a round 2, reseeded 318
+the bracket has other teams than the top of the table in 25 leagues, other byes in 1 of 940; the champion wasn't in the table's playoff places in 0
+
+TITLE. 981 leagues, 57790 team-weeks. Brier score: the same chance for all 0.0777, records alone 0.0706, the older weights 0.0694, the lineups 0.0688: +2.6% over records alone (the older weights +1.7%)
+  the lineups less records alone -0.00181 [95% -0.00261, -0.00099] | by season 2021 -0.00129 2022 -0.00045 2023 -0.00093 2024 -0.00443 2025 -0.00202 | less the older weights -0.00064 [-0.00095, -0.00034]
+  after Week: 4 records 0.0736 older 0.0729 lineups 0.0715; 6 records 0.0718 older 0.0710 lineups 0.0701; 8 records 0.0702 older 0.0690 lineups 0.0686; 10 records 0.0694 older 0.0680 lineups 0.0677; 12 records 0.0681 older 0.0663 lineups 0.0661
+  the older weights, said / did (team-weeks): 0 / 1 (26563); 3 / 5 (7144); 7 / 9 (7120); 12 / 14 (4665); 17 / 17 (3361); 25 / 22 (4450); 34 / 27 (2647); 47 / 36 (1722); 66 / 54 (118)
+  the lineups, said / did (team-weeks): 0 / 1 (22019); 3 / 4 (8272); 7 / 8 (9272); 12 / 13 (6030); 17 / 18 (4171); 24 / 23 (4909); 34 / 29 (2186); 46 / 42 (898); 64 / 48 (33)
+  (a) range under 0 True | (b) 5 of 5 seasons True | (c) bands surely 4 points off or more: said 34, did 29 False -> no pass
+
+BYE. 940 leagues, 55350 team-weeks. Brier score: the same chance for all 0.1405, records alone 0.0733, the older weights 0.0698, the lineups 0.0687: +6.2% over records alone (the older weights +4.8%)
+  the lineups less records alone -0.00455 [95% -0.00557, -0.00352] | by season 2021 -0.00458 2022 -0.00430 2023 -0.00362 2024 -0.00466 2025 -0.00557 | less the older weights -0.00104 [-0.00144, -0.00064]
+  after Week: 4 records 0.1055 older 0.1009 lineups 0.0979; 6 records 0.0896 older 0.0857 lineups 0.0843; 8 records 0.0742 older 0.0705 lineups 0.0699; 10 records 0.0578 older 0.0546 lineups 0.0544; 12 records 0.0393 older 0.0371 lineups 0.0372
+  the older weights, said / did (team-weeks): 0 / 1 (31147); 3 / 7 (3413); 7 / 10 (3136); 12 / 16 (2086); 17 / 20 (1548); 25 / 26 (2370); 35 / 36 (1890); 49 / 46 (2982); 84 / 79 (6778)
+  the lineups, said / did (team-weeks): 0 / 0 (28128); 3 / 4 (3989); 7 / 8 (3893); 12 / 12 (2537); 17 / 18 (2003); 25 / 26 (2996); 35 / 35 (2280); 49 / 48 (3481); 82 / 81 (6043)
+  (a) range under 0 True | (b) 5 of 5 seasons True | (c) bands surely 4 points off or more: none True -> PASSES

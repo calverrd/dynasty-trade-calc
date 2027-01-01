@@ -1,0 +1,6 @@
+10 to 14 teams, with divisions: 641 league seasons 2021-2025, after Weeks 4, 8 and 12, 22530 team-weeks, in the real bracket or not. Brier score: division winners first 0.1037, the overall table 0.1044: -0.0007 [95% -0.0016, +0.0003], -0.7%; seasons better 4 of 5
+  winners first, said / in (team-weeks): 0 / 0 (3804); 6 / 6 (1903); 17 / 19 (2002); 37 / 37 (2893); 63 / 63 (3134); 83 / 83 (2524); 95 / 93 (2240); 100 / 99 (4030)
+  the overall table, said / in (team-weeks): 0 / 1 (3819); 6 / 7 (1866); 17 / 19 (2034); 38 / 38 (2881); 63 / 62 (3129); 83 / 83 (2524); 95 / 93 (2227); 100 / 99 (4050)
+15 or more, with divisions: 324 league seasons 2021-2025, after Weeks 4, 8 and 12, 21372 team-weeks, in the real bracket or not. Brier score: division winners first 0.0994, the overall table 0.1134: -0.0140 [95% -0.0180, -0.0100], -12.4%; seasons better 5 of 5
+  winners first, said / in (team-weeks): 0 / 1 (6932); 5 / 7 (2448); 17 / 18 (2332); 37 / 39 (2820); 63 / 60 (2307); 83 / 80 (1489); 94 / 92 (1194); 100 / 98 (1850)
+  the overall table, said / in (team-weeks): 0 / 2 (7189); 5 / 10 (2264); 17 / 20 (2280); 37 / 39 (2729); 63 / 58 (2324); 83 / 75 (1537); 94 / 87 (1198); 100 / 96 (1851)

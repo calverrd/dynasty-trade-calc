@@ -4,7 +4,8 @@
 //      the redraft simulator from Sleeper's own rows (not the page's state); every team's chances add up to 1, and every slot's; FantasyCalc's half, the seconds and next years' firsts stay as they were
 //   B. Week 3: the same without lineups (they come in from Week 4 on, as tested)
 //   C. Friday of Week 10: a man whose game is over still counts in how strong his team is
-//   D. leagues it wasn't tested for (under 10 or over 14 teams, lowest Max PF, a lottery, a toilet bowl, divisions), a season that's over, a league still to draft, no league: the slot's own price and no word of chances
+//   D. leagues it wasn't tested for (under 10 teams, lowest Max PF, a lottery, a toilet bowl), a season that's over, a league still to draft, no league: the slot's own price and no word of chances; a league with
+//      divisions: the chances, by the overall table (lab J158); lowest Max PF with divisions: each division's best team picks with the playoff teams
 //   E. the regular season over: the order stands, the 1.01 at its own price; the tests of A use these as the prices at the end
 //   F. the rest-of-season file, the schedule, the projections or the simulator missing: today's slot price, no error, nothing stuck; when a file comes late the price follows by itself
 //   G. the words: beside the pick in the calculator, in its tooltip, on the pick's card; the Draft Board keeps each slot's own price; a second Sync changes nothing
@@ -29,8 +30,8 @@ let END = null, LINE = null;
   await S.ctx.close(); }
 ok('the 1.01 and the 1.12 are worth different things (or nothing here would show)', END[0] > 1.5 * END[11], END);
 
-const A = async (name, when, lineups) => {
-  const S = await open(when), f = await S.wait(), want = await chances(S, lineups); let off = f.map(p => p.ch && Math.max(...p.ch.map((q, i) => Math.abs(q - want.at[p.rid][i]))));
+const A = async (name, when, lineups, o) => {
+  const S = await open(when, o), f = await S.wait(), want = await chances(S, lineups); let off = f.map(p => p.ch && Math.max(...p.ch.map((q, i) => Math.abs(q - want.at[p.rid][i]))));
   ok(`${name}: every first has its team's chances, the redraft simulator's own`, want.status === 'simulated' && !!want.strength === lineups && off.every(x => x !== null && x < 1e-9), [want.status, off]);
   if (f.every(p => p.ch)) {
     ok(`${name}: a team's chances add up to 1, and so do a slot's`, f.every(p => near(sum(p.ch), 1, 1e-9)) && END.every((_, i) => near(sum(f.map(p => p.ch[i])), 1, 1e-9)));
@@ -51,10 +52,15 @@ if (RUN('B')) { const x = await A('B. Week 3', KO.w3, false); await x.S.ctx.clos
 if (RUN('C')) { const x = await A('C. Friday of Week 10', KO.w10f, true), P0 = x.S.D.players, had = Object.entries(P0).filter(([, p]) => p.had > 0), a = W10.S.D || (await chances(W10.S, true), W10.S.D);
   ok(`C. ${had.length} men have played, and count at their usual number: the one of the weeks after`, had.length > 10 && had.filter(([, p]) => { const l = Object.values(p.weekly).filter(v => v > 0); return !l.length || near(p.had, Math.max(...l), .01); }).length === had.length && had.every(([, p]) => Object.values(p.weekly)[0] === 0) && Object.values(a.players).every(p => !p.had), [had.filter(([, p]) => { const l = Object.values(p.weekly).filter(v => v > 0); return l.length && !near(p.had, Math.max(...l), .01); }).slice(0, 4), Object.values(a.players).filter(p => p.had).length]); await x.S.ctx.close(); }
 if (RUN('D')) {
-  for (const [name, o] of [['a lottery', { set: { draftLottery: true } }], ['divisions', { league: (l, B) => { l.settings.divisions = 2; B.body[`/league/${B.L}/rosters`].forEach((r, i) => { r.settings.division = (i % 2) + 1; }); } }]]) {
+  // three divisions, one of them the four worst records: its best team is in the playoffs all the same
+  const rec = r => r.settings.wins * 1e5 + r.settings.fpts, split = (l, B) => { l.settings.divisions = 3; const R = B.body[`/league/${B.L}/rosters`].slice().sort((a, b) => rec(b) - rec(a)); R.forEach((r, i) => { r.settings.division = i >= 8 ? 3 : (i % 2) + 1; }); };
+  { const x = await A('D. divisions', KO.w10, true, { league: split }); await x.S.ctx.close(); }
+  { const S = await open(KO.w10, { set: { draftOrder: 'maxpf' }, league: split }); await sleep(2500); const f = await S.firsts(), R = S.B.body[`/league/${S.B.L}/rosters`].slice().sort((a, b) => rec(b) - rec(a)).map(r => r.roster_id);
+    ok('D. lowest Max PF with divisions: the weak division\'s best picks with the playoff teams, the sixth best record with the others', f.every(p => p && !p.ch) && f.slice(6).map(p => p.rid).join() === [R[8], R[4], R[3], R[2], R[1], R[0]].join() && !S.errs.length, [f.map(p => p.rid), R]); await S.ctx.close(); }
+  for (const [name, o] of [['a lottery', { set: { draftLottery: true } }]]) {
     const S = await open(KO.w10, o); await sleep(2500); const f = await S.firsts(); ok(`D. ${name}: no chances, nothing new`, f.every(p => p && !p.ch) && !/by its chances/.test(await S.page.evaluate(() => document.body.innerText)) && !S.errs.length, [f.map(p => p && p.k), S.errs]); await S.ctx.close(); }
   { const S = await open(KO.w10); await S.wait(); const at = n => S.ev(`(() => { const o = owners.slice(); while (owners.length < ${n}) owners.push(o[owners.length % 12]); owners.splice(${n}); let r; try { r = !!firstOdds(); } catch (e) { r = 'threw'; } owners.splice(0, owners.length, ...o); return r; })()`);
-    const r = []; for (const n of [8, 9, 10, 12, 14, 15, 24]) r.push(await at(n)); ok('D. 10 to 14 teams, as tested: none at 8, 9, 15 or 24', JSON.stringify(r) === JSON.stringify([false, false, true, true, true, false, false]), r); await S.ctx.close(); }
+    const r = []; for (const n of [8, 9, 10, 12, 14, 15, 24, 32, 33]) r.push(await at(n)); ok('D. 10 to 32 teams, as tested: none at 8, 9 or 33', JSON.stringify(r) === JSON.stringify([false, false, true, true, true, true, true, true, false]), r); await S.ctx.close(); }
   { const S = await open(KO.w10), f0 = await S.wait(); await S.ev(`(LEAGUE_RULES[activeLeague.id] = { draft: 'toiletbowl' }, syncAll())`).catch(() => {}); const f = await S.wait(false); await sleep(1500); const g = await S.firsts();
     ok('D. a toilet bowl for the first picks: the chances go with the next Sync, the slot\'s price is back', f0.every(p => p && p.ch) && [f, g].every(x => x.every((p, i) => p && !p.ch && p.k === LINE[i])) && !S.errs.length, [f0.map(p => p && !!p.ch), g.map(p => p && p.k), LINE, S.errs]); await S.ctx.close(); }
   const S = await open({ now: '2027-01-14T18:00:00Z', week: 18, type: 'post' }); await sleep(2000); const f = await S.firsts(); ok("D. a season that's over: the real order's prices", f.every(p => p && !p.ch) && near(f[0].k, END[0], 2) && !S.errs.length, [f.map(p => p && p.k), S.errs]); await S.ctx.close();
@@ -77,5 +83,5 @@ if (RUN('G')) { const { S, f } = W10, { page, ev } = S, id = f[1].id, pct = x =>
 if (W10) await W10.S.ctx.close();
 console.log(`\n${pass} passed, ${fail} failed`); await close(); process.exit(fail ? 1 : 0);
 
-// Planted faults (Jan 1 2027), each in a copy of index.html, all caught: lineups never in, or from Week 1; the best team at the 1.01; the slots at today's price; this week counted as played; divisions, a lottery,
+// Planted faults (Jan 1 2027), each in a copy of index.html, all caught: lineups never in, or from Week 1; the best team at the 1.01; the slots at today's price; this week counted as played; a lottery,
 // a toilet bowl or lowest Max PF let in; a man who has played counting for nothing; the 1.01 at the line once the order stands; the price not following when the simulator comes late; the card calling KTC's half published.

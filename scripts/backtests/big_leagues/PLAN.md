@@ -46,3 +46,13 @@ Chance of an odds pass if the gain here is J149's, by redrawing J149's leagues: 
 4. In big leagues the free agent a team could start is worth almost nothing: `line` (the third best free man) is often 0. That is the page's own rule.
 5. Old settings: Sleeper gives a league's settings as they stood when the season ended; a bracket changed by hand afterwards counts as it stands.
 6. The bracket's rule is only counted where the divisions and the bracket are both there; leagues with more divisions than places are left out.
+
+## Before the run (Jan 1 2027; Fable's read of this plan, check 40: nothing voids the run)
+- **Leagues kept:** the plan says up to 110 a season a kind. `collect.py` reads 1.3 times that, because some fail the later checks, and keeps every one that passes: 583 big leagues (111 to 125 a season) and 642 with divisions (121 to 133). All of them are used; none was picked.
+- `collect.py`'s bracket line would stop on a bracket place that isn't a team number. None came.
+- The made-up check (`lab.py --trial`): outcomes drawn from the lineups' own chances pass 25 of 25 times in both kinds, from the older weights' chances 0 of 25; a first passes 5 of 5 where the chances are true, 0 of 10 by lot.
+
+## After the result: the page as it's built, against the real brackets (Jan 1 2027; `field.mjs`, `field.py`, `out/field.txt`; a reading, no rule is picked from it)
+The rule (each division's best in and seeded first) came from the brackets of these same leagues, so this only says what it does to the chances. After Weeks 4, 8 and 12, a team in the real bracket or not:
+- 15 or more teams with divisions (324 league seasons): Brier score 0.0994 with the rule, 0.1134 by the overall table, -12.4% [95% of the difference -0.0180, -0.0100], better in 5 of 5 seasons. By the table a 94% chance came in 87 times in 100; with the rule 92.
+- 10 to 14 teams with divisions (641): 0.1037 and 0.1044, -0.7% [-0.0016, +0.0003]: too close to call, 4 of 5 seasons. Six places in a league of 12 hold nearly every division winner anyway.

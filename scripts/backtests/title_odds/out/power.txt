@@ -1,0 +1,7 @@
+stamp: plan title_odds/PLAN.md (before it was filed; made-up champions and byes only, J149's leagues)
+TITLE, 500 leagues: drawn from the lineups' chances it passes 27 of 30 (range under 0 30, bands true 28), said worse than the older weights 0; drawn from the older weights' 30, worse 0; each week drawn from the records' own chances 0
+BYE, 500 leagues: drawn from the lineups' chances it passes 30 of 30 (range under 0 30, bands true 30), said worse than the older weights 0; drawn from the older weights' 30, worse 0; each week drawn from the records' own chances 0
+TITLE, 800 leagues: drawn from the lineups' chances it passes 28 of 30 (range under 0 30, bands true 28), said worse than the older weights 0; drawn from the older weights' 27, worse 0; each week drawn from the records' own chances 0
+BYE, 800 leagues: drawn from the lineups' chances it passes 30 of 30 (range under 0 30, bands true 30), said worse than the older weights 0; drawn from the older weights' 30, worse 0; each week drawn from the records' own chances 0
+TITLE, 1100 leagues: drawn from the lineups' chances it passes 26 of 30 (range under 0 30, bands true 26), said worse than the older weights 0; drawn from the older weights' 26, worse 1; each week drawn from the records' own chances 0
+BYE, 1100 leagues: drawn from the lineups' chances it passes 30 of 30 (range under 0 30, bands true 30), said worse than the older weights 0; drawn from the older weights' 30, worse 0; each week drawn from the records' own chances 0

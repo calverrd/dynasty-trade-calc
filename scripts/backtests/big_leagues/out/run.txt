@@ -1,0 +1,36 @@
+stamp: plan big_leagues/PLAN.md sha256 59327bf77ae6, commit f0bf4538 at 2027-01-01T13:52:19-06:00; script sha256 c832b38cc162; run started 2027-01-01T13:52:20-06:00
+
+===== 15 or more teams: 583 league seasons, 2021:115 2022:111 2023:121 2024:111 2025:125; teams 16:393 18:9 20:35 22:2 24:9 32:135; 325 with divisions
+ODDS. Brier score of finishing in the playoff places, after Weeks 4 6 8 10 12, 58650 team-weeks: records alone 0.0962, the older weights without the lineup 0.0892, the older weights 0.0907, the lineups 0.0889
+  the lineups less the older weights -0.0017 [-0.0022, -0.0013], -1.9% | by season 2021 -0.0017 2022 -0.0023 2023 -0.0016 2024 -0.0023 2025 -0.0010 | less the older weights without lineups -0.0003 [-0.0009, +0.0003]
+  by size: 15-16 teams (393) older 0.0976 lineups 0.0961; 17-23 teams (46) older 0.0940 lineups 0.0925; 24-32 teams (144) older 0.0803 lineups 0.0783 | with divisions / without: (325) older 0.0904 lineups 0.0884; (258) older 0.0910 lineups 0.0897
+  the older weights, said / did (team-weeks): 0 / 1 (21347); 5 / 10 (5539); 17 / 22 (4934); 37 / 38 (5770); 63 / 60 (5193); 83 / 77 (4211); 95 / 90 (4179); 100 / 99 (7477)
+  the lineups, said / did (team-weeks): 0 / 0 (18135); 5 / 5 (6251); 17 / 17 (6138); 37 / 37 (7304); 63 / 63 (6529); 83 / 83 (4728); 94 / 95 (3919); 100 / 100 (5646)
+  (a) range under 0 True | (b) 5 of 5 seasons True | (c) furthest band 0.4 points True | (d) better than without lineups False -> no pass, no harm
+A FIRST, after Weeks 4 to 12. Off by, root mean squared points: today 691, the standings with the 1.01 at its own price 689, the played-out place 659, by the chances 599 (13.4% closer than today)
+  against today -119,047 [-126,254, -111,775]; the standings with the 1.01 at its own price -115,612 [-124,945, -106,298]; the played-out place -75,769 [-80,276, -71,166] | by season 2021 -116,041 2022 -122,413 2023 -115,329 2024 -137,113 2025 -106,511 | by size, today / chances: 15-16 (393) 668 / 565; 17-23 (46) 683 / 593; 24-32 (144) 723 / 644
+  chance of finishing last, said / happened (rows): 0 / 0 (50015); 9 / 8 (3365); 22 / 19 (1993); 39 / 39 (1280); 61 / 65 (944); 91 / 92 (1053)
+  (a) range under 0, (b) 4 of 5 seasons, (c) under both of those, (d) every week, (e) 5% closer, (f) every size: [True, True, True, True, True, True] -> PASSES
+A FIRST, after Weeks 1 to 3. Off by, root mean squared points: today 1079, the standings with the 1.01 at its own price 1133, the played-out place 1004, by the chances 973 (9.8% closer than today)
+  against today -217,843 [-233,009, -202,663]; the standings with the 1.01 at its own price -335,936 [-357,227, -313,726]; the played-out place -60,628 [-64,894, -56,489] | by season 2021 -267,367 2022 -236,852 2023 -181,212 2024 -215,444 2025 -188,413 | by size, today / chances: 15-16 (393) 992 / 901; 17-23 (46) 1067 / 964; 24-32 (144) 1192 / 1066
+  chance of finishing last, said / happened (rows): 1 / 1 (25324); 9 / 8 (6664); 20 / 21 (2300); 38 / 45 (672); 59 / 75 (202); 82 / 96 (28)
+  (a) range under 0, (b) 4 of 5 seasons, (c) under both of those, (d) every week, (e) 5% closer, (f) every size: [True, True, True, True, True, True] -> PASSES
+
+===== 10 to 14 teams, with divisions: 642 league seasons, 2021:127 2022:132 2023:133 2024:121 2025:129; teams 10:135 12:463 14:44; 642 with divisions
+ODDS. Brier score of finishing in the playoff places, after Weeks 4 6 8 10 12, 37610 team-weeks: records alone 0.1073, the older weights without the lineup 0.1024, the older weights 0.1033, the lineups 0.1015
+  the lineups less the older weights -0.0018 [-0.0024, -0.0012], -1.8% | by season 2021 -0.0013 2022 -0.0028 2023 -0.0015 2024 -0.0022 2025 -0.0012 | less the older weights without lineups -0.0008 [-0.0016, -0.0000]
+  by size: 10-14 teams (642) older 0.1033 lineups 0.1015 | with divisions / without: (642) older 0.1033 lineups 0.1015
+  the older weights, said / did (team-weeks): 0 / 1 (7742); 5 / 10 (3102); 17 / 25 (3067); 37 / 39 (3899); 63 / 61 (4145); 83 / 79 (3498); 95 / 90 (3846); 100 / 99 (8311)
+  the lineups, said / did (team-weeks): 0 / 0 (6197); 5 / 5 (3229); 17 / 18 (3470); 37 / 38 (4810); 63 / 63 (5223); 83 / 83 (4222); 95 / 93 (3905); 100 / 100 (6554)
+  (a) range under 0 True | (b) 5 of 5 seasons True | (c) furthest band 1.2 points True | (d) better than without lineups True -> PASSES
+A FIRST, after Weeks 4 to 12. Off by, root mean squared points: today 643, the standings with the 1.01 at its own price 625, the played-out place 636, by the chances 530 (17.7% closer than today)
+  against today -133,365 [-141,286, -125,663]; the standings with the 1.01 at its own price -109,546 [-119,994, -98,730]; the played-out place -123,704 [-130,186, -116,930] | by season 2021 -132,902 2022 -133,650 2023 -138,247 2024 -134,731 2025 -127,289 | by size, today / chances: 
+  chance of finishing last, said / happened (rows): 0 / 0 (28760); 9 / 9 (3085); 22 / 22 (1997); 39 / 39 (1378); 62 / 62 (1153); 91 / 91 (1237)
+  (a) range under 0, (b) 4 of 5 seasons, (c) under both of those, (d) every week, (e) 5% closer, (f) every size: [True, True, True, True, True, True] -> PASSES
+A FIRST, after Weeks 1 to 3. Off by, root mean squared points: today 879, the standings with the 1.01 at its own price 971, the played-out place 860, by the chances 820 (6.7% closer than today)
+  against today -99,934 [-108,360, -91,600]; the standings with the 1.01 at its own price -270,575 [-290,979, -250,355]; the played-out place -67,386 [-73,427, -61,544] | by season 2021 -111,216 2022 -104,407 2023 -103,939 2024 -85,638 2025 -93,410 | by size, today / chances: 
+  chance of finishing last, said / happened (rows): 2 / 1 (12340); 9 / 9 (5982); 21 / 21 (2973); 38 / 40 (974); 59 / 68 (253); 83 / 84 (44)
+  (a) range under 0, (b) 4 of 5 seasons, (c) under both of those, (d) every week, (e) 5% closer, (f) every size: [True, True, True, True, True, True] -> PASSES
+
+===== WHO IS IN A DIVISION LEAGUE'S BRACKET: 955 league seasons with their divisions and bracket; told exactly by the overall table 80%, by every division's best first 92%
+  the two rules differ in 159: the overall table is right in 8, division winners first in 124, neither in 27; places told wrong 266 and 76 | by season 2021 3-23 2022 2-30 2023 1-28 2024 2-23 2025 0-20 | by divisions 2 0-1 3 0-9 4 4-42 5 0-1 6 1-3 8 3-68 -> DIVISION WINNERS FIRST
