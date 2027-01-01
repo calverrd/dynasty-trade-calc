@@ -66,7 +66,7 @@ def run(raw, real=None):
         src += '\n_s = pd.concat([order(dp, 0, "sf").assign(fmt="sf"), order(dp, QB_SHIFT, "1qb").assign(fmt="1qb")]); _s["out"] = [outcome(r, TE_PREM) for r in _s.itertuples(index=False)]; _s.to_csv(OUT + ".order.csv", index=False)\n'
         json.dump(real, open(os.path.join(d, "real.json"), "w"))
     open(f, "w").write(src); r = subprocess.run([sys.executable, f, os.path.abspath(raw), out, os.path.join(d, "r.txt"), os.path.join(d, "real.json")], capture_output=True, text=True, env=dict(os.environ, PYTHONPATH=os.pathsep.join([os.path.join(REPO, "scripts"), os.environ.get("PYTHONPATH", "")])))   # model_facts.py
-    if r.returncode: sys.exit(r.stdout[-800:] + r.stderr[-2000:])
+    if r.returncode: sys.exit(("" if real is not None else r.stdout[-800:]) + r.stderr[-2000:])      # with the real orders in, what the builder had printed by then is part of the answer: only its error is shown (Fable, check 27)
     return json.load(open(out)), (pd.read_csv(out + ".order.csv") if real is not None else None)
 
 
@@ -89,7 +89,8 @@ def build(raw, drafts, ids, out):
     from stamp import stamp
     require_final(os.path.join(raw, "games.csv"), ("stats_player_week",)); print(stamp(__file__)); step0(raw); D = json.load(open(drafts))["drafts"]; I = id_map(ids); old, _ = run(raw); cl = range(old["classes"][0], old["classes"][1] + 1); R, info = real_orders(D, I, cl); counts(drafts, ids, cl)
     if not any(R.values()) or not any(R[f] for f in R): sys.exit(f"no class has {MIN_DRAFTS} drafts: nothing to correct")
-    new, S = run(raw, R); _, S0 = run(raw, {"sf": {}, "1qb": {}}); os.makedirs(out, exist_ok=True); json.dump(new, open(os.path.join(out, "pick-odds.json"), "w"), indent=1); G = [(r[0], r[1]) for r in new["sf"]]; grp = lambda k: next(i for i, (a, b) in enumerate(G) if a <= k <= b)
+    new, S = run(raw, R); _, S0 = run(raw, {"sf": {}, "1qb": {}}); os.makedirs(out, exist_ok=True); part = os.path.join(out, "pick-odds.json.part"); json.dump(new, open(part, "w"), indent=1);      # its own name once the printout is on file (built): a stop after this line would have left the answer with no mark of the read
+    G = [(r[0], r[1]) for r in new["sf"]]; grp = lambda k: next(i for i, (a, b) in enumerate(G) if a <= k <= b)
     for key, fmt in (("sf", "sf"), ("oneQb", "1qb")):
         print(f"\n{fmt}: classes with a real order {sorted(R[fmt])}"); m = S[S.fmt == fmt].merge(S0[S0.fmt == fmt][["season", "gid", "pick", "rk"]], on=["season", "gid", "pick"], suffixes=("", "_old")); real = m.season.isin([int(y) for y in R[fmt]]); mv = m.rk.map(grp) != m.rk_old.map(grp); print(f"players who change group: {int(mv.sum())}, all in real-order classes: {bool((~mv | real).all())}")
         for i, (a, b) in enumerate(zip(old[key], new[key])):
@@ -99,10 +100,14 @@ def build(raw, drafts, ids, out):
     print(f"\nNothing live was changed. The new table is in {out}. The page's label: \"2021 on: real rookie drafts, mostly TE-premium leagues\". The owner decides.")
 
 
+def built(raw, drafts, ids, out, printed=os.path.join(HERE, "build.txt")):
+    from season_final import once
+    with once(printed, raw): build(raw, drafts, ids, out)
+    os.replace(os.path.join(out, "pick-odds.json.part"), os.path.join(out, "pick-odds.json"))
+
+
 if __name__ == "__main__":
     a = sys.argv[1:]; M = {"--step0": (step0, 1), "--counts": (counts, 2), "--build": (build, 4)}
-    if a[:1] == ["--build"] and len(a) == 5:
-        from season_final import once
-        with once(os.path.join(HERE, "build.txt"), a[1]): build(*a[1:])
+    if a[:1] == ["--build"] and len(a) == 5: built(*a[1:])
     elif a and a[0] in M and len(a) == M[a[0]][1] + 1: M[a[0]][0](*a[1:])
     else: sys.exit(__doc__)

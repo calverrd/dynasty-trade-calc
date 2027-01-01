@@ -399,10 +399,17 @@ class EndToEnd(unittest.TestCase):
             for y in range(2015, 2027): pd.DataFrame([(q[3], y, w, "REG", max(0, 22 - q[1] / 14 + r.normal(0, 3)), 3, 1) for q in picks if q[0] <= y for w in range(1, 10)], columns=["player_id", "season", "week", "season_type", "fantasy_points_ppr", "receptions", "passing_tds"]).pipe(lambda w: pd.concat([w, self.whole.assign(player_id="none", season=y, season_type="REG")])).to_csv(os.path.join(d, f"stats_player_week_{y}.csv"), index=False)
             dr = [dict(lg=i, season=2023, teams=12, sf=True, tep=1.0, day=4.0, picks=[[k + 1, str(202300 + n), "", False] for k, n in enumerate(sorted(range(1, 61), key=lambda n: -n + r.normal(0, 2))[:48])]) for i in range(25)]
             f = os.path.join(d, "drafts.json"); json.dump(dict(drafts=dr), open(f, "w")); real = L33.step0; L33.step0 = lambda raw: None   # step 0 compares with the live file: it has its own run
-            try: t = self.out(lambda: L33.build(d, f, os.path.join(d, "ids.csv"), os.path.join(d, "o")))
-            finally: L33.step0 = real
+            whole = lambda: L33.built(d, f, os.path.join(d, "ids.csv"), os.path.join(d, "o"), os.path.join(d, "build.txt")); table = os.path.join(d, "o", "pick-odds.json"); counts = L33.real_orders; import season_final as SF; made = SF.made
+            try:
+                with self.assertRaises(SystemExit) as e: self.out(whole)
+                self.assertIn("made-up results", str(e.exception)); SF.made = lambda raw: False      # from here as on real ones
+                n = []; L33.real_orders = lambda *a, **k: (n.append(1), sys.exit("stopped near its end") if k else counts(*a, **k))[1]      # the last thing it reads is the leagues without a TE premium
+                with self.assertRaises(SystemExit): self.out(whole)
+                self.assertFalse(os.path.exists(table)); self.assertFalse(os.path.exists(os.path.join(d, "build.txt"))); L33.real_orders = counts; t = self.out(whole)      # a stop leaves no table under its own name, and no mark: it can be run again
+                with self.assertRaises(SystemExit): self.out(whole)
+            finally: L33.step0 = real; L33.real_orders = counts; SF.made = made
             self.assertIn("sf: classes with a real order [2023]", t); self.assertIn("all in real-order classes: True", t); self.assertRegex(t, r"players who change group: [1-9]"); self.assertIn("1qb: classes with a real order []", t); self.assertIn("  *", t); self.assertIn("Nothing live was changed", t)
-            new = json.load(open(os.path.join(d, "o", "pick-odds.json"))); self.assertEqual(len(new["sf"]), 8)
+            new = json.load(open(table)); self.assertEqual(len(new["sf"]), 8); self.assertEqual(open(os.path.join(d, "build.txt"), encoding="utf-8").read(), t)
 
 
 if __name__ == "__main__":
