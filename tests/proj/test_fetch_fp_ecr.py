@@ -12,8 +12,9 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts" / "proj"))
 import fetch_fp_ecr as fe  # noqa: E402
 
-# a column or a key of the experts' lists: ecr, fp_id, FantasyPros' own id, or a list of their order
-RANK = re.compile(rb"""["',\n](?:\w+_)?(?:ecr|fp_id|fantasypros_id)(?:_\w+)?["',\r\n]|"experts"\s*:\s*[\[{]""", re.I)
+# a column or a key of the experts' lists: ecr, fp_id, FantasyPros' own id, points worked out from a rank (the log's until Jan 1 2027), or a list of their order. By name only: that nothing a build
+# writes gives a rank away is tests/proj/test_mix_cons.py NothingGivesARankAway, with a made-up list
+RANK = re.compile(rb"""["',\n](?:\w+_)?(?:ecr|fp_id|fantasypros_id)(?:_\w+)?["',\r\n]|["'](?:consensus_ppr|expert_rank)["']|"experts"\s*:\s*[\[{]""", re.I)
 
 
 def holds(f: Path) -> bool:
@@ -66,9 +67,9 @@ class EcrTests(unittest.TestCase):
     def test_it_would_see_one(self):
         with tempfile.TemporaryDirectory() as d:
             row = {"cols": ["pos", "team", "name", "fp_id", "rank", "ecr"], "rows": [["QB", "AAA", "Made Up", "1", 1, 1.1]]}
-            for name, text in (("a.json", json.dumps(row)), ("b.json.gz", json.dumps(row)), ("c.csv", HDR), ("d.json", '{"experts": {"season": 2027, "ids": ["1", "2"]}}'), ("e.csv.gz", "player,rank_ecr\n")):
+            for name, text in (("a.json", json.dumps(row)), ("b.json.gz", json.dumps(row)), ("c.csv", HDR), ("d.json", '{"experts": {"season": 2027, "ids": ["1", "2"]}}'), ("e.csv.gz", "player,rank_ecr\n"), ("f.json", '{"fields": ["shown_ppr", "consensus_ppr"]}')):
                 f = Path(d) / name; f.write_bytes(gzip.compress(text.encode()) if name.endswith(".gz") else text.encode()); self.assertTrue(holds(f), name)
-            f = Path(d) / "ok.json"; f.write_text('{"basis": {"experts": false}, "reasons": ["experts rank him above his price"], "fields": ["ours_ppr", "consensus_ppr"]}'); self.assertFalse(holds(f))
+            f = Path(d) / "ok.json"; f.write_text('{"basis": {"experts": false}, "reasons": ["experts rank him above his price"], "fields": ["ours_ppr", "ranks_in"]}'); self.assertFalse(holds(f))
 
 
 if __name__ == "__main__":

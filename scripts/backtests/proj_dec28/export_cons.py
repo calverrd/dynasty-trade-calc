@@ -93,10 +93,13 @@ def main():
     say(f"     beside: this file's curve against the one in the models on main (fit Dec 22 from another join of the same archive), ranks 1 to 32 / 60 / 80 / 32: largest gap {gap:.3f} points")
 
     s = pd.concat([pd.concat([x[x.ecr.notna()].sample(12, random_state=3), x[x.ecr.isna()].sample(4, random_state=3)]) for _, x in te[h].groupby("position")]); cv = lambda v: None if pd.isna(v) else float(v)
+    # (Jan 1 2027) every rank in the file is made up: the real ones were FantasyPros', and this file is public. The model and its answers are the real ones
+    rng = np.random.default_rng(128); k = s.ecr.notna(); s.loc[k, "ecr"] = np.round(rng.uniform(1, s.position.map(dict(QB=32, RB=60, WR=80, TE=32)).astype(float)[k]), 1); s.loc[k, "ecr_sd"] = np.round(rng.uniform(.8, 9, int(k.sum())), 2)
+    s["ep"] = [mix.consensus_points(m, p, e) for p, e in zip(s.position, s.ecr)]; s["E"] = (s.inc + WE * (s.ep - s.inc)).fillna(s.inc); s["epgap"] = s.ep - s.sl
     nr, nm = s.assign(ep=np.nan, epgap=np.nan, ecr_sd=np.nan), s.assign(**{c: np.nan for c in TC.MATES})
     rows_ = [dict(position=a.position, ecr=cv(a.ecr), today=float(a.inc), mixed=float(a.E), x={c: cv(a[c]) for c in FH}, correction=float(c1), correction_no_ranks=float(c2), correction_no_rosters=float(c3)) for (_, a), c1, c2, c3 in zip(s.iterrows(), fit(s), fit(nr), fit(nm))]
     f = os.path.join(REPO, "tests/proj/fixtures/mix_team_cons_parity.json")
-    json.dump(dict(what="64 player-games of 2026 Weeks 1-15 (no names; 12 ranked and 4 unranked a position) with the correction scikit-learn's own fitted objects give: as is, with the ranks blank, and with the roster inputs blank (proj_dec28/export_cons.py)", rows=rows_), open(f, "w"), separators=(",", ":"))
+    json.dump(dict(what="64 player-games of 2026 Weeks 1-15 (no names; 12 ranked, by made-up ranks, and 4 unranked a position) with the correction scikit-learn's own fitted objects give: as is, with the ranks blank, and with the roster inputs blank (proj_dec28/export_cons.py)", rows=rows_), open(f, "w"), separators=(",", ":"))
     say(f"wrote tests/proj/fixtures/mix_team_cons_parity.json: {len(rows_)} rows")
 
     say("\n## As built: S4 in a week with ranks, today's number in a week with none (report only; 1 look on 2022-2025, which S4 has already used)")
