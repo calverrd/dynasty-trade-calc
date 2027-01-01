@@ -87,8 +87,8 @@ def main():
     with ProcessPoolExecutor(2) as ex:
         for a, S, b in ex.map(season, sorted(J, key=lambda j: -j[2])): B[a][S] = b; print(f"  {a} {S}: {len(b)} rows", flush=True)
     R = {a: finish(b) for a, b in B.items()}
-    for a in R: R[a].to_pickle(os.path.join(out, f"{'trial' if trial else 'real'}_{a}.pkl"))
     compare(R["2016"], R["2011"], say); say(f"({time.time() - t0:.0f} seconds)"); f = os.path.join(out, "trial.txt") if trial else TXT; (open(f, "w").write("\n".join(L) + "\n") if trial else tell(f, L))
+    for a in R: R[a].to_pickle(os.path.join(out, f"{'trial' if trial else 'real'}_{a}.pkl"))      # after the printout: before it, a run that stopped left its answer here with no mark that it had been read
 
 
 if __name__ == "__main__": main()

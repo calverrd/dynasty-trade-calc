@@ -179,5 +179,7 @@ def score(lab, raw, repo, lines):
 if __name__ == "__main__":
     a = sys.argv[1:]
     if a[:1] == ["--step0"] and len(a) == 4: step0(*a[1:])
-    elif a[:1] == ["--score"] and len(a) == 5: score(*a[1:])
+    elif a[:1] == ["--score"] and len(a) == 5:
+        from season_final import once
+        with once(os.path.join(HERE, "run.txt"), a[2]): score(*a[1:])
     else: sys.exit(__doc__)

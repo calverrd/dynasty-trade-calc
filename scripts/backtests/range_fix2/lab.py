@@ -117,11 +117,11 @@ def main():
         for w, t in (("live", "results drawn from today's ends: nothing should pass"), ("new", "results drawn with blank weeks as the model has them, and a third more spread above for quarterbacks: both should pass")): print(f"\n==== made-up results: {t}"); score(ends(Z, draw=drawn(w, 1)), print, fresh=int(Z[Z.season == 2026].week.max()) - 2)
         return
     if len(a) == 3 and a[0] == "--real":
-        sys.path.insert(0, os.path.join(HERE, "..")); from season_final import BUILD, require_final, thin; from stamp import stamp
+        sys.path.insert(0, os.path.join(HERE, "..")); from season_final import BUILD, require_final, tell, thin; from stamp import stamp
         if os.path.exists(TXT): sys.exit("real.txt is there already: this runs once")
         g = require_final(os.path.join(a[2], "games.csv"), BUILD); (ready() and sys.exit(ready())); Z = pd.read_pickle(a[1]); why = thin(Z, "ROWS", g); (why and sys.exit(f"{why} (--rows)"))
-        L = []; say = lambda s="": (print(s, flush=True), L.append(str(s))); say(stamp(os.path.join(HERE, "lab.py"))); R = ends(Z); score(R, say); P = cal(R)
-        say("\nfactors a live version would carry: " + ", ".join(f"{p} {'' if x[0] is None else f'low {x[0]:.3f}, '}high {x[1]:.3f}" for p, x in P.items())); open(TXT, "w").write("\n".join(L) + "\n"); return
+        L = []; say = lambda s="": L.append(str(s)); say(stamp(os.path.join(HERE, "lab.py"))); R = ends(Z); score(R, say); P = cal(R)
+        say("\nfactors a live version would carry: " + ", ".join(f"{p} {'' if x[0] is None else f'low {x[0]:.3f}, '}high {x[1]:.3f}" for p, x in P.items())); tell(TXT, L); return
     sys.exit(__doc__)
 
 

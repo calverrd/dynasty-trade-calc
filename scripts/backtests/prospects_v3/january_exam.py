@@ -19,7 +19,7 @@ import numpy as np, pandas as pd
 import wr_model_v3 as W
 from wr_build_inputs import NFLV, Raw, outcome
 
-HERE = os.path.dirname(os.path.abspath(__file__)); FROZEN = os.path.join(HERE, "frozen_2024_2026.csv"); INPUTS = os.path.join(HERE, "wr_inputs.csv")
+HERE = os.path.dirname(os.path.abspath(__file__)); FROZEN = os.path.join(HERE, "frozen_2024_2026.csv"); INPUTS = os.path.join(HERE, "wr_inputs.csv"); READ = os.path.join(HERE, "exam_wr.txt")      # READ: grade's printout; grade runs once
 SHA256 = "2ea54c06966eae51fcbdaa20a49cc4eb57b602de5e09e8552646c4f58b8288a9"                                 # of frozen_2024_2026.csv; grade refuses to run on anything else
 MARGIN = .0083                                                                                              # a no-better model gets this far 1 time in 10 (simulate_exam.py)
 MODELS = {"v3": W.v3, "current": W.current}; EXAM = {"two": "best two seasons average", "one": "best single season so far"}
@@ -68,11 +68,11 @@ def main():
     elif mode == "grade":
         assert hashlib.sha256(open(FROZEN, "rb").read()).hexdigest() == SHA256, "the frozen odds have changed since Dec 21 2026"
         k = raw.csv(f"{NFLV}/stats_player/stats_player_week_2026.csv", "nfl_week_2026.csv", usecols=["season_type", "week"]); assert k[k.season_type == "REG"].week.max() == 18, "Week 18 of 2026 isn't in the file yet (delete nfl_week_2026.csv and rerun after it is)"
-        sys.path.insert(0, os.path.join(HERE, "..")); from season_final import require_final; require_final(os.path.join(raw.d, "games.csv"), ("nfl_week",))      # Amendment 4: some Week 18 lines isn't the whole season
-        if os.path.exists(os.path.join(raw.d, "PRACTICE.txt")): print("PRACTICE: made-up results, not the exam")
+        sys.path.insert(0, os.path.join(HERE, "..")); from season_final import made, read_once, require_final, tell; dry, L, say = made(raw.d), [], lambda s: L.append(s); dry or read_once(READ); require_final(os.path.join(raw.d, "games.csv"), ("nfl_week",))      # Amendment 4: some Week 18 lines isn't the whole season
         import january_exam_pos as JP; assert JP.sha(JP.DRAFT) == JP.SHA_DRAFT, "the no-college-input odds have changed since Dec 22 2026"
         F = pd.read_csv(FROZEN); G = pd.read_csv(JP.DRAFT); G = G[G.pos == "WR"].drop(columns=["name", "gsis", "rank", "years", "pos"]).assign(label="two"); F = F.merge(G, on=["label", "yr", "pick"], how="left"); assert len(F) == 204
-        for label in EXAM: print(("THE EXAM: " if label == "two" else "\nbeside it, not used by the rule: ") + EXAM[label]); score(F[F.label == label], filed_ppg(raw, 2024, 2026, label), exam=label == "two")
+        for label in EXAM: say(("THE EXAM: " if label == "two" else "\nbeside it, not used by the rule: ") + EXAM[label]); score(F[F.label == label], filed_ppg(raw, 2024, 2026, label), say, exam=label == "two")
+        print("PRACTICE: made-up results, not the exam\n" + "\n".join(L)) if dry else tell(READ, L)      # Amendment 6
     elif mode == "rehearse":
         for label in EXAM:
             q = filed_ppg(raw, 2005, 2023, label); R = []; print(EXAM[label])

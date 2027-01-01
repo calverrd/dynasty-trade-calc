@@ -9,7 +9,7 @@ import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); MODE = sys.argv[1] if len(sys.argv) > 1 else ""; sys.path.insert(0, os.path.join(HERE, "..", "r2_last2")); sys.argv = [sys.argv[0]]
 import run as R2                       # noqa: E402  r2_last2/run.py: number() (the page's form), and with it Fit, curve, ss, bmae, W25, TC, LINE, frame, load, K3, POS, LAB
 from run import np, pd                 # noqa: E402
-OUTD = os.path.expanduser(os.environ.get("J67_DIR", "~/proj_lab/j67")); SEEN, NEW = [2022, 2023, 2024, 2025], 2026; L = []; say = lambda t="": (print(t, flush=True), L.append(str(t)))
+OUTD = os.path.expanduser(os.environ.get("J67_DIR", "~/proj_lab/j67")); SEEN, NEW = [2022, 2023, 2024, 2025], 2026; L = []; say = lambda t="": (MODE == "score" or print(t, flush=True), L.append(str(t)))      # score keeps its lines until the last one is worked out (season_final.tell)
 SIZE = -.02          # rule 1: hand-set (NUMBERS N238). JANUARY_PROCESS section 14's yardstick 3 (a judgement, not tested), put on 2026 alone; PLAN.md, "Why these bars"
 FLOOR = dict(ranks=.50, last_snap=.80, ours=.80, rows=9.)   # the guard, week by week (NUMBERS N239, hand-set between what a whole week has shown and a hole): share of rows with a rank, with last_snap, with our number; rows a team
 FLOOR_POS = .50      # and each of the three shares within every position, since the ranks come one page a position (N239)
@@ -113,7 +113,7 @@ def main():
     R = numbers(G, F, SEEN + [NEW], OUTD + "/ls.pkl"); z = figures(R, NEW)
     say(f"# J67 last_snap, January check; {pd.Timestamp.now(tz='UTC'):%Y-%m-%d %H:%MZ}; {z['n'][0]} player-games Sleeper projected and who were on the field, 2022-2026 (5 seasons, walk-forward, ranks in), {z['n'][1]} of them 2026 Weeks 1-18; full PPR"); show(z, NEW); v = verdict(z)
     for k, o in v.items(): say(f"rule {k}: {'holds' if o else 'FAILS'}")
-    say("=> " + ("J67 PASSES: into the refit" if all(v.values()) else "J67 is closed")); open(out, "w").write("\n".join(L) + "\n")
+    say("=> " + ("J67 PASSES: into the refit" if all(v.values()) else "J67 is closed")); sys.path.insert(0, os.path.join(HERE, "..")); from season_final import tell; tell(out, L)
 
 
 if __name__ == "__main__": main() if MODE in ("selftest", "ours", "score", "dry") else sys.exit(__doc__)

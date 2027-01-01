@@ -24,8 +24,9 @@ if __name__ == "__main__":
     jan, reh = "--jan" in sys.argv, bool(os.environ.get("REHEARSE")); SE = {1: range(2019, 2025), 2: range(2014, 2025)}
     if not jan:
         D = L.base(); F = {str(i): form(with_place(D, i), SE[i]) for i in (1, 2)}; json.dump(F, open(f"{HERE}/form.json", "w"), indent=1); print(json.dumps(F, indent=1)); sys.exit()
-    Y = 2024 if reh else 2025
+    Y = 2024 if reh else 2025; said, TXT = [], f"{HERE}/out/jan.txt"; sys.path.insert(0, os.path.join(HERE, "..")); from season_final import read_once, tell
     if not reh:
+        read_once(TXT, L.RAW)
         g = pd.read_csv(f"{L.RAW}/games.csv", low_memory=False); g = g[(g.season == 2026) & (g.game_type == "REG")]
         if not len(g) or g.home_score.isna().any(): sys.exit("2026 isn't final: nothing read")
     F = json.load(open(f"{HERE}/form.json"))
@@ -36,4 +37,5 @@ if __name__ == "__main__":
         f = form(with_place(D[D.season < Y], i), [s for s in SE[i] if s < Y]) if reh else F[str(i)]; day, k = L.dp(*win); T = D[(D.season == Y) & (D.pos != "WR")]; T = T.assign(place=[min(k.get(a, L.NOT_ON), L.NOT_ON) for a in T.player_id]); p0 = pd.Series(np.nan, T.index)
         for pos in ("RB", "TE"): t = T[T.pos == pos]; p0[t.index] = L.page(D[(D.pos == pos) & (D.season < Y)], t, pos)
         n = use(f, T, p0.values); a, b = L.ll(p0.values, T.y).mean(), L.ll(n.values, T.y).mean(); A = [100 * L.auc(v.values, T.y.values) for v in (p0, n)]
-        print(f"{'REHEARSAL ' if reh else ''}look {i} ({day}): {len(T)} backs and tight ends of {Y}, {int(T.y.sum())} repeated; log loss {a:.4f} -> {b:.4f}; right order {A[0]:.1f} -> {A[1]:.1f} in 100: {'holds' if b < a and A[1] > A[0] else 'does not hold'}")
+        said.append(f"{'REHEARSAL ' if reh else ''}look {i} ({day}): {len(T)} backs and tight ends of {Y}, {int(T.y.sum())} repeated; log loss {a:.4f} -> {b:.4f}; right order {A[0]:.1f} -> {A[1]:.1f} in 100: {'holds' if b < a and A[1] > A[0] else 'does not hold'}")
+    print("\n".join(said)) if reh else tell(TXT, said)
