@@ -4,7 +4,7 @@ name: Clock
 # Each line below is a start of its own, so those starts, late as they are, come about every half hour; each one looks at every job's planned
 # times and starts what is due and hasn't begun (scripts/clock/clock.py; plan, pass rule and results in scripts/clock/README.md).
 # To stop it: Actions -> Clock -> "..." -> Disable workflow. The jobs' own cron lines go on as before, late.
-# The load: 48 starts a day of about 15 seconds, 12 to 24 calls each to GitHub's own API (its limit is 1,000 an hour), inside timeout-minutes: 5.
+# The load: 48 starts a day of about 15 seconds, 15 to 30 calls each to GitHub's own API (its limit is 1,000 an hour), inside timeout-minutes: 6.
 on:
   schedule:
     # 48 lines, half an hour apart (README.md has 24 and 96 beside it). One line that says "every 30 minutes" would not do: GitHub gives a line one late start, not many
@@ -74,7 +74,7 @@ concurrency:
 jobs:
   tick:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 6
     steps:
       - uses: actions/checkout@v6
         with:

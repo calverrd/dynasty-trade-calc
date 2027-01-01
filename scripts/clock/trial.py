@@ -21,7 +21,8 @@ MIN = D.timedelta(minutes=1)
 HALF = (7, 37)
 # minutes a run takes, the longest seen from Dec 24 to 30 (GitHub's list); the news: the middle one, its longest is a two-hour stay
 TAKES = {"trade-log": 25, "update-ktc": 5, "wr-model": 2, "stats-refresh": 10, "proj-refresh": 6, "propslog": 1, "weather-shadow": 5,
-         "pred-log": 3, "injury-daily": 1, "news": 15, "rookie-adp": 12}
+         "pred-log": 3, "injury-daily": 1, "news": 15, "rookie-adp": 12,
+         "redraft-data": 5, "redraft-refresh": 1, "redraft-snapshot": 1}      # (Dec 31) the redraft site's own runs at its old address, the longest of 28
 
 
 def measured():

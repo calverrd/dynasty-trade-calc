@@ -374,6 +374,8 @@ class Rep:           # the made-up GitHub as the report reads it
         self.left -= 1; self.asked += 1
         if self.left < 0: raise clock.Away("HTTP 403 rate limit")
         r = self.by[id]; end = "skipped" if not r["did"] else "success" if self.saves else r["end"]; return [("look", "success"), ("Scrape KeepTradeCut", end), ("Commit if anything changed", end)]
+SU = "47 16 * 11,12,1 0,4,5,6"; rs2 = [R("t", "2026-12-27T17:00", SU), R("t", "2026-12-31T17:00", SU)]
+ok("7. (Dec 31) a line that rests on some weekdays: its next run, four days on, isn't the last one's work done again", clock.lateness(rs2, SU, at("2026-12-27"), at("2026-12-30"), yes) == [(at("2026-12-27T16:47"), 13, 1, "")], clock.lateness(rs2, SU, at("2026-12-27"), at("2026-12-30"), yes))
 tmp = tempfile.mkdtemp(); n = [0]
 def rep(g, when="2026-12-30T13:00", days=3, keep=None, **k):
     n[0] += 1; said = []; h = Rep(g, **k); return clock.report(h, at(when), days, root=ROOT, say=said.append, keep=keep or os.path.join(tmp, f"{n[0]}.json")), "\n".join(said), h
@@ -401,7 +403,7 @@ kept = clock.report; seen = []
 for x in (True, False, None): clock.report = lambda *a, **k: x; seen.append(clock.main(["clock.py", "report"]))
 clock.report = kept; ok("7. the report's exit: 0 when it passes, 1 when not, 2 when it can't say", seen == [0, 1, 2], seen)
 g2 = but(g, lambda x: x); K3 = os.path.join(tmp, "again.json"); rep(g2, keep=K3); g3 = but(g, lambda x: {**x, "go": 2} if line1(x, 28) else x); _, _, h3 = rep(g3, keep=K3); ok("7. a run pressed again by “Re-run jobs” is read again, the others aren't", h3.asked == sum(line1(x, 28) for x in g.all), h3.asked)
-K2 = os.path.join(tmp, "keep.json"); v, said, h = rep(g, keep=K2, limit=30); v2, said2, h2 = rep(g, keep=K2); ok("7. out of answers half way: no verdict; an hour later it goes on where it stopped", v is None and not marks(said) and "again in an hour" in said and v2 is True and 0 < h2.asked < 45, (v, v2, h.asked, h2.asked))
+K2 = os.path.join(tmp, "keep.json"); v, said, h = rep(g, keep=K2, limit=30); v2, said2, h2 = rep(g, keep=K2); ok("7. out of answers half way: no verdict; an hour later it goes on where it stopped", v is None and not marks(said) and "again in an hour" in said and v2 is True and 0 < h2.asked < 60, (v, v2, h.asked, h2.asked))
 shutil.rmtree(tmp)
 
 print(f"\n## The clock: {sum(res)} of {len(res)} passed")

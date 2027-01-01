@@ -1,0 +1,102 @@
+name: Redraft checks
+
+# The redraft and keeper pages' own checks (redraft/tests), on made-up data and offline but for one forecast request. On a push to main that touches the folder, the data files its pages read from this repo,
+# or the scripts its jobs borrow; by hand from Actions. About 3 minutes, and the season moments beside it about 10 (two halves at once). A push by another workflow doesn't start it (GitHub's rule).
+on:
+  push:
+    branches: [main]
+    paths: ["redraft/**", "scripts/proj/**", "tests/proj/test_wx.py", "data/proj.json", "data/lines.json", "data/venues.json", "data/weather-effect.json", "data/sleeper-names.json", "data/depth-chart.json", "data/stats/**", "data/fc/**",
+            "tests/site/check_redraft.mjs", "tests/site/check_shared.mjs", "tests/site/fixtures/wx_classes.json", "scripts/requirements.txt", "scripts/onesite/**", ".github/workflows/redraft-*.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: redraft-checks
+  cancel-in-progress: true
+defaults:
+  run:
+    working-directory: redraft
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/state/check_phase1.mjs
+      - run: node tests/engines/check_phase2.mjs
+      - run: node tests/engines/check_phase3.mjs
+      - run: node tests/engines/check_phase4.mjs
+      - run: node tests/engines/check_preseason.mjs
+      - run: node tests/engines/check_editions.mjs
+      - run: node tests/engines/check_plan.mjs
+      - run: node tests/engines/check_availability.mjs
+      - run: node tests/engines/check_keepers.mjs
+      - run: node tests/engines/check_moments_engine.mjs
+      - run: node tests/engines/check_tab_audit.mjs
+      - run: node tests/site/check_shell.mjs
+      - run: node tests/site/check_stats_page.mjs
+      - run: node tests/site/check_draft_page.mjs
+      - run: node tests/site/check_audit_page.mjs
+      - run: node tests/site/check_preseason_page.mjs
+      - run: node tests/site/check_weather.mjs
+        env: { LIVE: '1' }   # one real request to the forecast service; noted, not failed, if it's down
+      - run: node tests/site/check_syntax.mjs .
+      - run: node tests/site/check_stamps.mjs
+      - run: node tests/site/check_css.mjs
+      - name: The folder in this repo (tests/site/check_redraft.mjs)
+        env:
+          PW_MODULE: ${{ github.workspace }}/redraft/node_modules/playwright/index.mjs
+        run: |
+          node ../tests/site/check_redraft.mjs ..
+          SELFTEST=1 node ../tests/site/check_redraft.mjs ..
+          node ../tests/site/check_shared.mjs ..
+          node ../tests/site/check_shared.mjs .. --selftest
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - run: pip install -r scripts/requirements.txt
+        working-directory: .
+      - run: for t in tests/proj/test_*.py; do python3 "$t" || exit 1; done
+      - run: node tests/site/check_models.mjs   # needs pandas: it runs scripts/proj/kdst_log.py beside the page
+      - run: node scripts/build_edges.mjs "$RUNNER_TEMP/edges.json"   # the daily build runs stats.html's script outside a browser: it must still load when the page gains something new
+      - run: python3 tests/report/test_report_redraft.py
+      - run: python3 tests/preseason/test_preseason.py
+      - run: python3 tests/preseason/test_editions.py
+  # the orange look on every tab, light and dark, phone and computer: every word readable, orange only on a button that does something. About a minute a part
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix: { part: ["390d", "390l", "360d", "1280d", "1280l", "S", "self-test"] }
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - if: matrix.part != 'self-test'
+        run: node tests/site/check_look.mjs
+        env: { PART: "${{ matrix.part }}" }
+      - if: matrix.part == 'self-test'
+        run: node tests/site/check_look.mjs
+        env: { SELFTEST: '1' }
+  # every tab at 69 moments of a season (games on, playoff weeks, ties, odd leagues),
+  # with 54 kinds of missing or old data, and at phone width for 14 of them. About 20 minutes in all, so its own job in two halves; free on a public repo.
+  moments:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix: { half: ["1/2", "2/2"] }
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/site/check_moments.mjs
+        env: { SHARD: "${{ matrix.half }}" }

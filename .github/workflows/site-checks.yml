@@ -83,6 +83,11 @@ jobs:
         if: ${{ !cancelled() }}
         run: python3 -W ignore tests/site/check_clock.py .
 
+      # (Jan 1 2027) the redraft and keeper pages read six of this site's data files and its finished seasons: every field they use is still there by its name; and their daily build keeps to FantasyCalc's three hours
+      - name: The files the redraft pages share with this site
+        if: ${{ !cancelled() }}
+        run: node tests/site/check_shared.mjs . && node tests/site/check_shared.mjs . --selftest && python3 tests/site/test_redraft_build.py
+
       - name: KTC name matching
         if: ${{ !cancelled() }}
         run: node tests/site/prices.mjs run check_ktc_names.mjs

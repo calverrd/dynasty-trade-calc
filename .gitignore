@@ -5,3 +5,6 @@ __pycache__/
 *.pyc
 .adp-state/
 .trade-state/
+
+# the redraft pages' test tools (npm ci in redraft/)
+node_modules
