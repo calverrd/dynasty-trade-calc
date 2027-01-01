@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 J, HERE, DRAWS = Q.J, Q.HERE, 2000
 USUAL = dict(C=167.70, D=157.03)   # the price's usual haul, 2011-2023, from the dry run of Dec 29 2026: a check, not a setting
-sys.path.insert(0, os.path.join(HERE, "..")); from season_final import require_final  # noqa: E402
+sys.path.insert(0, os.path.join(HERE, "..")); from season_final import read_once, require_final  # noqa: E402
 
 
 def lead(L, y, lists, base):
@@ -32,7 +32,7 @@ def verdict(new, thirteen):
 def main(raw, dry):
     G = json.load(open(os.path.join(HERE, "out", "run.json")))["by_class"]; g = {k: json.loads(v) if isinstance(v, str) else v for k, v in G.items()}; old = np.array(g["oneqb|0|H"]) - np.array(g["oneqb|0|now"]); assert (old > 0).sum() == 9 and round(old.mean(), 1) == 10.5
     assert verdict(.1, old) != verdict(-.1, old) and verdict(0., old) == "today's list stays"
-    if not dry: require_final(os.path.join(raw, "games.csv"), ("stats_player_week|nfl_week",))
+    if not dry: read_once(os.path.join(HERE, "out", "jan_oneqb.txt"), raw); require_final(os.path.join(raw, "games.csv"), ("stats_player_week|nfl_week",))
     L = J.Lab(raw, 2025 if dry else 2026); L.orders = lambda f: Q.orders(L, f); base = usual(L); lists, y = {}, {}
     assert all(abs(base[k] / USUAL[k] - 1) < .002 for k in "CD"), f"the thirteen classes' usual haul moved: {base} against {USUAL}. Find out why before reading 2024"
     if dry:

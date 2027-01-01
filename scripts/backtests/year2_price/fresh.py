@@ -3,7 +3,7 @@
     python3 fresh.py --check                 # 2023 and 2024: who is on the price lists, the join; no outcome
     python3 fresh.py --lock LOCKED24_CSV     # the class of 2024's three orders and a hash (order24.csv), from rookies_v2/locked24.csv (branch two-oh-compare). Prints no names
     python3 fresh.py --read23                # fresh23.txt, once
-    python3 fresh.py --grade24               # January, once, after rookies_v2's files hold 2024's Years 2 and 3. fresh24.txt
+    python3 fresh.py --grade24               # January, run by ../open_2024.py only, once. fresh24.txt
 """
 import hashlib, os, sys; ARG = sys.argv[1:]; sys.argv = sys.argv[:1]; HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "lab.py")).read(); head = src[:src.index("T, P, v = rookies()")]; assert head.count("FIRST, LAST = 2011, 2022") == 1; exec(compile(head.replace("FIRST, LAST = 2011, 2022", "FIRST, LAST = 2011, 2024"), "lab.py", "exec"))      # lab.py's own reading, cleaning and pricing; only the newest class differs
@@ -42,4 +42,5 @@ if "--lock" in ARG:
 if "--read23" in ARG:
     f = os.path.join(HERE, "fresh23.txt"); assert not os.path.exists(f), "read once"; T, _ = class23(); d = score(T, years23(T), "The class of 2023, odds by fits that never saw it, August 2024 price"); say(f"THE RULE: the averaged order {'does better: the lead lives, to the class of 2024' if d > 0 else 'does no better: the lead is closed'} ({100 * d:+.2f} pairs in 100)"); open(f, "w").write("\n".join(L) + "\n")
 if "--grade24" in ARG:
+    sys.path.insert(0, os.path.join(HERE, "..")); from season_final import opened, read_once; opened(); read_once(os.path.join(HERE, "fresh24.txt"))
     assert sha(ORDER) == open(SUM).read().split()[0], "the lock has changed"; T = pd.read_csv(ORDER); d = score(T, years23(T), "The class of 2024, odds and prices locked Dec 29 2026"); say(f"THE RULE: the averaged order {'does better: to the owner as an August order' if d > 0 else 'does no better: closed'} ({100 * d:+.2f} pairs in 100)"); open(os.path.join(HERE, "fresh24.txt"), "w").write("\n".join(L) + "\n")

@@ -72,6 +72,22 @@ def require_final(path, need, season=SEASON, repo=None):
     return g
 
 
+def made(raw):
+    """a folder of made-up results"""
+    return os.path.exists(os.path.join(raw, "PRACTICE.txt"))
+
+
+def read_once(out, raw=None):
+    """a test that is read one time (Fable, Dec 31 2026: run again after the refit, which counts a game another way, it would have written a second answer over the first). Stops when its printout is on file, and when raw holds made-up results, which would have been filed as the real read"""
+    if raw is not None and made(raw): sys.exit(f"{raw} holds made-up results (PRACTICE.txt): this test is read once, on real ones")
+    if os.path.exists(out): sys.exit(f"read already: {out}. This test is read once")
+
+
+def opened():
+    """the three graders open_2024.py runs in its scratch copy stop outside it: their rule for a game is the one they were filed with, and only that copy has the class worked out by it"""
+    if os.environ.get("OPEN_2024") != "1": sys.exit("run open_2024.py RAW: it works the class of 2024 out by the rule this test was filed with, and runs this once")
+
+
 def last_week(raw, need=BUILD, season=SEASON):
     """how far the December labs that stop at Week 15 may read that season: 18 once RAW has it final and whole, else 15 as filed. No RAW: 15"""
     p = os.path.join(raw or "", "games.csv")

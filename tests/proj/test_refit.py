@@ -17,7 +17,7 @@ def at(now, done, shut, held):
     """seasons.py with these four in it; None if it refuses them"""
     s = SRC
     for k, v in dict(NOW=now, DONE=done, SHUT=shut, HELD=held).items(): s, n = re.subn(rf"(?m)^{k} = .*$", f"{k} = {v}", s); assert n == 1, k
-    m = types.ModuleType("s")
+    m = types.ModuleType("s"); m.__file__ = os.path.join(P, "seasons.py")
     try: exec(s, m.__dict__)
     except AssertionError: return None
     return m
@@ -27,11 +27,16 @@ ok("the season final and the class of 2024 opened: each moves by one", spans(at(
 ok("the season final and the class still shut: 2024 stays out of both", spans(at(2026, 2026, 2024, (2024,))) == (2023, 2023, 2021), spans(at(2026, 2026, 2024, (2024,))))
 ok("September 2027, NOW moved and nothing else: the fits stay where they were", spans(at(2027, 2026, 2025, ())) == (2024, 2023, 2021), spans(at(2027, 2026, 2025, ())))
 for t, a in (("a finished season two behind", (2027, 2025, 2025, ())), ("one that hasn't been played", (2026, 2027, 2025, ())), ("a class shut that has no Year 2 yet", (2026, 2025, 2026, ())), ("a class held back that is open", (2026, 2026, 2025, (2024,))), ("the class opened and the finished season forgotten (it built December again and said done)", (2026, 2025, 2025, ())), ("a class opened too many", (2026, 2026, 2026, ())), ("every class shut", (2026, 2026, 2011, ()))): ok(f"refused: {t}", at(*a) is None)
-d = datetime.date; m, j = at(2026, 2025, 2024, (2024,)), at(2026, 2026, 2025, ()); ok("the builders that go by the calendar: the year before last until March, last year from March, and at once when DONE says so", [m.last_finished(d(2027, 1, 20)), m.last_finished(d(2027, 3, 2)), j.last_finished(d(2027, 1, 20)), j.last_finished(d(2027, 9, 9))] == [2025, 2026, 2026, 2026])
+d = datetime.date; m, j = at(2026, 2025, 2024, (2024,)), at(2026, 2026, 2025, ()); j.unread = lambda c: []; ok("the builders that go by the calendar: the year before last until March, last year from March, and at once when DONE says so", [m.last_finished(d(2027, 1, 20)), m.last_finished(d(2027, 3, 2)), j.last_finished(d(2027, 1, 20)), j.last_finished(d(2027, 9, 9))] == [2025, 2026, 2026, 2026])
 def early(m, *when):
     try: m.last_finished(d(*when)); return False
     except ValueError: return True
 ok("DONE set before the season is over: they stop, until the Monday after Week 18", early(j, 2026, 12, 31) and early(j, 2027, 1, 10) and not early(j, 2027, 1, 11) and not early(m, 2026, 12, 31) and not early(at(2027, 2026, 2025, ()), 2027, 9, 14))
+for shut, held in ((2025, ()), (2024, (2024,))):      # both ways to say the season is over finish the class of 2024 in the old models
+    u = at(2026, 2026, shut, held); u.unread = lambda c: [f"{c}.txt"]; z = at(2027, 2026, 2025, ()); z.unread = u.unread
+    ok(f"DONE pushed in January with a one-time test unread: the live builders stop (SHUT {shut}); from March on the calendar does it anyway", early(u, 2027, 1, 20) and not early(u, 2027, 3, 2) and not early(z, 2027, 9, 14))
+with tempfile.TemporaryDirectory() as t:
+    f = m.READ[2024]; [(os.makedirs(os.path.dirname(os.path.join(t, x)), exist_ok=True), open(os.path.join(t, x), "w").close()) for x in f[1:]]; ok("a test is unread while its printout is missing, and no other class has any", m.unread(2024, t) == f[:1] and len(f) == 8 and m.unread(2023, t) == [] and m.unread(2024, os.path.join(t, "no")) == f)
 import seasons as D
 ok("the four as they are in the repo hold together", not D.wrong(), D.wrong())
 
@@ -70,10 +75,12 @@ b = F.held_back(folder(final=False), False); ok("a season with a game unplayed: 
 b = F.held_back(folder(drop=f"roster_week_{D.DONE - 3}"), False); ok("a season's file missing: refused, by name", b == [f"no roster_week_{D.DONE - 3}.csv in RAW"], b)
 b = F.held_back(folder(short=True), False); ok("a schedule that leaves its last games out: refused", len(b) == 1 and "isn't final" in b[0], b)
 b = F.held_back(folder(cut=True), False); ok("a file cut to Week 15: refused", len(b) == 1 and f"snaps_{D.DONE}.csv" in b[0] and "Week 16" in b[0], b)
-dates(NOW=2026, DONE=2026, SHUT=2024, HELD=(2024,)); b = F.held_back(folder(), False); ok("live prospect files built a season ago: refused, each named", len(b) == 4 and all(f"predraft-{p}.json was built with 2025" in x for p, x in zip(F.LIVE, b)), b); F.ROOT = live(2026); ok("built again: it may start", F.held_back(folder(), False) == [], F.held_back(folder(), False))
+dates(NOW=2026, DONE=2026, SHUT=2024, HELD=(2024,)); b = F.held_back(folder(), False); L = [x for x in b if "was built with 2025" in x]; ok("live prospect files built a season ago: refused, each named", len(L) == 4 and all(f"predraft-{p}.json" in x for p, x in zip(F.LIVE, L)), b); F.ROOT = live(2026)
+b = F.held_back(folder(), False); ok("the season over and the class still shut: its eight tests come first all the same (the old models finish the class that day)", len(b) == 8 and all("class of 2024" in x for x in b), b)
 dates(NOW=2026, DONE=2026, SHUT=2025, HELD=()); b = F.held_back(folder(), False); ok(f"opening the class of 2024 before its {len(F.READ[2024])} tests are read: refused, each named", len(b) == len(F.READ[2024]) == 8 and all("class of 2024" in x for x in b) and [f for f in F.READ[2024] if not any(f in x for x in b)] == [], b)
 for i, f in enumerate(F.READ[2024]):
     os.makedirs(os.path.dirname(os.path.join(F.LAB, f)), exist_ok=True); open(os.path.join(F.LAB, f), "w").close(); b = F.held_back(folder(), False); ok(f"{i + 1} of 8 read: {f'{7 - i} left' if i < 7 else 'it may start'}", len(b) == 7 - i, b)
+dates(SHUT=2024, HELD=(2024,)); ok("with all eight read it may start with the class still left off the pages too", F.held_back(folder(), False) == [], F.held_back(folder(), False)); dates(SHUT=2025, HELD=())
 dates(SHUT=2026); b = F.held_back(folder(), False); ok("a class opened that has no list of tests: refused", len(b) == 2 and "no list for it" in b[1] and "class of 2025" in b[1], b)
 F.LAB, F.ROOT = lab, here_; dates(**keep); src = {f: "".join(open(os.path.join(ROOT, "scripts", "backtests", x), encoding="utf-8").read() for x in xs) for f, xs in {"p2_average/january24.txt": ["open_2024.py"], "year2_price/fresh24.txt": ["open_2024.py"], "rookies_v2/january24.txt": ["open_2024.py"], "draft_list/out/jan.txt": ["draft_list/lab.py"], "draft_list_v2/out/jan_oneqb.txt": ["draft_list_v2/jan_oneqb.py"], "rookie_prices/out/class2024.txt": ["rookie_prices/class2024.py"], "short_career/out/january.txt": ["short_career/january.py"], "alpha_filter/out/january.txt": ["alpha_filter/january.py"]}.items()}; gone = [f for f in F.READ[2024] if os.path.basename(f) not in src.get(f, "")]
 ok("each file it waits for is one its test writes", not gone, gone)
