@@ -89,10 +89,11 @@ def main():
         if mode == "--practice": deal(root)
         for f, how, o, _, what in runs:
             d = os.path.join(root, os.path.dirname(f)); old = os.path.join(d, o); os.path.exists(old) and os.remove(old)      # the scratch copy's, never the repo's
-            r = subprocess.run([sys.executable, "-W", "ignore", os.path.basename(f), how], cwd=d, capture_output=True, text=True, env={**os.environ, "OPEN_2024": "1"}); print(f"\n== {f} {how}: {what}\n{r.stdout}"); to = os.path.join(a[1], f.replace("/", "_") + ".txt") if mode == "--practice" else os.path.join(HERE, os.path.dirname(f), o); os.makedirs(os.path.dirname(to), exist_ok=True)
+            r = subprocess.run([sys.executable, "-W", "ignore", os.path.basename(f), how], cwd=d, capture_output=True, text=True, env={**os.environ, "OPEN_2024": "1"}); left = os.path.exists(os.path.join(d, o)); to = os.path.join(a[1], f.replace("/", "_") + ".txt") if mode == "--practice" else os.path.join(HERE, os.path.dirname(f), o); os.makedirs(os.path.dirname(to), exist_ok=True)
+            if left and not r.returncode: shutil.copy(os.path.join(d, o), to)      # on file first, on the screen after; what a stopped one left behind stays in the scratch copy, or the next start would call it read (Fable, Jan 1 2027)
+            print(f"\n== {f} {how}: {what}\n" + (r.stdout if not r.returncode else f"stopped. What it had printed ({len(r.stdout)} characters) is kept back: nobody mends a test with half its answer in view"))
             if r.returncode: bad.append(f); print(r.stderr[-1500:])
-            if os.path.exists(os.path.join(d, o)): shutil.copy(os.path.join(d, o), to)
-            elif not r.returncode: bad.append(f + " (left no file)")
+            elif not left: bad.append(f + " (left no file)")
         if bad: sys.exit(f"stopped: {', '.join(bad)}")
 
 

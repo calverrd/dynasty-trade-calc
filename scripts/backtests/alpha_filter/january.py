@@ -65,17 +65,18 @@ def main():
     if len(ARGS) != (3 if made else 1): sys.exit(__doc__)
     raw = ARGS[1 if made else 0]; plan = open(os.path.join(HERE, "PLAN.md"), encoding="utf-8").read()
     if made != os.path.exists(os.path.join(raw, "PRACTICE.txt")): sys.exit("made-up data goes with --practice, and only that")
+    from season_final import require_final, tell
+    if made and os.path.realpath(ARGS[2]) == os.path.realpath(OUT): sys.exit("a practice printout doesn't go where the real one will")
     if any(sha(f) not in plan for f in (LOCK, ROWS)): sys.exit("the locks aren't the ones the plan filed")
     if sha(ODDS) not in open(os.path.join(BACK, "short_career", "PLAN.md"), encoding="utf-8").read(): sys.exit("the locked odds aren't the ones J107's plan filed")
     if not made:
-        from season_final import require_final
         require_final(os.path.join(raw, "games.csv"), ("nfl_week|stats",))
         if os.path.exists(OUT): sys.exit("out/january.txt is there: the read is made once")
         for f in ("january.py", "PLAN.md", "alpha.py", "out/locked_2024.csv", "out/rows_2011_2023.csv"):
             if subprocess.run(["git", "diff", "--quiet", "HEAD", "--", f], cwd=HERE).returncode or subprocess.run(["git", "ls-files", "--error-unmatch", f], cwd=HERE, capture_output=True).returncode: sys.exit(f"{f} isn't committed")
     s = importlib.util.spec_from_file_location("j107", os.path.join(BACK, "short_career", "january.py")); J = importlib.util.module_from_spec(s); s.loader.exec_module(J); Q, R = load(); hit = J.results(raw, Q)
     if made: hit = np.random.default_rng(3).permutation(hit)
-    out, _ = read(Q, hit, R); out = [f"J92 on the class of {CLASS}, once. Locks {sha(LOCK)[:12]} {sha(ROWS)[:12]}" + (". PRACTICE: made-up results, dealt to other men" if made else "")] + out; print("\n".join(out)); open(ARGS[2] if made else OUT, "w").write("\n".join(out) + "\n")
+    out, _ = read(Q, hit, R); out = [f"J92 on the class of {CLASS}, once. Locks {sha(LOCK)[:12]} {sha(ROWS)[:12]}" + (". PRACTICE: made-up results, dealt to other men" if made else "")] + out; tell(ARGS[2] if made else OUT, out)
 
 
 if __name__ == "__main__": main()

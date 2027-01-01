@@ -77,9 +77,17 @@ def made(raw):
     return os.path.exists(os.path.join(raw, "PRACTICE.txt"))
 
 
-def read_once(out, raw=None):
-    """a test that is read one time (Fable, Dec 31 2026: run again after the refit, which counts a game another way, it would have written a second answer over the first). Stops when its printout is on file, and when raw holds made-up results, which would have been filed as the real read"""
-    if raw is not None and made(raw): sys.exit(f"{raw} holds made-up results (PRACTICE.txt): this test is read once, on real ones")
+def tell(out, lines):
+    """a one-time test's printout: on file first, on the screen after. Said as it went, a test that stopped near its end had shown its verdict, left no mark of it, and would have been read again (Fable, Jan 1 2027). So its lines are kept until the last one is worked out"""
+    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True); t = "\n".join(lines) + "\n"
+    with open(out, "w", encoding="utf-8") as f: f.write(t)
+    print(t, end="", flush=True)
+
+
+def read_once(out, *raws):
+    """a test that is read one time (Fable, Dec 31 2026: run again after the refit, which counts a game another way, it would have written a second answer over the first). Stops when its printout is on file, and when a folder it reads from holds made-up results, which would have been filed as the real read"""
+    for raw in raws:
+        if made(raw): sys.exit(f"{raw} holds made-up results (PRACTICE.txt): this test is read once, on real ones")
     if os.path.exists(out): sys.exit(f"read already: {out}. This test is read once")
 
 

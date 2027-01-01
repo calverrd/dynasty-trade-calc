@@ -14709,7 +14709,7 @@
           ${grpX(['ALL', 'QB', 'RB', 'WR', 'TE', 'FLEX', 'K', 'DST'].map(x => pill('data-projpos', x, PROJ.pos === x, x === 'ALL' ? 'All' : x === 'DST' ? 'D/ST' : x)).join(''), 'Position')}
           ${ownOpts}
           <input id="projSearch" type="search" placeholder="Find a player…" value="${esc(PROJ.q)}" class="w-36 bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#d6dbe3] dark:border-[#2e3540] rounded-lg px-2.5 py-1.5" />
-          <button type="button" data-tpmore="proj" aria-expanded="${document.documentElement.classList.contains('tp-open-proj')}" class="tp-only tp-link"><span class="tp-a">All columns</span><span class="tp-b">Fewer columns</span></button>
+          ${isKP ? '' : `<button type="button" data-tpmore="proj" aria-expanded="${document.documentElement.classList.contains('tp-open-proj')}" class="tp-only tp-link"><span class="tp-a">All columns</span><span class="tp-b">Fewer columns</span></button>`}
         </div>
         <div class="text-[11px] ${MUTED}"><b>Week ${d.week} projections</b>, ${lead}${fold ? `${built}<details data-projhow class="nl-fold"${PROJ.how ? ' open' : ''}><summary class="cursor-pointer select-none font-semibold text-blue-700 dark:text-blue-300">How this works</summary><p class="mt-1 leading-relaxed">${how}${shade}</p>${pjOut ? '' : pjBar}</details>` : `${how ? ` ${how}${hasOurs ? built : ''}` : ''}${shade}`}</div>
         ${NFL_ST && (NFL_ST.season_type !== 'regular' || Number(NFL_ST.season) > Number(d.season)) ? `<div class="rounded-lg border border-amber-500/50 bg-amber-500/5 p-2 text-[11px] font-semibold text-amber-800 dark:text-amber-200">These are last season's Week ${esc(d.week)} projections (${esc(d.season)}). New ones start with Week 1.</div>` : ''}
