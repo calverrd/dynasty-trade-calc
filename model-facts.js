@@ -16,7 +16,7 @@ window.modelFacts = (() => {
     },
     "one": {
       "prospect": {   // hit marks NUMBERS.md N47 (the owner's Hit Rates sheet), tier lines N53. years: null = any season so far; marks: the matrix's columns, b2m: the same for his best two seasons. elite (tight ends): the mark the pages call Elite, from which his share of the receiving yards counts
-        "best": 1, "years": null,
+        "best": 1, "years": null, "early": "early declare",
         "WR": { "hit": 14, "second": 12, "marks": [10, 12, 14, 16, 18, 20], "b2m": [10, 12, 14, 16, 18, 20], "tiers": { "Blue Chip": 70, "Cornerstone": 40, "Contributor": 20, "Upside": 10, "Longshot": 0 } },
         "RB": { "hit": 15, "second": 12, "marks": [10, 12, 15, 18, 20, 22], "b2m": [10, 12, 14, 16, 18, 20], "tiers": { "Blue Chip": 70, "Cornerstone": 40, "Contributor": 20, "Upside": 10, "Longshot": 0 } },
         "TE": { "hit": 12, "second": 17, "elite": 17, "marks": [8, 10, 12, 14, 17, 20], "b2m": [8, 10, 12, 14, 16, 18], "tiers": { "Blue Chip": 50, "Cornerstone": 25, "Upside": 10, "Longshot": 0 } },
@@ -37,7 +37,7 @@ window.modelFacts = (() => {
     },
     "two": {
       "prospect": {   // the owner's marks of Dec 28 2026 (backs 14); tier lines: scripts/backtests/prospects_v3
-        "best": 2, "years": [1, 3],
+        "best": 2, "years": [1, 3], "early": "short college career",   // early: the receivers' input in words. 2.0 counts seasons at the top level (J107), not who declared early
         "WR": { "hit": 14, "second": 12, "top": 16, "marks": [10, 12, 14, 16, 18, 20], "b2m": [10, 12, 14, 16, 18, 20], "tiers": { "Blue Chip": 35, "Cornerstone": 20, "Contributor": 10, "Upside": 5, "Longshot": 0 } },
         "RB": { "hit": 14, "second": 12, "top": 16, "marks": [10, 12, 14, 16, 18, 20], "b2m": [10, 12, 14, 16, 18, 20], "tiers": { "Blue Chip": 50, "Cornerstone": 25, "Contributor": 10, "Upside": 5, "Longshot": 0 } },
         "TE": { "hit": 12, "second": 10, "elite": 14, "top": 14, "marks": [8, 10, 12, 14, 16, 18], "b2m": [8, 10, 12, 14, 16, 18], "tiers": { "Blue Chip": 25, "Cornerstone": 12.5, "Upside": 5, "Longshot": 0 } },

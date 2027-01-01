@@ -9,6 +9,20 @@ They are set once, in `model-facts.js`, for the original models and for 2.0. On 
 `check_facts_pages.mjs` tries that on every run: no page error and no old mark, line or year left (it turns `young` too), and what a page shows when the file is blocked or yesterday's copy is still on the phone. `check_facts.py` reads the files the pages load against the set `use` names, so turning the line without the files fails, and so does the other way round, or a page that types in a copy.
 What it does **not** do: sentences that say "any season so far" where 2.0 means the average of his best two (`best`, `years` are in the file; the sentences aren't written yet), the six gaps below, and the lines in `KEEP`, which stay as they are for the reason given there. Two sentences are known to need a new wording that day: the card's "Best season in 2027 or 2028: 15.1 PPG" (`y2ResTxt` in index.html), and Profile Buckets' tight ends, whose "Elite" column reads the odds of the second mark (17 today, 10 in 2.0's file) and has to read the top mark's (14) there.
 
+## Built ahead on `switch-two` (Dec 31): what the line in model-facts.js now turns
+With `use` still on "one" the pages read as they did. With `prospect`, `rookie`, `pick` and `season` on "two" every page below reads 2.0. Nothing here is live, and Fable hasn't read it yet.
+| Gap | What was done | What is left |
+|---|---|---|
+| 1 | Second- and third-year men keep the old update, and the words say it answers the old question | Nothing |
+| 2 | One big season is no longer "100%, already hit": he shows his odds until two seasons average the mark | The owner's word (three young men drop a lot on Dec 31's files) |
+| 3 | `data/two/pick-odds.json` from `build_pick_odds.py --two`, with its words | Made again with the class of 2024 in |
+| 4 | No bar was moved. On Dec 31's files the young BUYs go from 8 to 7 (`movers.mjs`) | N85 graded again on held-out 2.0 odds (JANUARY_PLAN step 5) |
+| 5 | `scripts/predraft/site_two.py` joins 2.0's odds to the old files' facts and counts seasons at each mark | Run after each rebuild, before the line is turned |
+| 6 | The prospects on no board stay listed as Pending | Nothing |
+- **The Hold card (N154) keeps its numbers.** It adds up expected hits. On 2.0 a rookie's odds move by 2.3 points (the middle man) and by 28 at most, and the card's own chance by 4.0 points at most, under the nearest 5 it is rounded to. So nothing is fitted again on the day; the card hasn't been tested on 2.0's odds, and N154 says so.
+- **Sentences that describe an input.** "Early declare" follows the line (`prospect.early` in model-facts.js: "short college career" on 2.0, J107): index.html (How it works, the card's comps), prospects.html, bucket-explorer.html. The two history lines of Dec 3 stay as they were. "Every WR, RB, TE and QB drafted since 2011" stays true: the 11 fullbacks are listed, without odds (J109), and the backs' line says so.
+- **The steps in order** are JANUARY_PLAN step 5: open the class in `seasons.py`, the model builders, `refit.py`, the pick odds, `prices.mjs board`, `site_two.py`, the line itself, `movers.mjs`, the checks.
+
 ## What the list showed: six things that aren't a swap of files
 "One season at the mark" becomes "the best two seasons, averaged", and Years 2-3 become Years 2-4. Where the site only shows a number, it follows. Where it has a rule built on the number, it doesn't.
 
@@ -39,7 +53,7 @@ Also: Prospects 2.0 had no refresh job until Dec 31 (`prospects_v3/refresh_board
 | Reader | What it shows | After the switch |
 |---|---|---|
 | `index.html · MODEL_P` | Loads the four `predraft-*.json` files into `MODEL`: tier, odds, marks, seasons at each mark, board rank, comps' inputs | Odds, tiers, second-mark odds and marks from Prospects 2.0; the facts (board rank, size, season counts, comps' inputs) stay with the old files, because 2.0's file doesn't have them. Backs' mark 15 -> 14: `sc6` has no 14 for backs, so the counts are rebuilt (gap 5) |
-| `index.html · (top) fetch('./data/rookie-y2.json', { cache: 'no-` | Loads the Year 2-3 odds into `Y2IDX`, their track record by band, and each man's live Year 2 / Year 3 number | Rookies from Rookies 2.0 (Years 2-4, bands of its own). Men in Year 2 and 3: gap 1 |
+| `index.html · (top) fetch(MF.file('rookie'), { cache: 'no-cache'` | Loads the Year 2-3 odds into `Y2IDX`, their track record by band, and each man's live Year 2 / Year 3 number | Rookies from Rookies 2.0 (Years 2-4, bands of its own). Men in Year 2 and 3: gap 1 |
 | `index.html · pickHitOdds` | A rookie pick's Hit share at its slot | The pick-odds table on the same meaning of a hit: gap 3 |
 | `index.html · sendDraftCtx` | Sends the Draft Board each man's value, odds, label and the pick-odds table | Label words; the board shows Prospects 2.0 for the class whatever this sends (branch `board-two`) |
 
@@ -49,7 +63,7 @@ Also: Prospects 2.0 had no refresh job until Dec 31 (`prospects_v3/refresh_board
 | `index.html · lifeStage` | Which odds a man gets: before the NFL, Years 1-3, veteran, 'already hit' | Years 2-4 end a year later, and one season at the mark is no longer a hit: gap 2 |
 | `index.html · youngOdds` | The one number everything below asks for | 'Already hit = 100%': gap 2. Labels |
 | `index.html · y2By` | Finds his Year 2-3 row by name | Follows |
-| `index.html · yw` | The words for the years his odds count: a rookie's, or a second- or third-year man's | Follows: both sets of words are in `model-facts.js` |
+| `index.html · yk` | Which set a man's odds go by, for the words beside them: a rookie's, or a second- or third-year man's | Follows: both sets of words are in `model-facts.js` |
 | `index.html · ySeasons` | The calendar years those odds are about: "2027 or 2028" | Follows: Years 2-4 give three years, from `model-facts.js` |
 | `index.html · modelRow` | Finds his prospect row by name | Follows |
 | `index.html · y2Live` | Tooltip: this season's points a game behind the live odds | Gap 1; words |
@@ -79,6 +93,7 @@ Also: Prospects 2.0 had no refresh job until Dec 31 (`prospects_v3/refresh_board
 | `index.html · renderTradeTake` | 'Would you take it?': odds bits, his price against his odds, the Hold card's similar trades | The Hold card adds up Year 2-3 odds: refit in the same commit (JANUARY_PLAN step 5.6) |
 | `index.html · priceTag` | 'Priced high / low' among this season's rookies | Percentiles, so it follows. Its cuts are untested either way |
 | `index.html · buildAiPrompt` | The text to paste into an AI | Words |
+| `index.html · abGradeHtml` | How it works, Report card: how the odds did on past classes | Follows: the grade is worked out from the file the page loads |
 | `index.html · abProsGrade` | How it works, Report card: the prospect models against draft order | Graded on 2.0's label, or it would grade the new odds on the old question |
 | `index.html · renderScout` | Scout: the young players' odds moves, badges | Words; the list comes from the Weekly Report |
 | `index.html · renderY2` | The Rookies tab's original view | Goes. Rookies 2.0 is the tab; the switch between the two views goes with it |
@@ -118,6 +133,9 @@ Also: Prospects 2.0 had no refresh job until Dec 31 (`prospects_v3/refresh_board
 | `index.html` | The page as a file | All of the above, plus the words: `readers.py words` lists the lines |
 | `prospects.html` | The Prospects page: the original list, and the 2.0 view beside it | 2.0 becomes the page, as cards (`prospect-cards`, Dec 31, the owner's choice); the switch between the two goes. The 2028 watch list stays (it is about being drafted, not hitting) |
 | `bucket-explorer.html` | Profile Buckets: tiers, players, Compare, closest profiles, live odds | Its own loader: the same join as door one; tiers and records from 2.0; `renderY2`'s odds in Compare and the player window |
+| `model-facts.js` | Names the files behind each set | The `use` line: the switch itself |
+| `rookies-beta.html` | Rookies 2.0 | Becomes the Rookies tab; names the old files only in its words on the other odds |
+| `report.html` | The Weekly Report's page | Follows: loads the set in use |
 | `draft-board.html` | Draft Board: tier, hit %, two sorts, tier runout; the board rank everyone shares | Built on `board-two`: 2.0 for the class (see there). The board rank stays. **When `board-two` merges, `readers.py` fails on this file: its `predraft-b2s.json` reader is gone. Edit the row then** |
 | `draft-board.html` · men who have played | Hit % of a man with 2+ NFL games (the hub's Year 2-3 odds), printed beside one fixed mark (`HIT_MARK`, backs 15+) | The hub sends 2.0 odds then, so the mark has to come with each number (backs 14+), and the note under the list ("Year 2-3 odds ... one season at the mark (RB 15+)") changes with it |
 | `draft-board.html` · the pick bars' key | "RB 15+", "one season being enough", "2015-23 classes" beside the bars from the pick-odds table | The words of the `--two` table, in the same commit: gap 3 |
@@ -135,6 +153,8 @@ Also: Prospects 2.0 had no refresh job until Dec 31 (`prospects_v3/refresh_board
 | `scripts/predraft/wr_model.py` | Old receiver model and its facts | Facts stay; odds kept one offseason so the switch can be undone |
 | `scripts/predraft/rbte_model.py` | Old back and tight end models | The same |
 | `scripts/predraft/qb_model.py` | Old quarterback model | The same model on both pages |
+| `scripts/predraft/site_two.py` | Joins 2.0's odds to the old files' facts: `data/two/` | Runs after every rebuild |
+| `scripts/model_facts.py` | Reads model-facts.js for the Python builders | Follows |
 | `scripts/predraft/b2s_proj.py` | Projected best two | 2.0's own replaces it: `pb`, and for quarterbacks `pl` and `pi` (J130, N321). How it works says so once the switch is on |
 | `scripts/predraft/fetch_board.py` | The consensus board | Stays |
 | `scripts/predraft/sync_boards.py` | One board rank for every page | Stays |
@@ -155,6 +175,8 @@ Also: Prospects 2.0 had no refresh job until Dec 31 (`prospects_v3/refresh_board
 | `tests/predraft/check_combine_join.py` |  | Follow their page |
 | `tests/predraft/test_fetch_board.py` |  | Follow their page |
 | `tests/predraft/test_refresh_board.py` |  | Follow their page |
+| `tests/predraft/test_site_two.py` |  | Holds `data/two/` to the files it is made from |
+| `tests/site/facts.mjs` |  | Gives the checks the set in use |
 | `tests/predraft/test_snapshot.py` |  | Follow their page |
 | `tests/site/prices.mjs` | The board the four draft checks run on after the draft | `prices.mjs board` once the files are rebuilt |
 | `tests/site/check_prices.mjs` |  | Follow their page |
