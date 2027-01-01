@@ -99,7 +99,7 @@ planned = {f[:-4] for f in os.listdir(FLOWS) if f.endswith(".yml") and re.search
 ok("1. every scheduled job is the clock's, or left out on purpose", planned == set(clock.JOBS) | LEFT_OUT | {"clock"}, sorted(planned ^ (set(clock.JOBS) | LEFT_OUT | {"clock"})))
 breaks = [("trade-log", "run-name: ", "# run-name: "), ("trade-log", "      slot:\n", "      slott:\n"), ("trade-log", "  actions: read ", "  # actions: read "), ("trade-log", "    needs: slot\n", ""),
           ("trade-log", WAITS + "\n", "    if: needs.slot.outputs.go != 'false'\n"), ("trade-log", "cancel-in-progress: false", "cancel-in-progress: true"), ("trade-log", "        continue-on-error: true\n        env:", "        env:"),
-          ("stats-refresh", "    needs: [slot, stats]\n", "    needs: stats\n"), ("stats-refresh", "(github.event.schedule || inputs.slot) == '13 13", "github.event.schedule == '13 13"),
+          ("stats-refresh", "    needs: [slot, beta]\n", "    needs: beta\n"), ("stats-refresh", "(github.event.schedule || inputs.slot) == '13 13", "github.event.schedule == '13 13"),
           ("proj-refresh", "    if: ${{ !cancelled() && needs.gate.outputs.go == 'true' }}", "    if: needs.gate.outputs.go == 'true'"), ("rookie-adp", "SCHEDULE: ${{ github.event.schedule || inputs.slot }}", "SCHEDULE: ${{ github.event.schedule }}"),
           ("wr-model", "github.event_name == 'workflow_dispatch' && !inputs.slot", "github.event_name == 'workflow_dispatch' "), ("update-ktc", "        if: github.event.schedule || inputs.slot\n", ""),
           ("update-ktc", "steps.today.outputs.skip", "steps.todya.outputs.skip"), ("update-ktc", "  actions: read ", "  # actions: read "), ("update-ktc", "          SLOT: ${{", "          SLOTT: ${{"),

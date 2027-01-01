@@ -240,7 +240,7 @@
   <script>
     const $ = s => document.querySelector(s);
     // the hit marks, tier lines and years, said from the one file every page reads (model-facts.js). If that file doesn't load, "…" stands where they would, a line at the top says so, and nothing is counted against a mark nobody knows
-    const MF = window.modelFacts || { v: () => '…', across: () => '…', byTiers: () => '…', tierText: () => '…', range: () => '…', ever: () => false, own: (k, p, x) => (x === 'marks' || x === 'b2m' ? [] : null), lines: () => [], at: () => ({}), tones: () => ({}), TIERS: [], POS: [], fill(r) { const gap = s => s.replace(/\{[a-z:]+\.[^{}]+\}/g, '…'); r.querySelectorAll('[data-mf], [data-mf] *').forEach(e => { ['title', 'aria-label'].forEach(n => { if (e.hasAttribute(n)) e.setAttribute(n, gap(e.getAttribute(n))); }); e.childNodes.forEach(n => { if (n.nodeType === 3) n.nodeValue = gap(n.nodeValue); }); }); document.body.insertAdjacentHTML('afterbegin', '<p role="status" data-mfgone style="margin:0;padding:8px 12px;font:600 13px/1.4 system-ui;background:#fde68a;color:#451a03">Part of this page didn’t load, so some of the models’ numbers are missing (“…”). Reload to get them.</p>'); } }, mf = MF.v;
+    const MF = window.modelFacts || { v: () => '…', across: () => '…', byTiers: () => '…', tierText: () => '…', range: () => '…', ever: () => false, pair: () => false, own: (k, p, x) => (x === 'marks' || x === 'b2m' ? [] : null), lines: () => [], at: () => ({}), tones: () => ({}), TIERS: [], POS: [], fill(r) { const gap = s => s.replace(/\{[a-z:]+\.[^{}]+\}/g, '…'); r.querySelectorAll('[data-mf], [data-mf] *').forEach(e => { ['title', 'aria-label'].forEach(n => { if (e.hasAttribute(n)) e.setAttribute(n, gap(e.getAttribute(n))); }); e.childNodes.forEach(n => { if (n.nodeType === 3) n.nodeValue = gap(n.nodeValue); }); }); document.body.insertAdjacentHTML('afterbegin', '<p role="status" data-mfgone style="margin:0;padding:8px 12px;font:600 13px/1.4 system-ui;background:#fde68a;color:#451a03">Part of this page didn’t load, so some of the models’ numbers are missing (“…”). Reload to get them.</p>'); } }, mf = MF.v;
     MF.fill(document);
     const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const f1 = v => (v == null || isNaN(v) ? '–' : Number(v).toFixed(1));
@@ -368,7 +368,8 @@
     }
     // a live-odds row's label (both looks). (Dec 17, swarm Pass 2) rky_hit (build_report.py): his rookie season already reached
     // the mark, so the odds are for ANOTHER such season: "another 14+ PPG, Year 2–3 (hit as rookie)"
-    const oddsLbl = x => (x.rky_hit ? 'another ' : '') + x.mark + '+ PPG' + (x.stage === 'y3' ? ', this season' : x.stage === 'settled' ? ', hit in Year 2' : x.stage === 'y2' ? `, ${mf('young.yr')}` : ' mark') + (x.sat ? ', from pre-draft odds' : '') + (x.rky_hit ? ' (hit as rookie)' : '');
+    // two (build_report.py): a rookie's odds from Rookies 2.0, in the editions built since the switch; an older edition keeps the words of its day
+    const oddsLbl = x => x.two ? `${x.mark}+ PPG, ${MF.pair('two:rookie', x.pos) ? 'best two of ' : ''}${mf('two:rookie.yr')}` : (x.rky_hit ? 'another ' : '') + x.mark + '+ PPG' + (x.stage === 'y3' ? ', this season' : x.stage === 'settled' ? ', hit in Year 2' : x.stage === 'y2' ? `, ${mf('young.yr')}` : ' mark') + (x.sat ? ', from pre-draft odds' : '') + (x.rky_hit ? ' (hit as rookie)' : '');
     function odds() {
       const rk = (ED.rookies || []).filter(x => ownOk(x.n)), lv = (ED.live || []).filter(x => ownOk(x.n));
       if (!(ED.rookies || []).length && !(ED.live || []).length) return '';

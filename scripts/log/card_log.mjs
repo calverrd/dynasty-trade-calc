@@ -43,7 +43,7 @@ const READY = `(() => {
   // page turns a failed matchup fetch into an empty week, so matchups can be there with no scores in them (Gemini, Dec 13)
   let sw = null; try { sw = lineupScale().weeks || 0; } catch (e) { /* not ready */ }
   const f = { y2: Y2IDX.rev > 0, models: Object.keys(MODEL).length === 4, ages: !!AGE_R, pickOdds: !!PICK_ODDS_META, depth: !!DEPTH, redraft: HAS_RDV(), matchups: mu, scaleWeeks: sw };
-  const settled = (f.y2 || done(/rookie-y2\\.json/) > 0) && (f.models || done(/predraft-(wr|rb|te|qb)\\.json/) >= 4) && (f.ages || done(/age-curves\\.json/) > 0)
+  const settled = (f.y2 || done(/rookie-y2\\.json|two\\/rookies\\.json/) > 0) && (f.models || done(/(predraft-|two\\/)(wr|rb|te|qb)\\.json/) >= 4) && (f.ages || done(/age-curves\\.json/) > 0)
     && (f.pickOdds || done(/pick-odds\\.json/) > 0) && (f.depth || done(/\\/depth\\.json/) > 0) && f.matchups;
   return { f, settled };
 })()`;

@@ -9,7 +9,7 @@ the week it recaps, so the odds tables can never be a week older than the rest o
 stays up until they catch up. The last run of the week passes --stale-ok so a failed projections run cannot
 hold back an edition altogether.
 Reads   data/stats/<season>.json (weekly rows; the newest finished week = the week recapped),
-        data/rookie-y2.json (rookie odds by team game; live Year 2-3 odds),
+        data/rookie-y2.json, or data/two/rookies.json once model-facts.js says 2.0 (rookie odds by team game; live Year 2-3 odds),
         RAW_DIR/play_by_play_<season>.csv.gz if build_stats.py left it there (goal-line / end-zone work, team trends).
 Writes  data/reports/<season>-w<NN>.json (NN = the week being previewed = recap week + 1) and data/reports/index.json.
 The written column for an edition lives in data/reports/<season>-w<NN>.article.json and is never touched here.
@@ -20,6 +20,8 @@ points per game -> forecast PPR PPG over the next four games, scaled 0-100. "Now
 last 4 weeks; "before" = his earlier games this season (3+ needed)."""
 import json, os, re, sys, math
 from datetime import datetime, timezone
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import model_facts   # noqa: E402  (which file the odds are in, from model-facts.js)
 
 LONG_OUT = re.compile(r"^(IR|PUP|NFI|Sus)", re.I)   # Sleeper's long-term statuses (weekly Out / Doubtful / Questionable aren't)
 
@@ -173,6 +175,11 @@ def movers(SK, W, tcar):
     return mov
 
 
+def odds_through(y2):
+    """the last week the odds know: the Year 2-3 odds' and, with 2.0 on, Rookies 2.0's own, whichever is behind (site_two.py joins the two; Rookies 2.0 waits for the injury reports as well)"""
+    a = [x for x in (y2.get("through"), (y2.get("two") or {}).get("through")) if x is not None]; return min(a) if a else None
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]; flags = {a for a in sys.argv[1:] if a.startswith("--")}
     RAW, ROOT = args[0], args[1]
@@ -226,12 +233,12 @@ def main():
         kv = KV.get(str((q or {}).get("sl") or ""))
         if kv: m["ktc_sf"] = int(kv)
     # --- odds ---
-    y2 = json.load(open(os.path.join(ROOT, "data/rookie-y2.json"))); rook, live = [], []
+    y2 = json.load(open(os.path.join(ROOT, model_facts.file("rookie")))); rook, live = [], []      # the odds the pages show (model-facts.js "use"): with 2.0 on, this season's rookies on Rookies 2.0 (two: 1, and their own mark)
     for pos, PP in y2["pos"].items():
         for q in PP["players"]:
             if q["yr"] == y2["season"] and q.get("now") is not None and not q.get("thin"):
                 v = [x for x in (q.get("v") or []) if x is not None]
-                if len(v) >= 2: rook.append(dict(n=q["n"], pos=pos, mark=PP["mark"], now=r1(q["now"]), last=r1(v[-2]), ago4=r1(v[-5]) if len(v) >= 5 else None, pd=r1(q.get("pd")), ppg=r1(q.get("ppg")), gp=q.get("gp")))
+                if len(v) >= 2: rook.append(dict(n=q["n"], pos=pos, mark=q.get("mark", PP["mark"]), **({"two": 1} if q.get("two") else {}), now=r1(q["now"]), last=r1(v[-2]), ago4=r1(v[-5]) if len(v) >= 5 else None, pd=r1(q.get("pd")), ppg=r1(q.get("ppg")), gp=q.get("gp")))
             if q.get("s2") is not None and q.get("s2_stage") in ("y2", "y3", "settled"):
                 # (Dec 9 audit W-01) QBs who sat as rookies have no end-of-rookie-year odds (now = null): their live number
                 # starts from the pre-draft odds, so that is the "was" (sat = 1 tells the page)
@@ -244,7 +251,7 @@ def main():
     rook_m = sorted([x for x in rook if x["ago4"] is not None and abs(x["now"] - x["ago4"]) >= 10], key=lambda x: -(x["now"] - x["ago4"]))
     live_m = sorted([x for x in live if abs(x["now"] - x["was"]) >= 25 and max(x["now"], x["was"]) >= 40], key=lambda x: -(x["now"] - x["was"]))
     out = dict(season=season, week=W + 1, recap=W, built=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), scoring="PPR", min_games=min_g,
-               xfp_week=xfp_week, xfp_season=xfp_season, cold=cold, hot=hot, up=up, down=down, up_n=len(up_all), down_n=len(down_all), rookies=rook_m, live=live_m, odds_through=y2.get("through"), graded=dict(GRADED, value=VALUE), keep=KEEP)
+               xfp_week=xfp_week, xfp_season=xfp_season, cold=cold, hot=hot, up=up, down=down, up_n=len(up_all), down_n=len(down_all), rookies=rook_m, live=live_m, odds_through=odds_through(y2), graded=dict(GRADED, value=VALUE), keep=KEEP)
     # --- play-by-play: goal-line and end-zone work, team trends ---
     pbp = os.path.join(RAW, f"play_by_play_{season}.csv.gz")
     if os.path.exists(pbp):
@@ -273,7 +280,7 @@ def main():
     # --- checks, then write ---
     if len(xfp_week) < 20 or len(xfp_season) < 20: sys.exit("too few players in the expected-points tables; nothing written")
     if any(v is None for row in xfp_week + xfp_season for v in row): sys.exit("a missing value in the expected-points tables; nothing written")
-    ot = y2.get("through")
+    ot = odds_through(y2)
     if ot is not None and ot < W and "--stale-ok" not in flags:
         print(f"the Year 2 odds are only through week {ot} and this edition recaps week {W}; keeping the edition that is up. "
               f"The next run after the projections workflow publishes it (or pass --stale-ok)."); return

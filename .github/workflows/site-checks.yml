@@ -130,6 +130,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: python3 -W ignore tests/predraft/test_snapshot.py
 
+      - name: The 2.0 odds in the files every page reads (data/two)
+        if: ${{ !cancelled() }}
+        run: python3 tests/predraft/test_site_two.py
+
       # the player card's News tab (Dec 25, owner): the watcher on made-up feeds, then the tab on a made-up news file: asked for only when opened, what it says when nothing loads, code in a headline, five tabs on small phones
       - name: News watcher
         if: ${{ !cancelled() }}

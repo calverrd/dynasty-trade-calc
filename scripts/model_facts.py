@@ -35,6 +35,12 @@ def facts(which, kind, F=None):
     return F[F["use"][kind] if which == "use" else which][kind]
 
 
+def file(kind, pos="", F=None):
+    """The data file behind a kind of number in the set the pages go by today ("use"), from the repo's root: data/rookie-y2.json or data/two/rookies.json."""
+    F = F or load()
+    return F["files"][F["use"][kind]][kind].replace("{pos}", pos.lower())
+
+
 def tiers(which, kind, pos=None, F=None):
     """The tier lines as the data files carry them, best first."""
     K = facts(which, kind, F)

@@ -163,6 +163,9 @@ def borrowed(S, DI, m, W):
 def dynasty(C, E, name):
     for r in E.get("rookies") or []:
         if r["n"] == name and r.get("ago4") is not None:
+            if r.get("two"):      # Rookies 2.0: his best two of Years 2 to 4, a quarterback's best one
+                aim = f"a {C.n(r['mark'], 0)}+ PPG season" if r["pos"] == "QB" else f"his best two seasons averaging {C.n(r['mark'], 0)}+ PPG"
+                return f"Dynasty: his rookie hit odds ({aim} in Years {C.n(2, 0)} to {C.n(4, 0)}) went from {C.pc(r['ago4'])} to {C.pc(r['now'])} in four games."
             return f"Dynasty: his rookie hit odds ({C.n(r['mark'], 0)}+ PPG in Year 2 or 3) went from {C.pc(r['ago4'])} to {C.pc(r['now'])} in four games."
     # (Dec 18, Gemini WR-A3) the rules report.html's oddsLbl follows (Swarm Pass 2): a settled player already hit ("hit", not
     # "100%"); a Year 2 player's odds cover Year 2 or 3; a QB who sat as a rookie moved from his pre-draft odds; a player who

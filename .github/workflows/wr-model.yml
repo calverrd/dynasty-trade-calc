@@ -187,12 +187,18 @@ jobs:
           mv data/rookie-y2.next.json data/rookie-y2.json
           rm -f data/rookie-y2.next.json.tmp
 
+      # every page reads the 2.0 odds from data/two (scripts/predraft/site_two.py): the files above joined again. All five or none; a failure leaves the last ones up
+      - name: The 2.0 odds for every page (data/two)
+        id: sitetwo
+        continue-on-error: true
+        run: python scripts/predraft/site_two.py .
+
       - name: Commit if changed
         run: |
           rm -f data/rookie-y2.next.json data/rookie-y2.next.json.tmp
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/predraft-wr.json data/predraft-rb.json data/predraft-te.json data/predraft-qb.json data/predraft-b2s.json data/qb-board.json data/rb-board.json data/te-board.json data/wr-board.json data/board-consensus.json data/rookie-y2.json data/prospects-beta.json data/prospects-beta-fit.json tests/site/fixtures/beta_odds.json
+          git add data/predraft-wr.json data/predraft-rb.json data/predraft-te.json data/predraft-qb.json data/predraft-b2s.json data/qb-board.json data/rb-board.json data/te-board.json data/wr-board.json data/board-consensus.json data/rookie-y2.json data/two data/prospects-beta.json data/prospects-beta-fit.json tests/site/fixtures/beta_odds.json
           git add data/archive/predraft-snapshots 2>/dev/null || true
           if git diff --cached --quiet; then echo "No change."; exit 0; fi
           git commit -m "Prospect Models: re-grade ($(date -u +%F))"
@@ -209,8 +215,8 @@ jobs:
       # (Dec 8) The steps above that may fail without stopping the run: report any that did, after the commit, so GitHub
       # emails and the badge isn't green (the WR grades were already saved if they worked).
       # (Dec 14, Gemini Prospects audit) the best-two projection too: it can fail without stopping the run, and was missing here
-      - name: Report a failed board refresh, board sync, RB / TE / QB grade or best-two projection, a board the beta tabs can't read, or Prospects 2.0 left on an old board
-        if: ${{ !cancelled() && (steps.board.outcome == 'failure' || steps.sync.outcome == 'failure' || steps.rbte.outcome == 'failure' || steps.qb.outcome == 'failure' || steps.b2s.outcome == 'failure' || steps.y2.outcome == 'failure' || steps.snap.outcome == 'failure' || steps.beta.outcome == 'failure' || steps.two.outcome == 'failure') }}
+      - name: Report a failed board refresh, board sync, RB / TE / QB grade or best-two projection, a board the beta tabs can't read, or the 2.0 odds left on an old board
+        if: ${{ !cancelled() && (steps.board.outcome == 'failure' || steps.sync.outcome == 'failure' || steps.rbte.outcome == 'failure' || steps.qb.outcome == 'failure' || steps.b2s.outcome == 'failure' || steps.y2.outcome == 'failure' || steps.snap.outcome == 'failure' || steps.beta.outcome == 'failure' || steps.two.outcome == 'failure' || steps.sitetwo.outcome == 'failure') }}
         run: |
-          echo "::error::A step failed this run (board refresh ${{ steps.board.outcome }}, board sync ${{ steps.sync.outcome }}, RB / TE grades ${{ steps.rbte.outcome }}, QB grades ${{ steps.qb.outcome }}, best two seasons ${{ steps.b2s.outcome }}, Year 2–3 odds ${{ steps.y2.outcome }}, pre-draft snapshot ${{ steps.snap.outcome }}, beta tabs' reading of the boards ${{ steps.beta.outcome }}, Prospects 2.0 on this board ${{ steps.two.outcome }}); what worked was saved."
+          echo "::error::A step failed this run (board refresh ${{ steps.board.outcome }}, board sync ${{ steps.sync.outcome }}, RB / TE grades ${{ steps.rbte.outcome }}, QB grades ${{ steps.qb.outcome }}, best two seasons ${{ steps.b2s.outcome }}, Year 2–3 odds ${{ steps.y2.outcome }}, pre-draft snapshot ${{ steps.snap.outcome }}, beta tabs' reading of the boards ${{ steps.beta.outcome }}, Prospects 2.0 on this board ${{ steps.two.outcome }}, 2.0 odds for the pages ${{ steps.sitetwo.outcome }}); what worked was saved."
           exit 1

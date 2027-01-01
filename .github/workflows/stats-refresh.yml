@@ -1,8 +1,8 @@
 name: Tuesday refresh (stats, rookie tabs, projections, Weekly Report)
 run-name: "${{ (github.event.schedule || inputs.slot) && format('Tuesday refresh [{0}]', github.event.schedule || inputs.slot) || 'Tuesday refresh' }}"
 
-# (Dec 22 2026, owner) Two jobs. stats is the live refresh, described next. beta (at the end) brings the Rookies 2.0 Beta tab
-# up to date once stats has pushed its work; it writes that tab's own files and nothing else.
+# (Dec 22 2026, owner) Two jobs. beta brings Rookies 2.0 up to date and writes its own files and nothing else; stats, which waits for it, is the refresh described next. (The other way round until the switch to 2.0: then the
+# Weekly Report's rookie odds would have been a week old.)
 # One run, in order: (1) data/stats/YYYY.json (weekly nflverse rows per season) for the Stats tab, (2) the rookie tabs
 # (rookie-*-tracker.html, ppg.json, signals.json, bf.json, data/player-context.json; the steps of rookie-refresh.yml,
 # from the same nflverse download), (3) the Weekly projections steps, incl. the Year 2 rookie odds
@@ -79,13 +79,56 @@ jobs:
           SLOT: ${{ github.event.schedule || inputs.slot }}
         run: python3 scripts/clock/clock.py gate
 
-  stats:
+  # ---------------- Rookies 2.0 (Dec 22 2026, owner; first since the switch to 2.0) ----------------
+  # It has a job of its own, with the library versions its numbers were made with. Every page shows its odds (data/two), so it runs before the refresh below, which starts when this is over, whichever way it ended: a failure
+  # here leaves last week's rookie odds up and the run red, and can't hold the rest back. Until the switch it was a side test and came last.
+  # refresh.py --weekly has a stricter check of its own (a roster and injury reports too, and the week has to be over), builds
+  # this season's class only, and puts last week's files back if what comes out looks wrong. No new stats: it stops there and
+  # commits nothing. A game that isn't in yet: a yellow note on Tuesday, and Wednesday's slot, the week's last, ends red.
+  beta:
     needs: slot
+    if: ${{ !cancelled() && needs.slot.outputs.go != 'false' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      # the versions the tab's numbers were made with, so a library update can't move them
+      - name: Install
+        run: pip install numpy==2.5.3 pandas==3.0.5 scikit-learn==1.9.1
+
+      - name: Update the Rookies 2.0 Beta
+        run: python scripts/backtests/rookies_v2/refresh.py beta_raw --weekly ${{ (github.event.schedule || inputs.slot) == '13 13 * 1,9-12 3' && '--last-slot' || '' }}
+
+      - name: Commit the beta if it changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/rookies-beta.json scripts/backtests/rookies_v2/source_check.json scripts/backtests/rookies_v2/{wr,rb,te,qb}_{weeks,rookies,current}.csv
+          if git diff --cached --quiet; then echo "No changes."; exit 0; fi
+          git commit -m "Rookies 2.0 Beta: through Week $(python -c "import json; print(json.load(open('data/rookies-beta.json'))['through'])") ($(date -u +%F))"
+          # another workflow can push in between: rebase and try again (nothing else writes these files)
+          for i in 1 2 3; do
+            if git pull --rebase -X theirs origin main && git push origin HEAD:main; then break; fi
+            git rebase --abort 2>/dev/null || true
+            if [ "$i" = 3 ]; then echo "::error::push failed 3 times"; exit 1; fi
+            sleep $((i * 15))
+          done
+
+  stats:
+    needs: [slot, beta]
     if: ${{ !cancelled() && needs.slot.outputs.go != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
+      # the branch as it is now, with the rookie odds the job above just pushed, not the commit this run started from
       - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.ref_name }}
 
       - uses: actions/setup-python@v6
         with:
@@ -230,6 +273,14 @@ jobs:
           if [ "${{ steps.y2.outcome }}" = "success" ] && [ "${{ steps.y2s2.outcome }}" = "success" ]; then mv data/rookie-y2.next.json data/rookie-y2.json; fi
           rm -f data/rookie-y2.next.json data/rookie-y2.next.json.tmp
 
+      # every page reads the 2.0 odds from data/two (scripts/predraft/site_two.py): the prospect and rookie files joined again from what was just built. All five files or none; a failure leaves the last ones up.
+      # In the opening weekend, when one file is on the new season and the other waits for the first Tuesday, it says so and writes nothing
+      - name: The 2.0 odds for every page (data/two)
+        id: sitetwo
+        if: always() && steps.games.outputs.go != 'false'
+        continue-on-error: true
+        run: python scripts/predraft/site_two.py .
+
       - name: Year 2 odds + market log (data/y2-log)
         id: y2log
         if: steps.state.outputs.proj == 'true' || inputs.force_proj
@@ -298,7 +349,7 @@ jobs:
           fi
           # the projections outputs (same list as proj-refresh.yml); each added only if it exists, so one missing file
           # can't make git add skip the rest
-          for p in data/proj.json data/ros.json data/next-game.json data/lines.json data/venues.json data/lines-log.csv data/projlog data/proj-scorecard.json data/kdst-scorecard.json data/rookie-y2.json data/y2-log data/streamers.json data/streamlog data/stream-scorecard.json; do
+          for p in data/proj.json data/ros.json data/next-game.json data/lines.json data/venues.json data/lines-log.csv data/projlog data/proj-scorecard.json data/kdst-scorecard.json data/rookie-y2.json data/two data/y2-log data/streamers.json data/streamlog data/stream-scorecard.json; do
             if [ -e "$p" ]; then git add "$p"; fi
           done
           if git diff --cached --quiet; then
@@ -336,9 +387,9 @@ jobs:
           exit 1
 
       - name: Report a failed projections step
-        if: ${{ !cancelled() && (steps.proj.outcome == 'failure' || steps.ros.outcome == 'failure' || steps.lines.outcome == 'failure' || steps.venues.outcome == 'failure' || steps.kdst.outcome == 'failure' || steps.grade.outcome == 'failure' || steps.y2.outcome == 'failure' || steps.y2s2.outcome == 'failure' || steps.y2log.outcome == 'failure' || steps.stream.outcome == 'failure' || steps.sgrade.outcome == 'failure') }}
+        if: ${{ !cancelled() && (steps.proj.outcome == 'failure' || steps.ros.outcome == 'failure' || steps.lines.outcome == 'failure' || steps.venues.outcome == 'failure' || steps.kdst.outcome == 'failure' || steps.grade.outcome == 'failure' || steps.y2.outcome == 'failure' || steps.y2s2.outcome == 'failure' || steps.sitetwo.outcome == 'failure' || steps.y2log.outcome == 'failure' || steps.stream.outcome == 'failure' || steps.sgrade.outcome == 'failure') }}
         run: |
-          echo "::error::A projections step failed this run (proj ${{ steps.proj.outcome }}, rest of season ${{ steps.ros.outcome }}, lines ${{ steps.lines.outcome }}, venues ${{ steps.venues.outcome }}, K/DST ${{ steps.kdst.outcome }}, scorecard ${{ steps.grade.outcome }}, Year 2 ${{ steps.y2.outcome }}, Year 2 stage 2 ${{ steps.y2s2.outcome }}, Year 2 log ${{ steps.y2log.outcome }}, streamers ${{ steps.stream.outcome }}, streamer grades ${{ steps.sgrade.outcome }}); everything else was saved. The Weekly Report waits for the Year 2 odds."
+          echo "::error::A projections step failed this run (proj ${{ steps.proj.outcome }}, rest of season ${{ steps.ros.outcome }}, lines ${{ steps.lines.outcome }}, venues ${{ steps.venues.outcome }}, K/DST ${{ steps.kdst.outcome }}, scorecard ${{ steps.grade.outcome }}, Year 2 ${{ steps.y2.outcome }}, Year 2 stage 2 ${{ steps.y2s2.outcome }}, 2.0 odds for the pages ${{ steps.sitetwo.outcome }}, Year 2 log ${{ steps.y2log.outcome }}, streamers ${{ steps.stream.outcome }}, streamer grades ${{ steps.sgrade.outcome }}); everything else was saved. The Weekly Report waits for the Year 2 odds."
           exit 1
 
       - name: Report a failed rookie tabs build
@@ -376,46 +427,3 @@ jobs:
         run: |
           echo "::error::data/stats/missed was not updated: the player card can't say why someone missed the newest week. Everything else is up (see the step log)."
           exit 1
-
-  # ---------------- The Rookies 2.0 Beta tab (Dec 22 2026, owner) ----------------
-  # A side test nothing else on the site reads, so it has a job of its own: it starts when the live refresh above is over,
-  # whichever way that ended, and can't hold it back, break it or get into its commit.
-  # refresh.py --weekly has a stricter check of its own (a roster and injury reports too, and the week has to be over), builds
-  # this season's class only, and puts last week's files back if what comes out looks wrong. No new stats: it stops there and
-  # commits nothing. A game that isn't in yet: a yellow note on Tuesday, and Wednesday's slot, the week's last, ends red.
-  beta:
-    needs: [slot, stats]
-    if: ${{ !cancelled() && needs.slot.outputs.go != 'false' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      # main as it is now, with what the job above just pushed, not the commit this run started from
-      - uses: actions/checkout@v6
-        with:
-          ref: main
-
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.12"
-
-      # the versions the tab's numbers were made with, so a library update can't move them
-      - name: Install
-        run: pip install numpy==2.5.3 pandas==3.0.5 scikit-learn==1.9.1
-
-      - name: Update the Rookies 2.0 Beta
-        run: python scripts/backtests/rookies_v2/refresh.py beta_raw --weekly ${{ (github.event.schedule || inputs.slot) == '13 13 * 1,9-12 3' && '--last-slot' || '' }}
-
-      - name: Commit the beta if it changed
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/rookies-beta.json scripts/backtests/rookies_v2/source_check.json scripts/backtests/rookies_v2/{wr,rb,te,qb}_{weeks,rookies,current}.csv
-          if git diff --cached --quiet; then echo "No changes."; exit 0; fi
-          git commit -m "Rookies 2.0 Beta: through Week $(python -c "import json; print(json.load(open('data/rookies-beta.json'))['through'])") ($(date -u +%F))"
-          # another workflow can push in between: rebase and try again (nothing else writes these files)
-          for i in 1 2 3; do
-            if git pull --rebase -X theirs origin main && git push origin HEAD:main; then break; fi
-            git rebase --abort 2>/dev/null || true
-            if [ "$i" = 3 ]; then echo "::error::push failed 3 times"; exit 1; fi
-            sleep $((i * 15))
-          done

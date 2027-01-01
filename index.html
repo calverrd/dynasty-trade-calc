@@ -2411,11 +2411,11 @@
           // (Dec 4) model odds, not the legacy bucket: Years 0-3 get youngOdds() (Year 2–3 odds after 2+ NFL games, else the
           // prospect model); Year 4+ (League C's veteran pool) gets none. The board loads predraft-*.json itself for prospects.
           const y = youngOdds(p), L = y && y.L;
-          // [value, label, hit %, n (null: model odds), rostered in this league (1/0), name, age, source]; keyed by the alias-table spelling
+          // [value, label, hit %, n (null: model odds), rostered in this league (1/0), name, age, source, the mark the % is for]; keyed by the alias-table spelling
           const k = `${p.pos}|${keyName(aliasKey(p.name))}`, v = Math.round(V[p.id]);
           if (values[k] && values[k][0] >= v) return;   // two players, one key: keep the higher-valued one
           const lab = y ? (y.src === 'hit' ? `already hit ${L.m.M.head}+` : y.src === 'y2' ? `${yw(L.y, 'name')} (${L.y.mark}+)` : `${L.m.r.tier} · ${p.pos} model (${L.m.M.head}+)`) : null;
-          values[k] = [v, lab, y ? Math.round(y.odds) : null, null, OWN[p.id] ? 1 : 0, p.name, p.age ? Number(p.age) : null, y ? y.src : null];
+          values[k] = [v, lab, y ? Math.round(y.odds) : null, null, OWN[p.id] ? 1 : 0, p.name, p.age ? Number(p.age) : null, y ? y.src : null, y ? (y.src === 'y2' ? L.y.mark : L.m.M.head) : null];
         });
       } catch (e) { /* values not ready */ }
       const label = st.src === 'blend' ? `Blend (${st.w}% KTC)` : (SRC_NAME[st.src] || 'KTC');
