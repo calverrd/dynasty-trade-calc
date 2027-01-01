@@ -225,6 +225,10 @@ Main features and where they live:
   names a mark. In code `mf('rookie.name')`; in a page's own text an element marked `data-mf` with `{rookie.name}` in it; `two:` or `one:` in front asks for a set whatever `use` says. Python: `scripts/model_facts.py`
   (each builder asks for its own set by name, so the switch never changes what an old model is fit on). Tests: `check_facts.py` (nobody keeps a copy; `KEEP` lists the lines that may, each with its reason),
   `check_facts_pages.mjs` (the pages with every fact turned to 2.0, and with the file missing). The odds stay in their own data files. **A rule built on the odds (the BUY at 50%, the report's 10, 25 and 40) isn't covered:** when the odds change meaning it is tested again.
+- `data/two/` — **2.0's odds in the old files' shape** (Dec 31 2026, branch `switch-two`, not live): `wr.json`, `rb.json`, `te.json`, `qb.json`, `rookies.json` from `scripts/predraft/site_two.py` (2.0's odds, tiers and results on the old
+  files' men and facts) and `pick-odds.json` from `build_pick_odds.py --two`. The pages load them only for the kinds the `use` line says "two" for; `site_two.py` stops, and writes nothing, when the two sets disagree about a pick, a
+  result or a season. Made again after every rebuild of either set (`tests/predraft/test_site_two.py` fails if they are behind). The day's steps: JANUARY_PLAN step 5; every reader: `scripts/backtests/swap_check/SWITCH_LIST.md`.
+  Rehearsed on Jan 1 2027 on a copy with a made-up finished 2026 season, the class of 2024 open and the line turned: what failed there came from the made-up files only (three rookies' games, one tier count).
 - `report.html` — the Weekly Report (hub Report tab, lazy iframe). Movers has a second view, Usage 2.0 Beta (section 8, Dec 29).
 - `draft-board.html` — the Draft Board (hub Draft Board tab, lazy iframe): Picks, Players and Odds views; the odds' method is in scripts/backtests/draft_avail.
 - `trades.html` — the Trade Log (third view of the hub's Trades tab): real trades from `data/trades`, written daily by
