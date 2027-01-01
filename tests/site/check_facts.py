@@ -27,8 +27,9 @@ NUM, POS, TIER = r"(?:10|12|14|15|16|17|18|20|24)", r"(?:WR|RB|TE|QB)", r"(?:Blu
 KINDS = {
     "a mark beside a position": re.compile(rf"\b{POS}s?(?: / {POS}s?)* (?:at |over )?{NUM}\+"),
     "a mark for a season": re.compile(r"\b(?:14|15|17|24)\+ adds|\b(?:counts|added|adds) for (?:14|15|17|24)\+|\bP\((?:12|14|15|16|17|20|24)\+\)|\bppg\)? ?(?:>=|<) ?(?:14|15|16|17|20|24)\b|\b(?:14|15|20|24)\+ (?:PPG )?(?:season|PPG)|\b(?:12|16|17)\+ (?:starter|season|odds)|\b(?:12|16|17)\+ PPG(?! again| next)"),
-    "marks by position in code": re.compile(rf"\{{[^{{}}]*\b{POS}['\"]?: ?['\"]?{NUM}\b[^{{}}]*\b{POS}['\"]?: ?['\"]?{NUM}\b[^{{}}]*\}}|\b(?:head|second|hit|starter)(?:: |: ?d\.\w+ \|\| | \|\| ){NUM}\b"),
+    "marks by position in code": re.compile(rf"\{{[^{{}}]*\b{POS}['\"]?: ?['\"]?{NUM}\b[^{{}}]*\b{POS}['\"]?: ?['\"]?{NUM}\b[^{{}}]*\}}|\b(?:head|second|hit|starter|mark)(?:: |: ?d\.\w+ \|\| | (?:\|\||\?\?) ){NUM}\b|=== ?['\"]{POS}['\"] ?\? ?['\"`]?{NUM}\b"),
     "a tier line": re.compile(rf"\b{TIER}(?: starts at| under|: under)? \d"),
+    "a letter's line": re.compile(r"\b(?:A|B|C) (?:50|25|10)(?:%|[–-]\d)|\bD under 10|\bA['\"]?: ?50\b[^{}]*\bB['\"]?: ?25\b"),
     "a tier's name in code": re.compile(rf"'{TIER}'|\"{TIER}\""),
     "the years": re.compile(r"\bYears? 2(?:–|-|&ndash;)[34]\b|\bYr 2(?:–|-)[34]|\bY2(?:–|-)[34]|\bYear 2 or (?:Year )?3|\bYears 2 and 3\b"),
 }
@@ -41,10 +42,13 @@ KEEP = [
     ("index.html", "0 of 9 reached 15+ in Years 2–3", "a tested record: what those nine men did, on the marks and years it was counted with"),
     ("index.html", "const STRAT_PRE_TIERS = {", "the young BUY's own rule (N85): which tiers it was tested on; 2.0's needs its own test, not a new name"),
     ("index.html", "<b>Retired Dec 9:</b> the older Game 4 rookie odds", "what the retired odds were"),
+    ("index.html", "r.q6 < (M.mark || 16)", "a veteran quarterback's next-year odds, their own mark (NUMBERS.md N72, N93): the table's, and 16 for a table without one"),
+    ("index.html", "x.kind === 'qb' ? x.M.mark || 16 : 12", "a veteran quarterback's next-year odds, their own mark (NUMBERS.md N72, N93)"),
     ("index.html", "players projected 6+ (QB 12+)", "projected points in a week, not a season at a mark"),
     ("index.html", "shown when 20+ seasons take that path", "simulated seasons, a count"),
     ("index.html", "boom weeks QB 25+, RB / WR 20+, TE 15+", "one week's points"),
     ("index.html", "const UV_BOOM = {", "one week's points"),
+    ("index.html", "UV.pos === 'QB' ? '15+ pass attempts a game'", "how much a man has to be used to be listed"),
     ("index.html", "const HEAT_N = {", "how many players the colours are set on (N91)"),
     ("bucket-explorer.html", "TE: 12+ only (too few 17+ seasons to model)", "the older usage model in Compare, on its own marks"),
     ("bucket-explorer.html", "2011-24 TEs at 20%+: 11% reached 17+ PPG", "a tested record, on the mark it was counted with"),
@@ -165,6 +169,12 @@ def agree(F):
     for k, y in (("prospect", [1, 3]), ("rookie", [2, 4]), ("pick", [1, 3])):
         if (T[k]["years"], T[k]["best"], T[k]["QB"].get("best")) != (y, 2, 1):
             bad.append(f"2.0's {k}: years {T[k]['years']}, best {T[k]['best']}, a quarterback's best {T[k]['QB'].get('best')}")
+    for pos in MF.POS:      # no file carries these two, so they are held to the ones a file does (Fable's check 8): 2.0 asks one question, so its two lists of marks are one list, and "Elite" is its top mark
+        K = T["prospect"][pos]
+        if K["b2m"] != K["marks"]:
+            bad.append(f"2.0's {pos}: b2m {K['b2m']} isn't its marks {K['marks']}")
+        if "elite" in K and K["elite"] != K["top"]:
+            bad.append(f"2.0's {pos}: elite {K['elite']} isn't its top mark {K['top']}")
     return bad
 
 
@@ -219,9 +229,19 @@ def builders(read_text):
         s = read_text(f)
         if not re.search(r"^(?:import model_facts\b|from \w+ import .*\bmodel_facts\b)", s, re.M) or "model_facts." not in s:
             bad.append(f"{f} doesn't import and read model-facts.js ({name})")
-        for m in re.finditer(rf"dict\([^()\n]*\b{POS}={NUM}\b[^()\n]*\b{POS}={NUM}\b[^()\n]*\)|^\s*(?:HIT|START(?:ER)?|TIERS|\w+_TIERS|HEAD, SECOND|ELITE|UP) = [^#\n]*\b{NUM}\b.*$|\b(?:head|second)=\([^)]*\b{NUM}\b.*$|\bhead = {NUM}\b.*$", s, re.M):
+        for m in re.finditer(rf"dict\([^()\n]*\b{POS}={NUM}\b[^()\n]*\b{POS}={NUM}\b[^()\n]*\)|^\s*(?:HIT|START(?:ER)?|TIERS|\w+_TIERS|HEAD, SECOND|ELITE|UP|SAFE) = [^#\n]*\b{NUM}\b.*$|^\s*\w+(?:\[['\"]\w+['\"]\])*\[['\"]{POS}['\"]\](?:\[['\"]\w+['\"]\])* = {NUM}\b.*$|\bif [\w.]+(?:\[[^\]\n]*\])? (?:>=|<) {NUM} else\b|\b(?:head|second)=\([^)]*\b{NUM}\b.*$|\bhead = {NUM}\b.*$", s, re.M):
             bad.append(f"{f} has numbers of its own: {m.group(0).strip()[:80]}")
     return bad
+
+
+def loads(pages):
+    """The file's tag stands before its first use. It may carry a version ("?v=20270115", the switch's own step: a phone then can't read new pages with yesterday's facts), the same on every page."""
+    tag, bad, seen = re.compile(r'<script src="\./model-facts\.js(\?v=\d+)?"></script>'), [], {}
+    for p, t in pages.items():
+        if p.endswith(".html") and "modelFacts" in t:
+            m = tag.search(t.split("modelFacts")[0])
+            seen[p] = m.group(1) or "no version" if m else bad.append(f"{p} doesn't load it before it asks")
+    return bad + ([f"the pages ask for different versions: {seen}"] if len({v for v in seen.values() if v}) > 1 else [])
 
 
 def main():
@@ -249,7 +269,7 @@ def main():
     ok(f"every fact the pages ask for exists in both sets ({len(paths)} of them)", N["bad"] + ([] if len(paths) > 60 else [f"only {len(paths)} paths found: the way the pages ask has changed"]))
     ok("both sets have the same entries", gaps(F))
     ok("inside a set one thing has one number, and 2.0's years are the owner's", agree(F))
-    ok("each page that asks loads the file first", [p for p, t in pages.items() if p.endswith(".html") and "modelFacts" in t and '<script src="./model-facts.js"></script>' not in t.split("modelFacts")[0]])
+    ok("each page that asks loads the file first, every page the same version of it", loads(pages))
     stubs = {p: (re.findall(r"const MF = window\.modelFacts \|\| .*?, mf = MF\.v;", t) or ["none"])[0] for p, t in pages.items() if "modelFacts" in t}
     ok("every page falls back the same way if the file doesn't come", [] if len(set(stubs.values())) == 1 and "none" not in stubs.values() else [f"{p}: {x[:90]}" for p, x in stubs.items()])
     ok("the builders read their marks from the file", builders(text))
@@ -284,6 +304,15 @@ def main():
         off = copy.deepcopy(F)
         off["one"][k]["RB"]["hit"] = 14
         plants[f"the {k} mark moved without its file"] = data(off, read)
+    plants |= {"a letter's line in a sentence": P("<p>season-end cuts (A 50%+, B 25–50%, C 10–25%, D under 10%)</p>"), "the letters' lines in code": P("const CUT = { A: 50, B: 25, C: 10 };"), "a letter on a chart": P("[[50, 'A 50%'], [25, 'B 25%']]"),
+               "a fallback with ??": P("`${y.mark ?? 12}+ PPG`"), "a mark by position in a choice": P("const m = pos === 'RB' ? 15 : 14;"), "a builder that sets one mark after it read them": builders(lambda f: 'import model_facts\nHIT = model_facts.marks("one", "pick", "hit")\nHIT["RB"] = 14\n'),
+               "a builder's typed comparison": builders(lambda f: 'import model_facts\nmodel_facts.load()\nsafe.append(1 if b >= 12 else 0)\n'), "two versions of the file": loads({"a.html": '<script src="./model-facts.js?v=1"></script> modelFacts', "b.html": '<script src="./model-facts.js"></script> modelFacts'}),
+               "a page that asks before it loads": loads({"a.html": 'modelFacts <script src="./model-facts.js"></script>'})}
+    clean |= {"a version on every page": loads({p: '<script src="./model-facts.js?v=20270115"></script> modelFacts' for p in ("a.html", "b.html")})}
+    for what, path, v in (("2.0's best-two marks", "two prospect WR b2m", [10, 12, 14, 16, 18, 22]), ("2.0's Elite for tight ends", "two prospect TE elite", 10)):
+        off = copy.deepcopy(F); at = off; *way, last = path.split()
+        for k in way: at = at[k]
+        at[last] = v; plants[f"{what} changed"] = agree(off)
     old_row = lambda f: (lambda d: [d["pos"]["RB"]["players"][0].update(mark=15, yr=d["season"]), d][1] if f == F["files"]["two"]["rookie"] else d)(read(f))
     sw = re.sub(r"(let PICK_ODDS = TWO \? )(\[\[.*?\]\])( : )(\[\[.*?\]\]);", r"\1\4\3\2;", pages["index.html"])
     plants["the two spare pick tables the wrong way round"] = spare(F, read, sw)

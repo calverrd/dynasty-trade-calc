@@ -53,6 +53,7 @@ Also: Prospects 2.0 had no refresh job until Dec 31 (`prospects_v3/refresh_board
 4. **Typed years that are still typed:** Profile Buckets' comps ("2011–2024", for which season counts run), the tight ends' elite line (2011–24), and the pick labs' printouts (`pick_odds_two.txt`, a copy of the Dec 30 run: the data file goes its own way after the first rebuild). Read them on the day.
 5. **The Weekly Report.** The newest edition on file was made on the old odds. Scout says its years right; the page of that edition keeps its own words. The next edition (Week 1 of 2027) is made on 2.0.
 6. **Paper:** NUMBERS rows N85, N154, N191, N297 and NOTES "Audit status" in the same commit as the line. Every page the line touches then waits for Gemini's confirmation (rule 7), and nothing goes to `main` until the owner types `push`.
+- **A version on the file's tag (Jan 1, Fable's check 8).** `model-facts.js` loads without one, and GitHub Pages lets a browser keep a file for ten minutes: for that long a phone could read the new pages with the old `use` line. In the switch commit, put the day on the tag of all six pages, `<script src="./model-facts.js?v=20270115"></script>`: `check_facts.py` takes it, and fails when the pages don't all carry the same one.
 
 ## How to check it on the day
 - `readers.py`: nothing unlisted. `readers.py words`: every line read, none left that says Year 2-3 or 15+ about a 2.0 number.
@@ -113,6 +114,7 @@ Also: Prospects 2.0 had no refresh job until Dec 31 (`prospects_v3/refresh_board
 ## 3. In index.html: nothing to do beyond the doors
 | Reader | What it shows | After the switch |
 |---|---|---|
+| `index.html · renderAbout` | How it works: which draft classes the Rookies 2.0 odds were fit on, read from the file | Follows |
 | `index.html · youngCond` | Another name for youngScore | Follows |
 | `index.html · youngScore` | His place among young men at his position (0-100) | Follows: places, not odds |
 | `index.html · ensureYoungCache` | The pool behind it | Follows |

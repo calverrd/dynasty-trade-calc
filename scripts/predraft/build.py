@@ -44,7 +44,8 @@ LAST_SETTLED = int(os.environ.get("PD_SETTLED", _LCS - 1))  # classes with 2+ se
 LAST = int(os.environ.get("PD_LAST", _T.year if _T.month >= 5 else _T.year - 1))   # newest draft class in the pool
 POSS = ("WR", "RB", "TE")
 _F = model_facts.facts("one", "prospect")
-UP = {"WR": _F["WR"]["hit"], "RB": _F["RB"]["hit"], "TE": _F["TE"]["second"]}   # NUMBERS.md N47: the owner's Hit Rates sheet tiers (Safe = 12+ for all three)
+UP = {"WR": _F["WR"]["hit"], "RB": _F["RB"]["hit"], "TE": _F["TE"]["second"]}   # NUMBERS.md N47: the owner's Hit Rates sheet tiers
+SAFE = {"WR": _F["WR"]["second"], "RB": _F["RB"]["second"], "TE": _F["TE"]["hit"]}   # Safe = 12+ for all three (N47)
 
 
 def get(url, kind="csv"):
@@ -145,7 +146,7 @@ for r in df.itertuples():
         safe.append(1 if h[0] else 0); up.append(1 if h[2] else 0); src.append("sheet")
     else:
         b = best.get(r.gsis, 0) if isinstance(r.gsis, str) else 0
-        safe.append(1 if b >= 12 else 0); up.append(1 if b >= UP[r.pos] else 0); src.append("nflverse")
+        safe.append(1 if b >= SAFE[r.pos] else 0); up.append(1 if b >= UP[r.pos] else 0); src.append("nflverse")
 df["safe"], df["up"], df["outcome_src"] = safe, up, src
 def b2s(g, yr):
     if not isinstance(g, str) or yr > LAST_SETTLED - 1:   # needs three seasons
