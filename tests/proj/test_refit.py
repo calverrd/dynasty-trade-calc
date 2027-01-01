@@ -36,7 +36,7 @@ for shut, held in ((2025, ()), (2024, (2024,))):      # both ways to say the sea
     u = at(2026, 2026, shut, held); u.unread = lambda c: [f"{c}.txt"]; z = at(2027, 2026, 2025, ()); z.unread = u.unread
     ok(f"DONE pushed in January with a one-time test unread: the live builders stop (SHUT {shut}); from March on the calendar does it anyway", early(u, 2027, 1, 20) and not early(u, 2027, 3, 2) and not early(z, 2027, 9, 14))
 with tempfile.TemporaryDirectory() as t:
-    f = m.READ[2024]; [(os.makedirs(os.path.dirname(os.path.join(t, x)), exist_ok=True), open(os.path.join(t, x), "w").close()) for x in f[1:]]; ok("a test is unread while its printout is missing, and no other class has any", m.unread(2024, t) == f[:1] and len(f) == 8 and m.unread(2023, t) == [] and m.unread(2024, os.path.join(t, "no")) == f)
+    f = m.READ[2024]; [(os.makedirs(os.path.dirname(os.path.join(t, x)), exist_ok=True), open(os.path.join(t, x), "w").close()) for x in f[1:]]; ok("a test is unread while its printout is missing, and no other class has any", m.unread(2024, t) == f[:1] and len(f) == 8 and m.unread(2023, t) == [] and m.unread(2024, os.path.join(t, "no")) == f); ok("a later class with no list of its own isn't read (Fable, Jan 1 2027)", m.unread(max(m.READ) + 1, t) == [f"no list for the class of {max(m.READ) + 1} in seasons.py READ"])
 import seasons as D
 ok("the four as they are in the repo hold together", not D.wrong(), D.wrong())
 
