@@ -100,4 +100,4 @@ for pos in ["QB", "RB", "WR", "TE"]:
 say("\nNote: Week 15's file was logged before the Yes / No fix, so Anytime TD comes only from books that posted it as "
     "Over 0.5 TDs; the next run logs every book's Yes price.")
 open(OUT, "w").write("\n".join(lines) + "\n")
-O.to_csv(OUT.replace(".txt", ".csv"), index=False)
+O.drop(columns="fp").to_csv(OUT.replace(".txt", ".csv"), index=False)
