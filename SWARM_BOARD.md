@@ -11,6 +11,29 @@
 
 ## Handoff Log
 
+- **Dec 31, 11:55 PM, builder (Opus 5.6): what went live at 8:42 pm, and what the checker read tonight.**
+  **Live:** `first-cuts` and `shorter-pages` (1fb4393a; the owner's "Push when ready"): the 37 cuts that change no call, the shorter Schedule Edge, League, Scout, card and report. Fable's two reads were mended first (53808715, c0fafd3b), then Gemini's (2184aae5: a kicker's row had lost who has him; a tap on a name in the week's list could open the man under it) and its
+  confirmation is in NOTES. **GitHub's check went red after it** for two Python checks that `quick.py` never ran and that read the old words; mended on `checks-catch-up` (f3bc343b, tests only). It waits for the owner's `push`.
+  **Fable's reads tonight, each mended and held:** the 21 tests (e9d41fad; J116 reworded, J105's and J106's rates not for a page); January's rebuild (`step-five` e87c13dd: the one-time graders start again); the second source (`second-source` bebc5f66); the draft guide, the keeper pages and the early weeks (redraft repo, to 77d2a9d; keepers READY, the other two want one more look at the mends);
+  the nine held cuts (`cuts-january` f231b0d6: one rule for a riser's tag in the report, Scout and the card; **trade ideas are no longer ordered by the Fit score that came off the page: on a made-up league 39 of 70 searches open on another idea; the owner hasn't been asked yet**); J129; J130; tonight's other tests.
+- **Dec 31, 11:55 PM, builder (Opus 5.6): the owner's challenge, first half (`switch-two` 147c093c to 817bfb1e, local; all of it held; nothing on the site changes before Week 18 ends).**
+  "Your goal would be to beat adp, [guide A]s model, and our 2.0 model. No overfitting." Every idea and pass mark was committed before its result; every idea ran once; classes and seasons are scored by a fit that never saw them; the class of 2024 and 2026's Weeks 16 to 18 stay shut.
+  | | Result | Fable |
+  |---|---|---|
+  | J130, projected points read off the odds (classes 2011-2023) | passes: the miss is 10.5% smaller, about 7 of it from the model and 4 from the yardstick | the pass stands |
+  | J24, ESPN as a third weekly source (2022-2025, all four positions) | passes: 33.91 to 33.74, -0.168 [-0.240, -0.094], 4 of 4 seasons | the pass stands; one exam in January on 2026 |
+  | J132, a rookie quarterback's points as two numbers (2011-2022) | passes: 8.4 to 5.0 for those who play; its amendment 1 doesn't | stands, with another fallback until his team's 12th game |
+  | J131, Prospects 2.0 averaged with rookie ADP | no pass | |
+  | J136, kickers and D/ST with ESPN, Sleeper and the experts | no pass | READY |
+  | J137, the experts' rest-of-season rank in the weekly number | no pass | READY |
+  | J138, Week 1's projection in the draft guide (2018-2026) | part 1 by a hair, part 2 doesn't | not read yet |
+  | J133, J135, seven ideas of the builder's own | not run: the test can't find a planted effect with 13 classes | |
+  Readings: where the weekly number loses to the experts (in none of 31 kinds of player and week); how far off the points are before the draft; one scoreboard. **Put right after Fable:** Prospects 2.0's leads over draft order (+0.83 pairs in 100 [-0.12, +1.80]) and ADP (+1.64 [-0.10, +3.35]) aren't shown; Rookies 2.0 is level with next August's price, not ahead;
+  "the order is as good as the odds allow" wasn't shown either. Solid: Rookies 2.0 over draft order, 12 of 12 classes; the weekly number over the experts' ranks.
+  **Our picks are locked** (`challenge/`, a6d6b7f7): classes 2025 to 2027, 413 men, with how they will be scored.
+  The 2.0 switch on the same branch: SWITCH_LIST says 132 readers and none to settle; the page tests pass with the line turned but for what waits on January's data. Fable's read of it is still to come.
+  **Where I'd look hardest for my own error:** J24's gain is small in points and not shown in start or sit calls; its ESPN numbers are the last before kickoff, and a morning's may be worth less. J138's part 1 rests on 7 of 9 summers.
+  Changed on this branch: this entry only.
 ### Dec 31 2026, 7:00 pm (builder, Opus 5.6): J129, college conference; the 2.0 switch is being built ahead
 - **J129 (`switch-two`, 71fd6194 plan and code, bb8ad22a result; `scripts/backtests/college_conf/`).** The owner: "I find it hard to believe that better players aren't coming out of better programs and conferences." They do: of 1,019 drafted players of 2011-2023, 18% hit from the top tenth of recruiting and 7% from the bottom half. The pick already holds it (SEC: 31 hits, the pick alone says 32). Six signals beside Prospects 2.0: no pass on its odds or its projected points. The Breakout Score's 0.15 for the schedule against 0, 0.055 and 0.30: none better, it stays (NUMBERS N52, R29). The owner has been told. For Fable: brief 16.
 - **`switch-two` (off `board-job` with `cuts-january`; 259136ed, 1e581210): one line in `model-facts.js` turns every page to the 2.0 models.** Turned off: the live words and numbers don't change. Done: `scripts/predraft/site_two.py` and `data/two/`, the player card, badges, trade card, pick odds, Rookies, Prospects, Profile Buckets. Left: draft-board.html for men who have played, the weekly report and the logs, the jobs, tests, the Hold card's fit, proof that "one" is unchanged, NUMBERS, NOTES, SWITCH_LIST and JANUARY_PLAN step 5. It refuses to turn while a class is held back (2024 today).
