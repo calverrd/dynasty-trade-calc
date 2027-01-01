@@ -57,3 +57,12 @@ Only 4 of the league seasons have 24 teams or more (687 -> 572): too few to say 
 - `firstOdds`, `draftOf` and `benchLeft` in index.html: a league that drafts by lowest Max PF gets its firsts by their chances, with Sleeper's own Max PF. No chances while Sleeper sends none for a team. Once the regular season is over the order of the teams that missed the playoffs stands, and the 1.01 is at its own price.
 - **The playoff card's "Lowest Max PF" chance was far too sure of itself.** It had its own guess: a team's weekly average so far again every week left. Now it uses the same Max PF as the firsts. A reading on the same 1,474 league seasons (`card.mjs`, `card.py`, `out/card.txt`), after Weeks 4 to 12: where it said 81% it happened 55% of the time, and where it said 99%, 88%; now 81% and 78%, 98% and 96%. Brier score 0.0337 to 0.0294 (-12.7%), 5 of 5 seasons.
   The live page has the old guess. It shows only while a regular season is on.
+
+## After Fable's check 43 (Jan 1 2027): READY, recounted with its own code, every figure the same
+
+- **Where the 0.29 and 0.46 come from:** I didn't keep the code. Fable gets the same two with the median of the teams' ratios, and 0.33 and 0.50 with one slope over all of them. On the test's leagues the median gives 0.25 and 0.41. It hardly matters: 491 points off with the 10, 496 with no team gap at all.
+- **Filing order:** the scored leagues' Max PF files were built minutes before the plan was committed (the 2% rule needs them), so "their Max PF was never read" is too strong: how many leagues that rule drops was known. No price, finish or chance of theirs had been worked out.
+- **None of the 1,732 league seasons is known to draft by Max PF.** Each was scored as if it did. The page's words and METHODS say so now.
+- The lineup solver starts a man with negative points where an empty spot is better: 228 of 72,896 team-weeks Fable looked at, 4.3 points at most. Left.
+- **Not known: whether Sleeper moves a team's points and its Max PF at the same moment during a week.** The bench part is the one less the other. If the points move on Sunday and the Max PF only once the week is closed, it's off from Thursday to Tuesday. Nothing saved can say; look on a Sunday in September 2027 (WAITING.md).
+- Three faults it got past the tests are caught now: the card in such a league with divisions, a league with rules of its own, one with the lottery switch on too. The card shows no "Lowest Max PF" chance while Sleeper sends no Max PF for a team, as the firsts do.

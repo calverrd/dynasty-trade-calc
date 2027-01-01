@@ -53,3 +53,26 @@ Fable's check 42 is reading how the page plays its bracket while this is filed. 
 - **Fable's check 42 found no mistake in how the page plays the bracket**, so the run goes ahead. Two things in the page changed since K was fitted, neither for J159's kind of league: with more divisions than places the best division winners are in, and a first goes by the slot. The code path of the title chance in a league without divisions is the same.
 - **Put right:** this plan says the title chance "stays". It isn't shown before the playoffs start, on the live page or on the held one. So a pass means it may come back on the card, if the owner wants it; a no pass means it stays hidden.
 - J159's gap went the other way in 2024 (7.4 points low; 4.8 to 9.2 high in the other four), which K can't mend. Each season is graded with a K picked without it, as filed.
+- **Who gets the byes with divisions (`byes.mjs`, `out/byes.txt`, a reading on the real brackets of the leagues collected for this run; no champion read):** of 628 league seasons whose field the page's rule names right, division winners first names the teams with a bye in 620, the overall table in 420. Where they differ, 203 to 3. So the page's rule stands.
+- **Divisions turned off leave their numbers behind.** 23 of 434 finished leagues without divisions still have one on every roster, and their brackets go by the table (21 where both rules agree, 2 to 0 where they don't). The held page would have put their division winners first. It asks the league's own setting now.
+
+## Trial (`out/trial.txt`, Jan 1 2027)
+On made-up champions of the new leagues, 40 sets each. The mended chances, when they are the true ones, pass 38 (the same kind) and 39 (the others). When the page's own are the true ones they pass 1 and 1, when the records' are 0 and 0. So the real run went ahead.
+
+## Result (`out/run.txt`, Jan 1 2027): no pass, for either kind
+| | The same kind | The other kinds |
+|---|---|---|
+| League seasons, team-weeks | 1,484, 87,790 | 1,225, 96,260 |
+| (a) Mended less records, Brier score | -0.00113 [95% -0.00165, -0.00062], holds | -0.00192 [-0.00232, -0.00154], holds |
+| (b) Seasons better than the records | **3 of 5, fails** (2022 +0.00049, 2023 +0.00047) | 5 of 5, holds |
+| (c) Bands surely 4 points off | none, holds | none, holds |
+| (d) Mended less the page as it is | -0.00037, 90% range under 0 (-0.00020), holds | **+0.00008, fails** |
+
+Chances the page puts at 25% or more: in the same kind it says 33.8, mended 30.3, and 28.3 came; in the others 33.0, 28.8 and 30.2.
+
+**What it means.**
+- The fault is real. In leagues of 10 to 14 teams without divisions the page's big title chances ran high again on 1,484 new leagues: said 34, did 28; said 46, did 35. Both bands are surely off.
+- The mend takes that away there, and beats the page in three seasons of five. But in two seasons the records alone did as well as either, so a title chance before the playoffs isn't shown to be worth more than the standings every year. J159 had it ahead in all five; on new leagues of the same seasons that didn't come back.
+- In big leagues and leagues with divisions the page as it is had no band surely off and the mend doesn't help. Nothing was filed for the page alone there, so nothing follows from it.
+
+**What follows, as filed.** The page stays as it is. No title chance before the playoffs start. These leagues' champions are spent: no other K, shape or split is read on them. 2026's finished leagues are the next new season (January), for the page as it is and for K 0.6 as it stands.

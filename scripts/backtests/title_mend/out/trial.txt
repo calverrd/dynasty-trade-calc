@@ -1,0 +1,9 @@
+stamp: plan title_mend/PLAN.md sha256 dfcf3fcdd271, commit 45a7048a at 2027-01-01T16:08:16-06:00; script sha256 b0548e4e3def; run started 2027-01-01T16:08:25-06:00
+The same kind
+  1484 leagues, champions drawn from the mended chances: passes 38 of 40 ((a) 40, (b) 40, (c) 39, (d) 39)
+  1484 leagues, champions drawn from the page's chances as they are: passes 1 of 40 ((a) 40, (b) 40, (c) 31, (d) 1)
+  1484 leagues, champions drawn from the records' own: passes 0 of 40 ((a) 0, (b) 0, (c) 0, (d) 40)
+The other kinds
+  1225 leagues, champions drawn from the mended chances: passes 39 of 40 ((a) 40, (b) 40, (c) 39, (d) 40)
+  1225 leagues, champions drawn from the page's chances as they are: passes 1 of 40 ((a) 40, (b) 40, (c) 34, (d) 1)
+  1225 leagues, champions drawn from the records' own: passes 0 of 40 ((a) 0, (b) 0, (c) 0, (d) 40)
