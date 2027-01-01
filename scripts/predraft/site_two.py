@@ -28,16 +28,23 @@ def prospects(old, new, pos, done, version):
     """The old file's men and facts with 2.0's odds, tiers and results."""
     F, G = old["fields"], new["fields"]; i, j = F.index, G.index; by = {(r[j("yr")], r[j("n")]): r for r in new["rows"]}; assert len(by) == len(new["rows"]), f"{pos}: a man twice in 2.0's file"
     head, second = new["head"], new["second"]; h, s = ODDS[pos]; lh, ls = LABEL[pos]; counts = "sc6" if pos == "WR" else "sc2"; assert counts in F, f"{pos}: no season counts at 2.0's marks (sc2): run the model builder first"
-    facts = [k for k in ("rk", "ed", "bo", "rs", "nf", "ms", "ty") if k in F and k in G]; fields = [k for k in F if k not in ("sc", "sc2", "oof")] + ["oof", "sc1", "pb"]; rows, seen = [], set()
+    facts = [k for k in ("rk", "ed", "bo", "rs", "nf", "ty") if k in F and k in G]      # mended in 2.0's file: seasons in college, the forty flag, blank catch shares. Not "ms": a share here, a percent there, the same number
+    fields = [k for k in F if k not in ("sc", "sc2", "oof")] + [k for k in ("pe",) if k not in F] + ["oof", "sc1", "pb"]; rows, seen = [], set()      # pe: his odds at the top mark (the old file has it for quarterbacks)
     for r in old["rows"]:
-        o = dict(zip(F, r)); t = by.get((o["yr"], o["n"])); o["sc1"], o["sc6"] = o["sc6"], o[counts]; o.pop("sc", None); o.pop("sc2", None); o["pb"] = None
+        o = dict(zip(F, r)); t = by.get((o["yr"], o["n"])); o["sc1"], o["sc6"] = o["sc6"], o[counts]; o.pop("sc", None); o.pop("sc2", None); o["pb"] = o["pe"] = None
         if t is None: o.update({h: None, s: None, "tier": None, "b2s": None, "up": None, "safe": None, "oof": 0}); o["st"] = "final" if o["st"] == "oof" else o["st"]
         else:
             seen.add((o["yr"], o["n"])); g = dict(zip(G, t)); over = o["yr"] <= done; assert o["pk"] is None or o["pk"] == g["pk"], f"{pos} {o['n']}: pick {o['pk']} in one file, {g['pk']} in the other"
             assert over == (g["b2s"] is not None), f"{pos} {o['n']} {o['yr']}: results and {done} don't agree"
-            o.update({h: g["h"], s: g["s"], "tier": g["tier"], "b2s": g["b2s"], "pb": g["pb"], lh: int(g["b2s"] >= head) if over else None, ls: int(g["b2s"] >= second) if over else None, "oof": int(over), "st": "oof" if over else "proj" if o["st"] == "proj" else "final"}, **{k: g[k] for k in facts if g[k] is not None})
+            assert "ms" not in F or "ms" not in G or None in (o["ms"], g["ms"]) or abs(100 * o["ms"] - g["ms"]) < .06, f"{pos} {o['n']}: yard share {o['ms']} and {g['ms']}"
+            o.update({h: g["h"], s: g["s"], "pe": g["t"], "tier": g["tier"], "b2s": g["b2s"], "pb": g["pb"], lh: int(g["b2s"] >= head) if over else None, ls: int(g["b2s"] >= second) if over else None, "oof": int(over), "st": "oof" if over else "proj" if o["st"] == "proj" else "final"}, **{k: g[k] for k in facts if g[k] is not None})
         rows.append([o[k] for k in fields])
     lost = sorted(set(by) - seen); assert not lost, f"{pos}: in 2.0's file and not in predraft-{pos.lower()}.json: {lost[:5]}"
+    f = fields.index; old_hands = [r for r in rows if r[f("b2s")] is not None and r[f("tier")]]      # the page counts hits from these rows; 2.0's own table of them must say the same
+    for t in new["matrix"]:
+        mine = [r for r in old_hands if r[f("tier")] == t["tier"]]; got = [[sum(r[f("b2s")] >= m for r in mine) for m in new["marks"]], [sum(r[f("sc6")][i] > 0 for r in mine) for i in range(6)]]
+        assert len(mine) == t["n"] and got[0] == t["b2s"], f"{pos} {t['tier']}: {len(mine)} men and {got[0]} here, {t['n']} and {t['b2s']} in 2.0's file"
+        if got[1] != t["any"]: print(f"{pos} {t['tier']}: a season at a mark in any year, {got[1]} here and {t['any']} in 2.0's file")
     return dict(version=version, live=old["version"], pos=pos, head=head, second=second, top=new["top"], marks=new["marks"], b2m=new["marks"], tep=pos == "TE", last_b2s=done, lcs=old["lcs"], window="Years 1-3", current=old["current"], tiers=new["tiers"], fields=fields, rows=rows)
 
 

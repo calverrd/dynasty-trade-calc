@@ -1933,8 +1933,8 @@
           Object.assign(r, { rated: r.yr <= lcs - 2 || (pos === 'QB' && r.up != null), safe: g('safe'), b2s: g('b2s'), pk: g('pk'), rd: g('rd'), rk: g('rk'), ht: g('ht'), wt: g('wt'), odds2: g(pos === 'WR' ? 'p12' : 'p2'),
             ep: g('ep'), bd: g('bd'), bsp: g('bsp'), bo: g('bo'), ed: g('ed'), rs: g('rs'), ms: g('ms'), cs: g('cs'), ty: g('ty'), sc1: g('sc1') });   // + the statistical comps' inputs; QB type
           // did he reach the mark, and the starter mark: a season at it, or (2.0) his best two of Years 1-3 averaging it
-          const at = (i, mark) => (TWO ? r.b2s != null && r.b2s >= mark : (r.sc6[i] || 0) >= 1);
-          r.hit = at(hi, head); r.str = at(hi - 1, marks[hi - 1]);
+          const low = TWO ? d.second : marks[hi - 1], at = (i, mark) => (TWO ? r.b2s != null && r.b2s >= mark : (r.sc6[i] || 0) >= 1);
+          r.hit = at(hi, head); r.str = at(hi - 1, low);
           rows.push(r);
           // (Dec 14, Gemini Prospects audit) a Pending prospect (no board slot, so no odds or tier yet) stays in rows, so his
           // Player card opens from Prospects (openModelCard reads rows). He stays out of by (the tier badge on a valued
@@ -1948,7 +1948,7 @@
           t.n++;
           if (r.hit) t.hit++; else if (r.str) t.starter++;
         });
-        MODEL[pos] = { head, low: marks[hi - 1], by, tiers, names: (d.tiers || []).map(t => t.name), rows, bands: d.tiers || [], b2m: d.b2m || MF.own('prospect', pos, 'b2m'), lastB2: d.last_b2s || 2023, second: d.second || MF.own('prospect', pos, 'second'), lcs };
+        MODEL[pos] = { head, low: TWO ? d.second : marks[hi - 1], by, tiers, names: (d.tiers || []).map(t => t.name), rows, bands: d.tiers || [], b2m: d.b2m || MF.own('prospect', pos, 'b2m'), lastB2: d.last_b2s || 2023, second: d.second || MF.own('prospect', pos, 'second'), lcs };
         MODEL_MARKS[pos] = marks;
         const next = rows.some(r => r.pk == null) ? Math.max(...rows.map(r => r.yr)) : 0, drafted = rows.some(r => r.yr === next && r.pk != null);
         rows.forEach(r => { const to = r.pk != null ? MODEL_DY : r.yr === next && !drafted ? MODEL_NEXT : null; if (to) [normName(r.n), aliasKey(r.n)].forEach(k => { const kk = `${pos}|${k}`; if (!(to[kk] > r.yr)) to[kk] = r.yr; }); });
