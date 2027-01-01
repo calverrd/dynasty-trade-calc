@@ -1,0 +1,7 @@
+stamp: plan power_rank/PLAN.md sha256 770125297689, commit 01d0f83c at 2027-01-01T04:55:39-06:00; script sha256 8bb2c4630166; run started 2027-01-01T04:55:40-06:00
+55336 team-weeks of 1179 leagues, 298725 pairs, seasons 2021:229 2022:231 2023:239 2024:232 2025:248, after Weeks 6 8 10 12
+which team scores more the rest of the way, called right in 100: the lineup alone (today) 73.5, the playoff odds' formula 74.8, points so far alone 74.3
+B over A +1.30 [+1.15, +1.48]; B over C +0.52 [+0.34, +0.69]
+B over A by season: 2021 +2.13 2022 +1.60 2023 +1.34 2024 +0.83 2025 +0.68
+by week, A / B / C: 6: 74.4 / 75.6 / 75.0; 8: 74.4 / 75.8 / 75.1; 10: 74.0 / 75.2 / 74.7; 12: 71.2 / 72.5 / 72.3
+(a) range above 0, (b) every season, (c) every week, (d) over points so far: [True, True, True, True] -> PASSES
