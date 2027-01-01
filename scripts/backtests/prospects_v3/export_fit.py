@@ -91,7 +91,8 @@ def raw(pos, r):
     if pos == "WR": return dict(ed=v("ed"), eb=v("eb")), dict(ed=r["ed"], bo=r1(v("bo")))
     if pos == "RB": return dict(rs=pc("rs", 100), nf=v("nf")), dict(rs=r1(v("rs")), nf=r["nf"])
     if pos == "TE": wt, ms = v("wt"), v("ms"); return dict(heavy=None if wt is None else max(0.0, wt - L.RT.TE_HEAVY), ms=None if ms is None else min(L.RT.TE_CAP, ms)), dict(ms=None if ms is None else r1(100 * ms), wt=r["wt"])
-    return dict(cs=pc("cs", 100)), dict(ru=r1(v("cs")), ty=r["ty"])
+    cs = L.mended.RUSH_SHARE.get((r["n"], r["yr"])) if v("cs") is None else v("cs")      # a school the college files don't cover (mended.py)
+    return dict(cs=None if cs is None else float(f"{cs / 100:.10g}")), dict(ru=r1(cs), ty=r["ty"] if v("cs") is not None or cs is None else L.QB.qtype(cs / 100))
 
 
 def position(pos):

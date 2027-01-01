@@ -41,3 +41,11 @@ This doesn't show that the real numbers are worse numbers. It shows that eight m
 - **Fable's position:** a true number shouldn't be kept out because of how one man turned out; eight men can't tell "a share at a smaller school means less" from "Lance missed". Fill them as a corrected input.
 - **The builder's position:** the rule was filed before the run and is kept, so that no number goes in on anybody's say. After a result is seen is the wrong time to change it.
 - **The owner decides.** Little hangs on it: the quarterbacks of 2024-2027 move by 0.3 points on average, 3.6 at most, and nothing live changes before the switch.
+
+## The owner's call (Jan 1 2027)
+Asked "Should I fill them in?", with this result, Fable's and Gemini's view and the size of it in front of them, the owner said yes. All nine are in `scripts/predraft/mended.py` (`RUSH_SHARE`, one decimal), and `live_on_b2s.frame("QB")`, the page's row and the draft night page read them.
+- **It isn't a passed test.** The rule above said leave, and that stays on record. They go in because they are true facts that were missing.
+- **The rule from here on:** a missing fact about a player is filled when it is found, whatever it does to the odds on a handful of men. A choice (a new input, another form) still has to win.
+- **So every later quarterback from such a school is filled by hand as well.** `check_mended.py` names anyone who is blank.
+- The tab's own numbers with them, 150 men, each class held out: error at 20+ 0.3326 (0.3296 with the blanks), AUC .864 (.868); draft order .861 and 0.3486. Past classes: Wentz 58% to 64%, Lance 55% to 71%; Lamar Jackson goes from just over the Blue Chip line to just under it (52.0% to 49.6%), Christian Hackenberg and Lauletta from Longshot to Upside, Garoppolo the other way. Later classes: 3.6 points at most; Tyler Shough goes from 9.8% to 10.0% and so from Longshot to Upside.
+- This file's `lab.py` still reads the blank version (`frame("QB", filled=False)`), so its run can be read again.

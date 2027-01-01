@@ -8,6 +8,11 @@ FULLBACKS = {("Owen Marecic", 2011), ("Anthony Sherman", 2011), ("Shaun Chapas",
 NO_FORTY = {(n, y): 1.0 for n, y in (("Taiwan Jones", 2011), ("Bilal Powell", 2011), ("Edwin Baker", 2012), ("Marcus Lattimore", 2013), ("Chris Thompson", 2013), ("Spencer Ware", 2013), ("Marion Grice", 2014), ("Devontae Booker", 2016))}
 # Share of his team's catches, %, last season with 6+ games, by rbte_model's own rule: blank in our file (four are spelled another way in the college file; Gainwell also sat out his last year)
 CATCH_SHARE = {("LaMichael James", 2012): 8.4, ("Dan Herron", 2012): 11.9, ("Brandon Wilson", 2017): 2.0, ("Matthew Dayes", 2017): 12.2, ("Kenneth Gainwell", 2021): 18.1}
+# A quarterback's share of his team's rushing yards, %, last college season with 6+ games, sacks out of both (qb_model.py's rule, N56): blank in our file because the college files have no box scores for these schools. From each school's own season totals
+# (the addresses and the sums are in backtests/small_school_qbs/lab.py, J155; its test_ compares the two). His part of the team's sacks is taken as his part of its passes: Lauletta is the one that hangs on it (6.4 to 18.5). The owner, Jan 1 2027: fill them.
+# Any later quarterback from such a school needs his line here too: without one he gets the middle passer's share, and check_mended.py names him
+RUSH_SHARE = {("B.J. Coleman", 2012): 5.3, ("Brad Sorensen", 2013): 12.8, ("Jimmy Garoppolo", 2014): 5.7, ("Carson Wentz", 2016): 17.7, ("Kyle Lauletta", 2018): 18.4, ("Easton Stick", 2019): 17.0, ("Trey Lance", 2021): 24.8, ("Chris Oladokun", 2022): 9.1,
+              ("Tommy Mellott", 2025): 23.4}
 # Birthdays: the player-id table and Sleeper agree with each other and not with our file. None changes an odds input
 BIRTHDAYS = {("Austin Pettis", 2011): "1988-05-07", ("Bhayshul Tuten", 2025): "2003-02-14", ("Malcolm Mitchell", 2016): "1993-07-20", ("Gabe Davis", 2020): "1999-04-01", ("Clayton Thorson", 2019): "1995-12-25", ("Kendrick Law", 2026): "2003-06-13",
              ("Josh Cuevas", 2026): "2003-09-15", ("Malik Washington", 2024): "2001-01-04", ("Tyler Badie", 2022): "2000-02-07", ("CJ Williams", 2026): "2003-10-23", ("Austin Proehl", 2018): "1996-06-17"}

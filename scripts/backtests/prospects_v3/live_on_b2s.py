@@ -20,7 +20,7 @@ import numpy as np, pandas as pd
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score
 warnings.filterwarnings("ignore"); HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.abspath(os.path.join(HERE, "..", "..", ".."))
-sys.path.insert(0, os.path.join(ROOT, "scripts", "predraft")); import mended, rbte_model as RT, b2s_proj as BP      # the live code
+sys.path.insert(0, os.path.join(ROOT, "scripts", "predraft")); import mended, rbte_model as RT, b2s_proj as BP, qb_model as QB      # the live code
 import pos_model as PM, wr_model_v3 as W
 from seasons import FLOOR as FIRST, THREE as LAST
 OLD = (2005, 2010)
@@ -34,8 +34,8 @@ def live(p):
     d = json.load(open(os.path.join(ROOT, "data", f"predraft-{p.lower()}.json"))); f = pd.DataFrame(d["rows"], columns=d["fields"]); f["pick"] = f.pk.where(f.pk.notna(), f.bd).astype(float); return f[f.pick.notna()].reset_index(drop=True), d
 
 
-def frame(pos):
-    """the live file's rows and inputs, with results from this folder's inputs file; 2005-2010, which the live files don't have, on this folder's inputs"""
+def frame(pos, filled=True):
+    """the live file's rows and inputs, with results from this folder's inputs file; filled=False: quarterbacks' rushing shares as the college files have them, the nine small schools blank (J155's own "before"); 2005-2010, which the live files don't have, on this folder's inputs"""
     f, d = live(pos); I = pd.read_csv(os.path.join(HERE, f"{pos.lower()}_inputs.csv")); assert I.yr.is_monotonic_increasing, pos; f = f.drop(columns=["wt"] if pos == "WR" else [])      # in order: what older classes lack is filled by row number below
     # (Dec 25) a class still on the mock boards moves most mornings and has no results: its rows are the live file's, with the school and status by name. Asked to match the inputs
     # file pick for pick, as the drafted classes must, it stopped this file, and with it the Tuesday job of the Rookies 2.0 tab, from the first board after that file was built (Dec 23)
@@ -52,7 +52,10 @@ def frame(pos):
     if pos == "RB":      # no forty on file yet: its expected value for his pick, and the Day 3 cut fades in for a pick that isn't made yet, as rbte_model.build does
         m, P = d["model"], PM.load("RB"); nf = D.nf.where(new, P.no_forty).astype(float); nf = nf.where(nf.notna(), 1 / (1 + np.exp(-(m["nf"]["intercept"] + m["nf"]["coef"] * lp)))); a, b = m["d3_ramp"]; d3 = np.where(D.st == "proj", ((D.pick - a) / (b - a)).clip(0, 1), D.pick > m["d3_from"]); X = [lp, (D.rs_l / 100).where(new, P.rs) if "rs_l" in D else (D.rs / 100).where(new, P.rs), nf * d3]; c = "ph"
     if pos == "TE": P = PM.load("TE"); wt = D.wt_l.where(new, P.wt).astype(float); D["wt"], D["share"] = wt, D.ms_l.where(new, P.ms) if "ms_l" in D else D.ms.where(new, P.ms); X = [lp, (wt - RT.TE_HEAVY).clip(lower=0), D.share.clip(upper=RT.TE_CAP)]; c = "ph"
-    if pos == "QB": P = PM.load("QB"); D["share"] = (D.cs / 100).where(new, P.rush_share); X = [lp, D.share]; c = "ph"
+    if pos == "QB":
+        P = PM.load("QB"); got = [mended.RUSH_SHARE.get(w) if filled else None for w in zip(D["name"].where(D["name"].notna(), D.n), D.yr)]; assert not filled or sum(v is not None for v in got) == len(mended.RUSH_SHARE), "a small-school quarterback isn't found"
+        D["ty"] = [t if v is None or pd.notna(c) else QB.qtype(v / 100) for v, c, t in zip(got, D.cs, D.ty)]; D["cs"] = [c if v is None or pd.notna(c) else v for v, c in zip(got, D.cs)]      # the fact his row shows too
+        D["share"] = (D.cs / 100).where(new, P.rush_share); X = [lp, D.share]; c = "ph"
     D["X"] = list(np.column_stack([np.asarray(x, float) for x in X])); D["now"], D["now_tier"] = D[c], D.tier; D = D.drop(columns=["tier"])
     if pos == "RB": out = np.array([w in mended.FULLBACKS for w in who]); assert out.sum() == len(mended.FULLBACKS), "a fullback isn't found"; D = D[~out].reset_index(drop=True)
     return D, d
@@ -105,7 +108,7 @@ def position(pos):
     two, any_ = np.vstack([held(A, f("two", M)), f("two", M)(A, N)]), np.vstack([held(A, f("any", [h])), f("any", [h])(A, N)])[:, 0]; col = {k: 100 * two[:, j] for j, k in enumerate(M)}
     # (Dec 31) the odds, the "any year" odds and the projection are this file's own fits, all three. Until then the quarterbacks' odds, the receivers' and tight ends' "any year" and everybody's projection were copied from the original model's
     # files, so they learned from other classes than the rest once DONE moved, and what mended.py puts right never reached them
-    if pos == "QB": say(f"QB: this fit is within {np.abs(col[h] - F.ph.values).max():.2f} points of the original model's file (the same form; that one learned from classes to {d['last_b2s']})")
+    if pos == "QB": say(f"QB: this fit is within {np.abs(col[h] - F.ph.values).max():.2f} points of the original model's file (the same form; that one learned from classes to {d['last_b2s']} and has the {len(mended.RUSH_SHARE)} small-school rushing shares blank)")
     slot = W.draft_only if pos == "WR" else PM.others(pos)["draft slot"]; Z = lambda B: (W.on(W.load(os.path.join(HERE, "wr_inputs.csv")), "two") if pos == "WR" else PM.on(PM.load(pos), "two")).merge(B[["yr", "pick"]], on=["yr", "pick"]).sort_values(["yr", "pick"], kind="stable").reset_index(drop=True); ja = (W.MARKS if pos == "WR" else PM.SPEC[pos]["marks"]).index(h); m = N.fresh.values.astype(bool); a0, o0 = Z(A), Z(O); n0 = N.loc[~m, ["yr", "pick"]].merge(Z(N[~m]), on=["yr", "pick"], how="left")
     # (Dec 25, Gemini) a class still on the mock boards: his pick and rank as they are now. The inputs file has them as they were, and anyone who had moved got the middle rookie's odds
     up = N.loc[m, ["yr", "pick"]].assign(rank=N.rk[m].astype(float)); up["lp"], up["lr"], up["sq"] = np.log(up.pick), np.log(up["rank"] + 2), np.sqrt(up.pick); assert (np.diff(m * 1) >= 0).all(); n0 = pd.concat([n0, up], ignore_index=True)

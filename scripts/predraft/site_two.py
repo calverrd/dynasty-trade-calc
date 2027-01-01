@@ -43,6 +43,7 @@ def prospects(old, new, pos, done, version, held=()):
             assert over == (g["b2s"] is not None), f"{pos} {o['n']} {o['yr']}: results and {done} don't agree"
             assert "ms" not in F or "ms" not in G or None in (o["ms"], g["ms"]) or abs(100 * o["ms"] - g["ms"]) < .06, f"{pos} {o['n']}: yard share {o['ms']} and {g['ms']}"
             o.update({h: g["h"], s: g["s"], "pe": g["t"], "tier": g["tier"], "b2s": g["b2s"], lh: int(g["b2s"] >= head) if over else None, ls: int(g["b2s"] >= second) if over else None, "oof": int(over), "st": "oof" if over else "proj" if o["st"] == "proj" else "final"}, **{k: g[k] for k in facts if g[k] is not None})
+            if "cs" in o and o["cs"] is None: o["cs"] = g["ru"]      # a small-school quarterback's rushing share, put in by hand (mended.py RUSH_SHARE)
         rows.append([o[k] for k in fields])
     lost = sorted(set(by) - seen); assert not lost, f"{pos}: in 2.0's file and not in predraft-{pos.lower()}.json: {lost[:5]}"
     assert not left, f"{pos}: {len(left)} men with odds in predraft-{pos.lower()}.json aren't in 2.0's file and would lose theirs without a word ({', '.join(left[:5])}): only the fullbacks (J109) and a class held back may"

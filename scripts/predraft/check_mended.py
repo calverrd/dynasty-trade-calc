@@ -34,4 +34,12 @@ import live_on_b2s as L
 D, _ = L.frame("WR"); f, _ = L.live("WR"); m = D[D.yr >= 2011].merge(f[["yr", "pick", "ed"]].rename(columns={"ed": "site"}), on=["yr", "pick"]); q = m[m.ed != m.site]; ok(f"receivers: {len(q)} of {len(m)} are read another way than the live file has them, {int((q.site == 1).sum())} of them no longer short", len(q) >= 88 and (q.ed == 0).sum() >= 88 and q.ed.isin([0, 1]).all(), len(q))
 ok("and the odds use it", all(x[1] == e for x, e in zip(D[D.yr >= 2011].X, D[D.yr >= 2011].ed)))
 R, _ = L.frame("RB"); r = R.assign(k=list(zip(R.n, R.yr))).set_index("k"); ok("backs: no fullback, eight flags and five shares put right", not set(r.index) & M.FULLBACKS and all(r.X[k][2] == 1 for k in M.NO_FORTY) and all(abs(r.X[k][1] - v / 100) < 1e-9 for k, v in M.CATCH_SHARE.items()))
+# quarterbacks from schools the college files don't cover: the shares are J155's own sums, they reach the odds and his row, a share our file has is never written over, and nobody is left out in silence
+sys.path.insert(0, os.path.join(V3, "..", "small_school_qbs")); import importlib.util as U; s_ = U.spec_from_file_location("j155", os.path.join(V3, "..", "small_school_qbs", "lab.py")); J = U.module_from_spec(s_); s_.loader.exec_module(J)
+ok("the nine rushing shares are the schools' own totals, by J155's sum", set(M.RUSH_SHARE) == set(J.TOTALS) and all(abs(100 * J.share(k) - v) < .0501 for k, v in M.RUSH_SHARE.items()), {k: round(100 * J.share(k), 2) for k in J.TOTALS})
+Q, _ = L.frame("QB"); B, _ = L.frame("QB", filled=False); key = lambda d: d.assign(k=list(zip(d.n, d.yr))).set_index("k"); q, b = key(Q), key(B); hole = lambda d: {k for k, x in zip(d.index, d.X) if k[1] >= 2011 and np.isnan(x[1])}
+ok("without them those nine are blank, with them the odds and his row have them", hole(b) >= set(M.RUSH_SHARE) and all(abs(q.X[k][1] - v / 100) < 1e-9 and q.cs[k] == v and q.ty[k] == L.QB.qtype(v / 100) for k, v in M.RUSH_SHARE.items()))
+ok("nobody else's share moves", len(Q) == len(B) and all(np.array_equal(x, y, equal_nan=True) for x, y, w in zip(Q.X, B.X, zip(Q.n, Q.yr)) if w not in M.RUSH_SHARE))
+ok("no quarterback the odds are fit on is without one", not {k for k in hole(q) if k[1] <= L.LAST}, sorted(hole(q)))
+for k in sorted(k for k in hole(q) if k[1] > L.LAST): print(f"NOTE {k[0]}, class of {k[1]}: no rushing share on file, so he gets the middle passer's. His school's season totals go through J155's sum into mended.py RUSH_SHARE")
 print("all passed" if not n else f"{n} failed"); sys.exit(bool(n))

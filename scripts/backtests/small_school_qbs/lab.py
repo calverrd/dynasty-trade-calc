@@ -30,7 +30,7 @@ def share(who, part=None):
 
 
 def load():
-    D, _ = L.frame("QB"); X = np.stack(D.X.values).astype(float); Y = X.copy(); at = {(n, y): i for i, (n, y) in enumerate(zip(D.n, D.yr))}; blank = {k for k, i in at.items() if k[1] >= FIRST and np.isnan(X[i, 1])}; assert blank == set(TOTALS), blank ^ set(TOTALS)
+    D, _ = L.frame("QB", filled=False); X = np.stack(D.X.values).astype(float); Y = X.copy(); at = {(n, y): i for i, (n, y) in enumerate(zip(D.n, D.yr))}; blank = {k for k, i in at.items() if k[1] >= FIRST and np.isnan(X[i, 1])}; assert blank == set(TOTALS), blank ^ set(TOTALS)
     for k in TOTALS: Y[at[k], 1] = share(k)
     D["X0"], D["X1"] = list(X), list(Y); return D
 
