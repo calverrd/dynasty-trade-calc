@@ -39,8 +39,17 @@ Filed Jan 1 2027 with its code, before any of it is run on real projections or r
 | Reading: the projection, no ranks (J141 with the tags in) | 4.002 -> 3.939, -0.064 [-0.100, -0.031] | 5 of 5 | -0.086 [-0.133, -0.047] | |
 | Reading: the ranks, no projection | 4.002 -> 3.755, -0.247 [-0.332, -0.169] | 5 of 5 | -0.317 [-0.411, -0.233] | |
 
-**The ranks hold everything the projection knows, and three to four times as much.** So:
-- The redraft site's number stays as it is; it needs no projection.
-- The dynasty page's number would be 6% closer on a Tuesday and 7.5% by the weekend with the ranks in, in every one of the five seasons. That is the redraft site's own number. **Whether the dynasty page may use them is the owner's call** (Dec 18: comparison only; Dec 28: on, for the weekly number). With a yes, J141's exam in January decides nothing; with a no, J141 is the next best thing.
+**The ranks hold everything the projection knows, and more.** The redraft site's number stays as it is; it needs no projection.
+
+**The page's own rule (a control added right after the run; `page.py`, out/page.txt).** T was meant to stand for what the dynasty page shows today. It is weaker than that: its tags are fit on a few seasons (2021's on 2020 alone), where the page counts how often such men came back (`ros_model.py` `chance`). Against the page as it is, on the same rows:
+
+| | Tuesday, change [97.5%] | Seasons lower | Weekend, change [97.5%] | Seasons lower |
+|---|---|---|---|---|
+| The page today | 3.899 | | 4.100 | |
+| The projection heard (J141's form) | -0.053 [-0.098, -0.013] | 4 of 5 | -0.086 [-0.140, -0.040] | 4 of 5 |
+| The ranks (E) | -0.144 [-0.222, -0.071] | 4 of 5 | -0.212 [-0.299, -0.130] | 5 of 5 |
+
+- **So the size to quote is the page's: 3.7% closer on a Tuesday and 5.2% by the weekend with the ranks; 1.4% and 2.1% with the projection alone.** The 6% and 7.5% in the first table are against the weaker stand-in and aren't to be quoted. The five seasons alone: Tuesday [-0.304, +0.016], weekend [-0.339, -0.084].
+- **Whether the dynasty page may use the ranks is the owner's call** (Dec 18: comparison only; Dec 28: on, for the weekly number). With a yes, J141's exam in January decides nothing; with a no, J141 is the next best thing.
 
 Against it: (1) The size rests on a form picked on these same seasons by the redraft lab (point 1 above). Its own grade on 2026 (Weeks 4 to 12, scored through Week 14, this season unseen when it was picked) is the cleaner check: 3.79 without the ranks, **3.80 with Tuesday's, 3.58 with the weekend's**. So the weekend's gain came again (5.5%) and Tuesday's didn't. (2) Tight ends by themselves aren't shown. (3) A page that hears the ranks is no longer a second opinion to set beside them.
