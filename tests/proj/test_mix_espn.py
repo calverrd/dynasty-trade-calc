@@ -103,8 +103,8 @@ class Build(unittest.TestCase):
         def down(): raise OSError("503")
         for what, page in (("down", down), ("empty", lambda: {"players": []}), ("all at 0", lambda: {"players": [row(k, 0.) for k in self.pts]}), ("last week's", lambda: {"players": [row(k, v, week=16) for k, v in self.pts.items()]}), ("two men", lambda: {"players": [row(k, v) for k, v in list(self.pts.items())[:2]]})):
             (D, a), said = self.go(page=page); self.assertEqual(a, b, what); pd.testing.assert_frame_equal(D, E); self.assertIn("ESPN: not used" if what != "empty" and what != "last week's" else "ESPN: 0 players", said, what)
-        model(MX.MODEL_ESPN); m = json.load(open(MX.MODEL_ESPN)); m["ridge"]["WR"]["b"].pop(); json.dump(m, open(MX.MODEL_ESPN, "w")); (D, a), said = self.go(); self.assertEqual(a, b); self.assertIn("no usable model", said); pd.testing.assert_frame_equal(D[E.columns], E)
-        for kw in (dict(ranks=False), dict(team=False)): (D, a), _ = self.go(**kw); (E, b), _ = self.go(on=False, **kw); self.assertEqual(a, b); pd.testing.assert_frame_equal(D[E.columns], E)
+        model(MX.MODEL_ESPN); m = json.load(open(MX.MODEL_ESPN)); m["ridge"]["WR"]["b"].pop(); json.dump(m, open(MX.MODEL_ESPN, "w")); (D, a), said = self.go(); self.assertEqual(a, b); self.assertIn("no usable model", said); pd.testing.assert_frame_equal(D, E)      # and no fields 12 and 13 in the log
+        for kw in (dict(ranks=False), dict(team=False)): (D, a), _ = self.go(**kw); (E, b), _ = self.go(on=False, **kw); self.assertEqual(a, b); pd.testing.assert_frame_equal(D, E)
 
     def test_a_number_for_the_log_never_takes_the_shown_one_down(self):
         (D, a), said = self.go(); self.assertIn("1 of 6 players have no number there", said); self.assertNotIn("at 0 there", said); real = MX.pick_model; n = []

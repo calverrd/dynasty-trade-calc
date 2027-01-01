@@ -33,3 +33,11 @@ The first run (commit d9545998) stopped at its own check that the code is the ta
 
 **By the rule they stay on the middle passer's until the class of 2024 is in.** Nearly all of it is one man: Trey Lance's 20+ goes from 55% to 71%, and he never got there. Wentz goes the right way (58% to 64%), the other six move by 2 points or fewer. So the sentence above, that it "can hardly fail by much", was wrong: with 30 hits among 150 men, one first-round miss is enough.
 This doesn't show that the real numbers are worse numbers. It shows that eight men can't settle it, and the rule was filed so that a number doesn't go in on my say. Quarterbacks of 2024-2027 would move by 0.3 points on average and 3.6 at most (Mellott aside, only through the fit). With the class of 2024 in, the same file is run again, once, by the same rule (`LAST = 2024`).
+
+## Fable's read (check 36, Jan 1 2027): the run stands; the rule goes to the owner
+- **The run:** same rule as `carry_share` but for the sack split; four of the nine schools' pages read again, all 32 numbers right; the change between the two runs fair; +0.0027, +0.0030 and +0.0034 come out again. Wentz is listed with 8 games, 7 of them starts: on 7 his share is 20.2% and the whole +0.0023, still "leave".
+- **By man:** Lance alone +0.0038; the other seven together -0.0011. (With no sacks counted as his: +0.0019.)
+- **A mistake above:** asking once more with the class of 2024 in can hardly change it. None of its quarterbacks is blank and Lance's three years are over, so only the fit around him can move.
+- **Fable's position:** a true number shouldn't be kept out because of how one man turned out; eight men can't tell "a share at a smaller school means less" from "Lance missed". Fill them as a corrected input.
+- **The builder's position:** the rule was filed before the run and is kept, so that no number goes in on anybody's say. After a result is seen is the wrong time to change it.
+- **The owner decides.** Little hangs on it: the quarterbacks of 2024-2027 move by 0.3 points on average, 3.6 at most, and nothing live changes before the switch.

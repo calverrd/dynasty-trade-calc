@@ -769,7 +769,7 @@ def build_mix(test, sl_feed, games, ids, cur, wk, teams, team=False, missed=()):
         print(f"  mix: all {n_in} builder inputs present" + (f"; blank for everyone this run: {', '.join(blank)}" if blank else ""))
         heard = all(c in model["features"] for c in MX.ESPN_IN)   # ESPN's number reaches the page only through a model fit with it
         D = MX.shown(test, lines, ranks, model, BLEND, **({"espn": espn} if heard else {}))
-        if espn:   # its number this morning, and what the page would have shown without it: for the log alone
+        if espn and heard:   # its number this morning, and what the page would have shown without it: for the log alone. Not when the run fell back to a model without it: the two would be one number, and the scorecard would grade a gap of exactly 0 (Fable, check 36)
             D["espn"] = D.sid.map(espn).astype(float)
             big = [k for k, v in lines.items() if k in espn and v["sl"] >= 10 and espn[k] <= 0]   # he counts on Sleeper's page and not on ESPN's: about a fifth comes off his number, so the run says who (Fable, check 35; its line of 10 is only for this printed line)
             print(f"  ESPN: {int(D.espn.isna().sum())} of {len(D)} players have no number there" + (f"; at 0 there and 10 or more at Sleeper: {', '.join(sorted(big))}" if big else ""))
