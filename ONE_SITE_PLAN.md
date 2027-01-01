@@ -29,9 +29,9 @@ The projections, box scores, lines, stadiums, names and injuries are built once 
 | The owner wants | On the redraft site today | Missing |
 | --- | --- | --- |
 | The same engine | Copies of our projections, kicker and D/ST numbers, Schedule Edge and usage score. They drift: of the 22 files in its `scripts/proj`, 12 are the same as ours, 6 differ and 4 exist only there | One copy (steps 1 and 4) |
-| Trade Calc with picks and keepers | Redraft: players only. Keeper: next year's picks or auction dollars, and what keeping a player saves | Trading this year's picks before a redraft league's draft. Built Dec 31, held on `one-site`: the weeks between a keeper league's renewal and its draft, picks priced at their own spot, auction prices, next season's order |
-| My Team | League tab: standings, playoff odds, best lineup, power ranking | My Players, and the box over all your leagues, for these leagues too |
-| Scout and waivers | Waiver Wire with bids; Buy & Sell | Nothing until tested |
+| Trade Calc with picks and keepers | Redraft: players only. Keeper: next year's picks or auction dollars, and what keeping a player saves | Trading this year's picks before a redraft league's draft. Built Dec 31, held on `one-site`: the weeks between a keeper league's renewal and its draft, picks priced at their own spot, auction prices, next season's order, a player's season counted by the weeks left (J123), Find a trade with next season's picks or dollars in it, the playoff odds before and after a trade |
+| My Team | League tab: standings, playoff odds, best lineup, power ranking | My Players, and the box over all your leagues, for these leagues too. (The owner, Dec 31, an idea for later: a trophy case, every league through the years and whether they finished in the top 3) |
+| Scout and waivers | Waiver Wire; Buy & Sell | Nothing until tested. Held on `one-site` since Dec 31: no bid beside a player any more (J126 failed it), a table of what other leagues paid in its place |
 | A Draft tab that syncs keepers | A live board for snake and auction drafts, with the Keepers tab's keepers placed at their cost, and the odds a player is still there at your pick | Strategy for your next pick, on the board itself; auction prices for superflex and keeper leagues (tested Dec 24, passed, not built) |
 | A pre-season tab: targets, avoids, dart throws | All three, with an 11-season record on the page | See "One thing to fix" |
 
@@ -74,7 +74,8 @@ changes in this plan:
 
 - **Seven shared files, not nine.** The season being played and the list of seasons stay the folder's own: ours are made on Tuesdays and Wednesdays, its own every morning, and Buy & Sell, the Waiver Wire and its Stats
   page live on them.
-- **Step 0 mostly falls away.** From the first day its pages read our projections, lines and weather. What is left of it: its January list, and the rest-of-season model, which only it has.
+- **Step 0 mostly falls away.** From the first day its pages read our projections, lines and weather. What is left of it: its January list, and the rest-of-season model. (Dec 31) That model now has numbers from the morning
+  after Week 1 (J124) and marks down men without a team (J125); the dynasty site's own copy starts after Week 4, so its Cheat Sheet is blank in Weeks 2 to 4 until there is one copy.
 - **Same numbers:** every tab's words at 69 moments of a season, the old address (with our shared files) against the folder: 2,641 views, 2.7 million words, none different.
 - **The three timed jobs** are on the clock (15 jobs, its limit 6 minutes instead of 5) and pass `check_clock.py`. FantasyCalc's dynasty lists are no longer asked for twice.
 - **A fifth call for the owner, after Week 18:** the folder's refresh an hour before each group of kickoffs also freshens the forecast in `data/proj.json`, which the dynasty Proj reads. Recommended: yes, both get it.
