@@ -29,8 +29,12 @@ def position(p):
     for n, _ in tiers:
         g = F[F.tier == n]; at = lambda col: [int((g[col] >= k - 1e-9).sum()) for k in M]; m = dict(tier=n, n=len(g), b2s=at("best_two"), any=at("best_any"), now={str(y): int(((D.yr == y) & (D.tier == n)).sum()) for y in sorted(D.yr[(D.yr > DONE) & ~D.yr.isin(HELD)].unique())}); matrix.append(m)
         q = [dict(zip(fields, r)) for r in rows if r[1] <= DONE and r[5] == n]; assert m["b2s"] == [sum(r["b2s"] >= k for r in q) for k in M] and m["any"] == [sum((r["bs"] or 0) >= k for r in q) for k in M], (p, n)      # the rows the page shows recount to the matrix
+    # how far off his projected points usually are, each class held out (the owner, Dec 31: "is that something we've back tested?"; Fable rebuilt it that day: the same to a hundredth). mid: the men projected under half of the page's hit mark and over 3, who for
+    # quarterbacks are two kinds of men, those who never get a season (none) and those who start (the rest's average)
+    q = [(r["pb"], r["b2s"]) for r in (dict(zip(fields, r)) for r in rows) if r["yr"] <= DONE and r["pb"] is not None]; off = [abs(a - b) for a, b in q]; mid = [b for a, b in q if 3 <= a < h * .55]; some = [b for b in mid if b > 0]
+    miss = dict(n=len(q), avg=round(float(np.mean(off)), 1), in3=int(round(100 * np.mean([x <= 3 for x in off]))), to=round(h * .55), mid=len(mid), none=len(mid) - len(some), rest=round(float(np.mean(some)), 1))
     g = G[p]; print(f"{p}: {len(rows)} rows, classes {D.yr.min()}-{D.yr.max()} without {HELD}; tiers through {DONE} ({h}+): " + ", ".join(f"{m['tier']} {m['b2s'][M.index(h)]}/{m['n']}" for m in matrix))
-    return dict(marks=M, head=h, second=c["second"], top=c["top"], tiers=[dict(name=n, min=x, max=tiers[i - 1][1] if i else 100) for i, (n, x) in enumerate(tiers)], fields=fields, rows=rows, matrix=matrix, grade=dict(classes=[int(F.yr.min()), int(F.yr.max())], n=len(F), auc=g["auc"], older=g["older"], order=versus(p)), live=g["live"])
+    return dict(marks=M, head=h, second=c["second"], top=c["top"], tiers=[dict(name=n, min=x, max=tiers[i - 1][1] if i else 100) for i, (n, x) in enumerate(tiers)], fields=fields, rows=rows, matrix=matrix, grade=dict(classes=[int(F.yr.min()), int(F.yr.max())], n=len(F), auc=g["auc"], older=g["older"], order=versus(p), miss=miss), live=g["live"])
 
 
 pos = {p: position(p) for p in ("WR", "RB", "TE", "QB")}; board = {g["board"] for g in G.values()}; assert len(board) == 1, board

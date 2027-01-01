@@ -61,6 +61,10 @@ class Files(unittest.TestCase):
     def test_marks_apart(self):
         p = os.path.join(self.d, "model-facts.js"); s = open(p, encoding="utf-8").read(); i = s.index('"two": {\n'); j = s.index('"RB": { "hit": 14', i); open(p, "w", encoding="utf-8").write(s[:j] + s[j:].replace('"hit": 14', '"hit": 15', 1)); self.refused("marks")
 
+    def test_counts_missing(self):
+        """a class whose three seasons are over with no season counts at 2.0's marks (found in the January rehearsal: it ended in a TypeError)"""
+        f = "data/predraft-rb.json"; c = self.col(f); self.edit(f, lambda d: [r.__setitem__(c("sc2"), None) for r in d["rows"] if r[c("yr")] == 2023]); self.refused("run the model builder")
+
     def test_a_rookie_missing(self):
         i = self.col("data/rookies-beta.json", "WR")("yr"); S = self.J("data/rookie-y2.json")["season"]; self.edit("data/rookies-beta.json", lambda d: d["pos"]["WR"]["rows"].remove(next(r for r in d["pos"]["WR"]["rows"] if r[i] == S))); self.refused("not in")
 

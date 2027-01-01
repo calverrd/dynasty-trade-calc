@@ -40,6 +40,9 @@ def prospects(old, new, pos, done, version):
             o.update({h: g["h"], s: g["s"], "pe": g["t"], "tier": g["tier"], "b2s": g["b2s"], "pb": g["pb"], lh: int(g["b2s"] >= head) if over else None, ls: int(g["b2s"] >= second) if over else None, "oof": int(over), "st": "oof" if over else "proj" if o["st"] == "proj" else "final"}, **{k: g[k] for k in facts if g[k] is not None})
         rows.append([o[k] for k in fields])
     lost = sorted(set(by) - seen); assert not lost, f"{pos}: in 2.0's file and not in predraft-{pos.lower()}.json: {lost[:5]}"
+    i6, blank = fields.index("sc6"), lambda last: [r[fields.index("n")] for r in rows if r[fields.index("yr")] <= last and r[i6] is None]
+    assert not blank(done), f"{pos}: no season counts at 2.0's marks for {len(blank(done))} men whose three seasons are over ({blank(done)[0]} first): run the model builder (rbte_model.py, qb_model.py) before this"
+    if blank(old["lcs"]): print(f"{pos}: no season counts at 2.0's marks yet for {len(blank(old['lcs']))} younger men; the model builder's next run writes them")
     f = fields.index; old_hands = [r for r in rows if r[f("b2s")] is not None and r[f("tier")]]      # the page counts hits from these rows; 2.0's own table of them must say the same
     for t in new["matrix"]:
         mine = [r for r in old_hands if r[f("tier")] == t["tier"]]; got = [[sum(r[f("b2s")] >= m for r in mine) for m in new["marks"]], [sum(r[f("sc6")][i] > 0 for r in mine) for i in range(6)]]

@@ -87,30 +87,43 @@ def scan(pages, keep=None):
 
 
 def data(F, read):
-    """The files the pages load, against the facts of the set "use" names for each: turning "use" without changing the files fails here. 2.0's own files against set "two"."""
+    """Every file the pages can load against the facts of its own set, whichever of the two is switched on, and 2.0's own pages' files against set "two". And the switch is one: odds, picks and finished seasons of different sets on one card would add up
+    things that mean different things. Only the second- and third-year men's ("young") may stay behind (lab J88)."""
     bad = []
 
     def same(what, got, want):
         if got != want:
             bad.append(f"{what}: the file has {got}, model-facts.js {want}")
     cut = lambda ts: [(t["name"], t["min"]) for t in ts]
-    for pos in MF.POS:
-        d, K = read(f"data/predraft-{pos.lower()}.json"), MF.facts("use", "prospect", F)[pos]
-        same(f"predraft-{pos.lower()} tiers", cut(d["tiers"]), list(K["tiers"].items()))
-        if f"p{d.get('head')}" not in d["fields"] and pos == "WR":      # the receivers' file named no marks before Dec 31: its odds columns do
-            same("predraft-wr odds columns", [k for k in d["fields"] if re.fullmatch(r"p\d\d", k)], [f"p{K['hit']}", f"p{K['second']}"])
-        if "window" in d:
-            same(f"predraft-{pos.lower()} years", [int(x) for x in re.findall(r"\d", d["window"])], K.get("years"))
-        for k, mine in (("head", "hit"), ("second", "second"), ("marks", "marks"), ("b2m", "b2m"), ("elite", "top")):
-            if k in d:
-                same(f"predraft-{pos.lower()} {k}", d[k], K.get(mine))
-    y = read("data/rookie-y2.json")
-    R, PK = MF.facts("use", "rookie", F), MF.facts("use", "pick", F)
-    same("rookie-y2 tiers", [(t, lo) for t, lo, _ in y["tiers"]], list(R["tiers"].items()))
-    p = read("data/pick-odds.json")["definitions"]
-    for pos in MF.POS:
-        same(f"rookie-y2 {pos}", (y["pos"][pos]["mark"], y["pos"][pos]["starter"]), (R[pos]["hit"], R[pos]["starter"]))
-        same(f"pick-odds {pos}", (p["hit"][pos], p["starter"][pos]), (PK[pos]["hit"], PK[pos]["starter"]))
+    turned = {k: F["use"][k] for k in ("prospect", "rookie", "pick", "season")}
+    if len(set(turned.values())) > 1:
+        bad.append(f'"use" is turned for some and not for others: {turned}')
+    for s in ("one", "two"):
+        where = lambda kind, pos="": F["files"][s][kind].replace("{pos}", pos.lower())
+        for pos in MF.POS:
+            f = where("prospect", pos)
+            d, K = read(f), MF.facts(s, "prospect", F)[pos]
+            same(f"{f} tiers", cut(d["tiers"]), list(K["tiers"].items()))
+            if f"p{d.get('head')}" not in d["fields"] and pos == "WR":      # the receivers' file named no marks before Dec 31: its odds columns do
+                same(f"{f} odds columns", [k for k in d["fields"] if re.fullmatch(r"p\d\d", k)], [f"p{K['hit']}", f"p{K['second']}"])
+            if "window" in d:
+                same(f"{f} years", [int(x) for x in re.findall(r"\d", d["window"])], K.get("years") or MF.facts(s, "prospect", F).get("years"))
+            for k, mine in (("head", "hit"), ("second", "second"), ("marks", "marks"), ("b2m", "b2m"), ("elite", "top"), ("top", "top")):
+                if k in d:
+                    same(f"{f} {k}", d[k], K.get(mine))
+        f = where("rookie")
+        y, R, old = read(f), MF.facts(s, "rookie", F), MF.facts(F["use"]["young"], "young", F)
+        same(f"{f} tiers", [(t, lo) for t, lo, _ in y["tiers"]], list(R["tiers"].items()))
+        for pos in MF.POS:
+            same(f"{f} {pos}", (y["pos"][pos]["mark"], y["pos"][pos]["starter"]), (old[pos]["hit"], old[pos]["starter"]) if s == "two" else (R[pos]["hit"], R[pos]["starter"]))
+            if s == "two":      # this season's rookies carry their own marks; the older men keep the file's
+                men = y["pos"][pos]["players"]
+                same(f"{f} {pos}, this season's rookies", {(x.get("mark"), x.get("starter")) for x in men if x["yr"] == y["season"]}, {(R[pos]["hit"], R[pos]["starter"])})
+                same(f"{f} {pos}, the men before them", {x["n"] for x in men if x["yr"] != y["season"] and ("mark" in x or x.get("two"))}, set())
+        f = where("pick")
+        p, PK = read(f)["definitions"], MF.facts(s, "pick", F)
+        for pos in MF.POS:
+            same(f"{f} {pos}", (p["hit"][pos], p["starter"][pos]), (PK[pos]["hit"], PK[pos]["starter"]))
     for name, kind, second in (("prospects-beta", "prospect", "second"), ("rookies-beta", "rookie", "starter")):
         d, K = read(f"data/{name}.json"), F["two"][kind]
         for pos in MF.POS:
@@ -118,6 +131,19 @@ def data(F, read):
             same(f"{name} {pos}", (v["head"], v["second"], v["top"], cut(v["tiers"])), (k["hit"], k[second], k["top"], list((k.get("tiers") or K["tiers"]).items())))
             if "marks" in k:
                 same(f"{name} {pos} marks", v["marks"], k["marks"])
+    return bad
+
+
+def spare(F, read, page):
+    """The pick odds index.html keeps for when the file doesn't come, one table a set: each within 10 points of its own file, so neither can be the other set's (they are up to 21 apart) or years old."""
+    m = re.search(r"let PICK_ODDS = TWO \? (\[\[.*?\]\]) : (\[\[.*?\]\]);", page)
+    if not m:
+        return ["index.html's spare pick odds aren't where they were"]
+    bad = []
+    for s, t in zip(("two", "one"), m.groups()):
+        mine, his = json.loads(t), read(F["files"][s]["pick"])["sf"]
+        if [r[:2] for r in mine] != [r[:2] for r in his] or max(abs(a - b) for x, y in zip(mine, his) for a, b in zip(x[2:], y[2:])) > 10:
+            bad.append(f"index.html's spare pick odds for set {s} aren't {F['files'][s]['pick']}'s")
     return bad
 
 
@@ -213,6 +239,7 @@ def main():
     N = node(paths, js)
     ok("Python reads the facts a browser does", [] if N["facts"] == json.loads(json.dumps(F)) else ["the two readings differ"])
     ok("the data files carry the marks and tier lines in model-facts.js", data(F, read))
+    ok("the pick odds index.html keeps in case the file doesn't come are the file's, for both sets", spare(F, read, pages["index.html"]))
     ok(f"no page types in its own marks, tier lines or years ({len(KEEP)} lines may, with a reason)", scan(pages))
     ok(f"every fact the pages ask for exists in both sets ({len(paths)} of them)", N["bad"] + ([] if len(paths) > 60 else [f"only {len(paths)} paths found: the way the pages ask has changed"]))
     ok("both sets have the same entries", gaps(F))
@@ -247,11 +274,15 @@ def main():
         for k in way: at = at[k]
         at[last] = v; plants[f"{what} changed"] = data(off, read) + agree(off)
     for k in ("prospect", "rookie", "pick"):
-        off = copy.deepcopy(F); off["use"][k] = "two" if off["use"][k] == "one" else "one"; plants[f'"use" turned for {k} and its file not'] = data(off, read)
+        off = copy.deepcopy(F); off["use"][k] = "two" if off["use"][k] == "one" else "one"; plants[f'"use" turned for {k} alone'] = data(off, read)
     for k in ("rookie", "pick"):
         off = copy.deepcopy(F)
         off["one"][k]["RB"]["hit"] = 14
         plants[f"the {k} mark moved without its file"] = data(off, read)
+    old_row = lambda f: (lambda d: [d["pos"]["RB"]["players"][0].update(mark=15, yr=d["season"]), d][1] if f == F["files"]["two"]["rookie"] else d)(read(f))
+    sw = re.sub(r"(let PICK_ODDS = TWO \? )(\[\[.*?\]\])( : )(\[\[.*?\]\]);", r"\1\4\3\2;", pages["index.html"])
+    plants["the two spare pick tables the wrong way round"] = spare(F, read, sw)
+    plants["a rookie of 2.0's with the old mark on his row"] = data(F, old_row)
     ok(f"{len(plants)} planted faults are caught", [k for k, v in plants.items() if not v])
     ok(f"{len(clean)} harmless lines aren't", [f"{k}: {v}" for k, v in clean.items() if v])
     print(f"\n## Model facts: {n - sum(1 for _ in [0] if fails)} of {n} passed" if not fails else f"\n## Model facts: {len(fails)} problems")

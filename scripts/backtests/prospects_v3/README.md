@@ -91,3 +91,18 @@ Odds for the 141 RBs, TEs and QBs and the 102 WRs of 2024-2026 were locked Dec 2
 - `capture.csv`: the share of college incompletions whose play-by-play names the receiver, by season: 72% in 2020, 20% in 2024, 94% in 2026. College EPA per target moves with it, whatever the player did.
 - `top_tier.py`, `top_tier.txt`, `top_tier.json`: hits and busts in each position's top tier beside the same number from every other model, on both sets of classes. `check_links.py`, `check_links.txt`: the college links.
 - `simulate_exam.py`, `simulate_exam.txt`: what the exam can and can't show, from the locked odds alone. `red_team.py`: the RED_TEAM_CHECKLIST checks. `plans/`: the test plans and the exam amendment, with each version's hash (cut a file at an "## Amendment" heading, drop the last newline, and it matches the line above). `looks/`: every round's script and printout, and the WR side checks.
+
+## How far off the projected points are (Dec 31 2026)
+Projected B2S (`pb`), classes 2011-2023, every drafted man, each class held out, against the file's own result; full-sample averages from `data/prospects-beta.json`, which carries them now (`grade.miss`, make_beta_json.py):
+
+| | Men | Average miss | Within 3 | Draft slot alone misses by (Fable) |
+|---|---|---|---|---|
+| WR | 414 | 3.2 | 58% | 0.22 more [+0.07, +0.38], worse in 9 of 13 classes |
+| RB | 272 | 3.7 | 50% | 0.06 more [-0.02, +0.12] |
+| TE | 183 | 2.6 | 69% | the same |
+| QB | 150 | 5.1 | 39% | 0.18 more [-0.17, +0.51] |
+
+Fable built the number again from its description, before opening this code (high, Dec 31): the same misses (WR 3.21, RB 3.68, TE 2.60, QB 5.10), and with this folder's own fit, each class left out, every man to rounding. What it added:
+- **Quarterbacks miss by 5, not 3.** The builder had said "about 3 at every position" from the older page's number, which is about his best two seasons. Of 62 projected between 3 and 11, 42 never had a season and the rest averaged 16.5: the number stands between two kinds of men and is right for neither. The page says so now.
+- At the very top it may run high: quarterbacks at 24 or more came in 3.6 lower (8 men), all positions at their top marks 2.8 lower (19 men). Picked after seeing the table, one look: not a rule, and nothing was changed for it. To be counted again with the class of 2024 in.
+- Men projected 13.5 to 15.5 at the other three positions (18) averaged 13.4; half landed between 11.4 and 15.9.
