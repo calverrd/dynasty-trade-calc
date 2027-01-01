@@ -1,0 +1,10 @@
+stamp: plan espn_lines/PLAN.md sha256 b18df2e4400b, commit 74d39c70 at 2027-01-01T06:25:26-06:00, EDITED SINCE THAT COMMIT; script sha256 4a17d7504163 (not committed as run); run started 2027-01-01T06:52:12-06:00
+no game found 0.0
+(2018, 2021) early Sunday -0.250 [95% -0.342, -0.157] n 10248 | seasons [-0.27, -0.29, -0.12, -0.32]
+(2018, 2021) Thursday -0.920 [95% -1.310, -0.535] n 1212 | seasons [-1.32, -0.94, -1.03, -0.56]
+(2018, 2021) other -0.508 [95% -0.667, -0.365] n 7910 | seasons [-0.77, -0.76, -0.2, -0.47]
+(2022, 2025) early Sunday -0.181 [95% -0.271, -0.089] n 11698 | seasons [-0.08, -0.12, -0.33, -0.19]
+(2022, 2025) Thursday -0.289 [95% -0.576, -0.014] n 1642 | seasons [-0.17, -1.11, -0.38, 0.42]
+(2022, 2025) other -0.173 [95% -0.294, -0.054] n 9804 | seasons [-0.0, -0.22, -0.33, -0.13]
+like for like by season [-0.27, -0.29, -0.12, -0.32, -0.06, -0.23, -0.34, -0.12] mean -0.218 sd of mean 0.037
+early Sunday by position {'QB': np.float64(0.046), 'RB': np.float64(-0.439), 'TE': np.float64(-0.191), 'WR': np.float64(-0.241)}

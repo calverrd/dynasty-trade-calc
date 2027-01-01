@@ -17,7 +17,7 @@ Filed Jan 1 2027 with its code, before any of it is scored. Two looks, 97.5% ran
 
 **What they mean.** Look 1 held: J24's gain isn't a lucky run of four seasons; its January exam on 2026 stays as filed, and so does the page until the owner says yes. Look 1 failed: the owner is told that it may not last, and the exam decides. Look 2 passed: held, with its own exam on 2026 beside J24's, filed before 2026 is read. Failed: ESPN goes in as points alone, and no other form of its stat lines is tried on these seasons.
 
-**The trial** (`--trial`, `out/trial.txt`; made-up gaps, each man's taken from another man's; ESPN's own points aren't printed). No news in them: no pass, +0.006. A little news in the targets and carries: passes, -0.438 of the 0.552 that is there. A fifth as much: passes too, -0.074 of 0.114.
+**The trial** (`--trial`, `out/trial.txt`; made-up gaps, each man's taken from another man's). Its first block does print the error of the number with ESPN's points in it on real results, all eight seasons together (36.32), before this was filed; the live number's wasn't printed beside it, so the gap couldn't be read, but nothing real should have been there (the checker). No news in them: no pass, +0.006. A little news in the targets and carries: passes, -0.438 of the 0.552 that is there. A fifth as much: passes too, -0.074 of 0.114.
 
 **Where I'd look hardest for my own error.** (a) 2018 and most of 2019 have no experts' ranks, so ESPN may have more room there than it has today: the seasons are printed one by one, and 2020 and 2021 are the like-for-like ones. (b) Both files are the last number before kickoff; a morning build sees an earlier one (J24's own open question, not answered here). (c) Our own model's numbers for 2018-2021 come from fits on the seasons before, but the correction is fitted on later ones; nothing of 2018-2021 is in it. (d) Ideas that are in the live number were picked partly on 2018-2021, which makes `now` a little too good there: that works against ESPN. (e) Third and fourth time in two days that the weekly number is asked something: both come off 2027's count.
 
@@ -32,3 +32,12 @@ Filed Jan 1 2027 with its code, before any of it is scored. Two looks, 97.5% ran
 J24's January exam stays as filed. Nothing on the page reads ESPN.
 
 **Beside it, a reading and no look (`against.py`, `out/against.txt`):** the number with ESPN's points in it against each source by itself, close calls right in 100, 2022-2025: 57.6 to Sleeper's 55.8, 57.7 to ESPN's 56.6, 59.4 to the experts' 57.3 (ranked games only), 57.3 to our live number's 56.8; ahead in 4 of 4 seasons against each, every range above 0. 2018-2021 the same but for one season against ESPN.
+
+## After the checker's read (Fable 5.2, Jan 1 2027, check 34)
+The run reproduces line for line; both looks stand. **The size doesn't: for 2018-2021 read -0.25, not -0.40.** In those seasons the two files aren't alike outside the early Sunday games, and ESPN's number looks better there than it should. Rebuilt in `slots.py` (`out/slots.txt`), number for number:
+- Early Sunday games (10,248): **-0.250 [95% -0.342, -0.157], lower in 4 of 4 seasons** (-0.27, -0.29, -0.12, -0.32). Thursdays -0.920, everything else -0.508. In 2022-2025 there is no such split (-0.181, -0.289, -0.173).
+- **Like for like, the eight seasons run -0.06 to -0.34, on average -0.22** [95% -0.31, -0.13 by seasons]. That is what to expect, if a morning build sees numbers as good as the last ones before kickoff; that is still untested.
+- By the checker's count all five lines of Look 1 hold on the early Sunday games alone, close calls +0.48 [+0.15, +0.83]; quarterbacks gain nothing there (+0.046).
+- No cause was found. ESPN's file has no sign of being written late: men who didn't play, late scratches, men who left early and last weeks all look as they do since 2022. Sleeper's records carry no time of writing before 2022.
+- The experts' missing ranks aren't the reason, as this page said above: the early Sunday games give -0.27 and -0.29 without them, -0.12 and -0.32 with them.
+- Against our live number the gain in close calls is thin: +0.46 in 100 on 2022-2025 [+0.07, +0.86] by weeks, [-0.04, +0.96] by the four seasons.
