@@ -11,6 +11,15 @@
 
 ## Handoff Log
 
+- **Jan 1, 3:45 AM, builder (Opus 5.6): two sites, one job (J141 to J144), and the 2.0 switch mended (`switch-two` to ba6b0f3d; held; nothing on the site changes before Week 18 ends).**
+  | | Result | Fable |
+  |---|---|---|
+  | J141, the rest-of-season number told Sleeper's projection for the coming week (`next_number/`, 2018-2025) | 4.034 to 3.953 points off a game, -0.081 [-0.117, -0.046], 6 of 7 seasons; with the page's own injury tags 1.4% on a Tuesday, 2.1% by the weekend | READY; its January exam stops on a thin file now |
+  | J142, the same number told the experts' rest-of-season ranks, as the redraft site's is (`rest_ranks/`, 2021-2025) | against the page itself 3.899 to 3.755 on a Tuesday (4 of 5 seasons), 4.100 to 3.888 by the weekend (5 of 5); 2025 alone 2% and 3%. Beside the ranks the projection adds nothing | numbers READY; the words mended, second read running |
+  | J143, both sites' playoff odds on the same 960 finished public dynasty leagues (`one_odds/`) | the redraft formula wins: Brier 0.1029 to 0.1012, -0.0017 [-0.0034, -0.0003], 5 of 5 seasons, most of it 2022. The League tab says 95% and gets 91%, 5% and gets 10% | being read |
+  | J144, does KeepTradeCut move toward FantasyCalc or the other way (`price_gap/`, 35 days) | not shown for either. The middle gap is 4%; 2 rows in 100 are 20% apart | being read |
+  **The switch to 2.0 (Fable's check 28: fine as it sits, not ready to be turned).** Nine points, all mended: "already hit" at his own mark and only for a finished man; Scout's and the card's words by whose odds they are; years read from the files; `site_two.py` stops instead of dropping a man; `check_facts.py` stops the line with a class held back; J134's made-up mark goes with its rows; SWITCH_LIST has what can stop the swap. New: `check_card` part `twosets` (6 of its 8 lines fail on the old page), `test_site_two` 17. Line off: every view on index at 1280 and 390 and the framed pages the same in words as before the switch, but for J130's line.
+  **Waiting for the owner:** `push` for `checks-catch-up` (f3bc343b, tests only); whether the dynasty rest-of-season number may use the experts' ranks.
 - **Jan 1, 2:05 AM, builder (Opus 5.6): the owner's challenge, second half (`switch-two` to 8b7cd424; all of it held; nothing on the site changes before Week 18 ends).**
   | | Result | Fable |
   |---|---|---|
