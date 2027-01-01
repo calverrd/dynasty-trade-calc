@@ -20,7 +20,7 @@
 //            values in another order the trade, the Finder's player and every name and + button on 11 screens stay on theirs (check_sync.mjs has the rest)
 // Usage: PW_MODULE=<playwright> [CHROME_PATH=] OFFLINE=1 [TW_CSS=] [ONLY=ids,odds,..] [V=1: list passes too] node tests/site/check_card.mjs [root]
 import http from 'http'; import fs from 'fs'; import path from 'path';
-import { buildMoment, finishY2 } from './moments.mjs';
+import { buildMoment, finishY2 } from './moments.mjs'; import mf, { at } from './facts.mjs';   // at(kind, position): the file the page loads, the 2.0 one once the switch is on
 const ROOT = path.resolve(process.argv[2] || '.'), PORT = +(process.env.PORT || 8811), OFF = process.env.OFFLINE === '1', ONLY = (process.env.ONLY || '').split(',').filter(Boolean);
 const FIX = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');   // the fixture's data come from this checkout, also when ROOT is an older one
 const { chromium } = await import(process.env.PW_MODULE || 'playwright');
@@ -284,7 +284,10 @@ try {
     const many = Object.entries(S.n).filter(([k, c]) => c > 3 && /^data|^ppg|^ktc|schedule/.test(k)); ok('late: no file is asked for over and over', !many.length, many.join(' ')); ok('late: no page errors', !S.errs.length, S.errs.slice(0, 2).join(' | ')); await S.ctx.close();
   });
   // the files once Week 18 is final (the Year 2-3 file apart: finishY2)
-  const fin = { 'data/stats/2026.json': b => ({ ...b, final: true, weeks: 18 }), 'data/stats/index.json': b => ({ ...b, current: 2026, seasons: b.seasons.filter(s => s.season <= 2026).map(s => (s.season === 2026 ? { ...s, final: true, weeks: 18 } : s)) }), ...Object.fromEntries(['wr', 'rb', 'te', 'qb'].map(p => [`data/predraft-${p}.json`, b => ({ ...b, lcs: 2025 })])) };
+  const fin = { 'data/stats/2026.json': b => ({ ...b, final: true, weeks: 18 }), 'data/stats/index.json': b => ({ ...b, current: 2026, seasons: b.seasons.filter(s => s.season <= 2026).map(s => (s.season === 2026 ? { ...s, final: true, weeks: 18 } : s)) }), ...Object.fromEntries(['WR', 'RB', 'TE', 'QB'].map(p => [at('prospect', p), b => ({ ...b, lcs: 2025 })])) };
+  // the class after the draft: the original models' files are saved whole (fixtures/postdraft); 2.0's get the same rounds and picks by name
+  const drafted = Object.fromEntries(['WR', 'RB', 'TE', 'QB'].map(p => { const f = `tests/site/fixtures/postdraft/predraft-${p.toLowerCase()}.json`; return [at('prospect', p), mf.set('prospect') === 'one' ? () => disk(f) : b => { const o = disk(f), i = (x, k) => x.fields.indexOf(k), by = new Map(o.rows.filter(r => r[i(o, 'yr')] === 2027).map(r => [r[i(o, 'n')], r]));
+    return { ...b, lcs: 2025, current: { ...b.current, phase: 'final' }, rows: b.rows.map(r => { const q = r[i(b, 'yr')] === 2027 && by.get(r[i(b, 'n')]); if (!q) return r; r = r.slice(); for (const k of ['pk', 'rd', 'st']) r[i(b, k)] = q[i(o, k)]; r[i(b, 'bd')] = null; return r; }) }; }]; }));
   await part('moments', async () => {
     const vet = `P.filter(p => p && !p.pick && (V[p.id] || 0) > 0 && p.pos === 'RB' && modelRow(p) && modelRow(p).r.yr < 2025)`;
     { // Sunday afternoon of Week 15: some games over, some on, some to come
@@ -311,7 +314,7 @@ try {
       ok(`moments: Week 1: this week's games, marked as they stand (${pj.length} cards)`, pj.length > 100 && pj.every(([t, x]) => (/ · played$/.test(x) ? 'complete' : / · playing now$/.test(x) ? 'in_game' : 'pre_game') === st(t)), pj.find(([t, x]) => (/ · played$/.test(x) ? 'complete' : / · playing now$/.test(x) ? 'in_game' : 'pre_game') !== st(t)));
       ok('moments: Week 1: the schedule is not asked for over and over', Object.entries(S.n).filter(([k]) => /schedule/.test(k)).every(x => x[1] <= 6), Object.entries(S.n).filter(([k]) => /schedule/.test(k)).join(' ')); ok('moments: Week 1: no page errors', !S.errs.length, S.errs[0]); await S.ctx.close(); }
     { // after the draft (fixtures/postdraft, as the builders write it): a drafted rookie no value source lists yet
-      const S = await open(may, { files: { ...fin, ...Object.fromEntries(['wr', 'rb', 'te', 'qb'].map(p => [`data/predraft-${p}.json`, () => disk(`tests/site/fixtures/postdraft/predraft-${p}.json`)])) } }), { ev } = S;
+      const S = await open(may, { files: { ...fin, ...drafted } }), { ev } = S;
       const t = await ev(`(async () => { const r = MODEL.WR.rows.find(x => x.yr === 2027 && x.pk && x.rd); openModelCard({ name: r.n, pos: 'WR', yr: 2027 }); await new Promise(q => setTimeout(q, 900)); return [r.n, r.rd, r.pk, document.getElementById('pmn').innerText.replace(/\\s+/g, ' ')]; })()`);
       ok('moments: after the draft: a drafted rookie isn\'t "not drafted yet"', !/Not drafted yet|until the draft/.test(t[3]) && t[3].includes(`Rd ${t[1]} Pick ${t[2]}`) && /Drafted in round/.test(t[3]), t[3].slice(0, 420)); await S.ctx.close(); }
   });
