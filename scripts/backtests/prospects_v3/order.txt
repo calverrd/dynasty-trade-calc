@@ -1,8 +1,8 @@
 Pairs of one class in the right order, in 100, counted by the points between them. Classes 2011-2023, each scored by a fit that never saw it; 95% ranges by redrawing classes
 
 QB (150 drafted, 30 hits at 20+)
-  against the old sort   88.8% against 88.6%: +0.19 [+0.00, +0.59], better in 2 of 13
-  against draft order    88.8% against 87.8%: +0.98 [-3.88, +5.47], better in 7 of 13
+  against the old sort   88.2% against 88.1%: +0.10 [-0.17, +0.47], better in 1 of 13
+  against draft order    88.2% against 87.8%: +0.33 [-4.32, +4.73], better in 6 of 13
   the 30 it had highest: 21 hits; by the old sort 20; the first 30 drafted 20 or 21
 
 RB (272 drafted, 36 hits at 14+)
@@ -21,7 +21,7 @@ TE (183 drafted, 14 hits at 12+)
   the 14 it had highest: 6 hits; by the old sort 6; the first 14 drafted 6 or 7
 
 All four together
-  against the old sort   85.1% against 83.2%: +1.92 [+1.30, +2.58], better in 13 of 13
-  against draft order    85.1% against 84.3%: +0.83 [-0.12, +1.80], better in 8 of 13
+  against the old sort   85.0% against 83.1%: +1.91 [+1.30, +2.56], better in 13 of 13
+  against draft order    85.0% against 84.3%: +0.75 [-0.20, +1.71], better in 8 of 13
 
 THE RULE: each position's list opens on points

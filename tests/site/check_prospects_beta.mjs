@@ -77,8 +77,10 @@ for (const p of POS) {
 }
 
 // ---------------------------------------------------------------- L. against the live files, with what they have wrong put right (scripts/predraft/mended.py: J107 to J109)
-const FIX = JSON.parse(execFileSync('python3', ['-c', 'import json, sys; sys.path.insert(0, "scripts/predraft"); import mended as m; f = lambda d: {f"{n}|{y}": v for (n, y), v in d.items()}; print(json.dumps(dict(nf=f(m.NO_FORTY), rs=f(m.CATCH_SHARE), fb=[f"{n}|{y}" for n, y in m.FULLBACKS])))'], { cwd: ROOT, encoding: 'utf8' }));
+const FIX = JSON.parse(execFileSync('python3', ['-c', 'import json, sys; sys.path.insert(0, "scripts/predraft"); import mended as m; f = lambda d: {f"{n}|{y}": v for (n, y), v in d.items()}; print(json.dumps(dict(nf=f(m.NO_FORTY), rs=f(m.CATCH_SHARE), ru=f(m.RUSH_SHARE), fb=[f"{n}|{y}" for n, y in m.FULLBACKS])))'], { cwd: ROOT, encoding: 'utf8' }));
 { const [h, ...t] = fs.readFileSync(path.join(ROOT, 'scripts/backtests/prospects_v3/wr_inputs.csv'), 'utf8').trim().split('\n').map(l => l.split(',')), c = f => h.indexOf(f); FIX.ed = Object.fromEntries(t.filter(r => r[c('flag_early_declare')] !== '' && r[c('status')] !== 'projected').map(r => [`${r[c('yr')]}-${+r[c('pick')]}`, +r[c('flag_early_declare')]])); }
+FIX.ty = Object.fromEntries(Object.entries(FIX.ru).map(([k, v]) => [k, v >= 25 ? 'Konami' : v >= 12 ? 'Scramble' : 'Pocket']));      // (Jan 1 2027) nine quarterbacks whose schools the college files don't cover, by qb_model.py's own cuts
+ok("L. QB: the nine small-school shares are on the tab", Object.keys(FIX.ru).length === 9 && R.QB.filter(r => FIX.ru[`${r.n}|${r.yr}`] === r.ru && r.ru != null).length === 9);
 const cells = l => (l.match(/("([^"]|"")*"|[^,]*)(,|$)/g) || []).map(x => x.replace(/,$/, '').replace(/^"|"$/g, '')), down1 = x => +(Math.floor((+x + 1e-9) * 10) / 10).toFixed(1);
 const LABF = (() => { const [h, ...t] = fs.readFileSync(path.join(ROOT, 'scripts/backtests/prospects_v3/live_on_b2s.csv'), 'utf8').trim().split('\n').map(cells); return new Map(t.map(r => { const o = Object.fromEntries(h.map((k, i) => [k, r[i]])); return [`${o.pos}|${+o.yr}-${+o.pick}`, o]; })); })();
 ok('L. RB: no fullback is on the tab', FIX.fb.length === 11 && !R.RB.some(r => FIX.fb.includes(`${r.n}|${r.yr}`)));
