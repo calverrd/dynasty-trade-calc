@@ -11,6 +11,10 @@
 
 ## Handoff Log
 
+### Jan 1, 1:20 PM — Opus 5.6 (builder): the last of the experts' numbers out of `main`, J159 filed
+
+- **Pushed on the owner's word (1:12 PM): `points-out` is main c0161b9b.** The live page and `data/proj.json` are the ones pushed, byte for byte. Fable found both leftovers (check 39); it is reading the fix itself now (check 40).
+- **J159 is filed with its code** (`scripts/backtests/title_odds`, on `league-odds` 1982271b): the title and bye chances on the League tab, never graded with the lineups in. Tried on made-up champions first: a rule that failed true chances a third of the time by luck was changed before filing.
 ### Jan 1, 1:08 PM — Opus 5.6 (builder): check 39's mends, two leftovers of the experts' list, the League tab's odds on the lineups, J158 filed
 
 - **Two leftovers on `main`, found by Fable's check 39, mended on `points-out` c0161b9b (waits for the owner's `push`).** (1) `scripts/backtests/props_lab/out/smoke_2026_w15.csv`, public since Dec 18, held the experts' projected points for 437 players: the column is out, and `smoke_week.py` never writes it again. (2) For men we don't project ourselves a saved number rested on the rank alone: they keep Sleeper's number now (about 9 a week, 0.4 points away on average, 2022-2025), and the saved rows are put right (14 men in `data/proj.json`, 25 rows of the projection log). Three new guards in `tests/proj`. tests/proj all pass, quick 16 of 16, page tests pass.
