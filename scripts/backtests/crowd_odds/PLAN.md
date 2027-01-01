@@ -32,3 +32,15 @@ Hand-set: half; log place; 1.25; odds kept in .2% to 99.8% before averaging; 2%.
 **Where I'd look hardest for my own error.** (1) The room's places are the whole summer's, August news included; our odds are draft night's. A gain may be camp news, which the owner can't have on the Saturday of the draft, only in drafts weeks later. (2) 2011, 2012 and 2018 go by dynasty and keeper drafts, in which rookies wait behind veterans. (3) 2019 and 2020 are public values, not drafts. (4) One-quarterback rooms squeeze the quarterbacks together. (5) These classes have been looked at many times and our odds were designed on them, which flatters 2.0, not the average.
 
 Run: `python3 lab.py --selftest`, then once `python3 lab.py > out/run.txt`.
+
+## Result (Dec 31 2026, one run, cfb4295d; `out/run.txt`): no pass
+
+| | error of the average's odds against it (95%) | pairs in the right order: it / the average (90% on the gain) |
+|---|---|---|
+| Prospects 2.0 | +0.6% [-3.1%, +3.6%], better in 6 of 13 | 85.1% / 85.5% (+0.37 [-0.34, +1.12]) |
+| The room (ADP) | -5.4% [-7.7%, -2.7%], 11 of 13 | 83.5% / 85.5% (+2.01 [+1.11, +2.93]) |
+| Draft order | | 84.3% / 85.5% (+1.20 [+0.64, +1.85]) |
+
+The order rule passes, the error rule fails: quarterbacks' odds get 4.5% worse (one-quarterback rooms squeeze them together, weak spot 4 above), tight ends' 0.7%; backs' and receivers' are 1.5% and 1.4% better. By the plan that ends it: no other weight, room or set of positions on these classes.
+
+What it does say: **ADP by itself orders a position worse than draft order does (83.5% against 84.3%), and Prospects 2.0 better than both (85.1%).** Our 2.0 already beats ADP: nothing needs mixing in for that.
