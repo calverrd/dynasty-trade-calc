@@ -3018,7 +3018,8 @@
       if (slots.includes('WRRB_FLEX') && slots.includes('REC_FLEX')) {
         const at = sortedSlots.map(() => null), seat = (p, seen) => sortedSlots.some((slot, i) => { if (seen.has(i) || !canPlay(p.pos, slot)) return false; seen.add(i); if (at[i] && !seat(at[i], seen)) return false; at[i] = p; return true; });
         pool.forEach(p => { if (vf(p.id) > 0) seat(p, new Set()); });
-        if (at.reduce((t, p) => t + (p ? vf(p.id) : 0), 0) > filled.reduce((t, x) => t + (x.id == null ? 0 : x.val), 0) + 1e-9) sortedSlots.forEach((slot, i) => { const fv = at[i] || !fillOf ? 0 : fillOf(slot) || 0; filled[i] = at[i] ? { slot, id: at[i].id, val: vf(at[i].id) } : { slot, id: null, val: fv, waiver: fv > 0 }; });
+        const sum = l => l.reduce((t, x) => t + x.val, 0), alt = sortedSlots.map((slot, i) => { const fv = at[i] || !fillOf ? 0 : fillOf(slot) || 0; return at[i] ? { slot, id: at[i].id, val: vf(at[i].id) } : { slot, id: null, val: fv, waiver: fv > 0 }; });
+        if (sum(alt) > sum(filled) + 1e-9) filled.splice(0, filled.length, ...alt);   // (Jan 1 2027, Fable) the waiver level counted on both sides: it used to seat a man of 100 where the slot was left to a waiver level of 590
       }
       const total = filled.reduce((s, x) => s + x.val, 0);
       return { total, filled };
