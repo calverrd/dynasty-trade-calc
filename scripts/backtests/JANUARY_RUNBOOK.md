@@ -24,7 +24,7 @@ RAW = a folder with nflverse `stats_<year>.csv` (weekly player stats, 1999-2026)
 | 7 | J1 sell table | `python3 -I scripts/age/build_sell_table.py RAW --parity`, then without `--parity` (2011-2025: the 2011 floor, Dec 28; was 2000-2025) | parity must pass; `--write` on the owner's go; R60 first if the layout changes |
 | 8 | J2 / J4 | `python3 -I scripts/backtests/jan_age/jan_age_lab.py RAW OUT` | jan_age/PLAN.md (after J1 if J1 changes the TE layout) |
 | 9 | J11 QB next-year | `python3 -I scripts/age/next_year_qb.py RAW --check` | jan_age/PLAN.md tiebreak; then `--write` (the page's QB branch is staged: the line appears once nextYear.QB exists; ppg.json gets q6 / pv6 at the first refresh after the merge) |
-| 10 | J3 missed-season | `python3 -I scripts/backtests/jan_age/j3_missed_season.py RAW OUT` | NOTES J3 (bins under 20: "can't tell") |
+| 10 | J3 missed-season | `python3 -I scripts/backtests/jan_age/j3_missed_season.py RAW` (writes `jan_age/out/j3.txt`, once) | NOTES J3 (bins under 20: "can't tell") |
 | ~~11~~ | ~~J17 / R33 Role Forecast~~ | — | **Dropped** (JANUARY_PROCESS.md §7, Dec 22): Role Forecast v3 (N181) replaced both on the current season and is refit with 2026 in. `JAN.j17` stays false |
 | 12 | J5 injury rules | `python3 -I scripts/backtests/jan_prework/j5_injury_cuts.py . OUT --stats RAW/stats_2026.csv --ids RAW/db_playerids.csv` | report only |
 | 13 | J14 signal-log audit (Jan 11) | `python3 -I scripts/backtests/j14_signals/audit.py . OUT --stats RAW/stats_2026.csv --ids RAW/db_playerids.csv` | NOTES J14; 50% fallback beside the 35% grade |
