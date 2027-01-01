@@ -762,7 +762,7 @@ def build_mix(test, sl_feed, games, ids, cur, wk, teams, team=False, missed=()):
         D["no_ranks"] = D.shown   # a run with no ranks in: the two are one number
         if ranks:
             # (Dec 28 2026, Opus's check) the number this same run would have shown with the ranks off, saved beside the shown one in the run log
-            # (snapshot field 11), so the consensus can be graded on fresh weeks against the number it replaced. It never reaches the page
+            # (snapshot field 11), so the consensus can be graded on fresh weeks against the number it replaced. Since Jan 1 2027 it isn't saved (Fable's check 40): nothing of the experts' belongs in a public file
             try:
                 m0, _ = MX.pick_model(team, False)
                 D0 = MX.shown(test, lines, {}, m0, BLEND)
@@ -877,9 +877,7 @@ def snapshot(doc, todo, sl=None, mx=None):
     import wx
     WXD = doc.get("wx")   # (Dec 23) the shown number in the log has the weather in it, as the page's has; the percents go in the snapshot too, so either can be graded
     wxf = lambda r: wx.of(WXD, (S.get(r.sid) or [None] * 6)[3], r.position)
-    n0 = lambda r: getattr(r, "no_ranks", r.shown)   # (Dec 28) field 11: the shown number with the consensus ranks off, same weather (build_mix)
-    SH = {} if mx is None else {r.sid: [round(float(r.shown) * wxf(r), 2), None if pd.isna(r.consensus) else 1,
-                                        None if pd.isna(n0(r)) else round(float(n0(r)) * wxf(r), 2)] for r in mx.itertuples()}
+    SH = {} if mx is None else {r.sid: [round(float(r.shown) * wxf(r), 2), None if pd.isna(r.consensus) else 1, None] for r in mx.itertuples()}
     # (patch 106, Gemini) late_out players too: Sleeper's feed has dropped them and they have no projection of ours, so
     # without a row here Streamers' "If he sits" would fall back to the depth chart's morning status (Questionable)
     for sid in set(doc["p"]) | set(S) | set(doc.get("late_out") or []):
@@ -890,7 +888,7 @@ def snapshot(doc, todo, sl=None, mx=None):
         # Williams after the inactives). Else the projections feed's copy, as before.
         st = SL_STATUS_SID.get(sid, s_[2]) if SL_STATUS_SID else s_[2]   # (Gemini) absent from the file (e.g. a FB): keep the feed's
         rows[sid] = [o[0], o[1] if len(o) > 1 else None, s_[0], s_[1], st, s_[3], s_[4], s_[5]]
-        if mx is not None:   # (Dec 22) fields 9-10: the shown number (mix.py, full PPR) and whether the experts' rank was in it, for the scorecard; (Dec 28) field 11
+        if mx is not None:   # (Dec 22) fields 9-10: the shown number (mix.py, full PPR) and whether the experts' rank was in it, for the scorecard; field 11 is left blank (below)
             rows[sid] += SH.get(sid, [None, None, None])
     d = os.path.join(os.path.dirname(OUT), "projlog")
     os.makedirs(d, exist_ok=True)
@@ -898,12 +896,16 @@ def snapshot(doc, todo, sl=None, mx=None):
     log = json.load(open(f)) if os.path.exists(f) else {"season": doc["season"], "week": doc["week"], "blend": doc["blend"],
                                                           "fields": ["ours_ppr", "ours_qb6", "sleeper_ppr", "sleeper_qb6", "status", "team", "pos"], "snaps": []}
     # (Dec 20) older snapshots in the same file keep 7 fields; the scorecard reads the 8th only when it's there
-    log["fields"] = ["ours_ppr", "ours_qb6", "sleeper_ppr", "sleeper_qb6", "status", "team", "pos", "sleeper_pass_int", "shown_ppr", "ranks_in", "shown_no_ranks_ppr"]
+    log["fields"] = ["ours_ppr", "ours_qb6", "sleeper_ppr", "sleeper_qb6", "status", "team", "pos", "sleeper_pass_int", "shown_ppr", "ranks_in", "blank"]
     # (Jan 1 2027, Fable's check 37) field 10 was the consensus' points until today: the rank put through one falling curve (mix.py), so anyone could turn it back into the rank. It says only whether there was one
     for sn in log["snaps"]:
         for r in sn["p"].values():
             if len(r) > 9 and r[9] is not None:
                 r[9] = 1
+                if r[0] is None:   # (check 39) nor with Sleeper's number beside it: a man we don't project ourselves gets the number without the ranks, as he does from this day on (mix.shown)
+                    r[8], r[9] = (r[10] if len(r) > 10 else None), None
+            if len(r) > 10:   # (check 40) kept Dec 28 to Jan 1, not since
+                r[10] = None
     # (Dec 20, Fable review 5) which model made this run: its training window (N1) and commit; (Dec 28) and which fitted mix, so January can
     # grade the Dec 22, Dec 24 and Dec 28 versions apart (the live scorecard counts them as one "New mix")
     model = {"first_train": FIRST_TRAIN, "sha": (os.environ.get("GITHUB_SHA") or "")[:7] or None, "mix": (doc.get("mix") or {}).get("form")}
