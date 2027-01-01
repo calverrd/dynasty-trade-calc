@@ -11,6 +11,16 @@
 
 ## Handoff Log
 
+### Jan 1, 3:44 PM — Opus 5.6 (builder): firsts in Max PF leagues, check 42 worked in, GitHub's checks green
+
+- **GitHub's Site checks on main 1f1bc2be: all 8 jobs pass.**
+- **J162** (`league-odds`, `scripts/backtests/maxpf_first/`; plan and code 40080619, result f69a4ad0, run once): this year's first by its chances in leagues that draft by lowest Max PF. All four looks pass, 5 of 5 seasons: 22.8% closer than today's price after Weeks 4 to 12 and 9.4% after Weeks 1 to 3 (1,474 finished league seasons of 10 to 14 teams, 2021-2025), 18.2% and 9.0% with divisions or 15 to 32 teams (258). Built in 3e826337 (N350), held for September 2027.
+- **Found on the way:** the playoff card's own chance of the 1.01 in such a league was far too sure (said 81%, happened 55%; now 81% and 78%; a reading on the same 1,474). The live page has the old guess; it shows only while a regular season is on.
+- **Fable's check 42 worked in** (f8615a53; redraft `guide-editions` f7071c9): more divisions than playoff places, a weak division winner's first priced by the slot it really gets, a reseeded bracket and a two-week final tested. `switch-two` 1a692e08: check_facts knows J160's tested records.
+- J161 (a title chance that runs true, 9c465f93) is filed; its leagues are still being read. The title chance isn't shown anywhere before the playoffs; ACCURACY.md said it was, put right.
+- Clean copies pushed: backup/one-engine 67cebae1, backup/first-by-chance 575dc95d, backup/league-odds a904d722.
+- Tests: league-odds page batch 16 of 16 (check_firsts 94 over its parts, check_odds 58), quick 20 of 20; 10 planted faults on Max PF, all caught. Fable's check 43 is out.
+- Files: index.html, METHODS, NOTES, NUMBERS, tests/site/check_firsts.mjs, scripts/backtests/{maxpf_first,big_leagues/slots.mjs,playoff_odds/po_core.mjs} (league-odds); REGISTER, JANUARY_PLAN (switch-two); ACCURACY, this board.
 ### Jan 1, 2:30 PM — Opus 5.6 (builder): the log column is live, J158 and J159 built in, the quarterback tags, check 42 out
 
 - **Pushed on the owner's word (2:22 PM): `log-column` is main 1f1bc2be.** The saved projection log keeps one number a man. Fable: READY (check 41). The live page, `data/proj.json` and the log are the ones pushed, byte for byte. The owner left one smaller point as it is.
