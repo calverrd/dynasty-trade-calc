@@ -17,5 +17,6 @@ ok("January's file: 3, 4 and 5 weeks left each read their own table, 2 has none"
 ok("the builder's own lookup says the same", jan.look.every(([L, p]) => (K.jan(L) && L > 1 ? JSON.stringify(p) === JSON.stringify(at(jan, L).p) : p === null)), jan.look);
 ok('comparisons come from one week either side: 3 weeks left holds rows of 2, and 4 does not', jan.pos.RB['3'].n === 900 && jan.pos.RB['4'].n === 900 && share(jan, '3', 12)[5] > 0 && share(jan, '4', 12)[5] === 0, [share(jan, '3', 12), share(jan, '4', 12)]);
 ok('one week left, a season that is over, a man with 2 games: no bar', at(jan, 1) === null && at(live, 1) === null && run(live)('RB', A(12), { season: 2026, weeks: 12, final: true }, 12) === null && run(live)('RB', { ...A(12), g: 2 }, F(6), 12) === null);
+ok("a man out three weeks: odds 'once he is playing again' only where a man who plays has a bar", weeks.every(L => { const gone = d => run(d)('RB', A(12), F(L), 18 - L - 3); return !!(gone(jan) || {}).out === !!K.jan(L) && (!live.bands['2-5'] || (gone(live) || {}).out === true); }));
 ok('the seasons it names are the file\'s', /\$\{String\(FR\.seasons \|\| ''\)\.replace\('-', '–'\)\}/.test(src) && !/\(2016–2025\) whose role/.test(src));
 console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
