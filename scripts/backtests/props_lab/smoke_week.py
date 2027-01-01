@@ -3,7 +3,7 @@
 
 Prop-implied points (median over books) for every player in data/propslog/<season>-w<week>.json.gz, matched to Sleeper
 ids by name (accents, punctuation and suffixes dropped; a name shared by two players is settled by position and the
-game's teams), then compared with that week's data/proj.json (ours, PPR) and data/ecrlog (FantasyPros' projected
+game's teams), then compared with that week's data/proj.json (ours, PPR) and, if there is a private copy (ECR_DIR), FantasyPros' (projected
 points). A comparison of levels only: nothing here is graded against results.
 usage: python3 -I smoke_week.py REPO IDS_CSV SEASON WEEK OUT_FILE
 """
@@ -53,7 +53,7 @@ if miss: say("  not found: " + ", ".join(shown.get(m, m) for m in sorted(miss)[:
 proj = json.load(open(os.path.join(REPO, "data/proj.json")))
 ours = proj["p"] if proj.get("season") == SEASON and proj.get("week") == WEEK else {}
 ecr = {}
-ef = os.path.join(REPO, f"data/ecrlog/{SEASON}-w{WEEK}.json")
+ef = os.path.join(os.environ.get("ECR_DIR", ""), f"{SEASON}-w{WEEK}.json")   # the public log of them came out Jan 1 2027; a private copy, or none
 if os.path.exists(ef):
     E = json.load(open(ef)); cols = E.get("cols_logged") or E["cols"]
     for v in E["rows"].values():
@@ -64,7 +64,7 @@ if os.path.exists(kf):
         for tm, v in (sn.get("t") or {}).items():
             if v[0] is not None: ours_k[TF.get(tm, tm)] = v[0]
 say(f"data/proj.json: {'Week ' + str(proj.get('week')) if ours else 'not this week'} ({len(ours)} players); K: our kicker numbers for {len(ours_k)} teams "
-    f"(data/projlog K / D/ST log); data/ecrlog: {len(ecr)} rows")
+    f"(data/projlog K / D/ST log); FantasyPros: {len(ecr)} rows")
 
 out = []
 for pl, (sid, pos, fp, team) in match.items():

@@ -73,6 +73,11 @@ jobs:
         if: ${{ !cancelled() }}
         run: python3 tests/site/check_facts.py
 
+      # (Jan 1 2027, owner) the experts' ranks are read for the projections and never saved: nothing under data/ may hold one
+      - name: No expert's rank in the public data
+        if: ${{ !cancelled() }}
+        run: python3 tests/proj/test_fetch_fp_ecr.py
+
       # (Dec 24) every library a job installs has its version named, so a release can't move a number or stop a Sunday build
       - name: Library versions
         if: ${{ !cancelled() }}

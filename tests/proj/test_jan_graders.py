@@ -22,8 +22,9 @@ class Fixture:
     """Two games in Week 15 (AAA @ BBB Sunday 1pm ET, CCC @ DDD Sunday 4:25pm ET); one WR per team plus one QB."""
     def __init__(self):
         self.repo, self.raw = tempfile.mkdtemp(), tempfile.mkdtemp()
-        for d in ("projlog", "propslog", "ecrlog", "weatherlog"):
+        for d in ("projlog", "propslog", "weatherlog"):
             os.makedirs(os.path.join(self.repo, "data", d))
+        os.makedirs(os.path.join(self.raw, "ecr"))
         self.players = [  # sid, gsis, fp, name, pos, team, actual
             ("1", "00-1", "901", "Alpha One", "WR", "AAA", 15.0), ("2", "00-2", "902", "Bravo Two", "WR", "BBB", 8.0),
             ("3", "00-3", "903", "Charlie Three", "WR", "CCC", 12.0), ("4", "00-4", "904", "Delta Four", "WR", "DDD", 3.0),
@@ -72,7 +73,7 @@ class Fixture:
     def ecr(self):
         cols = ["pos", "team", "name", "fp_id", "rank", "ecr", "sd", "best", "worst", "proj_pts"]
         rows = {f"{p}|{f}": [p, t, n, f, 1, 1.0, 0, 1, 1, a] for s, g, f, n, p, t, a in self.players}
-        json.dump({"season": 2026, "week": 15, "cols_logged": cols, "rows": rows}, open(os.path.join(self.repo, "data", "ecrlog", "2026-w15.json"), "w"))
+        json.dump({"season": 2026, "week": 15, "cols_logged": cols, "rows": rows}, open(os.path.join(self.raw, "ecr", "2026-w15.json"), "w"))
 
     def close(self):
         shutil.rmtree(self.repo, ignore_errors=True); shutil.rmtree(self.raw, ignore_errors=True)
@@ -119,7 +120,7 @@ class TestGradeProps(unittest.TestCase):
 
     def test_missing_props_and_ecr_files(self):
         os.remove(os.path.join(self.F.repo, "data", "propslog", "2026-w15.json.gz"))
-        os.remove(os.path.join(self.F.repo, "data", "ecrlog", "2026-w15.json"))
+        os.remove(os.path.join(self.F.raw, "ecr", "2026-w15.json"))
         D, notes = self.rows()
         self.assertEqual(len(D), 5); self.assertTrue(D.props.isna().all() and D.ecr.isna().all()); self.assertFalse(notes[15]["file"])
 

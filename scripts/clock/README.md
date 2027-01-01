@@ -50,7 +50,7 @@ times of every job but the news:
 | 96 | 15 / 31 | 7 / 17 / 23 |
 
 48 it is: 96 saves about seven minutes in the middle and doubles the load. This is a guess built on delays between neighbouring lines. What it can't show is whether GitHub treats 48 lines of one
-file as it treats one or two; that is what the first days are for. The made-up GitHub also makes the jobs that were on time (stats-refresh, weather-shadow, ecrlog) late, so its first row is worse than the week was.
+file as it treats one or two; that is what the first days are for. The made-up GitHub also makes the jobs that were on time (stats-refresh, weather-shadow and the experts' log that ran until Jan 1 2027) late, so its first row is worse than the week was.
 
 ## Pass rule
 `python3 scripts/clock/clock.py report 3`, twelve hours or more after the first three full days (UTC) with the clock on main; it refuses days the clock wasn't there for, and prints pass or fail for
