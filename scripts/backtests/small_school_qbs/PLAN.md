@@ -21,3 +21,15 @@ Nothing here reads a result of 2024-2026 (the run stops if one is there).
 
 ## Amendment 1 (Jan 1 2027, before any result was seen)
 The first run (commit d9545998) stopped at its own check that the code is the tab's: it asked for the tab's error at 20+ (0.3296) and got 0.3295. The tab's figure was printed with three marks; with nine, a man's 20+ is also held under his 18+, which moves it by 0.0001. The check now fits the same three marks. It printed that one number, today's own, and nothing of the filled shares; the rule and the inputs are as filed.
+
+## Result (Jan 1 2027, once, commit 76627f77; out/lab.txt)
+150 drafted quarterbacks of 2011-2023, each class held out, best season of Years 1-3; log loss, filled less blank, full-sample point differences; the bracket is the 90% range over 20,000 redraws of whole classes.
+
+| | Difference |
+|---|---|
+| Every mark, 10 to 26 (0.3189 today) | +0.0027 [-0.0011, +0.0081], better in 7 of 13 classes |
+| 20+ (0.3295 today) | +0.0030 |
+| Forward, 2016-2023, every mark | +0.0034 |
+
+**By the rule they stay on the middle passer's until the class of 2024 is in.** Nearly all of it is one man: Trey Lance's 20+ goes from 55% to 71%, and he never got there. Wentz goes the right way (58% to 64%), the other six move by 2 points or fewer. So the sentence above, that it "can hardly fail by much", was wrong: with 30 hits among 150 men, one first-round miss is enough.
+This doesn't show that the real numbers are worse numbers. It shows that eight men can't settle it, and the rule was filed so that a number doesn't go in on my say. Quarterbacks of 2024-2027 would move by 0.3 points on average and 3.6 at most (Mellott aside, only through the fit). With the class of 2024 in, the same file is run again, once, by the same rule (`LAST = 2024`).
