@@ -19,6 +19,7 @@ take at least 0.03 off the squared error to be worth more numbers in the morning
 - **By itself it is about as good as our own model.** 18,381 games: the better of two startable men higher 62.5 times in 100, our model 62.8, Sleeper 63.8. It misses by less on average (4.83 points a game, ours 5.02, Sleeper 4.75) and orders quarterbacks better than ours (59.2 to 58.3); backs, receivers and tight ends a little worse.
 - **In the live mix it adds next to nothing:** -0.027 [95% -0.058, -0.003] on the squared error, under the 0.03 line; startable pairs 62.7 and 62.7 in 100. With ESPN in, as the page may be from September: -0.007 [-0.026, +0.008]. Its targets, carries, throws and touchdowns beside its points make it worse (+0.026), at tight end by 0.171.
 - **Running backs, where the page is only level with Sleeper, get nothing:** +0.000.
+- On the same pairs for all five (our 18,381 games): step by step 62.6, our model 62.8, Sleeper 63.8, the live mix 64.3, and the mix with the steps in it 64.3.
 - **Why, most likely:** Sleeper's feed is a stat line (targets, carries, yards, touchdowns) and the live mix has read all of it since Dec 22. The steps are in the number already; ours are made from the same past games our model reads, so they say nothing new. ESPN's points helped because they are somebody else's judgment; ESPN's stat lines added nothing either (J153).
 
 **Not tried:** the starting quarterback's own passing behind a receiver's yards; a role change a coach announced; a second set of hand-set numbers. None is promised anything here.

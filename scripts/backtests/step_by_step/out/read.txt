@@ -1,4 +1,4 @@
-stamp: plan step_by_step/PLAN.md sha256 eb61b51a0ea7, NOT COMMITTED; script sha256 a9155f9d5251 (not committed as run); run started 2027-01-01T17:48:15-06:00
+stamp: plan step_by_step/PLAN.md sha256 2efd45b24806, commit 6cc15519 at 2027-01-01T17:48:39-06:00; script sha256 75abac7f06bd (not committed as run); run started 2027-01-01T17:50:16-06:00
 By itself, 2018-2021, the 18381 games our own model has a number for. Average miss in points, then the better of two startable men higher
   QB  (1829): our model 6.40, step by step 6.27, Sleeper 6.30 | 58.3, 59.2, 60.2 of 100 (13997 pairs)
   RB  (4636): our model 5.23, step by step 5.13, Sleeper 4.89 | 64.8, 64.4, 66.7 of 100 (55137 pairs)
@@ -13,3 +13,4 @@ In the live mix, all 19370 games of 2018-2021, squared error (fits on 2022-2025)
   all: now 39.82, + -0.027, ++ +0.026 | with ESPN in 39.42, + -0.007, ++ +0.049
   now+ against now: -0.027 [95% -0.058, -0.003], lower in 4 of 4 seasons; pairs {'now+': np.float64(62.7), 'now': np.float64(62.7)}
   espn+ against espn: -0.007 [95% -0.026, +0.008], lower in 3 of 4 seasons; pairs {'espn+': np.float64(62.6), 'espn': np.float64(62.6)}
+The same pairs for all five, games our own model has a number for: QB ours 58.5, steps 59.3, sl 60.3, now 60.0, now+ 59.9; RB ours 64.9, steps 64.5, sl 66.8, now 67.5, now+ 67.5; WR ours 62.3, steps 62.2, sl 62.7, now 63.2, now+ 63.2; TE ours 63.0, steps 61.7, sl 64.0, now 64.3, now+ 64.4; all ours 62.8, steps 62.6, sl 63.8, now 64.3, now+ 64.3
