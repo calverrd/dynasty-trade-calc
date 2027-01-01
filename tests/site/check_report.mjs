@@ -219,12 +219,12 @@ async function runPass2Fixtures(browser, baseUrl) {
   const doubtfulCard = page.locator('article', { hasText: 'Fixture Doubtful Riser' }).first();
   assert.doesNotMatch(await doubtfulCard.innerText(), /Expect/i, 'Doubtful mover should hide Expect next (HURT)');
 
-  // (Dec 23) a riser with no note has no tag, however few points he's expected to score (WATCH under 8 until the accuracy list, Dec 31 2026). Both looks
+  // a riser with no note has Scout's tag: BUY however few points he's expected to score, never WATCH (the accuracy list and Fable, Dec 31 2026). Both looks
   const tagsNow = () => page.evaluate(() => Object.fromEntries(['Fixture Small Riser', 'Fixture Unnoted Riser', 'Fixture Cheap Riser'].map((n) => {
     const a = [...document.querySelectorAll('article')].find((x) => x.textContent.includes(n)); return [n, a ? [...a.querySelectorAll('.n-tag, .pill')].map((t) => t.textContent.trim()).filter((t) => /^[A-Z][A-Z -]+$/.test(t)) : null]; })));
   const all = page.locator('[data-open="mvup"]').first();
   if (await all.count()) await all.click();
-  assert.deepEqual(await tagsNow(), { 'Fixture Small Riser': [], 'Fixture Unnoted Riser': [], 'Fixture Cheap Riser': ['BUY'] }, 'a small riser with no note has no WATCH');
+  assert.deepEqual(await tagsNow(), { 'Fixture Small Riser': ['BUY'], 'Fixture Unnoted Riser': ['BUY'], 'Fixture Cheap Riser': ['BUY'] }, 'a small riser with no note reads BUY, as on Scout');
 
   // Position toggle filters Movers cleanly
   await page.locator('[data-pos="TE"]').first().click();
