@@ -1,0 +1,24 @@
+J129. Drafted players, classes 2011-2023: 1019 (WR 414, RB 272, TE 183, QB 150); results: best two of Years 1-3 averaged (QB best one)
+Breakout Score rebuilt from the box scores: 386 of 414 receivers, rank correlation with the site's own 0.997
+places moved, of 100, by another credit: 0.0: 12.2, 0.055: 7.3, 0.3: 6.8
+conferences: 15 known players right; {'SEC': 218, 'Big Ten': 140, 'ACC': 131, 'Pac-12': 128, 'Big 12': 104, 'below FBS': 63, 'American': 49, 'Mountain West': 43, 'C-USA': 38, 'MAC': 26, 'Notre Dame': 22, 'Sun Belt': 17, 'WAC': 15, 'Big East': 14, 'no conference': 11}
+below FBS though a big-school season is on file: ['Ben DiNucci, Pittsburgh Panthers', 'Chris Oladokun, South Florida Bulls', 'Tyreek Hill, Oklahoma State Cowboys']
+school on the draft file and last school in the box scores differ for 10: [('Dorial Green-Beckham', 2015, 'Oklahoma', 'Missouri Tigers'), ('Tyreek Hill', 2016, 'West Alabama', 'Oklahoma State Cowboys'), ('Richie James', 2018, 'Middle Tenn. St.', 'Middle Tennessee Blue Raiders'), ('Marcus Green', 2019, 'La-Monroe', 'Louisiana Monroe Warhawks'), ('Bryce Brown', 2012, 'Kansas St.', 'Tennessee Volunteers'), ('Aaron Jones', 2017, 'Texas-El Paso', 'UTEP Miners'), ("Ke'Shawn Vaughn", 2020, 'Illinois', 'Vanderbilt Commodores'), ('David Morgan', 2016, 'Texas-San Antonio', 'UTSA Roadrunners'), ('Ben DiNucci', 2020, 'James Madison', 'Pittsburgh Panthers'), ('Chris Oladokun', 2022, 'South Dakota St.', 'South Florida Bulls')]
+signals: sec 0.00 to 1.00, big2 0.00 to 1.00, conf -4.91 to 12.55, team -20.24 to 28.84, sched -6.30 to 13.01, talent 0.00 to 1.00
+signals with each other (rank):
+         sec  big2  conf  team  sched  talent
+sec     1.00  0.71  0.71  0.34   0.45    0.48
+big2    0.71  1.00  0.60  0.37   0.43    0.49
+conf    0.71  0.60  1.00  0.60   0.80    0.70
+team    0.34  0.37  0.60  1.00   0.60    0.74
+sched   0.45  0.43  0.80  0.60   1.00    0.72
+talent  0.48  0.49  0.70  0.74   0.72    1.00
+the largest of six leans by luck, 97.5th percentile: odds 2.81, points 2.75
+made-up results, conf: an effect of +0.00 on the odds (x1.00 a step of one spread) and +0.00 spreads of points: passes 1% and 3% of 300
+made-up results, conf: an effect of +0.20 on the odds (x1.22 a step of one spread) and +0.07 spreads of points: passes 15% and 12% of 60
+made-up results, conf: an effect of +0.40 on the odds (x1.49 a step of one spread) and +0.13 spreads of points: passes 58% and 88% of 60
+made-up results, conf: an effect of +0.60 on the odds (x1.82 a step of one spread) and +0.20 spreads of points: passes 87% and 100% of 60
+made-up results, talent: an effect of +0.40 on the odds (x1.49 a step of one spread) and +0.13 spreads of points: passes 75% and 87% of 60
+made-up results, team: an effect of -0.40 on the odds (x0.67 a step of one spread) and -0.13 spreads of points: passes 73% and 93% of 60
+made-up points that follow the score without any credit: the test reads -0.0582 [-0.0956, -0.0259], 12 of 13
+self-test fine
