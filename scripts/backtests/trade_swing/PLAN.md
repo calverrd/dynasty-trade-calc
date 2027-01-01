@@ -1,4 +1,4 @@
-# J147: is the playoff swing of a trade the right size? (a reading)
+# J147: how far should the lineup move a team's playoff odds? (a reading; it was filed as "the playoff swing of a trade", which it doesn't measure: J148 does)
 
 Filed Jan 1 2027 with its code, before the run. Builder: Opus 5.6. The owner, Dec 31: "If we left other things around it untested, test those things."
 
