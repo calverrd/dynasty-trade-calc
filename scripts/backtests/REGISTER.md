@@ -631,6 +631,7 @@ those looks are counted there.
   4.72 for the season average. This dataset has used 5 of its 8 looks for 2026.
 - **Jan 1 2027, J141, the projections heard (`next_number/PLAN.md`; filed with its code before the run; 2 looks, scored in 2026 and counted in 2027):** the number is made from past stats alone. New = today's points a game moved toward his projection for one game, a line a position, by earlier seasons. 2019-2025 graded, 2026 not loaded.
   - **Result (one run; out/run.txt): both pass.** Known on Tuesday (the game just played) 4.034 -> 3.953, -0.081 [97.5% -0.117, -0.046], 6 of 7 seasons; known by Sunday (the coming game, graded after it) -0.096 [-0.140, -0.056], 6 of 7. Not the men with a projection being the ones who lasted: against a constant alone -0.073 [-0.108, -0.043]. Uneven: 2021 +0.035, 2024 and 2025 -0.055 and -0.049. Ships nothing; one exam on 2026 in January (`lab.py --jan`, 0.040 or more; a real gain passes 73 in 100, none 27). No other form, reach-back or floor on these rows.
+- **Jan 1 2027, J142, the projections, the experts' ranks, or both (`rest_ranks/PLAN.md`; filed with its code before the run; 2 looks, counted in 2027):** does the projection still help the redraft site's number beside the ranks, and do the ranks still help beside the projection? Injury tags in on every side. 2021-2025 graded (the ranks' archive starts in October 2020), 2026 not loaded.
 
 ## Waiver order (its own dataset; section started Dec 21 2026)
 - Earlier: P14's games / (games + 1) discount (Dec 6); the Strong role and fluke tags (brief 41, J10).
