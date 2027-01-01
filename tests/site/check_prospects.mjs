@@ -35,6 +35,7 @@
 //      the card's board line finds every board nickname; the hub's and the page's nickname lists match
 //      scripts/predraft/sync_boards.py ALIAS (read by Python from the module itself)
 //  11. the page writes nothing to localStorage but its edits and sub-tab; no page errors on any load
+//  0. (Dec 31) with 2.0 on (model-facts.js) the page is the cards (check_prospects_beta.mjs tests them) and the list of 1 to 9, 11 and 12 is out of sight: those are left out, and the hub's part runs on the cards
 //  12. past classes and the new columns (Dec 20, owner): the class menu lists every class the model files hold; each
 //      class shows exactly its drafted rows, with the file's own odds at the real pick (bar segments), tier, pick, the
 //      best-two file's number and the Result from the file's outcome fields (TE: 12+ is "safe", 17+ "up"); filters,
@@ -44,7 +45,7 @@
 //      past cards inside the screen
 // Usage: PW_MODULE=<playwright> [CHROME_PATH=<chrome>] OFFLINE=1 [TW_CSS=<tailwind css>] node tests/site/check_prospects.mjs [repo root]
 import http from 'http'; import fs from 'fs'; import path from 'path'; import { pathToFileURL } from 'url'; import { execFileSync } from 'child_process';
-import { buildLeague } from './fixture.mjs';
+import { buildLeague } from './fixture.mjs'; import mf from './facts.mjs';
 
 const ROOT = path.resolve(process.argv[2] || '.'), PORT = +(process.env.PORT || 8796);
 const { chromium } = await import(process.env.PW_MODULE || 'playwright');
@@ -92,10 +93,10 @@ async function openPage({ width = 1280, seed = null, ovr = {}, label = '' } = {}
   await sleep(600);
   return { ctx, pg, ev, J };
 }
-const SEASON = disk('data/predraft-wr.json').current.season;
+const SEASON = disk('data/predraft-wr.json').current.season, TWO = mf.set('prospect') === 'two';
 
 // ================================================================ 1-3. formulas, caps, shape guard
-{
+if (!TWO) {
   const tePath = 'data/predraft-te.json', teDisk = disk(tePath);
   const scaled = M => ['safe', 'up'].every(k => M.calib && M.calib[k] && Array.isArray(M.calib[k].mu));
   const strip = d => { const c = JSON.parse(JSON.stringify(d)); ['safe', 'up'].forEach(k => { delete c.model.calib[k].mu; delete c.model.calib[k].sd; delete c.model.calib[k].impute; }); return c; };
@@ -181,7 +182,7 @@ const SEASON = disk('data/predraft-wr.json').current.season;
 }
 
 // ================================================================ 8. the counts wait for the model files (the WR file held back)
-{
+if (!TWO) {
   OVR = { '/data/predraft-wr.json': 'hold' };
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } }), pg = await ctx.newPage();
   pg.on('pageerror', e => errs.push(`slow file: ${String(e.message || e).slice(0, 200)}`));
@@ -198,7 +199,15 @@ const SEASON = disk('data/predraft-wr.json').current.season;
 
 // ================================================================ 4-6, 8, 11. the page at 1280
 let PROS = [], HIST = {};
-{
+if (TWO) for (const width of [1280, 390]) {
+  const { ctx, pg, J } = await openPage({ width, label: `2.0 ${width}` });
+  await pg.waitForSelector('#btRows tr.bt-row'); const seen = await pg.evaluate(() => { const on = s => [...document.querySelectorAll(s)].filter(e => e.offsetParent !== null).length; return { cards: on('#btRows tr.bt-row'), list: on('#rows tr') + on('.pos-btn') + on('#tierTbl'), tabs: on('button[data-prsub]'), player: on('[data-btcard]'), sub: document.getElementById('prNlSub')?.textContent || '' }; });
+  ok(`2.0 on, ${width}: the page opens on the cards (${seen.cards}); the older list, its filters, its tier table and the sub-tabs are out of sight`, seen.cards >= 12 && !seen.list && !seen.tabs && /tier and odds from Prospects 2\.0/.test(seen.sub), JSON.stringify(seen));
+  await pg.click('#btRows [data-bt]'); await sleep(200); ok(`2.0 on, ${width}: on its own, outside the hub, a card offers no player card`, !(await pg.$('[data-btcard]')));
+  if (width === 1280) { PROS = await J(`D.pros.map(p => ({ name: p.n, pos: p.pos, yr: p.yr, hit: p.hit, second: p.second, tier: p.mtier, why: p.why }))`); }
+  await ctx.close();
+}
+if (!TWO) {
   const { ctx, pg, ev, J } = await openPage({ label: 'page 1280' });
   const LS0 = await J('Object.keys(localStorage).sort()');
   PROS = await J(`D.pros.map(p => ({ name: p.n, pos: p.pos, yr: p.yr, hit: p.hit, second: p.second, tier: p.mtier, why: p.why }))`);
@@ -331,16 +340,16 @@ let PROS = [], HIST = {};
   // the single-row reset, then Reset all with two edits
   await pg.click(`[data-reset="${B.n}"]`); await sleep(200);
   ok('the single-row reset puts the file\'s odds back', await J(`(() => { const p = byName(${JSON.stringify(B.n)}); return p.dcSrc === 'proj' && p.hit === ${B.hit} && !Object.keys(OV).length; })()`));
-  await ev(`OV[okey(byName(${JSON.stringify(A.n)}))] = 90; OV[okey(byName(${JSON.stringify(B.n)}))] = 91; saveOV(); render()`); await pg.fill('#search', ''); await sleep(200);
+  await ev(`putPick(okey(byName(${JSON.stringify(A.n)})), 90); putPick(okey(byName(${JSON.stringify(B.n)})), 91); render()`); await pg.fill('#search', ''); await sleep(200);
   ok('Reset all shows the edit count', (await J(`document.getElementById('resetAll').textContent`)).includes('(2)'));
   await pg.click('#resetAll'); await sleep(200);
   ok('Reset all clears every edit', await J(`!Object.keys(OV).length && document.getElementById('resetAll').hidden && JSON.parse(localStorage.getItem(OV_KEY)).season === ${SEASON}`));
   // 6. kept across a reload
-  await ev(`OV[okey(byName(${JSON.stringify(B.n)}))] = 77; saveOV()`);
+  await ev(`putPick(okey(byName(${JSON.stringify(B.n)})), 77)`);
   await pg.reload(); await css(pg);
   await pg.waitForFunction(() => { try { return window.__ev('PM_SETTLED'); } catch (e) { return false; } }, null, { timeout: 20000 }); await sleep(200);
   ok('an edit is kept across a reload', await J(`(() => { const p = byName(${JSON.stringify(B.n)}); return p.dcSrc === 'edit' && p.dcPick === 77; })()`));
-  await ev(`OV = {}; saveOV()`);
+  await ev(`change(() => { OV = {}; })`);
   const LS1 = await J('Object.keys(localStorage).sort()');
   const extra = LS1.filter(k => !LS0.includes(k) && !['dtc_pros_pick_v1', 'dtc_prsub'].includes(k));
   ok('the page writes only its edits and sub-tab to localStorage', !extra.length, extra.join(', '));
@@ -359,7 +368,7 @@ let PROS = [], HIST = {};
 }
 
 // ================================================================ 7. injected states
-{
+if (!TWO) {
   // a draft file for this class: the first 70 board prospects picked in board order, one under the board's nickname
   const rows = [];
   for (const pos of ['WR', 'RB', 'TE', 'QB']) { const d = disk(`data/predraft-${pos.toLowerCase()}.json`), ix = k => d.fields.indexOf(k); d.rows.forEach(r => { if (r[ix('yr')] === SEASON && r[ix('st')] === 'proj' && r[ix('bd')]) rows.push({ n: r[ix('n')], pos, bd: r[ix('bd')] }); }); }
@@ -367,7 +376,7 @@ let PROS = [], HIST = {};
   const nick = rows.find(r => r.n === 'Daylan Smothers');
   const pickList = rows.slice(0, 70).filter(r => r !== nick); if (nick) pickList.push(nick);
   pickList.splice(2, 0, { n: 'Made Up Receiver', pos: 'WR', offBoard: true });   // (Dec 14, Gemini) a real draft takes some players no board lists
-  const picks = {}; pickList.forEach((r, i) => { picks[`${nnDraft(r === nick ? 'Hollywood Smothers' : r.n)}|${r.pos}`] = { pick: i + 1, rd: Math.ceil((i + 1) / 32) }; });
+  const picks = {}; pickList.forEach((r, i) => { picks[`${nnDraft(r === nick ? 'Hollywood Smothers' : r.n)}|${r.pos}`] = { pick: i + 1, rd: Math.ceil((i + 1) / 11) }; });   // (Dec 30) rounds of 11, so the file has all seven: one without a Round 7 pick was saved partway, and nobody in it is "undrafted" yet (check_draft_live.mjs)
   const wrOrder = pickList.map((r, i) => [r, i + 1]).filter(([r]) => r.pos === 'WR'), wantRank = Object.fromEntries(wrOrder.filter(([r]) => !r.offBoard).map(([r], i) => [r.n, wrOrder.findIndex(([x]) => x === r) + 1]));
   const draft = { season: SEASON, updatedAt: 'test', picks };
   const dp = await openPage({ ovr: { '/draft_latest.json': JSON.stringify(draft) }, label: 'draft file' });
@@ -394,10 +403,11 @@ let PROS = [], HIST = {};
 // ================================================================ 7b. after the draft, with the builders' own files
 // (Dec 14, Gemini's v2.1 review) tests/site/fixtures/postdraft/ holds what wr_model.py, rbte_model.py, qb_model.py and
 // b2s_proj.py wrote for a made-up draft (make_postdraft.py): drafted rows only, no board ranks, the draft's spelling
-{
+if (!TWO) {
   const FX = path.join(ROOT, 'tests/site/fixtures/postdraft'), fx = f => fs.readFileSync(path.join(FX, f), 'utf8'), fxDraft = JSON.parse(fx('draft_latest.json'));
   ok(`the post-draft fixture is for this class (${fxDraft.season}; when the class changes, rebuild it with tests/site/fixtures/make_postdraft.py)`, fxDraft.season === SEASON);
-  const ovr = { '/draft_latest.json': fx('draft_latest.json') };
+  for (const v of Object.values(fxDraft.picks)) v.rd = Math.ceil(v.pick / 10);   // (Dec 30) the made-up draft ends at pick 64: spread over all seven rounds, so the file reads as a finished one
+  const ovr = { '/draft_latest.json': JSON.stringify(fxDraft) };
   for (const k of ['wr', 'rb', 'te', 'qb', 'b2s']) ovr[`/data/predraft-${k}.json`] = fx(`predraft-${k}.json`);
   // the board-added players, from the repo's own board files and hand list (the page's two sources)
   const hand = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, 'prospects.html'), 'utf8').match(/const D = (\{.*?\});\n/s)[1]).pros.map(p => `${nnDraft(p.n)}|${p.pos}`));
@@ -433,16 +443,16 @@ let PROS = [], HIST = {};
 }
 
 // ================================================================ 9. phones
-{
+if (!TWO) {
   const { ctx, pg, ev, J } = await openPage({ width: 390, label: 'page 390' });
   const P1 = await J(`({ shown: st.shown.length, sw: document.documentElement.scrollWidth, disp: getComputedStyle(document.querySelector('#rows > tr')).display })`);
   ok(`phones: 25 cards a page, nothing scrolls sideways (${P1.sw}px)`, P1.shown === 25 && P1.sw <= 390 && P1.disp !== 'table-row', JSON.stringify(P1));
   const w = await J(`D.pros.find(p => p.pos === 'WR' && p.dcSrc === 'proj').n`);
   // (Dec 14) his card must be on the page: at pick 120 he can sort past the first 25 cards (it did after the Dec 14 regrade)
-  await ev(`OV[okey(byName(${JSON.stringify(w)}))] = 120; saveOV(); st.more = 99; render()`); await sleep(200);
+  await ev(`putPick(okey(byName(${JSON.stringify(w)})), 120); st.more = 99; render()`); await sleep(200);
   const bx = await pg.locator(`[data-reset="${w}"]`).first().boundingBox({ timeout: 5000 }).catch(() => null);
   ok(`phones: the single-row reset is a 44 px target (${bx ? `${Math.round(bx.width)}x${Math.round(bx.height)}` : 'missing'})`, bx && bx.width >= 44 && bx.height >= 44);
-  await ev(`OV = {}; saveOV(); st.more = 1; render()`);
+  await ev(`change(() => { OV = {}; }); st.more = 1; render()`);
   await pg.click('#prNlTabs [data-prsub="tiers"]'); await sleep(250);
   const before = await J(`document.getElementById('tierTbl').innerHTML`), btns = await J(`[...document.querySelectorAll('#tierTbl [data-prmark]')].map(b => b.dataset.prmark)`);
   const other = await J(`([...document.querySelectorAll('#tierTbl [data-prmark]')].find(b => !b.className.includes('bg-blue-600')) || {}).dataset?.prmark || null`);   // (Dec 14, Gemini) not the one already on
@@ -532,6 +542,13 @@ print(json.dumps({"alias": s.ALIAS, "rows": rows}))`;
     const pageA = await fr.evaluate(() => JSON.stringify(window.__ev('PROS_ALIAS')));
     ok('the page\'s nicknames match sync_boards.py ALIAS', same(pyA, JSON.parse(pageA)), pageA);
     // a real click: a Pending prospect's row, then its Player card button
+    if (TWO) {      // the first two cards of each position: the arrow, then the button
+      await fr.waitForSelector('#btRows tr.bt-row', { state: 'attached' });
+      for (const pos of ['QB', 'RB', 'WR', 'TE']) { await fr.evaluate(p => document.querySelector(`[data-btp="${p}"]`).click(), pos); await sleep(300);
+        for (const i of [0, 1]) { const want = await fr.evaluate(k => { const tr = document.querySelectorAll('#btRows tr.bt-row')[k]; tr.querySelector('[data-bt]').click(); return { id: tr.dataset.id, name: tr.querySelector('.bt-name b').textContent }; }, i); await sleep(150);
+          await fr.evaluate(id => document.querySelector(`[data-btcard="${id}"]`).click(), want.id); await sleep(500); const c = await J(`({ open: pmIsOpen(), name: document.getElementById('pmnName')?.textContent || '', body: document.getElementById('pmnOverview')?.textContent || '' })`), odds = await fr.evaluate(id => { const r = window.__ev('BT').v.list.find(x => window.__ev('btId')(x) === id); return [Math.floor(r.h), r.tier]; }, want.id);
+          ok(`2.0 on: ${want.name}'s (${pos}) Player card opens his card, with the odds and the tier of the page (${odds.join('%, ')})`, c.open && c.name === want.name && c.body.includes(`${odds[0]}%`) && c.body.includes(odds[1]), JSON.stringify([c.name, c.body.slice(0, 300)])); if (c.open) await ev('closePm()'); } }
+    } else {
     const pn = PROS.find(p => p.hit == null && p.pos === 'RB');
     await fr.evaluate(n => window.__ev(`st.q = nn(${JSON.stringify(n)}); st.open.add(${JSON.stringify(n)}); render()`), pn.name); await sleep(300);
     const btn = fr.locator(`[data-pcard="${pn.name}"]`);
@@ -548,12 +565,13 @@ print(json.dumps({"alias": s.ALIAS, "rows": rows}))`;
       delete PM[p.pos].cur[k]; render(); const without = !!document.querySelector('[data-pcard]');
       PM[p.pos].cur[k] = row; st.q = ''; st.open.clear(); render(); return { withRow, without }; })())`)), pn.name);
     ok('no Player card button for a prospect the model files don\'t carry (the same prospect has one with his row)', gate.withRow && !gate.without, JSON.stringify(gate));
+    }
   }
   await ctx.close();
 }
 
 // ================================================================ 11. the Model odds bar
-for (const width of [1280, 390]) {
+if (!TWO) for (const width of [1280, 390]) {
   const { ctx, ev, J } = await openPage({ width, label: `odds bar ${width}` });
   await ev(`(st.more = 99, render(), true)`); await sleep(500);
   const r = await J(`(() => { const out = { n: 0, bad: [], pos: {}, wide: 0, colors: {} };
@@ -578,7 +596,7 @@ for (const width of [1280, 390]) {
 }
 
 // ================================================================ 12. past classes and the new columns (Dec 20)
-{
+if (!TWO) {
   const FILES = { WR: 'wr', RB: 'rb', TE: 'te', QB: 'qb' }, HK = { WR: ['p14', 'p12'] }, OUTF = { TE: ['safe', 'up'] };
   const FROWS = {}; for (const [pos, f] of Object.entries(FILES)) { const d = disk(`data/predraft-${f}.json`); FROWS[pos] = d.rows.map(a => Object.fromEntries(d.fields.map((k, i) => [k, a[i]]))); }
   const b2d = disk('data/predraft-b2s.json').pos, yrs = [...new Set(Object.values(FROWS).flatMap(rs => rs.filter(r => r.yr < SEASON && r.st !== 'proj').map(r => r.yr)))].sort((a, b) => b - a);
@@ -657,7 +675,7 @@ for (const width of [1280, 390]) {
         if (p.b2 != null) n++; if (t !== (p.b2 != null ? p.b2.toFixed(1) + ' PPG' : '—')) bad.push(p.n + ': ' + t); }); return { n, bad }; })()`);
       ok(`board class: Proj best 2 column = each prospect's best-two number (${b2c.n} with one)`, b2c.n > 30 && !b2c.bad.length, b2c.bad.slice(0, 3).join(' | '));
       // after the draft: one locked odds column
-      const dr = await J(`(() => { DRAFT = { picks: {} }; render(); const o = { pre: document.getElementById('thPre').textContent, post: document.querySelector('th[data-k="post"]').hidden, cells: document.querySelectorAll('#rows [data-c="post"]').length, pick: document.getElementById('thPick').textContent }; DRAFT = null; render(); return o; })()`);
+      const dr = await J(`(() => { DRAFT = { picks: { 'nobody|WR': { pick: 250, rd: 7 } } }; render(); const o = { pre: document.getElementById('thPre').textContent, post: document.querySelector('th[data-k="post"]').hidden, cells: document.querySelectorAll('#rows [data-c="post"]').length, pick: document.getElementById('thPick').textContent }; DRAFT = null; render(); return o; })()`);
       ok('after the draft: the odds header reads Post-draft, the extra odds column and its cells go, the pick header reads Draft pick', dr.pre === 'Post-draft odds' && dr.post && dr.cells === 0 && dr.pick === 'Draft pick', JSON.stringify(dr));
     } else {
       const sw = await J(`({ sw: document.documentElement.scrollWidth, vw: window.innerWidth })`);

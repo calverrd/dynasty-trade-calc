@@ -1,0 +1,16 @@
+mean b3: alpha 5.91 rest 5.8 | sd 5.78 4.97
+8 alpha 62 of 192 32% rest 57 of 175 33%
+10 alpha 47 of 192 24% rest 38 of 175 22%
+12 alpha 36 of 192 19% rest 22 of 175 13%
+13 alpha 33 of 192 17% rest 17 of 175 10%
+14 alpha 26 of 192 14% rest 10 of 175 6%
+15 alpha 20 of 192 10% rest 8 of 175 5%
+16 alpha 14 of 192 7% rest 7 of 175 4%
+18 alpha 5 of 192 3% rest 3 of 175 2%
+1-32 mean b3 11.3 11.7  >=12: 12 12
+33-105 mean b3 8.53 7.12  >=12: 21 7
+106+ mean b3 2.42 3.51  >=12: 3 3
+hits, the rest: [('Jaxon Smith-Njigba', 2023, 20, 73, 196, 18.53), ('Puka Nacua', 2023, 177, 74, 201, 21.02), ('Garrett Wilson', 2022, 10, 72, 183, 14.08), ('CeeDee Lamb', 2020, 17, 74, 198, 16.46), ('Diontae Johnson', 2019, 66, 70, 183, 16.2), ('Calvin Ridley', 2018, 26, 72, 189, 16.96), ('Brandin Cooks', 2014, 20, 70, 189, 16.13), ('Martavis Bryant', 2014, 118, 76, 211, 14.24), ('T.Y. Hilton', 2012, 92, 69, 183, 15.51), ('A.J. Green', 2011, 4, 76, 211, 18.95)]
+5'11+ fails 70 men, 3 hits, 2.0 said 4.9
+195+ fails 120 men, 5 hits, 2.0 said 10.6
+BMI 26+ fails 100 men, 7 hits, 2.0 said 9.8

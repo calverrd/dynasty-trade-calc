@@ -1,0 +1,16 @@
+stamp: plan third_source/PLAN.md sha256 eb04c32cbd92, commit 6a61d8b9 at 2026-12-31T22:26:27-06:00; script sha256 c3595fa558f4; run started 2026-12-31T22:26:28-06:00
+2022-2025, each season by fits on the ones before it (2018 on); games a man played with a Sleeper number
+
+all four (23144 games): squared error 33.91 to 33.74, -0.168 [95% -0.240, -0.094], lower in 4 of 4 seasons; close calls right 56.94 to 57.25 in 100 (52180)
+  QB (2196): -0.203 [-0.408, -0.004], 3 of 4; close calls 51.68 to 52.76; points off 5.869 to 5.864
+  RB (5750): -0.155 [-0.334, +0.014], 3 of 4; close calls 59.41 to 59.10; points off 4.355 to 4.339
+  WR (9667): -0.204 [-0.335, -0.080], 4 of 4; close calls 56.41 to 56.95; points off 4.377 to 4.360
+  TE (5531): -0.104 [-0.184, -0.029], 3 of 4; close calls 53.91 to 54.63; points off 3.163 to 3.152
+  without 238 late scratches (ESPN at 1 or under, Sleeper at 4 or over): -0.182 [-0.247, -0.118], 4 of 4
+  closer yes, seasons yes, calls yes, position yes, late yes
+
+THE RULE: PASS
+
+Report only
+  close calls against the experts' own ranks (ranked games): now 58.91 v 57.21, with ESPN 59.47 v 57.45
+  ESPN's number by itself: squared error 35.68, Sleeper's 34.74, ours 33.94, with ESPN 33.78 (23110 games)

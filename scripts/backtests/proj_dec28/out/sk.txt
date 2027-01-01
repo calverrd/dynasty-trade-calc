@@ -1,0 +1,22 @@
+# Weekly player projections, part S; 2026-12-28 14:37Z; 42514 player-games Sleeper projected and who were on the field, 2018-2025 (8 seasons); live form = 85 inputs
+
+## S1 and S2 (2 candidates: condition 1 at 97.5%)
+
+S1. the week of the season in the correction
+   squared error against the live form (point differences; ranges by bootstrap): all eight +0.0037 [97.5% -0.0029, +0.0104], 3 of 8 | 2018-2021 +0.0023 [95% -0.0077, +0.0140], 3 of 4 | 2022-2025 +0.0049 [95% -0.0011, +0.0108], 0 of 4
+   QB +0.017 [-0.019, +0.055]  RB +0.005 [-0.002, +0.012]  WR +0.003 [-0.003, +0.010]  TE -0.002 [-0.007, +0.002]
+   rows moved 40318 of 42514; bias-matched miss +0.0003; start/sit 57.12% vs 57.17% (102158 pairs; 2022-2025 57.11% vs 57.15%); bias -0.023 (live -0.022)
+   conditions 1-4: [False, False, False, False] NO PASS
+   2026 is not read for a form that did not pass.
+
+S2. pool rows counted twice in the correction's fit
+   squared error against the live form (point differences; ranges by bootstrap): all eight +0.0174 [97.5% -0.0024, +0.0364], 2 of 8 | 2018-2021 +0.0408 [95% +0.0137, +0.0693], 0 of 4 | 2022-2025 -0.0022 [95% -0.0211, +0.0173], 2 of 4
+   QB +0.006 [-0.070, +0.083]  RB +0.024 [-0.009, +0.060]  WR +0.015 [-0.010, +0.042]  TE +0.018 [-0.007, +0.044]
+   rows moved 40317 of 42514; bias-matched miss +0.0004; start/sit 57.01% vs 57.10% (102156 pairs; 2022-2025 57.16% vs 57.09%); bias -0.010 (live -0.022)
+   conditions 1-4: [False, False, False, False] NO PASS
+   2026 is not read for a form that did not pass.
+
+## S3, QBs only (1 candidate; the test is 2026 Weeks 1-15)
+   2018-2025, seen before through form A, not a test: QB -0.1261 on 4090 QB games; other positions moved 0 rows (must be 0)
+   2026 Weeks 1-15 (QB): 448 player-games, rows moved 435; squared error -0.0520 [95% -0.1374, +0.0277]; start/sit 48.15% vs 48.15% (540 pairs); bias-matched miss -0.0033
+   => NOT A LEAD: dropped

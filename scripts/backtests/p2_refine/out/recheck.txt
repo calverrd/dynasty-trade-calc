@@ -1,0 +1,40 @@
+p2_refine/recheck.py: a second count, classes 2011-2023 (13 classes), each held out; main at 0b3022bd5b
+
+WR: the tab's error at 14+ 0.2519 (lab.py 0.2519); all marks 0.2994 (lab.py 0.2994)
+  prod        here -0.0006   lab.py -0.0006   apart 0.00000
+  seasons     here -0.0014   lab.py -0.0014   apart 0.00000
+  tm2         here -0.0009   lab.py -0.0009   apart 0.00000
+  all_in      here -0.0022   lab.py -0.0022   apart 0.00001
+  ds          here -0.0008   lab.py -0.0008   apart 0.00000
+  v3          lab.py's odds against v3's own saved file: largest gap 0.000 points over 414 players
+
+RB: the tab's error at 14+ 0.2743 (lab.py 0.2744); all marks 0.3342 (lab.py 0.3342)
+  wyd         here -0.0018   lab.py -0.0018   apart 0.00001
+  td          here -0.0013   lab.py -0.0013   apart 0.00000
+  mates       here +0.0014   lab.py +0.0014   apart 0.00001
+  ed          here +0.0014   lab.py +0.0014   apart 0.00000
+  hs          here -0.0001   lab.py -0.0001   apart 0.00001
+  all_in      here +0.0003   lab.py +0.0003   apart 0.00001
+  ds          here -0.0011   lab.py -0.0011   apart 0.00001
+  logit       here -0.0021   lab.py -0.0022   apart 0.00001
+  v3          lab.py's odds against v3's own saved file: largest gap 0.000 points over 283 players
+
+TE: the tab's error at 12+ 0.2132 (lab.py 0.2132); all marks 0.2522 (lab.py 0.2522)
+  ryd         here -0.0006   lab.py -0.0006   apart 0.00000
+  prog        here -0.0021   lab.py -0.0021   apart 0.00000
+  ed          here +0.0021   lab.py +0.0021   apart 0.00000
+  hs          here +0.0014   lab.py +0.0014   apart 0.00001
+  all_in      here -0.0034   lab.py -0.0034   apart 0.00000
+  ds          here +0.0019   lab.py +0.0019   apart 0.00000
+  ys_un       here -0.0019   lab.py -0.0019   apart 0.00000
+  ys_cap      here +0.0003   lab.py +0.0003   apart 0.00000
+  v3          lab.py's odds against v3's own saved file: largest gap 0.000 points over 183 players
+
+QB: the tab's error at 20+ 0.3296 (lab.py 0.3296); all marks 0.3189 (lab.py 0.3189)
+  starts      here +0.0019   lab.py +0.0019   apart 0.00000
+  cmp_starts  here -0.0058   lab.py -0.0058   apart 0.00001
+  hs          here +0.0005   lab.py +0.0005   apart 0.00001
+  all_in      here -0.0052   lab.py -0.0052   apart 0.00000
+  v3          lab.py's odds against v3's own saved file: largest gap 0.000 points over 150 players
+
+all within 0.0005; largest gap in an all-marks difference 0.00001

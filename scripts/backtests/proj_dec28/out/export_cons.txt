@@ -1,0 +1,57 @@
+# The consensus with team context, as built; 2026-12-28 15:00Z; trained on 2018-2025 (42514 player-games, 27057 with a rank, 2020-2025); checked on 2026 Weeks 1-15 (4988 player-games, 90% with a rank)
+ok   the live team model's 88 inputs are this fit's inputs without the consensus three, in the same order
+ok   no 2026 row past Week 15
+wrote scripts/proj/mix_model_team_cons.json: 76 KB, sha256 706e305f79993ad1, 91 inputs, 150 trees
+ok   the page's loader accepts the file
+
+## Parity (every check must hold or the build stops)
+ok   A. rank to points: the module's curve against the lab's on 4473 ranked rows, largest gap 7.11e-15; no rank gives no points
+ok   B. the correction, module against scikit-learn on 4988 rows of 2026: largest gap 4.97e-09
+ok   C. base + correction against the S4 that cons.py scores on 2026 (its own fit, made again here): largest gap 4.97e-09
+ok   D. mix.shown() fed a week at a time (lines, our number, inputs, ranks) against the same S4: largest gap 4.97e-09 on 4988 rows
+ok   E. ranks blanked: module against scikit-learn largest gap 3.73e-09; and blanking them moves a ranked player's correction by up to 1.10 (so the ranks are read)
+ok   F. roster inputs blanked (no roster file): largest gap 5.01e-09; moves a correction by up to 0.95
+ok   G. the fallback: mix.shown() with no ranks and the team model already on main against the blend plus that file's own correction: largest gap 0.00e+00
+     beside: the file on main (fit Dec 24) against the same form fit again on today's rows, 4672 player-games with a number of ours: average gap 0.062 points, largest 0.66; squared error +0.0141 [95% -0.0229, +0.0518] (file minus refit; point difference, range by bootstrap)
+     beside: this file's curve against the one in the models on main (fit Dec 22 from another join of the same archive), ranks 1 to 32 / 60 / 80 / 32: largest gap 0.000 points
+wrote tests/proj/fixtures/mix_team_cons_parity.json: 64 rows
+
+## As built: S4 in a week with ranks, today's number in a week with none (report only; 1 look on 2022-2025, which S4 has already used)
+2022-2025: 23144 player-games; 3354 in the 10 season-weeks with no rank at all (2022 W1, 2022 W18, 2023 W1, 2023 W18, 2024 W1, 2024 W2, 2024 W3, 2024 W18, 2025 W1, 2025 W18)
+2026 Weeks 1-15: 4988 player-games; 0 in weeks with no rank
+
+As built against today's number, 2022-2025: squared error -0.1443 [95% -0.2224, -0.0654] (point difference; range by bootstrap), lower in 4 of 4 seasons | 2022 -0.038 2023 -0.289 2024 -0.142 2025 -0.112
+   QB -0.228 [-0.588, +0.155]  RB +0.055 [-0.078, +0.191]  WR -0.270 [-0.405, -0.146]  TE -0.099 [-0.194, -0.007]
+   rows moved 19583 of 23144; bias-matched miss -0.0151; start/sit 57.13% vs 56.74% (52185 pairs)
+
+S4 as scored (every week on the new model) against today's number, 2022-2025: must repeat out/cons.txt: squared error -0.1365 [95% -0.2121, -0.0562] (point difference; range by bootstrap), lower in 4 of 4 seasons | 2022 -0.023 2023 -0.276 2024 -0.149 2025 -0.103
+   QB -0.226 [-0.603, +0.162]  RB +0.058 [-0.075, +0.195]  WR -0.263 [-0.392, -0.129]  TE -0.081 [-0.174, +0.008]
+   rows moved 22618 of 23144; bias-matched miss -0.0152; start/sit 57.07% vs 56.67% (52185 pairs)
+
+As built against S4 as scored (they differ only in the weeks with no rank): squared error -0.0078 [95% -0.0180, +0.0005] (point difference; range by bootstrap), lower in 3 of 4 seasons | 2022 -0.015 2023 -0.013 2024 +0.006 2025 -0.009
+   QB -0.002 [-0.038, +0.037]  RB -0.002 [-0.021, +0.013]  WR -0.006 [-0.028, +0.013]  TE -0.018 [-0.033, -0.005]
+   rows moved 3035 of 23144; bias-matched miss +0.0001; start/sit 57.12% vs 57.13% (52189 pairs)
+
+As built against today's number, 2026 Weeks 1-15 (a used veto): squared error -0.1765 [95% -0.3407, -0.0200] (point difference; range by bootstrap), lower in 1 of 1 seasons | 2026 -0.177
+   QB -0.305 [-1.144, +0.460]  RB -0.138 [-0.476, +0.207]  WR -0.204 [-0.487, +0.074]  TE -0.127 [-0.287, +0.039]
+   rows moved 4919 of 4988; bias-matched miss -0.0086; start/sit 58.39% vs 57.84% (10880 pairs)
+ok   as built is not worse than today's number on 2022-2025 (point difference below 0)
+ok   2026 Weeks 1-15 do not veto it
+
+## Old against new on 2026 Weeks 1-15, through the page's own code (CLAUDE.md rule 9; a used veto window, so a description)
+old = mix.shown() with the team model on main and no ranks (what the page showed); new = mix.shown() with the new model and the ranks. 4988 player-games.
+   the shown number moves 0.34 points on average (0.37 with a rank, 0.10 without), 200 by 1+ (4.0%), 12 by 2+, largest 3.3; average change +0.063
+   QB: 448 player-games, moves 0.45 on average, 41 by 1+, average change +0.224
+   RB: 1170 player-games, moves 0.32 on average, 29 by 1+, average change -0.017
+   WR: 2015 player-games, moves 0.41 on average, 121 by 1+, average change +0.196
+   TE: 1355 player-games, moves 0.24 on average, 9 by 1+, average change -0.119
+
+New against old, 2026 Weeks 1-15: squared error -0.1906 [95% -0.3474, -0.0338] (point difference; range by bootstrap), lower in 1 of 1 seasons | 2026 -0.191
+   QB -0.330 [-1.104, +0.434]  RB -0.127 [-0.435, +0.218]  WR -0.219 [-0.490, +0.068]  TE -0.158 [-0.319, +0.013]
+   rows moved 4922 of 4988; bias-matched miss -0.0098; start/sit 58.76% vs 58.03% (10879 pairs)
+
+## The tested rates the page states (2022-2026, each season by a model fit on earlier ones; 2026 through Week 15)
+   today's number against Sleeper (the page says 57.5% vs 56.4% today; dec24_day/out/wk_page.txt): close start / sit pairs right 57.39% vs 56.30% (63057 pairs), ahead in 5 of 5 seasons
+   as built against Sleeper: close start / sit pairs right 57.29% vs 55.93% (63059 pairs), ahead in 5 of 5 seasons
+   as built against today's number: close start / sit pairs right 57.35% vs 56.93% (63065 pairs), ahead in 5 of 5 seasons
+   as built against today's number, squared error, 2022-2026 pooled: -0.1500 [95% -0.2235, -0.0780] (point difference; range by bootstrap); 2026 is a used veto, so this is a description, not a test

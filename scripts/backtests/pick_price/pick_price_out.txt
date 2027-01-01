@@ -1,0 +1,18 @@
+WHAT A PICK BUYS. 5304 deals of 2026 where one asset went for one to four players: 2899 times a player, 2405 times a pick. Its price in real trades against KTC's Mid
+  the method check, player deals priced off other player deals: 1.00 before July, 1.01 after
+LOOK 1, future firsts (2027 and 2028): before July 0.89 [0.85, 0.92] (103 deals, the middle one 0.90); after 0.94 [0.92, 0.97] (352 deals, the middle one 0.96)
+  RULE -> no steady gap
+LOOK 2, future seconds (2027 and 2028): before July 0.93 [0.89, 0.96] (135 deals, the middle one 0.95); after 0.85 [0.83, 0.87] (593 deals, the middle one 0.89)
+  RULE -> no steady gap
+REPORTED, no rule.
+  2026 firsts: 1.05 [1.02, 1.08] (204 deals, the middle one 1.07) | 18 deals, too few
+  2026 seconds: 0.97 [0.93, 1.01] (171 deals, the middle one 0.98) | 13 deals, too few
+  2026 thirds: 1.00 [0.94, 1.07] (130 deals, the middle one 1.04) | 10 deals, too few
+  2027 firsts: 0.88 [0.85, 0.91] (87 deals, the middle one 0.90) | 0.94 [0.91, 0.96] (269 deals, the middle one 0.96)
+  2028 firsts: 16 deals, too few | 0.97 [0.93, 1.02] (75 deals, the middle one 1.00)
+  2027 seconds: 0.91 [0.87, 0.95] (116 deals, the middle one 0.95) | 0.85 [0.83, 0.88] (469 deals, the middle one 0.89)
+  2028 seconds: 19 deals, too few | 0.84 [0.80, 0.88] (116 deals, the middle one 0.91)
+  future thirds: 0.90 [0.84, 0.96] (98 deals, the middle one 0.92) | 0.78 [0.75, 0.82] (578 deals, the middle one 0.83)
+  future firsts, one player given: 0.88 [0.84, 0.92] (89 deals, the middle one 0.90) | 0.96 [0.93, 0.99] (297 deals, the middle one 0.98)
+  future firsts, two or more: 14 deals, too few | 0.86 [0.82, 0.90] (55 deals, the middle one 0.88)
+  the age of what was given (middle deal): for a future first 26.3, for a future second 27.4, for a player worth 3,500 to 6,000 25.5

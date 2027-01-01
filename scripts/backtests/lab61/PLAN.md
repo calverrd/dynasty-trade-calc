@@ -202,3 +202,18 @@ been logged on a real trade yet (the logger isn't pushed).
   recorded in `ready`, not waited for: they come with the FantasyCalc values the page loads before any league. (3) The
   page turns a failed matchup fetch into an empty week, so matchups can be there with no scores; `ready.scaleWeeks`
   records the weeks of scores behind the This season scale (0 = the starter-count fallback). Nothing else changes.
+
+## R42 result (Dec 19 2026; r42_grid.py, r42_out/)
+
+- **Step 0 passed:** the rebuilt inputs reproduce cuts_out.txt to the digit (r42_out/STEP0.md).
+- **Grid:** 10 variants, one change at a time.
+  - Gap per group: QB + TE 4 / 6 / 8, RB + WR 4 / 5 / 8.
+  - Starter ranges × 0.8 / × 1.2.
+  - Young ages −1 / +1.
+  - Each tag is scored at its own horizon, picked on 2020–2022 and scored on 2023–2025, against the Hold medians of the
+    shipped run.
+- **Result: no change passes. Every shipped cut stays.**
+- **Correction made before any decision.** The first grid run let each variant's own Hold group set its baseline.
+  Two "changes" passed there (rsell_age at gap RB + WR 4, csell_ir at starter range × 0.8), but each tagged exactly
+  the same players as shipped (same n). They passed only because the comparison group moved. With the shipped Hold
+  medians held fixed, neither passes. Both runs are in r42_out.

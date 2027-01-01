@@ -7,7 +7,8 @@ models plus availability model (imported from ros_lab.py, not copied), run 3's c
 season-to-date stats, then run 4's last step (scripts/proj/ros_blend.py): FantasyPros' rest-of-season consensus rank
 (DynastyProcess' weekly copy) and injury status, and run 4's ranges. The weights and range factors are fixed numbers fit
 on 2018-2025 out-of-sample rows (scripts/proj/ros_coefficients.json, from run3.py and run4.py); refit them each offseason.
-Only the blended projection is published, not the consensus ranks. If the consensus can't be had (or is over 10 days old)
+Only the blended projection is published, never the consensus ranks (the owner, Jan 1 2027: "keep them private in the repo"): they are read
+into a temporary folder, no file here and no line of the run's log holds one, and test_ros_build.py fails on a field it doesn't know. If the consensus can't be had (or is over 10 days old)
 the injury-status-only weights are used, and the output's "consensus" says so.
 
 Each run: download nflverse weekly stats and ffopportunity expected stats (2015 to now) and the schedule, train the
@@ -27,6 +28,7 @@ Players are keyed by Sleeper id through data/players.json (its gsis ids); unmatc
 """
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import json
 import os
@@ -152,9 +154,52 @@ def signs_today(p, clock, ranks, ecr_day, today, early, august):
     tags, tags_day = load_tags(today)
     p = p.assign(ecr=[ranks.get((a, b), np.nan) for a, b in zip(p.position, p.sid)], tag=p.sid.map(tags).fillna(""))
     p["set"], fresh = information(list(p.team), clock, ranks, ecr_day, tags_day, early)
+    p["old"] = [not x for x in fresh]                             # his tag is about the game just played
     if early:
         p["tag"], p["ecr"] = early_signs(p.position, p.sid, p["set"], p.tag, fresh, ranks, august)
     return p
+
+
+def missed_in_a_row(reg, teams, last_week):
+    """How many of his team's finished games in a row each player has missed: the ones after the last he played (a bye isn't one)."""
+    done = {}
+    for r in reg[reg.home_score.notna()].itertuples():
+        for t in (r.home_team, r.away_team): done.setdefault(t, []).append(int(r.week))
+    return [sum(w > x for w in done.get(t, [])) for t, x in zip(teams, last_week)]
+
+
+def tag_kind(tag):
+    """"ir", "out" (Out, Doubtful, suspended), "q" or "": the kind of tag the weights know."""
+    return next((k for k, on in zip(("ir", "out", "q"), RB.flags(tag)) if on), "")
+
+
+FITS = 20                   # boosted fits a position for the chance of playing, each on about half the player-seasons: the dynasty site's J31, tested there against one fit, no other count tried
+
+
+def halves(pid, season):
+    """Which of the FITS fits a player-season is in: one bit each of MD5("player id|season"), so the same data gives the same fits and one player more or less leaves the rest alone."""
+    h = int(hashlib.md5(f"{pid}|{int(season)}".encode()).hexdigest(), 16)
+    return [bool((h >> b) & 1) for b in range(FITS)]
+
+
+class Halves:
+    """The average of FITS boosted fits, in the one fit's place. One fit takes another path when its data changes at all: with no new games the chances moved 1.3 points on average
+    and up to 6, these 0.3 and 1.5, and they miss by no more (the dynasty site's scripts/backtests/ros_steady, J31, live there since Dec 28 2026)."""
+
+    def __init__(self, t, X, y):
+        inn = np.array([halves(p, s) for p, s in zip(t.pid, t.season)], bool)
+        self.fits = [L.HistGradientBoostingRegressor(max_iter=150, **L.HGB).fit(X[inn[:, b]], y[inn[:, b]]) for b in range(FITS)]
+
+    def predict(self, X):
+        return np.mean([f.predict(X) for f in self.fits], axis=0)
+
+
+def steady(models, train):
+    """The lab's models with their chance to play from Halves."""
+    for pos in L.POS:
+        t = train[train.position == pos]
+        models[pos]["_avail"] = Halves(t, L.feats(t), (t.ros_games / t.ros_team_games).clip(0, 1).values)
+    return models
 
 
 def standing(tag):
@@ -191,7 +236,7 @@ def load_consensus(today):
                 out.setdefault((pos, sid), float(v))
         return out, day
     except Exception as err:  # noqa: BLE001  the projections still build without it
-        print(f"consensus ranks unavailable ({err}): injury status only")
+        print(f"consensus ranks unavailable ({type(err).__name__}): injury status only")      # not the error itself: it can quote a cell
         return {}, None
 
 
@@ -237,6 +282,59 @@ def team_clock(reg, k):
     return {t: {"games": int(n[t]), "last": int(last_week[t]), "day": last_day[t], "k": int(min(k, behind.get(t, 99) - 1))} for t in n.index}
 
 
+def finish(p, coef, stack, early, reg, asof, k, season, clock, ranks, ecr_day, gsis_to_sid, now):
+    """(the file, players without a Sleeper id): the experts' place and the injury tag heard in each man's chance and points, and everything that is saved. Of their list only its day and how many
+    men are in it: tests/proj/test_ros_build.py feeds this two made-up lists and holds every other field the same."""
+    sets = coef["early_weeks"] if early else coef["consensus"]
+    p["scale"] = 1.0
+    for (pos, name), g in p.groupby(["position", "set"]):
+        w = [f"f_{s}" for s in STATS]
+        ppg = L.score(g[w].set_axis(STATS, axis=1).assign(position=pos), "PPR").values
+        av, sc = RB.apply(sets[name][pos], g.avail.values, ppg, g.ecr.values, g.tag.values, g.left.values, name != "none")
+        well, _ = RB.apply(sets[name][pos], g.avail.values, ppg, g.ecr.values, [""] * len(g), g.left.values, name != "none")   # the same with no injury tag
+        p.loc[g.index, "avail"], p.loc[g.index, "scale"], p.loc[g.index, "well"] = av, sc, well
+    for s in STATS:
+        p[f"f_{s}"] *= p["scale"]
+
+    # (Dec 19, owner: an Out QB showed as next week's streamer) mid-week, the stats already hold the week's Thursday /
+    # Saturday games, so "through week k" skipped the rest of week k. The projected weeks start after the last week
+    # whose games are all final, and each team's remaining games are the ones not yet played.
+    left = reg[reg.home_score.isna() & (reg.week > asof) & (reg.week <= LAST_REG_WEEK)]
+    team_weeks = {}
+    for r in left.itertuples():
+        for t in (r.home_team, r.away_team): team_weeks.setdefault(t, set()).add(int(r.week))
+    team_weeks = {t: sorted(w) for t, w in team_weeks.items()}
+    # byes: a projected week with no game on a team's schedule at all (a game already played isn't a bye)
+    sched = {}
+    for r in reg[(reg.week > asof) & (reg.week <= LAST_REG_WEEK)].itertuples():
+        for t in (r.home_team, r.away_team): sched.setdefault(t, set()).add(int(r.week))
+    byes = {t: [w for w in range(asof + 1, LAST_REG_WEEK + 1) if w not in ws] for t, ws in sched.items()}
+    bucket = str(min(max(asof, 4), 14) // 2 * 2)                    # nearest graded cutoff (4, 6, ..., 14)
+    if early:
+        bucket = str(asof)                                          # 1, 2 or 3
+    out_p, unmatched = {}, 0
+    for _, r in p.iterrows():
+        sid = gsis_to_sid.get(r.pid)
+        if not sid:
+            unmatched += 1
+            continue
+        q = stack["range_ratio_10_90"][r.position].get(bucket) or stack["range_ratio_10_90"][r.position]["14"]
+        out_p[sid] = {"pos": r.position, "team": r.team, "avail": round(float(r.avail), 3), "well": round(float(r.well), 3), "miss": int(r.miss), "tag": tag_kind(r.tag), **({"old": 1} if r.old and tag_kind(r.tag) in ("out", "q") else {}),
+                      "pg": [round(float(r[f"f_{s}"]), 3) for s in STATS],
+                      "games": team_weeks.get(r.team, []), "range": q}
+    doc = {"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "season": season, "asofWeek": asof, "statsThroughWeek": k, "byes": byes,
+           "throughWeek": LAST_REG_WEEK, "stats": STATS, "provisional": PROVISIONAL,
+           "model": "J124 (scripts/backtests/early_weeks)" if early else "ROS lab run 4 (scripts/backtests/ros_lab)", "count": len(out_p),
+           **({"early": True} if early else {}),
+           "consensus": {"used": bool(ranks) and (not early or bool((p["set"] == "ranks").any())), "date": str(ecr_day.date()) if ranks else None,
+                         "players": int(p.ecr.notna().sum()), "late": int(p["set"].isin(["late", "ranks"]).sum())},
+           "lastGame": {t: str(c["day"]) for t, c in clock.items()}, "returns": {k: coef["returns"][k] for k in ("out", "ir", "ir_min")}, "players": out_p,
+           "notes": "pg = projected stats per game played; expected points per remaining team game = score(pg) x avail; "
+                    "well = avail with no injury tag; tag = the kind of tag in avail (old: about the game just played); miss = team games in a row he had missed; returns = how often such players were back, game by game; "
+                    "range = 10th / 90th percentile factors on that, from " + ("2018-2026 misses after Weeks 1-3" if early else "2018-2025 misses")}
+    return doc, unmatched
+
+
 def main() -> int:
     out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "data/projections_ros.json")
     coef = json.load(open(os.path.join(ROOT, "scripts/proj/ros_coefficients.json")))
@@ -274,7 +372,7 @@ def main() -> int:
     df, tg = L.load()
     L.LAST_WEEK = 17                                              # training frames: as graded in the lab
     train = pd.concat([L.cutoff_frame(df, tg, s, c) for s in range(first, season) for c in cuts])
-    models = L.fit_models(train, {})
+    models = steady(L.fit_models(train, {}), train)
     L.LAST_WEEK = LAST_REG_WEEK                                   # projection: through the end of the regular season
     f = L.cutoff_frame(df, tg, season, k)
     f = f[f.games >= 1].copy()
@@ -285,6 +383,7 @@ def main() -> int:
     f["played_last"] = (f.last_week >= at("last", k)).astype(float)
     f["k"] = at("k", k).astype(float)
     f["gap"] = (f.k - f.last_week).clip(lower=0).astype(float)
+    f["miss"] = missed_in_a_row(reg, f.team, f.last_week)
     p = L.predict(models, f, None, tg, {})
 
     # run 3: cap, per-stat combining, availability combining
@@ -309,57 +408,13 @@ def main() -> int:
     p["sid"] = p.pid.map(gsis_to_sid)
     p["left"] = p.team.map(to17).fillna(0)
     p = signs_today(p, clock, ranks, ecr_day, today, early, august)
-    sets = coef["early_weeks"] if early else coef["consensus"]
-    p["scale"] = 1.0
-    for (pos, name), g in p.groupby(["position", "set"]):
-        w = [f"f_{s}" for s in STATS]
-        ppg = L.score(g[w].set_axis(STATS, axis=1).assign(position=pos), "PPR").values
-        av, sc = RB.apply(sets[name][pos], g.avail.values, ppg, g.ecr.values, g.tag.values, g.left.values, name != "none")
-        p.loc[g.index, "avail"], p.loc[g.index, "scale"] = av, sc
-    for s in STATS:
-        p[f"f_{s}"] *= p["scale"]
-
-    # (Dec 19, owner: an Out QB showed as next week's streamer) mid-week, the stats already hold the week's Thursday /
-    # Saturday games, so "through week k" skipped the rest of week k. The projected weeks start after the last week
-    # whose games are all final, and each team's remaining games are the ones not yet played.
-    left = reg[reg.home_score.isna() & (reg.week > asof) & (reg.week <= LAST_REG_WEEK)]
-    team_weeks = {}
-    for r in left.itertuples():
-        for t in (r.home_team, r.away_team): team_weeks.setdefault(t, set()).add(int(r.week))
-    team_weeks = {t: sorted(w) for t, w in team_weeks.items()}
-    # byes: a projected week with no game on a team's schedule at all (a game already played isn't a bye)
-    sched = {}
-    for r in reg[(reg.week > asof) & (reg.week <= LAST_REG_WEEK)].itertuples():
-        for t in (r.home_team, r.away_team): sched.setdefault(t, set()).add(int(r.week))
-    byes = {t: [w for w in range(asof + 1, LAST_REG_WEEK + 1) if w not in ws] for t, ws in sched.items()}
-    bucket = str(min(max(asof, 4), 14) // 2 * 2)                    # nearest graded cutoff (4, 6, ..., 14)
-    if early:
-        bucket = str(asof)                                          # 1, 2 or 3
-    out_p, unmatched = {}, 0
-    for _, r in p.iterrows():
-        sid = gsis_to_sid.get(r.pid)
-        if not sid:
-            unmatched += 1
-            continue
-        q = stack["range_ratio_10_90"][r.position].get(bucket) or stack["range_ratio_10_90"][r.position]["14"]
-        out_p[sid] = {"pos": r.position, "team": r.team, "avail": round(float(r.avail), 3),
-                      "pg": [round(float(r[f"f_{s}"]), 3) for s in STATS],
-                      "games": team_weeks.get(r.team, []), "range": q}
-    doc = {"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "season": season, "asofWeek": asof, "statsThroughWeek": k, "byes": byes,
-           "throughWeek": LAST_REG_WEEK, "stats": STATS, "provisional": PROVISIONAL,
-           "model": "J124 (scripts/backtests/early_weeks)" if early else "ROS lab run 4 (scripts/backtests/ros_lab)", "count": len(out_p),
-           **({"early": True} if early else {}),
-           "consensus": {"used": bool(ranks) and (not early or bool((p["set"] == "ranks").any())), "date": str(ecr_day.date()) if ranks else None,
-                         "players": int(p.ecr.notna().sum()), "late": int(p["set"].isin(["late", "ranks"]).sum())},
-           "lastGame": {t: str(c["day"]) for t, c in clock.items()}, "players": out_p,
-           "notes": "pg = projected stats per game played; expected points per remaining team game = score(pg) x avail; "
-                    "range = 10th / 90th percentile factors on that, from " + ("2018-2026 misses after Weeks 1-3" if early else "2018-2025 misses")}
+    doc, unmatched = finish(p, coef, stack, early, reg, asof, k, season, clock, ranks, ecr_day, gsis_to_sid, now)
     tmp = out + ".tmp"
     with open(tmp, "w") as fh:
         json.dump(doc, fh, separators=(",", ":"))
     json.load(open(tmp))
     os.replace(tmp, out)
-    print(f"{out}: season {season} after Week {k}, {len(out_p)} players ({unmatched} without a Sleeper id skipped)")
+    print(f"{out}: season {season} after Week {k}, {doc['count']} players ({unmatched} without a Sleeper id skipped)")
     return 0
 
 

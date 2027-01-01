@@ -56,6 +56,7 @@ try:
     site, lab = os.path.join(tmp, "site"), os.path.join(tmp, "site", "scripts", "backtests", "rookies_v2")
     shutil.copytree(os.path.join(ROOT, "scripts"), os.path.join(site, "scripts"), ignore=shutil.ignore_patterns("__pycache__"))
     shutil.copytree(os.path.join(ROOT, "data"), os.path.join(site, "data"), ignore=shutil.ignore_patterns("archive", "stats"))
+    shutil.copy(os.path.join(ROOT, "model-facts.js"), site)   # the marks the builders read
     p = os.path.join(lab, "build.py")
     s = open(p, encoding="utf-8").read()
     old = re.search(r"FIRST, LAST, NOW, SHUT = 1999, (\d+), (\d+), (\d+)", s)

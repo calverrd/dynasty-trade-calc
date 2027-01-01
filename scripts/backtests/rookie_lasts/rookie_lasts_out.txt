@@ -1,0 +1,20 @@
+WHO WILL STILL BE THERE. 445 rookie drafts of public 12-team superflex leagues: 197 of 2025 to learn from (9638 picks), 248 of 2026 to test on (12096 picks)
+  left out: not a rookie draft 83, outside the NFL draft to August 31 37, no list near 24, under 24 picks 17, not 12 teams 3
+  2025, five folds, log loss a pick: value only 2.6831, with positions 2.6758 -> with positions; b 5.71, someone else 4.35, QB x1.21, RB x0.94, TE x0.70 (premium leagues x1.42), WR x1
+THE LOOK, the 2026 class: 118848 cases. Squared error: this 0.0726, strict KTC order 0.0903 (-0.0177 [-0.0195, -0.0162]), a plain curve on rank 0.0689
+  said 0% to 5%: 24084 cases, said 0%, there 4%
+  said 5% to 20%: 6433 cases, said 11%, there 12%
+  said 20% to 40%: 5715 cases, said 31%, there 24%
+  said 40% to 60%: 6336 cases, said 50%, there 45%
+  said 60% to 80%: 9516 cases, said 71%, there 76%
+  said 80% to 95%: 14894 cases, said 89%, there 90%
+  said 95% to 100%: 51870 cases, said 99%, there 97%
+  checks: beats strict order True, no worse than the curve False, every band within 6 points False
+  RULE -> no
+REPORTED. The best left by KTC is the pick: 2025 round 1 50%, round 2 40%, round 3 23%; 2026 round 1 61%, round 2 27%, round 3 19%
+  picks 1 to 12: squared error 0.0278, strict 0.0277
+  picks 13 to 24: squared error 0.0687, strict 0.0893
+  picks 25 to 37: squared error 0.1229, strict 0.1547
+  at pick 7, there when his KTC rank is: 2 5% (said 14%), 4 6% (said 31%), 6 23% (said 56%), 8 85% (said 70%), 10 98% (said 85%), 12 99% (said 89%)
+  at pick 13, there when his KTC rank is: 8 4% (said 14%), 10 13% (said 37%), 12 31% (said 51%), 14 90% (said 79%), 16 95% (said 81%), 18 99% (said 87%)
+  at pick 25, there when his KTC rank is: 20 46% (said 30%), 22 26% (said 39%), 24 58% (said 46%), 26 59% (said 52%), 28 56% (said 73%), 30 56% (said 85%)

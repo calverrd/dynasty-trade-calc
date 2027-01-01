@@ -167,6 +167,14 @@ jobs:
           if [ "${{ steps.y2.outcome }}" = "success" ] && [ "${{ steps.y2s2.outcome }}" = "success" ]; then mv data/rookie-y2.next.json data/rookie-y2.json; fi
           rm -f data/rookie-y2.next.json data/rookie-y2.next.json.tmp
 
+      # every page reads the 2.0 odds from data/two (scripts/predraft/site_two.py): the prospect and rookie files joined again from what was just built. All five files or none; a failure leaves the last ones up.
+      # In the opening weekend, when one file is on the new season and the other waits for the first Tuesday, it says so and writes nothing
+      - name: The 2.0 odds for every page (data/two)
+        id: sitetwo
+        if: always()
+        continue-on-error: true
+        run: python scripts/predraft/site_two.py .
+
       # weekly odds + market snapshot (O6): validation data for the planned buy / sell reads; never fails the run
       - name: Year 2 odds + market log (data/y2-log)
         id: y2log
@@ -190,7 +198,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/proj.json data/lines.json data/lines-log.csv data/projlog data/proj-scorecard.json data/kdst-scorecard.json data/rookie-y2.json data/y2-log
+          git add data/proj.json data/lines.json data/lines-log.csv data/projlog data/proj-scorecard.json data/kdst-scorecard.json data/rookie-y2.json data/two data/y2-log
           for p in data/next-game.json data/venues.json data/streamers.json data/streamlog data/stream-scorecard.json; do if [ -e "$p" ]; then git add "$p"; fi; done
           if git diff --cached --quiet; then
             echo "No changes."
@@ -213,7 +221,7 @@ jobs:
       # (Dec 8) The steps above that may fail without stopping the run: report any that did, after the commit, so GitHub
       # emails and the badge isn't green. outcome, not conclusion (continue-on-error turns a failure's conclusion into success).
       - name: Report a failed projections step
-        if: ${{ !cancelled() && (steps.lines.outcome == 'failure' || steps.venues.outcome == 'failure' || steps.kdst.outcome == 'failure' || steps.grade.outcome == 'failure' || steps.y2.outcome == 'failure' || steps.y2s2.outcome == 'failure' || steps.y2log.outcome == 'failure' || steps.stream.outcome == 'failure' || steps.sgrade.outcome == 'failure') }}
+        if: ${{ !cancelled() && (steps.lines.outcome == 'failure' || steps.venues.outcome == 'failure' || steps.kdst.outcome == 'failure' || steps.grade.outcome == 'failure' || steps.y2.outcome == 'failure' || steps.y2s2.outcome == 'failure' || steps.sitetwo.outcome == 'failure' || steps.y2log.outcome == 'failure' || steps.stream.outcome == 'failure' || steps.sgrade.outcome == 'failure') }}
         run: |
-          echo "::error::A projections step failed this run (lines ${{ steps.lines.outcome }}, venues ${{ steps.venues.outcome }}, K/DST ${{ steps.kdst.outcome }}, scorecard ${{ steps.grade.outcome }}, Year 2 ${{ steps.y2.outcome }}, Year 2 stage 2 ${{ steps.y2s2.outcome }}, Year 2 log ${{ steps.y2log.outcome }}, streamers ${{ steps.stream.outcome }}, streamer grades ${{ steps.sgrade.outcome }}); data/proj.json and everything that worked were saved."
+          echo "::error::A projections step failed this run (lines ${{ steps.lines.outcome }}, venues ${{ steps.venues.outcome }}, K/DST ${{ steps.kdst.outcome }}, scorecard ${{ steps.grade.outcome }}, Year 2 ${{ steps.y2.outcome }}, Year 2 stage 2 ${{ steps.y2s2.outcome }}, 2.0 odds for the pages ${{ steps.sitetwo.outcome }}, Year 2 log ${{ steps.y2log.outcome }}, streamers ${{ steps.stream.outcome }}, streamer grades ${{ steps.sgrade.outcome }}); data/proj.json and everything that worked were saved."
           exit 1

@@ -1,0 +1,10 @@
+stamp: plan move_worth/PLAN.md sha256 7142e24f9ade, commit ce149596 at 2027-01-01T04:02:30-06:00; script sha256 48a28d38caf9; run started 2027-01-01T04:02:30-06:00
+44696 team-weeks of 960 leagues, seasons 2021:190 2022:195 2023:191 2024:189 2025:195; lineup moved by half a point or more in 6085, by a trade in 3427
+
+every move (trades, waivers, drops): a projected point a week brought 0.20 [0.10, 0.46] -> neither; beside it the points so far 0.57, the lineup held before 0.49; by season 2021:0.23 2022:0.07 2023:0.25 2024:0.21 2025:1.19
+  better lineups only 0.06, worse only 1.72
+  projected / brought, points a week (team-weeks): -13.4 / -15.3 (596); -5.1 / -7.1 (1004); -1.6 / -0.4 (889); +0.0 / +0.2 (38612); +1.6 / +2.4 (1880); +4.9 / +4.3 (1269); +14.5 / +7.8 (359)
+
+men who went from one team to another only: a projected point a week brought 1.37 [1.08, 1.82] -> neither; beside it the points so far 0.55, the lineup held before 0.50; by season 2021:2.00 2022:0.94 2023:1.31 2024:1.33 2025:1.20
+  better lineups only 1.17, worse only 1.47
+  projected / brought, points a week (team-weeks): -13.2 / -17.4 (595); -5.1 / -7.1 (989); -1.7 / -0.4 (768); +0.0 / -0.0 (39859); +1.7 / +3.2 (1098); +4.9 / +5.5 (1093); +11.3 / +12.0 (294)

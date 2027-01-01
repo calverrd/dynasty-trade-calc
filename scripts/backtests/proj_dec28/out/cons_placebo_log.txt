@@ -1,0 +1,38 @@
+# The consensus and team context together; 2026-12-28 14:41Z; 2022-2025 walk-forward (the consensus archive starts in 2020), 23144 player-games, 77% with a consensus rank
+share with a rank by position: QB 78%, RB 77%, WR 77%, TE 78%
+
+                  RMSE     dMSE     MAE   bmMAE   bias   dMSE by position / by season
+inc             5.8604  +0.2954  4.2702  4.2392  +0.10   QB +0.693 RB +0.296 WR +0.244 TE +0.226 | 2022 +0.310 2023 +0.246 2024 +0.253 2025 +0.372
+sl              5.8912  +0.6572  4.2179  4.2365  -0.07   QB +1.622 RB +0.671 WR +0.494 TE +0.546 | 2022 +0.875 2023 +0.640 2024 +0.421 2025 +0.685
+live            5.8351  +0.0000  4.2164  4.2244  -0.04   QB +0.000 RB +0.000 WR +0.000 TE +0.000 | 2022 +0.000 2023 +0.000 2024 +0.000 2025 +0.000
+switch          5.8730  +0.4434  4.2788  4.2768  -0.00   QB +0.843 RB +0.506 WR +0.371 TE +0.346 | 2022 +0.497 2023 +0.523 2024 +0.343 2025 +0.409
+S4              5.8560  +0.2436  4.2602  4.2631  -0.02   QB +0.540 RB +0.237 WR +0.177 TE +0.249 | 2022 +0.353 2023 +0.271 2024 +0.148 2025 +0.199
+
+S4 (consensus + team context) against today's number (team context, no consensus): squared error +0.2436 [95% +0.1601, +0.3250] (point difference; range by bootstrap), lower in 0 of 4 seasons | 2022 +0.353 2023 +0.271 2024 +0.148 2025 +0.199
+   QB +0.540 [+0.194, +0.897]  RB +0.237 [+0.055, +0.451]  WR +0.177 [+0.058, +0.300]  TE +0.249 [+0.119, +0.400]
+   rows moved 22623 of 23144; bias-matched miss +0.0387; start/sit 56.86% vs 56.75% (52173 pairs)
+
+S4 against today's switch (consensus, no team context): squared error -0.1998 [95% -0.2503, -0.1505] (point difference; range by bootstrap), lower in 4 of 4 seasons | 2022 -0.144 2023 -0.251 2024 -0.195 2025 -0.211
+   QB -0.303 [-0.511, -0.090]  RB -0.269 [-0.396, -0.141]  WR -0.194 [-0.264, -0.128]  TE -0.097 [-0.170, -0.026]
+   rows moved 21955 of 23144; bias-matched miss -0.0137; start/sit 57.26% vs 56.67% (52169 pairs)
+
+Beside them, not a candidate: today's switch against today's number: squared error +0.4434 [95% +0.3571, +0.5344] (point difference; range by bootstrap), lower in 0 of 4 seasons | 2022 +0.497 2023 +0.523 2024 +0.343 2025 +0.409
+   QB +0.843 [+0.423, +1.254]  RB +0.506 [+0.314, +0.725]  WR +0.371 [+0.239, +0.503]  TE +0.346 [+0.206, +0.505]
+   rows moved 22627 of 23144; bias-matched miss +0.0524; start/sit 56.72% vs 57.21% (52180 pairs)
+
+S4 conditions 1-5 (range below 0; 3 of 4 seasons; no position clearly worse; bias-matched miss and pairs not worse; lower than the switch too): [False, False, False, False, True] NO PASS
+2026 is not read: this is the placebo.
+
+## How today's number stands against the consensus by itself (report only; the 17924 ranked player-games; consensus rank turned into points by position)
+
+today's number against the consensus alone: squared error -22.3207 [95% -24.7774, -20.1227] (point difference; range by bootstrap), lower in 4 of 4 seasons | 2022 -22.166 2023 -22.053 2024 -23.613 2025 -21.646
+   QB -12.858 [-17.974, -8.526]  RB -29.439 [-35.022, -24.435]  WR -24.685 [-28.535, -21.048]  TE -14.616 [-18.906, -11.256]
+   rows moved 17924 of 17924; bias-matched miss -1.6080; start/sit 58.69% vs 49.60% (44910 pairs)
+
+Sleeper alone against the consensus alone: squared error -21.5962 [95% -24.1142, -19.1829] (point difference; range by bootstrap), lower in 4 of 4 seasons | 2022 -21.273 2023 -21.394 2024 -23.027 2025 -20.913
+   QB -10.919 [-16.001, -6.676]  RB -28.692 [-34.292, -23.560]  WR -24.131 [-27.929, -20.394]  TE -14.100 [-18.501, -10.548]
+   rows moved 17924 of 17924; bias-matched miss -1.5923; start/sit 58.25% vs 49.30% (44908 pairs)
+
+S4 against the consensus alone: squared error -22.0375 [95% -24.3752, -19.7531] (point difference; range by bootstrap), lower in 4 of 4 seasons | 2022 -21.815 2023 -21.673 2024 -23.426 2025 -21.447
+   QB -12.385 [-16.989, -8.327]  RB -29.111 [-34.437, -24.287]  WR -24.488 [-28.414, -20.908]  TE -14.303 [-18.290, -10.928]
+   rows moved 17924 of 17924; bias-matched miss -1.5525; start/sit 58.90% vs 48.64% (44903 pairs)

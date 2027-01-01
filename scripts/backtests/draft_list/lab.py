@@ -1,6 +1,6 @@
 """J65. One rookie draft list a league: three quarters the market's price, a quarter our value. PLAN.md has the rule; the frozen formula is in value().
 
-  python3 -I lab.py --history RAW            the list against the market, classes 2011-2023 (out/history.txt)
+  python3 -I lab.py --history RAW            the list against the market, every finished class (out/history_now.txt, .json). out/history.txt and .json are that on Dec 24 2026, with the odds of that day: the floors January's exam goes by. They and locked_2024.csv are never written again
   python3 -I lab.py --checks RAW [DRAFTS.json]  what Fable asked for (Dec 24): draft slot in place of the odds, past classes only, a looser room, real drafts (out/checks.txt)
   python3 -I lab.py --settings RAW           which league settings move the list enough to keep in the file (out/settings.txt)
   python3 -I lab.py --build RAW OUT.json     data/draft-list.json: what each outcome and each rookie pick is worth, by league settings
@@ -17,7 +17,8 @@ import pandas as pd
 import statsmodels.api as sm
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
-sys.path[:0] = [HERE, os.path.dirname(HERE)]
+sys.path[:0] = [HERE, os.path.dirname(HERE), os.path.join(ROOT, "scripts", "predraft")]; import seasons      # the classes and seasons it learns from go by the 2.0 models' dates (Dec 31 2026; until then 2023 and 2025 were typed in here, and a rebuild after the season would have left the new one out)
+CLASSES, LAST = range(seasons.FLOOR, seasons.THREE + 1), seasons.DONE
 warnings.filterwarnings("ignore")
 POS = ["QB", "RB", "WR", "TE"]
 W_MARKET = 0.75         # NUMBERS.md N229: the market's half of the list
@@ -41,10 +42,10 @@ class Lab:
         """last = the last season whose results may be read; first, odds: older.py's, for classes 2005-2010"""
         c = ["player_id", "position", "season", "week", "season_type", "passing_yards", "passing_tds", "passing_interceptions", "sack_fumbles_lost", "passing_2pt_conversions", "rushing_yards", "rushing_tds",
              "rushing_fumbles_lost", "rushing_2pt_conversions", "receptions", "receiving_yards", "receiving_tds", "receiving_fumbles_lost", "receiving_2pt_conversions", "special_teams_tds"]
-        w = pd.concat([pd.read_csv(f"{raw}/stats_player_week_{y}.csv", usecols=c, low_memory=False) for y in range(first, last + 1)], ignore_index=True)
+        at = lambda y: next((f for f in (f"{raw}/stats_player_week_{y}.csv", f"{raw}/nfl_week_{y}.csv") if os.path.exists(f)), f"{raw}/stats_player_week_{y}.csv"); w = pd.concat([pd.read_csv(at(y), usecols=c, low_memory=False) for y in range(first, last + 1)], ignore_index=True)      # nfl_week_: the same file under the 2.0 builders' name
         w["position"] = w.position.replace({"FB": "RB", "HB": "RB"}); self.w = w[(w.season_type == "REG") & w.position.isin(POS)].fillna(0).reset_index(drop=True); self.last = last; self._s = {}; self._f = {}
         d = pd.read_csv(f"{raw}/draft_picks.csv", low_memory=False); d["position"] = d.position.replace({"FB": "RB", "HB": "RB"}); d = d[d.position.isin(POS)][["season", "pick", "position", "gsis_id"]].rename(columns={"season": "yr", "position": "pos"})
-        o = pd.read_csv(os.path.join(HERE, "..", "prospects_v3", "live_on_b2s.csv")) if odds is None else odds; o = o[o.pick.notna() & (o.yr <= 2026)]; o["pick"] = o.pick.astype(int)
+        o = pd.read_csv(os.path.join(HERE, "..", "prospects_v3", "live_on_b2s.csv")) if odds is None else odds; o = o[o.pick.notna() & (o.yr <= seasons.NOW)]; o["pick"] = o.pick.astype(int)
         down = lambda v: np.floor((v + 1e-9) * 10) / 10      # as the page's file rounds them
         D = d.merge(o[["pos", "yr", "pick", "name", "p_head", "p_second", "p_top", "best_two"]], on=["pos", "yr", "pick"]); D["h"], D["s"], D["t"] = down(D.p_head), down(D.p_second), down(D.p_top)
         D["b2"] = (np.floor((D.best_two.fillna(0) + 1e-9) * 100) / 100); self.D = D.sort_values(["yr", "pick"]).reset_index(drop=True)
@@ -138,7 +139,7 @@ def tline(v):
 
 def gains(lab, H, classes, w=W_MARKET, learn=None, spread=0.077):
     """% over the market's haul, by league and class. The list is always built on Years 1-5 worth from the OTHER classes; H is what the haul is graded on"""
-    learn = learn or range(2011, 2024); G = {}
+    learn = learn or CLASSES; G = {}
     for k, (l, fmt, R) in LEAGUES.items():
         O = lab.orders(fmt); y5 = lab.worth(l, YEARS, learn); yH = lab.worth(l, H, classes); e = lab.expected(y5, classes); LO = {c: o for c, o in O.items() if c in learn}; res = {}
         for c in classes:
@@ -180,12 +181,12 @@ def load_ids(lab, raw):
 
 # ---- the page's file: one row a league setting. Dimensions kept: --settings
 GRID = dict(teams=(10, 12, 14, 24), sf=(0, 1), tep=(0.0, 0.5, 1.0), rec=(0.5, 1.0), rb=(1, 2), wr=(2, 3), fx=(1, 2, 3))      # left out: passing TDs, interceptions, bonuses (under half a place)
-def cell(lab, l, fmt, O, learn=range(2011, 2024)):
+def cell(lab, l, fmt, O, learn=CLASSES):
     y = lab.worth(l, YEARS, learn); return [[int(round(v)) for v in lab.tier_worth(y, p)] for p in POS], [round(float(v), 5) for v in lab.curve(y, O[fmt])]
 
 
 def tested(record, J):
-    """January's outcome (out/jan.json, written by jan.run) into the page's file: the class and the % for PLAN's sentence, and off for a kind of league under its floor. The page reads both (dlNote, dlOff), so nothing on it is edited with the result in hand"""
+    """January's outcome (out/jan.json, written when jan.run is through) into the page's file: the class and the % for PLAN's sentence, and off for a kind of league under its floor. The page reads both (dlNote, dlOff), so nothing on it is edited with the result in hand"""
     for p, q in J["pairs"].items(): record["pairs"][p]["tests"] = [dict(cls=J["cls"], pct=q["main"])]; record["pairs"][p].update(dict(off=True) if q["verdict"] == "DON'T SHIP" else {})
     return record
 
@@ -195,24 +196,22 @@ def main():
     if not a or a[0] not in ("--history", "--checks", "--settings", "--build", "--cases", "--jan"): sys.exit(__doc__)
     from stamp import stamp
     raw = a[1]; say_ = []
-    def say(s=""): print(s, flush=True); say_.append(s)
+    def say(s=""): say_.append(s); a[0] == "--jan" or print(s, flush=True)      # the one-time read is shown when it is whole and on file (tell)
     say(stamp(__file__))
     if a[0] == "--jan":
-        from season_final import require_final
-        require_final(f"{raw}/games.csv"); import jan; jan.run(sys.modules[__name__], raw, a[2] if len(a) > 2 else None, say); f = "jan.txt"
+        from season_final import read_once, require_final, tell
+        read_once(os.path.join(HERE, "out", "jan.txt"), raw); require_final(f"{raw}/games.csv", ("stats_player_week|nfl_week",)); import jan; J = jan.run(sys.modules[__name__], raw, a[2] if len(a) > 2 else None, say); json.dump(J, open(os.path.join(HERE, "out", "jan.json"), "w"), indent=1); return tell(os.path.join(HERE, "out", "jan.txt"), say_)
     else:
-        lab = Lab(raw, 2025); C = list(range(2011, 2024))      # through 2025: no 2024-2026 class is ever asked for (worth())
+        lab = Lab(raw, LAST); C = list(CLASSES)      # no class that is still shut is ever asked for (worth())
         if a[0] == "--history":
-            import jan; sha = jan.lock(sys.modules[__name__], raw, os.path.join(HERE, "locked_2024.csv")); say(f"locked_2024.csv sha256 {sha}")
-            say(f"rows: drafted QB / RB / WR / TE with model odds, classes 2011-2023 ({int((lab.D.yr <= 2023).sum())} men); results through 2025; no 2024-2026 class is graded. One team drafts off the list from every seat, 1,500 drafts a seat; the rest draft by the market")
-            for H, cl in ((3, C), (5, list(range(2011, 2022)))):
+            say(f"rows: drafted QB / RB / WR / TE with model odds, classes {C[0]}-{C[-1]} ({int((lab.D.yr <= C[-1]).sum())} men); results through {LAST}; no later class is graded. One team drafts off the list from every seat, 1,500 drafts a seat; the rest draft by the market")
+            for H, cl in ((3, C), (5, [c for c in C if c + 4 <= LAST])):
                 G = gains(lab, H, cl); say(f"\nGraded on Years 1-{H} worth, {len(cl)} classes: % over the market's haul")
                 for k in G: say(f"  League {k}: market {np.mean([v[1] for v in G[k].values()]):.0f}, list {np.mean([v[2] for v in G[k].values()]):.0f}: {line([v[0] for v in G[k].values()])}; real prices (2019 on) {tline([v[0] for c, v in G[k].items() if c >= 2019])}")
                 p = {c: np.mean([G[k][c][0] for k in G]) for c in cl}; say(f"  All four together: {line(list(p.values()))}; by class " + ", ".join(f"{c} {v:+.0f}" for c, v in p.items())); say("  Without the two best classes: " + f"{np.mean(sorted(p.values())[:-2]):+.1f}%")
-                if H == 3: v = np.array(list(p.values())); Q = {p: pair(G, p, cl) for p in PAIRS}; [say(f"  {p} pair (League {' and '.join(PAIRS[p])}): {line(list(Q[p].values()))}; one class's sd {np.std(list(Q[p].values()), ddof=1):.0f} points, floor {floor(Q[p].values()):+.1f}%; by class " + ", ".join(f"{c} {x:+.0f}" for c, x in Q[p].items())) for p in PAIRS]; json.dump(dict(by_league={k: round(float(np.mean([q[0] for q in G[k].values()])), 1) for k in G}, base={k: float(np.mean([q[1] for q in G[k].values()])) for k in G}, by_class={str(c): float(x) for c, x in p.items()}, pairs={p: dict(floor=round(floor(Q[p].values()), 1), by_class={str(c): x for c, x in Q[p].items()}) for p in PAIRS}), open(os.path.join(HERE, "out", "history.json"), "w"), indent=1)
-            say("\nOther weights on the market's price (Years 1-3, four leagues together; all five were seen before 0.75 was settled on)")
-            for w in (1.0, .75, .5, .25, 0.0): G = gains(lab, 3, C, w); say(f"  {w:4.2f}: {line([np.mean([G[k][c][0] for k in G]) for c in C])}")
-            f = "history.txt"
+                if H == 3: v = np.array(list(p.values())); Q = {p: pair(G, p, cl) for p in PAIRS}; [say(f"  {p} pair (League {' and '.join(PAIRS[p])}): {line(list(Q[p].values()))}; one class's sd {np.std(list(Q[p].values()), ddof=1):.0f} points, floor {floor(Q[p].values()):+.1f}%; by class " + ", ".join(f"{c} {x:+.0f}" for c, x in Q[p].items())) for p in PAIRS]; json.dump(dict(by_league={k: round(float(np.mean([q[0] for q in G[k].values()])), 1) for k in G}, base={k: float(np.mean([q[1] for q in G[k].values()])) for k in G}, by_class={str(c): float(x) for c, x in p.items()}, pairs={p: dict(floor=round(floor(Q[p].values()), 1), by_class={str(c): x for c, x in Q[p].items()}) for p in PAIRS}), open(os.path.join(HERE, "out", "history_now.json"), "w"), indent=1)
+            # the other weights on the market's price are in out/history.txt: 0.75 was settled on them on Dec 24, and they aren't read again
+            f = "history_now.txt"
         if a[0] == "--checks":
             from sklearn.linear_model import LogisticRegression
             show = lambda n, G: (say(f"{n}: " + "; ".join(f"{p} {line(list(pair(G, p, C).values()))}" for p in PAIRS)), say("    by league " + ", ".join(f"{k} {np.mean([v[0] for v in G[k].values()]):+.1f}" for k in G) + "; 2021-2023 only " + ", ".join(f"{k} {np.mean([G[k][c][0] for c in (2021, 2022, 2023)]):+.1f}" for k in G)))
@@ -263,11 +262,12 @@ def main():
             json.dump(out, open(os.path.join(ROOT, "tests", "site", "fixtures", "draft_list_cases.json"), "w"), separators=(",", ":")); say(f"{len(out)} leagues, {sum(len(c['rows']) for c in out)} values"); return
         if a[0] == "--build":
             import itertools
-            O = {x: {c: o for c, o in lab.orders(x).items() if c <= 2023} for x in ("sf", "1qb")}; rows = {}
+            O = {x: {c: o for c, o in lab.orders(x).items() if c in CLASSES} for x in ("sf", "1qb")}; rows = {}
             for t, s, te, r, rb, wr, fx in itertools.product(*GRID.values()):
                 if t == 24 and s: continue      # 24 teams can't start two QBs each
                 fmt = "sf" if s or t == 24 else "1qb"; q, b = cell(lab, L(t, rb, wr, fx, s, rec=r, tep=te), fmt, O); rows[f"{t}|{s}|{te:g}|{r:g}|{rb}|{wr}|{fx}"] = [v for z in q for v in z] + b
-            h = json.load(open(os.path.join(HERE, "out", "history.json"))); out = dict(version="draft-list 2026-12-24", w=W_MARKET, years=YEARS, classes=[2011, 2023], through=2025, record=dict(avg=round(float(np.mean(list(h["by_class"].values()))), 1), up=sum(v > 0 for v in h["by_class"].values()), n=len(h["by_class"]), pairs={p: dict(avg=round(float(np.mean(list(v["by_class"].values()))), 1), up=sum(x > 0 for x in v["by_class"].values()), sd=round(float(np.std(list(v["by_class"].values()), ddof=1)), 1), last3=round(float(np.mean([v["by_class"][str(c)] for c in (2021, 2022, 2023)])), 1)) for p, v in h["pairs"].items()}), marks=MARKS, key=["teams", "superflex", "TE bonus", "catch", "RB spots", "WR spots", "flex spots"], grid={k: list(v) for k, v in GRID.items()}, cols=[f"{p}{i}" for p in POS for i in ("star", "hit", "starter", "bust")] + ["b0", "b1", "b2"], rows=rows)
+            h = os.path.join(HERE, "out", "history_now.json"); h = json.load(open(h if os.path.exists(h) else os.path.join(HERE, "out", "history.json"))); assert sorted(map(int, h["by_class"])) == C, f"the record is on classes {min(h['by_class'])}-{max(h['by_class'])} and the list on {C[0]}-{C[-1]}: --history first"
+            out = dict(version=f"draft-list {C[0]}-{C[-1]}, through {LAST}", w=W_MARKET, years=YEARS, classes=[C[0], C[-1]], through=LAST, record=dict(avg=round(float(np.mean(list(h["by_class"].values()))), 1), up=sum(v > 0 for v in h["by_class"].values()), n=len(h["by_class"]), pairs={p: dict(avg=round(float(np.mean(list(v["by_class"].values()))), 1), up=sum(x > 0 for x in v["by_class"].values()), sd=round(float(np.std(list(v["by_class"].values()), ddof=1)), 1), last3=round(float(np.mean([v["by_class"][str(c)] for c in C[-3:]])), 1)) for p, v in h["pairs"].items()}), marks=MARKS, key=["teams", "superflex", "TE bonus", "catch", "RB spots", "WR spots", "flex spots"], grid={k: list(v) for k, v in GRID.items()}, cols=[f"{p}{i}" for p in POS for i in ("star", "hit", "starter", "bust")] + ["b0", "b1", "b2"], rows=rows)
             for p, q in json.load(open(os.path.join(HERE, "out", "older.json"))).items(): out["record"]["pairs"][p]["older"] = q      # older.py: 2005-2010, classes the odds never trained on
             jf = os.path.join(HERE, "out", "jan.json")
             if os.path.exists(jf): tested(out["record"], json.load(open(jf)))

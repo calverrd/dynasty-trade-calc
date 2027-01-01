@@ -96,7 +96,7 @@ export function projectedStrength(state, proj, { had = true } = {}) {
   const out = Object.fromEntries(state.teams.map(t => [t.teamId, mean(weeks.map(w => teamWeek([...t.roster, ...t.ir], val(w), state.settings.starterSlots, null).total))]));
   return Object.values(out).every(x => x > 0) ? out : null;
 }
-function withStrength(sc, now) {
+export function withStrength(sc, now) {
   const ids = Object.keys(sc), lm = mean(ids.map(id => sc[id].mean)), ln = mean(ids.map(id => now[id]));
   return Object.fromEntries(ids.map(id => [id, { ...sc[id], mean: lm + STRENGTH.past * (sc[id].mean - lm) + STRENGTH.now * (now[id] - ln), meanSd: STRENGTH.meanSd * sc[id].sd, sd: STRENGTH.sd * sc[id].sd }]));
 }
@@ -147,7 +147,9 @@ export const splitLeague = settings => (settings.divisions || []).length > 1;
  *  median (settings.median) get that second result in the simulation too.
  *  (Gemini, Dec 22) A league split into divisions: nobody is settled before the bracket is set, and once the games are over there are no odds until
  *  then (waiting: true). Sleeper and ESPN put division winners in first, and leagues have rules of their own: in six real seasons, "by record" and
- *  "division winners first" named the same teams every time, and 12 of the 120 teams were in or out against both (docs/reports/season-moments.md). */
+ *  "division winners first" named the same teams every time, and 12 of the 120 teams were in or out against both (docs/reports/season-moments.md).
+ *  (Jan 1 2027) at: the share of the simulated seasons a team ends in each place of the regular-season table, first place first (by record, then points). The dynasty page prices this
+ *  year's firsts with it (its lab J152). Once the season is over: its place in the final table. */
 export function playoffOdds(state, { sims = SIMS, seed = 20261219, clock = null, strength = null } = {}) {
   const P = state.settings.playoffs, teams = state.teams.map(t => t.teamId), { regEnd } = fantasyWeeks(state.settings);
   const sched = remainingSchedule(state), past = teamScoring(state), sc = strength && state.teams.every(t => Number.isFinite(strength[t.teamId])) ? withStrength(past, strength) : past;
@@ -156,7 +158,7 @@ export function playoffOdds(state, { sims = SIMS, seed = 20261219, clock = null,
   // remaining pairings to simulate (odds not shown); 'no_playoffs' in a league that plays none; else 'simulated'
   const final = state.currentWeek > regEnd || (regEnd > 0 && recorded(state).weeks >= regEnd);
   const status = final ? 'final' : weeks.length ? 'simulated' : state.currentWeek === 0 ? 'preseason' : 'no_schedule';
-  const none = more => ({ odds: Object.fromEntries(teams.map(id => [id, { playoff: null, bye: null, avgSeed: null }])), weeksLeft: 0, sims: 0, final: false, status, ...more });
+  const none = more => ({ odds: Object.fromEntries(teams.map(id => [id, { playoff: null, bye: null, avgSeed: null, at: null }])), weeksLeft: 0, sims: 0, final: false, status, ...more });
   if (P.startWeek === 0 && P.teams === 0) return none({ status: 'no_playoffs' });   // (Dec 23, audit) a league without playoffs has no odds, seeds or byes
   if (status === 'preseason' || status === 'no_schedule') return none();
   const split = splitLeague(state.settings);
@@ -165,7 +167,7 @@ export function playoffOdds(state, { sims = SIMS, seed = 20261219, clock = null,
   if (final) {
     if (split && !state.bracket?.teams?.length) return none({ final, waiting: true });
     const table = rank(base), B = state.bracket, field = B?.teams?.length ? B.teams : table.slice(0, P.teams), known = !B?.teams?.length || B.seeded;
-    const odds = Object.fromEntries(teams.map(id => { const i = field.indexOf(id), inn = i >= 0, bye = inn && (B?.byes ? B.byes.includes(id) : i < P.byes); return [id, { playoff: +inn, bye: +bye, avgSeed: !inn ? table.indexOf(id) + 1 : known ? i + 1 : null, settled: inn ? 'in' : 'out', settledBye: bye ? 'in' : 'out' }]; }));
+    const odds = Object.fromEntries(teams.map(id => { const i = field.indexOf(id), inn = i >= 0, bye = inn && (B?.byes ? B.byes.includes(id) : i < P.byes); return [id, { playoff: +inn, bye: +bye, avgSeed: !inn ? table.indexOf(id) + 1 : known ? i + 1 : null, at: teams.map((_, j) => +(j === table.indexOf(id))), settled: inn ? 'in' : 'out', settledBye: bye ? 'in' : 'out' }]; }));
     return { odds, weeksLeft: 0, sims: 1, final, status };
   }
   // weeks whose games are all over, read from the platform since: their real scores
@@ -183,7 +185,7 @@ export function playoffOdds(state, { sims = SIMS, seed = 20261219, clock = null,
   };
   for (const w of real) play(base, w, (a, b) => [pts[w][a], pts[w][b]]);
   if (split && real.size === weeks.length) return none({ waiting: true });
-  const left = weeks.filter(w => !real.has(w)), out = Object.fromEntries(teams.map(id => [id, { playoff: 0, bye: 0, seedSum: 0 }]));
+  const left = weeks.filter(w => !real.has(w)), out = Object.fromEntries(teams.map(id => [id, { playoff: 0, bye: 0, seedSum: 0, at: teams.map(() => 0) }]));
   const n = left.length ? sims : 1;   // nothing left to play: one "simulation" (no games) is the final table
   const rnd = mulberry32(seed);
   for (let s = 0; s < n; s++) {
@@ -194,13 +196,13 @@ export function playoffOdds(state, { sims = SIMS, seed = 20261219, clock = null,
     rank(cur).forEach((id, i) => {
       if (i < P.teams) out[id].playoff++;
       if (i < P.byes) out[id].bye++;
-      out[id].seedSum += i + 1;
+      out[id].seedSum += i + 1; out[id].at[i]++;
     });
   }
   const wins = Object.fromEntries(teams.map(id => [id, base[id].w])), more = left.length * (median ? 2 : 1), table = rank(base);
   const sure = spots => (split ? {} : left.length ? certain(teams, wins, more, spots) : Object.fromEntries(table.map((id, i) => [id, i < spots ? 'in' : 'out'])));
   const inn = sure(P.teams), bye = sure(P.byes);
-  for (const [id, o] of Object.entries(out)) { o.playoff /= n; o.bye /= n; o.avgSeed = o.seedSum / n; delete o.seedSum; o.settled = inn[id]; o.settledBye = P.byes ? bye[id] : 'out'; }
+  for (const [id, o] of Object.entries(out)) { o.playoff /= n; o.bye /= n; o.avgSeed = o.seedSum / n; delete o.seedSum; o.at = o.at.map(x => x / n); o.settled = inn[id]; o.settledBye = P.byes ? bye[id] : 'out'; }
   return { odds: out, weeksLeft: left.length, sims: n, final, status, roster: sc !== past, started: left.filter(w => clock?.anyStarted(Number(w))).map(Number) };
 }
 /** Chances as the pages write them: 100% and 0% only once nothing left can change it (settled: 'in' / 'out'); every simulated season agreeing isn't enough. */

@@ -1,0 +1,29 @@
+WR: today's tab 0.1653 (rookies_v3 0.1653), 327 rookies with 2+ games
+RB: today's tab 0.2885 (rookies_v3 0.2885), 228 rookies with 2+ games
+TE: today's tab 0.2275 (rookies_v3 0.2275), 138 rookies with 2+ games
+QB: today's tab 0.3686 (rookies_v3 0.3686), 84 rookies with 2+ games
+WR: yprr known 84%, average 1.574, sd 0.372, with his points +0.62; fdrr known 84%, average 0.073, sd 0.017, with his points +0.62; slot known 100%, average -4.382, sd 0.933, with his points +0.66
+   top yprr: Justin Jefferson 2.79, Chris Olave 2.76, A.J. Brown 2.75, Odell Beckham Jr. 2.65, Jalen Nailor 2.63
+RB: tgt known 100%, average 1.847, sd 1.038, with his points +0.79; recyd known 100%, average 10.760, sd 6.757, with his points +0.79; ryoe known 97%, average 0.045, sd 0.440, with his points +0.41; slot known 100%, average -4.617, sd 0.808, with his points +0.70
+   top ryoe: De'Von Achane 2.15, Alvin Kamara 1.37, Breece Hall 1.08, Pierre Strong 1.08, Andre Ellington 0.97
+TE: yprr known 85%, average 1.214, sd 0.299, with his points +0.49; fdrr known 85%, average 0.061, sd 0.016, with his points +0.46; age known 100%, average 22.895, sd 0.858, with his points -0.24; slot known 100%, average -4.536, sd 0.725, with his points +0.65
+   top yprr: Mark Andrews 2.19, Kyle Pitts 2.07, Chig Okonkwo 2.06, Jordan Reed 2.05, Zach Ertz 1.87
+QB: rush known 100%, average 3.369, sd 1.227, with his points +0.50; sack known 99%, average 0.076, sd 0.015, with his points -0.28; late known 100%, average 0.453, sd 1.726, with his points +0.08; slot known 100%, average -3.191, sd 1.785, with his points +0.68
+   top rush: Lamar Jackson 8.05, Robert Griffin III 7.06, Cam Newton 7.00, Josh Allen 6.44, Russell Wilson 5.40
+
+Made-up inputs, 12 tries each: what they take off the hit mark / the six marks, and how often rules 1-3 hold
+ push held to 0.15
+  WR: noise only -0.0001 / -0.0001, 0 of 12; noise 4 -0.0189 / -0.0157, 12 of 12; noise 8 -0.0079 / -0.0066, 9 of 12; noise 16 -0.0026 / -0.0023, 2 of 12
+  RB: noise only -0.0000 / +0.0001, 0 of 12; noise 4 -0.0485 / -0.0407, 12 of 12; noise 8 -0.0228 / -0.0187, 12 of 12; noise 16 -0.0077 / -0.0059, 6 of 12
+  TE: noise only +0.0001 / +0.0001, 0 of 12; noise 4 -0.0173 / -0.0157, 12 of 12; noise 8 -0.0068 / -0.0063, 6 of 12; noise 16 -0.0020 / -0.0020, 2 of 12
+  QB: noise only -0.0003 / -0.0000, 0 of 12; noise 4 -0.0432 / -0.0367, 12 of 12; noise 8 -0.0266 / -0.0226, 12 of 12; noise 16 -0.0111 / -0.0093, 6 of 12
+ push held to 0.3
+  WR: noise only -0.0001 / -0.0002, 0 of 12; noise 4 -0.0343 / -0.0286, 12 of 12; noise 8 -0.0147 / -0.0124, 11 of 12; noise 16 -0.0049 / -0.0043, 5 of 12
+  RB: noise only +0.0000 / +0.0003, 0 of 12; noise 4 -0.0889 / -0.0720, 12 of 12; noise 8 -0.0435 / -0.0345, 12 of 12; noise 16 -0.0147 / -0.0109, 4 of 12
+  TE: noise only +0.0006 / +0.0005, 0 of 12; noise 4 -0.0416 / -0.0374, 12 of 12; noise 8 -0.0170 / -0.0156, 6 of 12; noise 16 -0.0049 / -0.0048, 1 of 12
+  QB: noise only -0.0004 / +0.0003, 0 of 12; noise 4 -0.0906 / -0.0765, 12 of 12; noise 8 -0.0563 / -0.0475, 12 of 12; noise 16 -0.0236 / -0.0196, 4 of 12
+ push held to 0.6
+  WR: noise only +0.0001 / -0.0000, 0 of 12; noise 4 -0.0397 / -0.0329, 12 of 12; noise 8 -0.0171 / -0.0144, 10 of 12; noise 16 -0.0055 / -0.0049, 3 of 12
+  RB: noise only +0.0002 / +0.0007, 0 of 12; noise 4 -0.1043 / -0.0816, 12 of 12; noise 8 -0.0529 / -0.0402, 10 of 12; noise 16 -0.0180 / -0.0126, 1 of 12
+  TE: noise only +0.0016 / +0.0014, 0 of 12; noise 4 -0.0582 / -0.0517, 10 of 12; noise 8 -0.0246 / -0.0221, 4 of 12; noise 16 -0.0066 / -0.0064, 0 of 12
+  QB: noise only +0.0001 / +0.0014, 0 of 12; noise 4 -0.1198 / -0.0980, 12 of 12; noise 8 -0.0738 / -0.0606, 8 of 12; noise 16 -0.0302 / -0.0243, 1 of 12

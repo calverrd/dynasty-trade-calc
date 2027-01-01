@@ -1,0 +1,40 @@
+28131 of 28131 rows have both numbers and the range inputs; td_dep known for 81%; range models learn from 2021 on: 2021 5306, 2022 5273, 2023 5300, 2024 5247, 2025 5288, 2026 4332
+
+2022-2025
+QB                2193 rows | before 16.8% below, 23.3% above | now 16.7% below, 23.3% above OUTSIDE 17-23% | range error 2.409 -> 2.405, -0.0040 [95% -0.0088, +0.0008] | width 12.4 -> 12.3
+RB                5326 rows | before 18.6% below, 19.6% above | now 18.6% below, 19.8% above ok | range error 1.800 -> 1.794, -0.0056 [95% -0.0092, -0.0021] | width 10.2 -> 10.3
+WR                8245 rows | before 18.9% below, 22.5% above | now 18.6% below, 22.9% above ok | range error 1.877 -> 1.877, -0.0003 [95% -0.0030, +0.0022] | width 9.9 -> 9.7
+TE                4111 rows | before 17.2% below, 23.6% above | now 17.1% below, 24.0% above OUTSIDE 17-23% | range error 1.477 -> 1.478, +0.0009 [95% -0.0019, +0.0037] | width 6.2 -> 6.1
+all              19875 rows | before 18.2% below, 22.1% above | now 18.1% below, 22.3% above ok | range error 1.832 -> 1.830, -0.0019 [95% -0.0036, -0.0002] | width 10.0 -> 9.9
+
+by season, now, below / above: QB 2022 17%/21% 2023 15%/25% 2024 16%/26% 2025 19%/22% | RB 2022 22%/21% 2023 15%/19% 2024 17%/20% 2025 19%/19% | WR 2022 21%/23% 2023 17%/23% 2024 17%/23% 2025 19%/22% | TE 2022 20%/25% 2023 15%/23% 2024 17%/24% 2025 16%/24%
+
+2026 Weeks 1-15
+QB                 448 rows | before 18.1% below, 24.1% above | now 17.9% below, 24.1% above OUTSIDE 17-23% | range error 2.490 -> 2.484, -0.0054 [95% -0.0204, +0.0087] | width 12.7 -> 12.8
+RB                1062 rows | before 16.9% below, 19.8% above | now 16.8% below, 19.4% above OUTSIDE 17-23% | range error 1.778 -> 1.775, -0.0026 [95% -0.0094, +0.0043] | width 10.4 -> 10.4
+WR                1693 rows | before 18.3% below, 24.5% above | now 17.8% below, 24.9% above OUTSIDE 17-23% | range error 1.890 -> 1.891, +0.0010 [95% -0.0047, +0.0069] | width 8.7 -> 8.6
+TE                 926 rows | before 20.1% below, 22.0% above | now 20.3% below, 21.9% above ok | range error 1.493 -> 1.495, +0.0024 [95% -0.0023, +0.0072] | width 6.7 -> 6.6
+all               4129 rows | before 18.3% below, 22.7% above | now 18.1% below, 22.7% above ok | range error 1.837 -> 1.837, -0.0003 [95% -0.0040, +0.0032] | width 9.8 -> 9.8
+
+players whose number moved a point or more, 2022-2025
+up                  10 rows | before 10.0% below, 50.0% above | now 10.0% below, 50.0% above OUTSIDE 17-23% | range error 4.348 -> 4.258, -0.0897 [95% -0.2192, +0.0766] | width 12.2 -> 12.4
+down                47 rows | before 29.8% below, 19.1% above | now 27.7% below, 21.3% above OUTSIDE 17-23% | range error 3.274 -> 3.290, +0.0158 [95% -0.1259, +0.1086] | width 13.0 -> 12.8
+
+players the page shows at 8+ points, 2022-2025
+QB                2158 rows | before 16.5% below, 23.6% above | now 16.4% below, 23.5% above OUTSIDE 17-23% | range error 2.419 -> 2.415, -0.0038 [95% -0.0092, +0.0008] | width 12.4 -> 12.3
+RB                2615 rows | before 17.7% below, 20.5% above | now 17.4% below, 20.8% above ok | range error 2.376 -> 2.366, -0.0104 [95% -0.0167, -0.0045] | width 12.8 -> 12.7
+WR                3886 rows | before 18.4% below, 21.3% above | now 18.1% below, 21.8% above ok | range error 2.395 -> 2.395, +0.0001 [95% -0.0045, +0.0045] | width 12.4 -> 12.3
+TE                1047 rows | before 15.1% below, 20.4% above | now 15.3% below, 21.0% above OUTSIDE 17-23% | range error 2.107 -> 2.105, -0.0018 [95% -0.0077, +0.0037] | width 11.3 -> 11.3
+
+with the games where he was on the field and never got the ball (0 points), 2022-2025
+QB                2196 rows | before 16.9% below, 23.3% above | now 16.8% below, 23.2% above OUTSIDE 17-23% | range error 2.412 -> 2.408, -0.0040 [95% -0.0092, +0.0008] | width 12.4 -> 12.3
+RB                5750 rows | before 24.5% below, 18.2% above | now 24.4% below, 18.3% above OUTSIDE 17-23% | range error 1.725 -> 1.720, -0.0053 [95% -0.0086, -0.0020] | width 9.4 -> 9.4
+WR                9667 rows | before 29.6% below, 19.2% above | now 29.4% below, 19.5% above OUTSIDE 17-23% | range error 1.729 -> 1.728, -0.0015 [95% -0.0038, +0.0009] | width 8.5 -> 8.4
+TE                5531 rows | before 37.6% below, 17.6% above | now 37.5% below, 17.9% above OUTSIDE 17-23% | range error 1.307 -> 1.306, -0.0013 [95% -0.0036, +0.0010] | width 5.0 -> 4.9
+  the same, shown at 5+ points
+QB                2188 rows | before 16.8% below, 23.4% above | now 16.7% below, 23.3% above OUTSIDE 17-23% | range error 2.414 -> 2.410, -0.0041 [95% -0.0093, +0.0008] | width 12.4 -> 12.3
+RB                3617 rows | before 17.9% below, 19.4% above | now 17.8% below, 19.7% above ok | range error 2.150 -> 2.141, -0.0092 [95% -0.0139, -0.0043] | width 12.2 -> 12.2
+WR                5775 rows | before 19.8% below, 20.8% above | now 19.4% below, 21.4% above ok | range error 2.193 -> 2.191, -0.0017 [95% -0.0054, +0.0019] | width 11.4 -> 11.3
+TE                2083 rows | before 17.1% below, 22.3% above | now 17.0% below, 22.9% above OUTSIDE 17-23% | range error 1.953 -> 1.951, -0.0014 [95% -0.0064, +0.0030] | width 10.0 -> 10.0
+
+=> A TAIL IS OUTSIDE 17-23%

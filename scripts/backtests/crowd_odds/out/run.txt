@@ -1,0 +1,31 @@
+stamp: plan crowd_odds/PLAN.md sha256 36cc000e922f, commit cfb4295d at 2026-12-31T21:27:21-06:00; script sha256 c77df8c08361; run started 2026-12-31T21:27:23-06:00
+Prospects 2.0 averaged half and half with the odds of his place in rookie drafts. Classes 2011-2023, each scored by fits that never saw it; 1019 drafted players (QB 150, RB 272, WR 414, TE 183), 993 on a room's list. Result: best two of Years 1-3 averaged (QB best one)
+
+Error of the odds over six marks, the average against ...  (95% range)
+  Prospects 2.0    +0.6% [-3.1%, +3.6%], better in 6 of 13; QB +4.5%, RB -1.5%, WR -1.4%, TE +0.7%
+  the room (ADP)   -5.4% [-7.7%, -2.7%], better in 11 of 13; QB -9.1%, RB -5.2%, WR -2.7%, TE -4.8%
+
+Pairs of one class and position in the right order, the average against ...  (90% range)
+  Prospects 2.0    85.5% against 85.1%: +0.37 [-0.34, +1.12], better in 9 of 13
+  the room (ADP)   85.5% against 83.5%: +2.01 [+1.11, +2.93], better in 9 of 13
+  draft order      85.5% against 84.3%: +1.20 [+0.64, +1.85], better in 11 of 13
+    QB: Prospects 2.0 88.8, the room (ADP) 88.3, draft order 87.8, the average 89.8
+    RB: Prospects 2.0 84.1, the room (ADP) 82.9, draft order 82.8, the average 84.9
+    WR: Prospects 2.0 84.7, the room (ADP) 82.6, draft order 84.1, the average 85.0
+    TE: Prospects 2.0 85.2, the room (ADP) 83.7, draft order 84.7, the average 84.1
+
+THE RULES: error fails, order passes: no pass
+
+Report only. Said and came true at the hit mark, the average's odds
+             men  said  came
+h_both                      
+(0.0, 0.05]  491   3.0   1.6
+(0.05, 0.1]  237   7.1   6.8
+(0.1, 0.2]   135  14.1  17.8
+(0.2, 0.35]   67  26.1  31.3
+(0.35, 0.5]   45  41.2  46.7
+(0.5, 0.75]   30  58.7  60.0
+(0.75, 1.0]   14  84.8  78.6
+  2011-2018, older rooms: order +0.47 against ours, +2.03 against the room
+  2019-2023: order +0.21 against ours, +1.97 against the room
+  without 2019 and 2020, whose places are public values: order +0.57 against ours, +1.72 against the room

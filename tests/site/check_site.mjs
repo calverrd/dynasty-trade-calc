@@ -9,7 +9,7 @@
 // Usage: node tests/site/check_site.mjs [repo root]. Env: PW_MODULE (path to playwright), OFFLINE=1 + TW_CSS (no network:
 // stub Tailwind's CDN and the NFL schedule), PORT.
 import http from 'http'; import fs from 'fs'; import path from 'path';
-import { buildLeague } from './fixture.mjs'; import { forecast } from './moments.mjs';
+import { buildLeague } from './fixture.mjs'; import { forecast } from './moments.mjs'; import { at as factFile } from './facts.mjs';
 
 const ROOT = path.resolve(process.argv[2] || '.');
 const PORT = +(process.env.PORT || 8790), OFFLINE = !!process.env.OFFLINE;
@@ -40,7 +40,7 @@ const srv = http.createServer((q, r) => {
 
 const { L, body: SL } = buildLeague(ROOT);
 const TABS = ['calc', 'chart', 'trades', 'league', 'mine', 'rookies', 'pros', 'draft', 'buckets', 'scout', 'stats', 'report', 'weather', 'about'];
-const PICK = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/pick-odds.json'), 'utf8'));
+const PICK = JSON.parse(fs.readFileSync(path.join(ROOT, factFile('pick')), 'utf8'));   // the table of the set in use (model-facts.js)
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});   // CHROME_PATH: local runs
 
 async function openSite(width, query = '') {
@@ -199,9 +199,9 @@ try {
     if (!fails.some(f => f[0].includes(`at ${width}`) && /→|card/.test(f[0]))) pass(`no page errors on ${deep.length} sub-tabs and cards at ${width} (${deep.join(', ')})`);
     if (width === 390) { if (!fails.some(f => /^sideways scroll/.test(f[0]))) pass(styled ? 'no tab or sub-tab scrolls sideways at 390' : 'sideways scroll not checked at 390 (styles did not load)'); await page.close(); continue; }
 
-    // pick odds: the page's table equals data/pick-odds.json
+    // pick odds: the page's table equals its file
     const po = await ev(page, 'JSON.stringify(PICK_ODDS)');
-    if (po === JSON.stringify(PICK.sf)) pass('pick odds equal data/pick-odds.json'); else fail('pick odds', `page ${String(po).slice(0, 120)} vs file ${JSON.stringify(PICK.sf).slice(0, 120)}`);
+    if (po === JSON.stringify(PICK.sf)) pass(`pick odds equal ${factFile('pick')}`); else fail('pick odds', `page ${String(po).slice(0, 120)} vs file ${JSON.stringify(PICK.sf).slice(0, 120)}`);
 
     // value history: each player's latest saved Blend value is on the same scale as his value today
     const hv = JSON.parse(await ev(page, `(() => { const days = FC_HISTORY && FC_HISTORY.days ? Object.keys(FC_HISTORY.days).sort() : []; const last = days[days.length - 1]; if (!last) return JSON.stringify({ none: true });
@@ -306,7 +306,7 @@ try {
           const C = wrmCfg(pos); td.closest('tr').click(); await wait(500);
           const tiles = [...document.querySelectorAll('#wrmModalBody .grid > div')].map(d => [...d.children].map(c => c.textContent.trim()));
           const val = lb => { const x = tiles.find(c => c[1] === lb); return x ? x[0] : null; };
-          out.push({ pos, t, cell: td.textContent.replace(/\\s+/g, ' ').trim(), hit: val('Hit (' + C.head + '+)'), st: val('Season ' + C.second + '+'), head: C.head, second: C.second });
+          out.push({ pos, t, cell: td.textContent.replace(/\\s+/g, ' ').trim(), hit: val('Hit (' + C.head + '+)'), st: val((TWO ? (pos === 'QB' ? 'Best year ' : 'Best two ') : 'Season ') + C.second + '+'), head: C.head, second: C.second });
           closeWRMModal(false); await wait(100);
         }
         Object.assign(WRC, keep); renderWRMClass(); return JSON.stringify(out); })()`));

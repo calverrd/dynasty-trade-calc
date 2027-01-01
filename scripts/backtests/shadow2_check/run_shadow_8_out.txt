@@ -1,0 +1,88 @@
+# printout of reviews/prospect_shadow_2/run_shadow_8.py, rerun Dec 26 2026 (9:33 a.m.). Its TE lines fill a missing share with 0: use te_cap22_out.txt. Its recruiting and early-declare lines carry the scoring fault in README.md: use out.txt
+Loading datasets (strict yr <= 2023 outcome lock; zero 2024-2026 outcomes read)...
+
+--- Baseline parity check (2011-2023 LOCO vs shipped JSON p14/ph) ---
+WR up (14+ ever): our LOCO ll=0.3344 AUC=0.8426 | shipped JSON ll=0.3340 AUC=0.8429
+RB up (15+ ever): our LOCO ll=0.3475 AUC=0.8134 | shipped JSON ll=0.3436 AUC=0.8157
+TE safe (12+ ever): our LOCO ll=0.3394 | shipped JSON ll=0.4897
+TE up   (17+ ever): our LOCO ll=0.1955 | shipped JSON ll=0.2903
+QB up (20+ Y1-3): our LOCO ll=0.3296 AUC=0.8675 | shipped JSON ll=0.3296 AUC=0.8679
+Counts: WR=414 (Y1-3 14+ hits=56), RB=283 (Y1-3 15+ hits=42), TE=183 (Y1-3 12+ hits=30, up=9), QB=150 (up=30)
+
+Recruit match coverage (2011-2023 drafted):
+  WR: matched=350/414 (84.5%), grade_nonnull=335/414 (80.9%)
+  RB: matched=243/283 (85.9%), grade_nonnull=234/283 (82.7%)
+  TE: matched=149/183 (81.4%), grade_nonnull=140/183 (76.5%)
+  QB: matched=123/150 (82.0%), grade_nonnull=120/150 (80.0%)
+Recruit coverage on 2026 drafted input rows (no outcomes read):
+  2026 WR: 30/50 (60.0%)
+  2026 RB: 15/21 (71.4%)
+  2026 TE: 16/30 (53.3%)
+  2026 QB: 0/0 (0.0%)
+
+============================================================================================
+TEST #2 — WR EPA PER TARGET (epa_input_fbs.csv.gz; PROXY peak=max receiving_yards, 6+g & 30+tgt)
+NOTE: seasons.pkl is not cached here, so peak season uses max receiving_yards (not max yard_share).
+============================================================================================
+WR EPA coverage (2011-2023): 378/414 (91.3%) | 2026 drafted: 48/50
+  B2S RPS baseline (lr+ed+eb): 0.0619 | +EPA*d^(cy-1)+miss (nested d): 0.0610 | d chosen per fold: {0.6: np.int64(3), 0.7: np.int64(9), 0.8: np.int64(1)}
+    delta B2S RPS: -0.0009 [90% -0.0023, +0.0004] (9/13c sfp=0.247)
+  Step 6 ABLATION (0.7^(cy-1) ALONE, NO EPA!): RPS=0.0618 | vs base: -0.0002 [90% -0.0016, +0.0014] (8/13c sfp=0.793)
+    EPA*0.7^(cy-1) vs cy-only: -0.0014 [90% -0.0029, +0.0000] (9/13c sfp=0.170)
+  EPA pct ALONE (d=1.0, NO cy decay!):         RPS=0.0618 | vs base: -0.0001 [90% -0.0010, +0.0009] (8/13c sfp=0.821)
+  Y1-3 14+ LL base=0.3020 | +EPA*0.7^(cy-1): -0.0033 [90% -0.0103, +0.0041] (8/13c sfp=0.508)
+  Y1-3 14+ LL +cy_only (NO EPA):               +0.0010 [90% -0.0064, +0.0084] (6/13c sfp=0.843)
+  Rounds 1-3 (n=173) B2S RPS delta (+EPA*0.7 vs base): -0.0032
+  Shuffle (200 trials, shuffle EPA pct within yr x rd_band, best of 5 d's): real=-0.0015, shuf mean=+0.0002, min=-0.0021, p=0.0149 (3/201)
+
+============================================================================================
+TEST #4 — RECRUITING RATING, POOLED (data/college/cfb_recruits.csv.gz, within-year grade pct + unrated)
+============================================================================================
+  POOLED (n=1030, hits=158, mean coef rc_pct=+0.021):
+    LOCO LL base=0.3119 -> +recruit: 0.3149 | +0.0029 [90% +0.0009, +0.0051] (2/13c sfp=0.045)
+    WF 2016-2023: +0.0034 [90% +0.0006, +0.0064] (2/8c sfp=0.141)
+    Eras: 2011-16 +0.0038 | 2017-23 +0.0022 | no3 +0.0040 (top3: [('Charles Clay', -0.392), ('Julius Thomas', -0.374), ('Jordan Cameron', -0.353)])
+    By position (report-only):
+      QB (n=150): +0.0010 [90% -0.0048, +0.0067] (6/13c sfp=0.746)
+      RB (n=283): +0.0023 [90% -0.0014, +0.0077] (7/13c sfp=0.852)
+      WR (n=414): +0.0057 [90% +0.0013, +0.0112] (3/13c sfp=0.035)
+      TE (n=183): -0.0006 [90% -0.0079, +0.0052] (4/13c sfp=0.919)
+
+============================================================================================
+TEST #6 — RB SHARED BACKFIELD (teammate_dc, rbte_model.py Ridge alpha=5 + calib)
+============================================================================================
+  RB teammate_dc nonzero: 131/283 (46.3%), corr(log_pick)=-0.158, 2026 nonzero: 10/21
+  [EVER (up 15+ / safe 12+)] 15+ base=0.3475 -> +tdc=0.3481 | +0.0006 [90% -0.0005, +0.0017] (5/13c sfp=0.508)
+    12+: +0.0010 [90% -0.0009, +0.0030] (6/13c sfp=0.410) | WF16-23: -0.0007 [90% -0.0076, +0.0046] (3/8c sfp=0.930)
+    Rds 1-3: +0.0005 | Eras 11-16 +0.0001, 17-23 +0.0010 | no3 +0.0013 ([('Eddie Lacy', -0.089), ('Nick Chubb', -0.068), ('Ronald Jones II', -0.053)])
+  [Y1-3 (15+ / 12+)] 15+ base=0.3140 -> +tdc=0.3146 | +0.0005 [90% -0.0005, +0.0018] (6/13c sfp=0.579)
+    12+: +0.0024 [90% +0.0003, +0.0047] (5/13c sfp=0.090) | WF16-23: +0.0023 [90% -0.0007, +0.0062] (4/8c sfp=0.477)
+    Rds 1-3: -0.0005 | Eras 11-16 -0.0002, 17-23 +0.0012 | no3 +0.0012 ([('Eddie Lacy', -0.088), ('Nick Chubb', -0.06), ('Ronald Jones II', -0.048)])
+
+============================================================================================
+TEST #7 — TE yard_share cap 22% | RB+TE pooled early_declare | TE/QB pooled pick slope
+============================================================================================
+  TE cap22 coverage: 165/183 (90.2%), hits EVER 12+=32 / 17+=9, Y1-3 12+=30 / 17+=4
+  TE 12+ EVER: (pick+heavy) -> +cap22       : 0.3394->0.3474 | +0.0080 [90% +0.0044, +0.0119] (3/13c sfp=0.003) | WF +0.0052 | no3 +0.0087
+  TE 12+ Y1-3: (pick+heavy) -> +cap22       : 0.3153->0.3221 | +0.0068 [90% +0.0029, +0.0114] (4/13c sfp=0.014) | WF +0.0034 | no3 +0.0078
+  TE 17+ EVER: (pick+heavy) -> +cap22 (LIVE): 0.1912->0.1955 | +0.0043 [90% -0.0075, +0.0240] (8/13c sfp=0.993) | WF -0.0037 | no3 +0.0074
+  TE 17+ Y1-3: (pick+heavy) -> +cap22       : 0.1098->0.1171 | +0.0073 [90% -0.0002, +0.0218] (3/13c sfp=0.380) | WF +0.0022 | no3 +0.0076
+  TE 12+ Y1-3: pick ONLY -> pick+heavy      : 0.3283->0.3153 | -0.0130 [90% -0.0202, -0.0062] (10/13c sfp=0.009) | WF -0.0112 | no3 -0.0068
+
+  RB+TE pooled early_declare (Y1-3, n=466, coef=-0.130): +0.0057 [90% +0.0012, +0.0104] (5/13c sfp=0.069)
+    RB: +0.0079 [90% +0.0017, +0.0147] (5/13c sfp=0.058)
+    TE: +0.0025 [90% -0.0024, +0.0074] (6/13c sfp=0.462)
+
+============================================================================================
+TEST #8 — WR DRAFT PICK VS POSITION RANK (log_pick - typical log_pick at class_rank)
+============================================================================================
+  Outcome-free class-total check (2011-2023): corr(n_r1, hits-exp)=-0.154, corr(n_r12, hits-exp)=+0.242
+  WR Y1-3 14+: base(lr+ed+eb)=0.3020
+    +pick_vs_rank resid: 0.3071 | +0.0051 [90% +0.0012, +0.0104] (4/13c sfp=0.045) | WF +0.0110
+    swap lr->log_pick:   0.3101 | +0.0081 [90% -0.0050, +0.0216] (5/13c sfp=0.344)
+    Rounds 1-3 (n=173): +resid +0.0117 | swap +0.0154
+
+  [Bonus jan_ideas_lab #7: TE/QB pick slope — single-pos vs 4-pos mean slope]
+    Raw log_pick slopes (2011-2023, report-only): WR -1.090, RB -1.392, TE -1.487, QB -0.831 | mean=-1.200
+
+DONE.

@@ -1,0 +1,20 @@
+# Rookies 2.0, WR, air yards; 2026-12-29 02:17Z; score; classes 2011-2023 (13), each held out; 399 receivers with 2+ games of 414 drafted; season end; order graded on the best two of Years 2-4 (2023: Years 2-3), odds on classes to 2022
+
+THE TEST, share of team air yards and air yards a game together: pairs right 90.0% -> 90.0%, +0.00% [95% +0.00%, +0.00%], better in 0 of 13; error over six marks -0.0000 [90% -0.0000, +0.0000], at 14+ -0.0000
+  push a standard deviation, log-odds, average of 13 fits: ashare 0.00, aypg 0.00; dealt-out air yards do as well 68% of the time
+  rule 1 at least 1 more pair in 100 right: FAILS
+  rule 2 the 95% range is above 0: FAILS
+  rule 3 better in at least 7 of 13 classes: FAILS
+  rule 4 the odds' error over six marks is no higher: holds
+  rule 5 beats dealt-out air yards (5% or less): FAILS
+  => DOES NOT PASS
+
+Each alone, no verdict
+  ashare: pairs right 90.0% -> 90.0%, +0.00% [95% +0.00%, +0.00%], better in 0 of 13; error over six marks -0.0000 [90% -0.0000, +0.0000], at 14+ -0.0000
+  aypg: pairs right 90.0% -> 90.0%, +0.00% [95% +0.00%, +0.00%], better in 0 of 13; error over six marks -0.0000 [90% -0.0000, +0.0000], at 14+ -0.0000
+  wopr: pairs right 90.0% -> 90.0%, +0.00% [95% +0.00%, +0.00%], better in 0 of 13; error over six marks -0.0000 [90% -0.0000, +0.0000], at 14+ -0.0000
+  racr: pairs right 90.0% -> 90.1%, +0.14% [95% -0.27%, +0.50%], better in 8 of 13; error over six marks -0.0029 [90% -0.0050, -0.0009], at 14+ -0.0063
+  adot: pairs right 90.0% -> 90.0%, +0.00% [95% +0.00%, +0.00%], better in 0 of 13; error over six marks -0.0000 [90% -0.0000, +0.0000], at 14+ -0.0000
+  adot, pushing the other way: pairs right 90.0% -> 90.1%, +0.09% [95% -0.14%, +0.34%], better in 7 of 13; error over six marks -0.0000 [90% -0.0012, +0.0012], at 14+ -0.0002
+
+Beside guide A's Year 2 model, 33 receivers of 2022 and 2023 he scored, no verdict: his 84.7% of pairs, the tab 83.3%, with air yards 83.3%, points a game alone 77.9%

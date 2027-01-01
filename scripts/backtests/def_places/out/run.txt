@@ -1,0 +1,15 @@
+# J117: a defense by where the points come from; 2026-12-31 14:29Z; plays of 2011-2025 and 2026 through Week 15
+
+## A. How much of a table's number comes true (2011-2025, Weeks 7 on, both teams with 5+ games; 15 seasons; no shrinking)
+backs' rushing: 5078 team-games; the number runs -4.8 to +5.4 (middle 90%); a point of it is worth +0.37 that week, above zero in 15 of 15 seasons; top quarter says +4.1, did +1.3; bottom quarter says -3.8, did -1.5
+backs' receiving: 5078 team-games; the number runs -3.4 to +3.7 (middle 90%); a point of it is worth +0.26 that week, above zero in 13 of 15 seasons; top quarter says +2.9, did +0.6; bottom quarter says -2.7, did -1.0
+receivers and tight ends, over the middle: 5078 team-games; the number runs -5.1 to +5.7 (middle 90%); a point of it is worth +0.38 that week, above zero in 14 of 15 seasons; top quarter says +4.2, did +1.6; bottom quarter says -3.9, did -1.5
+receivers and tight ends, to the sides: 5078 team-games; the number runs -7.4 to +7.8 (middle 90%); a point of it is worth +0.29 that week, above zero in 14 of 15 seasons; top quarter says +6.1, did +2.0; bottom quarter says -5.9, did -1.7
+quarterbacks: 5078 team-games; the number runs -4.4 to +4.4 (middle 90%); a point of it is worth +0.31 that week, above zero in 15 of 15 seasons; top quarter says +3.4, did +0.9; bottom quarter says -3.4, did -1.2
+
+## B. Does it help the shown number (2022-2025, Weeks 2 on, shown 6+)
+   shown rows 28132, no stat line that week so no opponent here 2660 (9.5%)
+   11446 rows, 61 with no play before that week: their part is 0
+T1 backs: 3090 rows; run x +0.02, rec x +0.06; squared error +0.0387 [99.29% -0.0326, +0.1166] (point difference; range by bootstrap), lower in 0 of 4; 2026 +0.0419; moves 0.03 points on average: no
+T2 receivers: 4818 rows; mid x +0.34, side x +0.06; squared error +0.1031 [99.29% +0.0014, +0.2010] (point difference; range by bootstrap), lower in 0 of 4; 2026 +0.0276; moves 0.10 points on average: no
+T3 tight ends: 1611 rows; mid x +0.12, side x +0.23; squared error +0.1700 [99.29% -0.0153, +0.3890] (point difference; range by bootstrap), lower in 1 of 4; 2026 -0.0119; moves 0.10 points on average: no

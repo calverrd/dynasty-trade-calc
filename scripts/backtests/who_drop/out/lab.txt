@@ -1,0 +1,24 @@
+J105, who to drop. Lists after Weeks 4, 8, 12 of 2020-2025: 34 (16 superflex), 20 deals each of 12 teams of 21 and of 26; 16,255 rosters. Nobody drafted in 2024 or later is named or scored.
+
+CONTENDER: 16,226 rosters, seasons 2020, 2021, 2022, 2023, 2024, 2025. Missed = scored enough to start over the rest of this season, or among the first 150 on the dynasty list a year on.
+  the man named was missed, of 100: bench 30.2 | page 2.4 | points 6.1 | dynasty 3.5 | season 6.9 | form 2.0
+  page over points: +3.7 [+1.8, +6.1], 6 of 6 seasons (2020: +2.3 2021: +2.7 2022: +1.6 2023: +6.6 2024: +1.9 2025: +6.7); 663 and 662 men, the same man 46%  -> PASSES
+  page over dynasty: +1.2 [+0.5, +1.9], 5 of 6 seasons (2020: +4.9 2021: +1.1 2022: +0.8 2023: +0.2 2024: -0.5 2025: +1.7); 663 and 669 men, the same man 70%  (no rule)
+  page over season: +4.5 [+2.2, +7.2], 6 of 6 seasons (2020: +3.9 2021: +2.5 2022: +3.9 2023: +8.0 2024: +7.0 2025: +1.8); 663 and 643 men, the same man 63%  (no rule)
+  form over page: +0.4 [-0.3, +1.1], 4 of 6 seasons (2020: -1.4 2021: -0.4 2022: +0.6 2023: +0.1 2024: +1.6 2025: +1.0); 663 and 672 men, the same man 67%  -> FAILS
+    1QB: bench 30.7 | page 2.4 | points 5.4 | dynasty 3.6 | season 6.5 | form 1.9
+    SF: bench 29.7 | page 2.3 | points 6.9 | dynasty 3.4 | season 7.4 | form 2.1
+    21 men a team: bench 34.1 | page 3.7 | points 9.7 | dynasty 5.0 | season 11.2 | form 3.1
+    26 men a team: bench 26.4 | page 1.1 | points 2.5 | dynasty 2.1 | season 2.7 | form 0.9
+
+REBUILDER: 13,440 rosters, seasons 2020, 2021, 2022, 2023, 2024. Missed =  among the first 150 on the dynasty list two years on.
+  the man named was missed, of 100: bench 16.1 | page 1.3 | points 3.2 | dynasty 1.4 | form 0.7
+  page over points: +2.0 [+0.2, +4.4], 5 of 5 seasons (2020: +0.3 2021: +2.1 2022: +1.0 2023: +5.3 2024: +0.6); 632 and 616 men, the same man 37%  -> PASSES
+  page over dynasty: +0.1 [+0.0, +0.3], 4 of 5 seasons (2020: +0.4 2021: +0.0 2022: +0.1 2023: -0.0 2024: +0.2); 632 and 628 men, the same man 90%  (no rule)
+  form over page: +0.6 [-0.0, +1.2], 4 of 5 seasons (2020: +0.8 2021: -0.5 2022: +1.0 2023: +0.8 2024: +0.9); 632 and 624 men, the same man 62%  -> FAILS
+    1QB: bench 17.0 | page 1.3 | points 2.7 | dynasty 1.6 | form 0.8
+    SF: bench 15.1 | page 1.2 | points 3.8 | dynasty 1.2 | form 0.6
+    21 men a team: bench 18.3 | page 1.7 | points 4.9 | dynasty 1.9 | form 1.1
+    26 men a team: bench 13.9 | page 0.8 | points 1.5 | dynasty 0.9 | form 0.3
+
+8 s

@@ -1166,5 +1166,28 @@
     ]
    }
   }
+ },
+ "returns": {
+  "source": "the dynasty site's scripts/backtests/ros_tags/lab2.py (PLAN_2.md), counted on 2018-2025: how often a player ruled out was back 1, 2, 3 ... team games later (out), and one on IR in the first, second ... game he may come back for (ir), once he had missed ir_min. Its page splits avail over the weeks with them; nothing on this site reads them",
+  "out": [
+   0.35,
+   0.557,
+   0.674,
+   0.719,
+   0.728,
+   0.745,
+   0.747,
+   0.714
+  ],
+  "ir": [
+   0.109,
+   0.196,
+   0.281,
+   0.351,
+   0.421,
+   0.45,
+   0.415
+  ],
+  "ir_min": 4
  }
 }

@@ -7,13 +7,16 @@ draft class) with what the models said that day and what the market paid.
 
 Per player: name, pos, draft year, pick, prospect-model tier + odds (data/predraft-*.json), Year 2 hit odds, 12+ odds,
 projected PPG, games / team games (data/rookie-y2.json), KTC superflex + 1QB (ktc.json), FantasyCalc superflex PPR
-(data/fc/fc-sf-ppr1-none.json).
+(data/fc/fc-sf-ppr1-none.json). With model-facts.js on 2.0 the odds are 2.0's (data/two/), as the site shows them, and the file says so (set: two).
 
 Writes data/y2-log/YYYY-MM-DD.json (UTC date; a rerun the same day overwrites). Separate from data/signal-log (that one
 stays untouched for the Jan 11 audit). Never fails the workflow.
 Usage: python3 scripts/y2/log_y2.py [repo root]
 """
 import datetime, json, os, re, sys, unicodedata
+
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import model_facts   # noqa: E402  (which files the site's odds come from: model-facts.js "use")
 
 ROOT = sys.argv[1] if len(sys.argv) > 1 else "."
 POS_FILES = {"WR": "wr", "RB": "rb", "TE": "te", "QB": "qb"}
@@ -49,7 +52,7 @@ def load(rel):
 
 
 def main():
-    y2 = load("data/rookie-y2.json")
+    facts = model_facts.load(os.path.join(ROOT, "model-facts.js")); y2 = load(model_facts.file("rookie", F=facts))      # the odds the site shows (model-facts.js "use")
     season = int(y2["season"])
     ktc = load("ktc.json")
     fc = load("data/fc/fc-sf-ppr1-none.json")
@@ -72,7 +75,7 @@ def main():
         RBD = {}
     rows = []
     for pos, f in POS_FILES.items():
-        d = load(f"data/predraft-{f}.json")
+        d = load(model_facts.file("prospect", f, facts))
         fl = d["fields"]
         for a in d["rows"]:
             o = dict(zip(fl, a))
@@ -89,7 +92,7 @@ def main():
                          "ktc_sf": mk[0], "ktc_1qb": mk[1], "fc_sf": fv})
     today = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
     out = {"date": today, "log_schema": 1, "season": season, "through_week": y2.get("through"),
-           "marks": {pos: (y2["pos"][pos]["mark"] if pos in y2.get("pos", {}) else None) for pos in POS_FILES},
+           "marks": {pos: (y2["pos"][pos]["mark"] if pos in y2.get("pos", {}) else None) for pos in POS_FILES}, **({"set": "two", "rookie_marks": {pos: facts["two"]["rookie"][pos]["hit"] for pos in POS_FILES}} if y2.get("two") else {}),
            "sources": {"y2_built": y2.get("built"), "ktc_updated": ktc.get("updatedAt"), "fc_updated": fc.get("updated")},
            "count": len(rows), "players": sorted(rows, key=lambda r: (r["pos"], -r["draft_yr"], -(r["ktc_sf"] or 0)))}
     os.makedirs(os.path.join(ROOT, "data/y2-log"), exist_ok=True)

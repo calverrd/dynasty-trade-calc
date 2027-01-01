@@ -8,6 +8,7 @@
 //   node tests/site/prices.mjs run <check> [args]     one check (check_mine.mjs, or a path from the repo's top folder) on those prices
 //   node tests/site/prices.mjs again                  after a live run: each check that failed, once more on the saved prices. A price move, or something else?
 //   node tests/site/prices.mjs save [commit]          make today's prices (or a commit's) the saved ones. One day is kept; git has the older ones
+//   node tests/site/prices.mjs board                  keep today's draft board for the draft checks (BOARD below); by April 10, and whenever the 2.0 files are rebuilt before the draft
 //
 // How the page and a check's own arithmetic can't end up on different prices: on saved prices the check runs inside a full copy of the repo in which the price files have
 // been swapped, itself included. The copy has no other prices in it. Only handing the check another folder would not do: four checks build their league from the folder they
@@ -19,6 +20,10 @@ const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(H
 export const PRICE_FILES = ['ktc.json', 'ktc-history.json', 'fc-history.json', 'data/fc'];
 // these two always read the site's real files, whatever PRICES says: the data check is about those files (their age, their size), and the draft one runs it on a copy of the repo
 export const REAL = ['tests/site/check_data.py', 'tests/site/check_postdraft.py'];
+// (Dec 31 2026) these four type picks into a board nobody has drafted from yet. From the first real pick on the site's files are past that, and the daily run would be red on all four with nothing wrong. So then they run on the last
+// board before the draft, kept in fixtures/board-<year>, whatever PRICES says. The next class's boards end it by themselves
+export const BOARD = { files: [...['wr', 'rb', 'te', 'qb', 'b2s'].map(p => `data/predraft-${p}.json`), ...['wr', 'rb', 'te', 'qb'].map(p => `data/${p}-board.json`), 'data/board-consensus.json', 'data/prospects-beta.json', 'data/prospects-beta-fit.json', 'data/draft-list.json', 'draft_latest.json', 'tests/site/fixtures/beta_odds.json'],
+  checks: ['check_draft_live', 'check_draft_night', 'check_draft_board', 'check_prospects'].map(c => `tests/site/${c}.mjs`) };
 export const MARK = '.saved-prices';   // lies in the copy only; check_data.py refuses a folder that has it
 // a step's own settings, kept with a failure so `again` runs the check the way the step did (check_prices.mjs holds this list against site-checks.yml)
 export const STEP_ENV = ['OFFLINE', 'PART', 'SHARD', 'JOBS', 'LIVE', 'BROWSER', 'ONLY', 'SELFTEST', 'LOOK'];
@@ -40,18 +45,38 @@ export function savedDay() {
   return d[0].slice(7);
 }
 
+// the class on the site's boards, and whether anybody of it has a real pick
+function klass() { const c = J(path.join(ROOT, 'data/predraft-wr.json')).current, d = path.join(ROOT, 'draft_latest.json'); return { year: c.season, gone: c.phase !== 'projected' || (fs.existsSync(d) && J(d).season === c.season) }; }
+function boardFor(file) {
+  if (!BOARD.checks.includes(file)) return null;
+  const k = klass(), dir = path.join(FIX, `board-${k.year}`); if (!k.gone) return null;
+  const lost = BOARD.files.filter(x => !fs.existsSync(path.join(dir, x))); if (lost.length) die(`the class of ${k.year} is being drafted, or has been, and its last board isn't saved (${path.relative(ROOT, dir)}/${lost[0]}). git has it: check out the last commit before the draft and run "prices.mjs board" there`);
+  return { dir, year: k.year };
+}
+function saveBoard() {
+  const k = klass(); if (k.gone) die(`the class of ${k.year} has real picks already: its board has to be saved before the draft. Nothing was changed`);
+  const lost = BOARD.files.filter(x => !fs.existsSync(path.join(ROOT, x))); if (lost.length) die(`there's no ${lost[0]}. Nothing was changed`);
+  fs.readdirSync(FIX).filter(x => /^board-\d{4}$/.test(x)).forEach(x => fs.rmSync(path.join(FIX, x), { recursive: true }));
+  const to = path.join(FIX, `board-${k.year}`); BOARD.files.forEach(x => fs.cpSync(path.join(ROOT, x), path.join(to, x))); console.log(`Saved the ${k.year} board in ${path.relative(ROOT, to)} (${BOARD.files.length} files). Next: commit that folder.`);
+}
+
 // the folder a check runs in: the repo itself on live prices, else a copy with the saved prices in place of the day's
-function folder(p) {
-  if (p === 'live') return { dir: ROOT, done: () => {} };
+function folder(p, B = null) {
+  if (p === 'live' && !B) return { dir: ROOT, done: () => {} };
+  if (p === 'live') return copy(B);
   const from = path.join(FIX, `prices-${savedDay()}`), a = list(ROOT), b = list(from), gap = [...a.filter(x => !b.includes(x)).map(x => `${x} is not saved`), ...b.filter(x => !a.includes(x)).map(x => `${x} is saved but gone from the site`)];
   if (gap.length) die(`the saved prices aren't the files the site has now (${gap.slice(0, 4).join('; ')}). Save them again: node tests/site/prices.mjs save`);
+  return copy(B, from);
+}
+function copy(B, from = null) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'saved-prices-')), done = () => fs.rmSync(dir, { recursive: true, force: true });
-  const skip = new Set(['.git', 'node_modules', ...PRICE_FILES].map(x => path.join(ROOT, x)));
+  const skip = new Set(['.git', 'node_modules', ...(from ? PRICE_FILES : [])].map(x => path.join(ROOT, x)));
   try {
     fs.cpSync(ROOT, dir, { recursive: true, filter: s => !skip.has(s) });
-    PRICE_FILES.forEach(x => fs.cpSync(path.join(from, x), path.join(dir, x), { recursive: true }));
+    if (from) PRICE_FILES.forEach(x => fs.cpSync(path.join(from, x), path.join(dir, x), { recursive: true }));
+    if (B) BOARD.files.forEach(x => fs.cpSync(path.join(B.dir, x), path.join(dir, x)));
     ['.git', 'node_modules'].forEach(x => { if (fs.existsSync(path.join(ROOT, x))) fs.symlinkSync(path.join(ROOT, x), path.join(dir, x)); });   // read only: `git show` in two checks, and Playwright
-    fs.writeFileSync(path.join(dir, MARK), savedDay());
+    if (from) fs.writeFileSync(path.join(dir, MARK), savedDay());
   } catch (e) { done(); throw e; }
   return { dir, done };
 }
@@ -68,8 +93,9 @@ function failFull(txt) {
 }
 
 async function go(p, x) {
-  const real = REAL.includes(x.file), w = folder(real ? 'live' : p), t0 = Date.now(); let txt = '';
+  const real = REAL.includes(x.file), B = boardFor(x.file), w = folder(real ? 'live' : p, B), t0 = Date.now(); let txt = '';
   console.log(`Prices: ${real ? 'the site\'s real files (this check always reads those)' : p === 'saved' ? `saved, ${day(savedDay())}` : `live, ${String(J(path.join(ROOT, 'ktc.json')).updatedAt).slice(0, 16)}Z`}`);
+  if (B) console.log(`Board: the ${B.year} class as it stood before its draft (this check types the picks in itself)`);
   const py = x.file.endsWith('.py'), old = !py && { ...process.env, ...x.env }.LOOK === 'old'; if (old) console.log('Look: the old one, New layout switched off');
   const kid = spawn(py ? 'python3' : process.execPath, [...(old ? ['--import', pathToFileURL(path.join(w.dir, 'tests/site/look.mjs')).href] : []), path.join(w.dir, x.file), ...x.args], { cwd: w.dir, env: { ...process.env, ...x.env, PRICES: p, LOOK_FOR: old ? x.file : '' }, stdio: ['ignore', 'pipe', 'pipe'] });
   kid.stdout.on('data', b => { txt += b; process.stdout.write(b); }); kid.stderr.on('data', b => { txt += b; process.stderr.write(b); });
@@ -164,5 +190,5 @@ function say() {
 
 if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [cmd, ...a] = process.argv.slice(2);
-  if (!cmd) say(); else if (cmd === 'run') await run(a); else if (cmd === 'again') await again(); else if (cmd === 'save') save(a); else die(`"${cmd}"? It takes run, again or save`);
+  if (!cmd) say(); else if (cmd === 'run') await run(a); else if (cmd === 'again') await again(); else if (cmd === 'save') save(a); else if (cmd === 'board') saveBoard(); else die(`"${cmd}"? It takes run, again, save or board`);
 }

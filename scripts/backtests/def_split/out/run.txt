@@ -1,0 +1,25 @@
+# J116: pass and run defenses; 2026-12-31 14:23Z; ratings from 8798 team-games, 2010-2026 (2010 only as the season before 2011, 2026 through Week 15)
+   2026 before Week 15, pass: best MIN, SEA, JAX, KC, LA; worst LV, ARI, MIA, TEN, DAL
+   2026 before Week 15, run: best JAX, LA, SEA, MIN, ATL; worst BUF, CIN, LV, CAR, DAL
+
+## A. What happened: full-PPR points less his own average so far, by the defense's rank, less the season's average for the position (2011-2025, Weeks 5 on; 15 seasons)
+QB by pass defense  <- his own: 4561 games, average so far 17.5; best 8 -1.23, middle -0.01, worst 8 +1.26; worst less best +2.49, that way in 15 of 15 seasons
+QB by run defense: 4561 games, average so far 17.5; best 8 -0.84, middle -0.00, worst 8 +0.86; worst less best +1.69, that way in 10 of 15 seasons
+WR by pass defense  <- his own: 10767 games, average so far 13.1; best 8 -0.44, middle +0.01, worst 8 +0.40; worst less best +0.84, that way in 13 of 15 seasons
+WR by run defense: 10767 games, average so far 13.1; best 8 +0.05, middle -0.09, worst 8 +0.11; worst less best +0.06, that way in 8 of 15 seasons
+TE by pass defense  <- his own: 4832 games, average so far 10.1; best 8 -0.71, middle +0.18, worst 8 +0.33; worst less best +1.04, that way in 14 of 15 seasons
+TE by run defense: 4832 games, average so far 10.1; best 8 -0.13, middle +0.08, worst 8 -0.03; worst less best +0.10, that way in 6 of 15 seasons
+RB by pass defense: 6876 games, average so far 13.4; best 8 -0.88, middle +0.04, worst 8 +0.78; worst less best +1.65, that way in 15 of 15 seasons
+RB by run defense  <- his own: 6876 games, average so far 13.4; best 8 -0.85, middle +0.04, worst 8 +0.79; worst less best +1.65, that way in 14 of 15 seasons
+
+## B. What the shown number does about it (2022-2025, Weeks 2 on, shown 12+ QB / 6+ others; the number fit on earlier seasons only)
+   shown rows 28132, no stat line that week so no opponent here 2660 (9.5%)
+   11269 player-games in 4 seasons, 2292 in 2026 Weeks 2-15
+QB, pass defense, 1750 rows: against the best 8 the shown number moves -1.06 and he moves -1.21; against the worst 8 +1.00 and +0.91 | miss left (points less shown): best 8 -0.09, middle +0.09, worst 8 -0.30
+   the test: slope -0.050 a step, squared error +0.0479 [98.75% -0.0333, +0.1330] (point difference; range by bootstrap), lower in 1 of 4; 2026 +0.0238; 561 of 1750 rows would move more than 0.05: no
+WR, pass defense, 4818 rows: against the best 8 the shown number moves -0.33 and he moves -0.32; against the worst 8 +0.42 and +0.03 | miss left (points less shown): best 8 +0.06, middle +0.31, worst 8 -0.22
+   the test: slope -0.150 a step, squared error +0.0184 [98.75% -0.0696, +0.1104] (point difference; range by bootstrap), lower in 2 of 4; 2026 +0.1335; 3439 of 4818 rows would move more than 0.05: no
+TE, pass defense, 1611 rows: against the best 8 the shown number moves -0.48 and he moves -0.94; against the worst 8 +0.21 and +0.52 | miss left (points less shown): best 8 +0.25, middle +0.63, worst 8 +0.96
+   the test: slope +0.366 a step, squared error -0.0707 [98.75% -0.3812, +0.2318] (point difference; range by bootstrap), lower in 3 of 4; 2026 -0.1571; 1419 of 1611 rows would move more than 0.05: no
+RB, run defense, 3090 rows: against the best 8 the shown number moves -0.40 and he moves -0.73; against the worst 8 +0.57 and +0.81 | miss left (points less shown): best 8 -0.19, middle +0.10, worst 8 +0.31
+   the test: slope +0.096 a step, squared error +0.0202 [98.75% -0.0444, +0.0927] (point difference; range by bootstrap), lower in 2 of 4; 2026 +0.0780; 1846 of 3090 rows would move more than 0.05: no

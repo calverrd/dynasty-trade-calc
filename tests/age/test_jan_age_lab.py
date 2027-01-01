@@ -99,5 +99,7 @@ class TestJ3(unittest.TestCase):
     def test_waits_for_2026(self):
         raw = tempfile.mkdtemp()
         pd.DataFrame([dict(season=2026, game_type="REG", home_score=None), dict(season=2025, game_type="REG", home_score=20)]).to_csv(os.path.join(raw, "games.csv"), index=False)
-        r = subprocess.run([sys.executable, "-I", os.path.join(ROOT, "scripts/backtests/jan_age/j3_missed_season.py"), raw, os.path.join(raw, "o.txt")], capture_output=True, text=True)
+        r = subprocess.run([sys.executable, "-I", os.path.join(ROOT, "scripts/backtests/jan_age/j3_missed_season.py"), raw], capture_output=True, text=True)
         self.assertNotEqual(r.returncode, 0); self.assertIn("2026 regular season is final", r.stderr)
+        open(os.path.join(raw, "PRACTICE.txt"), "w").close(); r = subprocess.run([sys.executable, "-I", os.path.join(ROOT, "scripts/backtests/jan_age/j3_missed_season.py"), raw], capture_output=True, text=True)
+        self.assertNotEqual(r.returncode, 0); self.assertIn("made-up results", r.stderr)

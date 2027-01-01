@@ -1,0 +1,16 @@
+
+## Recruiting rating, pooled: 1030 players, 158 hits, classes 2011-2023
+  self-test, shared coefficient at zero against the separate models: largest gap 0.000518
+  the shadow run's way:             +0.0029 [90% +0.0011, +0.0051] (2/13c sfp=0.045)
+  its way with no idea, level only: +0.0017 [90% +0.0010, +0.0024] (0/13c sfp=0.000)
+  the filed form:                   +0.0009 [90% -0.0009, +0.0026] (5/13c sfp=0.463) | walk-forward +0.0010 [90% -0.0007, +0.0027] (3/8c sfp=0.398) | shared coefficient [0.019 0.121]
+    by position: WR +0.0034, RB -0.0004, TE -0.0016, QB -0.0009
+    verdict: not better
+
+## Early declare, RB + TE: 466 players, 72 hits, classes 2011-2023
+  self-test, shared coefficient at zero against the separate models: largest gap 0.000203
+  the shadow run's way:             +0.0057 [90% +0.0011, +0.0108] (5/13c sfp=0.069)
+  its way with no idea, level only: +0.0038 [90% +0.0015, +0.0064] (0/13c sfp=0.000)
+  the filed form:                   +0.0019 [90% -0.0021, +0.0061] (8/13c sfp=0.509) | walk-forward +0.0008 [90% -0.0017, +0.0035] (4/8c sfp=0.734) | shared coefficient [-0.145]
+    by position: RB +0.0031, TE -0.0001
+    verdict: not better

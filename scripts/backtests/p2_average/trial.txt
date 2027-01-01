@@ -1,0 +1,35 @@
+p2_average/lab.py, trial: results shuffled inside each class, both models refit on them
+
+WR: if the odds were exactly right, rule (c) as written would still fail 81% of the time for the average, 87% for the page's
+WR: 100 shuffles, both models refit: luck passes (a) 15%, (b) 4%, both 2%. The last shuffle in full:
+error, six marks: page 0.2748, average 0.2740, change -0.0009 [95% -0.0018, -0.0000], lower in 8 of 13 classes
+  at each mark: 10+ -0.0007  12+ -0.0010  14+ -0.0008  16+ -0.0012  18+ -0.0010  20+ -0.0006
+  AUC at 14+: 0.411 to 0.337
+order, pairs right in 100: average against the page's   47.86% against 48.40%: -0.54 [95% -2.13, +0.96], better in 5 of 13 classes
+  average against draft order  47.86% against 46.47%: +1.39 [95% -5.98, +7.59], better in 7 of 13 classes
+  the page against draft order 48.40% against 46.47%: +1.93 [95% -6.06, +8.84], better in 7 of 13 classes
+  v3 alone against the page's  47.53% against 48.40%: -0.87 [95% -4.93, +3.39], better in 4 of 13 classes
+said and did, 7 bands of 20+: average, more than 8 points off: none
+  the page as it is (7 bands): none
+  every band of the average: 10+ 10-30%: said 22, did 22 (414); 12+ 10-30%: said 15, did 15 (414); 14+ 0-10%: said 9, did 11 (294); 14+ 10-30%: said 11, did 6 (120); 16+ 0-10%: said 5, did 5 (414); 18+ 0-10%: said 2, did 2 (414); 20+ 0-10%: said 1, did 1 (414)
+  beside the rule: the average's worst band is 1.78 standard errors off; odds exactly right stay under 2.68 95% of the time and fail (c) as written 1% of the time -> inside luck. The page's worst 1.31 against 2.63. Players-weighted miss over all bands: average 0.54 points, page 0.45
+hits in the first 39 names by points, all classes in one list: page 2, average 0, v3 0, first 39 drafted 4
+forward in time, 2016-2023 (256 players): error -0.0020 [95% -0.0040, +0.0002], lower in 6 of 8; order 43.36% against 44.47%: -1.11 [95% -4.20, +1.83], better in 4 of 8 classes
+THE RULE, WR: (a error) yes, (b order) NO, (c said and did) yes, (d classes) yes, (e head mark) yes   -> FAIL
+
+RB: if the odds were exactly right, rule (c) as written would still fail 84% of the time for the average, 77% for the page's
+RB: 100 shuffles, both models refit: luck passes (a) 4%, (b) 14%, both 1%. The last shuffle in full:
+error, six marks: page 0.3511, average 0.3556, change +0.0045 [95% +0.0003, +0.0093], lower in 4 of 13 classes
+  at each mark: 10+ +0.0063  12+ +0.0060  14+ +0.0037  16+ +0.0036  18+ +0.0049  20+ +0.0025
+  AUC at 14+: 0.361 to 0.388
+order, pairs right in 100: average against the page's   44.96% against 58.53%: -13.57 [95% -23.78, -5.15], better in 4 of 13 classes
+  average against draft order  44.96% against 53.09%: -8.13 [95% -11.94, -4.62], better in 1 of 13 classes
+  the page against draft order 58.53% against 53.09%: +5.44 [95% -3.65, +15.34], better in 8 of 13 classes
+  v3 alone against the page's  44.16% against 58.53%: -14.37 [95% -24.49, -5.00], better in 4 of 13 classes
+said and did, 8 bands of 20+: average, more than 8 points off: 14+ 0-10%: said 9, did 18 (22); 16+ 10-30%: said 11, did 0 (44)
+  the page as it is (6 bands): none
+  every band of the average: 10+ 10-30%: said 27, did 27 (270); 12+ 10-30%: said 19, did 19 (283); 14+ 0-10%: said 9, did 18 (22); 14+ 10-30%: said 13, did 12 (261); 16+ 0-10%: said 8, did 10 (239); 16+ 10-30%: said 11, did 0 (44); 18+ 0-10%: said 5, did 6 (282); 20+ 0-10%: said 2, did 2 (283)
+  beside the rule: the average's worst band is 2.34 standard errors off; odds exactly right stay under 2.58 95% of the time and fail (c) as written 32% of the time -> inside luck. The page's worst 0.27 against 2.53. Players-weighted miss over all bands: average 1.02 points, page 0.17
+hits in the first 36 names by points, all classes in one list: page 5, average 1, v3 0, first 36 drafted 7
+forward in time, 2016-2023 (171 players): error +0.0097 [95% -0.0016, +0.0254], lower in 4 of 8; order 46.38% against 55.82%: -9.44 [95% -27.15, +9.63], better in 5 of 8 classes
+THE RULE, RB: (a error) NO, (b order) NO, (c said and did) NO, (d classes) NO, (e head mark) NO   -> FAIL

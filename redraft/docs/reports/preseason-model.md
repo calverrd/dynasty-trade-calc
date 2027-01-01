@@ -215,6 +215,22 @@ whole refit, before and after (2016-2026, each season called from earlier ones):
 
 Nothing the page says changes. `data/preseason_model.json` is as it was until the refit.
 
+## The experts' ranks come out at the spring refit (planned Jan 1, 2027)
+
+The owner wants no expert's rank in a public repo, nor a number that hangs on one. The guide hardly needs them.
+
+What they are worth, on the same seasons with 2020 whole (2016-2026, each season called from earlier ones). A reading, not a test: no form was picked from it.
+
+| | With the experts | Without |
+|---|---|---|
+| Targets that beat their price | 142 of 247 (57.5%) | 143 of 247 (57.9%) |
+| Avoids that fell short | 151 of 247 (61.1%) | 151 of 247 (61.1%) |
+| Darts that became starters | 43 of 176 (24.4%) | 43 of 176 (24.4%) |
+| The order against draft position, 12-team PPR | +1.9 a week, better in 8 of 11 | +1.8, better in 7 of 11 |
+| The same, 10-team half PPR with 3 flex | +1.7, better in 8 of 11 | +1.7, better in 7 of 11 |
+
+At the refit: take `expert` out of `SIGNALS` in `preseason.py`, fit again, drop the download of the experts' draft list from `build_preseason.py`, and rebuild the 2026 look-back. Until then none goes in: the experts join a year's calls only from June 1, and the board up now has none in it (`basis.experts` is false). If the refit slips past May, take them out of the daily build first.
+
 ## Data and code
 
 - `scripts/preseason/history.py`: the training table, from public files that stay out of the repo (sources listed in it).

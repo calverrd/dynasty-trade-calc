@@ -1,0 +1,15 @@
+stamp: plan rookie_qb_two/PLAN.md sha256 3a2adaa99dc2, commit 1dd36681 at 2026-12-31T21:30:35-06:00; script sha256 da37175f613e; run started 2026-12-31T21:30:37-06:00
+Rookies 2.0, quarterbacks: 136 drafted in classes 2011-2022, each scored by fits that never saw his class; result = his best season of Years 2-4 (8+ games; none = 0), 56 had one
+
+The two numbers against today's one, all three stages (distance of the whole spread from what happened): -10.8% [95% -14.5%, -6.5%], better in 11 of 12 classes
+Among those who had a season: today's number missed by 8.41, points if he plays by 5.03
+
+THE RULE: PASS
+
+Report only
+  draft day: -12.8%; among those who played 9.48 to 4.77; everybody's miss by today's number 4.83
+    chance of a season, said and came: 15% / 13% (62); 37% / 41% (29); 63% / 53% (17); 90% / 96% (28)
+  after Game 12: -9.4%; among those who played 8.13 to 5.28; everybody's miss by today's number 4.41
+    chance of a season, said and came: 19% / 13% (31); 35% / 17% (46); 61% / 42% (19); 91% / 90% (40)
+  the season's end: -9.9%; among those who played 7.62 to 5.05; everybody's miss by today's number 4.14
+    chance of a season, said and came: 19% / 5% (37); 35% / 22% (41); 63% / 50% (18); 93% / 90% (40)

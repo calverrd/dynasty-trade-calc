@@ -1,0 +1,28 @@
+HOLD ON KTC'S OWN PRICES. Preseason superflex values, 2020-2026, each year put on the 2026 scale by rank; top 200 at the start (n 1200 player-years, starts 2020-2025); off the list = 978, the 400th player's.
+STEP 0. The archive's 2026 list against this site's own KTC file (2026-11-23): 436 names in both, rank correlation 0.922
+
+LOOK H1. bt3c.py's simulated trades, 3,000 per start year, sides within 15%. Statistic: share of near-even trades (Market within 5 points, Hold past 5) where Hold's side is ahead
+  live curve, 1 year : Hold's side ahead 60% of 4017 near-even trades; by start year 2020 64% 2021 60% 2022 61% 2023 60% 2024 61% 2025 53% | Hold weight +0.47 (+0.54 +0.50 +0.61 +0.58 +0.39 +0.20)
+  live curve, 2 years: Hold's side ahead 62% of 3395 near-even trades; by start year 2020 66% 2021 62% 2022 61% 2023 61% 2024 62% | Hold weight +0.72 (+0.82 +0.77 +0.68 +0.72 +0.60)
+  ages shuffled, 1 year : Hold's side ahead 52% of 3912 near-even trades; by start year 2020 55% 2021 50% 2022 49% 2023 50% 2024 55% 2025 54% | Hold weight +0.04 (+0.12 -0.02 -0.01 +0.13 +0.08 -0.04)
+  ages shuffled, 2 years: Hold's side ahead 50% of 3276 near-even trades; by start year 2020 47% 2021 50% 2022 47% 2023 54% 2024 53% | Hold weight +0.09 (+0.08 +0.05 +0.09 +0.24 +0.04)
+  top 139 only, 1 year : Hold's side ahead 59% of 3902 near-even trades; by start year 2020 62% 2021 63% 2022 59% 2023 59% 2024 57% 2025 54% | Hold weight +0.38 (+0.51 +0.50 +0.43 +0.30 +0.23 +0.28)
+  top 139 only, 2 years: Hold's side ahead 61% of 3265 near-even trades; by start year 2020 65% 2021 62% 2022 61% 2023 60% 2024 59% | Hold weight +0.59 (+0.71 +0.83 +0.52 +0.34 +0.48)
+  RULE: 55% at both ok; start years above 50% ok; weight above 0 every start year ok -> HOLDS
+
+  The curve against KTC: median value kept 2 years on ÷ the median at 21-23 (0.81), top 139, 2020-2024 starts. Curve said / KTC did (players)
+    QB  21-25: 1.00 / 0.91 (71) | 26-29: 0.99 / 0.96 (38) | 30-+: 0.69 / 0.82 (30)
+    RB  21-22: 1.01 / 1.07 (37) | 23-24: 0.91 / 0.87 (66) | 25-26: 0.80 / 0.72 (60) | 27-+: 0.63 / 0.77 (36)
+    WR  21-23: 1.01 / 1.00 (107) | 24-25: 1.00 / 1.03 (64) | 26-28: 0.85 / 0.85 (75) | 29-+: 0.74 / 0.71 (42)
+    TE  21-24: 1.01 / 1.01 (19) | 25-27: 0.94 / 0.89 (25) | 28-+: 0.82 / 0.81 (21)
+
+LOOK H2. The forecast gap added to the curve, today's price and position. Log change in value from the start year's average, one start year left out; 871 player-years (12 months), 728 (24)
+  12 months: squared error 0.1167 -> 0.1165, -0.0002 [-0.0013, +0.0010], better in 4 of 6 start years; absolute error -0.0002; γ +0.15 +0.09 +0.11 +0.11 +0.18 +0.14
+  24 months: squared error 0.2025 -> 0.2031, +0.0006 [-0.0019, +0.0031], better in 4 of 5 start years; absolute error +0.0018; γ +0.17 +0.17 +0.08 +0.15 +0.31
+  24 months, half the floor: squared error 0.2981 -> 0.2985, +0.0004 [-0.0031, +0.0039], better in 4 of 5 start years; absolute error +0.0012; γ +0.22 +0.17 +0.14 +0.18 +0.38
+  RULE: 24 months, range below 0 NO; 5 of 5 start years NO; 12 months ok; γ above 0 in every fit ok; half the floor and absolute error NO -> no
+  reported, 12 months: beat players of the same age, price and position, by fifth of the gap (pricey to cheap): 53%, 51%, 57%, 54%, 54%
+    by position, cheapest third minus priciest third, average log change against like players: QB -0.02, RB -0.02, WR +0.04, TE +0.16
+  reported, 24 months: beat players of the same age, price and position, by fifth of the gap (pricey to cheap): 51%, 54%, 58%, 56%, 47%
+    by position, cheapest third minus priciest third, average log change against like players: QB -0.13, RB +0.02, WR +0.11, TE +0.20
+

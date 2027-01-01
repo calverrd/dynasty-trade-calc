@@ -1,8 +1,9 @@
 """The rest-of-season model behind the Cheat Sheet (Dec 22 2026, owner): each player's stats a game and his chance of playing over the games left.
 
-It is the redraft site's model (that repo's ROS lab, runs 1, 3 and 4) without the expert ranks, which the owner keeps for comparison only on this site
-(Dec 18). Everything the daily build and the backtest share lives here, so the site can't drift from what was graded: build_ros.py makes data/ros.json with
-it, scripts/backtests/ros_tags/lab.py grades it. The steps:
+(Jan 1 2027) The labs' copy: the site's number comes from redraft/scripts/proj/build_ros.py now, one file for both sites, with the experts' rest-of-season ranks heard
+(the owner's yes, Jan 1; their gain: scripts/backtests/rest_ranks, J142). That build has this model's two mends (Halves, MOVED). The return rates in chance() go into it
+as "returns" (redraft/scripts/proj/ros_coefficients.json), and the page's csChance is still checked against chance() here.
+It is the redraft site's model (its ROS lab, runs 1, 3 and 4) without the expert ranks. scripts/backtests/ros_tags/lab.py grades it. The steps:
   1. per position, a ridge model for each stat a game over the rest of the season (from season-to-date, last-4 and last-season rates, expected stats, team
      volume and shares) and boosted models for the share of his team's games he plays (20 on halves of the players, averaged: class Halves); trained on every season
      since 2016 at six cutoffs;
@@ -28,6 +29,7 @@ CUTOFFS = [4, 6, 8, 10, 12, 14]                # after these weeks: what it was 
 LAST_WEEK = 17                                 # fantasy seasons end by Week 17
 STATS = ["pass_att", "pass_yd", "pass_td", "pass_int", "carries", "rush_yd", "rush_td", "targets", "rec", "rec_yd", "rec_td", "fum_lost", "two_pt", "rec_1d", "rush_1d"]
 OUT_STATS = STATS[:13]                         # the ones a league scores
+MOVED = {"OAK": "LV", "SD": "LAC", "STL": "LA"}  # J30: the schedule file calls these teams by that year's name, the stats files by today's in every season; without this their players had no games left and were dropped (448 of the 30,548 rows of 2016-2025)
 XSTATS = ["x_rec", "x_rec_yd", "x_rec_td", "x_rush_yd", "x_rush_td", "x_pass_yd", "x_pass_td", "x_pass_int"]
 PPR = dict(pass_yd=.04, pass_td=4, pass_int=-2, rush_yd=.1, rush_td=6, rec=1, rec_yd=.1, rec_td=6, fum_lost=-2, two_pt=2)
 CAP = 2.0                                      # a stat may reach twice his best rate (season, last four, last season) plus his position's average
@@ -68,7 +70,11 @@ def load(raw, seasons):
     g = pd.read_csv(f"{raw}/games.csv", low_memory=False)
     g = g[(g.game_type == "REG") & g.season.isin(list(seasons))]
     a, b = (g[["season", "week", x, y]].set_axis(["season", "week", "team", "opp"], axis=1) for x, y in (("home_team", "away_team"), ("away_team", "home_team")))
-    return df, pd.concat([a, b])
+    tg = pd.concat([a, b]).replace({"team": MOVED, "opp": MOVED})
+    lost = sorted({(int(y), str(t)) for y, t in zip(df.season, df.team) if pd.notna(t)} - set(zip(tg.season, tg.team)))
+    if lost:   # the next team to move, or a team name the two files spell differently: say so, since its players would drop out without a word
+        print(f"  WARNING ros_model: no games on the schedule for {lost}; their players have no rest-of-season number")
+    return df, tg
 
 
 def cutoff_frame(df, tg, season, k, last=LAST_WEEK):

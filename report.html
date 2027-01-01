@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="./newlook.css">
 <script src="./newlook.js"></script>
 <script src="./tidy-frames.js"></script>
+<script src="./model-facts.js"></script>   <!-- the hit marks, tier lines and years every page says them by -->
   <style>
     :root { --bg:#f8fafc; --card:#fff; --line:#e2e8f0; --ink:#0f172a; --mute:#64748b; --soft:#f1f5f9; --up:#047857; --upbg:#d1fae5; --dn:#be123c; --dnbg:#ffe4e6; --am:#b45309; --ambg:#fef3c7; --vi:#6d28d9; --vibg:#ede9fe; --blue:#2563eb; --bluebg:#dbeafe; }
     .dark { --bg:#020617; --card:#0f172a; --line:#1e293b; --ink:#f1f5f9; --mute:#94a3b8; --soft:#1e293b; --up:#34d399; --upbg:rgba(16,185,129,.15); --dn:#fb7185; --dnbg:rgba(244,63,94,.15); --am:#fbbf24; --ambg:rgba(245,158,11,.15); --vi:#a78bfa; --vibg:rgba(139,92,246,.18); --blue:#60a5fa; --bluebg:rgba(59,130,246,.18); }
@@ -238,6 +239,9 @@
   </main>
   <script>
     const $ = s => document.querySelector(s);
+    // the hit marks, tier lines and years, said from the one file every page reads (model-facts.js). If that file doesn't load, "…" stands where they would, a line at the top says so, and nothing is counted against a mark nobody knows
+    const MF = window.modelFacts || { v: () => '…', across: () => '…', byTiers: () => '…', tierText: () => '…', range: () => '…', ever: () => false, pair: () => false, set: () => 'one', file: (k, p) => (k === 'prospect' ? `./data/predraft-${p.toLowerCase()}.json` : k === 'pick' ? './data/pick-odds.json' : './data/rookie-y2.json'), aim: (k, p, m, u = '') => `a ${m}+ PPG${u} season`, todo: (k, p, m) => `to hit ${m}+`, own: (k, p, x) => (x === 'marks' || x === 'b2m' ? [] : null), lines: () => [], at: () => ({}), tones: () => ({}), TIERS: [], POS: [], fill(r) { const gap = s => s.replace(/\{[a-z:]+\.[^{}]+\}/g, '…'); r.querySelectorAll('[data-mf], [data-mf] *').forEach(e => { ['title', 'aria-label'].forEach(n => { if (e.hasAttribute(n)) e.setAttribute(n, gap(e.getAttribute(n))); }); e.childNodes.forEach(n => { if (n.nodeType === 3) n.nodeValue = gap(n.nodeValue); }); }); document.body.insertAdjacentHTML('afterbegin', '<p role="status" data-mfgone style="margin:0;padding:8px 12px;font:600 13px/1.4 system-ui;background:#fde68a;color:#451a03">Part of this page didn’t load, so some of the models’ numbers are missing (“…”). Reload to get them.</p>'); } }, mf = MF.v;
+    MF.fill(document);
     const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const f1 = v => (v == null || isNaN(v) ? '–' : Number(v).toFixed(1));
     const sg = v => (v > 0 ? '+' : '') + f1(v);
@@ -250,7 +254,7 @@
     const HURT = m => !!(m && /^(IR|PUP|NFI|Sus|Out|Doubtful)/i.test(m.inj || ''));   // (Dec 17, swarm Pass 2) Doubtful too: no "Expect next" for a player unlikely to play   // (Dec 9 audit W-06) Sleeper's status as of the build   // (Dec 9 audit W-13) nflverse writes the Rams as LA; the site says LAR
     let IDX = null, ED = null, ART = null, LEAGUE = null, OWNKEY = {}, OWNPOS = {}, NAMEPOS = {};
     const st = { own: 'all', xmode: 'season', open: {}, mpos: 'ALL' };   // mpos (Dec 17): the Movers position filter
-    const TAG = { UPGRADE: 'up', BUY: 'up', DOWNGRADE: 'dn', DROP: 'dn', OUT: 'dn', SELL: 'dn', 'SELL-LEAN': 'dn', 'SELL HIGH': 'am', WATCH: 'am', HOLD: '', INJURY: 'vi' };
+    const TAG = { UPGRADE: 'up', BUY: 'up', DOWNGRADE: 'dn', DROP: 'dn', OUT: 'dn', SELL: 'dn', 'SELL-LEAN': 'dn', 'SELL HIGH': 'am', WATCH: 'am', 'WAIT A GAME': 'am', HOLD: '', INJURY: 'vi' };
     // (Dec 8) trade value after a flag (edition graded.value; older editions don't have it): one sentence per list
     // (Dec 10) the record in KTC-scale values and beat rates (value.unit 'ktc'); an older record in DynastyProcess units is not quoted
     const GV = g => (g && g.value && g.value.unit === 'ktc' ? g.value : null);
@@ -314,9 +318,9 @@
       const tk = (ART.takeaways || []).map((t, i) => `<div class="take"><div class="hd"><h3>${i + 1}. ${esc(t.h)}</h3>${pill(t.tag)}</div>${(t.p || []).map(x => `<p>${esc(x)}</p>`).join('')}</div>`).join('');
       return `<section class="card art"><div class="xs mute" style="font-weight:700;text-transform:uppercase;letter-spacing:.05em">Week ${ED.week} column</div><h2>${esc(ART.title)}</h2><p class="dek">${esc(ART.dek || '')}</p>${ART.auto ? `<p class="hint">Written automatically from this week's numbers and Sleeper's injury list; it does not read the news. The rates quoted are this report's own grades on ${esc(String((ED.graded || {}).seasons || '2016–2025').replace(/(\d{4})-(\d{4})/g, '$1–$2'))}. The starter odds (top-24 RB or WR, top-12 TE, over the next five weeks or the weeks left) were fitted on 2016–2021 risers and fallers and tested on 2022–2025: in most ranges they were within 10 points of what happened, and off by up to 16 in the worst. They aren't given with two weeks or fewer left, where they run low.</p>` : ''}${tk}</section>`;
     }
-    // (Dec 23) a riser the column wrote nothing about: WATCH when his role is still small, the column's own line (write_column.py: expect
-    // next under 8; NUMBERS.md N44), as Scout and the player card (index.html riserCall). Nothing for the rest, or for a hurt one
-    const upTag = (m, dir, note) => (note ? note.tag : dir === 'up' && !HURT(m) && (Number(m.exp) || 0) < 8 ? 'WATCH' : '');
+    // a riser's tag, by the rule Scout and the player card use (index.html riserCall): hurt, the column's own call, else BUY, or WAIT A GAME when his newest game fell off. An edition written before Jan 11 2027 says WATCH for a small
+    // role and nothing for the smallest; Scout called both BUY and the report didn't (Fable, Dec 31). check_first_cuts.mjs compares the two on every edition kept
+    const upTag = (m, dir, note) => { const t = (note && note.tag) || ''; return dir !== 'up' ? t : /^(IR|PUP|NFI|Sus)/i.test(m.inj || '') ? 'INJURY' : t && t !== 'WATCH' ? t : ED.graded && ED.graded.late && m.late && m.late.off ? 'WAIT A GAME' : 'BUY'; };
     function moverCard(m, dir) {
       const note = ART && ART.notes && ART.notes[m.n], col = dir === 'up' ? 'var(--up)' : 'var(--dn)';
       const lo = Math.min(m.was, m.now), hi = Math.max(m.was, m.now);
@@ -365,14 +369,15 @@
     }
     // a live-odds row's label (both looks). (Dec 17, swarm Pass 2) rky_hit (build_report.py): his rookie season already reached
     // the mark, so the odds are for ANOTHER such season: "another 14+ PPG, Year 2–3 (hit as rookie)"
-    const oddsLbl = x => (x.rky_hit ? 'another ' : '') + x.mark + '+ PPG' + (x.stage === 'y3' ? ', this season' : x.stage === 'settled' ? ', hit in Year 2' : x.stage === 'y2' ? ', Year 2–3' : ' mark') + (x.sat ? ', from pre-draft odds' : '') + (x.rky_hit ? ' (hit as rookie)' : '');
+    // two (build_report.py): a rookie's odds from Rookies 2.0, in the editions built since the switch; an older edition keeps the words of its day
+    const oddsLbl = x => x.two ? `${x.mark}+ PPG, ${MF.pair('two:rookie', x.pos) ? 'best two of ' : ''}${mf('two:rookie.yr')}` : (x.rky_hit ? 'another ' : '') + x.mark + '+ PPG' + (x.stage === 'y3' ? ', this season' : x.stage === 'settled' ? ', hit in Year 2' : x.stage === 'y2' ? `, ${mf('young.yr')}` : ' mark') + (x.sat ? ', from pre-draft odds' : '') + (x.rky_hit ? ' (hit as rookie)' : '');
     function odds() {
       const rk = (ED.rookies || []).filter(x => ownOk(x.n)), lv = (ED.live || []).filter(x => ownOk(x.n));
       if (!(ED.rookies || []).length && !(ED.live || []).length) return '';
       const lbl = oddsLbl;
       const row = (x, a, b) => { const d = b - a; return `<tr><td>${who(x.n, x.pos, lbl(x))}</td><td class="mute">${pct(a)}</td><td><b>${x.stage === 'settled' ? 'hit' : pct(b)}</b></td><td class="${d >= 0 ? 'pos' : 'neg'}">${d > 0 ? '+' : ''}${Math.round(d)}</td></tr>`; };
       return `<section class="two"><div class="card"><h2>Rookie odds on the move</h2><p class="hint">Hit odds from the Rookies tab, now against four team games ago. Moves of 10 points or more.</p>${rk.length ? `<table style="margin-top:6px"><thead><tr><th>Rookie</th><th>4 gms ago</th><th>Now</th><th>Chg</th></tr></thead><tbody>${rk.map(x => row(x, x.ago4, x.now)).join('')}</tbody></table>` : none}</div>
-        <div class="card"><h2>Year 2 and 3: live odds</h2><p class="hint">Where this season has moved a second- or third-year player's odds from his end-of-rookie-year number (a QB who sat as a rookie: from his pre-draft odds). Moves of 25 points or more. A third-year line covers this season only; a second-year line covers Year 2 or 3.</p>${lv.length ? `<table style="margin-top:6px"><thead><tr><th>Player</th><th>Was</th><th>Live</th><th>Chg</th></tr></thead><tbody>${lv.map(x => row(x, x.was, x.now)).join('')}</tbody></table>` : none}</div></section>`;
+        <div class="card"><h2>Year 2 and 3: live odds</h2><p class="hint">Where this season has moved a second- or third-year player's odds from his end-of-rookie-year number (a QB who sat as a rookie: from his pre-draft odds). Moves of 25 points or more. A third-year line covers this season only; a second-year line covers ${mf('young.or')}.</p>${lv.length ? `<table style="margin-top:6px"><thead><tr><th>Player</th><th>Was</th><th>Live</th><th>Chg</th></tr></thead><tbody>${lv.map(x => row(x, x.was, x.now)).join('')}</tbody></table>` : none}</div></section>`;
     }
     function how() {
       const g = ED.graded || {}, m = g.mae || { up: [], down: [] };
@@ -396,9 +401,8 @@
     st.tab = (() => { try { const t = localStorage.getItem('dtc_rptsub'); return NL_TABS.some(x => x[0] === t) ? t : 'summary'; } catch (e) { return 'summary'; } })();
     st.mv = 'up'; st.hc = 'hot'; st.sc = 'i10';
     const N_TAG = { UPGRADE: 't-up', BUY: 't-up', DOWNGRADE: 't-dn', DROP: 't-dn', OUT: 't-dn', SELL: 't-dn', 'SELL-LEAN': 't-dn', 'SELL HIGH': 't-am', WATCH: 't-am', 'WAIT A GAME': 't-am', HOLD: '', INJURY: 't-vi' };
-    // WATCH on a riser whose newest game fell off is Scout's "WAIT A GAME" (same signal, same words); other WATCH tags
-    // (a small role, an under-half-snaps faller) stay WATCH
-    const nTagOf = (t, m) => (t === 'WATCH' && m && m.late && m.late.off ? 'WAIT A GAME' : t);
+    // WATCH on a riser reads as his card does (upTag); on an under-half-snaps faller it stays WATCH
+    const nTagOf = (t, m) => (t === 'WATCH' && m && (ED.up || []).includes(m) ? upTag(m, 'up', { tag: t }) : t);
     const nTag = (t, m) => { const x = nTagOf(t, m); return x ? `<span class="n-tag ${N_TAG[x] || ''}">${esc(x)}</span>` : ''; };
     const nPos = p => (p ? `<span class="n-pos ${esc(p)}">${esc(p)}</span>` : '');
     const nName = (n, pos, label) => !EMB ? `<span class="n-name">${esc(label || n)}</span>`
@@ -585,7 +589,7 @@
         <p class="n-hint">XFP is what an average player scores on the same carries and targets (PPR). It measures workload, not talent.${wk ? '' : ` ${ED.min_games}+ games.`}</p>
         ${rows.length ? `<table class="n-tbl"><thead><tr><th>#</th><th class="l">Player</th><th>XFP</th><th>Pts</th><th>+/&minus;</th></tr></thead><tbody>${show.map(r => { const d = r.fp - r.x; return `<tr><td class="n-mut">${r.i}</td><td class="n-who">${nWho(r.n, r.pos, r.tm)}</td><td><b>${f1(r.x)}</b></td><td>${f1(r.fp)}</td><td class="${d >= 0 ? 'n-up' : 'n-dn'}"><b>${sg(d)}</b></td></tr>`; }).join('')}</tbody></table>` : nNone}
         ${rows.length > 10 ? `<button type="button" class="n-more" data-open="xfp">${st.open.xfp ? 'Show top 10' : `Show all ${rows.length}`}</button>` : ''}</section>`;
-      const own1 = (n, lt) => { const t0 = ART && ART.notes && ART.notes[n] && ART.notes[n].tag, t = t0 === 'SELL' ? 'SELL-LEAN' : t0; const m = nMover(n)[1], t2 = t === 'WATCH' && m && m.late && m.late.off ? 'WAIT A GAME' : t; return t && t2 !== lt ? `<div style="margin-top:2px">${nTag(t2, m)}</div>` : ''; };   // (Dec 9 audit W-07; Gemini: a fell-off riser reads WAIT A GAME)
+      const own1 = (n, lt) => { const t0 = ART && ART.notes && ART.notes[n] && ART.notes[n].tag, t = t0 === 'SELL' ? 'SELL-LEAN' : t0; const m = nMover(n)[1], t2 = nTagOf(t, m); return t && t2 !== lt ? `<div style="margin-top:2px">${nTag(t2, m)}</div>` : ''; };   // (Dec 9 audit W-07; Gemini: a fell-off riser reads WAIT A GAME)
       const tb = (L, lt) => { const r = L.filter(x => ownOk(x[0])); return r.length ? `<table class="n-tbl"><thead><tr><th>Player</th><th>G</th><th>PPG</th><th>XFP</th><th>+/&minus;</th></tr></thead><tbody>${r.map(x => { const d = x[4] - x[5]; return `<tr><td class="n-who">${nWho(x[0], x[1], x[2])}${own1(x[0], lt)}</td><td class="n-mut">${x[3]}</td><td><b>${f1(x[4])}</b></td><td class="n-mut">${f1(x[5])}</td><td class="${d >= 0 ? 'n-up' : 'n-dn'}"><b>${sg(d)}</b></td></tr>`; }).join('')}</tbody></table>` : nNone; };
       const hc = `${nSeg('data-hc', st.hc, [['hot', `Running hot &middot; ${v ? 'HOLD' : 'SELL HIGH'}`, 'on-am'], ['cold', `Running cold &middot; ${v ? 'SELL-LEAN' : 'BUY'}`, 'on-dn']])}<div class="n-pair">
         <section class="n-card${st.hc === 'hot' ? '' : ' n-mobhide'}" style="border-top:2px solid #f59e0b"><div class="n-hrow" style="align-items:center"><h2 class="n-h2">Running hot</h2>${nTag(v ? 'HOLD' : 'SELL HIGH')}</div><p class="n-hint">Scoring the most over their workload (10+ XFP a game). On ${esc(g.seasons)}, players this hot gave back about ${g.hot_back}% of the extra and ${g.hot_less}% scored less from here.${v ? valTxt(g, 'hot') : ' The sell-high list. (This tag predates the Dec 8 re-test on trade values: running hot is now HOLD.)'} The tag is for the list; a player's own tag from the column, when it differs, is under his name.</p>${tb(ED.hot, v ? 'HOLD' : 'SELL HIGH')}</section>
@@ -609,7 +613,7 @@
         const row = (x, a, b, was) => { const d = b - a, c = d >= 0 ? 'n-up' : 'n-dn'; return `<div class="n-row" style="align-items:center"><div style="min-width:0"><div class="n-line">${nPos(x.pos)}${nName(x.n, x.pos)}${nOwn(x.n)}</div><div class="n-mono n-mut" style="font-size:10.5px;margin-top:1px">${esc(lbl(x))}</div></div>
           <div class="n-mono" style="text-align:right;flex-shrink:0"><b class="${c}">${x.stage === 'settled' ? 'hit' : pct(b)}</b><div class="n-mut" style="font-size:10px">${was} ${pct(a)} &middot; <span class="${c}">${d > 0 ? '+' : ''}${Math.round(d)}</span></div></div></div>`; };
         h += `<div class="n-pair"><section class="n-card"><h2 class="n-h2">Rookie odds on the move</h2><p class="n-hint">Hit odds from the Rookies tab, now against four team games ago. Moves of 10 points or more.</p>${rk.length ? `<div class="n-list" style="margin-top:6px">${rk.map(x => row(x, x.ago4, x.now, '4 gms ago')).join('')}</div>` : nNone}</section>
-          <section class="n-card"><h2 class="n-h2">Year 2 and 3: live odds</h2><p class="n-hint">Where this season has moved a second- or third-year player's odds from his end-of-rookie-year number (a QB who sat as a rookie: from his pre-draft odds). Moves of 25 points or more. A third-year line covers this season only; a second-year line covers Year 2 or 3.</p>${lv.length ? `<div class="n-list" style="margin-top:6px">${lv.map(x => row(x, x.was, x.now, 'was')).join('')}</div>` : nNone}</section></div>`;
+          <section class="n-card"><h2 class="n-h2">Year 2 and 3: live odds</h2><p class="n-hint">Where this season has moved a second- or third-year player's odds from his end-of-rookie-year number (a QB who sat as a rookie: from his pre-draft odds). Moves of 25 points or more. A third-year line covers this season only; a second-year line covers ${mf('young.or')}.</p>${lv.length ? `<div class="n-list" style="margin-top:6px">${lv.map(x => row(x, x.was, x.now, 'was')).join('')}</div>` : nNone}</section></div>`;
       }
       return h || '<section class="n-card"><div class="n-empty">No odds in this edition.</div></section>';
     }

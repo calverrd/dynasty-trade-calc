@@ -1,0 +1,4 @@
+made-up results on the real men; passes in 200 worlds each (range at 98.3%)
+  1 a top season, Years 1-5: 414 rows, 414 groups | odds x1: 2%, odds x1.5: 10%, odds x2: 26%, odds x3: 69%
+  2 a top season, Years 4-7: 381 rows, 381 groups | odds x1: 0%, odds x1.5: 10%, odds x2: 23%, odds x3: 60%
+  3 huge weeks: 612 rows, 163 groups | odds x1: 3%, odds x1.1: 7%, odds x1.2: 28%, odds x1.4: 69%

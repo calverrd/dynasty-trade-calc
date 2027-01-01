@@ -1,0 +1,29 @@
+# Neon's ideas on the Prospects 2.0 model; check; 2026-12-29 03:06Z; drafted players of 2011-2023 (13 classes), each class held out; best two of Years 1-3 averaged. Error: average log loss over the position's marks, new minus the tab's, below 0 is better
+
+WR: the tab's own fit rebuilt, gap 0e+00. RESULTS SCRAMBLED FROM HERE
+
+WR: 414 drafted, 39 hits at 14+; marks [4, 6, 8, 10, 12, 14, 16, 18, 20]; 3 looks, so each range is 96.7%. The tab's error over the marks 0.4006. Pairs right: tab 56.5% (sorted by expected points), draft order 55.8%
+  recipe        error              range hit mark classes  forward no best 3  luck | pairs v tab            v draft [95%] | rules 1-7
+  august      +0.0025 [-0.0001, +0.0060]  +0.0005    6/13  +0.0030   +0.0028  0.97 |       -2.01   -1.25 [-5.08, +2.35] | nnnnnnn no
+  trade_up    -0.0029 [-0.0068, +0.0017]  -0.0019   10/13  -0.0016   -0.0010  0.03 |       +2.94   +3.70 [+1.08, +6.10] | nYYYYYY no
+  punt        +0.0012 [-0.0009, +0.0034]  -0.0010    7/13  +0.0014   +0.0016  0.63 |       -1.45   -0.69 [-3.05, +1.78] | nYnnnnn no
+  with a planted input (the scrambled result + noise 3) in place of the August price:
+
+WR: 414 drafted, 39 hits at 14+; marks [4, 6, 8, 10, 12, 14, 16, 18, 20]; 3 looks, so each range is 96.7%. The tab's error over the marks 0.4006. Pairs right: tab 56.5% (sorted by expected points), draft order 55.8%
+  recipe        error              range hit mark classes  forward no best 3  luck | pairs v tab            v draft [95%] | rules 1-7
+  august      -0.2188 [-0.2431, -0.1940]  -0.1739   13/13  -0.2165   -0.2079  0.00 |      +37.90  +38.66 [+33.95, +43.16] | YYYYYYY PASS
+  trade_up    -0.0029 [-0.0068, +0.0017]  -0.0019   10/13  -0.0016   -0.0010  0.03 |       +2.94   +3.70 [+1.08, +6.10] | nYYYYYY no
+  punt        +0.0012 [-0.0009, +0.0034]  -0.0010    7/13  +0.0014   +0.0016  0.63 |       -1.45   -0.69 [-3.05, +1.78] | nYnnnnn no
+  scrambled results: 0 of 3 pass; the planted input passes
+
+RB: the tab's own fit rebuilt, gap 0e+00. RESULTS SCRAMBLED FROM HERE
+
+RB: 283 drafted, 36 hits at 14+; marks [4, 6, 8, 10, 12, 14, 16, 18, 20]; 1 looks, so each range is 90.0%. The tab's error over the marks 0.4591. Pairs right: tab 56.7% (sorted by expected points), draft order 52.5%
+  recipe        error              range hit mark classes  forward no best 3  luck | pairs v tab            v draft [95%] | rules 1-7
+  august      +0.0007 [-0.0003, +0.0017]  -0.0004    5/13  +0.0009   +0.0013  0.33 |       -4.61   -0.39 [-5.39, +4.24] | nYnnnnn no
+  with a planted input (the scrambled result + noise 3) in place of the August price:
+
+RB: 283 drafted, 36 hits at 14+; marks [4, 6, 8, 10, 12, 14, 16, 18, 20]; 1 looks, so each range is 90.0%. The tab's error over the marks 0.4591. Pairs right: tab 56.7% (sorted by expected points), draft order 52.5%
+  recipe        error              range hit mark classes  forward no best 3  luck | pairs v tab            v draft [95%] | rules 1-7
+  august      -0.2793 [-0.3287, -0.2360]  -0.2512   13/13  -0.2978   -0.2636  0.00 |      +38.26  +42.47 [+37.12, +47.34] | YYYYYYY PASS
+  scrambled results: 0 of 1 pass; the planted input passes

@@ -1,0 +1,24 @@
+stamp: plan small_school_qbs/PLAN.md sha256 5c816b68035f, commit 76627f77 at 2027-01-01T07:21:20-06:00; script sha256 4bc55e3aa341; run started 2027-01-01T07:21:22-06:00
+J155. Quarterbacks drafted 2011-2023: 150, 8 without a rushing share, given the middle passer's (11.1%). From their schools' season totals (none / all of the team's sacks his):
+  B.J. Coleman     class of 2012, pick 243:   5.3%  (-3.0 to 5.3)
+  Brad Sorensen    class of 2013, pick 221:  12.8%  (-6.4 to 12.8)
+  Jimmy Garoppolo  class of 2014, pick  62:   5.7%  (2.0 to 6.0)
+  Carson Wentz     class of 2016, pick   2:  17.7%  (15.1 to 17.7)
+  Kyle Lauletta    class of 2018, pick 108:  18.4%  (6.4 to 18.5)
+  Easton Stick     class of 2019, pick 166:  17.0%  (15.5 to 17.1)
+  Trey Lance       class of 2021, pick   3:  24.8%  (23.6 to 24.9)
+  Chris Oladokun   class of 2022, pick 241:   9.1%  (5.0 to 9.4)
+  Tommy Mellott    class of 2025, pick 213:  23.4%  (21.9 to 23.5)
+
+Classes 2011-2023, each held out, 150 drafted quarterbacks, best season of Years 1-3. The tab's log loss 0.3189 over every mark, 0.3295 at 20+. Filled less blank (below 0 is better; full-sample point differences, 90% range over redraws of whole classes):
+  every mark +0.0027 [-0.0011, +0.0081], better in 7 of 13 classes | 20+ +0.0030 | forward 2016-2023 +0.0034
+  -> LEAVE THEM ON THE MIDDLE PASSER'S UNTIL THE CLASS OF 2024 IS IN
+  B.J. Coleman     20+:   3% blank,   2% filled; did not
+  Brad Sorensen    20+:   5% blank,   5% filled; did not
+  Jimmy Garoppolo  20+:  10% blank,   8% filled; did not
+  Carson Wentz     20+:  58% blank,  64% filled; did
+  Kyle Lauletta    20+:   8% blank,  10% filled; did not
+  Easton Stick     20+:   5% blank,   7% filled; did not
+  Trey Lance       20+:  55% blank,  71% filled; did not
+  Chris Oladokun   20+:   4% blank,   3% filled; did not
+  Quarterbacks of 2024-2027, odds only: 46 men, 20+ moves by 3.6 points at most, 0.3 on average

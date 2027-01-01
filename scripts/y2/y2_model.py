@@ -40,7 +40,9 @@ from sklearn.linear_model import LogisticRegression, QuantileRegressor
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "refresh"))
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from check_games import no_stats   # noqa: E402  (tested in tests/site/check_tuesday_games.py)
+import model_facts   # noqa: E402  (the marks and letters, from model-facts.js: this model's own set, "one", whatever the pages go by)
 from y2_rules import SEASON_END_GAMES, current_season, season_end, team_season_games, write_json_atomic   # noqa: E402  (Dec 14: tested in tests/site/check_y2_rules.py)
 
 RAW, OUT = sys.argv[1], sys.argv[2]
@@ -58,7 +60,7 @@ C = 0.3   # NUMBERS.md N22: no comparison on record for WR / RB / TE (rework R13
 # not clear zero. Tested on the 20+ mark; the other QB marks use the same penalty so the tier table stays consistent.
 C_POS = {"QB": 0.03}
 MARKS = [8, 10, 12, 14, 15, 16, 18]   # NUMBERS.md N29: which lines the odds table shows; no source (display only)
-TIERS = [("A", 50, 101), ("B", 25, 50), ("C", 10, 25), ("D", 0, 10)]   # NUMBERS.md N27: no source for the cuts (R16)
+TIERS = [(t["name"], t["min"], 101 if t["max"] == 100 else t["max"]) for t in model_facts.tiers("one", "rookie")]   # NUMBERS.md N27: no source for the cuts (R16)
 # WR moved from lp (log draft pick) to pdl (our own pre-draft odds) on Dec 7 2026: held out by class, pdl beats lp
 # on AUC and Brier in 97% of class bootstraps and in both eras, and adding lp back alongside it is worse than pdl
 # alone. TE stays on lp: same direction but 75% on Brier over 118 players, which is not enough. RB was already pdl,
@@ -207,8 +209,8 @@ def X_(D, cols):
     return X.values
 
 
-HIT = {"WR": 14, "RB": 15, "TE": 12, "QB": 20}        # Year 2 hit marks = the Profile Buckets / prospect-model hit marks
-STARTER = {"WR": 12, "RB": 12, "TE": 10, "QB": 16}     # starter level (Profile Buckets: WR / RB 12+, TE 10+ at 1.5 TEP; QB 16+)
+HIT = model_facts.marks("one", "rookie", "hit")        # Year 2 hit marks = the Profile Buckets / prospect-model hit marks
+STARTER = model_facts.marks("one", "rookie", "starter")     # starter level (Profile Buckets: WR / RB 12+, TE 10+ at 1.5 TEP; QB 16+)
 
 
 def fit(D, y, kind="logit"):

@@ -120,6 +120,10 @@ def top_lost(latest_csv, ids_csv, n=100):
     rows = [r for r in csv.DictReader(io.StringIO(latest_csv)) if r.get('ecr_type') == 'ro' and 'ppr-cheatsheets' in (r.get('fp_page') or '') and (r.get('pos') or '')[:2] in POS and r.get('ecr') not in (None, '', 'NA')]
     return sum(r.get('id') not in known for r in sorted(rows, key=lambda r: float(r['ecr']))[:n])
 
+def why(e):
+    """An error for the job's log: a failed download in its own words, anything else by its kind alone, since a parse error can quote a cell of the list."""
+    return str(e) if isinstance(e, OSError) else type(e).__name__
+
 def read_fp():
     """(the guide's snapshots: [today's list] or [], today's list for next_season.py or None, True when there should have been one: the download failed or came back
     thin). The second has a floor of its own: the first lists of a new year are thinner. Nothing of it is ever written: an expert's rank doesn't go into this public
@@ -127,7 +131,7 @@ def read_fp():
     try:
         latest, ids = get_text(DP + 'db_fpecr_latest.csv'), get_text(DP + 'db_playerids.csv'); snap = parse_fp(latest, ids)
     except Exception as e:   # FantasyPros is extra: the board builds without it
-        print(f'WARNING FantasyPros ranks not fetched ({e})', file=sys.stderr); return [], None, True
+        print(f'WARNING FantasyPros ranks not fetched ({why(e)})', file=sys.stderr); return [], None, True
     now = dict(snap, lost=top_lost(latest, ids)) if snap else None
     if snap and len(snap['p']) < MIN_FP:
         print(f"WARNING FantasyPros ranks of {snap['date']} hold {len(snap['p'])} players; left out", file=sys.stderr); return [], now, True
@@ -139,7 +143,7 @@ def fp_on(day):
         c = get_json(f'https://api.github.com/repos/dynastyprocess/data/commits?path=files/db_fpecr_latest.csv&until={day}T23:59:59Z&per_page=1')[0]['sha']
         snap = parse_fp(get_text(f'https://raw.githubusercontent.com/dynastyprocess/data/{c}/files/db_fpecr_latest.csv'), get_text(DP + 'db_playerids.csv'))
     except Exception as e:
-        print(f"WARNING FantasyPros' ranks of {day} not fetched again ({e})", file=sys.stderr); return None
+        print(f"WARNING FantasyPros' ranks of {day} not fetched again ({why(e)})", file=sys.stderr); return None
     return snap if snap and snap['date'] == day and len(snap['p']) >= MIN_FP else None
 
 def waits(old, built, failed):

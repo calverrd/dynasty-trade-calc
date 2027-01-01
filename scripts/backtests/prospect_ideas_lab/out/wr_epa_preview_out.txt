@@ -1,0 +1,74 @@
+## WR, settled classes 2011-2023 (414 players), each class's odds from a fit without it
+rung   happened   today's model   with EPA
+ 10+    21.7%      21.6%          21.7%
+ 12+    14.7%      14.6%          14.6%
+ 14+     9.7%       9.6%           9.5%
+ 16+     5.3%       5.2%           5.2%
+ 18+     2.2%       2.1%           2.1%
+ 20+     0.7%       0.7%           0.7%
+
+14+ PPG odds band: players and how often they hit (today's model | with EPA)
+   0- 10%:  n 292 hit    4%  |  n 290 hit    3%
+  10- 25%:  n  83 hit   16%  |  n  82 hit   17%
+  25- 50%:  n  34 hit   35%  |  n  32 hit   38%
+  50- 75%:  n   5 hit   60%  |  n   9 hit   44%
+  75-100%:  n   0 hit    0%  |  n   1 hit  100%
+top 10 WRs per class by 14+ odds: today's model 22% hit 14+, with EPA 25% (130 players)
+
+## WR classes 2024-2026 (102 players; EPA found for 97%): fit on 2011-2023
+  2024: mean 14+ odds 9.2% -> 13.4%
+  2025: mean 14+ odds 9.6% -> 15.9%
+  2026: mean 14+ odds 9.7% -> 12.4%
+  raised most:
+    Jalen Royals             2025 rank  19  14+    5% ->   42%
+    Travis Hunter            2025 rank   1  14+   42% ->   72%
+    Reggie Virgil            2026 rank  24  14+    4% ->   29%
+    Marvin Harrison Jr.      2024 rank   1  14+   42% ->   66%
+    Elijah Sarratt           2026 rank  19  14+    5% ->   29%
+    Tetairoa McMillan        2025 rank   2  14+   33% ->   57%
+    Jayden Higgins           2025 rank   5  14+   19% ->   42%
+    Xavier Worthy            2024 rank   5  14+   29% ->   52%
+  cut most:
+    Omar Cooper              2026 rank   5  14+   19% ->   15%
+    Zachariah Branch         2026 rank  12  14+    8% ->    5%
+    Barion Brown             2026 rank  28  14+    5% ->    2%
+    Isaac TeSlaa             2025 rank  10  14+   10% ->    7%
+    Chris Brazzell II        2026 rank  14  14+   12% ->    9%
+    Ted Hurst                2026 rank  15  14+    6% ->    4%
+    Skyler Bell              2026 rank  21  14+    4% ->    2%
+    Kendrick Law             2026 rank  25  14+    4% ->    2%
+  top 12 by today's odds:
+    Malik Nabers             2024  14+   46% ->   46%
+    Jordyn Tyson             2026  14+   46% ->   61%
+    Travis Hunter            2025  14+   42% ->   72%
+    Marvin Harrison Jr.      2024  14+   42% ->   66%
+    Carnell Tate             2026  14+   42% ->   52%
+    Emeka Egbuka             2025  14+   39% ->   50%
+    KC Concepcion            2026  14+   33% ->   32%
+    Tetairoa McMillan        2025  14+   33% ->   57%
+    Xavier Worthy            2024  14+   29% ->   52%
+    Rome Odunze              2024  14+   26% ->   30%
+    Makai Lemon              2026  14+   26% ->   26%
+    Luther Burden            2025  14+   25% ->   36%
+
+peak EPA per target (class-year weighted), mean by class: 2011:0.63 2012:0.55 2013:0.55 2014:0.50 2015:0.51 2016:0.51 2017:0.53 2018:0.54 2019:0.56 2020:0.53 2021:0.55 2022:0.63 2023:0.69 2024:0.77 2025:0.79 2026:0.72
+z-scored version, settled 2011-2023 held out: 14+ shown 9.5% vs happened 9.7%; RPS 0.0600 vs today's 0.0622 and raw EPA 0.0588
+  top 10 per class hit 14+: 24%
+  2024: mean 14+ odds today 9.2% -> z-scored EPA 9.3%
+  2025: mean 14+ odds today 9.6% -> z-scored EPA 8.9%
+  2026: mean 14+ odds today 9.7% -> z-scored EPA 9.3%
+  top 12 by today's odds (today -> raw EPA -> z-scored EPA):
+    Malik Nabers             2024    46% ->   46% ->   38%
+    Jordyn Tyson             2026    46% ->   61% ->   36%
+    Travis Hunter            2025    42% ->   72% ->   33%
+    Marvin Harrison Jr.      2024    42% ->   66% ->   46%
+    Carnell Tate             2026    42% ->   52% ->   63%
+    Emeka Egbuka             2025    39% ->   50% ->   30%
+    KC Concepcion            2026    33% ->   32% ->   14%
+    Tetairoa McMillan        2025    33% ->   57% ->   36%
+    Xavier Worthy            2024    29% ->   52% ->   32%
+    Rome Odunze              2024    26% ->   30% ->   23%
+    Makai Lemon              2026    26% ->   26% ->   28%
+    Luther Burden            2025    25% ->   36% ->   22%
+  z: raised most: Carnell Tate 2026 42->63%; Jalen Royals 2025 5->15%; Bryce Lance 2026 4->13%; Brenen Thompson 2026 5->12%; Elijah Sarratt 2026 5->10%; Brenden Rice 2024 3->8%
+  z: cut most: KC Concepcion 2026 33->14%; Jordyn Tyson 2026 46->36%; Travis Hunter 2025 42->33%; Emeka Egbuka 2025 39->30%; Malik Nabers 2024 46->38%; Isaac TeSlaa 2025 10->3%

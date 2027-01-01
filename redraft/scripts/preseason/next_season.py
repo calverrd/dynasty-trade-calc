@@ -75,9 +75,15 @@ def update(root, snap, target):
     if not snap or not os.path.exists(path): return False
     doc = json.load(open(path)); players = json.load(open(os.path.join(root, 'data/players.json'))); k = players['fields'].index('pos')
     mine = ours(doc['places'], json.load(open(os.path.join(root, 'data/values_redraft.json'))), {i: f[k] for i, f in players['p'].items() if isinstance(f, list)})
-    doc = with_list(doc, snap, target, mine)
-    if doc: json.dump(doc, open(path, 'w'), separators=(',', ':'))
-    return bool(doc)
+    new = with_list(doc, snap, target, mine)
+    if new: json.dump(new, open(path, 'w'), separators=(',', ':'))
+    elif (doc.get('own') or {}).get('season') != target and snap['date'] >= '%d-%02d-%02d' % ((target,) + NEW_FROM): print(refused(snap, mine))
+    return bool(new)
+
+def refused(snap, mine):
+    """Why a list read from February on isn't the coming season's yet, for the job's log: its day, how many men and how like our own order it is. Nothing of what is in it."""
+    n, like = len(snap['p']), alike(listed(snap), mine) if mine else None
+    return f"next season's order: the experts' list of {snap['date']} isn't in it ({n} men, {LEAST} needed; {snap.get('lost', 0)} of the first 100 without an id, {TOP_LOST} at most; " + (f"{like:.3f} like our own order, a new one is over {NEW_LIST})" if mine else 'no order of our own)')
 
 def write_places(root, rows, last):
     """The yearly step: new places, our order left as it is."""

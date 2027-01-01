@@ -2,7 +2,7 @@
 
     python3 january24.py --lock      # locked24.csv and its hash: every 2024 rookie's odds after each game of 2024 and at the end, by the averaged and the picked forms, and his draft-day odds. Written once; prints no odds
     python3 january24.py --power     # what the rules would have done on past classes, two at a time (classes already read)
-    python3 january24.py --grade     # after Week 18: <pos>_rookies.csv has to hold 2024's Years 2 and 3. january24.txt
+    python3 january24.py --grade     # run by ../open_2024.py only, once. january24.txt
     python3 january24.py --selftest  # the grader on made-up outcomes; nothing real is scored
 """
 import hashlib, itertools, json, os, sys, warnings; ARG = sys.argv[1:]; sys.argv = sys.argv[:1]
@@ -70,4 +70,5 @@ if "--selftest" in ARG:
     except AssertionError as e: print(f"--grade is shut: {e}")
     print("selftest: each rule can go both ways, and the lock is whole")
 if "--grade" in ARG:
+    sys.path.insert(0, os.path.join(HERE, "..")); from season_final import opened, read_once; opened(); read_once(os.path.join(HERE, "january24.txt"))
     assert sha(FILE) == open(SUM).read().split()[0], "the lock has changed"; T = pd.concat([pd.read_csv(FILE, dtype={"k": str}), old([2023])], ignore_index=True); V = results([2023, 2024]); say("The class of 2024 on odds locked in December 2026, with the class of 2023 (its odds held out; read once before, fresh23.txt), both on Years 2 and 3 alone. PLAN.md, Amendment 14"); read(T, V); say("\nThe class of 2024 alone"); read(T[T.yr == 2024], V); open(os.path.join(HERE, "january24.txt"), "w").write("\n".join(L) + "\n")

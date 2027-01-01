@@ -33,7 +33,7 @@ def quiet(f, *a, **k):
 
 def builder(*names, **ns):
     """functions out of build_proj.py without running the script (it reads sys.argv and downloads on import)"""
-    ns = {"pd": pd, "np": np, "os": os, "json": json, "tempfile": tempfile, **ns}
+    ns = {"pd": pd, "np": np, "os": os, "json": json, "tempfile": tempfile, "ESPN_ON": False, **ns}
     for n in ast.parse(SRC).body:
         if isinstance(n, ast.FunctionDef) and n.name in names: exec(compile(ast.Module([n], []), n.name, "exec"), ns)
     return ns
@@ -269,7 +269,7 @@ class MissedPractice(unittest.TestCase):
             doc = {"season": 2026, "week": 17, "teams": ["AAA"], "blend": {}, "p": {str(i): [10.0] for i in range(6)}}
             for b, m in (("b1", a), ("b2", {**a, "missed": []}), ("b3", None)): quiet(ns["snapshot"], {**doc, "built": b, "mix": m}, None, self.feed, D)
             with open(os.path.join(d, "projlog", "2026-w17.json")) as fh: s1, s2, s3 = json.load(fh)["snaps"]
-        self.assertEqual(s1["missed"], ["1", "2"]); self.assertNotIn("missed", s2); self.assertNotIn("missed", s3)
+        self.assertEqual((s1["missed"], s1["missed_cut"]), (["1", "2"], MX.MISSED_CUT)); [self.assertNotIn(k, s) for k in ("missed", "missed_cut") for s in (s2, s3)]
         r = D.set_index("sid"); [self.assertEqual((s1["p"][k][8], s1["p"][k][10]), (round(r.shown[k], 2), round(r.no_ranks[k], 2))) for k in ("1", "2")]   # the numbers in the log have the point off
 
     def test_never_below_zero(self):
@@ -294,7 +294,7 @@ class NothingGivesARankAway(unittest.TestCase):
         open(os.path.join(raw, "fp_latest_weekly.csv"), "w").write(text); got = []
         def get(url, name, optional=False, fresh=False): p = os.path.join(raw, name); open(p, "w").write(text); got.append(p); return p
         keep = [x for x in ast.parse(src).body if (isinstance(x, ast.FunctionDef) and x.name in ("consensus_ranks", "build_mix", "snapshot", "write_json_atomic")) or (isinstance(x, ast.Assign) and getattr(x.targets[0], "id", "") in ("RULED_OUT", "QB6"))]
-        ns = {"pd": pd, "np": np, "os": os, "json": json, "tempfile": tempfile, "RAW": raw, "get": get, "OUT": os.path.join(d, "proj.json"), "MIX_ON": True, "CONSENSUS_ON": True, "TEAM_FIX": {}, "BLEND": BLEND, "SL_STATUS_SID": {}, "FIRST_TRAIN": 2013}
+        ns = {"pd": pd, "np": np, "os": os, "json": json, "tempfile": tempfile, "RAW": raw, "get": get, "OUT": os.path.join(d, "proj.json"), "MIX_ON": True, "CONSENSUS_ON": True, "ESPN_ON": False, "TEAM_FIX": {}, "BLEND": BLEND, "SL_STATUS_SID": {}, "FIRST_TRAIN": 2013}
         exec(compile(ast.Module(keep, []), "build", "exec"), ns); ids = pd.DataFrame({"fantasypros_id": [9000 + i for i in range(n)], "sleeper_id": list(range(n))})
         need = [c for c in MX.load_model(MX.MODEL_TEAM_CONS)["features"] if c not in MX.OWN]; sl = np.round(rng.uniform(3, 18, n), 2); ours = np.round(rng.uniform(3, 18, n), 2)
         t = pd.DataFrame({c: rng.uniform(0, 5, n) for c in need}).assign(sleeper_id=[str(i) for i in range(n)], position="WR", proj=ours)

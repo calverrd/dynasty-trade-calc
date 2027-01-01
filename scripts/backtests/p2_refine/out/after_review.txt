@@ -1,0 +1,55 @@
+p2_refine/after_review.py (written after the scored run and the review; no new form, no verdict). Below: recheck_passes.py's count with a few more lines for each form. Full-sample point differences in log loss, new minus the tab's model.
+p2_refine/recheck_passes.py: the three passes counted again from separate code (written after the scored run; nothing new is scored). Classes 2011-2023, 13 classes, each held out; forward in time from 2016; 2005-2010 a check
+
+WR committee: v3's odds by its own code against its saved file, largest gap 0.000 points
+  all       here -0.0020   lab.py -0.0020   apart 0.00000
+  lo        here -0.0037   lab.py -0.0036   apart 0.00002
+  hi        here -0.0001   lab.py -0.0001   apart 0.00002
+  head      here -0.0036   lab.py -0.0036   apart 0.00000
+  won       here +12.0000   lab.py +12.0000   apart 0.00000
+  wf        here -0.0016   lab.py -0.0016   apart 0.00001
+  no3       here -0.0015   lab.py -0.0015   apart 0.00000
+  old       here -0.0006   lab.py -0.0007   apart 0.00000
+  old_head  here +0.0009   lab.py +0.0009   apart 0.00001
+  2005-2010 (195 players, 6 classes): all marks -0.0006, without its best three +0.0002; head mark +0.0009, without its best three +0.0023; classes lower 3 of 6
+    the three who help most at the head mark: Percy Harvin, Darrius Heyward-Bey, Hakeem Nicks; over all marks: Marques Colston, Mario Manningham, Steve Smith
+  top end of the range, as filed (90% over 9 looks): redraws -0.00012; t range on the 13 class averages -0.00001
+  top end of the range, over all 41 looks: redraws +0.00029; t range on the 13 class averages +0.00054
+  top end as filed over 100 other seeds: -0.00020 to -0.00006; at or above 0 in 0
+  tests 1-7 here YYYYYYY   lab.py YYYYYYY
+
+WR half_v3: v3's odds by its own code against its saved file, largest gap 0.000 points
+  all       here -0.0045   lab.py -0.0044   apart 0.00000
+  lo        here -0.0072   lab.py -0.0073   apart 0.00003
+  hi        here -0.0016   lab.py -0.0017   apart 0.00004
+  head      here -0.0036   lab.py -0.0036   apart 0.00000
+  won       here +10.0000   lab.py +10.0000   apart 0.00000
+  wf        here -0.0046   lab.py -0.0046   apart 0.00001
+  no3       here -0.0036   lab.py -0.0036   apart 0.00000
+  old       here -0.0017   lab.py -0.0017   apart 0.00000
+  old_head  here -0.0006   lab.py -0.0006   apart 0.00001
+  2005-2010 (195 players, 6 classes): all marks -0.0017, without its best three -0.0001; head mark -0.0006, without its best three +0.0040; classes lower 3 of 6
+    the three who help most at the head mark: Braylon Edwards, Brandon Marshall, Greg Jennings; over all marks: Mario Manningham, Brandon Marshall, Chris Henry
+  top end of the range, as filed (90% over 9 looks): redraws -0.00161; t range on the 13 class averages -0.00103
+  top end of the range, over all 41 looks: redraws -0.00112; t range on the 13 class averages -0.00010
+  top end as filed over 100 other seeds: -0.00173 to -0.00155; at or above 0 in 0
+  tests 1-7 here YYYYYYY   lab.py YYYYYYY
+
+RB half_v3: v3's odds by its own code against its saved file, largest gap 0.000 points
+  all       here -0.0060   lab.py -0.0060   apart 0.00001
+  lo        here -0.0110   lab.py -0.0109   apart 0.00016
+  hi        here -0.0004   lab.py -0.0007   apart 0.00029
+  head      here -0.0134   lab.py -0.0134   apart 0.00003
+  won       here +10.0000   lab.py +10.0000   apart 0.00000
+  wf        here -0.0087   lab.py -0.0087   apart 0.00001
+  no3       here -0.0042   lab.py -0.0042   apart 0.00001
+  old       here -0.0093   lab.py -0.0093   apart 0.00001
+  old_head  here -0.0157   lab.py -0.0157   apart 0.00003
+  2005-2010 (121 players, 6 classes): all marks -0.0093, without its best three -0.0033; head mark -0.0157, without its best three -0.0030; classes lower 4 of 6
+    the three who help most at the head mark: Cadillac Williams, Cedric Benson, Jonathan Stewart; over all marks: Cadillac Williams, Cedric Benson, LeSean McCoy
+  top end of the range, as filed (90% over 12 looks): redraws -0.00043; t range on the 13 class averages +0.00078
+  top end of the range, over all 41 looks: redraws +0.00039; t range on the 13 class averages +0.00223
+  top end as filed over 100 other seeds: -0.00076 to -0.00048; at or above 0 in 0
+  tests 1-7 here YYYYYYY   lab.py YYYYYYY
+
+all three agree with lab.py: every point within 0.0005, every range end within 0.0015, the same class counts and the same seven test results

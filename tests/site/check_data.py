@@ -610,7 +610,10 @@ except Exception as e:  # noqa: BLE001
 # half of all model rows showed two numbers). Static, on the page source.
 try:
     src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
-    WORDS = {"Weekly projections (Proj)": "mostly", "K and D/ST projections": "seasons", "Year 2–3 odds": "classes",
+    sys.path.insert(0, os.path.join(ROOT, "scripts"))
+    from model_facts import facts   # a line named after a model says mf('rookie.name') in the page: the name is in model-facts.js
+    src = re.sub(r"\{ name: mf\('(\w+)\.name'\)", lambda m: "{ name: '" + facts("use", m[1])["name"] + "'", src)
+    WORDS = {"Weekly projections (Proj)": "mostly", "K and D/ST projections": "seasons", facts("use", "rookie")["name"]: "classes",
              "Prospect Models": "classes", "Projected best two seasons": "classes", "Weekly Report and Scout signals": "count",
              "Weekly Report top-24 / top-12 odds": "seasons", "Weekly Report: Streamers": "seasons",
              "League: Playoff odds": "seasons", "Trade card: the Hold read": "seasons", "Role Forecast": "seasons",

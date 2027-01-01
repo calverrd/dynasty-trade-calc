@@ -32,24 +32,28 @@ def builder(extra=None):
     if extra: s = s.replace(*extra)
     return s
 
-def frame(raw, src):
+def frame(raw, src, must=True):
     d = tempfile.mkdtemp(); f = os.path.join(d, "build_proj.py"); open(f, "w").write(src)
     open(os.path.join(d, "sl.json"), "w").write("{}")
     env = dict(os.environ, LEAK_DUMP=os.path.join(d, "dump.pkl"), PROJ_LOCAL_IDS="1", PROJ_OFFSEASON="1", PROJ_WX_OFF="1", PROJ_SLEEPER_PLAYERS=os.path.join(d, "sl.json"))
     r = subprocess.run([sys.executable, f, raw, os.path.join(d, "out.json")], env=env, capture_output=True, text=True, timeout=1800)
+    if not os.path.exists(env["LEAK_DUMP"]) and not must: return None, None
     if not os.path.exists(env["LEAK_DUMP"]): print(r.stdout[-2000:], r.stderr[-3000:]); sys.exit("the builder stopped before the feature frame")
     df, F = pickle.load(open(env["LEAK_DUMP"], "rb")); shutil.rmtree(d, ignore_errors=True); return df, F
 
-# the cache, filled by one builder run if empty; then a working copy with the schedule patched if the season is over
-base_raw = tempfile.mkdtemp(); os.makedirs(RAW, exist_ok=True)
-df0, F = frame(RAW, builder())   # also downloads anything missing into RAW
+# the cache, filled by the builder; then a working copy with the schedule patched if the season is over. (Dec 30 2026, found in the January rehearsal) once every game has a score the builder has nothing to project and stops, so it
+# may only be asked for its frame after the schedule is patched; on an empty cache its first run then fetches the schedule and no more
+base_raw = tempfile.mkdtemp(); os.makedirs(RAW, exist_ok=True); df0 = None
+if not os.path.exists(os.path.join(RAW, "games.csv")): df0, F = frame(RAW, builder(), must=False)
 for n in os.listdir(RAW): os.symlink(os.path.join(RAW, n), os.path.join(base_raw, n))
 g = pd.read_csv(os.path.join(RAW, "games.csv"), low_memory=False); cur = int(g[g.game_type == "REG"].season.max())
 reg = g[(g.game_type == "REG") & (g.season == cur)]
 if reg.home_score.notna().all():   # season over: blank its last week so the builder still has a week to project
     lw = reg.week.max(); m = (g.game_type == "REG") & (g.season == cur) & (g.week == lw); g.loc[m, ["home_score", "away_score"]] = np.nan
-    os.remove(os.path.join(base_raw, "games.csv")); g.to_csv(os.path.join(base_raw, "games.csv"), index=False)
-    df0, F = frame(base_raw, builder())
+    os.remove(os.path.join(base_raw, "games.csv")); g.to_csv(os.path.join(base_raw, "games.csv"), index=False); df0 = None
+if df0 is None: df0, F = frame(base_raw, builder())
+for n in os.listdir(base_raw):   # what that run had to download goes to the cache too
+    if not os.path.exists(os.path.join(RAW, n)): shutil.copy(os.path.join(base_raw, n), os.path.join(RAW, n))
 S = int(sys.argv[2]) if len(sys.argv) > 2 else cur - 1; W = int(sys.argv[3]) if len(sys.argv) > 3 else 10
 print(f"season {S}, week {W}; builder inputs {len(F)}; frame rows {len(df0)}")
 

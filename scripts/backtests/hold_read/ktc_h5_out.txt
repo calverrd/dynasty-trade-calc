@@ -1,0 +1,23 @@
+LOOK H5 (KTC_PLAN.md, revision 3). Rookies against players of the same price, position and age curve. Top 200 by KTC on Sept 1, 2020-2025; 1200 player-years (0 without a first season on file, dropped), rookies 2020 35, 2021 35, 2022 36, 2023 38, 2024 40, 2025 44
+  12 months: squared error 0.1278 -> 0.1258, -0.0020 [-0.0045, +0.0004], better in 4 of 6 start years; absolute error +0.0002; a rookie's extra +12% +15% +14% +12% +16% +17%
+  24 months: squared error 0.2269 -> 0.2246, -0.0023 [-0.0065, +0.0022], better in 4 of 5 start years; absolute error -0.0015; a rookie's extra +14% +21% +16% +17% +27%
+  24 months, half the floor: squared error 0.3181 -> 0.3152, -0.0029 [-0.0084, +0.0026], better in 3 of 5 start years; absolute error +0.0003; a rookie's extra +15% +24% +18% +19% +29%
+  RULE: 24 months, range below 0 NO; 5 of 5 start years NO; 12 months ok; γ above 0 in every fit ok; half the floor and absolute error ok -> no
+  reported, 12 months: rookies 57% beat like players, +10% on average (n 228); second-year players 50% beat like players, -3% on average (n 196); everyone later 52% beat like players, -2% on average (n 776)
+    rookies, QB: 62% beat like players, +18% on average (n 34)
+    rookies, RB: 53% beat like players, +5% on average (n 76)
+    rookies, WR: 56% beat like players, +9% on average (n 97)
+    rookies, TE: 71% beat like players, +19% on average (n 21)
+    rookies, top 50: 67% beat like players, +12% on average (n 39)
+    rookies, 51-100: 65% beat like players, +13% on average (n 52)
+    rookies, 101-200: 51% beat like players, +8% on average (n 137)
+    by start year: 2020 69% (+21%), 2021 57% (+6%), 2022 72% (+16%), 2023 50% (+15%), 2024 50% (+5%), 2025 48% (+1%)
+  reported, 24 months: rookies 61% beat like players, +13% on average (n 184); second-year players 56% beat like players, -1% on average (n 165); everyone later 50% beat like players, -3% on average (n 651)
+    rookies, QB: 52% beat like players, -3% on average (n 29)
+    rookies, RB: 68% beat like players, +19% on average (n 59)
+    rookies, WR: 62% beat like players, +13% on average (n 81)
+    rookies, TE: 53% beat like players, +22% on average (n 15)
+    rookies, top 50: 81% beat like players, +19% on average (n 31)
+    rookies, 51-100: 52% beat like players, +4% on average (n 44)
+    rookies, 101-200: 60% beat like players, +15% on average (n 109)
+    by start year: 2020 74% (+28%), 2021 63% (+10%), 2022 64% (+19%), 2023 61% (+16%), 2024 48% (-4%)

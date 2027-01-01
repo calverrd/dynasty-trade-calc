@@ -6,7 +6,7 @@ name: Projection leakage audit
 # Starts when the builder or the test changes, and by hand.
 on:
   push:
-    paths: ["scripts/proj/build_proj.py", "scripts/proj/build_lines.py", "scripts/proj/mix.py", "scripts/proj/mix_model.json", "scripts/proj/team_context.py", "scripts/proj/mix_model_team.json", "scripts/proj/mix_model_team_cons.json", "scripts/requirements.txt", "scripts/proj/scorecard.py", "scripts/proj/kdst_log.py", "scripts/build_stats.py", "scripts/proj/ros_model.py", "scripts/proj/ros_coef.json", "scripts/proj/build_ros.py", "scripts/proj/build_venues.py", "scripts/proj/wx.py", "scripts/proj/weather.py", "scripts/proj/stadiums.json", "data/weather-effect.json", "tests/site/fixtures/wx_classes.json", "tests/proj/**", ".github/workflows/proj-leakage.yml"]
+    paths: ["scripts/proj/build_proj.py", "scripts/proj/build_lines.py", "scripts/proj/mix.py", "scripts/proj/mix_model.json", "scripts/proj/team_context.py", "scripts/proj/mix_model_team.json", "scripts/proj/mix_model_team_cons.json", "scripts/requirements.txt", "scripts/proj/scorecard.py", "scripts/proj/kdst_log.py", "scripts/build_stats.py", "scripts/proj/ros_model.py", "scripts/proj/ros_coef.json", "scripts/proj/build_venues.py", "scripts/proj/wx.py", "scripts/proj/weather.py", "scripts/proj/stadiums.json", "data/weather-effect.json", "tests/site/fixtures/wx_classes.json", "tests/proj/**", ".github/workflows/proj-leakage.yml"]
   workflow_dispatch:
 
 permissions:
@@ -39,6 +39,8 @@ jobs:
       # (Dec 28) the expert consensus with team context: against the scored model, which model a run uses, and that no ranks or a broken feed leaves the number as it was
       - name: Consensus with team context
         run: python tests/proj/test_mix_cons.py
+      - name: ESPN in the shown projection, held - off is off, and a bad page changes nothing
+        run: python tests/proj/test_mix_espn.py
 
       - name: Mix, roofs and role inputs
         run: python -m unittest discover -s tests/proj -p "test_mix.py" && python -m unittest discover -s tests/proj -p "test_role_priors.py" && python -m unittest discover -s tests/proj -p "test_two_way.py" && python -m unittest discover -s tests/proj -p "test_kdst.py" && python -m unittest discover -s tests/proj -p "test_dec22_fixes.py" && python tests/proj/test_ranges.py && python tests/proj/test_props_implied.py

@@ -13,7 +13,8 @@ What it says, and why (the rates quoted are the edition's own graded numbers, 20
  - Biggest role jumps -> BUY: plan on "expect next" for points (risers keep under half their jump), but their trade values
    kept rising after the flag (graded value block, Dec 8 2026). A jump that came while the team's usual player at that
    position (bigger role before) missed those games -> HOLD: plan on less once he plays, but don't rush to sell (risers
-   whose starter came back still gained value). Small roles (expect under 8) -> WATCH.
+   whose starter came back still gained value). A role that is still small is a BUY too (Dec 31 2026, the owner's yes to the
+   accuracy list; it was WATCH under 8 expected points, and those risers gained as often: NUMBERS.md N44).
  - (Dec 8, patch 61) A riser whose newest game fell off (snap share or that game's role score 15+ under his other recent
    games) -> WATCH, "wait a game": those risers' trade values beat similar players by about 4% over six weeks against 26%
    for the rest (2020-2025, both halves; GRADED late in build_report.py). A teammate back in his newest game is a points
@@ -162,6 +163,9 @@ def borrowed(S, DI, m, W):
 def dynasty(C, E, name):
     for r in E.get("rookies") or []:
         if r["n"] == name and r.get("ago4") is not None:
+            if r.get("two"):      # Rookies 2.0: his best two of Years 2 to 4, a quarterback's best one
+                aim = f"a {C.n(r['mark'], 0)}+ PPG season" if r["pos"] == "QB" else f"his best two seasons averaging {C.n(r['mark'], 0)}+ PPG"
+                return f"Dynasty: his rookie hit odds ({aim} in Years {C.n(2, 0)} to {C.n(4, 0)}) went from {C.pc(r['ago4'])} to {C.pc(r['now'])} in four games."
             return f"Dynasty: his rookie hit odds ({C.n(r['mark'], 0)}+ PPG in Year 2 or 3) went from {C.pc(r['ago4'])} to {C.pc(r['now'])} in four games."
     # (Dec 18, Gemini WR-A3) the rules report.html's oddsLbl follows (Swarm Pass 2): a settled player already hit ("hit", not
     # "100%"); a Year 2 player's odds cover Year 2 or 3; a QB who sat as a rookie moved from his pre-draft odds; a player who
@@ -285,8 +289,7 @@ def main():
                      f"start him, but it is borrowed, not won.")
             h = f"{m['n']} has the {TEAM.get(m['tm'], m['tm'])} role while {b['n']} is out"
         else:
-            # BUY at 8+ expected xFP: NUMBERS.md N44, no source (R24)
-            tag = "BUY" if (m["exp"] or 0) >= 8 and not off else "WATCH"          # a bigger role that is still small, or one that fell off in his newest game: watch
+            tag = "WATCH" if off else "BUY"          # fell off in his newest game: wait a game. A small role is a BUY too (NUMBERS.md N44)
             h = (f"{m['n']} has passed {pair['n']}" if pair and m["now"] > pair["now"] else
                  f"{m['n']} is closing on {pair['n']}" if pair else f"{m['n']} is getting a bigger role")
             if off: h += f", but Week {C.n(m['late']['w'], 0)} fell off"
@@ -383,7 +386,7 @@ def main():
         elif b: notes[m["n"]] = dict(tag="HOLD", t=f"Role score {C.n(m['was'], 0)} to {C.n(m['now'], 0)} with {b['n']} listed {b['inj']}. Borrowed while {b['n']} is out.")
         else:
             z = (m.get("late") or {}) if L else {}
-            notes[m["n"]] = dict(tag="BUY" if (m["exp"] or 0) >= 8 and not z.get("off") else "WATCH",
+            notes[m["n"]] = dict(tag="WATCH" if z.get("off") else "BUY",
                                  t=f"Role score {C.n(m['was'], 0)} to {C.n(m['now'], 0)}. Plan on about {C.n(m['exp'])} a game."
                                  + (" His newest game fell off: wait a game." if z.get("off") else ""))
     for m in downs[2:10]:

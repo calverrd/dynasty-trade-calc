@@ -1,0 +1,5 @@
+LOOK H7 (KTC_PLAN.md, revision 5), a diagnostic. H6's ranges, learned on KTC's Septembers, on FantasyCalc's own prices from 2026-01-01 to 2026-12-23: its top 200, 200 with a birth date (331 players had a value on the first day, 392 on the last)
+  the likely range held 53% and the wide one 86%; 12% ended under the likely range, 35% over it
+  by group, likely / wide: QB 54 / 94 (35), RB 58 / 77 (60), WR 49 / 90 (80), TE 52 / 84 (25), top 50 54 / 88 (50), 51-100 52 / 90 (50), 101-200 53 / 83 (100), 24 and under 51 / 88 (101), 25-27 56 / 81 (62), 28 and over 51 / 89 (37)
+  typical change either way: FantasyCalc 19%, KTC Sept to Sept 26%
+  READING -> the experts' slow prices were the problem: January re-files H6 with a market that moves

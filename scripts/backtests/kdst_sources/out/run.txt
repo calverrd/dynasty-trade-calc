@@ -1,0 +1,28 @@
+stamp: plan kdst_sources/PLAN.md sha256 4ae299430a9f, commit 7303f96f at 2026-12-31T22:28:15-06:00; script sha256 d14ef6750215; run started 2026-12-31T22:28:16-06:00
+2021-2025, each season by weights from 2018 up to it; Weeks 3 on; standard scoring; against our own number with its size learned the same way
+
+Kickers                        n  2398 | pairs 55.81% vs 55.87%  -0.07 (boot mean -0.07) [-0.38, +0.25], better in 3 of 5 seasons | squared error +0.032 [-0.011, +0.076], 1 of 5
+                               mean-matched miss 3.715 vs 3.716, miss 3.724 vs 3.724 | weekly rank corr 0.157 vs 0.159 | top 5 scored 8.73 vs 8.46, top 12 8.33 vs 8.35
+   weights (ours, ESPN, Sleeper, experts): 2021 0.61 0.24 0.00 0.15; 2022 0.70 0.10 0.00 0.22; 2023 0.82 0.02 0.02 0.03; 2024 0.74 0.02 0.08 0.08; 2025 0.67 0.08 0.00 0.24; ours by itself 0.91 0.97 0.88 0.88 0.93
+   closer NO, seasons NO, order NO
+   KICKERS: no pass
+
+D/ST                           n  2398 | pairs 60.73% vs 60.70%  +0.04 (boot mean +0.04) [-0.32, +0.38], better in 4 of 5 seasons | squared error -0.034 [-0.168, +0.115], 4 of 5
+                               mean-matched miss 4.582 vs 4.584, miss 4.584 vs 4.586 | weekly rank corr 0.285 vs 0.284 | top 5 scored 10.01 vs 10.02, top 12 9.18 vs 9.17
+   weights (ours, ESPN, Sleeper, experts): 2021 0.29 0.25 0.00 0.37; 2022 0.49 0.17 0.04 0.19; 2023 0.49 0.14 0.04 0.18; 2024 0.50 0.14 0.02 0.19; 2025 0.51 0.16 0.03 0.21; ours by itself 0.86 0.86 0.82 0.82 0.87
+   closer NO, seasons yes, order yes
+   D/ST: no pass
+
+Report only: each number by itself against ours, same team-weeks, ranges 95%
+Kickers, ours v ESPN           n  2218 | pairs 56.04% vs 54.28%  +1.76 (boot mean +1.76) [+0.30, +3.25], better in 4 of 5 seasons | squared error -0.418 [-0.714, -0.136], 4 of 5
+                               mean-matched miss 3.691 vs 3.725, miss 3.693 vs 3.726 | weekly rank corr 0.158 vs 0.111 | top 5 scored 8.61 vs 8.43, top 12 8.45 vs 8.21
+Kickers, ours v Sleeper        n  2340 | pairs 55.70% vs 54.18%  +1.52 (boot mean +1.52) [+0.29, +2.77], better in 4 of 5 seasons | squared error -0.319 [-0.542, -0.102], 4 of 5
+                               mean-matched miss 3.707 vs 3.735, miss 3.711 vs 3.739 | weekly rank corr 0.154 vs 0.118 | top 5 scored 8.50 vs 8.35, top 12 8.36 vs 8.37
+Kickers, ours v the experts    n  2026 | pairs 55.51% vs 55.20%  +0.31 (boot mean +0.30) [-0.68, +1.26], better in 4 of 5 seasons | squared error -0.147 [-0.312, +0.022], 4 of 5
+                               mean-matched miss 3.694 vs 3.706, miss 3.700 vs 3.713 | weekly rank corr 0.155 vs 0.145 | top 5 scored 8.49 vs 8.63, top 12 8.37 vs 8.31
+D/ST, ours v ESPN              n  2398 | pairs 60.70% vs 59.50%  +1.19 (boot mean +1.20) [+0.46, +1.90], better in 5 of 5 seasons | squared error -0.758 [-1.223, -0.312], 5 of 5
+                               mean-matched miss 4.589 vs 4.635, miss 4.590 vs 4.636 | weekly rank corr 0.284 vs 0.252 | top 5 scored 10.02 vs 9.33, top 12 9.17 vs 9.00
+D/ST, ours v Sleeper           n  2398 | pairs 60.70% vs 60.02%  +0.68 (boot mean +0.66) [-0.02, +1.36], better in 4 of 5 seasons | squared error -0.374 [-0.795, +0.057], 4 of 5
+                               mean-matched miss 4.589 vs 4.617, miss 4.590 vs 4.618 | weekly rank corr 0.284 vs 0.266 | top 5 scored 10.02 vs 10.11, top 12 9.17 vs 9.07
+D/ST, ours v the experts       n  2026 | pairs 60.26% vs 59.53%  +0.73 (boot mean +0.72) [-0.07, +1.47], better in 5 of 5 seasons | squared error -0.306 [-0.755, +0.125], 5 of 5
+                               mean-matched miss 4.611 vs 4.636, miss 4.603 vs 4.627 | weekly rank corr 0.273 vs 0.253 | top 5 scored 9.94 vs 10.16, top 12 9.17 vs 9.02

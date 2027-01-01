@@ -1,0 +1,21 @@
+stamp: rookie_prices/lab.py, commit 4f2de3a1 at 2026-12-30T03:24:46-06:00; price files 851d60690773
+REAL: 351 price files 2019-04-07 to 2026-12-25; 878 rookie moments, 221 rookies of classes 2019-2023 priced in the first 250; 2128 free-man moments, 423 of them risers (271 players), seasons 2019-2025
+BUY: 72% of 128 (50 rookies) beat similar men over 12 months [58%, 85%]; the rookies not flagged 57% of 564; median against similar men +54%
+   classes the right way 5 of 5 (2019 100% of 11, 2020 100% of 15, 2021 60% of 40, 2022 67% of 9, 2023 68% of 53); by position QB 38% of 8, RB 65% of 26, TE 0% of 2, WR 78% of 92
+   6 weeks 74% of 120, median +19%; 6 months 82% of 128, median +48%; no 4 similar men or no later file: 21
+   bought six weeks later: 62% of 114, median +15%; whole classes drawn again instead of players [63%, 95%]; without its biggest class (2023) 75%
+   PASS
+SELL: 39% of 96 (30 rookies) beat similar men over 12 months [23%, 56%]; the rookies not flagged 57% of 564; median against similar men -18%
+   classes the right way 3 of 5 (2019 75% of 4, 2020 60% of 5, 2021 42% of 12, 2022 38% of 64, 2023 18% of 11); by position QB 50% of 4, RB 55% of 22, TE 100% of 1, WR 32% of 69
+   6 weeks 40% of 96, median -4%; 6 months 51% of 96, median +0%; no 4 similar men or no later file: 11
+   bought six weeks later: 43% of 91, median -9%; whole classes drawn again instead of players [28%, 59%]; without its biggest class (2022) 41%
+   fail on: range clear of half, 4 of 5 classes, six months, backs and receivers
+RISER: 44% of 286 (203 players) beat similar men over 12 months [38%, 50%]; median +0%; seasons above half 1 of 6 (2019 52% of 41, 2021 50% of 20, 2022 43% of 72, 2023 40% of 90, 2024 45% of 37, 2025 44% of 26)
+   6 weeks 37% of 286, median -8%; 6 months 42% of 286, median -2%; by position QB 50% of 11, RB 46% of 86, TE 43% of 69, WR 43% of 120
+   fail on: range clear of half, three quarters of the seasons, six months
+Reports, no verdict:
+   gap 5+: BUY 69% of 181 (80 rookies); SELL 43% of 151 (66 rookies)
+   gap 15+: BUY 68% of 95 (39 rookies); SELL 24% of 58 (19 rookies)
+   gap 20+: BUY 77% of 56 (30 rookies); SELL 19% of 36 (9 rookies)
+   the same with his draft-day odds: BUY 60% of 121 (47 rookies); SELL 72% of 79 (35 rookies)
+   by moment: BUY 10: 74% of 19, 12: 47% of 15, 14: 62% of 13, 4: 92% of 24, 6: 81% of 16, 8: 82% of 22, e: 53% of 19; SELL 10: 25% of 12, 12: 42% of 12, 14: 38% of 13, 4: 55% of 20, 6: 46% of 13, 8: 27% of 11, e: 27% of 15

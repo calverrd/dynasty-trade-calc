@@ -1,0 +1,86 @@
+p2_refine/lab.py. Started 2026-12-28 00:19 CST
+plan sha256 eb340b7acf192968, last changed in c8953b4; main read at 0b3022bd5b; draft list sha256 8ffcb6cfe46f7556, drafts to 2023
+window: classes 2011-2023 (13 classes) train and are graded, each held out; forward in time from 2016; 2005-2010 are a check; no 2024-2026 result is read
+
+==== WR: classes 2011-2023, 414 players, 39 at 14+; 2005-2010, 195 players, 12 at 14+ ====
+step 0: this file's fit against live_on_b2s.py's, largest gap 0.0e+00; the tab's error at 14+ 0.2519 (its file: 0.2519)
+the tab's model: all marks 0.2994, forward 0.3176, 2005-2010 0.2860 (head 0.1882); AUC 0.822; 15 hits in its first 39 names
+where its odds miss (said / did at the head mark, players):  Round 1 30% / 32% (53)  Rounds 2-3 12% / 14% (120)  Day 3 4% / 2% (241)  2011-16 9% / 8% (189)  2017-23 10% / 10% (225)
+inputs on file, 2011-23 / 2005-10: prod 93% / 52%, seasons 93% / 85%, tm2 100% / 100%
+luck check: 300 shuffles, the list's best gain on each: median +0.0000, the 5% mark -0.0028 (40s)
+looks at this position: 9; ranges are 90% divided over them (98.89% each). A difference is new minus the tab's; below 0 is better.
+idea        all marks               range     head classes  forward no best 3   05-10 05-10 head   luck  Rds 1-3   AUC  top  tests 1-7   verdict
+prod          -0.0006  [-0.0063, +0.0053]  +0.0009    7/13  +0.0037   +0.0004 -0.0017    -0.0024  0.307  +0.0016 0.818   16  nnnnnYn     no
+seasons       -0.0014  [-0.0076, +0.0054]  -0.0019    9/13  -0.0019   +0.0000 +0.0003    +0.0018  0.150  -0.0022 0.825   15  nYYYnnn     no
+tm2           -0.0009  [-0.0053, +0.0032]  -0.0055    6/13  -0.0010   +0.0005 +0.0024    +0.0102  0.223  -0.0029 0.829   15  nYnYnnn     no
+ds            -0.0008  [-0.0053, +0.0031]  -0.0008    6/13  -0.0011   +0.0003 -0.0034    +0.0015   n/a  -0.0000 0.826   15  nYnYnYn     no
+v3            -0.0056  [-0.0116, +0.0005]  -0.0038    9/13  -0.0052   -0.0038 -0.0000    +0.0024   n/a  -0.0068 0.833   14  nYYYYYY     no
+all_in        -0.0022  [-0.0085, +0.0054]  -0.0050    8/13  +0.0021   -0.0003 +0.0016    +0.0095  0.090  -0.0017 0.829   15  nYYnYnn     no
+committee     -0.0020  [-0.0036, -0.0001]  -0.0036   12/13  -0.0016   -0.0015 -0.0007    +0.0009   n/a  -0.0027 0.828   15  YYYYYYY     PASS
+half_v3       -0.0044  [-0.0073, -0.0017]  -0.0036   10/13  -0.0046   -0.0036 -0.0017    -0.0006   n/a  -0.0058 0.834   15  YYYYYYY     PASS
+picked        +0.0049  [-0.0014, +0.0113]  +0.0078    4/13  +0.0061   +0.0066 +0.0016    +0.0095   n/a  +0.0073 0.805   14  nnnnnnY     no
+picked, what it chose: prod in 7 of 13 folds; seasons in 12 of 13 folds; tm2 in 9 of 13 folds
+
+==== RB: classes 2011-2023, 283 players, 36 at 14+; 2005-2010, 121 players, 16 at 14+ ====
+step 0: this file's fit against live_on_b2s.py's, largest gap 0.0e+00; the tab's error at 14+ 0.2744 (its file: 0.2744)
+the tab's model: all marks 0.3342, forward 0.3445, 2005-2010 0.3332 (head 0.3018); AUC 0.863; 19 hits in its first 36 names
+where its odds miss (said / did at the head mark, players):  Round 1 66% / 61% (18)  Rounds 2-3 20% / 28% (72)  Day 3 5% / 3% (193)  2011-16 13% / 7% (132)  2017-23 13% / 18% (151)
+inputs on file, 2011-23 / 2005-10: wyd 95% / 93%, td 95% / 93%, mates 100% / 0%, ed 100% / 0%, hs 98% / 93%
+luck check: 300 shuffles, the list's best gain on each: median -0.0003, the 5% mark -0.0036 (101s)
+looks at this position: 12; ranges are 90% divided over them (99.17% each). A difference is new minus the tab's; below 0 is better.
+idea        all marks               range     head classes  forward no best 3   05-10 05-10 head   luck  Rds 1-3   AUC  top  tests 1-7   verdict
+wyd           -0.0018  [-0.0066, +0.0025]  -0.0027    8/13  -0.0011   -0.0005 -0.0080    -0.0088  0.183  -0.0018 0.863   18  nYYYYYn     no
+td            -0.0013  [-0.0067, +0.0049]  -0.0027    8/13  -0.0012   +0.0006 -0.0054    -0.0115  0.263  -0.0003 0.865   17  nYYYnYn     no
+mates         +0.0014  [-0.0004, +0.0037]  +0.0002    4/13  +0.0036   +0.0018 -0.0023    -0.0023  0.983  +0.0009 0.861   19  nnnnnYn     no   (no 2005-10 values: test 6 not run)
+ed            +0.0014  [-0.0002, +0.0034]  +0.0013    4/13  +0.0010   +0.0022 -0.0030    -0.0020  0.983  +0.0008 0.860   19  nnnnnYn     no   (no 2005-10 values: test 6 not run)
+hs            -0.0001  [-0.0042, +0.0056]  +0.0009    8/13  +0.0012   +0.0013 +0.0082    +0.0052  0.537  +0.0047 0.866   18  nnYnnnn     no
+ds            -0.0011  [-0.0093, +0.0064]  -0.0053    8/13  +0.0009   +0.0015 -0.0100    -0.0201   n/a  -0.0025 0.861   18  nYYnnYY     no
+logit         -0.0022  [-0.0057, +0.0021]  -0.0080    9/13  -0.0052   -0.0006 +0.0021    +0.0120   n/a  -0.0075 0.872   22  nYYYYnn     no
+v3            -0.0061  [-0.0161, +0.0048]  -0.0195    9/13  -0.0111   -0.0027 -0.0113    -0.0206   n/a  -0.0179 0.874   20  nYYYYYY     no
+all_in        +0.0003  [-0.0054, +0.0076]  -0.0033    7/13  +0.0047   +0.0023 -0.0111    -0.0161  0.703  -0.0002 0.864   19  nYnnnYn     no
+committee     -0.0009  [-0.0020, +0.0004]  -0.0011   11/13  -0.0002   -0.0004 -0.0029    -0.0041   n/a  -0.0003 0.864   19  nYYYYYY     no
+half_v3       -0.0060  [-0.0109, -0.0007]  -0.0134   10/13  -0.0087   -0.0042 -0.0093    -0.0157   n/a  -0.0129 0.872   19  YYYYYYY     PASS
+picked        +0.0029  [-0.0020, +0.0083]  +0.0015    6/13  +0.0002   +0.0045 +0.0001    -0.0034   n/a  +0.0121 0.858   18  nnnnnnY     no
+picked, what it chose: wyd in 12 of 13 folds; td in 1 of 13 folds; mates in 2 of 13 folds; ed in 0 of 13 folds; hs in 10 of 13 folds
+
+==== TE: classes 2011-2023, 183 players, 14 at 12+; 2005-2010, 92 players, 7 at 12+ ====
+step 0: this file's fit against live_on_b2s.py's, largest gap 0.0e+00; the tab's error at 12+ 0.2132 (its file: 0.2132)
+the tab's model: all marks 0.2522, forward 0.2640, 2005-2010 0.2701 (head 0.2364); AUC 0.869; 6 hits in its first 14 names
+where its odds miss (said / did at the head mark, players):  Round 1 43% / 50% (10)  Rounds 2-3 10% / 14% (58)  Day 3 3% / 1% (115)  2011-16 6% / 6% (81)  2017-23 9% / 9% (102)
+inputs on file, 2011-23 / 2005-10: ryd 91% / 86%, prog 100% / 100%, ed 100% / 0%, hs 93% / 91%
+luck check: 300 shuffles, the list's best gain on each: median +0.0004, the 5% mark -0.0030 (46s)
+looks at this position: 12; ranges are 90% divided over them (99.17% each). A difference is new minus the tab's; below 0 is better.
+idea        all marks               range     head classes  forward no best 3   05-10 05-10 head   luck  Rds 1-3   AUC  top  tests 1-7   verdict
+ryd           -0.0006  [-0.0095, +0.0107]  -0.0062    6/13  -0.0036   +0.0021 -0.0003    -0.0017  0.283  -0.0063 0.875    7  nYnYnYn     no
+prog          -0.0021  [-0.0082, +0.0027]  -0.0065    8/13  -0.0022   +0.0007 -0.0020    +0.0001  0.093  -0.0042 0.884    6  nYYYnYn     no
+ed            +0.0021  [-0.0017, +0.0064]  +0.0070    7/13  +0.0016   +0.0031 +0.0001    +0.0005  0.943  +0.0008 0.842    5  nnnnnYn     no   (no 2005-10 values: test 6 not run)
+hs            +0.0014  [-0.0023, +0.0058]  +0.0014    8/13  +0.0034   +0.0021 +0.0041    +0.0005  0.797  +0.0047 0.853    6  nnYnnnn     no
+ds            +0.0019  [-0.0033, +0.0082]  -0.0029    6/13  +0.0016   +0.0045 -0.0033    -0.0060   n/a  +0.0068 0.855    6  nYnnnYY     no
+ys_un         -0.0019  [-0.0098, +0.0056]  -0.0182    5/13  -0.0028   +0.0023 +0.0006    +0.0279   n/a  -0.0065 0.897    7  nYnYnnn     no
+ys_cap        +0.0003  [-0.0048, +0.0057]  -0.0120    6/13  +0.0003   +0.0019 +0.0011    +0.0255   n/a  -0.0002 0.893    6  nYnnnnn     no
+v3            -0.0005  [-0.0147, +0.0135]  -0.0218    6/13  -0.0025   +0.0047 -0.0091    +0.0016   n/a  -0.0041 0.883    7  nYnYnYY     no
+all_in        -0.0034  [-0.0149, +0.0095]  -0.0137    8/13  -0.0052   +0.0002 +0.0018    -0.0014  0.037  -0.0067 0.881    6  nYYYnnY     no
+committee     -0.0014  [-0.0032, +0.0007]  -0.0029    9/13  -0.0016   -0.0008 -0.0010    -0.0018   n/a  -0.0029 0.875    6  nYYYYYY     no
+half_v3       -0.0029  [-0.0101, +0.0041]  -0.0150    7/13  -0.0033   -0.0002 -0.0064    -0.0019   n/a  -0.0058 0.884    7  nYnYYYY     no
+picked        +0.0020  [-0.0087, +0.0129]  -0.0098    5/13  +0.0013   +0.0054 +0.0002    -0.0033   n/a  +0.0008 0.874    6  nYnnnnY     no
+picked, what it chose: ryd in 12 of 13 folds; prog in 13 of 13 folds; ed in 2 of 13 folds; hs in 10 of 13 folds
+
+==== QB: classes 2011-2023, 150 players, 30 at 20+; 2005-2010, 75 players, 2 at 20+ ====
+step 0: this file's fit against live_on_b2s.py's, largest gap 0.0e+00; the tab's error at 20+ 0.3296 (its file: 0.3296)
+the tab's model: all marks 0.3189, forward 0.3251, 2005-2010 0.2743 (head 0.2153); AUC 0.868; 20 hits in its first 30 names
+where its odds miss (said / did at the head mark, players):  Round 1 51% / 54% (41)  Rounds 2-3 13% / 17% (30)  Day 3 7% / 4% (79)  2011-16 18% / 19% (70)  2017-23 22% / 21% (80)
+inputs on file, 2011-23 / 2005-10: starts 95% / 88%, cmp 95% / 57%, hs 99% / 89%
+luck check: 300 shuffles, the list's best gain on each: median -0.0032, the 5% mark -0.0147 (40s)
+looks at this position: 8; ranges are 90% divided over them (98.75% each). A difference is new minus the tab's; below 0 is better.
+idea        all marks               range     head classes  forward no best 3   05-10 05-10 head   luck  Rds 1-3   AUC  top  tests 1-7   verdict
+starts        +0.0019  [-0.0027, +0.0083]  -0.0054    6/13  +0.0021   +0.0037 -0.0080    -0.0224  0.940  +0.0006 0.873   21  nYnnnYn     no
+cmp_starts    -0.0058  [-0.0343, +0.0262]  -0.0359    8/13  -0.0017   +0.0027 +0.0085    -0.0015  0.307  -0.0022 0.914   21  nYYYnnn     no
+hs            +0.0005  [-0.0036, +0.0070]  -0.0064    7/13  +0.0015   +0.0026 +0.0013    +0.0062  0.857  +0.0011 0.882   20  nYnnnnn     no
+v3            -0.0015  [-0.0111, +0.0147]  -0.0068    7/13  -0.0042   +0.0016 -0.0125    -0.0274   n/a  -0.0029 0.873   21  nYnYnYY     no
+all_in        -0.0052  [-0.0331, +0.0263]  -0.0417    8/13  -0.0010   +0.0034 +0.0081    -0.0012  0.350  -0.0009 0.921   21  nYYYnnn     no
+committee     -0.0045  [-0.0120, +0.0038]  -0.0195    9/13  -0.0039   -0.0018 -0.0025    -0.0109   n/a  -0.0057 0.897   21  nYYYYYY     no
+half_v3       -0.0015  [-0.0062, +0.0062]  -0.0049    7/13  -0.0030   +0.0000 -0.0075    -0.0166   n/a  -0.0026 0.872   20  nYnYnYY     no
+picked        -0.0068  [-0.0356, +0.0243]  -0.0255    7/13  -0.0032   +0.0015 +0.0139    +0.0186   n/a  -0.0020 0.909   20  nYnYnnY     no
+picked, what it chose: starts in 0 of 13 folds; cmp in 13 of 13 folds; hs in 3 of 13 folds
+
+passes: WR committee, WR half_v3, RB half_v3

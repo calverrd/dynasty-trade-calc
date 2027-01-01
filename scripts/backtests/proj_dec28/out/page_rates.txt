@@ -1,0 +1,29 @@
+
+# The page's start / sit rates for the number as built; 2026-12-28 15:08Z; each season by fits on earlier ones; 2026 through Week 15 (a used veto window)
+
+## 2022-2025: 23144 player-games; RMSE as built 5.823, today's number 5.835, Sleeper 5.891
+  today's number against Sleeper (the page prints 57.5% vs 56.4% for 2022-2026): close pairs right 57.3% vs 56.2% (57.34 vs 56.21), +1.13 [95% +0.48, +1.79] (point difference; range by bootstrap over season-weeks), ahead in 4 of 4 seasons, 52180 pairs
+  as built against Sleeper: close pairs right 57.1% vs 55.8% (57.15 vs 55.78), +1.37 [95% +0.61, +2.10] (point difference; range by bootstrap over season-weeks), ahead in 4 of 4 seasons, 52181 pairs
+  as built against today's number: close pairs right 57.1% vs 56.7% (57.13 vs 56.74), +0.39 [95% +0.04, +0.78] (point difference; range by bootstrap over season-weeks), ahead in 4 of 4 seasons, 52185 pairs
+  as built against Sleeper, squared error: -0.802 [95% -0.954, -0.645] (point difference; range by bootstrap), lower in 4 of 4 seasons
+  as built against step 1 (the fixed shares), squared error: -0.440 [95% -0.548, -0.331] (point difference; range by bootstrap), lower in 4 of 4 seasons
+  as built against today's number, squared error: -0.144 [95% -0.221, -0.065] (point difference; range by bootstrap), lower in 4 of 4 seasons
+  as built against step 1: close pairs right 57.0% vs 56.1% (57.04 vs 56.12), +0.92 [95% +0.41, +1.41] (point difference; range by bootstrap over season-weeks), ahead in 4 of 4 seasons, 52185 pairs
+
+## 2026 Weeks 1-15: 4988 player-games; RMSE as built 5.734, today's number 5.749, Sleeper 5.789
+  today's number against Sleeper (the page prints 57.5% vs 56.4% for 2022-2026): close pairs right 57.7% vs 56.8% (57.66 vs 56.77), +0.89 [95% -0.06, +1.80] (point difference; range by bootstrap over season-weeks), ahead in 1 of 1 seasons, 10877 pairs
+  as built against Sleeper: close pairs right 58.0% vs 56.6% (57.98 vs 56.64), +1.34 [95% +0.32, +2.41] (point difference; range by bootstrap over season-weeks), ahead in 1 of 1 seasons, 10878 pairs
+  as built against today's number: close pairs right 58.4% vs 57.8% (58.39 vs 57.84), +0.55 [95% -0.17, +1.35] (point difference; range by bootstrap over season-weeks), ahead in 1 of 1 seasons, 10880 pairs
+  as built against Sleeper, squared error: -0.638 [95% -0.939, -0.358] (point difference; range by bootstrap), lower in 1 of 1 seasons
+  as built against step 1 (the fixed shares), squared error: -0.404 [95% -0.611, -0.203] (point difference; range by bootstrap), lower in 1 of 1 seasons
+  as built against today's number, squared error: -0.177 [95% -0.336, -0.018] (point difference; range by bootstrap), lower in 1 of 1 seasons
+  as built against step 1: close pairs right 58.5% vs 57.4% (58.45 vs 57.45), +1.00 [95% -0.02, +2.07] (point difference; range by bootstrap over season-weeks), ahead in 1 of 1 seasons, 10881 pairs
+
+## 2022-2026: 28132 player-games; RMSE as built 5.807, today's number 5.820, Sleeper 5.873
+  today's number against Sleeper (the page prints 57.5% vs 56.4% for 2022-2026): close pairs right 57.4% vs 56.3% (57.39 vs 56.30), +1.09 [95% +0.52, +1.65] (point difference; range by bootstrap over season-weeks), ahead in 5 of 5 seasons, 63057 pairs
+  as built against Sleeper: close pairs right 57.3% vs 55.9% (57.29 vs 55.93), +1.37 [95% +0.71, +1.99] (point difference; range by bootstrap over season-weeks), ahead in 5 of 5 seasons, 63059 pairs
+  as built against today's number: close pairs right 57.3% vs 56.9% (57.35 vs 56.93), +0.42 [95% +0.10, +0.76] (point difference; range by bootstrap over season-weeks), ahead in 5 of 5 seasons, 63065 pairs
+  as built against Sleeper, squared error: -0.773 [95% -0.916, -0.632] (point difference; range by bootstrap), lower in 5 of 5 seasons
+  as built against step 1 (the fixed shares), squared error: -0.433 [95% -0.530, -0.340] (point difference; range by bootstrap), lower in 5 of 5 seasons
+  as built against today's number, squared error: -0.150 [95% -0.223, -0.079] (point difference; range by bootstrap), lower in 5 of 5 seasons
+  as built against step 1: close pairs right 57.3% vs 56.3% (57.28 vs 56.35), +0.93 [95% +0.50, +1.38] (point difference; range by bootstrap over season-weeks), ahead in 5 of 5 seasons, 63066 pairs

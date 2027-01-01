@@ -1,0 +1,51 @@
+name: Lab and builder tests
+
+# The tests of the projection, age and January labs' code (Dec 31 2026). No job ran them: that day one had been failing unseen, and it was right: a January test on the class of 2024
+# would have stopped at its first line. Made-up data, no network, no real result read, nothing written; about 3 minutes. By hand: python3 tests/site/quick.py --labs
+on:
+  push:
+    branches: [main]
+    paths: ["scripts/**.py", "tests/age/**", "tests/proj/**", ".github/workflows/lab-tests.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  labs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install -r scripts/requirements.txt
+      - name: Projections
+        if: ${{ !cancelled() }}
+        run: |
+          python3 tests/proj/test_audit_dec18.py
+          python3 tests/proj/test_build_lines.py
+          python3 tests/proj/test_props_implied.py
+          python3 tests/proj/test_props_schedule.py
+          python3 tests/proj/test_ranges.py
+          python3 tests/proj/test_scorecard_qb_int.py
+      - name: January labs
+        if: ${{ !cancelled() }}
+        run: |
+          python3 tests/proj/test_jan_labs.py
+          python3 tests/proj/test_jan_graders.py
+          python3 tests/proj/test_j7_lab.py
+          python3 tests/proj/test_j64_gap.py
+          python3 tests/proj/test_draft_list.py
+          python3 tests/proj/test_refit.py
+      - name: Age and next-year odds
+        if: ${{ !cancelled() }}
+        run: |
+          python3 tests/age/test_next_year.py
+          python3 tests/age/test_build_sell_table.py
+          python3 tests/age/test_jan_age_lab.py
+          python3 tests/age/test_j7_j13.py
+          python3 tests/age/test_j14_audit.py
+          python3 tests/age/test_j17_refit.py

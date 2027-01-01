@@ -1,0 +1,12 @@
+stamp: plan scoreboard/board.py sha256 b9367d5bf0da, commit f5801467 at 2026-12-31T21:53:03-06:00, EDITED SINCE THAT COMMIT; script sha256 b9367d5bf0da (not committed as run); run started 2026-12-31T21:53:18-06:00
+Weekly number, 2022-2025, each season by a fit on the seasons before: 17924 player-games with an experts' rank, 23144 that Sleeper projected. Close start / sit pairs right, in 100; the usual miss, points a game
+  games the experts ranked, all four (17924) | the experts: pairs 58.9 v 57.2 of 44907; miss 4.25 v 4.41 [-0.185, -0.132], 4 of 4 seasons | Sleeper: pairs 59.0 v 57.2 of 44911; miss 4.25 v 4.25 [-0.018, +0.018], 1 of 4 seasons
+  games the experts ranked, QB (1706) | the experts: pairs 54.9 v 54.3 of 2231; miss 5.86 v 6.01 [-0.215, -0.080], 4 of 4 seasons | Sleeper: pairs 54.5 v 47.0 of 2231; miss 5.86 v 5.97 [-0.156, -0.048], 4 of 4 seasons
+  games the experts ranked, RB (4438) | the experts: pairs 61.6 v 58.8 of 14261; miss 4.47 v 4.73 [-0.305, -0.218], 4 of 4 seasons | Sleeper: pairs 60.4 v 60.0 of 14262; miss 4.47 v 4.41 [+0.030, +0.099], 0 of 4 seasons
+  games the experts ranked, WR (7480) | the experts: pairs 58.5 v 57.4 of 25029; miss 4.37 v 4.52 [-0.179, -0.110], 4 of 4 seasons | Sleeper: pairs 59.2 v 56.9 of 25035; miss 4.37 v 4.37 [-0.030, +0.028], 2 of 4 seasons
+  games the experts ranked, TE (4300) | the experts: pairs 53.2 v 51.1 of 3386; miss 3.17 v 3.24 [-0.102, -0.053], 4 of 4 seasons | Sleeper: pairs 54.5 v 54.0 of 3383; miss 3.17 v 3.19 [-0.048, +0.000], 4 of 4 seasons
+  every game Sleeper projected, all four (23144) | Sleeper: pairs 57.3 v 55.9 of 52181; miss 4.22 v 4.22 [-0.009, +0.020], 1 of 4 seasons
+  every game Sleeper projected, QB (2196) | Sleeper: pairs 52.9 v 47.7 of 2590; miss 5.87 v 5.95 [-0.136, -0.032], 4 of 4 seasons
+  every game Sleeper projected, RB (5750) | Sleeper: pairs 58.4 v 58.1 of 16562; miss 4.36 v 4.30 [+0.026, +0.083], 0 of 4 seasons
+  every game Sleeper projected, WR (9667) | Sleeper: pairs 57.3 v 55.4 of 29094; miss 4.38 v 4.37 [-0.016, +0.032], 2 of 4 seasons
+  every game Sleeper projected, TE (5531) | Sleeper: pairs 55.4 v 54.8 of 3935; miss 3.16 v 3.18 [-0.036, +0.010], 3 of 4 seasons

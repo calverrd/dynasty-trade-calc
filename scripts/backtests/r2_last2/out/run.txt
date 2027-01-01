@@ -1,0 +1,25 @@
+# R2, the last two games in place of three; 2026-12-28 21:42Z; 42514 player-games Sleeper projected and who were on the field, 2018-2025 (8 seasons), full PPR; 2026 not read
+
+R2 against today's number: squared error (point differences; ranges by bootstrap)
+   all eight -0.0211 [95% -0.0412, -0.0015], lower in 7 of 8 | 2018-2021 -0.0310 [-0.0683, +0.0061], 4 of 4 | 2022-2025 -0.0128 [-0.0315, +0.0059], 3 of 4
+   2018 -0.043 2019 -0.008 2020 -0.040 2021 -0.035 2022 -0.011 2023 -0.049 2024 -0.015 2025 +0.023
+   QB -0.129 [-0.246, -0.013]  RB -0.002 [-0.037, +0.034]  WR -0.019 [-0.046, +0.008]  TE -0.000 [-0.021, +0.021]
+   average miss -0.0017, bias-matched -0.0015; start / sit 57.17% vs 57.13% (102173 pairs); the shown number moves 0.09 on average, 1+ for 0.0%
+
+Beside it, last_snap (J67) against today's number: squared error (point differences; ranges by bootstrap)
+   all eight -0.0213 [95% -0.0366, -0.0061], lower in 6 of 8 | 2018-2021 -0.0320 [-0.0596, -0.0044], 3 of 4 | 2022-2025 -0.0123 [-0.0295, +0.0040], 3 of 4
+   2018 -0.024 2019 -0.072 2020 +0.017 2021 -0.049 2022 +0.004 2023 -0.044 2024 -0.006 2025 -0.004
+   QB -0.012 [-0.075, +0.050]  RB -0.000 [-0.036, +0.033]  WR -0.030 [-0.054, -0.005]  TE -0.032 [-0.053, -0.010]
+   average miss -0.0024, bias-matched -0.0026; start / sit 57.10% vs 57.02% (102175 pairs); the shown number moves 0.09 on average, 1+ for 0.0%
+
+R2 on top of last_snap: squared error (point differences; ranges by bootstrap)
+   all eight -0.0070 [95% -0.0232, +0.0086], lower in 3 of 8 | 2018-2021 -0.0058 [-0.0362, +0.0231], 1 of 4 | 2022-2025 -0.0081 [-0.0260, +0.0089], 2 of 4
+   2018 +0.012 2019 +0.009 2020 -0.062 2021 +0.023 2022 -0.025 2023 +0.000 2024 -0.022 2025 +0.015
+   QB -0.083 [-0.187, +0.024]  RB -0.022 [-0.053, +0.007]  WR +0.008 [-0.013, +0.029]  TE +0.013 [-0.002, +0.028]
+   average miss -0.0014, bias-matched -0.0010; start / sit 57.06% vs 57.09% (102175 pairs); the shown number moves 0.07 on average, 1+ for 0.0%
+rule 1 the unseen seasons: holds
+rule 2 all eight: holds
+rule 3 on top of last_snap: holds
+rule 4 big enough: FAILS
+rule 5 nothing hurt: holds
+=> R2 is closed

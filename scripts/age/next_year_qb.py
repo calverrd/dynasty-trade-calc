@@ -13,13 +13,14 @@ Gemini's workshop (2000-2024): the formula beats PPG alone -0.0228 (90% -0.0351 
 
 January (after Week 18, J11 / J12 in NOTES), in this order; nothing here is run before then:
     python3 scripts/age/next_year_qb.py RAW_DIR --check          # the age check and the base-season-2025 confirmation
-    python3 scripts/age/next_year_qb.py RAW_DIR                  # print the fit (base seasons 2000 to the last done)
+    python3 scripts/age/next_year_qb.py RAW_DIR                  # print the fit (base seasons 2011 to the last done)
     python3 scripts/age/next_year_qb.py RAW_DIR --write          # only after the owner's go: data/age-curves.json nextYear.QB
 --check (reported, no rule, Gemini's Dec 12 step): held out by season on base seasons --first .. last - 1, the formula
 against PPG alone and PPG + last season; then the confirmation (PLAN: scripts/backtests/jan_age/PLAN.md, J11): a fit
 on base seasons --first .. last - 1 scores base season `last` (its next season just finished) once, against the base
 rate and PPG alone, with the top band.
-Window (CLAUDE.md rule 5, NOTES J12): base seasons from 2000 (nflverse weekly stats from 1999 give 2000 its last season).
+Window (CLAUDE.md rule 5): base seasons from 2011, the floor (owner, Dec 28 2026; NUMBERS N236). J12 had 2000; 2010 is read only as
+2011's last season.
 """
 import argparse
 import json
@@ -92,7 +93,7 @@ def check(B, last, out=print):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("raw")
-    ap.add_argument("--first", type=int, default=2000)
+    ap.add_argument("--first", type=int, default=2011)      # the floor (rule 5, NUMBERS N236; was 2000)
     ap.add_argument("--last", type=int, default=None, help="last base season (default: the last one whose next season is complete)")
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--write", action="store_true")

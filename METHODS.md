@@ -9,7 +9,7 @@ are under `scripts/backtests/`. Results quoted here are the ones recorded in the
 - Step 0 reproduces the shipped numbers exactly before anything new is tried.
 - Each season or draft class is held out in turn, with a walk-forward view once enough seasons exist.
 - Resampling is by season or class, never by row, since rows within a season overlap.
-- Every season the data supports is used, or the plan says why not.
+- Every season the data supports from 2011 on is used, or the plan says why not (the floor: CLAUDE.md rule 5, Dec 28 2026).
 - Anything chosen after looking at results is labelled as such.
 
 **Terms:**
@@ -113,24 +113,30 @@ are under `scripts/backtests/`. Results quoted here are the ones recorded in the
 - **Streamers** (`scripts/proj/build_streamers.py`): a rank band on the week's slate, on the shown number (N8, backtested 2022–2025 on step 1: 33% of
   listed players usable), with backup floors and reason thresholds (N10–N12). D/ST and K pace pulls: P11–P13.
 
-- **Rest of season** (Scout & Waivers → Waivers → Cheat sheet; scripts/proj/ros_model.py and build_ros.py, data/ros.json; N194–N196; since Dec 22 2026). This week is
+- **Rest of season** (Scout & Waivers → Waivers → Cheat sheet; redraft/scripts/proj/build_ros.py, redraft/data/projections_ros.json: one file for both sites since they are one; N194–N196; since Dec 22 2026). This week is
   Proj. A later week is his stats a game in the league's scoring × his chance of playing that game, 0 on a bye; kickers and D/ST keep their own model for each week's
   game. Rest of season adds up the fantasy weeks left.
-  - **The model** is the redraft site's, refit without its expert ranks: a ridge fit per stat and boosted trees for the share of games he plays, from season-to-date, last-4 and
-    last-season rates, expected stats, team volume and shares; each stat capped, then combined with his season rate; then his injury tag.
-  - **Injury tags** are applied by the page, on the day, one game at a time, as the share of such players who were back by then (2012–2025; IR from 2022, when four games became the
+  - **The model** is the redraft site's: a ridge fit per stat and boosted trees for the share of games he plays, from season-to-date, last-4 and
+    last-season rates, expected stats, team volume and shares; each stat capped, then combined with his season rate; then where FantasyPros' experts rank him for the rest of the season, and his injury tag (the owner's yes, Jan 1 2027; the ranks are read each morning and never saved or shown).
+    The build as it stands, on 2021–2025, top 30 QB, 60 RB, 72 WR, 30 TE after Weeks 4–14, each season by earlier ones (5,760 rows, 496 men; the redraft lab's J157), points a team game left through
+    Week 17, a missed game 0: average miss 3.743 PPR points on a Tuesday against 3.899 for the site's own model without the ranks (−0.156, 95% −0.226 to −0.090), 3.538 against 3.760 by the weekend
+    (−0.221, −0.304 to −0.142); closer in all five seasons both times, least in 2021 and at tight end. After Weeks 1 to 3: its own weights, with his August draft place until the week's list is out (J124).
+  - **Injury tags.** The morning's file has one average chance over the games he has left, with that day's tag in it; the page shares it out over the weeks by how many such players were back by then, so the weeks
+    add up to the file's total, also once this week's game has kicked off. A tag that came or
+    went since the file was built: the share of such players who were back by then alone, one game at a time (2012–2025; IR from 2022, when four games became the
     minimum). Ruled out, Doubtful or suspended: 0 this week, then 35, 56, 67, 72, 73, 75, 75 and 71% (eight games on, and after), never above his chance with no tag. On IR, PUP or NFI: 0
     until he has missed four games, then 11, 20, 28, 35, 42, 45, 42%. Questionable: a small fitted cut for every game.
   - **Old tags.** An Out, Doubtful or Questionable left over from the last game is old until the new week's reports (Wednesday evening, or the evening before a game that comes
     sooner). An old Out or Doubtful gives half his projection this week and the line above one game further along, marked DNP or, if he played in that game, HURT; an old Questionable
     does nothing. A player on IR whom Sleeper projects this week gets the same half.
-  - **Tested** on 2019–2025, each season by models, weights and counts from earlier ones (top 30 QB, 60 RB, 72 WR, 30 TE at Weeks 5–16; 14,795 player-weeks; points per team game left
+  - **No team.** A man no NFL team has: 0 this week, and 31% of his number over the games his old team has left (the redraft lab's J125, N344); his row says "no team".
+  - **Before the ranks were in** (the model that is now the labs' copy), tested on 2019–2025, each season by models, weights and counts from earlier ones (top 30 QB, 60 RB, 72 WR, 30 TE at Weeks 5–16; 14,795 player-weeks; points per team game left
     through Week 17, a missed game 0), full-sample average miss: 3.88 PPR points with this week's tags, 4.05 on a Tuesday or Wednesday, 4.72 for the season average. QB 5.05, RB 3.80, WR
     3.78, TE 3.13. On tagged players' own later games the counted rates beat one shift over all games left: Brier 0.2175 against 0.2489 (Out and Doubtful, 6 of 7 seasons), 0.1626 against
     0.2051 (IR, 3 of 3). 2026 through Week 15, looked at once, with the first version's tags: 3.87 and, on Tuesdays, 4.00 against 4.73.
-  - **Weak spots:** nothing before Week 4 is in; no matchups in later weeks at the four positions (the redraft lab found almost no gain from them); the league's report stood in for
+  - **Weak spots:** Weeks 1 to 3 have their own, weaker weights; the sharing over the weeks was graded as one average, not week by week with the ranks in; no matchups in later weeks at the four positions (the redraft lab found almost no gain from them); the league's report stood in for
     Sleeper's tags in the test; the half rests on two Tuesdays of the site's logs (73 players, who scored 56% of Sleeper's number); a healthy player's chance is one number for every game left, a
-    little low for the next one; the redraft site's version with fresh expert ranks is closer (2026: 3.58 against 3.79 without, that site's own test).
+    little low for the next one.
 
 ## 3. Role Forecast ("Role Fcst" and "≈ PPG" on the Stats tab)
 
@@ -223,7 +229,7 @@ are under `scripts/backtests/`. Results quoted here are the ones recorded in the
   - **RB no-forty flag:** 15+ AUC 0.796 → 0.817 (N54);
   - **audit:** about 50 changes were tested leave-one-class-out against the live odds, and none helps WR, TE or QB
     (NOTES, prospect models). The limit is the number of hits, not the choice of stat.
-- **Best-two-seasons projection (`b2s_proj.py`):** ridge, graded each class held out (N57).
+- **Best-two-seasons projection (`b2s_proj.py`):** ridge, graded each class held out (N57). Prospects 2.0 reads its points off its odds instead: the middle outcome, and for quarterbacks a chance to play with points if he does (N321, J130).
 - **Weak spots:**
   - the hit-season rule (R26);
   - fit strengths recorded without their tested values (R27);
@@ -246,7 +252,7 @@ are under `scripts/backtests/`. Results quoted here are the ones recorded in the
   - NFL draft classes in rookie-draft order (RBs moved up 18 picks; the 1QB QB shift chosen from the data);
   - grouped by slot;
   - pooled so a later group never shows better odds.
-- **Classes:** 2015–2023 (whether to use 2011–2023 is the owner's call, NOTES F7).
+- **Classes:** 2015–2023 until the January rebuild, when the first class becomes 2011 (the owner's 2011 floor, Dec 28 2026; NUMBERS N69, R75); the last class is still open (NOTES F7).
 - **Weak spots:**
   - the outcome is a career best, so older classes had more seasons (F7);
   - the TE Starter mark and the RB shift have no source (R38–R39).

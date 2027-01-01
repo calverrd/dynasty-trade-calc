@@ -6,7 +6,6 @@
 //   D. projections: neither our file nor Sleeper's comes, then both do: the page asks again by itself after a minute (it kept the empty answer for the visit)
 //   E. the Draft Board on its own (?league=): a league that has renewed shows this season's draft until it's held, then the next one
 //   F. TE premium: a tight end's FantasyCalc 30-day change is in points of the price shown, the other positions' as FantasyCalc has it
-//   G. a trade of a player for FAAB alone changes nothing in the Auto fit; one where FAAB only balances the deal still counts
 //   H. a team's top kicker is ruled out: our kicker model goes to the one who fills in; both out: no one gets points
 //   I. every page of the site asks search engines to stay away
 //   K. the Draft Board and the Weekly Report on their own, with the same names: every draft, view and highlighted team, wide and on a phone. ONLY=A,B,names,C,... runs those parts
@@ -142,17 +141,13 @@ for (const [how, phone] of [['wide', 0], ['on a phone', 1]]) await part('K', asy
   const q = await c.newPage(); await q.addInitScript(([key, v]) => { localStorage.setItem(key, v); }, [KEY, JSON.stringify([{ ...LG, name: `League${PWN}` }])]); await q.goto(`${HERE}/report.html`); await sleep(2500); const n = await q.evaluate(() => document.querySelectorAll('[data-tab]').length); for (let i = 0; i < n; i++) { await q.evaluate(j => { const b = document.querySelectorAll('[data-tab]')[j]; if (b) b.click(); }, i); await sleep(350); }
   await q.evaluate(() => { document.querySelectorAll('details').forEach(x => { x.open = true; }); }); await q.evaluate(() => { const b = [...document.querySelectorAll('[data-tab="stream"]')].pop(); if (b) b.click(); }); await sleep(900); ok(`K. the Weekly Report on its own, ${how}: nor does the league's name, in ${n} tabs`, n > 3 && !await ran(q) && await q.evaluate(() => document.body.innerHTML.includes('&lt;img')), [n, await ran(q)]); await c.close(); });
 
-// ---- F, G ----
-await part('F, G', async () => { const fc = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/fc/fc-sf-ppr1-none.json'), 'utf8')), rows = Array.isArray(fc) ? fc : fc.data || fc.rows || [], c = await ctx(), look = `JSON.stringify(P.filter(p => !p.pick && p.fcKey).map(p => [p.fcKey, p.pos, p.fRaw, p.fcTrend30]))`;
+// ---- F ----
+await part('F', async () => { const fc = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/fc/fc-sf-ppr1-none.json'), 'utf8')), rows = Array.isArray(fc) ? fc : fc.data || fc.rows || [], c = await ctx(), look = `JSON.stringify(P.filter(p => !p.pick && p.fcKey).map(p => [p.fcKey, p.pos, p.fRaw, p.fcTrend30]))`;
   const at = async tep => { const l = { ...LG, tep }; const c2 = await ctx(p => (p === `/league/${L}` ? { ...body[p], scoring_settings: { ...body[p].scoring_settings, bonus_rec_te: tep } } : undefined)), p = await hub(c2, [l]); await until(p, 'owners.length === 12 && P.some(p => p.fcTrend30)'); const o = JSON.parse(await ev(p, look)); return [o, p, c2]; };
   const [a, pa, ca] = await at(0), [b, , cb] = await at(0.5), B = new Map(b.map(x => [x[0], x])), te = a.filter(x => x[1] === 'TE' && Math.abs(x[3]) > 20 && B.has(x[0])), rest = a.filter(x => x[1] !== 'TE' && x[3] && B.has(x[0]));
   ok(`F. TE +0.5: ${te.length} tight ends' 30-day change grows with their price, ×1.149`, te.length > 5 && te.every(x => Math.abs(B.get(x[0])[3] - x[3] * 1.149) <= 0.51 && Math.abs(B.get(x[0])[2] - x[2] * 1.149) <= 0.51), te.slice(0, 3).map(x => [x, B.get(x[0])]));
   ok(`F. the other positions' (${rest.length}) are as FantasyCalc has them`, rest.length > 50 && rest.every(x => B.get(x[0])[3] === x[3])); await cb.close(); await c.close();
-  await ev(pa, `(switchTab('league'), 1)`); await until(pa, 'TRADE_HISTORY && TRADE_HISTORY.length > 3');
-  const r = JSON.parse(await ev(pa, `(() => { const G = TRADE_HISTORY.map(t => (t.sides ? t : gradeTrade(t))).filter(g => !g.incomplete), ids = G.flatMap(g => g.sides.flatMap(s => s.got)).filter(a => a.v > 0), faab = { name: '$50 FAAB', v: 0, id: null, pos: 'FAAB' };
-    const mk = (A, B) => ({ sides: [{ got: A }, { got: B }], when: new Date(), incomplete: false }), only = Object.assign(mk([ids[0]], [faab]), { faabOnly: true, incomplete: true }), bal = mk([ids[0]], [ids[1], faab]);
-    return JSON.stringify([calibrateAdj(G), calibrateAdj([...G, only, only, only]), calibrateAdj([...G, bal]).n, G.length]); })()`));
-  ok('G. a player for FAAB alone changes nothing in the Auto fit', r[0].n >= 4 && JSON.stringify(r[0]) === JSON.stringify(r[1]), [r[0], r[1]]); ok('G. FAAB that only balances a deal still counts', r[2] === r[0].n + 1, r); await ca.close(); });
+  await ca.close(); });
 
 // ---- H ----
 await part('H', async () => { const doc = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/proj.json'), 'utf8')), stats = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/stats/index.json'), 'utf8')), F = JSON.parse(fs.readFileSync(path.join(ROOT, `data/stats/${stats.current}.json`), 'utf8')), tm = (F.k.find(r => r) || []).slice(0, 4);

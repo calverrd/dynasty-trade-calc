@@ -1,0 +1,5 @@
+tue 4 of 15 are this week's by the live code's own test; misses [(1, False, None, '09-08T06:53'), (2, False, None, '09-15T07:08'), (3, False, (2026, 2), '09-21T19:03'), (4, False, (2026, 3), '09-28T20:23'), (6, False, (2026, 5), '10-12T21:59'), (7, False, (2026, 6), '10-19T19:38'), (10, False, (2026, 9), '11-09T23:17'), (12, False, (2026, 11), '11-24T01:56'), (13, False, (2026, 12), '12-01T04:25'), (14, False, (2026, 13), '12-08T03:20'), (15, False, (2026, 14), '12-14T16:47')]
+wed 13 of 15 are this week's by the live code's own test; misses [(1, False, None, '09-09T07:02'), (2, False, None, '09-16T07:09')]
+thu 14 of 15 are this week's by the live code's own test; misses [(1, False, None, '09-10T06:58')]
+fri 14 of 15 are this week's by the live code's own test; misses [(1, False, None, '09-11T06:58')]
+sun 14 of 15 are this week's by the live code's own test; misses [(1, False, None, '09-13T07:07')]

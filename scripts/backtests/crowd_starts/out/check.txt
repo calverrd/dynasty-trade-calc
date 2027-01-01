@@ -1,0 +1,14 @@
+stamp: plan crowd_starts/PLAN.md sha256 e778e4808039, commit c395dac0 at 2026-12-31T23:21:23-06:00; script sha256 5864c54c8b8c; run started 2027-01-01T00:39:45-06:00
+leagues read a week (one QB, superflex; the middle week), and what the shares look like; no result is read
+  2019: one 335, sf 113; rows with a share 100%; started somewhere 76%
+  2020: one 338, sf 112; rows with a share 100%; started somewhere 79%
+  2021: one 337, sf 114; rows with a share 100%; started somewhere 78%
+  2022: one 337, sf 113; rows with a share 100%; started somewhere 77%
+  2023: one 335, sf 113; rows with a share 100%; started somewhere 83%
+  2024: one 333, sf 113; rows with a share 100%; started somewhere 82%
+  2025: one 330, sf 115; rows with a share 100%; started somewhere 80%
+  one half of the leagues against the other: correlation 0.997, 0.018 apart
+  QB: share goes with Sleeper's number 0.864 (ranks); 10 in 100, half and 90 in 100 of men are under 0.12, 0.49, 0.94
+  RB: share goes with Sleeper's number 0.941 (ranks); 10 in 100, half and 90 in 100 of men are under 0.00, 0.15, 0.97
+  WR: share goes with Sleeper's number 0.932 (ranks); 10 in 100, half and 90 in 100 of men are under 0.00, 0.07, 0.94
+  TE: share goes with Sleeper's number 0.889 (ranks); 10 in 100, half and 90 in 100 of men are under 0.00, 0.01, 0.71

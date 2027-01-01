@@ -1,0 +1,8 @@
+stamp: plan one_odds/PLAN.md sha256 7a3ebd736088, commit c2222624 at 2027-01-01T03:16:34-06:00; script sha256 bb161aa30f45; run started 2027-01-01T03:16:34-06:00
+55870 team-weeks of 960 leagues, seasons 2021:190 2022:195 2023:191 2024:189 2025:195, after Weeks 4 6 8 10 12
+Brier score of making the playoffs: records alone 0.1099, League tab without the lineup 0.1037, League tab 0.1029, redraft without the lineup 0.1030, redraft 0.1012
+N against D: -0.0017 [95% -0.0034, -0.0003] | by season 2021 -0.0015 2022 -0.0046 2023 -0.0010 2024 -0.0002 2025 -0.0010 | the five seasons alone [-0.0038, +0.0005] | N against D0 -0.0025 [-0.0043, -0.0011]
+  after Week: 4 D 0.1500 N 0.1467; 6 D 0.1240 N 0.1234; 8 D 0.1045 N 0.1024; 10 D 0.0814 N 0.0797; 12 D 0.0546 N 0.0539
+  League tab, said / did (team-weeks): 0 / 1 (11670); 5 / 10 (4548); 17 / 22 (4498); 37 / 40 (5694); 63 / 62 (6273); 83 / 79 (5283); 95 / 91 (5654); 100 / 98 (12250)
+  redraft, said / did (team-weeks): 0 / 1 (9638); 6 / 5 (4542); 17 / 17 (5163); 37 / 38 (6927); 63 / 64 (7854); 83 / 83 (6093); 95 / 94 (5860); 100 / 99 (9793)
+  (a) 1% and its range under 0: True | (b) 5 of 5 seasons: True | (c) furthest band 0.8 points: True | (d) better than D0: True -> PASSES

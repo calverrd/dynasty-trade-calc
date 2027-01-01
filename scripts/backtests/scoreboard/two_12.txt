@@ -1,0 +1,35 @@
+stamp: plan scoreboard/board.py sha256 8de652888b1b, commit ab7f298b at 2027-01-01T01:28:39-06:00; script sha256 8de652888b1b; run started 2027-01-01T01:29:40-06:00
+
+Rookies 2.0 after 12 of his team games, classes 2011-2022, best two seasons of Years 2-4 (a quarterback's best one)
+  all four (939): ours 87.7
+    slot and points a game      87.2   ours ahead by +0.51 [95% -0.16, +1.20], in 6 of 12 classes
+    rookie points a game        85.1   ours ahead by +2.64 [95% +1.47, +3.81], in 10 of 12 classes
+    draft order                 81.8   ours ahead by +5.91 [95% +4.22, +7.56], in 12 of 12 classes
+  WR (381): ours 89.2
+    slot and points a game      88.3   ours ahead by +0.88 [95% +0.08, +1.66], in 9 of 12 classes
+    rookie points a game        87.4   ours ahead by +1.79 [95% +0.72, +2.90], in 9 of 12 classes
+    draft order                 81.5   ours ahead by +7.70 [95% +5.71, +9.76], in 12 of 12 classes
+  RB (254): ours 84.3
+    slot and points a game      85.3   ours ahead by -1.01 [95% -2.31, +0.48], in 7 of 12 classes
+    rookie points a game        82.8   ours ahead by +1.56 [95% -1.49, +5.58], in 7 of 12 classes
+    draft order                 80.5   ours ahead by +3.80 [95% +0.78, +6.57], in 10 of 12 classes
+  TE (168): ours 85.2
+    slot and points a game      84.5   ours ahead by +0.66 [95% -1.04, +2.37], in 7 of 12 classes
+    rookie points a game        79.5   ours ahead by +5.72 [95% +1.04, +9.40], in 8 of 12 classes
+    draft order                 82.9   ours ahead by +2.27 [95% -1.46, +6.12], in 8 of 12 classes
+  QB (136): ours 90.9
+    slot and points a game      88.5   ours ahead by +2.35 [95% -1.70, +5.76], in 7 of 12 classes
+    rookie points a game        84.0   ours ahead by +6.88 [95% +1.30, +12.87], in 8 of 12 classes
+    draft order                 85.5   ours ahead by +5.39 [95% +0.10, +11.23], in 8 of 12 classes
+
+Error of the six odds, the average man (lower is better); ours less theirs, 95% range by drawing classes
+  all four (939) squared error: ours 0.0677 | slot and points a game 0.0698, -0.0022 [-0.0039, -0.0002], better in 10 of 12 | slot alone 0.0808, -0.0132 [-0.0179, -0.0089], better in 12 of 12
+  all four (939) log loss: ours 0.2261 | slot and points a game 0.2348, -0.0087 [-0.0153, -0.0011], better in 9 of 12 | slot alone 0.2737, -0.0477 [-0.0641, -0.0332], better in 12 of 12
+  QB (136) squared error: ours 0.0957 | slot and points a game 0.1018, -0.0062 [-0.0139, +0.0028], better in 9 of 12 | slot alone 0.1061, -0.0105 [-0.0193, -0.0009], better in 8 of 12
+  QB (136) log loss: ours 0.3215 | slot and points a game 0.3319, -0.0104 [-0.0513, +0.0420], better in 9 of 12 | slot alone 0.3490, -0.0275 [-0.0615, +0.0155], better in 8 of 12
+  RB (254) squared error: ours 0.0821 | slot and points a game 0.0839, -0.0018 [-0.0050, +0.0008], better in 8 of 12 | slot alone 0.0889, -0.0068 [-0.0143, +0.0005], better in 8 of 12
+  RB (254) log loss: ours 0.2705 | slot and points a game 0.2813, -0.0108 [-0.0231, +0.0004], better in 9 of 12 | slot alone 0.3006, -0.0301 [-0.0563, -0.0062], better in 8 of 12
+  WR (381) squared error: ours 0.0483 | slot and points a game 0.0494, -0.0011 [-0.0033, +0.0012], better in 7 of 12 | slot alone 0.0701, -0.0218 [-0.0290, -0.0146], better in 12 of 12
+  WR (381) log loss: ours 0.1585 | slot and points a game 0.1648, -0.0063 [-0.0137, +0.0011], better in 8 of 12 | slot alone 0.2355, -0.0770 [-0.1001, -0.0538], better in 12 of 12
+  TE (168) squared error: ours 0.0670 | slot and points a game 0.0689, -0.0019 [-0.0048, +0.0009], better in 6 of 12 | slot alone 0.0724, -0.0054 [-0.0125, +0.0008], better in 7 of 12
+  TE (168) log loss: ours 0.2350 | slot and points a game 0.2447, -0.0097 [-0.0195, -0.0001], better in 7 of 12 | slot alone 0.2589, -0.0239 [-0.0529, +0.0034], better in 9 of 12

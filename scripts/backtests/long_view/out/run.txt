@@ -1,0 +1,14 @@
+stamp: plan long_view/PLAN.md sha256 82ae6b41f28d, commit 85a04561 at 2026-12-31T22:30:47-06:00; script sha256 026dfca9134a; run started 2026-12-31T22:30:48-06:00
+against J24's number (the live form with ESPN in), to the digit; 2022-2025, each season by fits on the ones before it
+
+all four (23144 games): squared error 33.74 to 33.74, -0.002 [97.5% -0.013, +0.008], lower in 2 of 4 seasons; close calls right 57.13 to 57.17 in 100 (52183)
+  QB (2196): +0.004 [95% -0.035, +0.043], 1 of 4; close calls 53.50 to 53.69
+  RB (5750): -0.005 [95% -0.020, +0.011], 3 of 4; close calls 58.95 to 58.99
+  WR (9667): -0.006 [95% -0.022, +0.009], 3 of 4; close calls 56.74 to 56.79
+  TE (5531): +0.004 [95% -0.005, +0.012], 2 of 4; close calls 54.76 to 54.54
+  closer NO, seasons NO, calls yes, position yes
+
+THE RULE: no pass
+
+Report only: close calls on ranked games, ours with it / ours without / the experts: 59.41 / 59.47 / 57.40
+  games with no weekly rank (5220): -0.008

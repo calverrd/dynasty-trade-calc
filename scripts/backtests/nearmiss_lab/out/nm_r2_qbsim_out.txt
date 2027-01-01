@@ -1,0 +1,5 @@
+QB rows 2620, rushing QBs (5+ carries a game, last four) 31%; a) and b) scored 2023-2025 (2022 trains the rushing scale); c) 2022-2025; k = 3
+rushing-QB upper-spread scale by season (4+ carries): 2023: 1.20, 2024: 1.15, 2025: 1.20
+  a) rushing upper tail at 4+ carries              shown 6.185; +0.222 hits/week [-0.074, +0.519] better 3/3 -> no
+  b) average of Proj rank and top-12-chance rank   shown 6.389; +0.028 hits/week [-0.153, +0.208] better 2/4 -> no
+  c) ranks 8-16 rerank, 2022-2025                  shown 6.389; +0.083 hits/week [-0.139, +0.306] better 3/4 -> no

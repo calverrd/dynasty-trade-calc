@@ -1,0 +1,19 @@
+stamp: PLAN9.md 2fd28341d99f, later.py 4de10c4c0e2b, calls.py f318c779ec51, commit 9d0e3f0e at 2026-12-31T01:30:18-06:00; real results; summers 2015-2023 (9), results through 2025; players only; each summer's chances and readings from summers that share no season with it
+rebuilders, seasons two and three: 70,938 sides of trades (53,012 in the 12-team types); miss (Brier x100): J102 20.91, plain 21.37, full 21.22
+the later lineup's change goes with this season's by 0.29 (plain) and 0.43 (full)
+  J102's form, gets a running back of 27 or older, lineup now 10% up or more: said 61, happened 48 (1040 sides)
+  J102's form, sends one, lineup now 10% down or more: said 40, happened 53 (256 sides)
+
+plain: over J102's form -0.47 [low end -0.81], 1 of 9 (2015 -0.33, 2016 -1.34, 2017 +0.10, 2018 -0.37, 2019 -0.52, 2020 -0.26, 2021 -1.05, 2022 -0.27, 2023 -0.15); by type A -0.50, B -0.28, C -0.55, D -0.35; summers apart -0.39
+  said and happened, in fifths: 43 44; 48 47; 52 51; 56 55; 61 61; blind spots: said 50, happened 48; said 55, happened 53
+  worth at the market two summers later by chance (no rule): 0-40 -13%, 40-45 -12%, 45-55 -6%, 55-60 +7%, 60-100 +13%
+  => FAILS on 1 low end above 0, 2 better in 7 of 9, 3 every league type, 6 summers that share no season
+
+full: over J102's form -0.31 [low end -0.59], 1 of 9 (2015 -0.18, 2016 -0.75, 2017 +0.31, 2018 -0.24, 2019 -0.43, 2020 -0.10, 2021 -0.91, 2022 -0.28, 2023 -0.24); by type A -0.32, B -0.01, C -0.33, D -0.28; summers apart -0.29
+  said and happened, in fifths: 41 42; 48 47; 52 51; 56 55; 63 62; blind spots: said 51, happened 48; said 52, happened 53
+  worth at the market two summers later by chance (no rule): 0-40 -19%, 40-45 -15%, 45-55 -6%, 55-60 +6%, 60-100 +15%
+  => FAILS on 1 low end above 0, 2 better in 7 of 9, 3 every league type, 6 summers that share no season
+
+lines on all nine summers (no test in them): {"plain": {"base": 0.08968307444817165, "later": 0.1095247530351285, "fut": 0.009637084183245975}, "full": {"base": 0.07672838477646729, "later": 0.13500444700379233, "fut": 0.00915201848889838}}
+
+36 seconds

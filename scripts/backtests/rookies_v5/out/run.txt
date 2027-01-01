@@ -1,0 +1,47 @@
+# Rookies 2.0, a better order for what comes next; 2026-12-29 01:07Z; classes 2011-2023 (13), each held out; rookies with 2+ games, season end; share of pairs within a class put in the right order, each counted by the points between them; graded on the best two of Years 2-4 (QB best one; class of 2023: Years 2-3); 98.75% ranges by redrawing classes; against the order on the tab today
+
+## WR: 327 rookies
+  chosen inside the other twelve: line23 2, line24 5, inputs 6
+  pairs right 87.3% -> 87.9%, +0.5% [-0.2%, +1.6%], better in 8 of 13 classes, same in 0; counted evenly 76.9% -> 77.8%
+  rule 1 at least 1% more of the pairs right: FAILS
+  rule 2 range above 0: FAILS
+  rule 3 better in at least 7 of 13 classes: holds
+  => DOES NOT PASS
+  each way by itself against today, no verdict: proj +0.3% [-0.1%, +1.0%] 8 of 13; line23 +0.6% [+0.1%, +1.5%] 9 of 13; line24 +0.7% [+0.2%, +1.5%] 10 of 13; inputs +0.8% [+0.0%, +1.8%] 10 of 13; blend +0.6% [+0.1%, +1.3%] 9 of 13
+  the Years 2-4 idea alone (line24 against line23): +0.1% [-0.1%, +0.3%], better in 6, same in 6
+
+## RB: 228 rookies
+  chosen inside the other twelve: line23 4, inputs 8, blend 1
+  pairs right 84.4% -> 85.9%, +1.5% [-0.2%, +3.4%], better in 9 of 13 classes, same in 0; counted evenly 75.3% -> 77.5%
+  rule 1 at least 1% more of the pairs right: holds
+  rule 2 range above 0: FAILS
+  rule 3 better in at least 7 of 13 classes: holds
+  => DOES NOT PASS
+  each way by itself against today, no verdict: proj +0.5% [-0.7%, +2.0%] 7 of 13; line23 +1.4% [-0.5%, +3.4%] 9 of 13; line24 +1.2% [-0.7%, +3.2%] 8 of 13; inputs +1.3% [-0.6%, +3.5%] 8 of 13; blend +1.0% [-0.3%, +2.7%] 10 of 13
+  the Years 2-4 idea alone (line24 against line23): -0.2% [-0.4%, -0.0%], better in 1, same in 6
+
+## TE: 138 rookies
+  chosen inside the other twelve: line23 9, line24 4
+  pairs right 76.1% -> 80.2%, +4.2% [+0.1%, +10.3%], better in 8 of 13 classes, same in 1; counted evenly 67.2% -> 69.3%
+  rule 1 at least 1% more of the pairs right: holds
+  rule 2 range above 0: holds
+  rule 3 better in at least 7 of 13 classes: holds
+  => PASSES
+  each way by itself against today, no verdict: proj +0.0% [-0.9%, +1.3%] 3 of 13; line23 +4.0% [-0.2%, +10.3%] 8 of 13; line24 +3.8% [-0.6%, +10.4%] 7 of 13; inputs +3.8% [-0.6%, +10.4%] 7 of 13; blend +3.5% [-0.1%, +9.9%] 6 of 13
+  the Years 2-4 idea alone (line24 against line23): -0.2% [-1.5%, +0.8%], better in 5, same in 4
+
+## QB: 84 rookies
+  chosen inside the other twelve: today 4, line23 1, blend 8
+  pairs right 90.3% -> 88.9%, -1.4% [-6.3%, +1.6%], better in 1 of 13 classes, same in 8; counted evenly 81.5% -> 79.3%
+  rule 1 at least 1% more of the pairs right: FAILS
+  rule 2 range above 0: FAILS
+  rule 3 better in at least 7 of 13 classes: FAILS
+  => DOES NOT PASS
+  each way by itself against today, no verdict: proj -0.8% [-4.5%, +2.1%] 3 of 13; line23 -0.8% [-7.8%, +3.3%] 4 of 13; line24 -0.8% [-7.8%, +3.3%] 4 of 13; inputs -0.8% [-9.1%, +3.8%] 5 of 13; blend +0.4% [-5.5%, +4.5%] 4 of 13
+  the Years 2-4 idea alone (line24 against line23): +0.0% [+0.0%, +0.0%], better in 0, same in 13
+
+## Head to head with guide A's Year 2 model, classes 2022 and 2023, his players only, no verdict. Best season of Years 2-3, his target in those guides
+  WR, 33 players. Pairs right / rank correlation within a class: his 88.3% / 0.73; the tab 84.9% / 0.69; NEW 86.0% / 0.69; proj 85.0%; line23 86.5%; line24 86.8%; inputs 86.0%; blend 86.8%
+    new minus his: 90% range by redrawing players [-6.3%, +0.7%]
+  RB, 17 players. Pairs right / rank correlation within a class: his 75.3% / 0.46; the tab 74.2% / 0.37; NEW 77.5% / 0.48; proj 73.5%; line23 77.5%; line24 75.9%; inputs 78.4%; blend 75.4%
+    new minus his: 90% range by redrawing players [-3.4%, +9.3%]

@@ -75,7 +75,7 @@ class Rows(unittest.TestCase):
 class Command(unittest.TestCase):
     def folders(self, d, z, final=True):
         t = z[z.season.isin(L.TEST)]; old = L.DEC24; self.addCleanup(lambda: setattr(L, "DEC24", old)); L.DEC24 = dict(n=len(t), **{c: float(((t[c] - t.ppr) ** 2).mean() ** .5) for c in ("now", "sl")}); z.to_pickle(os.path.join(d, "wk_page.pkl"))
-        pd.DataFrame(dict(season=[2026, 2026], game_type="REG", home_score=[20, 17 if final else np.nan])).to_csv(os.path.join(d, "games.csv"), index=False); return d, d
+        pd.DataFrame(dict(season=[2026, 2026], game_type="REG", week=[1, 2], home_team="AAA", away_team="BBB", home_score=[20, 17 if final else np.nan])).to_csv(os.path.join(d, "games.csv"), index=False); open(os.path.join(d, "PRACTICE.txt"), "w").close(); return d, d
 
     def test_the_whole_run(self):
         with tempfile.TemporaryDirectory() as d: _, t = quiet(L.run, *self.folders(d, world(far=lambda b, y: 1.5 if b == L.FAR[0] else 0.0)))

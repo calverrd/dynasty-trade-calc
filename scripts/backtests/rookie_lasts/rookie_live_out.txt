@@ -1,0 +1,19 @@
+WHO WILL STILL BE THERE. 445 rookie drafts of public 12-team superflex leagues: 197 of 2025 to learn from (9638 picks), 248 of 2026 to test on (12096 picks)
+  left out: not a rookie draft 83, outside the NFL draft to August 31 37, no list near 24, under 24 picks 17, not 12 teams 3
+  2025, five folds, squared error: a 0.25 c 0 0.06774, a 0.25 c 0.25 0.06700, a 0.25 c 0.5 0.06674, a 0.5 c 0 0.06771, a 0.5 c 0.25 0.06723, a 0.5 c 0.5 0.06726, a 0.75 c 0 0.06836, a 0.75 c 0.25 0.06818, a 0.75 c 0.5 0.06848, a 1 c 0 0.06981, a 1 c 0.25 0.06990, a 1 c 0.5 0.07040
+  -> a 0.25, c 0.5: 0.956, 4.020, 1.794
+LOOK 3, the 2026 drafts under way: 185580 cases. Squared error 0.0801, strict KTC order 0.1140 (-0.0339 [-0.0354, -0.0326])
+  said 0% to 5%: 5450 cases, said 3%, there 7%
+  said 5% to 20%: 10880 cases, said 12%, there 17%
+  said 20% to 40%: 8654 cases, said 30%, there 37%
+  said 40% to 60%: 8162 cases, said 50%, there 52%
+  said 60% to 80%: 15822 cases, said 73%, there 73%
+  said 80% to 95%: 36348 cases, said 89%, there 88%
+  said 95% to 100%: 100264 cases, said 99%, there 98%
+  checks: beats strict order True, every band within 6 points False
+  RULE -> no
+  after 3 picks, squared error: 2 from now 0.018 (strict 0.022), 4 from now 0.027 (strict 0.029), 6 from now 0.039 (strict 0.040), 9 from now 0.057 (strict 0.070), 13 from now 0.078 (strict 0.103)
+  after 6 picks, squared error: 2 from now 0.021 (strict 0.029), 4 from now 0.038 (strict 0.057), 6 from now 0.050 (strict 0.065), 9 from now 0.065 (strict 0.081), 13 from now 0.103 (strict 0.148)
+  after 12 picks, squared error: 2 from now 0.024 (strict 0.033), 4 from now 0.054 (strict 0.076), 6 from now 0.079 (strict 0.111), 9 from now 0.122 (strict 0.190), 13 from now 0.168 (strict 0.234)
+  after 18 picks, squared error: 2 from now 0.032 (strict 0.049), 4 from now 0.080 (strict 0.130), 6 from now 0.116 (strict 0.176), 9 from now 0.149 (strict 0.214), 13 from now 0.162 (strict 0.215)
+  after 24 picks, squared error: 2 from now 0.033 (strict 0.053), 4 from now 0.076 (strict 0.122), 6 from now 0.108 (strict 0.159), 9 from now 0.135 (strict 0.201), 13 from now 0.169 (strict 0.246)

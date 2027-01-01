@@ -131,7 +131,6 @@ html.nl.tidy-pc:not(.tp-open-league) #view-league [data-lgsec="rankings"] table:
 { display: none !important; }
 html.nl.tidy-pc:not(.tp-open-league) #view-league [data-lgsec="rankings"] tr[data-openrow] > td { padding-block: 6px; }
 html.nl.tidy-pc:not(.tp-open-league) #view-league [data-lgsec="rankings"] tr[data-openrow] > td:last-child, html.nl.tidy-pc:not(.tp-open-league) #view-league [data-lgsec="rankings"] thead th { white-space: nowrap; }
-html.nl.tidy-pc:not(.tp-open-league) #view-league [data-lgsec="rankings"] tr[data-openrow] > td:nth-child(11) > div + div { display: none; }   /* which positions make the fit: "What you give each other" says it in the row that opens */
 html.nl.tidy-pc #view-league [data-lgsec="rankings"] tr[data-openrow] > td:nth-child(2)::before { content: '▸'; display: inline-block; width: 14px; font-size: 11px; opacity: .6; }
 html.nl.tidy-pc #view-league [data-lgsec="rankings"] tr[data-openrow]:has(+ tr [data-teamdetail]) > td:nth-child(2)::before { content: '▾'; }
 /* Trade Calc: under the call, the four reads' numbers (their words open with "How this rules-based read works"); in the market card, the call, any warning, the sources, what would even it out and the lineup. The rest opens from its link */

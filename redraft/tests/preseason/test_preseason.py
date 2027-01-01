@@ -258,7 +258,18 @@ tmp_ = tempfile.mkdtemp()
 ok(ns.update(tmp_, sn('2027-01-22', new_), 2027) is False and not os.listdir(tmp_), 'no file: none made, the pages use the blend')
 os.makedirs(os.path.join(tmp_, 'data/preseason')); w_ = lambda f, o: json.dump(o, open(os.path.join(tmp_, 'data', f), 'w')); w_('preseason/next_season.json', dict(places=dict(RB=[float(i) for i in range(1, 330)]), experts=dict(season=2026, ids=['x'])))
 w_('players.json', dict(fields=['name', 'pos'], p={x: [x, 'RB'] for x in mine_})); w_('values_redraft.json', {k: {'1qb-ppr1': [[x, 1000 - i] for i, x in enumerate(mine_)]} for k in ('formats', 'dynasty')})
-ok(ns.update(tmp_, sn('2027-02-05', new_), 2027), 'the daily step writes it'); f_ = json.load(open(os.path.join(tmp_, 'data/preseason/next_season.json'))); ok(f_['own']['ids'] == ns.averaged(mine_, new_[:300]) and 'experts' not in f_, "with our order worked out from the site's own files, and no older list left in the file"); shutil.rmtree(tmp_)
+ok(ns.update(tmp_, sn('2027-02-05', new_), 2027), 'the daily step writes it'); f_ = json.load(open(os.path.join(tmp_, 'data/preseason/next_season.json'))); ok(f_['own']['ids'] == ns.averaged(mine_, new_[:300]) and 'experts' not in f_, "with our order worked out from the site's own files, and no older list left in the file")
+# the whole daily step on two made-up lists, one the other turned round, each place a number nothing else could be: all it saves of them is the order averaged with ours, all it prints is a day and counts
+import contextlib, io
+def step(order, day='2027-02-05', like=ns.NEW_LIST):
+    w_('preseason/next_season.json', dict(updated='2026-09-04', places=dict(RB=[float(i) for i in range(1, 330)]))); snap_ = {'date': day, 'lost': 0, 'p': {x: [i + 1.7331, 2.9173] for i, x in enumerate(order)}}; say = io.StringIO(); was, ns.NEW_LIST = ns.NEW_LIST, like
+    with contextlib.redirect_stdout(say), contextlib.redirect_stderr(say): done = ns.update(tmp_, snap_, 2027)
+    ns.NEW_LIST = was; return done, open(os.path.join(tmp_, 'data/preseason/next_season.json')).read(), say.getvalue()
+(d1, a1, s1), (d2, a2, s2) = step(new_, like=-2), step(new_[::-1], like=-2); j1, j2 = json.loads(a1), json.loads(a2); i1, i2 = j1['own'].pop('ids'), j2['own'].pop('ids')
+ok(d1 and d2 and j1 == j2 and i1 != i2 and not s1 + s2, 'two lists: the same file but for the order, nothing printed')
+ok(all(i == ns.averaged(mine_, l[:300]) and i not in (l[:300], l[::-1][:300]) for i, l in ((i1, new_), (i2, new_[::-1]))) and '.733' not in a1 + a2 and '2.917' not in a1 + a2, 'and the order is ours averaged with theirs, no place in it')
+d3, a3, s3 = step(last_); ok(not d3 and 'own' not in json.loads(a3) and re.search(r'list of 2027-02-05 isn.t in it \(320 men, 250 needed; 0 of the first 100 without an id, 5 at most; 0\.\d{3} like our own order, a new one is over 0\.776\)', s3) and len(s3.strip().split('\n')) == 1 and not re.search(r'p\d|\.7331', s3), f"last summer's list in February: not taken, and the log says why ({s3.strip()[:90]})")
+ok(step(last_, '2027-01-20')[2] == '' and bp.why(ValueError("could not convert string to float: '12.7331x'")) == 'ValueError' and bp.why(OSError('down')) == 'down', 'nothing said in January; a parse error is told by its kind, not by the cell it quotes'); shutil.rmtree(tmp_)
 
 # a whole daily build on made-up answers: a board in June with expert ranks, and an injured player tagged in August only
 ROOT = os.path.join(os.path.dirname(__file__), '..', '..')

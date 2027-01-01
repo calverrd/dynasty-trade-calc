@@ -1,0 +1,29 @@
+# Weekly projection with team context, 2026 Weeks 1-15 (veto): 4987 player-games Sleeper projected and who were on the field
+                  RMSE     dMSE     MAE   bmMAE   bias   dMSE by position / by season
+inc             5.7695  +0.1730  4.1795  4.1424  +0.05   QB +0.973 RB +0.166 WR +0.004 TE +0.166 | 2026 +0.173
+sl              5.7899  +0.4089  4.1157  4.1263  -0.07   QB +1.228 RB +0.068 WR +0.387 TE +0.465 | 2026 +0.409
+live            5.7545  +0.0000  4.1290  4.1257  -0.05   QB +0.000 RB +0.000 WR +0.000 TE +0.000 | 2026 +0.000
+plain           5.7558  +0.0157  4.1273  4.1302  -0.08   QB -0.094 RB +0.101 WR +0.017 TE -0.024 | 2026 +0.016
+new             5.7505  -0.0457  4.1131  4.1213  -0.10   QB -0.132 RB -0.098 WR +0.004 TE -0.047 | 2026 -0.046
+
+new against live: squared error -0.0457 [95% -0.1474, +0.0409] (season-week clusters), better in 1 of 1 seasons | 2026 -0.046
+   QB -0.132 [-0.599, +0.322] n 448   RB -0.098 [-0.396, +0.152] n 1170   WR +0.004 [-0.132, +0.146] n 2015   TE -0.047 [-0.130, +0.041] n 1354
+   bias-matched miss -0.0044; start/sit 57.79% vs 57.86% (10877 pairs); bias -0.10 (was -0.05)
+
+new against plain: squared error -0.0614 [95% -0.1620, +0.0392] (season-week clusters), better in 1 of 1 seasons | 2026 -0.061
+   QB -0.038 [-0.526, +0.434] n 448   RB -0.199 [-0.450, -0.001] n 1170   WR -0.013 [-0.147, +0.120] n 2015   TE -0.022 [-0.093, +0.052] n 1354
+   bias-matched miss -0.0089; start/sit 57.19% vs 57.13% (10877 pairs); bias -0.10 (was -0.08)
+
+new against sl: squared error -0.4546 [95% -0.7247, -0.1851] (player clusters), better in 1 of 1 seasons | 2026 -0.455
+   QB -1.359 [-2.928, +0.363] n 448   RB -0.166 [-0.801, +0.438] n 1170   WR -0.382 [-0.762, -0.018] n 2015   TE -0.512 [-0.865, -0.167] n 1354
+   bias-matched miss -0.0050; start/sit 57.57% vs 56.65% (10878 pairs); bias -0.10 (was -0.07)
+
+new against inc: squared error -0.2187 [95% -0.3780, -0.0575] (season-week clusters), better in 1 of 1 seasons | 2026 -0.219
+   QB -1.104 [-2.101, -0.229] n 448   RB -0.264 [-0.632, +0.066] n 1170   WR +0.000 [-0.216, +0.226] n 2015   TE -0.213 [-0.381, -0.039] n 1354
+   bias-matched miss -0.0212; start/sit 57.62% vs 57.22% (10879 pairs); bias -0.10 (was +0.05)
+
+team-weeks where no Questionable teammate sat out (n 3848): -0.0592; the others (n 1139): -0.0001
+by Sleeper's number: {Interval(0, 3, closed='right'): -0.075, Interval(3, 6, closed='right'): 0.025, Interval(6, 10, closed='right'): -0.039, Interval(10, 15, closed='right'): -0.085, Interval(15, 40, closed='right'): -0.026}
+weeks 1-4, 5-9, 10-14, 15+: [-0.066, -0.081, -0.035, 0.139]
+moves the live number by 0.19 on average, 1+ point for 0.2%
+=> veto: not vetoed

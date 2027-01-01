@@ -1,0 +1,4 @@
+## QB: 2193 rows with Sleeper, ours and ESPN, 2022-2025; page MAE 5.895; Bonferroni k = 3; pass = range below 0 and 3 of 4 seasons
+  a) ours + ESPN half each (Sleeper out)   n 2193 MAE +0.009 [-0.043, +0.083] better 2/4 (2022:-0.056 2023:+0.086 2024:+0.015 2025:-0.011) -> no
+  b) fixed 0.25 shift toward ESPN          n 2193 MAE -0.020 [-0.043, +0.003] better 4/4 (2022:-0.015 2023:-0.035 2024:-0.013 2025:-0.018) -> no
+  c) a third each, page 15+ only           n 1294 MAE -0.003 [-0.043, +0.032] better 1/4 (2022:+0.009 2023:-0.063 2024:+0.017 2025:+0.014) -> no

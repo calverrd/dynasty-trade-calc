@@ -17,12 +17,20 @@ Printed beside it and not used by the rule: 14+, 12+, and the whole exam again o
 import hashlib, os, sys
 import numpy as np, pandas as pd
 import wr_model_v3 as W
-from wr_build_inputs import NFLV, Raw, outcome, season_ppg
+from wr_build_inputs import NFLV, Raw, outcome
 
-HERE = os.path.dirname(os.path.abspath(__file__)); FROZEN = os.path.join(HERE, "frozen_2024_2026.csv"); INPUTS = os.path.join(HERE, "wr_inputs.csv")
+HERE = os.path.dirname(os.path.abspath(__file__)); FROZEN = os.path.join(HERE, "frozen_2024_2026.csv"); INPUTS = os.path.join(HERE, "wr_inputs.csv"); READ = os.path.join(HERE, "exam_wr.txt")      # READ: grade's printout; grade runs once
 SHA256 = "2ea54c06966eae51fcbdaa20a49cc4eb57b602de5e09e8552646c4f58b8288a9"                                 # of frozen_2024_2026.csv; grade refuses to run on anything else
 MARGIN = .0083                                                                                              # a no-better model gets this far 1 time in 10 (simulate_exam.py)
 MODELS = {"v3": W.v3, "current": W.current}; EXAM = {"two": "best two seasons average", "one": "best single season so far"}
+
+
+def filed_ppg(raw, first, last, label, tep=False):
+    """(player, season) -> PPR points a game (tep: 1.5 a catch), the rule this exam was filed and its odds locked on (Dec 21 2026): a game is a week with a stat line. "one" = every regular-season week, 8+ games; "two" = weeks 1-17, 7+ games.
+    A shorter season counts as 0. wr_build_inputs.season_ppg has counted a game by the snap since Dec 31, for the rebuild; the exam must not follow it (EXAM_AMENDMENT.md, Amendment 5)."""
+    k = pd.concat([raw.csv(f"{NFLV}/stats_player/stats_player_week_{y}.csv", f"nfl_week_{y}.csv", usecols=["player_id", "season", "week", "season_type", "fantasy_points_ppr", "receptions"]) for y in range(first, last + 1)])
+    k = k[(k.season_type == "REG") & (k.week <= (17 if label == "two" else 99))]; k = k.assign(p=k.fantasy_points_ppr.fillna(0) + (.5 * k.receptions.fillna(0) if tep else 0)).groupby(["player_id", "season"]).agg(g=("week", "nunique"), p=("p", "sum"))
+    return (k.p / k.g).where(k.g >= (7 if label == "two" else 8), 0.0).to_dict()
 
 
 def exam_odds(D, q, end, label):
@@ -55,17 +63,19 @@ def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else ""; raw = Raw(sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, "raw")); D = W.load(INPUTS)
     if mode == "freeze":
         old = set(D[D.yr <= 2023].gsis.dropna()); F = []
-        for label in EXAM: q = {k: v for k, v in season_ppg(raw, 2005, 2025, label).items() if k[0] in old}; F.append(exam_odds(D, q, 2026, label))      # no one drafted after 2023 is in q
+        for label in EXAM: q = {k: v for k, v in filed_ppg(raw, 2005, 2025, label).items() if k[0] in old}; F.append(exam_odds(D, q, 2026, label))      # no one drafted after 2023 is in q
         F = pd.concat(F, ignore_index=True); assert len(F) == 204 and F.notna().all().all(); F.to_csv(FROZEN, index=False); print("wrote", FROZEN, len(F), "rows; sha256", hashlib.sha256(open(FROZEN, "rb").read()).hexdigest())
     elif mode == "grade":
         assert hashlib.sha256(open(FROZEN, "rb").read()).hexdigest() == SHA256, "the frozen odds have changed since Dec 21 2026"
         k = raw.csv(f"{NFLV}/stats_player/stats_player_week_2026.csv", "nfl_week_2026.csv", usecols=["season_type", "week"]); assert k[k.season_type == "REG"].week.max() == 18, "Week 18 of 2026 isn't in the file yet (delete nfl_week_2026.csv and rerun after it is)"
+        sys.path.insert(0, os.path.join(HERE, "..")); from season_final import made, read_once, require_final, tell; dry, L, say = made(raw.d), [], lambda s: L.append(s); dry or read_once(READ); require_final(os.path.join(raw.d, "games.csv"), ("nfl_week",))      # Amendment 4: some Week 18 lines isn't the whole season
         import january_exam_pos as JP; assert JP.sha(JP.DRAFT) == JP.SHA_DRAFT, "the no-college-input odds have changed since Dec 22 2026"
         F = pd.read_csv(FROZEN); G = pd.read_csv(JP.DRAFT); G = G[G.pos == "WR"].drop(columns=["name", "gsis", "rank", "years", "pos"]).assign(label="two"); F = F.merge(G, on=["label", "yr", "pick"], how="left"); assert len(F) == 204
-        for label in EXAM: print(("THE EXAM: " if label == "two" else "\nbeside it, not used by the rule: ") + EXAM[label]); score(F[F.label == label], season_ppg(raw, 2024, 2026, label), exam=label == "two")
+        for label in EXAM: say(("THE EXAM: " if label == "two" else "\nbeside it, not used by the rule: ") + EXAM[label]); score(F[F.label == label], filed_ppg(raw, 2024, 2026, label), say, exam=label == "two")
+        print("PRACTICE: made-up results, not the exam\n" + "\n".join(L)) if dry else tell(READ, L)      # Amendment 6
     elif mode == "rehearse":
         for label in EXAM:
-            q = season_ppg(raw, 2005, 2023, label); R = []; print(EXAM[label])
+            q = filed_ppg(raw, 2005, 2023, label); R = []; print(EXAM[label])
             for end in range(2017, 2024): print(f" exam at the end of {end}"); R.append(score(exam_odds(D[D.yr <= end], q, end, label), q, exam=False))
             print(f"by the rule filed Dec 21 it passes {sum(R)} of {len(R)} past exams. That isn't evidence: these are the classes the form was picked on, they overlap, and a model no better than the current one passes about 4 in 10\n")
     else: print(__doc__)

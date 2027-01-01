@@ -17,6 +17,7 @@
 // Usage: PW_MODULE=<playwright> [CHROME_PATH=] OFFLINE=1 [TW_CSS=] [ONLY=<moment,..>] [SHARD=1/2] [V=1: list passes too] [DUMP=<folder for each tab's text>] node tests/site/check_moments.mjs [root]
 import http from 'http'; import fs from 'fs'; import path from 'path';
 import { buildMoment, forecast } from './moments.mjs';
+import mf from './facts.mjs'; const TWO = mf.set('prospect') === 'two';   // the switch: the 2.0 pages are the pages, no longer called Beta
 const ROOT = path.resolve(process.argv[2] || '.'), PORT = +(process.env.PORT || 8798), OFF = process.env.OFFLINE === '1', DUMP = process.env.DUMP || '', ONLY = (process.env.ONLY || '').split(',').filter(Boolean);
 const FIX = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');   // the fixture's data come from this checkout, also when ROOT is an older one
 const { chromium } = await import(process.env.PW_MODULE || 'playwright');
@@ -157,7 +158,7 @@ async function read(name, S, width) {
       await ev(`switchTab(${JSON.stringify(t)})`);
       if (t === 'league') await page.evaluate(s => { const b = document.querySelector(`#lgTabs [data-lgsub="${s}"]`); if (b) b.click(); }, sub);
       // the two beta views (Dec 22): Rookies has a switch on the hub, Prospects a tab inside its own page
-      if (t === 'rbs') await page.evaluate(b => { const x = document.querySelector(`[data-rookview="${b}"]`); if (x) x.click(); }, sub || 'y2');
+      if (t === 'rbs') await page.evaluate(b => { const x = document.querySelector(`[data-rookview="${b}"]`); if (x && x.offsetParent) x.click(); }, sub || 'y2');   // with Rookies 2.0 as the page's only view the two buttons are gone
       if (t === 'pros') { await sleep(900); for (const fr of page.frames()) if (fr.url().includes('prospects.html')) await fr.evaluate(b => { const x = document.querySelector(`#prNlTabs [data-prsub="${b}"]`); if (x) x.click(); }, sub || 'board').catch(() => {}); }
       // (Dec 22) Waivers has two views, its free agents and the Cheat sheet
       if (t === 'scout') await page.evaluate(s => { const b = document.querySelector(`#scTabs [data-scsub="${s === 'cheat' ? 'waivers' : s}"]`) || document.querySelector(`button[data-scsub="${s}"]`); if (b) b.click(); if (s === 'cheat' || s === 'waivers') document.querySelector(`[data-wview="${s === 'cheat' ? 'cheat' : 'list'}"]`)?.click(); }, sub);
@@ -199,7 +200,7 @@ async function read(name, S, width) {
     const loop = Object.entries(S.D.n).filter(([, c]) => c > 12); ok(`${at}: no file asked for over and over`, !loop.length, loop.map(([u, c]) => `${u} ×${c}`).join(', '));
     if (width < 640 && t === 'league' && sub === 'season' && name === 'wk15-mon-night') { const v = await page.evaluate(() => [...document.querySelectorAll('#playoffCard [data-title]')].map(e => { const b = e.getBoundingClientRect(), w = e.closest('.overflow-x-auto').getBoundingClientRect(); return b.width > 0 && b.right <= w.right + 1; })); ok(`${at}: the title odds are on screen without scrolling`, v.length > 1 && v.every(Boolean), JSON.stringify(v)); }
     if (width < 640) { const o = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); ok(`${at}: no sideways scroll`, o <= 2, `${o} px`); }
-    if (sub === 'beta' && name in MOMENTS) ok(`${at}: the beta view is up`, t === 'rbs' ? page.frames().some(f => f.url().includes('rookies-beta.html')) && await page.evaluate(() => !document.getElementById('rookBeta').classList.contains('hidden')) : /2\.0 Beta/.test(x) && x.length > 800, x.slice(0, 160));
+    if (sub === 'beta' && name in MOMENTS) ok(`${at}: the beta view is up`, t === 'rbs' ? page.frames().some(f => f.url().includes('rookies-beta.html')) && await page.evaluate(() => !document.getElementById('rookBeta').classList.contains('hidden')) : /2\.0 Beta/.test(x) === !TWO && x.length > 800, x.slice(0, 160));
     if (DUMP) { fs.mkdirSync(DUMP, { recursive: true }); fs.writeFileSync(path.join(DUMP, `${name}${width < 640 ? '-phone' : ''}__${t}${sub ? '-' + sub : ''}.txt`), x); }
   }
 }

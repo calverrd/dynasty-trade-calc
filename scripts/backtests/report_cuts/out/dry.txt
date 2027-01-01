@@ -1,0 +1,55 @@
+DRY RUN, SHUFFLED OUTCOMES
+anchor: shipped riser list on trade values, 2020-2025: 46% of 196 beat similar players at 6 weeks (on file: 69% of 220)
+
+## V1. BUY against WATCH
+BUY 53% of 93, WATCH 38% of 78: +14 points (k=3 range -3 to +31, 90 players, 2020-2025): fail
+    WATCH because of small role (expect under 8), newest game fine: 48% of 31
+    WATCH because of newest game fell off: 32% of 47
+
+## V2. Movers picked by a forecast
+V2 points moved the list's way: 0.072 -> -0.125 PPG (-0.198 a season, k=3 range -0.401 to -0.005), better in 2 of 10 seasons (2016-2025, 80 list-weeks): fail
+    risers: +0.11 -> -0.07 PPG beyond what his season average predicts; beat (or fell short of) that average 46% -> 39%; 15% of the list is the same
+    fallers: +0.04 -> -0.18 PPG beyond what his season average predicts; beat (or fell short of) that average 60% -> 63%; 15% of the list is the same
+
+## V3. Running hot picked by a forecast
+V3 drop beyond what his average predicts: -0.290 -> -0.252 PPG (+0.038 a season, k=3 range -0.406 to +0.436), better in 6 of 10 seasons (2016-2025, 90 list-weeks): fail
+    scored less from here: 84% -> 61%; 4% of the list is the same
+    trade value, beat similar players at 6 weeks: old list 50% of 205, forecast list 49% of 190
+  Self-test, lists differ: V2 85% V3 96%
+
+## Reports: each cut beside its neighbours, 2013-2025 (values 2020-2025). kept = share of the points change that lasted; right way = beat (or fell short of) his own season average
+  risers, change 6+                   55.9 a week | kept  24% | right way  45% | 12+ next  31% | values 50% of 914
+  risers, change 8+ (now)             49.0 a week | kept  27% | right way  45% | 12+ next  30% | values 51% of 751
+  risers, change 10+                  42.8 a week | kept  28% | right way  46% | 12+ next  30% | values 52% of 656
+  risers, change 12+                  37.0 a week | kept  30% | right way  46% | 12+ next  30% | values 52% of 563
+  fallers, change 6+                  50.5 a week | kept  56% | right way  58% | 12+ next  30%
+  fallers, change 8+ (now)            44.0 a week | kept  55% | right way  58% | 12+ next  30%
+  fallers, change 10+                 37.8 a week | kept  53% | right way  58% | 12+ next  30%
+  fallers, change 12+                 31.6 a week | kept  51% | right way  58% | 12+ next  30%
+  risers, floor 25                    55.0 a week | kept  41% | right way  50% | 12+ next  31% | values 50% of 876
+  risers, floor 35 (now)              49.0 a week | kept  27% | right way  45% | 12+ next  30% | values 51% of 751
+  risers, floor 45                    41.7 a week | kept  11% | right way  40% | 12+ next  30% | values 49% of 619
+  risers, last 2 games                59.7 a week | kept  20% | right way  45% | 12+ next  30%
+  risers, last 3 games (now)          49.0 a week | kept  27% | right way  45% | 12+ next  30%
+  risers, last 4 games                40.2 a week | kept  30% | right way  44% | 12+ next  30%
+  fallers, last 2 games               52.2 a week | kept  48% | right way  59% | 12+ next  30%
+  fallers, last 3 games (now)         44.0 a week | kept  55% | right way  58% | 12+ next  30%
+  fallers, last 4 games               36.4 a week | kept  61% | right way  57% | 12+ next  30%
+  fell off by 10+                     20.3 a week | kept  32% | right way  47% | 12+ next  31% | values 50% of 286
+     the rest                         28.8 a week | kept  23% | right way  44% | 12+ next  30% | values 52% of 465
+  fell off by 15+ (now)               15.5 a week | kept  33% | right way  47% | 12+ next  31% | values 49% of 216
+     the rest                         33.5 a week | kept  24% | right way  45% | 12+ next  30% | values 52% of 535
+  fell off by 20+                     11.5 a week | kept  36% | right way  48% | 12+ next  31% | values 49% of 170
+     the rest                         37.6 a week | kept  24% | right way  45% | 12+ next  30% | values 52% of 581
+  hot / cold, 8+ xFP: hot gave back 147%, scored less 81% | cold closed 75%, scored more 62%
+  hot / cold, 10+ xFP (now): hot gave back 170%, scored less 84% | cold closed 40%, scored more 55%
+  hot / cold, 12+ xFP: hot gave back 206%, scored less 86% | cold closed -25%, scored more 43%
+  BUY line on trade values (newest game fine):
+    expect next 6+: 51% of 113 beat similar players; under it 55% of 11
+    expect next 8+ (now): 53% of 93 beat similar players; under it 48% of 31
+    expect next 10+: 48% of 62 beat similar players; under it 55% of 62
+    expect next 12+: 48% of 44 beat similar players; under it 54% of 80
+    cheap: all 54% of 89; expect 8+ 57% of 58; under 8 48% of 31
+    priced: all 46% of 35; expect 8+ 46% of 35; under 8 -
+
+rows: movers 20697 (3-game window), 1095 players; hot / cold pool 10391 player-weeks, 516 players

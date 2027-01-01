@@ -1,0 +1,74 @@
+PLAN.md, J88. python3 lab.py --run. Drafted rookies of classes 2011-2022, Years 2-4 = seasons 2012-2025, each class by fits that never saw it: 950 men, 125 hits (WR, RB 14+; TE 12+ at 1.5 a catch; best two of Years 2-4 averaged; QB 20+ best one)
+
+Error over the six marks (log loss, lower is better; every man once in a span; a settled mark is no error on either side), against the number at the end of the rookie year left standing. 90% ranges by redrawing classes
+  Year 2, Games 4-12  WR: 0.1479 to 0.1189, -0.0291 [-0.0443, -0.0138]   (direct alone 0.1217, chain alone 0.1185; 381 men)
+  Year 2, Games 4-12  RB: 0.2584 to 0.1687, -0.0897 [-0.1232, -0.0574]   (direct alone 0.1756, chain alone 0.1646; 265 men)
+  Year 2, Games 4-12  TE: 0.2327 to 0.2096, -0.0231 [-0.0443, +0.0027]   (direct alone 0.2137, chain alone 0.2068; 168 men)
+  Year 2, Games 4-12  QB: 0.2974 to 0.2137, -0.0838 [-0.1096, -0.0595]   (direct alone 0.2173, chain alone 0.2145; 136 men)
+  Year 2, Games 4-12  all four: -0.0528 [97.5% -0.0771, -0.0339]; direct alone 0.1667, chain alone 0.1607, together 0.1624
+  after Year 2        WR: 0.1479 to 0.0978, -0.0502 [-0.0673, -0.0331]   (direct alone 0.1028, chain alone 0.0956; 381 men)
+  after Year 2        RB: 0.2538 to 0.1305, -0.1234 [-0.1610, -0.0887]   (direct alone 0.1368, chain alone 0.1290; 265 men)
+  after Year 2        TE: 0.2318 to 0.1906, -0.0412 [-0.0764, -0.0018]   (direct alone 0.1946, chain alone 0.1874; 168 men)
+  after Year 2        QB: 0.1902 to 0.1504, -0.0398 [-0.0631, -0.0176]   (direct alone 0.1429, chain alone 0.1626; 136 men)
+  after Year 2        all four: -0.0675 [97.5% -0.0926, -0.0465]; direct alone 0.1343, chain alone 0.1307, together 0.1308
+  Year 3, Games 4-12  WR: 0.1479 to 0.0599, -0.0880 [-0.1003, -0.0771]   (direct alone 0.0676, chain alone 0.0579; 381 men)
+  Year 3, Games 4-12  RB: 0.2538 to 0.0927, -0.1611 [-0.2082, -0.1194]   (direct alone 0.1022, chain alone 0.0883; 265 men)
+  Year 3, Games 4-12  TE: 0.2318 to 0.1038, -0.1280 [-0.1734, -0.0864]   (direct alone 0.1126, chain alone 0.1022; 168 men)
+  Year 3, Games 4-12  QB: 0.1902 to 0.1101, -0.0801 [-0.1145, -0.0445]   (direct alone 0.1206, chain alone 0.1076; 136 men)
+  Year 3, Games 4-12  all four: -0.1144 [97.5% -0.1426, -0.0886]; direct alone 0.0928, chain alone 0.0813, together 0.0840
+  after Year 3        WR: 0.0944 to 0.0464, -0.0480 [-0.0568, -0.0393]   (direct alone 0.0543, chain alone 0.0458; 381 men)
+  after Year 3        RB: 0.1468 to 0.0605, -0.0863 [-0.1096, -0.0656]   (direct alone 0.0667, chain alone 0.0587; 265 men)
+  after Year 3        TE: 0.1657 to 0.0697, -0.0960 [-0.1354, -0.0617]   (direct alone 0.0783, chain alone 0.0709; 168 men)
+  after Year 3        QB: 0.1589 to 0.0874, -0.0715 [-0.1154, -0.0253]   (direct alone 0.1001, chain alone 0.0876; 136 men)
+  after Year 3        all four: -0.0706 [97.5% -0.0910, -0.0512]; direct alone 0.0686, chain alone 0.0598, together 0.0603
+  Year 4, Games 4-12  WR: 0.0895 to 0.0264, -0.0631 [-0.0728, -0.0536]   (direct alone 0.0364, chain alone 0.0241; 381 men)
+  Year 4, Games 4-12  RB: 0.1341 to 0.0326, -0.1015 [-0.1238, -0.0808]   (direct alone 0.0407, chain alone 0.0293; 265 men)
+  Year 4, Games 4-12  TE: 0.1599 to 0.0412, -0.1186 [-0.1613, -0.0815]   (direct alone 0.0515, chain alone 0.0381; 168 men)
+  Year 4, Games 4-12  QB: 0.1341 to 0.0450, -0.0891 [-0.1153, -0.0672]   (direct alone 0.0682, chain alone 0.0420; 136 men)
+  Year 4, Games 4-12  all four: -0.0874 [97.5% -0.1050, -0.0702]; direct alone 0.0448, chain alone 0.0306, together 0.0334
+  By class, the four spans' average: 2011 -0.0840, 2012 -0.0885, 2013 -0.0659, 2014 -0.0573, 2015 -0.0807, 2016 -0.0293, 2017 -0.1327, 2018 -0.0780, 2019 -0.0540, 2020 -0.0412, 2021 -0.0935, 2022 -0.1068
+
+Against the update on the site today, turned into this question, at the hit mark (men both have; Year 2's games, after Year 2, Year 3's games)
+  WR: error -0.0118 [-0.0223, -0.0007] on 284 men; pairs in the right order 95.4% to 92.8% [-3.0%, -2.0%]   | today's update against the number left standing, same men: error -0.0670 [-0.0933, -0.0389], pairs 88.7% to 95.4%
+  RB: error -0.0258 [-0.0428, -0.0109] on 208 men; pairs in the right order 94.2% to 94.3% [-0.6%, +0.8%]   | today's update against the number left standing, same men: error -0.1318 [-0.1984, -0.0690], pairs 85.9% to 94.2%
+  TE: error -0.0835 [-0.1203, -0.0527] on 106 men; pairs in the right order 89.2% to 90.4% [-0.6%, +3.2%]   | today's update against the number left standing, same men: error -0.0346 [-0.0855, +0.0216], pairs 80.6% to 89.2%
+  QB: error +0.0067 [-0.0136, +0.0253] on 134 men; pairs in the right order 95.1% to 96.6% [+0.1%, +3.1%]   | today's update against the number left standing, same men: error -0.0813 [-0.1326, -0.0226], pairs 93.5% to 95.1%
+  today's update against the number left standing, all four (reported): error -0.0833 [-0.1165, -0.0528]; pairs 88.2% to 94.6% [+5.0%, +7.8%]
+  all four: error -0.0228 [-0.0298, -0.0155]; pairs 94.6% to 93.7% [-1.3%, -0.5%]
+
+Does 80% mean 80%? All positions, all six marks while they are open, at the rule's moments (Games 4, 8, 12 of Years 2 and 3, and after each season). Every man weighs one. 90% ranges of what happened, by redrawing classes
+  0% to 10%: said 1.0%, did 1.0% [0.8%, 1.3%] (36015 odds of 927 men)
+  10% to 30%: said 18.3%, did 15.9% [13.7%, 18.3%] (3188 odds of 491 men)
+  30% to 50%: said 39.5%, did 34.2% [29.5%, 39.2%] (1427 odds of 374 men)
+  50% to 70%: said 59.5%, did 53.6% [45.9%, 61.4%] (1057 odds of 308 men)
+  70% to 90%: said 80.4%, did 80.5% [75.4%, 85.2%] (1090 odds of 266 men)
+  90% to 100%: said 97.0%, did 98.4% [97.4%, 99.1%] (1822 odds of 199 men)
+  slope of what happened on what it said (1 is right; under 1, too sure of itself): WR 1.00, RB 1.02, TE 0.96, QB 1.02
+  The hit mark alone, the number the page leads with (reported, no rule):
+  0% to 10%: said 1.1%, did 1.2% [0.7%, 1.8%] (5831 odds of 803 men)
+  10% to 30%: said 19.0%, did 14.4% [10.6%, 18.2%] (566 odds of 228 men)
+  30% to 50%: said 39.9%, did 37.3% [29.9%, 44.6%] (301 odds of 146 men)
+  50% to 70%: said 59.2%, did 54.8% [46.2%, 63.3%] (222 odds of 118 men)
+  70% to 90%: said 80.1%, did 84.1% [76.5%, 90.5%] (198 odds of 95 men)
+  90% to 100%: said 96.4%, did 99.2% [98.5%, 99.8%] (302 odds of 93 men)
+
+From which game does it move? Years 2 and 3 together, against the number before the season, on the marks still open: the first game from which every later one, the season's end included, is better (Amendment 8's rule). Beside it, the same chosen without each class
+  WR: from Game 1   (Games 1-6: -0.0110, -0.0189, -0.0214, -0.0249, -0.0248, -0.0306; the last game -0.0472, the season's end -0.0394)   without each class: Game 1, Game 1, Game 1, Game 1, Game 1, Game 1, Game 1, Game 1, Game 1, Game 1, Game 1, Game 1
+  RB: from Game 1   (Games 1-6: -0.0164, -0.0302, -0.0398, -0.0441, -0.0490, -0.0543; the last game -0.0952, the season's end -0.0834)   without each class: Game 1, Game 1, Game 1, Game 1, Game 1, Game 1, Game 1, Game 1, Game 1, Game 1, Game 1, Game 1
+  TE: from Game 1   (Games 1-6: -0.0263, -0.0392, -0.0403, -0.0436, -0.0473, -0.0509; the last game -0.0750, the season's end -0.0646)   without each class: Game 1, Game 1, Game 1, Game 1, Game 1, Game 1, Game 1, Game 1, Game 1, Game 1, Game 1, Game 1
+  QB: from Game 1   (Games 1-6: -0.0223, -0.0274, -0.0349, -0.0417, -0.0518, -0.0602; the last game -0.0813, the season's end -0.0358)   without each class: Game 1, Game 1, Game 1, Game 1, Game 1, Game 1, Game 1, Game 1, Game 1, Game 1, Game 1, Game 1
+  before Year 2 its own number is 1.9 points from the one at the end of the rookie year on average, 23 at most (the page keeps the rookie year's until the update starts)
+
+Years 2-4 dealt whole to other men of the same class, the same model learned on them: before Year 2 its error is +0.0144 [+0.0033, +0.0251] against quoting the other classes' hit rate
+
+THE RULE
+  1 lower error than the number left standing in each of the four spans to the end of Year 3, all positions together, 97.5% range under 0: holds
+  2 no position shown worse in any of the four (none is): holds
+  3 lower in 9 or more of the 12 classes (12): holds
+  4 not shown worse than today's update, in error or in order: FAILS
+  5a said and did within 8 points in every band with 20 or more men (all are): holds
+  5b the 70-90% band: the range of what happened takes in what it said: holds
+  5c slope between 0.8 and 1.25 at every position: holds
+  6 with the careers dealt to other men it isn't shown better than quoting the hit rate: holds
+VERDICT (J88): does not pass
+Stretch (level, slope) by class held out: WR [[0.177, 1.224], [0.212, 1.216], [0.186, 1.218], [0.218, 1.259], [0.174, 1.221], [0.188, 1.231], [0.198, 1.215], [0.192, 1.225], [0.188, 1.21], [0.189, 1.234], [0.195, 1.224], [0.178, 1.239]]; RB [[0.136, 1.121], [0.108, 1.107], [0.135, 1.099], [0.109, 1.091], [0.104, 1.072], [0.12, 1.13], [0.112, 1.082], [0.155, 1.11], [0.124, 1.087], [0.109, 1.092], [0.119, 1.104], [0.134, 1.089]]; TE [[0.053, 1.051], [0.058, 0.989], [0.019, 0.974], [0.043, 0.973], [0.035, 0.975], [0.031, 0.975], [0.001, 0.951], [0.035, 0.974], [0.03, 0.966], [0.031, 0.982], [0.054, 0.988], [0.036, 0.976]]; QB [[0.219, 1.056], [0.167, 1.105], [0.208, 1.073], [0.217, 1.059], [0.199, 1.046], [0.216, 1.043], [0.198, 1.038], [0.224, 1.05], [0.256, 1.059], [0.186, 1.069], [0.204, 1.054], [0.186, 1.045]]

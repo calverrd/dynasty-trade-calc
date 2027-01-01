@@ -1,0 +1,28 @@
+stamp: nextup/lab.py, commit 5c22b57a at 2026-12-31T01:41:31-06:00; real points; 10 seasons
+12,709 player-weeks of 1015 free men who aren't regulars themselves, Weeks 4-13 of 2016-2025; PPR points a team game over his team's next 4, a missed game 0
+
+QB (past the top 30 by points to date)
+  up   next on the chart, a regular ahead of him has just gone out: 97 player-weeks, 53 men; 5.7 points, usage said 3.3 (+2.4); 15+ 8%
+  same another free man on that team: 20 player-weeks, 12 men; 1.8 points, usage said 3.2 (-1.5); 15+ 5%
+  calm next on the chart, no regular out: 758 player-weeks, 119 men; 1.7 points, usage said 1.9 (-0.2); 15+ 2%
+  rest everybody else: 49 player-weeks, 26 men; 1.3 points, usage said 2.2 (-0.9); 15+ 0%
+  the look: +2.63 [+1.22, +4.04], 9 of 9 seasons  => PASSES; over the next man on calm teams alone +2.61
+  printed, no rule: where the chart's next man isn't the free man with the most recent snaps (4 team-weeks): the chart's 9.7, the snaps' 3.9 points a game
+
+WR (past the top 72 by points to date)
+  up   next on the chart, a regular ahead of him has just gone out: 386 player-weeks, 183 men; 4.1 points, usage said 3.6 (+0.5); 10+ 9%
+  same another free man on that team: 727 player-weeks, 278 men; 2.7 points, usage said 2.5 (+0.2); 10+ 6%
+  calm next on the chart, no regular out: 1830 player-weeks, 364 men; 3.5 points, usage said 3.3 (+0.2); 10+ 6%
+  rest everybody else: 3842 player-weeks, 498 men; 2.1 points, usage said 2.3 (-0.2); 10+ 2%
+  the look: +0.62 [+0.03, +1.21], 9 of 10 seasons  => PASSES; over the next man on calm teams alone +0.40
+  printed, no rule: where the chart's next man isn't the free man with the most recent snaps (86 team-weeks): the chart's 3.7, the snaps' 4.3 points a game
+
+TE (past the top 24 by points to date)
+  up   next on the chart, a regular ahead of him has just gone out: 158 player-weeks, 70 men; 3.2 points, usage said 2.8 (+0.4); 8+ 9%
+  same another free man on that team: 164 player-weeks, 83 men; 2.3 points, usage said 2.1 (+0.2); 8+ 5%
+  calm next on the chart, no regular out: 2216 player-weeks, 225 men; 2.7 points, usage said 2.6 (+0.1); 8+ 6%
+  rest everybody else: 2462 player-weeks, 274 men; 1.9 points, usage said 2.0 (-0.1); 8+ 3%
+  the look: +0.56 [+0.11, +1.02], 8 of 10 seasons  => PASSES; over the next man on calm teams alone +0.46
+  printed, no rule: where the chart's next man isn't the free man with the most recent snaps (34 team-weeks): the chart's 2.2, the snaps' 3.2 points a game
+
+without 2025, whose chart is a day old at kickoff and the others' a game: QB +2.95, WR +0.64, TE +0.65

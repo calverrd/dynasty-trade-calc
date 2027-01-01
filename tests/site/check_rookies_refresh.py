@@ -7,8 +7,9 @@ The page was first built with a weekly file from Monday night and a schedule fro
   5. old team codes and playoff rows: no false alarm, no false comfort
   6. the page's own data: its season and week, and the week files it was built from, are the ones the check passed on; a changed file or another week is refused
   7. the Tuesday run's two looks at what changed, on copies of the real files with one thing altered: a normal week and a few stat corrections pass; games already counted that moved, a past class, a grade, a lost rookie, a week going back don't
+  7b. the first run of a new season: a class nobody has seen comes in and last season's is a past one; what only that week may change passes, anything else doesn't
   8. the Tuesday run itself, its builders replaced by stand-ins: a gap (a yellow note, or red on the week's last slot), nothing new, a step that fails, data that looks wrong, a good week. Whatever goes wrong, every file is what it was
-  9. its job in stats-refresh.yml: after the live one, on main as it is by then, committing the files the run writes and no others; the live job never touches them
+  9. its job in stats-refresh.yml: before the live one, which waits for it, on main as it is by then, committing the files the run writes and no others; the live job never touches them
 usage: python3 tests/site/check_rookies_refresh.py [repo root]"""
 import contextlib, copy, csv, importlib.util, io, json, os, re, shutil, subprocess, sys, tempfile
 
@@ -59,7 +60,7 @@ bad = [r[0] for p, v in D["pos"].items() if not v["over"] for r in v["rows"] if 
 def one_game_more(broken=False, order=("wr", "rb", "te")):
     """the real builder on a copy of the site, with one more team game for a rookie whose odds after game 15 are in (this season's, not a QB; the first position in order that has one); None when there's nobody (a season just started or over). broken: the builder as it was before Dec 29"""
     with tempfile.TemporaryDirectory() as d:
-        shutil.copytree(os.path.join(ROOT, "scripts", "backtests"), os.path.join(d, "scripts", "backtests"), ignore=lambda at, names: [n for n in names if n.startswith("locked") or (at.endswith("backtests") and n not in ("rookies_v2", "prospects_v3", "refresh"))]); [os.symlink(os.path.join(ROOT, "scripts", n), os.path.join(d, "scripts", n)) for n in os.listdir(os.path.join(ROOT, "scripts")) if n != "backtests"]; os.makedirs(os.path.join(d, "data")); shutil.copy(os.path.join(ROOT, "data", "rookie-y2.json"), os.path.join(d, "data"))
+        shutil.copytree(os.path.join(ROOT, "scripts", "backtests"), os.path.join(d, "scripts", "backtests"), ignore=lambda at, names: [n for n in names if n.startswith("locked") or (at.endswith("backtests") and n not in ("rookies_v2", "prospects_v3", "refresh"))]); [os.symlink(os.path.join(ROOT, "scripts", n), os.path.join(d, "scripts", n)) for n in os.listdir(os.path.join(ROOT, "scripts")) if n != "backtests"]; os.makedirs(os.path.join(d, "data")); shutil.copy(os.path.join(ROOT, "data", "rookie-y2.json"), os.path.join(d, "data")); shutil.copy(os.path.join(ROOT, "model-facts.js"), d)
         lab = os.path.join(d, "scripts", "backtests", "rookies_v2"); who = None
         for p in order:
             f = os.path.join(lab, f"{p}_current.csv"); T = list(csv.DictReader(open(f, encoding="utf-8"))); r = next((r for r in T if r["yr"] == str(D["season"]) and r["y1"] == "" and r.get("y24_g15")), None)
@@ -111,6 +112,38 @@ for name, f in {"a past rookie's odds moved": alter("h", 12.3, yr=2019), "last s
     why = R.odd(D, page(f)); ok(f"7. {name}: stopped ({why[0] if why else 'nothing said'})", bool(why))
 now_only = page(); now_only["pos"]["RB"]["matrix"][0]["now"][str(NOW)] += 1; ok("7. this season's count in the tier table may change", R.odd(D, now_only) == [])
 
+# ---------------------------------------------------------------- 7b. the first run of a new season (Dec 31 2026): seasons.NOW has moved on, last season's class is finished, a class nobody has seen comes in
+def turn(f=None, over=True):
+    """(the page as January leaves it, the page after Week 1 of the next season). f alters the second"""
+    a = copy.deepcopy(D)
+    for v in a["pos"].values(): v["over"] = over
+    b = copy.deepcopy(a); b.update(season=NOW + 1, through=1)
+    for p, v in b["pos"].items():
+        i = {c: j for j, c in enumerate(v["fields"])}; mine = [r for r in v["rows"] if r[i["yr"]] == NOW]; new = [list(r) for r in mine[:3]]; v["over"] = False
+        for r in mine: r[i["k"]] = None; r[i["v"]] = [int(x) for x in r[i["v"]]]
+        for n, r in enumerate(new):
+            for c, x in dict(n=f"Rookie {n}", yr=NOW + 1, k=1, g=1, os=0, hu=0, be=0, rk=n + 1, of=3, v=[r[i["dd"]]]).items(): r[i[c]] = x
+        v["rows"] = new + v["rows"]
+        for m in v["matrix"]: m["now"] = {str(NOW + 1): sum(r[i["tier"]] == m["tier"] for r in new), str(NOW): sum(r[i["tier"]] == m["tier"] for r in mine)}
+    if f: f(b)
+    return a, b
+why = R.odd(*turn()); ok("7b. a new season's first week: fine", why == [], why)
+def two_on(d): d["season"] += 1
+def nobody(d): v = d["pos"]["TE"]; i = v["fields"].index("yr"); v["rows"] = [r for r in v["rows"] if r[i] != NOW + 1]
+for name, pair in {"last season's rookie year isn't finished on the page": turn(over=False), "a past rookie's odds moved": turn(alter("h", 12.3, yr=2019)), "last season's rookie changed": turn(alter("g", 1)), "a grade changed": turn(lambda d: d["pos"]["WR"]["grade"].update(hits=40)), "the past half of the tier table changed": turn(lambda d: d["pos"]["RB"]["matrix"][0]["hit"].__setitem__(0, 1)),
+                   "the tier table counts the new class wrong": turn(lambda d: d["pos"]["RB"]["matrix"][0]["now"].update({str(NOW + 1): 9})), "a position has no new class": turn(nobody), "a new rookie with no odds": turn(alter("h", None, yr=NOW + 1)), "his games don't add up": turn(alter("be", 1, yr=NOW + 1)), "it starts at Week 0": turn(lambda d: d.update(through=0)),
+                   "two seasons at once": turn(two_on)}.items(): why = R.odd(*pair); ok(f"7b. {name}: stopped ({why[0] if why else 'nothing said'})", bool(why))
+d = made_up(open_games=[(1, "KC"), (1, "LV"), (2, "NE"), (2, "DAL")]); ok("7b. the next season has begun: from its first finished game on, not before, and a playoff game isn't one", R.begun(made_up(), 2026) and not R.begun(d, 2026) and not R.begun(made_up(), 2027))
+def monday(season):
+    """main() --weekly with last season's date still in seasons.py"""
+    argv, sys.argv, keep, said = sys.argv, ["refresh.py", made_up(), "--weekly"], (R.fetch, R.weekly, R.constants), io.StringIO(); ran = []; R.fetch, R.weekly, R.constants = (lambda *a: None), (lambda *a: ran.append(a)), (lambda: dict(NOW=season, REL="", FIRST=1999))
+    try:
+        with contextlib.redirect_stdout(said): R.main()
+        return 0, said.getvalue(), ran
+    except SystemExit as e: return e.code, said.getvalue(), ran
+    finally: sys.argv = argv; R.fetch, R.weekly, R.constants = keep
+c, said, ran = monday(2025); ok("7b. the date in seasons.py is a season old: red, it says what to change, and nothing is built", c == 1 and "Set NOW = 2026" in said and not ran, (c, said)); c, said, ran = monday(2026); ok("7b. the date is right: on to the run", c == 0 and len(ran) == 1, (c, said))
+
 # ---------------------------------------------------------------- 8. the Tuesday run
 FILES = [f"{p}_{k}.csv" for k in ("weeks", "rookies", "current") for p in R.POS] + ["source_check.json"]
 def tuesday(builders, last=False, week=W + 1, **k):
@@ -141,8 +174,9 @@ for name, b in {"the fits stop with an error": {**good, "current.py": fail}, "se
 
 # ---------------------------------------------------------------- 9. its job in the workflow
 flow = open(os.path.join(ROOT, ".github", "workflows", "stats-refresh.yml"), encoding="utf-8").read(); jobs = dict(re.findall(r"^  (\w+):\n((?:(?:    .*|\s*|  #.*)\n)+)", flow[flow.index("\njobs:"):] + "\n", re.M)); beta, live = jobs.get("beta", ""), jobs.get("stats", ""); code = lambda t: "\n".join(l for l in t.splitlines() if not l.strip().startswith("#"))
-ok("9. two jobs: the live refresh, then the beta once it is over, whichever way it ended", list(jobs) == ["slot", "stats", "beta"] and re.search(r"^    needs: \[slot, stats\]$", beta, re.M) and re.search(r"^    if: \$\{\{ !cancelled\(\) && needs\.slot\.outputs\.go != 'false' \}\}$", beta, re.M) and re.search(r"^    needs: slot$", live, re.M) and "timeout-minutes" in beta, list(jobs))
-ok("9. it starts from main as it is by then", re.search(r"uses: actions/checkout@v\d+\n        with:\n          ref: main\n", beta)); ok("9. the live job never touches the beta's files or scripts", not re.search(r"rookies-beta|rookies_v2", code(live)))
+GO = r"^    if: \$\{\{ !cancelled\(\) && needs\.slot\.outputs\.go != 'false' \}\}$"
+ok("9. two jobs: Rookies 2.0, then the live refresh once it is over, whichever way it ended", list(jobs) == ["slot", "beta", "stats"] and re.search(r"^    needs: slot$", beta, re.M) and re.search(GO, beta, re.M) and re.search(r"^    needs: \[slot, beta\]$", live, re.M) and re.search(GO, live, re.M) and "timeout-minutes" in beta, list(jobs))
+ok("9. it starts from main as it is by then", re.search(r"uses: actions/checkout@v\d+\n        with:\n          ref: main\n", beta)); ok("9. the live job starts from the branch as the first job left it", re.search(r"uses: actions/checkout@v\d+\n        with:\n          ref: \$\{\{ github\.ref_name \}\}\n", live)); ok("9. the live job never touches the beta's files or scripts", not re.search(r"rookies-beta|rookies_v2", code(live)))
 cmd = re.search(r"run: (python scripts/backtests/rookies_v2/refresh\.py .*)", beta); slots = re.findall(r'^    - cron: "(.+)"', flow, re.M); ok("9. it runs refresh.py --weekly, with --last-slot on Wednesday's slot alone", bool(cmd) and " --weekly " in cmd[1] and f"(github.event.schedule || inputs.slot) == '{slots[-1]}' && '--last-slot'" in cmd[1] and slots[-1].endswith(" 3"), cmd and cmd[1])
 add = re.search(r"git add (.*)", beta)[1].split(); names = [x for a in add for x in (lambda m: [f"{m[1]}{p}_{k}.csv" for k in m[3].split(",") for p in m[2].split(",")] if m else [a])(re.match(r"(.*/)\{(.+?)\}_\{(.+?)\}\.csv$", a))]; want = {"data/rookies-beta.json"} | {f"scripts/backtests/rookies_v2/{f}" for f in FILES}
 ok(f"9. it commits the {len(want)} files the run writes and no others", set(names) == want and all(os.path.exists(os.path.join(ROOT, f)) for f in names), (sorted(set(names) ^ want)))

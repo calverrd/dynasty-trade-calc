@@ -1,3 +1,5 @@
+@AGENTS.md
+
 # CLAUDE.md — working discipline for this repo
 
 Read NOTES.md first for how the site works. This file is about how to work on it.
@@ -59,9 +61,14 @@ Every rule here exists because something went wrong without it.
   present inside the archive (`tests/check_review_zip.py <zip> --terms <local file>` does this, plus the identifying-text
   scan; the list of names to keep out stays outside the repo, since writing it here would publish it).
 
-### 5. Use Every Season the Data Supports
+### 5. Use Every Season the Data Supports, From 2011
 - Owner (Dec 12 2026): "Use every season the data supports. That'll give us our biggest sample size."
-- Every lab, backtest and model fit uses every season (or draft class) the data supports. A plan that uses fewer
+- **Owner (Dec 28 2026): 2011 is the floor.** "start doing 2011 onward. That obviously leaves us with less players but a more modern era
+  of football" / "make 2011 the floor". No lab, backtest, model fit or check trains on, grades on, picks a form on or is judged on a draft
+  class or an NFL season before 2011. An earlier season may be read only as an input to a 2011-or-later row (a player's last season, a prospect's college
+  seasons). A helper fit on college seasons that feed those classes (the QB sack line, the WR EPA pool) is an input, not a class or an NFL season. Pages that only show history (the Stats tab back to 1999) aren't fits and keep their seasons. The reason on record is NUMBERS N236;
+  what it changed is JANUARY_PROCESS section 13.
+- Every lab, backtest and model fit uses every season (or draft class) the data supports from 2011 on. A plan that uses fewer
   names the years and the reason before the run: a data limit (snap counts from 2013, market values from 2020, the
   first draft class with full college data), a season not finished yet, or a holdout kept back on purpose (a
   lockbox, an unseen confirmation season). Copying an earlier lab's or table's window is not a reason.
@@ -134,14 +141,12 @@ Claude-Session: https://claude.ai/code/session_016rdbNwhen2xJHZ4txo7z3k
 
 #### 1. Data & Pre-Flight Confirmation
 - [ ] Confirm the 2026 regular season is final in `data/stats/2026.json`, and that with the explicit `lcs = 2026` override `settled_max = lcs - 2` covers `2011–2024`.
-- [ ] Confirm `scripts/backtests/p04_years13/PLAN.md` matches the pre-flight findings from Pass #3 (its "Pre-flight findings" section).
 
-#### 2. Shadow-Mode Backtest Execution (No Live Writes Yet)
-- [ ] Run `p04_lab.py` in **shadow mode**:
-  - Verify `LOCO` + walk-forward (`2016–2024`) **log loss** (primary), **Brier score**, **era calibration** (`2011–16` vs. `2017+`), and **AUC** with `3,000`-draw `90%` bootstrap ranges (Bonferroni-adjusted for new features).
-  - P-04 step 4 (TE `rec_yd_share`, RB ridge vs. L2 logistic) **waits for 2028**; its RB receiving forms are struck (budget order in REGISTER.md, Dec 21). TE 17+ on Years 1–3 is report-only (4 positives in 2011–2023, owner Dec 17).
-  - Print `R30` tier counts / QB 4-tier recheck, `N85` `BUY`-gate movers, Draft Capital Delta, and `J20` `yr_ppg` export check.
-- [ ] Run the TE Year 2–3 lab (`scripts/backtests/y2_te_r13_r15/PLAN.md`, filed Dec 21) in **shadow mode**, **after** the refit (JANUARY_PROCESS §3's chain), then the Hold rookie-odds test (`scripts/backtests/hold_read/ROOKIE_PLAN.md`).
+#### 2. What Runs (No Live Writes Yet)
+> **Owner, Dec 30 2026:** "Yes. Drop January work on the old models. Everything will be switched over to 2.0". The old prospect and rookie models aren't refit, relabeled or tested in January: `p04_lab.py`, `labels.py`,
+> `R30`, `R64`, challenger M, the WR EPA challenger, the shared Year 2–3 update, the TE Year 2–3 lab and the Hold test on M's odds are all struck.
+- [ ] Follow `JANUARY_PLAN.md` (branch `january-merge` until the branches are joined): the one-time tests on the 2024 class, the weekly numbers with 2026 in, then Rookies 2.0 and Prospects 2.0 checked against the originals side by side and put in their place.
+- [ ] Print the `N85` `BUY`-gate movers on 2.0's odds and the `J20` `yr_ppg` export check with the switch.
 
 #### 3. Red-Team Gate & Atomic Promotion
 - [ ] Walk winning challengers through `RED_TEAM_CHECKLIST.md` — **halt** any feature that fails out-of-sample Brier/AUC or Bonferroni bars.

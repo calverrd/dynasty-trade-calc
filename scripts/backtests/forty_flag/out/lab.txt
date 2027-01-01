@@ -1,0 +1,8 @@
+J108, no Combine forty. Running backs drafted 2011-2023: 283, 189 on Day 3; flagged 52, right 55; 13 change (5 yes to no, 8 no to yes).
+
+Classes 2011-2023, each held out, 283 drafted backs, best two seasons of Years 1-3. The tab's log loss 0.3342 over every mark, 0.2744 at 14+. Right flags less the site's (below 0 is better):
+  every mark -0.0001 [-0.0032, +0.0029], better in 8 of 13 classes | 14+ -0.0016 | forward 2016-2023 +0.0003
+  -> MEND ALL THIRTEEN
+  fullbacks who ran: 5; at 14+ 0 hit, the tab said 2%, now 6%; at 8+ 0 hit, 7%, now 26%
+  a pro-day time, none at the Combine: 8; at 14+ 0 hit, the tab said 8%, now 2%; at 8+ 0 hit, 31%, now 10%
+  Day 3 backs of 2024-2027, odds only: 54 men, 14+ moves by 0.5 points at most

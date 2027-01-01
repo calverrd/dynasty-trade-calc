@@ -534,3 +534,8 @@ html.nl[class]:is(.tidy, .tidy-pc) #nlSheet .nl-sitem { box-shadow: inset 0 0 0 
 
 /* ---- less motion, when the device asks for it ---- */
 @media (prefers-reduced-motion: reduce) { html.nl[class]:is(.tidy, .tidy-pc) *, html.nl[class]:is(.tidy, .tidy-pc) *::before, html.nl[class]:is(.tidy, .tidy-pc) *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+
+/* ---- Safari on a Mac: a plain menu is 19 px high there whatever height and padding it is given (36 to 44 everywhere else), so it draws our arrow, on top of the glass it had. Safari alone knows this font; a phone has no hover (Dec 31 2026) ---- */
+@supports (font: -apple-system-body) { @media (hover: hover) and (pointer: fine) {
+  html.nl[class]:is(.tidy, .tidy-pc) [id^="view-"] select:not([multiple], [size]):not(#n):not(#n):not(#n):not(#n) { -webkit-appearance: none; appearance: none; padding-right: 26px; background-repeat: no-repeat, repeat !important; background-position: right 8px center, 0 0 !important; background-size: 12px 12px, auto !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23838b99' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.7 6 7.7l3-3'/%3E%3C/svg%3E"), var(--ob-now, var(--ob-ctl)) !important; } } }   /* #n is nobody: it only outweighs the rule for every control above */

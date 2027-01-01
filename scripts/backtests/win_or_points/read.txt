@@ -1,0 +1,33 @@
+stamp: plan win_or_points/PLAN.md sha256 259dfad62a7e, NOT COMMITTED; script sha256 2c770f2e79fa (not committed as run); run started 2027-01-01T00:23:29-06:00
+13873 player-games with 5+ points projected, seasons [np.int64(2022), np.int64(2023), np.int64(2024), np.int64(2025)]
+
+1. spread (root of the mean squared error) by position and projection
+band      [5, 8)  [8, 11)  [11, 14)  [14, 17)  [17, 40)
+position                                               
+QB           5.9      6.5       7.1       7.2       7.9
+RB           5.3      6.6       7.2       8.0       9.0
+TE           5.7      6.6       7.4       7.6       7.8
+WR           5.8      6.6       7.6       8.5       9.9
+
+2. same position and projection, split by how wild his season was so far (ppr_sd, 4+ games)
+QB: n 1437, mean projection [np.float64(16.1), np.float64(16.2), np.float64(16.2)], mean error [np.float64(0.04), np.float64(0.66), np.float64(-0.34)], spread calm 7.42 middle 7.50 wild 7.47, extra variance +0.8
+RB: n 2665, mean projection [np.float64(11.3), np.float64(11.4), np.float64(11.4)], mean error [np.float64(0.15), np.float64(-0.14), np.float64(-0.08)], spread calm 6.92 middle 7.01 wild 6.87, extra variance -0.6
+TE: n 1522, mean projection [np.float64(8.6), np.float64(8.7), np.float64(8.7)], mean error [np.float64(0.91), np.float64(1.23), np.float64(0.23)], spread calm 6.61 middle 6.82 wild 6.25, extra variance -4.6
+WR: n 4232, mean projection [np.float64(10.4), np.float64(10.4), np.float64(10.5)], mean error [np.float64(-0.27), np.float64(-0.16), np.float64(0.05)], spread calm 6.75 middle 7.35 wild 7.10, extra variance +4.8
+
+3. errors that go together (mean product of the two errors, and the correlation)
+QB with his own first WR: +21.1, r +0.36, 2171 games
+QB with his own first TE: +13.6, r +0.29, 1874 games
+QB with his own first RB: +4.6, r +0.08, 2172 games
+QB with the other team's first QB: +10.2, r +0.19, 2170 games
+QB with the other team's first WR: +4.7, r +0.08, 2171 games
+QB with the other team's first RB: +2.3, r +0.04, 2172 games
+
+4. the sum
+spread of a whole game: 30.1 points
+QB: the wild third instead of the calm third: 10 behind +0.00, 20 behind +0.01, 30 behind +0.01 projected points
+RB: the wild third instead of the calm third: 10 behind -0.00, 20 behind -0.01, 30 behind -0.01 projected points
+TE: the wild third instead of the calm third: 10 behind -0.03, 20 behind -0.05, 30 behind -0.08 projected points
+WR: the wild third instead of the calm third: 10 behind +0.03, 20 behind +0.05, 30 behind +0.08 projected points
+a receiver instead of a back at the same projection: 10 behind +0.01, 20 behind +0.02, 30 behind +0.03 projected points
+his own quarterback's first receiver, at the same projection as another (twice the product): 10 behind +0.23, 20 behind +0.47, 30 behind +0.70 projected points

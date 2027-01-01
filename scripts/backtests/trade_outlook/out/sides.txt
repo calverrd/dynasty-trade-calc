@@ -1,0 +1,146 @@
+== groups
+
+ long
+now -9.0..-0.8 fut -26..-12: n    321 said 29 happened 29  gap by summer -0 (4 of 9 up) worth later -32%
+now -9.0..-0.8 fut -12..-3: n    375 said 33 happened 23  gap by summer -10 (1 of 9 up) worth later -25%
+now -9.0..-0.8 fut -3..+3: n    741 said 36 happened 35  gap by summer -2 (4 of 9 up) worth later -7%
+now -9.0..-0.8 fut +3..+12: n    513 said 39 happened 37  gap by summer -2 (5 of 9 up) worth later -2%
+now -9.0..-0.8 fut +12..+26: n    727 said 43 happened 42  gap by summer +2 (4 of 9 up) worth later +9%
+now -0.8..-0.0 fut -26..-12: n   2185 said 38 happened 38  gap by summer -0 (4 of 9 up) worth later -31%
+now -0.8..-0.0 fut -12..-3: n   1762 said 43 happened 38  gap by summer -4 (1 of 9 up) worth later -21%
+now -0.8..-0.0 fut -3..+3: n   2624 said 46 happened 44  gap by summer -2 (3 of 9 up) worth later -5%
+now -0.8..-0.0 fut +3..+12: n   1775 said 50 happened 50  gap by summer -0 (5 of 9 up) worth later +9%
+now -0.8..-0.0 fut +12..+26: n   2717 said 54 happened 54  gap by summer -1 (4 of 9 up) worth later +24%
+now -0.0..+0.0 fut -26..-12: n   4080 said 42 happened 42  gap by summer -0 (5 of 9 up) worth later -28%
+now -0.0..+0.0 fut -12..-3: n   2822 said 48 happened 49  gap by summer +2 (6 of 9 up) worth later -10%
+now -0.0..+0.0 fut -3..+3: n   4005 said 51 happened 51  gap by summer -0 (3 of 9 up) worth later +2%
+now -0.0..+0.0 fut +3..+12: n   2265 said 54 happened 55  gap by summer +1 (7 of 9 up) worth later +13%
+now -0.0..+0.0 fut +12..+26: n   2735 said 59 happened 58  gap by summer -2 (5 of 9 up) worth later +26%
+now +0.0..+0.8 fut -26..-12: n   5530 said 47 happened 48  gap by summer +1 (5 of 9 up) worth later -20%
+now +0.0..+0.8 fut -12..-3: n   2789 said 53 happened 51  gap by summer -1 (5 of 9 up) worth later -9%
+now +0.0..+0.8 fut -3..+3: n   3186 said 56 happened 57  gap by summer +1 (7 of 9 up) worth later +2%
+now +0.0..+0.8 fut +3..+12: n   1663 said 59 happened 65  gap by summer +6 (9 of 9 up) worth later +21%
+now +0.0..+0.8 fut +12..+26: n   2041 said 63 happened 65  gap by summer +1 (5 of 9 up) worth later +31%
+now +0.8..+9.0 fut -26..-12: n   3645 said 59 happened 56  gap by summer -4 (3 of 9 up) worth later -13%
+now +0.8..+9.0 fut -12..-3: n   1655 said 65 happened 62  gap by summer -4 (4 of 9 up) worth later -1%
+now +0.8..+9.0 fut -3..+3: n   1562 said 67 happened 70  gap by summer +2 (7 of 9 up) worth later +6%
+now +0.8..+9.0 fut +3..+12: n    666 said 69 happened 73  gap by summer +4 (8 of 9 up) worth later +28%
+now +0.8..+9.0 fut +12..+26: n    628 said 73 happened 73  gap by summer +3 (4 of 9 up) worth later +30%
+
+ now
+now -16.0..-4.0 fut -1..-0: n    595 said 29 happened 27  gap by summer -1 (4 of 9 up) worth later -36%
+now -16.0..-4.0 fut -0..+0: n   2755 said 27 happened 28  gap by summer +1 (4 of 9 up) worth later -3%
+now -16.0..-4.0 fut +0..+1: n   2841 said 27 happened 28  gap by summer +2 (6 of 9 up) worth later +10%
+now -16.0..-4.0 fut +1..+26: n    502 said 26 happened 27  gap by summer +1 (5 of 9 up) worth later +15%
+now -4.0..-0.0 fut -26..-1: n    391 said 41 happened 37  gap by summer -5 (2 of 9 up) worth later -33%
+now -4.0..-0.0 fut -1..-0: n   2158 said 42 happened 39  gap by summer -3 (2 of 9 up) worth later -25%
+now -4.0..-0.0 fut -0..+0: n   5345 said 41 happened 38  gap by summer -2 (1 of 9 up) worth later -4%
+now -4.0..-0.0 fut +0..+1: n   5158 said 41 happened 39  gap by summer -3 (2 of 9 up) worth later +18%
+now -4.0..-0.0 fut +1..+26: n    955 said 41 happened 38  gap by summer -3 (2 of 9 up) worth later +23%
+now -0.0..+0.0 fut -26..-1: n    696 said 49 happened 48  gap by summer -1 (4 of 9 up) worth later -26%
+now -0.0..+0.0 fut -1..-0: n   3795 said 49 happened 50  gap by summer +2 (5 of 9 up) worth later -22%
+now -0.0..+0.0 fut -0..+0: n   7598 said 49 happened 50  gap by summer +1 (6 of 9 up) worth later +1%
+now -0.0..+0.0 fut +0..+1: n   5801 said 49 happened 47  gap by summer -1 (4 of 9 up) worth later +20%
+now -0.0..+0.0 fut +1..+26: n   1190 said 49 happened 47  gap by summer -2 (4 of 9 up) worth later +26%
+now +0.0..+4.0 fut -26..-1: n    523 said 56 happened 55  gap by summer -0 (4 of 9 up) worth later -22%
+now +0.0..+4.0 fut -1..-0: n   2850 said 56 happened 61  gap by summer +5 (7 of 9 up) worth later -16%
+now +0.0..+4.0 fut -0..+0: n   3963 said 56 happened 60  gap by summer +4 (7 of 9 up) worth later +5%
+now +0.0..+4.0 fut +0..+1: n   2157 said 56 happened 57  gap by summer +1 (6 of 9 up) worth later +25%
+now +0.0..+4.0 fut +1..+26: n    386 said 56 happened 60  gap by summer +5 (6 of 9 up) worth later +29%
+now +4.0..+16.0 fut -26..-1: n    174 said 71 happened 68  gap by summer -2 (4 of 9 up) worth later -18%
+now +4.0..+16.0 fut -1..-0: n   1035 said 70 happened 69  gap by summer -2 (3 of 9 up) worth later -15%
+now +4.0..+16.0 fut -0..+0: n   1448 said 70 happened 71  gap by summer +0 (5 of 9 up) worth later +5%
+now +4.0..+16.0 fut +0..+1: n    424 said 69 happened 68  gap by summer +0 (4 of 9 up) worth later +33%
+== groups2
+
+ REBUILDER, seasons two and three
+  sends an RB of 27+, gets a man under 25    n   1154  said 56 happened 58  gap +0 (5 of 9 up)  worth two summers on +32%
+  sends an RB of 27+                         n   2539  said 55 happened 57  gap -1 (4 of 9 up)  worth two summers on +25%
+  sends a WR or TE of 28+                    n   4719  said 54 happened 58  gap +4 (5 of 9 up)  worth two summers on +22%
+  sends a QB of 30+                          n   1710  said 59 happened 56  gap -4 (3 of 9 up)  worth two summers on +9%
+  gets an RB of 27+                          n   4194  said 49 happened 45  gap -4 (3 of 9 up)  worth two summers on -27%
+  gets a WR or TE of 28+                     n   7536  said 49 happened 48  gap -1 (5 of 9 up)  worth two summers on -19%
+  gets a QB of 30+                           n   2824  said 47 happened 53  gap +5 (6 of 9 up)  worth two summers on -1%
+  sends an RB, gets a WR                     n   6720  said 52 happened 50  gap -2 (4 of 9 up)  worth two summers on +1%
+  sends a WR, gets an RB                     n   7084  said 52 happened 52  gap -0 (3 of 9 up)  worth two summers on -8%
+  gets a QB, sends another                   n   7231  said 52 happened 51  gap -0 (4 of 9 up)  worth two summers on +6%
+  sends a QB, gets another                   n   6566  said 53 happened 55  gap +1 (6 of 9 up)  worth two summers on -7%
+  gets a man under 23                        n   9024  said 53 happened 55  gap +2 (6 of 9 up)  worth two summers on +14%
+  sends a man under 23                       n  13535  said 51 happened 46  gap -4 (2 of 9 up)  worth two summers on -15%
+  gets a TE                                  n   5976  said 53 happened 53  gap +1 (5 of 9 up)  worth two summers on +0%
+
+ CONTENDER, this season
+  sends an RB of 27+, gets a man under 25    n   2329  said 40 happened 41  gap +1 (8 of 9 up)  worth two summers on +33%
+  sends an RB of 27+                         n   5569  said 42 happened 45  gap +4 (8 of 9 up)  worth two summers on +25%
+  sends a WR or TE of 28+                    n  10206  said 45 happened 42  gap -2 (3 of 9 up)  worth two summers on +14%
+  sends a QB of 30+                          n   3782  said 48 happened 44  gap -4 (3 of 9 up)  worth two summers on -3%
+  gets an RB of 27+                          n   3962  said 51 happened 49  gap -2 (3 of 9 up)  worth two summers on -24%
+  gets a WR or TE of 28+                     n   7440  said 50 happened 51  gap +1 (6 of 9 up)  worth two summers on -14%
+  gets a QB of 30+                           n   2791  said 48 happened 51  gap +2 (4 of 9 up)  worth two summers on +0%
+  sends an RB, gets a WR                     n   6696  said 44 happened 47  gap +3 (6 of 9 up)  worth two summers on +11%
+  sends a WR, gets an RB                     n   6533  said 48 happened 46  gap -2 (3 of 9 up)  worth two summers on -4%
+  gets a QB, sends another                   n   7257  said 46 happened 46  gap +1 (7 of 9 up)  worth two summers on +8%
+  sends a QB, gets another                   n   7775  said 48 happened 46  gap -2 (2 of 9 up)  worth two summers on -6%
+  gets a man under 23                        n   9455  said 44 happened 41  gap -3 (3 of 9 up)  worth two summers on +18%
+  sends a man under 23                       n   5427  said 50 happened 55  gap +4 (8 of 9 up)  worth two summers on -16%
+  gets a TE                                  n   6140  said 48 happened 49  gap +1 (7 of 9 up)  worth two summers on +5%
+== ends
+
+ long lineup change quantiles [-15.4  -9.   -1.    0.    5.3  16.2  25. ]
+  chance 0 to 20                                             n    13
+  chance 20 to 25                                            n    70  said 23 happened 27; by summer -3, 1 of 3 up; worth -33%
+  chance 25 to 30                                            n   337  said 28 happened 28; by summer +1, 5 of 9 up; worth -25%
+  chance 30 to 35                                            n  1006  said 33 happened 35; by summer +1, 6 of 9 up; worth -25%
+  chance 65 to 70                                            n  2568  said 67 happened 67; by summer -0, 6 of 9 up; worth +15%
+  chance 70 to 75                                            n  1248  said 72 happened 70; by summer -2, 4 of 9 up; worth +12%
+  chance 75 to 80                                            n   428  said 77 happened 77; by summer +1, 4 of 9 up; worth +19%
+  chance 80 to 85                                            n    93  said 82 happened 80; by summer -2, 2 of 5 up; worth +42%
+  chance 85 to 101                                           n     0
+  sends an RB of 27+, gets a man under 25, lineup down 5%+   n   288  said 46 happened 51; by summer +2, 6 of 8 up; worth +26%
+  sends an RB of 27+, lineup down 10%+                       n   252  said 40 happened 48; by summer +13, 4 of 6 up; worth +21%
+  gets an RB of 27+, lineup up 10%+                          n  1026  said 62 happened 51; by summer -14, 1 of 9 up; worth -20%
+  sends an RB of 28+, gets a man under 25, lineup down 5%+   n   145  said 46 happened 52; by summer +8, 4 of 5 up; worth +30%
+  sends an RB of 28+, lineup down 10%+                       n   122  said 40 happened 50; by summer +21, 2 of 4 up; worth +22%
+  gets an RB of 28+, lineup up 10%+                          n   639  said 63 happened 47; by summer -13, 1 of 7 up; worth -22%
+  sends an RB of 29+, gets a man under 25, lineup down 5%+   n    84  said 46 happened 58; by summer +13, 2 of 3 up; worth +33%
+  sends an RB of 29+, lineup down 10%+                       n    83  said 42 happened 49; by summer +16, 2 of 3 up; worth +28%
+  gets an RB of 29+, lineup up 10%+                          n   425  said 63 happened 43; by summer -11, 1 of 5 up; worth -26%
+  sends a man of 28+ (not QB), gets one under 25, lineup down 10%+ n   244  said 40 happened 43; by summer +1, 4 of 9 up; worth +16%
+  fut +15 points or more, lineup down 10%+                   n   499  said 42 happened 45; by summer +7, 6 of 9 up; worth +11%
+
+ now lineup change quantiles [-16.6 -10.8  -3.4   0.    0.    7.3  13. ]
+  chance 0 to 20                                             n   980  said 16 happened 20; by summer +3, 6 of 9 up; worth +3%
+  chance 20 to 25                                            n  1238  said 23 happened 29; by summer +6, 6 of 9 up; worth +3%
+  chance 25 to 30                                            n  2098  said 28 happened 29; by summer +2, 6 of 9 up; worth +1%
+  chance 30 to 35                                            n  3260  said 33 happened 31; by summer -2, 3 of 9 up; worth -1%
+  chance 65 to 70                                            n  1295  said 67 happened 69; by summer +2, 6 of 9 up; worth +2%
+  chance 70 to 75                                            n   695  said 72 happened 68; by summer -4, 1 of 9 up; worth +5%
+  chance 75 to 80                                            n   392  said 77 happened 74; by summer -2, 3 of 9 up; worth +2%
+  chance 80 to 85                                            n   171  said 82 happened 75; by summer -5, 4 of 8 up; worth -6%
+  chance 85 to 101                                           n    52  said 87 happened 73; by summer -8, 2 of 3 up; worth +3%
+  sends an RB of 27+, gets a man under 25, lineup down 5%+   n   826  said 26 happened 28; by summer +3, 8 of 9 up; worth +26%
+  sends an RB of 27+, lineup down 10%+                       n   844  said 21 happened 27; by summer +11, 5 of 8 up; worth +16%
+  gets an RB of 27+, lineup up 10%+                          n   253  said 77 happened 67; by summer -8, 3 of 7 up; worth -20%
+  sends an RB of 28+, gets a man under 25, lineup down 5%+   n   547  said 25 happened 29; by summer +1, 6 of 8 up; worth +26%
+  sends an RB of 28+, lineup down 10%+                       n   637  said 20 happened 28; by summer +13, 4 of 6 up; worth +15%
+  gets an RB of 28+, lineup up 10%+                          n   181  said 78 happened 66; by summer -11, 2 of 5 up; worth -17%
+  sends an RB of 29+, gets a man under 25, lineup down 5%+   n   376  said 25 happened 30; by summer +3, 5 of 7 up; worth +27%
+  sends an RB of 29+, lineup down 10%+                       n   430  said 20 happened 27; by summer +8, 3 of 5 up; worth +13%
+  gets an RB of 29+, lineup up 10%+                          n   114  said 78 happened 67; by summer -12, 1 of 3 up; worth -16%
+  sends a man of 28+ (not QB), gets one under 25, lineup down 10%+ n   765  said 21 happened 22; by summer -1, 4 of 9 up; worth +22%
+  fut +15 points or more, lineup down 10%+                   n     0
+== edge2
+50400 trades, summers [np.int64(2015), np.int64(2016), np.int64(2017), np.int64(2018), np.int64(2019), np.int64(2020), np.int64(2021)]
+  edge in 2 years said -60 to -20: n  10448 said -24%  turned out -26% (-34 to -12 by summer)  ahead 31% of the time
+  edge in 2 years said -20 to -12: n   5815 said -16%  turned out -13% (-21 to -5 by summer)  ahead 39% of the time
+  edge in 2 years said -12 to -5: n   5556 said -9%  turned out -10% (-20 to -1 by summer)  ahead 41% of the time
+  edge in 2 years said -5 to +5: n   8210 said -0%  turned out +1% (-1 to +6 by summer)  ahead 50% of the time
+  edge in 2 years said +5 to +12: n   5428 said +9%  turned out +12% (+2 to +21 by summer)  ahead 57% of the time
+  edge in 2 years said +12 to +20: n   5503 said +16%  turned out +14% (+5 to +23 by summer)  ahead 59% of the time
+  edge in 2 years said +20 to +60: n   9440 said +24%  turned out +26% (+12 to +35 by summer)  ahead 66% of the time
+slope [np.float64(0.55), np.float64(0.66), np.float64(1.2), np.float64(1.36), np.float64(0.98), np.float64(1.36), np.float64(1.07)] typical miss 49.9
+
+the page's own percent (HH_FIT, N154; no hit part), against how often he was ahead
+  all seven summers: said 25 happened 30 (n 680); said 30 happened 32 (n 7681); said 35 happened 38 (n 5442); said 40 happened 41 (n 5417); said 45 happened 46 (n 4743); said 50 happened 51 (n 4734); said 55 happened 57 (n 4751); said 60 happened 61 (n 4964); said 65 happened 63 (n 5413); said 70 happened 68 (n 6381)
+  2015-2017, before the years its curve and fit were made on: said 25 happened 36 (n 329); said 30 happened 36 (n 3575); said 35 happened 41 (n 2265); said 40 happened 43 (n 2318); said 45 happened 48 (n 1909); said 50 happened 51 (n 1825); said 55 happened 58 (n 1808); said 60 happened 59 (n 2061); said 65 happened 60 (n 2420); said 70 happened 64 (n 2992)
+  2018-2021: said 25 happened 26 (n 351); said 30 happened 29 (n 4106); said 35 happened 35 (n 3177); said 40 happened 40 (n 3099); said 45 happened 45 (n 2834); said 50 happened 51 (n 2909); said 55 happened 57 (n 2943); said 60 happened 62 (n 2903); said 65 happened 66 (n 2993); said 70 happened 71 (n 3389)

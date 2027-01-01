@@ -1,0 +1,10 @@
+stamp: plan espn_lines/PLAN.md sha256 2106a5446f84, commit 349995e9 at 2027-01-01T06:25:22-06:00; script sha256 4f0b7e2147fa; run started 2027-01-01T06:25:23-06:00
+42514 games with a Sleeper number, 2018-2025
+with ESPN in it against Sleeper, 2018-2021: close calls 57.5 v 55.9 in 100, +1.59 [95% +0.83, +2.31], ahead in 4 of 4 seasons (49978 pairs); usual miss 6.28 v 6.36
+with ESPN in it against Sleeper, 2022-2025: close calls 57.6 v 55.8 in 100, +1.79 [95% +1.03, +2.54], ahead in 4 of 4 seasons (52183 pairs); usual miss 5.81 v 5.89
+with ESPN in it against ESPN, 2018-2021: close calls 57.0 v 56.2 in 100, +0.85 [95% +0.01, +1.62], ahead in 3 of 4 seasons (49977 pairs); usual miss 6.28 v 6.31
+with ESPN in it against ESPN, 2022-2025: close calls 57.7 v 56.6 in 100, +1.16 [95% +0.46, +1.85], ahead in 4 of 4 seasons (51448 pairs); usual miss 5.81 v 5.89
+with ESPN in it against the experts' ranks (2020 on), 2020-2021: close calls 57.4 v 54.4 in 100, +3.05 [95% +1.82, +4.36], ahead in 2 of 2 seasons (23184 pairs); usual miss 6.11 v 6.26
+with ESPN in it against the experts' ranks (2020 on), 2022-2025: close calls 59.4 v 57.3 in 100, +2.08 [95% +1.52, +2.61], ahead in 4 of 4 seasons (44903 pairs); usual miss 5.85 v 5.98
+with ESPN in it against our live number, 2018-2021: close calls 57.4 v 56.8 in 100, +0.57 [95% +0.24, +0.89], ahead in 4 of 4 seasons (49977 pairs); usual miss 6.28 v 6.31
+with ESPN in it against our live number, 2022-2025: close calls 57.3 v 56.8 in 100, +0.46 [95% +0.07, +0.86], ahead in 4 of 4 seasons (52179 pairs); usual miss 5.81 v 5.82

@@ -1,0 +1,25 @@
+# Late backs' points counting for less, by itself: 228 backs, classes 2011-2023, against the tab, hit mark (14): -0.0070 [90% -0.0130, -0.0006]; lower for 111; push 0.20 log-odds a standard deviation (13 fits: 0.16 to 0.24)
+  without the three it helps most -0.0041, without those and the three it hurts most -0.0076; from the 144 picked after 100 -0.0047, from the 84 earlier picks -0.0023
+  dealt to other backs it does as well 0.5% of the time at the hit mark, 2.5% over the six marks
+
+picked after 100, 10+ points a game: 11 backs, 0 hit; the tab said 31%, with the input 22%. Rookie 12.6 a game, best of Years 2-3 8.9; went up 3 of 11
+   2011 Roy Helu, pick 105: rookie 11.0, Year 2 0.0, Year 3 6.7, answer 8.9; the tab 21% -> 15%
+   2012 Alfred Morris, pick 173: rookie 15.8, Year 2 11.1, Year 3 11.7, answer 13.7; the tab 41% -> 32%
+   2013 Zac Stacy, pick 160: rookie 14.1, Year 2 7.2, Year 3 4.3, answer 10.6; the tab 35% -> 24%
+   2013 Andre Ellington, pick 187: rookie 11.0, Year 2 14.8, Year 3 7.5, answer 12.9; the tab 17% -> 13%
+   2015 Karlos Williams, pick 155: rookie 11.3, Year 2 0.0, Year 3 0.0, answer 5.7; the tab 24% -> 17%
+   2016 Jordan Howard, pick 150: rookie 15.3, Year 2 12.5, Year 3 11.2, answer 13.9; the tab 48% -> 34%
+   2018 Nyheim Hines, pick 104: rookie 10.1, Year 2 7.4, Year 3 12.1, answer 11.1; the tab 18% -> 13%
+   2021 Michael Carter, pick 107: rookie 11.7, Year 2 8.2, Year 3 4.0, answer 10.0; the tab 30% -> 21%
+   2021 Rhamondre Stevenson, pick 120: rookie 10.0, Year 2 14.7, Year 3 12.1, answer 13.4; the tab 20% -> 14%
+   2021 Elijah Mitchell, pick 194: rookie 15.7, Year 2 0.0, Year 3 3.3, answer 9.5; the tab 53% -> 40%
+   2022 Dameon Pierce, pick 107: rookie 12.8, Year 2 6.4, Year 3 2.2, answer 9.6; the tab 30% -> 22%
+
+picked by 100, 10+ points a game: 40 backs, 26 hit; the tab said 58%, with the input 62%. Rookie 14.8 a game, best of Years 2-3 16.0; went up 23 of 40
+
+If it is exactly right, how often new classes would prove it (a no-better form clears the margin 1 time in 10): 
+  1 class: 13%
+  2 classes: 18%
+  3 classes: 21%
+  5 classes: 26%
+  8 classes: 32%

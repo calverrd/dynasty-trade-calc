@@ -1,0 +1,43 @@
+# Prospect odds against draft capital; 2026-12-29 02:17Z; classes 2011-2023, all finished; drafted: WR 414, RB 283, TE 183, QB 150; graded on the best two of Years 1-3 averaged (QB the best one; TE 1.5 a catch)
+
+## 1. Ours against draft capital, each class held out. 98.75% ranges by redrawing classes
+
+WR: 414 drafted, 39 hits (14+). Pairs in the right order, by points apart: Prospects 2.0 81.8%, the original 83.5%, draft pick 84.1%
+  Prospects 2.0 minus draft pick: -2.4% [-4.5%, -0.7%], better in 2 of 13 classes, same in 0; counted evenly -2.5% [-4.8%, -0.6%]. Where the two disagree, ours is right 39% of the time [29%, 46%] => WORSE
+    picks 1-100 (173, 34 hits): -2.6% [-5.8%, +0.5%]
+    after 100 (241, 5 hits): -1.6% [-10.9%, +5.5%]
+  the original minus draft pick: -0.6% [-2.4%, +0.6%], better in 6 of 13 classes, same in 0; counted evenly -0.6% [-2.3%, +0.7%]. Where the two disagree, ours is right 46% of the time [36%, 54%] => NOT SHOWN
+    picks 1-100 (173, 34 hits): -1.3% [-5.3%, +2.6%]
+    after 100 (241, 5 hits): +1.1% [-7.2%, +6.8%]
+  the odds themselves, error at the hit mark: 2.0 0.2519, odds from draft pick alone 0.2604, -0.0085 [-0.0223, +0.0058]
+
+RB: 283 drafted, 36 hits (14+). Pairs in the right order, by points apart: Prospects 2.0 84.7%, the original 84.7%, draft pick 83.0%
+  Prospects 2.0 minus draft pick: +1.6% [-1.3%, +4.3%], better in 10 of 13 classes, same in 0; counted evenly +1.0% [-1.7%, +3.1%]. Where the two disagree, ours is right 61% of the time [41%, 78%] => NOT SHOWN
+    picks 1-100 (89, 30 hits): +2.9% [-0.7%, +7.6%]
+    after 100 (194, 6 hits): +3.9% [-4.8%, +11.0%]
+  the original minus draft pick: +1.7% [-1.1%, +4.3%], better in 10 of 13 classes, same in 0; counted evenly +1.1% [-1.6%, +3.1%]. Where the two disagree, ours is right 62% of the time [42%, 78%] => NOT SHOWN
+    picks 1-100 (89, 30 hits): +2.9% [-0.7%, +7.6%]
+    after 100 (194, 6 hits): +4.1% [-4.3%, +11.1%]
+  the odds themselves, error at the hit mark: 2.0 0.2744, odds from draft pick alone 0.2887, -0.0144 [-0.0313, +0.0006]
+
+TE: 183 drafted, 14 hits (12+). Pairs in the right order, by points apart: Prospects 2.0 84.8%, the original 85.0%, draft pick 84.7%
+  Prospects 2.0 minus draft pick: +0.1% [-4.3%, +3.5%], better in 5 of 13 classes, same in 3; counted evenly -1.6% [-5.5%, +2.7%]. Where the two disagree, ours is right 51% of the time [16%, 91%] => NOT SHOWN
+    picks 1-100 (64, 13 hits): +6.7% [-1.6%, +18.3%]
+    after 100 (119, 1 hits): -0.8% [-11.8%, +7.8%]
+  the original minus draft pick: +0.2% [-3.9%, +3.3%], better in 5 of 13 classes, same in 3; counted evenly -1.5% [-5.1%, +2.2%]. Where the two disagree, ours is right 52% of the time [17%, 91%] => NOT SHOWN
+    picks 1-100 (64, 13 hits): +5.9% [-1.6%, +16.3%]
+    after 100 (119, 1 hits): -0.6% [-10.8%, +7.8%]
+  the odds themselves, error at the hit mark: 2.0 0.2132, odds from draft pick alone 0.2182, -0.0049 [-0.0180, +0.0049]
+
+QB: 150 drafted, 30 hits (20+). Pairs in the right order, by points apart: Prospects 2.0 88.7%, the original 88.7%, draft pick 87.8%
+  Prospects 2.0 minus draft pick: +0.9% [-6.2%, +6.5%], better in 8 of 13 classes, same in 2; counted evenly +0.0% [-9.3%, +7.6%]. Where the two disagree, ours is right 54% of the time [19%, 83%] => NOT SHOWN
+    picks 1-100 (72, 27 hits): +2.1% [-9.4%, +12.6%]
+    after 100 (78, 3 hits): +19.0% [+nan%, +nan%]
+  the original minus draft pick: +0.9% [-6.2%, +6.5%], better in 8 of 13 classes, same in 2; counted evenly +0.0% [-9.3%, +7.6%]. Where the two disagree, ours is right 54% of the time [19%, 83%] => NOT SHOWN
+    picks 1-100 (72, 27 hits): +2.1% [-9.4%, +12.6%]
+    after 100 (78, 3 hits): +19.0% [+nan%, +nan%]
+  the odds themselves, error at the hit mark: 2.0 0.3296, odds from draft pick alone 0.3486, -0.0190 [-0.0604, +0.0209]
+
+All four together, Prospects 2.0 minus draft pick: -0.66% [95% -1.85%, +0.41%], better in 7 of 13
+
+All four together, the original minus draft pick: +0.28% [95% -0.67%, +1.18%], better in 7 of 13

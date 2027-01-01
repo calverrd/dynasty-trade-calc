@@ -1,18 +1,18 @@
 Pairs of one class in the right order, in 100, counted by the points between them. Classes 2011-2023, each scored by a fit that never saw it; 95% ranges by redrawing classes
 
 QB (150 drafted, 30 hits at 20+)
-  against the old sort   88.8% against 88.7%: +0.09 [-0.19, +0.53], better in 2 of 13
-  against draft order    88.8% against 87.8%: +0.98 [-3.88, +5.47], better in 7 of 13
+  against the old sort   88.2% against 88.1%: +0.10 [-0.17, +0.47], better in 1 of 13
+  against draft order    88.2% against 87.8%: +0.33 [-4.32, +4.73], better in 6 of 13
   the 30 it had highest: 21 hits; by the old sort 20; the first 30 drafted 20 or 21
 
-RB (283 drafted, 36 hits at 14+)
-  against the old sort   84.7% against 84.7%: +0.00 [+0.00, +0.00], better in 0 of 13
-  against draft order    84.7% against 83.0%: +1.64 [-0.68, +3.76], better in 10 of 13
+RB (272 drafted, 36 hits at 14+)
+  against the old sort   84.1% against 84.1%: +0.00 [+0.00, +0.00], better in 0 of 13
+  against draft order    84.1% against 82.8%: +1.37 [-0.79, +3.37], better in 6 of 13
   the 36 it had highest: 20 hits; by the old sort 19; the first 36 drafted 20
 
 WR (414 drafted, 39 hits at 14+)
-  against the old sort   85.0% against 81.8%: +3.24 [+1.94, +4.72], better in 12 of 13
-  against draft order    85.0% against 84.1%: +0.89 [+0.04, +1.63], better in 10 of 13
+  against the old sort   84.7% against 81.2%: +3.52 [+2.33, +4.81], better in 13 of 13
+  against draft order    84.7% against 84.1%: +0.58 [-0.51, +1.65], better in 7 of 13
   the 39 it had highest: 15 hits; by the old sort 15; the first 39 drafted 13
 
 TE (183 drafted, 14 hits at 12+)
@@ -21,7 +21,7 @@ TE (183 drafted, 14 hits at 12+)
   the 14 it had highest: 6 hits; by the old sort 6; the first 14 drafted 6 or 7
 
 All four together
-  against the old sort   85.4% against 83.7%: +1.74 [+1.05, +2.51], better in 11 of 13
-  against draft order    85.4% against 84.3%: +1.08 [+0.16, +2.09], better in 10 of 13
+  against the old sort   85.0% against 83.1%: +1.91 [+1.30, +2.56], better in 13 of 13
+  against draft order    85.0% against 84.3%: +0.75 [-0.20, +1.71], better in 8 of 13
 
 THE RULE: each position's list opens on points

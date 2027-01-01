@@ -1,0 +1,9 @@
+stamp: plan crowd_odds/PLAN.md sha256 36cc000e922f, NOT COMMITTED; script sha256 c77df8c08361 (not committed as run); run started 2026-12-31T21:26:42-06:00
+world 'both': passes 9 of 16 (error rule 13, order rule 10); middle change in error against ours -0.025, against the room -0.013; order +0.66 and +0.44
+world 'ours': passes 0 of 16 (error rule 0, order rule 4); middle change in error against ours +0.018, against the room -0.051; order -0.21 and +1.91
+world 'adp': passes 0 of 16 (error rule 0, order rule 5); middle change in error against ours -0.065, against the room +0.023; order +1.61 and -0.44
+QB: 150 players, 144 on a room's list; the average moves 55% of them in our order
+RB: 272 players, 270 on a room's list; the average moves 66% of them in our order
+WR: 414 players, 401 on a room's list; the average moves 76% of them in our order
+TE: 183 players, 178 on a room's list; the average moves 44% of them in our order
+a class's own results don't reach its odds; other classes' do

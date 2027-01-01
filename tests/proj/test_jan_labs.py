@@ -29,8 +29,198 @@ class Guard(unittest.TestCase):
         return pd.DataFrame(dict(game_type=["REG", "REG", "WC"], season=[2026, 2026, 2026], home_score=[20.0, last, np.nan]))
 
     def test_final_only_when_every_regular_season_game_has_a_score(self):
-        self.assertTrue(guard.is_final(self.games(17.0))); self.assertFalse(guard.is_final(self.games(np.nan)))
-        self.assertFalse(guard.is_final(self.games(17.0).assign(season=2025)))   # last year's finished file isn't this season
+        whole = pd.concat([self.games(17.0)[:1]] * 271 + [self.games(17.0)[1:]]); self.assertEqual((whole.game_type == "REG").sum(), 272); self.assertTrue(guard.is_final(whole)); self.assertFalse(guard.is_final(pd.concat([whole, self.games(np.nan)[1:2]])))
+        self.assertFalse(guard.is_final(whole.assign(season=2025)))   # last year's finished file isn't this season
+        self.assertFalse(guard.is_final(whole[1:]))      # (Dec 31, Fable) a schedule that leaves its unplayed games out
+        self.assertTrue(guard.is_final(self.games(17.0), made=True)); self.assertFalse(guard.is_final(self.games(np.nan), made=True)); self.assertTrue(guard.is_final(whole[1:].assign(season=2022), 2022)); self.assertTrue(guard.is_final(whole[16:].assign(season=2020), 2020)); self.assertFalse(guard.is_final(whole[17:].assign(season=2020), 2020))
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "games.csv"); whole[1:].assign(week=1, home_team="A", away_team="B").to_csv(p, index=False)
+            with self.assertRaises(SystemExit) as e: guard.require_final(p, ())
+            self.assertIn("doesn't list every game", str(e.exception)); open(os.path.join(d, "PRACTICE.txt"), "w").close(); guard.require_final(p, ())
+
+    def test_the_files_have_to_hold_every_game(self):   # (Dec 30, Fable) the lab folders on this Mac were cut to Week 15 by hand
+        g = pd.DataFrame(dict(game_type=["REG", "REG", "WC", "REG"], season=[2026, 2026, 2026, 2025], week=[1, 2, 19, 5], home_team=["LA", "BUF", "BUF", "NYJ"], away_team=["BUF", "NYJ", "LA", "BUF"], home_score=[20.0, 17.0, np.nan, 3.0]))
+        whole = pd.DataFrame(dict(team=["LA", "BUF", "BUF", "NYJ", None], week=[1, 1, 2, 2, 2]))
+        self.assertEqual(guard.played(g), {("LAR", 1), ("BUF", 1), ("BUF", 2), ("NYJ", 2)})
+        with tempfile.TemporaryDirectory() as d:
+            open(os.path.join(d, "PRACTICE.txt"), "w").close(); p = os.path.join(d, "games.csv"); g.to_csv(p, index=False); go = lambda need=(), **k: guard.require_final(p, need, **k); go()   # a lab that reads no season file there
+            for f, c in {**guard.FILES, **guard.WEEKLY}.items():
+                with self.assertRaises(SystemExit) as e: go((f,))      # (Dec 30, Fable) a file the lab reads and the folder lacks: it used to pass
+                self.assertIn(f"{f}_2026.csv isn't in", str(e.exception)); x = os.path.join(d, f"{f}_2026.csv"); whole.rename(columns=dict(team=c)).to_csv(x, index=False); go((f,))
+                for cut, say in ((whole[whole.week < 2], "2 of 4 team games (BUF Week 2, NYJ Week 2)"), (whole[whole.team != "NYJ"], "1 of 4 team games (NYJ Week 2)"), (whole[:0], "4 of 4")):
+                    cut.rename(columns=dict(team=c)).to_csv(x, index=False)
+                    if f in guard.WEEKLY and say.startswith("1 of"): go((f,)); continue      # a team with nobody hurt isn't a hole
+                    with self.assertRaises(SystemExit) as e: go((f,))
+                    self.assertIn(f"{f}_2026.csv has nothing for {say}", str(e.exception)); go()      # and a lab that doesn't read it isn't stopped by it
+                whole.rename(columns=dict(team=c)).to_csv(x, index=False)
+            with self.assertRaises(ValueError): go(("weekly",))      # a name the guard doesn't know: it says so, it doesn't pass it over
+            go(("nfl_week|stats",)); os.remove(os.path.join(d, "nfl_week_2026.csv")); go(("nfl_week|stats",)); os.remove(os.path.join(d, "stats_2026.csv"))
+            with self.assertRaises(SystemExit) as e: go(("nfl_week|stats",))
+            self.assertIn("nfl_week_2026.csv or stats_2026.csv isn't in", str(e.exception))
+            os.makedirs(os.path.join(d, "data", "stats")); s = os.path.join(d, "data", "stats", "2026.json")
+            for rows, bad in (([[1, "LAR"], [1, "BUF"], [2, "BUF"], [2, "NYJ"]], ""), ([[1, "LAR"], [1, "BUF"], [2, "BUF"]], "data/stats/2026.json has nothing for 1 of 4 team games (NYJ Week 2)")):
+                with open(s, "w") as h: json.dump(dict(cols=["w", "tm"], players=dict(a=dict(rows=rows[:2]), b=dict(rows=rows[2:]))), h)
+                if not bad: go(repo=d)
+                else:
+                    with self.assertRaises(SystemExit) as e: go(repo=d)
+                    self.assertIn(bad, str(e.exception)); go()
+
+    def test_each_lab_names_the_files_it_opens(self):
+        """what a lab passes as need against the season files its own code opens"""
+        import ast; seen = {}
+        for f in sorted(BT.rglob("*.py")):
+            if f.name in ("season_final.py", "check.py") or f.name.startswith("check_"): continue
+            for n in ast.walk(ast.parse(f.read_text(encoding="utf-8"))):
+                if isinstance(n, ast.Call) and getattr(n.func, "id", getattr(n.func, "attr", "")) == "require_final":
+                    self.assertGreaterEqual(len(n.args), 2, f"{f}: which files?"); a = n.args[1]; seen[f.relative_to(BT).as_posix()] = guard.BUILD if isinstance(a, ast.Name) and a.id == "BUILD" else ast.literal_eval(a)
+        self.assertEqual(seen.pop("rookie_prices/class2024.py", ()), ())      # on scout-labs until the join
+        self.assertEqual(seen, {"alpha_filter/january.py": ("nfl_week|stats",), "draft_list/lab.py": ("stats_player_week|nfl_week",), "draft_list_v2/jan_oneqb.py": ("stats_player_week|nfl_week",), "j33_rookie_order/lab.py": ("stats_player_week",), "j34_line_days/lab.py": (), "j39_neutral/lab.py": guard.BUILD,
+                                "j7_lines_step/lab.py": ("stats",), "next_number/lab.py": ("stats", "ep"), "next_number/prep.py": ("stats", "ep"), "open_2024.py": ("nfl_week|stats",), "prospects_v3/january_exam.py": ("nfl_week",), "prospects_v3/january_exam_pos.py": ("nfl_week",), "range_fix2/lab.py": guard.BUILD, "ros_start/lab.py": ("stats", "ep"), "short_career/january.py": ("nfl_week|stats",), "third_source/lab.py": guard.BUILD, "trade_outlook/summer24.py": ("stats",), "usage_moves/jan2026.py": (), "y24_update/build.py": ("nfl_week", "roster_week", "injuries", "snaps")})      # check.py files are left out above; j64_gap/check.py reads none
+        for f, need in {**seen, "draft_list_v2/jan_oneqb.py": ()}.items():      # jan_oneqb.py reads it through draft_list/lab.py
+            code = (BT / f).read_text(encoding="utf-8").replace("{NFLV}/stats_player/stats_player_week_{y}.csv", "")      # an address, not a file in the folder
+            for name in guard.FILES:
+                opens = f'{name}_{{y}}.csv' in code; self.assertFalse(opens and name not in "|".join(need).split("|"), f"{f} opens {name}_ and doesn't name it")
+
+    def test_the_exams_grade_by_the_rule_their_odds_were_locked_on(self):
+        """(Dec 31, Fable) the two v3 exams were filed on the stat line; the rebuild counts a game by the snap, and they had followed it. What they open, and a man with a snap and no line"""
+        V3 = str(BT / "prospects_v3"); sys.path.insert(0, V3); self.addCleanup(lambda: sys.path.remove(V3)); import january_exam as X, january_exam_pos as XP; opened = []
+        class Raw:
+            def csv(self, url, name, usecols=None):
+                opened.append(name); y = int(name[-8:-4]); return pd.DataFrame([dict(player_id=i, season=y, week=w, season_type="REG", fantasy_points_ppr=p, receptions=2.0, passing_tds=1.0) for i, p, n in (("A", 16.0, 7), ("B", 16.0, 6), ("C", 10.0, 18)) for w in range(1, n + 1)])[usecols]
+        q = X.filed_ppg(Raw(), 2024, 2026, "two"); self.assertEqual((q["A", 2026], q["B", 2026], q["C", 2026]), (16.0, 0.0, 10.0)); self.assertEqual(X.filed_ppg(Raw(), 2026, 2026, "one"), {("A", 2026): 0.0, ("B", 2026): 0.0, ("C", 2026): 10.0})
+        self.assertEqual(XP.points("TE", Raw(), 2026)["A", 2026], 17.0); self.assertEqual(XP.points("RB", Raw(), 2026)["A", 2026], 16.0); self.assertEqual(XP.points("QB", Raw(), 2026)["C", 2026], 12.0)
+        self.assertEqual({n.rsplit("_", 1)[0] for n in opened}, {"nfl_week"}); self.assertFalse([f for f in ("january_exam.py", "january_exam_pos.py") if "season_ppg(raw" in (BT / "prospects_v3" / f).read_text(encoding="utf-8") or "R.ppg(" in (BT / "prospects_v3" / f).read_text(encoding="utf-8")])
+
+    def test_a_test_that_is_read_once_wont_start_another_way(self):
+        """(Jan 1 2027, Fable) with the guard out of one of these, every check stayed green. The three graders outside open_2024.py, and the three that take a folder of their own on a made-up one. Each runs in the scratch copy, where the class is blank, and on a folder with nothing in it"""
+        import open_2024 as O, subprocess; env = {k: v for k, v in os.environ.items() if k != "OPEN_2024"}
+        with tempfile.TemporaryDirectory() as t, tempfile.TemporaryDirectory() as raw:
+            root = O.copy(t); open(os.path.join(raw, "PRACTICE.txt"), "w").close(); go = lambda f, *a: subprocess.run([sys.executable, "-W", "ignore", os.path.basename(f), *a], cwd=os.path.join(root, os.path.dirname(f)), capture_output=True, text=True, env=env)
+            for f, how, *_ in O.RUNS: r = go(f, how); self.assertNotEqual(r.returncode, 0, f); self.assertIn("run open_2024.py RAW", r.stderr, f); self.assertEqual(r.stdout, "", f)
+            for f, a in (("draft_list/lab.py", ("--jan", raw)), ("draft_list_v2/jan_oneqb.py", (raw,)), ("rookie_prices/class2024.py", (raw, raw, raw, "--real"))): r = go(f, *a); self.assertNotEqual(r.returncode, 0, f); self.assertIn("holds made-up results", r.stderr, f)
+
+    def test_a_grader_that_stops_shows_nothing_of_its_answer(self):
+        """(Jan 1 2027, Fable) open_2024.py printed what a grader had said before it stopped, and the next start ran it again: whoever mended it had seen half the answer"""
+        import contextlib, io, open_2024 as O; from unittest import mock
+        with tempfile.TemporaryDirectory() as t, tempfile.TemporaryDirectory() as raw, tempfile.TemporaryDirectory() as out:
+            for n, end in (("a", "open('a.txt', 'w').write('x')"), ("b", "open('b.txt', 'w').write('b says HALF'); sys.exit('no file here')")): os.makedirs(os.path.join(t, n)); open(os.path.join(t, n, "g.py"), "w").write(f"import sys; print('{n} says KEEP'); {end}")
+            open(os.path.join(raw, "PRACTICE.txt"), "w").close(); said = io.StringIO(); runs = [(f"{n}/g.py", "--grade", f"{n}.txt", "", "") for n in "ab"]
+            with mock.patch.multiple(O, RUNS=runs, HERE=t, copy=lambda _: t, fill=lambda *_: None, deal=lambda *_: None, seasons=lambda *_: None, require_final=lambda *_: None), mock.patch.object(sys, "argv", ["x", "--practice", raw, out]), contextlib.redirect_stdout(said):
+                with self.assertRaises(SystemExit) as e: O.main()
+            self.assertEqual(str(e.exception), "stopped: b/g.py"); self.assertIn("a says KEEP", said.getvalue()); self.assertNotIn("b says KEEP", said.getvalue()); self.assertIn("no file here", said.getvalue()); self.assertEqual(os.listdir(os.path.join(out)), ["a_g.py.txt"])      # and what it left behind isn't filed as its printout
+
+    def test_an_answer_is_on_file_before_it_is_on_the_screen(self):
+        """(Jan 1 2027, Fable) draft_list's verdict was on the screen and out/jan.json written when its last step, the real drafts, stopped it: no mark of the read, so the next start would have read again. Every one-time test outside open_2024.py goes through season_final.tell"""
+        import ast, contextlib, io, types, season_final as SF
+        with tempfile.TemporaryDirectory() as d:
+            f = os.path.join(d, "o", "x.txt"); said = io.StringIO()
+            class Out(io.StringIO):
+                def write(s, t): assert open(f, encoding="utf-8").read() == "one\ntwo\n"; return said.write(t)
+            with contextlib.redirect_stdout(Out()): SF.tell(f, ["one", "two"])
+            self.assertEqual(said.getvalue(), "one\ntwo\n")
+        for f in ("draft_list/lab.py", "draft_list_v2/jan_oneqb.py", "rookie_prices/class2024.py", "short_career/january.py", "alpha_filter/january.py", "usage_moves/jan2026.py", "ros_start/lab.py", "trade_outlook/summer24.py",
+                  "range_fix2/lab.py", "j67_jan/j67.py", "ros_tags/leftover_count.py", "prospects_v3/january_exam.py", "prospects_v3/january_exam_pos.py", "jan_age/j3_missed_season.py", "next_year_price/freeze.py", "j33_rookie_order/lab.py", "j34_line_days/lab.py", "j7_lines_step/lab.py", "third_source/lab.py", "middle_weekly/lab.py"):      # the second line: Fable's next check, the same night, found three of these still saying it as they went
+            code = (BT / f).read_text(encoding="utf-8"); way = "once" if f.startswith(("j33", "j34", "j7_", "third", "middle")) else "tell"
+            self.assertEqual(sum(isinstance(n, ast.Call) and getattr(n.func, "id", "") == way for n in ast.walk(ast.parse(code))), 1, f)
+            for n in ast.walk(ast.parse(code)):      # and its say prints nothing in the real run: no print in it, or one behind a condition
+                if isinstance(n, ast.Assign) and isinstance(n.value, ast.Lambda) and getattr(n.targets[0], "id", "") == "say":
+                    free = [m for m in ast.walk(n.value) if isinstance(m, ast.Call) and getattr(m.func, "id", "") == "print"]; held = [m for b in ast.walk(n.value) if isinstance(b, ast.BoolOp) for m in b.values[1:]]; self.assertTrue(all(m in held for m in free), f)
+        # all of a printout or none, and a lab that prints as it goes
+        with tempfile.TemporaryDirectory() as d:
+            f = os.path.join(d, "x.txt"); said = io.StringIO()
+            with self.assertRaises(UnicodeEncodeError), contextlib.redirect_stdout(said): SF.tell(f, ["VERDICT: SHIP", "\ud800"])
+            self.assertEqual((said.getvalue(), os.path.exists(f)), ("", False))
+            with self.assertRaises(SystemExit), contextlib.redirect_stdout(said):
+                with SF.once(f, d): print("VERDICT: SHIP"); sys.exit("no file here")
+            self.assertEqual((said.getvalue(), os.path.exists(f)), ("", False))
+            with contextlib.redirect_stdout(said):
+                with SF.once(f, d): print("one"); print("two")
+            self.assertEqual((said.getvalue(), open(f, encoding="utf-8").read()), ("one\ntwo\n",) * 2)
+            for go in (lambda: SF.once(f, d).__enter__(), lambda: (os.remove(f), open(os.path.join(d, "PRACTICE.txt"), "w").close(), SF.once(f, d).__enter__())):
+                with self.assertRaises(SystemExit): go()
+        # a v3 exam whose second position stops: nothing said, nothing on file; whole, both; a made-up folder is never filed
+        V3 = str(BT / "prospects_v3"); sys.path.insert(0, V3); self.addCleanup(lambda: sys.path.remove(V3)); import january_exam_pos as XP; from unittest import mock
+        with tempfile.TemporaryDirectory() as d:
+            n = []; raw = types.SimpleNamespace(d=d, csv=lambda *a, **k: pd.DataFrame(dict(season_type=["REG"], week=[18]))); f = os.path.join(d, "exam.txt")
+            def score(pos, F, q, say=print, exam=True):
+                say(f"{pos} VERDICT"); n.append(pos)
+                if len(n) == 2: raise RuntimeError("the second position")
+            with mock.patch.multiple(XP, Raw=lambda _: raw, READ=f, score=score, points=lambda *a: {}, put_right=lambda pos, K, q, say=print: say("put right")), mock.patch.object(SF, "require_final", lambda *a, **k: None), mock.patch.object(sys, "argv", ["x", "grade", d]):
+                def go():
+                    out = io.StringIO()
+                    with contextlib.redirect_stdout(out): XP.main()
+                    return out.getvalue()
+                said = io.StringIO()
+                with self.assertRaises(RuntimeError), contextlib.redirect_stdout(said): XP.main()
+                self.assertEqual((said.getvalue(), os.path.exists(f)), ("", False)); self.assertEqual(go(), open(f, encoding="utf-8").read()); self.assertIn("VERDICT", open(f, encoding="utf-8").read())
+                with self.assertRaises(SystemExit): go()
+                os.remove(f); open(os.path.join(d, "PRACTICE.txt"), "w").close(); self.assertTrue(go().startswith("PRACTICE")); self.assertFalse(os.path.exists(f))
+        # the draft list's own run, its last step broken: nothing said, nothing written
+        sys.path.insert(0, str(BT / "draft_list")); self.addCleanup(lambda: sys.path.remove(str(BT / "draft_list"))); import importlib.util as U; s = U.spec_from_file_location("dl_lab", BT / "draft_list" / "lab.py"); L = U.module_from_spec(s); sys.modules["dl_lab"] = L; self.addCleanup(lambda: sys.modules.pop("dl_lab")); s.loader.exec_module(L); import jan, season_final
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "out")); keep = (jan.run, season_final.require_final, sys.argv); self.addCleanup(lambda: (setattr(jan, "run", keep[0]), setattr(season_final, "require_final", keep[1]), setattr(sys, "argv", keep[2]))); L.HERE = d; season_final.require_final = lambda *a, **k: None; sys.argv = ["lab.py", "--jan", d]
+            def broken(lab, raw, drafts, say): say("VERDICT: SHIP"); raise RuntimeError("the real drafts")
+            jan.run = broken; out = io.StringIO()
+            with contextlib.redirect_stdout(out), self.assertRaises(RuntimeError): L.main()
+            self.assertNotIn("VERDICT", out.getvalue()); self.assertEqual(os.listdir(os.path.join(d, "out")), [])
+            jan.run = lambda lab, raw, drafts, say: (say("VERDICT: SHIP"), dict(cls=2024, pairs={}))[1]
+            with contextlib.redirect_stdout(out): L.main()
+            self.assertIn("VERDICT", out.getvalue()); self.assertEqual(sorted(os.listdir(os.path.join(d, "out"))), ["jan.json", "jan.txt"])
+
+    def test_the_prices_test_looks_for_the_made_up_mark_in_both_folders(self):
+        import season_final as SF
+        with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
+            SF.read_once(os.path.join(a, "no.txt"), a, b); open(os.path.join(b, "PRACTICE.txt"), "w").close()
+            for q in ((a, b), (b, a)):
+                with self.assertRaises(SystemExit) as e: SF.read_once(os.path.join(a, "no.txt"), *q)
+                self.assertIn("holds made-up results", str(e.exception))
+        self.assertIn("read_once(OUT, a[2], folder)", (BT / "rookie_prices" / "class2024.py").read_text(encoding="utf-8"))
+
+    def test_the_middle_exam_takes_only_rows_that_say_they_are_real(self):
+        """(Jan 1 2027, Fable) J134's exam: marked rows, and rows with no word, stop it before it opens anything; real ones get past that, to data this empty home doesn't have"""
+        import subprocess
+        with tempfile.TemporaryDirectory() as t:
+            N = pd.DataFrame(dict(season=[2026], week=[16], ppr=[1.0]))
+            for nm, mark, why in (("marked", [True], "made-up results"), ("none", None, "no word on whether"), ("real", [False], "")):
+                f = os.path.join(t, nm + ".pkl"); (N if mark is None else N.assign(made_up=mark)).to_pickle(f)
+                r = subprocess.run([sys.executable, "-W", "ignore", str(BT / "middle_weekly" / "lab.py"), "--jan", f], capture_output=True, text=True, env={**os.environ, "HOME": t}); self.assertNotEqual(r.returncode, 0, nm); self.assertIn(why, r.stderr, nm); self.assertEqual(r.stdout, "", nm); self.assertEqual("Traceback" in r.stderr, nm == "real", nm)
+        self.assertFalse((BT / "middle_weekly" / "out" / "jan.txt").exists())
+
+    def test_the_three_graders_start_in_the_copy_open_2024_makes(self):
+        """(Dec 31, Fable) the copy lacked a file the live builders read since Dec 30, and all three stopped on their first line. Loads each in the copy; runs none"""
+        import open_2024 as O, subprocess
+        with tempfile.TemporaryDirectory() as t:
+            root = O.copy(t)
+            for f, *_ in O.RUNS:
+                r = subprocess.run([sys.executable, "-W", "ignore", "-c", f"import runpy, sys; sys.path.insert(0, '.'); runpy.run_path({os.path.basename(f)!r}, run_name='loaded')"], cwd=os.path.join(root, os.path.dirname(f)), capture_output=True, text=True); self.assertEqual(r.returncode, 0, f"{f}: {r.stderr[-400:]}")
+            os.remove(os.path.join(t, "scripts", "model_facts.py")); r = subprocess.run([sys.executable, "-W", "ignore", "-c", "import runpy; runpy.run_path('january24.py', run_name='loaded')"], cwd=os.path.join(root, "rookies_v2"), capture_output=True, text=True); self.assertNotEqual(r.returncode, 0)
+
+    def test_each_grader_is_read_once_and_a_stop_loses_nothing(self):
+        """(Dec 31, Fable) one of the three stopping left the other two read and the start shut; run by hand after the refit each would have written a second answer over its first. Three small graders in place of the real ones"""
+        import contextlib, io, open_2024 as O, season_final as SF
+        body = "import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')); from season_final import opened, read_once; opened(); read_once('out.txt')\nif os.path.exists('BREAK'): sys.exit('broken')\nopen('out.txt', 'w').write(os.path.basename(os.getcwd())); print('graded')\n"
+        with tempfile.TemporaryDirectory() as t, tempfile.TemporaryDirectory() as raw:
+            here = os.path.join(t, "scripts", "backtests"); [os.makedirs(os.path.join(here, d)) for d in "abc"]; [open(os.path.join(here, d, "g.py"), "w").write(body) for d in "abc"]; open(os.path.join(here, "b", "BREAK"), "w").close(); import shutil; shutil.copy(SF.__file__, here)
+            keep = {n: getattr(O, n) for n in ("HERE", "RUNS", "require_final", "seasons", "compare", "fill", "copy")}; self.addCleanup(lambda: [setattr(O, n, v) for n, v in keep.items()]); old = sys.argv; self.addCleanup(lambda: setattr(sys, "argv", old)); say = io.StringIO()
+            O.HERE, O.RUNS = here, [(f"{d}/g.py", "--grade", "out.txt", "lock", d) for d in "abc"]; O.require_final = O.compare = O.fill = lambda *a: None; O.seasons = lambda raw: {}; O.copy = lambda s: shutil.copytree(here, os.path.join(s, "x")); sys.argv = ["open_2024.py", raw]
+            have = lambda: [d for d in "abc" if os.path.exists(os.path.join(here, d, "out.txt"))]
+            with contextlib.redirect_stdout(say):
+                with self.assertRaises(SystemExit) as e: O.main()
+                self.assertEqual((str(e.exception), have()), ("stopped: b/g.py", ["a", "c"])); open(os.path.join(here, "a", "out.txt"), "w").write("first read"); os.remove(os.path.join(here, "b", "BREAK")); O.main(); self.assertEqual(have(), ["a", "b", "c"]); self.assertEqual(open(os.path.join(here, "a", "out.txt")).read(), "first read")
+                with self.assertRaises(SystemExit) as e: O.main()
+            self.assertIn("read already", str(e.exception)); self.assertIn("not run again: a/g.py, c/g.py", say.getvalue())
+            r = lambda env: __import__("subprocess").run([sys.executable, "g.py"], cwd=os.path.join(here, "a"), capture_output=True, text=True, env={**os.environ, **env}); self.assertIn("run open_2024.py RAW", r({"OPEN_2024": ""}).stderr); self.assertIn("read already", r({"OPEN_2024": "1"}).stderr)
+            with self.assertRaises(SystemExit): open(os.path.join(raw, "PRACTICE.txt"), "w").close(); SF.read_once(os.path.join(raw, "no.txt"), raw)
+
+    def test_every_one_time_test_asks_before_it_writes(self):
+        """the three behind open_2024.py and the two draft-list reads call read_once with the printout refit.py looks for"""
+        sys.path.insert(0, str(BT / ".." / "predraft")); import seasons as D
+        for f, o in (("p2_average/january24.py", "january24.txt"), ("year2_price/fresh.py", "fresh24.txt"), ("rookies_v2/january24.py", "january24.txt"), ("draft_list/lab.py", "jan.txt"), ("draft_list_v2/jan_oneqb.py", "jan_oneqb.txt")):
+            s = (BT / f).read_text(encoding="utf-8"); self.assertRegex(s, r"read_once\(os\.path\.join\(HERE, [^)]*\"" + o.replace(".", r"\.")); self.assertTrue([x for x in D.READ[2024] if x.startswith(f.split("/")[0] + "/") and x.endswith("/" + o)], f)
+
+    def test_made_rows_have_to_reach_week_18(self):
+        Z = pd.DataFrame([dict(season=s, week=w) for s in (2025, 2026) for w in range(1, 19) for _ in range(10)]); g = pd.DataFrame([dict(game_type="REG", season=2026, week=w, home_team="A", away_team="B", home_score=3.0) for w in range(1, 19)]); t = lambda z: guard.thin(z, "x", g); self.assertEqual(t(Z), "")
+        self.assertIn("Week 16, 17, 18:", t(Z[(Z.season < 2026) | (Z.week < 16)])); self.assertIn("Week 7:", t(Z.drop(Z[(Z.season == 2026) & (Z.week == 7)].index[:7]))); self.assertIn("Week 1, 2, 3", t(Z[Z.season < 2026])); self.assertIn("Week 16, 17, 18:", guard.thin(Z[Z.week < 16], "x", g[g.week <= 18]))
 
     def test_every_lab_stops_before_the_season_is_final(self):
         with tempfile.TemporaryDirectory() as d:
@@ -184,7 +374,10 @@ class EndToEnd(unittest.TestCase):
         return b.getvalue()
 
     def final(self, d):
-        g = LineDays().games((2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026), 8); g["game_id"] = [f"x{i}" for i in range(len(g))]; g["home_score"], g["location"] = 20.0, "Home"; p = os.path.join(d, "games.csv"); g.to_csv(p, index=False); return g, p
+        open(os.path.join(d, "PRACTICE.txt"), "w").close()      # a short made-up schedule
+        g = LineDays().games((2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026), 8); g["game_id"] = [f"x{i}" for i in range(len(g))]; g["home_score"], g["location"] = 20.0, "Home"; p = os.path.join(d, "games.csv"); g.to_csv(p, index=False); z = pd.DataFrame(sorted(guard.played(g.assign(game_type="REG"))), columns=["team", "week"])
+        for f in guard.BUILD: z.rename(columns={"team": guard.FILES.get(f, "team")}).to_csv(os.path.join(d, f"{f}_2026.csv"), index=False)      # the season's files, whole
+        self.whole = z; return g, p
 
     def test_j39(self):
         with tempfile.TemporaryDirectory() as d:
@@ -213,13 +406,20 @@ class EndToEnd(unittest.TestCase):
             for y in range(2015, 2024):
                 for n in range(1, 61): picks.append((y, n * 4, ["WR", "RB", "QB", "TE"][n % 4], f"g{y}-{n}", f"P {y} {n}")); ids.append((y * 100 + n, f"g{y}-{n}", y, ["WR", "RB", "QB", "TE"][n % 4]))
             pd.DataFrame(picks, columns=["season", "pick", "position", "gsis_id", "pfr_player_name"]).to_csv(os.path.join(d, "draft_picks.csv"), index=False); pd.DataFrame(ids, columns=["sleeper_id", "gsis_id", "draft_year", "position"]).to_csv(os.path.join(d, "ids.csv"), index=False)
-            for y in range(2015, 2027): pd.DataFrame([(q[3], y, w, "REG", max(0, 22 - q[1] / 14 + r.normal(0, 3)), 3, 1) for q in picks if q[0] <= y for w in range(1, 10)], columns=["player_id", "season", "week", "season_type", "fantasy_points_ppr", "receptions", "passing_tds"]).to_csv(os.path.join(d, f"stats_player_week_{y}.csv"), index=False)
+            for y in range(2015, 2027): pd.DataFrame([(q[3], y, w, "REG", max(0, 22 - q[1] / 14 + r.normal(0, 3)), 3, 1) for q in picks if q[0] <= y for w in range(1, 10)], columns=["player_id", "season", "week", "season_type", "fantasy_points_ppr", "receptions", "passing_tds"]).pipe(lambda w: pd.concat([w, self.whole.assign(player_id="none", season=y, season_type="REG")])).to_csv(os.path.join(d, f"stats_player_week_{y}.csv"), index=False)
             dr = [dict(lg=i, season=2023, teams=12, sf=True, tep=1.0, day=4.0, picks=[[k + 1, str(202300 + n), "", False] for k, n in enumerate(sorted(range(1, 61), key=lambda n: -n + r.normal(0, 2))[:48])]) for i in range(25)]
             f = os.path.join(d, "drafts.json"); json.dump(dict(drafts=dr), open(f, "w")); real = L33.step0; L33.step0 = lambda raw: None   # step 0 compares with the live file: it has its own run
-            try: t = self.out(lambda: L33.build(d, f, os.path.join(d, "ids.csv"), os.path.join(d, "o")))
-            finally: L33.step0 = real
+            whole = lambda: L33.built(d, f, os.path.join(d, "ids.csv"), os.path.join(d, "o"), os.path.join(d, "build.txt")); table = os.path.join(d, "o", "pick-odds.json"); counts = L33.real_orders; import season_final as SF; made = SF.made
+            try:
+                with self.assertRaises(SystemExit) as e: self.out(whole)
+                self.assertIn("made-up results", str(e.exception)); SF.made = lambda raw: False      # from here as on real ones
+                n = []; L33.real_orders = lambda *a, **k: (n.append(1), sys.exit("stopped near its end") if k else counts(*a, **k))[1]      # the last thing it reads is the leagues without a TE premium
+                with self.assertRaises(SystemExit): self.out(whole)
+                self.assertFalse(os.path.exists(table)); self.assertFalse(os.path.exists(os.path.join(d, "build.txt"))); L33.real_orders = counts; t = self.out(whole)      # a stop leaves no table under its own name, and no mark: it can be run again
+                with self.assertRaises(SystemExit): self.out(whole)
+            finally: L33.step0 = real; L33.real_orders = counts; SF.made = made
             self.assertIn("sf: classes with a real order [2023]", t); self.assertIn("all in real-order classes: True", t); self.assertRegex(t, r"players who change group: [1-9]"); self.assertIn("1qb: classes with a real order []", t); self.assertIn("  *", t); self.assertIn("Nothing live was changed", t)
-            new = json.load(open(os.path.join(d, "o", "pick-odds.json"))); self.assertEqual(len(new["sf"]), 8)
+            new = json.load(open(table)); self.assertEqual(len(new["sf"]), 8); self.assertEqual(open(os.path.join(d, "build.txt"), encoding="utf-8").read(), t)
 
 
 if __name__ == "__main__":

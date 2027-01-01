@@ -1,0 +1,11 @@
+224496 player-games
+rush_yds scale 2021-24 2.13 n 311 | 2013-20 2.263
+  RB rush_yds 2025 n 74  Normal bias -5.55 rmse 7.79 | sqrt bias -1.51 rmse 5.67 | mean-median +5.18
+  RB rush_yds 2013-20 n 605  Normal bias -5.11 rmse 7.04 | sqrt bias -1.02 rmse 4.94 | mean-median +5.17
+rec_yds scale 2021-24 2.304 n 1004 | 2013-20 2.326
+  WR rec_yds 2025 n 127  Normal bias -5.13 rmse 6.64 | sqrt bias -0.38 rmse 4.24 | mean-median +5.08
+  WR rec_yds 2013-20 n 990  Normal bias -5.25 rmse 7.18 | sqrt bias -0.45 rmse 4.94 | mean-median +5.10
+  TE rec_yds 2025 n 66  Normal bias -4.01 rmse 5.18 | sqrt bias +0.71 rmse 3.37 | mean-median +3.35
+  TE rec_yds 2013-20 n 468  Normal bias -4.24 rmse 5.62 | sqrt bias +0.52 rmse 3.72 | mean-median +4.03
+  RB rec_yds 2025 n 53  Normal bias -4.35 rmse 5.10 | sqrt bias +0.27 rmse 2.73 | mean-median +4.64
+  RB rec_yds 2013-20 n 448  Normal bias -4.14 rmse 5.24 | sqrt bias +0.56 rmse 3.28 | mean-median +4.03

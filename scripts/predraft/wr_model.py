@@ -2,7 +2,7 @@
 
 Model: L2 logistic (C=0.2) on three inputs, refit from settled classes on every run:
   log_rank       log(WR rank in his draft class + 2)
-  early_declare  3 or fewer college seasons with 6+ games, or under 21.5 at the draft
+  early_declare  3 or fewer college seasons, at any school, with a catch or a carry in them (mended.college_seasons), or under 21.5 at the draft
   early_breakout breakout age <= 20.0 (first 6+ game season with 20%+ of team receiving yards; none = 21.5)
 Targets: 14+ PPG season (up) and 12+ PPG season (safe), from data/predraft_dataset.csv (Hit Rates sheet, nflverse fallback).
 Settled classes get leave-one-draft-class-out odds (out-of-sample); later classes the full-pool fit.
@@ -21,14 +21,18 @@ from datetime import date
 import numpy as np
 import pandas as pd
 from sklearn.linear_model import LogisticRegression
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import mended, seasons  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 P = lambda *a: os.path.join(ROOT, *a)
 CACHE = os.environ.get("WRM_CACHE", P(".cache", "cfb"))
 SDV = "https://github.com/sportsdataverse/sportsdataverse-data/releases/download"
 # tier cuts 70 / 40 / 20 / 10: NUMBERS.md N53, no source (R30)
-TIERS = [dict(name="Blue Chip", min=70, max=100), dict(name="Cornerstone", min=40, max=70), dict(name="Contributor", min=20, max=40),
-         dict(name="Upside", min=10, max=20), dict(name="Longshot", min=0, max=10)]
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import model_facts   # noqa: E402  (the marks and tier lines, from model-facts.js: this model's own set, "one", whatever the pages go by)
+TIERS = model_facts.tiers("one", "prospect", "WR")
+_F = model_facts.facts("one", "prospect")["WR"]
 COLS = ["log_rank", "early_declare", "eb"]
 FIELDS = ["n", "yr", "pk", "rd", "rk", "ed", "bo", "eb", "p14", "p12", "tier", "b2s", "up", "safe", "oof", "bsp", "st", "bd", "sc", "sc6", "ht", "wt"]
 NFLV = "https://github.com/nflverse/nflverse-data/releases/download"
@@ -123,9 +127,10 @@ def current_class(season, names):
     U = U.merge(tot, on=["season", "pos_team_id"])
     U["nk"] = U.player_name.map(norm)
     # Breakout Score inputs
-    PB, TB, SC = [], [], []
+    PB, TB, SC, ALL = [], [], [], []
     for y in yrs:
         p = csv("espn_cfb_player_box", "player_box", y)
+        ALL.append(p[[c for c in ("athlete_id", "team_id", "game_id", "season", "category", "receptions", "rushingAttempts", "puntReturns", "kickReturns") if c in p]])
         PB.append(p[p.category.isin(["receiving"])][["athlete_id", "team_id", "game_id", "season", "receivingYards"]])
         TB.append(csv("espn_cfb_team_box", "team_box", y)[["completionAttempts", "team_id", "game_id", "season"]])
         SC.append(csv("espn_cfb_schedules", "cfb_schedule", y)[["game_id", "season", "home_id", "away_id", "home_score", "away_score", "neutral_site"]])
@@ -134,7 +139,7 @@ def current_class(season, names):
     TB["att"] = pd.to_numeric(TB.completionAttempts.astype(str).str.split("/").str[1], errors="coerce")
     tg = TB.groupby(["season", "team_id"]).agg(t_games=("game_id", "nunique"), t_att=("att", "sum")).reset_index()
     pg = PB.groupby(["season", "athlete_id", "team_id"]).agg(games=("game_id", "nunique"), ry=("receivingYards", "sum")).reset_index().merge(tg, on=["season", "team_id"])
-    sos = schedule_ratings(SC)
+    sos = schedule_ratings(SC); played = mended.college_seasons(pd.concat(ALL), TB)      # (J107) not `six`: that drops a quiet year and a first school
     out = {}
     for nm in names:
         g = U[U.nk == norm(nm)]
@@ -151,7 +156,7 @@ def current_class(season, names):
         for r in six.itertuples():
             if r.t_rec and (r.receiving_yards or 0) / r.t_rec >= 0.20:
                 bo = age(r.season); break
-        nseas = six.season.nunique()
+        nseas = sum(i == pid for i, _ in played) or None
         q = pg[(pg.athlete_id == pid) & (pg.games >= 6) & (pg.t_att > 0)]
         bs = None
         if len(q):
@@ -223,7 +228,7 @@ def main():
         U[col] = m.predict_proba((U[COLS].values - mu) / sd)[:, 1] * 100
         model[t] = dict(coef=np.round(m.coef_[0], 4).tolist(), intercept=round(float(m.intercept_[0]), 4))
         model["mu"], model["sd"] = np.round(mu, 4).tolist(), np.round(sd, 4).tolist()
-    lcs = date.today().year - (1 if date.today().month >= 3 else 2)   # last completed NFL season
+    lcs = seasons.last_finished(date.today())   # last completed NFL season
     SC = season_counts(2011, lcs)
     for D in (S, U):
         full = [SC.get(g, [0] * 10) if isinstance(g, str) else [0] * 10 for g in D.gsis]
@@ -249,6 +254,7 @@ def main():
     out = dict(version=f"wr-v2 {date.today().isoformat()}", lcs=int(lcs),   # last finished NFL season, as qb_model.py writes (Dec 14, Gemini): the pages read it, not a guess from the rows
                model=dict(cols=["log_rank", "early_declare", "early_breakout"], **model, note="L2 logistic C=0.2; early_breakout = breakout age <= 20.0 (missing = 21.5); refit from settled classes on every run"),
                current=dict(season=C, phase=phase, board=board.get("updated"), source=board.get("source")),
+               head=_F["hit"], second=_F["second"], marks=_F["marks"], b2m=_F["b2m"], last_b2s=last_b2s,   # (Dec 31) as the other three files say them: a page needn't be told elsewhere
                tiers=TIERS, fields=FIELDS, rows=rows)
     new = json.dumps(out, separators=(",", ":"), allow_nan=False)
     f = P("data", "predraft-wr.json")

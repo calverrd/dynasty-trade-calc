@@ -6,11 +6,11 @@ looked at). What it can't see: a new file that reaches a shared one by an addres
 
 | File | What it does |
 | --- | --- |
-| `move_in.py REPO REF` | makes `redraft/` new from the version named, with every edit that needs, and its five workflow files. `--selftest`: sixteen checks on it |
+| `move_in.py REPO REF` | makes `redraft/` new from the version named, with every edit that needs, and its five workflow files. `--selftest`: 44 checks on it |
 | `add/where.mjs` | goes along as `redraft/where.mjs`: where a file lies, for everything outside a browser |
 | `add/workflows/` | the folder's jobs, written for this repo's clock |
 | `numbers.py` | the folder's hand-set numbers with the words beside them, for their rows in NUMBERS.md |
-| `../../tests/site/check_shared.mjs` | the 23 fields the folder reads from the six shared files, and every column of a finished season: still there, by name. In the daily redraft job, the daily site checks and on a push |
+| `../../tests/site/check_shared.mjs` | the 24 fields the folder reads from the six shared files, and every column of a finished season: still there, by name. In the daily redraft job, the daily site checks and on a push |
 | `../../tests/site/test_redraft_build.py` | the folder's daily build asks FantasyCalc at most every three hours, whatever starts it |
 | `../../tests/site/check_redraft.mjs` | serves the whole repo and opens every tab: each file asked for is there, in its place, and exists once |
 
@@ -50,7 +50,7 @@ The owner, Dec 30: "the ui will need to be update to obsidian glass, just replac
 - **Light or dark** follows the dynasty pages' own switch, or the device when that says "system". Until now these pages were always light. That is my recommendation; the redraft site's January list calls dark mode the owner's pick.
 - `add/check_look.mjs` (its own job in `redraft-checks.yml`): 17 views, light and dark, 390 and 1280, and dark at 360. Every word at 4.5 to 1 (3 to 1 if it's big), nothing wider than the screen, orange only on a button that
   does something, the picked one lit, the switch heard by an open page and the page in its frame. Since Jan 1 also: with the look on, the same words are there as without it, in the same green, red, amber or violet, and what is
-  yours has its orange ring or row (your own card on the Keepers tab and your match on This week had lost theirs; mended). Fourteen breaks on purpose, each caught.
+  yours has its orange ring or row (your own card on the Keepers tab and your match on This week had lost theirs; mended). 22 breaks on purpose, each caught.
 - **No word moved:** 2,505 views in 139 cases have the same words before and after the look, and the Pre-Season tab's 136 differ only by the guide's shorter page (4 of them read on the same version: the same).
 - Mended on the way: with "Last 4 games" open the Weekly Report was 16 pixels wider than a 360 pixel phone, before the look too.
 - **Safari's engine has drawn it (Dec 31, WebKit 27.2 on a Mac):** `check_look.mjs` with `ENGINE=webkit` passes at 390 dark and light and at 1280 light. It found one thing: a plain drop-down menu there is 22 pixels high whatever height it is
@@ -58,6 +58,19 @@ The owner, Dec 30: "the ui will need to be update to obsidian glass, just replac
 - **The owner, Dec 31: "I like the new redraft glass".** It stays, and is part of `one-site` from here on.
 - **New since then (Dec 31):** the Keepers tab and the Trade Calc's Keeper side (`redraft/docs/reports/keeper-calc.md`), so those two do have new words. The check found the kicker's and the defense's marks drawn as tall ovals on the Keepers tab; mended.
 - **Read by Fable on Jan 1 2027** (check 32): two faults its check missed are caught now. Not read by Fable: `check_moments`, Safari's engine and the frames' colours.
+
+## One rest-of-season number (branch `one-engine`, Jan 1 2027)
+
+The owner, Jan 1, on the experts' rest-of-season ranks: "Use the experts rest of season ranks but keep them private in the repo."
+
+- Both sites read `redraft/data/projections_ros.json`, made every morning by `redraft/scripts/proj/build_ros.py`. The dynasty page's own Tuesday build and `data/ros.json` are gone. `scripts/proj/ros_model.py` and `ros_coef.json`
+  stay: the labs run on them.
+- **The ranks are never saved.** They are downloaded into a temporary folder and go with it. `redraft/tests/proj/check_ros_output.py` runs before the daily commit and refuses the file if it holds any field that isn't on its list.
+- New in the file, for the dynasty page: `well` (his chance with no tag), `miss` (games in a row missed), `tag` and `old` (the tag the number was made with, and whether it is about a game already played), and `returns` (how often
+  ruled-out and IR players were back, by game).
+- Two mends the dynasty build had and this one didn't came over with it: a man who changed teams (J30), and the steadier chance to play (J31). Against the morning's own file they move the chance to play by 1.5 points on average, 12.2 at most.
+- **Order on the day:** the 2.0 switch, the move-in, then `one-engine`, then the daily redraft job **right away**: the page needs the new fields, and the move-in puts the old address's file in. Without them the Cheat Sheet says the
+  rest-of-season numbers aren't available.
 
 ## Still to do on the day
 

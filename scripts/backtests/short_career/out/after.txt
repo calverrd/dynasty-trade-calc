@@ -1,0 +1,49 @@
+every mark -0.0024; without the three who gain most -0.0016; 14+ -0.0064, without its three -0.0050
+by mark: 4+ -0.0008 6+ -0.0010 8+ -0.0023 10+ -0.0023 12+ -0.0042 14+ -0.0064 16+ -0.0030 18+ -0.0014 20+ -0.0004
+hits and misses in the right order (AUC, 14+): 0.8219 -> 0.8364; hits among the first 39 by odds: 15 -> 15
+short career yes: the site's count 264, 13% hit; the right count 216, 16% hit
+short career no: the site's count 150, 3% hit; the right count 198, 2% hit
+  Round 1: 4 change, 0 hit; the tab said 21%, the right count 22%
+  Rounds 2-3: 14 change, 0 hit; the tab said 13%, the right count 5%
+  Day 3: 40 change, 0 hit; the tab said 4%, the right count 2%
+
+2024-2027, odds only, no result read: 136 receivers, 35 counts change, 38 change tier
+  yr  pick                  name  odds_site  odds_right   tier_site  tier_right
+2024   9.0           Rome Odunze       26.3         9.0 Cornerstone      Upside
+2024  33.0          Keon Coleman       18.9        20.8 Contributor Cornerstone
+2024  37.0          Ja'Lynn Polk        9.9        11.3      Upside Contributor
+2024  52.0       Adonai Mitchell        9.0        10.3      Upside Contributor
+2024  84.0          Roman Wilson        6.9         2.2      Upside    Longshot
+2024  92.0        Jalen McMillan        6.4         2.1      Upside    Longshot
+2024 102.0         Troy Franklin        8.9        10.5      Upside Contributor
+2024 113.0       Devontez Walker        4.9         6.0    Longshot      Upside
+2025  19.0          Emeka Egbuka       37.2        13.9   Blue Chip Contributor
+2025  34.0        Jayden Higgins       18.5        20.0 Contributor Cornerstone
+2025  55.0            Tre Harris       13.9         4.5 Contributor    Longshot
+2025  58.0             Jack Bech       12.3         4.0 Contributor    Longshot
+2025  70.0          Isaac TeSlaa        9.9        11.3      Upside Contributor
+2025  74.0            Pat Bryant        9.0         2.9      Upside    Longshot
+2025  87.0       Savion Williams        7.5         2.4      Upside    Longshot
+2025 102.0            Tai Felton        6.9         2.2      Upside    Longshot
+2025 110.0           Arian Smith        5.6         1.8      Upside    Longshot
+2025 133.0          Jalen Royals        4.9         6.0    Longshot      Upside
+2025 136.0         Elic Ayomanor        4.6         5.6    Longshot      Upside
+2026  30.0           Omar Cooper       18.5         6.1 Contributor      Upside
+2026  33.0    De'Zhaun Stribling       15.9         5.2 Contributor      Upside
+2026  47.0        Germie Bernard       12.3         4.0 Contributor    Longshot
+2026  71.0      Antonio Williams       11.0         3.5 Contributor    Longshot
+2026  74.0        Malachi Fields        9.9         3.2      Upside    Longshot
+2026  75.0         Caleb Douglas        9.0        10.3      Upside Contributor
+2026  83.0     Chris Brazzell II       11.0         3.6 Contributor    Longshot
+2026  89.0         Zavion Thomas        9.5         3.1      Upside    Longshot
+2026 105.0       Brenen Thompson        5.2         1.7      Upside    Longshot
+2026 115.0        Elijah Sarratt        4.9         6.0    Longshot      Upside
+2026 121.0          Kaden Wetjen        4.6         5.6    Longshot      Upside
+2026 136.0           Bryce Lance        4.1         5.1    Longshot      Upside
+2026 190.0          Barion Brown        5.0         1.7      Upside    Longshot
+2027  30.0        Jackson Harris       18.5        20.0 Contributor Cornerstone
+2027  53.0 Ryan Coleman-Williams       18.9        20.8 Contributor Cornerstone
+2027  65.0       Deuce Alexander        9.9        11.3      Upside Contributor
+2027 132.0          Braden Pegan        4.9         6.0    Longshot      Upside
+2027 149.0          Collin Dixon        4.1         5.1    Longshot      Upside
+2027 219.0        Tre Richardson        4.3         5.4    Longshot      Upside

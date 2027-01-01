@@ -1,0 +1,36 @@
+p2_refine/recheck.py --selftest (scrambled results, as lab.py --selftest left them): a second count, classes 2011-2023 (13 classes), each held out; main at 0b3022bd5b
+
+WR: the tab's error at 14+ 0.3163; all marks 0.4006 (lab.py 0.4006)
+  prod        here +0.0019   lab.py +0.0019   apart 0.00002
+  seasons     here -0.0015   lab.py -0.0015   apart 0.00001
+  tm2         here +0.0018   lab.py +0.0018   apart 0.00001
+  all_in      here +0.0022   lab.py +0.0022   apart 0.00002
+  ds          here -0.0003   lab.py -0.0003   apart 0.00000
+
+RB: the tab's error at 14+ 0.3891; all marks 0.4591 (lab.py 0.4591)
+  wyd         here +0.0014   lab.py +0.0014   apart 0.00001
+  td          here +0.0016   lab.py +0.0016   apart 0.00001
+  mates       here +0.0015   lab.py +0.0015   apart 0.00001
+  ed          here -0.0005   lab.py -0.0005   apart 0.00000
+  hs          here +0.0011   lab.py +0.0011   apart 0.00000
+  all_in      here +0.0034   lab.py +0.0034   apart 0.00002
+  ds          here -0.0000   lab.py -0.0000   apart 0.00000
+  logit       here -0.0013   lab.py -0.0013   apart 0.00002
+
+TE: the tab's error at 12+ 0.2915; all marks 0.3617 (lab.py 0.3617)
+  ryd         here +0.0002   lab.py +0.0002   apart 0.00001
+  prog        here +0.0035   lab.py +0.0035   apart 0.00001
+  ed          here +0.0022   lab.py +0.0022   apart 0.00000
+  hs          here +0.0009   lab.py +0.0009   apart 0.00001
+  all_in      here +0.0066   lab.py +0.0066   apart 0.00001
+  ds          here +0.0002   lab.py +0.0001   apart 0.00001
+  ys_un       here +0.0004   lab.py +0.0004   apart 0.00001
+  ys_cap      here +0.0012   lab.py +0.0012   apart 0.00001
+
+QB: the tab's error at 20+ 0.5163; all marks 0.5082 (lab.py 0.5082)
+  starts      here +0.0198   lab.py +0.0198   apart 0.00001
+  cmp_starts  here +0.0257   lab.py +0.0257   apart 0.00001
+  hs          here -0.0136   lab.py -0.0136   apart 0.00001
+  all_in      here +0.0107   lab.py +0.0107   apart 0.00000
+
+all within 0.0005; largest gap in an all-marks difference 0.00002

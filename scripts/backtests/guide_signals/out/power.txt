@@ -1,0 +1,13 @@
+J90, Dec 30 2026, before the run, after Fable's mends (lab.py --power). Dealt signs with an effect of a known size put in. "Those": the rules on the error or the correlation (looks 1 and 2: rules 1 and 2, look 1 also 5). A look passes only by every rule.
+look 1 busts, 0 log-odds a standard deviation of one sign: 0% pass those, 0% every rule, average +0.0009 (60 tries)
+look 1 busts, 0.2 log-odds a standard deviation of one sign: 8% pass those, 8% every rule, average -0.0013 (60 tries)
+look 1 busts, 0.3 log-odds a standard deviation of one sign: 32% pass those, 27% every rule, average -0.0040 (60 tries)
+look 1 busts, 0.4 log-odds a standard deviation of one sign: 62% pass those, 55% every rule, average -0.0078 (60 tries)
+look 2 targets, 0 points a week a standard deviation of one signal: 0% pass those, 0% every rule, average -0.0115 (60 tries)
+look 2 targets, 0.4 points a week a standard deviation of one signal: 15% pass those, 13% every rule, average +0.0134 (60 tries)
+look 2 targets, 0.7 points a week a standard deviation of one signal: 72% pass those, 72% every rule, average +0.0551 (60 tries)
+look 2 targets, 1.0 points a week a standard deviation of one signal: 88% pass those, 88% every rule, average +0.1054 (60 tries)
+look 3 summer, 0 points a week a standard deviation of the rise: 6% pass those, 6% every rule, average +0.0032 (180 tries)
+look 3 summer, 0.2 points a week a standard deviation of the rise: 57% pass those, 57% every rule, average +0.0756 (180 tries)
+look 3 summer, 0.3 points a week a standard deviation of the rise: 83% pass those, 83% every rule, average +0.1115 (180 tries)
+look 3 summer, 0.5 points a week a standard deviation of the rise: 99% pass those, 99% every rule, average +0.1817 (180 tries)

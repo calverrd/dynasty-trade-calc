@@ -1,0 +1,6 @@
+stamp: plan sos_left/PLAN.md sha256 20f4c3f56e2f, commit c6121a53 at 2027-01-01T05:04:30-06:00; script sha256 17a4454187a7; run started 2027-01-01T05:04:31-06:00
+55336 team-weeks of 1179 leagues, 298731 pairs, seasons 2021:229 2022:231 2023:239 2024:232 2025:248, after Weeks 6 8 10 12, 5.0 games left on average
+harder schedule called right in 100: points so far (today) 63.9, the odds' number 64.3, the lineup alone 63.6
+B over today +0.37 [+0.22, +0.53]; by season 2021 +0.33 2022 +0.14 2023 +0.28 2024 +0.37 2025 +0.73
+off by, points a game: today 11.34, the odds' number 11.35, the lineup alone 11.51, every schedule alike 12.85
+(a) range above 0, (b) 4 of 5 seasons, (c) off by less: [True, np.True_, False] -> no pass

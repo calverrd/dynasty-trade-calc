@@ -1,0 +1,11 @@
+
+## deep pool (the owner's leagues): 1792 player-weeks, 367 players, 2022-2025 Weeks 4-17; ours on file for 61% of rows
+  blend against last-4 usage: 4.94 -> 5.35 (+0.42, 90% -0.00 to +0.78), better in 3 of 4 seasons | RB 4.39 -> 5.09; WR 5.09 -> 5.36; TE 4.88 -> 5.39
+  blend against Sleeper alone: 5.27 -> 5.35 (+0.08, 90% -0.09 to +0.25), better in 2 of 4 seasons | RB 5.02 -> 5.09; WR 5.23 -> 5.36; TE 5.36 -> 5.39
+  runs high (+) or low (-): ours +0.19, Sleeper -1.07, blend -0.60; on the blend's top 3 -0.19
+  F1 DOES NOT HOLD on the real blend
+
+## pool A (shallower leagues): 5373 player-weeks, 594 players, 2022-2025 Weeks 4-17; ours on file for 75% of rows
+  blend against last-4 usage: 8.12 -> 9.27 (+1.15, 90% +0.72 to +1.59), better in 4 of 4 seasons | QB 15.77 -> 15.33; RB 6.23 -> 7.96; WR 8.46 -> 9.66; TE 7.90 -> 8.78
+  blend against Sleeper alone: 9.40 -> 9.27 (-0.13, 90% -0.31 to +0.06), better in 1 of 4 seasons | QB 17.15 -> 15.33; RB 7.76 -> 7.96; WR 9.62 -> 9.66; TE 9.01 -> 8.78
+  runs high (+) or low (-): ours +0.20, Sleeper -0.80, blend -0.47; on the blend's top 3 -0.36

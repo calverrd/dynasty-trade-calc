@@ -1,0 +1,74 @@
+J129. Drafted players, classes 2011-2023: 1019 (WR 414, RB 272, TE 183, QB 150); results: best two of Years 1-3 averaged (QB best one)
+Breakout Score rebuilt from the box scores: 386 of 414 receivers, rank correlation with the site's own 0.997
+places moved, of 100, by another credit: 0.0: 12.2, 0.055: 7.3, 0.3: 6.8
+
+PART A. Counts. By the conference of his last college season
+  SEC                    drafted  218  median pick   106  hits  31 = 14.2%   the pick alone says  32.4   2.0 says  32.7   points a game against 2.0's projection -0.37 [90% -0.79, +0.07]
+  Big Ten                drafted  140  median pick   130  hits  22 = 15.7%   the pick alone says  16.6   2.0 says  16.4   points a game against 2.0's projection +0.34 [90% -0.15, +0.78]
+  ACC                    drafted  131  median pick   135  hits  15 = 11.5%   the pick alone says  15.9   2.0 says  16.6   points a game against 2.0's projection +0.27 [90% -0.42, +1.06]
+  Big 12                 drafted  104  median pick   112  hits  15 = 14.4%   the pick alone says  14.5   2.0 says  13.7   points a game against 2.0's projection -0.17 [90% -0.93, +0.70]
+  Pac-12                 drafted  128  median pick   122  hits  14 = 10.9%   the pick alone says  15.8   2.0 says  16.0   points a game against 2.0's projection -0.09 [90% -0.45, +0.30]
+  Big East               drafted   14  median pick   126  hits   1 =  7.1%   the pick alone says   1.2   2.0 says   1.5   points a game against 2.0's projection -1.85 [90% +nan, +nan]
+  Notre Dame             drafted   22  median pick    92  hits   2 =  9.1%   the pick alone says   2.5   2.0 says   2.4   points a game against 2.0's projection +0.11 [90% -1.35, +1.97]
+  other FBS              drafted  199  median pick   142  hits  13 =  6.5%   the pick alone says  15.4   2.0 says  15.9   points a game against 2.0's projection +0.20 [90% -0.31, +0.67]
+  below FBS              drafted   63  median pick   168  hits   6 =  9.5%   the pick alone says   4.5   2.0 says   3.5   points a game against 2.0's projection +0.10 [90% -0.92, +0.92]
+  all                    drafted 1019  median pick   127  hits 119 = 11.7%   the pick alone says 119.0   2.0 says 118.6   points a game against 2.0's projection -0.00 [90% -0.26, +0.23]
+ WR
+  SEC                    drafted   88  median pick    80  hits  14 = 15.9%   the pick alone says  11.0   2.0 says  11.6   points a game against 2.0's projection +0.32 [90% -0.61, +1.20]
+  other big              drafted  212  median pick   119  hits  18 =  8.5%   the pick alone says  21.4   2.0 says  21.3   points a game against 2.0's projection -0.43 [90% -0.92, +0.07]
+  smaller schools        drafted  114  median pick   164  hits   7 =  6.1%   the pick alone says   6.7   2.0 says   5.7   points a game against 2.0's projection +0.58 [90% -0.09, +1.37]
+ RB
+  SEC                    drafted   67  median pick   122  hits  11 = 16.4%   the pick alone says  12.2   2.0 says  11.6   points a game against 2.0's projection -0.69 [90% -1.36, +0.01]
+  other big              drafted  145  median pick   131  hits  21 = 14.5%   the pick alone says  19.1   2.0 says  19.6   points a game against 2.0's projection +0.05 [90% -0.65, +0.75]
+  smaller schools        drafted   60  median pick   150  hits   4 =  6.7%   the pick alone says   4.8   2.0 says   4.8   points a game against 2.0's projection +0.64 [90% -0.48, +1.64]
+ TE
+  SEC                    drafted   35  median pick   154  hits   2 =  5.7%   the pick alone says   3.4   2.0 says   3.4   points a game against 2.0's projection -0.22 [90% -1.47, +0.76]
+  other big              drafted   99  median pick   123  hits   9 =  9.1%   the pick alone says   8.1   2.0 says   8.0   points a game against 2.0's projection +0.14 [90% -0.48, +0.78]
+  smaller schools        drafted   49  median pick   138  hits   3 =  6.1%   the pick alone says   2.3   2.0 says   2.4   points a game against 2.0's projection -0.10 [90% -1.05, +0.72]
+ QB
+  SEC                    drafted   28  median pick   103  hits   4 = 14.3%   the pick alone says   5.9   2.0 says   6.0   points a game against 2.0's projection -1.95 [90% -3.47, -0.19]
+  other big              drafted   83  median pick   100  hits  21 = 25.3%   the pick alone says  18.0   2.0 says  17.6   points a game against 2.0's projection +1.21 [90% +0.04, +2.38]
+  smaller schools        drafted   39  median pick   139  hits   5 = 12.8%   the pick alone says   6.1   2.0 says   6.4   points a game against 2.0's projection -1.36 [90% -3.63, +0.32]
+ by round
+  1: SEC                 drafted   37  median pick    12  hits  18 = 48.6%   the pick alone says  18.0   2.0 says  17.4   points a game against 2.0's projection -0.11 [90% -1.52, +0.85]
+  1: other big           drafted   73  median pick    13  hits  34 = 46.6%   the pick alone says  32.8   2.0 says  31.0   points a game against 2.0's projection -0.08 [90% -1.05, +0.91]
+  1: smaller             drafted   12  median pick    16  hits   3 = 25.0%   the pick alone says   5.7   2.0 says   5.0   points a game against 2.0's projection -3.63 [90% +nan, +nan]
+  2-3: SEC               drafted   68  median pick    64  hits  12 = 17.6%   the pick alone says  10.0   2.0 says  10.1   points a game against 2.0's projection +0.78 [90% -0.31, +1.95]
+  2-3: other big         drafted  146  median pick    62  hits  25 = 17.1%   the pick alone says  21.0   2.0 says  21.3   points a game against 2.0's projection +0.68 [90% +0.09, +1.25]
+  2-3: smaller           drafted   66  median pick    74  hits  13 = 19.7%   the pick alone says   7.7   2.0 says   7.1   points a game against 2.0's projection +1.33 [90% +0.41, +2.22]
+  4-7: SEC               drafted  113  median pick   176  hits   1 =  0.9%   the pick alone says   4.4   2.0 says   5.1   points a game against 2.0's projection -1.14 [90% -1.49, -0.79]
+  4-7: other big         drafted  320  median pick   176  hits  10 =  3.1%   the pick alone says  12.8   2.0 says  14.2   points a game against 2.0's projection -0.20 [90% -0.59, +0.25]
+  4-7: smaller           drafted  184  median pick   180  hits   3 =  1.6%   the pick alone says   6.5   2.0 says   7.2   points a game against 2.0's projection +0.01 [90% -0.34, +0.37]
+ by the program's recruiting (place among FBS teams)
+  top tenth              drafted  254  median pick    93  hits  46 = 18.1%   the pick alone says  44.3   2.0 says  43.4   points a game against 2.0's projection +0.14 [90% -0.31, +0.54]
+  next 15%               drafted  266  median pick   120  hits  26 =  9.8%   the pick alone says  29.8   2.0 says  30.6   points a game against 2.0's projection -0.40 [90% -0.79, -0.08]
+  next quarter           drafted  245  median pick   127  hits  30 = 12.2%   the pick alone says  26.4   2.0 says  26.6   points a game against 2.0's projection +0.20 [90% -0.24, +0.61]
+  bottom half            drafted  254  median pick   156  hits  17 =  6.7%   the pick alone says  18.4   2.0 says  18.0   points a game against 2.0's projection +0.07 [90% -0.44, +0.51]
+ how the signals go with the draft: rank correlation with the pick (minus: better schools go earlier) sec -0.09, big2 -0.09, conf -0.14, team -0.23, sched -0.14, talent -0.20
+
+PART B. Added to 2.0's odds: change in log loss over the starter, hit and top marks (below 0 = better)
+  sec     leans -0.30 times its luck   weight -0.026   held out +0.0003 [90% +0.0001, +0.0006] 3 of 13   earlier classes only +0.0008   WR +0.0010  RB +0.0000  TE -0.0003  QB -0.0002
+  big2    leans +0.94 times its luck   weight +0.090   held out -0.0001 [90% -0.0007, +0.0006] 10 of 13   earlier classes only +0.0003   WR -0.0006  RB +0.0002  TE -0.0008  QB +0.0015
+  conf    leans -0.42 times its luck   weight -0.040   held out +0.0006 [90% +0.0004, +0.0009] 3 of 13   earlier classes only +0.0007   WR +0.0005  RB +0.0008  TE +0.0001  QB +0.0013
+  team    leans +1.22 times its luck   weight +0.132   held out +0.0011 [90% -0.0013, +0.0037] 8 of 13   earlier classes only +0.0006   WR +0.0014  RB +0.0018  TE +0.0005  QB +0.0003
+  sched   leans -0.04 times its luck   weight +0.001   held out +0.0011 [90% +0.0006, +0.0017] 2 of 13   earlier classes only +0.0012   WR +0.0008  RB +0.0015  TE +0.0003  QB +0.0021
+  talent  leans +0.20 times its luck   weight +0.026   held out +0.0014 [90% +0.0006, +0.0024] 4 of 13   earlier classes only +0.0019   WR +0.0015  RB +0.0018  TE +0.0006  QB +0.0016
+  the largest lean 1.22, by luck alone that large 60.3% of the time (bar 2.78)
+  picked and weighed on the other classes: +0.0025 [97.5% -0.0003, +0.0055] 6 of 13   earlier classes only +0.0007   took {'team': 9, 'big2': 4}
+  NO PASS: lean False, held out False, earlier classes only False
+
+PART C. Added to 2.0's projected points: change in squared miss, in spreads of the position (below 0 = better)
+  sec     leans -0.95 times its luck   weight -0.022   held out +0.0007 [90% -0.0012, +0.0029] 8 of 13   earlier classes only +0.0007   WR +0.0033  RB -0.0016  TE +0.0007  QB -0.0023
+  big2    leans -0.12 times its luck   weight -0.003   held out +0.0007 [90% +0.0002, +0.0013] 3 of 13   earlier classes only +0.0012   WR +0.0011  RB +0.0007  TE +0.0007  QB -0.0003
+  conf    leans -1.03 times its luck   weight -0.024   held out -0.0001 [90% -0.0013, +0.0013] 7 of 13   earlier classes only +0.0004   WR -0.0010  RB -0.0020  TE +0.0017  QB +0.0038
+  team    leans +0.59 times its luck   weight +0.014   held out +0.0013 [90% -0.0002, +0.0028] 8 of 13   earlier classes only +0.0016   WR +0.0013  RB +0.0026  TE +0.0005  QB +0.0001
+  sched   leans -0.91 times its luck   weight -0.021   held out +0.0005 [90% -0.0010, +0.0022] 8 of 13   earlier classes only +0.0023   WR +0.0003  RB -0.0010  TE +0.0012  QB +0.0027
+  talent  leans -0.27 times its luck   weight -0.006   held out +0.0010 [90% +0.0002, +0.0021] 6 of 13   earlier classes only +0.0012   WR +0.0015  RB +0.0002  TE +0.0006  QB +0.0020
+  the largest lean 1.03, by luck alone that large 72.3% of the time (bar 2.75)
+  picked and weighed on the other classes: +0.0045 [97.5% +0.0023, +0.0068] 2 of 13   earlier classes only +0.0030   took {'sec': 5, 'conf': 3, 'team': 3, 'sched': 2}
+  NO PASS: lean False, held out False, earlier classes only False
+
+PART D. Receivers' projected points with another credit for the schedule in the Breakout Score, against today's 0.15: squared miss, in spreads (below 0 = better)
+  0      +0.0040 [98.3% -0.0028, +0.0100] 4 of 13   earlier classes only +0.0018   no pass
+  0.055  +0.0017 [98.3% -0.0028, +0.0064] 4 of 13   earlier classes only +0.0028   no pass
+  0.3    +0.0003 [98.3% -0.0047, +0.0035] 3 of 13   earlier classes only -0.0044   no pass

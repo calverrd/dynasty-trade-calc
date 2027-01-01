@@ -1,0 +1,14 @@
+DRY RUN, RANDOM WINNERS
+10 league-seasons 2023-2025, 1225 games; weekly spread 21 to 29 points
+  after Saturday (1225 games with points still to come): log loss 0.991 pre-game -> 1.061 live (-0.070, 90% -0.092 to -0.050); the favorite won 49% -> 49%
+  after Sunday 1 p.m. games (1225 games with points still to come): log loss 0.991 pre-game -> 1.523 live (-0.532, 90% -0.596 to -0.469); the favorite won 49% -> 50%
+  after Sunday 4 p.m. games (1123 games with points still to come): log loss 0.995 pre-game -> 1.954 live (-0.959, 90% -1.047 to -0.874); the favorite won 49% -> 49%
+  before Monday night (923 games with points still to come): log loss 0.988 pre-game -> 2.093 live (-1.105, 90% -1.207 to -1.006); the favorite won 49% -> 49%
+  calibration, all moments, both sides of each game (said, got, n):
+    0%-20%: 4%, 51%, 2940
+    20%-40%: 30%, 49%, 1058
+    40%-60%: 50%, 50%, 996
+    60%-80%: 70%, 51%, 1058
+    80%-100%: 96%, 49%, 2940
+    95%+: 99.1%, 48.6%, 2027
+  fail (log loss not better at every moment; calibration off by more than 6 points somewhere)

@@ -1,0 +1,32 @@
+WHAT A STAR COSTS. 5021 accepted star-for-pieces deals of 2026 at KTC's list of their own week (2142 before July 1, 2879 after); 12 teams, superflex, picks at Mid. Uneven deals where the best asset came with more pieces: 2378, not used
+LOOK 3. The going rate, as a strength of KTC's formula (the page starts at 1.00): 1.60 [1.50, 1.75] before July 1, 2.20 [2.10, 2.30] after; the whole year 2.00 [1.95, 2.05]
+  at 1.00: the pieces' side is ahead 67% of the time, by 17% in the middle
+  RULE -> no
+LOOK 4. How often the pieces' side is ahead at 1.00, 1068 of those deals from Dec 31 2025 to Jun 24 2026 (left out: a pick the later list no longer has 1018; 6 of 3857 players fell off the list)
+  all (1068): on the day 62%, 26 weeks later 59%; with the roster spot 43% and 47%; the middle edge 13% then 15%
+  90% range 26 weeks later: 57% to 62%; with the roster spot 45% to 50%
+  January to March (548): on the day 59%, 26 weeks later 56%; with the roster spot 43% and 39%; the middle edge 13% then 6%
+  April to June (520): on the day 64%, 26 weeks later 63%; with the roster spot 43% and 56%; the middle edge 13% then 22%
+  one for two (486): on the day 60%, 26 weeks later 56%; with the roster spot 39% and 43%; the middle edge 12% then 11%
+  one for three (169): on the day 74%, 26 weeks later 73%; with the roster spot 53% and 63%; the middle edge 22% then 28%
+  RULE -> no lean
+REPORTED, no rule.
+  all (5021): going rate 2.00; at 1.00 the pieces' side is ahead 67% of the time, by 17% in the middle; the page's measure 1.05
+  1 for 2 (2362): going rate 2.35; at 1.00 the pieces' side is ahead 64% of the time, by 17% in the middle; the page's measure 0.70
+  1 for 3 (798): going rate 2.35; at 1.00 the pieces' side is ahead 79% of the time, by 26% in the middle; the page's measure 2.70
+  1 for 4 (238): going rate 2.05; at 1.00 the pieces' side is ahead 86% of the time, by 28% in the middle; the page's measure 2.25
+  2 for 3 (732): going rate 1.40; at 1.00 the pieces' side is ahead 56% of the time, by 5% in the middle; the page's measure 0.45
+  2 for 4 (275): going rate 2.20; at 1.00 the pieces' side is ahead 75% of the time, by 17% in the middle; the page's measure 2.90
+  no picks (672): going rate 1.45; at 1.00 the pieces' side is ahead 58% of the time, by 9% in the middle; the page's measure 0.70
+  with picks (4349): going rate 2.05; at 1.00 the pieces' side is ahead 68% of the time, by 17% in the middle; the page's measure 1.05
+  a star worth 7,000 or more (1101): going rate 1.15; at 1.00 the pieces' side is ahead 54% of the time, by 3% in the middle; the page's measure 0.85
+  5,000 to 6,999 (1789): going rate 2.05; at 1.00 the pieces' side is ahead 68% of the time, by 17% in the middle; the page's measure 2.20
+  3,000 to 4,999 (1737): going rate 2.50; at 1.00 the pieces' side is ahead 70% of the time, by 21% in the middle; the page's measure 2.00
+  under 3,000 (394): going rate over 3.00; at 1.00 the pieces' side is ahead 86% of the time, by 33% in the middle; the page's measure 2.95
+ 26 weeks later:
+  players only (202): on the day 54%, 26 weeks later 50%; with the roster spot 33% and 41%; the middle edge 3% then 2%
+  a star worth 7,000 or more (292): on the day 42%, 26 weeks later 46%; with the roster spot 27% and 35%; the middle edge -5% then -4%
+  5,000 to 6,999 (384): on the day 68%, 26 weeks later 65%; with the roster spot 53% and 57%; the middle edge 17% then 21%
+  3,000 to 4,999 (344): on the day 68%, 26 weeks later 62%; with the roster spot 47% and 47%; the middle edge 20% then 17%
+  under 3,000: 48, too few
+ FantasyCalc (the page starts it at 0.15), 112 player-for-player deals, Feb 1 to May 4: going rate 0.25 [0.15, 0.35]

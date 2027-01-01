@@ -7,9 +7,11 @@
 //   D. `save`: today's, a commit's, twice; files from two days, too few players, a stale format: nothing changes
 //   E. site-checks.yml: every page check goes through prices.mjs, the two that read the real files don't, the daily run is live with a group of its own, each job's limit
 //      is the one its last step reckons with; and the real saved day: the site's own files, one day, read as they should
+//   G. the last board before the draft (BOARD): the four draft checks read the site's own files until the class has a real pick, then the saved ones, on either kind of prices; every other check never does; no saved board stops them;
+//      `board` refuses once the draft is on; and the real one is there, for the class on the site and built like today's files
 // No browser, no network. Usage: node tests/site/check_prices.mjs [repo root]
 import fs from 'fs'; import os from 'os'; import path from 'path'; import { spawnSync } from 'child_process'; import { fileURLToPath } from 'url';
-import { PRICE_FILES, REAL, STEP_ENV, MARK } from './prices.mjs';
+import { PRICE_FILES, REAL, STEP_ENV, MARK, BOARD } from './prices.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(process.argv[2] || '.');
 let pass = 0, fail = 0; const ok = (m, c, x) => { if (c) pass++; else fail++; if (!c || process.env.V) console.log(`${c ? 'ok  ' : 'FAIL'} ${m}${!c && x !== undefined ? ' :: ' + String(typeof x === 'string' ? x : JSON.stringify(x)).slice(0, 600) : ''}`); };
 const T = fs.mkdtempSync(path.join(os.tmpdir(), 'check-prices-')), R = path.join(T, 'repo'), RUN = path.join(T, 'run'), FIX = path.join(R, 'tests/site/fixtures'), put = (f, s) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, typeof s === 'string' ? s : JSON.stringify(s)); };
@@ -118,5 +120,23 @@ try {
     r = cli(['run', 'check_look.mjs'], { ...pwm, PRICES: p, LOOK: 'old' }); ok(`F ${p}: LOOK=old switches the new layout off in both engines, however the page is made, and a choice the check saved wins`, r.code === 0 && four(r.out, 'told 1 fresh off saved on 1') && /Look: the old one/.test(r.out), r.out);
   }
   { const r = cli(['run', 'check_look.mjs'], { ...pwm, LOOK: 'classic' }); ok('F a look there isn\'t stops before the check', r.code === 2 && /it can be new or old/.test(r.out) && !/told/.test(r.out), r.out); }
+  // G (Dec 31) the draft checks' board: 5 on the site's own files, 7 on the saved ones
+  const set = (year, phase, drafted, v) => { BOARD.files.forEach(x => put(`${R}/${x}`, { v })); put(`${R}/data/predraft-wr.json`, { v, current: { season: year, phase } }); put(`${R}/draft_latest.json`, { v, season: drafted }); }, one = path.basename(BOARD.checks[0]);
+  const SAY = `import fs from 'fs'; console.log('board ' + ${JSON.stringify(BOARD.files)}.map(f => JSON.parse(fs.readFileSync(f, 'utf8')).v).join('') + ' price ' + JSON.parse(fs.readFileSync('ktc.json', 'utf8')).players[0].v + ' mark ' + fs.existsSync('${MARK}'));`; [...BOARD.checks, 'tests/site/check_other.mjs'].forEach(x => put(`${R}/${x}`, SAY));
+  const n = BOARD.files.length, has = v => new RegExp(`board ${String(v).repeat(n)} `), ask = (nm, env) => cli(['run', nm], env), both = [{}, { PRICES: 'live' }];
+  set(2031, 'projected', 2030, 7); ok('G before the draft, with no saved board: the site\'s own files', both.every(e => has(7).test(ask(one, e).out)), ask(one).out); let g = cli(['board']); ok('G `board` keeps it', g.code === 0 && BOARD.files.every(x => fs.existsSync(`${FIX}/board-2031/${x}`)), g.out);
+  set(2031, 'projected', 2030, 5); ok('G before the draft: still the site\'s own', both.every(e => has(5).test(ask(one, e).out) && !/Board:/.test(ask(one, e).out)));
+  for (const [nm, phase, year] of [['the draft is on', 'projected', 2031], ['the draft is over', 'final', 2031], ['the graded files came first', 'final', 2030]]) {
+    set(2031, phase, year, 5); const was = snap(), L = both.map(e => BOARD.checks.map(c => ask(path.basename(c), e))); ok(`G ${nm}: all four run on the saved board, on saved prices and on live ones, and say so`, L.flat().every(r => r.code === 0 && has(7).test(r.out) && /Board: the 2031 class/.test(r.out)), L.flat().map(r => r.out).find(o => !has(7).test(o)));
+    ok(`G ${nm}: the prices are the ones asked for, and only the saved ones leave the mark`, L[0].every(r => /mark true/.test(r.out)) && L[1].every(r => /mark false/.test(r.out) && /Prices: live/.test(r.out)), L[1][0].out); ok(`G ${nm}: any other check reads the site's files`, both.every(e => has(5).test(ask('check_other.mjs', e).out)));
+    g = cli(['board']); ok(`G ${nm}: too late to save it, and nothing changes`, g.code === 2 && /before the draft/.test(g.out) && snap() === was, g.out); ok(`G ${nm}: no copy is left`, !fs.readdirSync(RUN).some(x => /^saved-prices-/.test(x))); }
+  fs.rmSync(`${FIX}/board-2031/data/draft-list.json`); { const L = both.map(e => ask(one, e)); ok('G a file missing from it: stops before the check and says which', L.every(r => r.code === 2 && /board-2031\/data\/draft-list\.json/.test(r.out) && !/board \d/.test(r.out)), L[0].out); }
+  set(2032, 'projected', 2031, 5); ok('G the next class\'s boards end it', both.every(e => has(5).test(ask(one, e).out))); g = cli(['board']); ok('G and its board takes the old one\'s place', g.code === 0 && fs.readdirSync(FIX).filter(x => /^board-/.test(x)).join() === 'board-2032', g.out);
+  { // the real one: for the class on the site, every file, made the way today's are (a rebuild of the 2.0 files that forgets it would come out on draft weekend)
+    const J = x => JSON.parse(fs.readFileSync(x, 'utf8')), year = J(path.join(ROOT, 'data/predraft-wr.json')).current.season, at = path.join(ROOT, `tests/site/fixtures/board-${year}`), keys = d => [Object.keys(d).join(), ...Object.values(d.pos || {}).map(v => [Object.keys(v).join(), (v.fields || []).join()].join('|')), (d.fields || []).join()].join('/');
+    ok(`G the real one is saved for the class on the site (${year}): node tests/site/prices.mjs board`, BOARD.files.every(x => fs.existsSync(path.join(at, x))), BOARD.files.filter(x => !fs.existsSync(path.join(at, x))));
+    const odd = fs.existsSync(at) ? BOARD.files.filter(x => keys(J(path.join(at, x))) !== keys(J(path.join(ROOT, x)))) : []; const ver = d => J(path.join(d, 'data/prospects-beta.json')).version.split(' ').slice(0, 2).join(' '); ok('G and it has the columns and the classes today\'s files have (else save it again)', !odd.length && ver(at) === ver(ROOT), [odd, ver(ROOT)]);
+    const Y = fs.readFileSync(path.join(ROOT, '.github/workflows/site-checks.yml'), 'utf8'); ok('G the four go through prices.mjs', BOARD.checks.every(c => new RegExp(`run: node tests/site/prices\\.mjs run ${path.basename(c).replace('.', '\\.')}`).test(Y)));
+    const B = J(path.join(at, 'data/predraft-wr.json')).current; ok('G the saved board is from before the draft', B.phase === 'projected' && J(path.join(at, 'draft_latest.json')).season < year, B); }
 } finally { fs.rmSync(T, { recursive: true, force: true }); }
 console.log(`${fail ? `${fail} FAILED` : 'all passed'} (${pass} passed)`); process.exit(fail ? 1 : 0);

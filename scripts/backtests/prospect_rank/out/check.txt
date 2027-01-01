@@ -1,0 +1,10 @@
+# Prospect odds against draft capital; 2026-12-29 02:17Z; classes 2011-2023, all finished; drafted: WR 414, RB 283, TE 183, QB 150; graded on the best two of Years 1-3 averaged (QB the best one; TE 1.5 a catch)
+the answer itself gets 100% of pairs, backwards 0%, a coin 50.2% (60 tries); draft pick against itself 0
+  WR, draft pick helped by a made-up scout (his future + noise 3): +9.2%, shown 12 of 12
+  WR, draft pick helped by a made-up scout (his future + noise 6): +6.4%, shown 12 of 12
+  WR, draft pick helped by a made-up scout (his future + noise 12): -1.7%, shown 0 of 12
+  WR: 2.0 and draft pick put 0.828 of a class the same way (rank tie)
+  RB: 2.0 and draft pick put 0.903 of a class the same way (rank tie)
+  TE: 2.0 and draft pick put 0.913 of a class the same way (rank tie)
+  QB: 2.0 and draft pick put 0.713 of a class the same way (rank tie)
+  TE at 1 a catch: never above the 1.5 number, 15 at 10+

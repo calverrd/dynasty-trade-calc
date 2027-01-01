@@ -1,0 +1,16 @@
+stamp: plan first_chance/PLAN.md sha256 f72b61f6f057, commit 2de093fc at 2027-01-01T05:12:25-06:00; script sha256 c8c6c97ca544; run started 2027-01-01T05:41:51-06:00
+1127 leagues, 104912 team-weeks, seasons 2021:209 2022:235 2023:226 2024:227 2025:230; KTC's superflex prices for 2027 firsts of Dec 24 2026, a finished 1.01 at 8,434
+
+LOOK after Weeks 4 to 12. Off by, root mean squared points: today 636, the standings with the 1.01 at its own price 609, the played-out place 626, by the chances 511 (19.7% closer than today)
+  against today -143,318 [-149,299, -137,273]; against the standings with the 1.01 at its own price -109,729 [-118,361, -101,531]; against the played-out place -130,340 [-135,560, -125,281]
+  by season 2021 -136,182 2022 -135,683 2023 -155,233 2024 -145,051 2025 -144,140 | by week, today / chances: 4: 754 / 669; 6: 677 / 582; 8: 628 / 499; 10: 572 / 413; 12: 523 / 314
+  (a) range under 0, (b) 4 of 5 seasons, (c) under both of those, (d) every week, (e) 5% closer: [True, True, True, True, True] -> PASSES
+  chance of finishing last, said / happened (rows): 0 / 0 (50571); 9 / 9 (5146); 22 / 22 (3251); 39 / 41 (2317); 62 / 62 (1875); 91 / 91 (2410)
+  by fifths of the new price, said / worth: 4,842 / 4,848; 5,233 / 5,232; 5,605 / 5,590; 6,078 / 6,079; 7,183 / 7,192
+
+LOOK after Weeks 1 to 3. Off by, root mean squared points: today 868, the standings with the 1.01 at its own price 959, the played-out place 852, by the chances 808 (6.9% closer than today)
+  against today -99,850 [-106,063, -93,675]; against the standings with the 1.01 at its own price -266,097 [-281,925, -250,261]; against the played-out place -71,981 [-76,253, -67,562]
+  by season 2021 -113,467 2022 -99,591 2023 -92,932 2024 -95,721 2025 -98,588 | by week, today / chances: 1: 946 / 885; 2: 851 / 797; 3: 800 / 736
+  (a) range under 0, (b) 4 of 5 seasons, (c) under both of those, (d) every week, (e) 5% closer: [True, True, True, True, True] -> PASSES
+  chance of finishing last, said / happened (rows): 2 / 1 (21413); 9 / 9 (10351); 21 / 21 (5414); 38 / 43 (1623); 60 / 66 (472); 82 / 87 (69)
+  by fifths of the new price, said / worth: 5,070 / 5,087; 5,416 / 5,400; 5,706 / 5,680; 6,057 / 6,044; 6,692 / 6,731

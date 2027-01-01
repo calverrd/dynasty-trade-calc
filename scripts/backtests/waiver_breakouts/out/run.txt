@@ -1,0 +1,29 @@
+Site season files 2011-2025 (15 seasons), after Weeks 4-13, first 5 of each list, points a team game over the next four weeks (missed = 0), full PPR
+
+== 12 teams (past {'QB': 30, 'RB': 60, 'WR': 72, 'TE': 24}): 600 position-weeks, 19.2 free agents with enough usage on average, 5.03 a game among all of them
+  1. xFP list (B) against today's WOPR list (A), WR + TE: +0.06 [-0.39, +0.51], better in 9 of 15
+       TE:  6.15 against  6.01  +0.15   (45% the same men)
+       WR:  6.51 against  6.53  -0.02   (42% the same men)
+  2. most xFP (C) against the xFP list (B), all four: +0.28 [-0.11, +0.69], better in 9 of 15
+       QB:  8.92 against  8.58  +0.34   (87% the same men)
+       RB:  5.99 against  6.13  -0.14   (88% the same men)
+       TE:  6.56 against  6.16  +0.39   (69% the same men)
+       WR:  7.12 against  6.62  +0.51   (75% the same men)
+  printed: most points (D) against the xFP list (B): -0.20 [-0.77, +0.38], better in 6 of 15
+       QB:  8.20 against  8.58  -0.38   (50% the same men)
+       RB:  5.68 against  6.13  -0.45   (48% the same men)
+       TE:  6.09 against  6.16  -0.07   (24% the same men)
+       WR:  6.71 against  6.62  +0.09   (26% the same men)
+
+== deep leagues (past {'QB': 53, 'RB': 92, 'WR': 118, 'TE': 50}): 365 position-weeks, 5.5 free agents with enough usage on average, 2.90 a game among all of them
+  1. xFP list (B) against today's WOPR list (A), WR + TE: +0.04 [-0.32, +0.44], better in 6 of 15
+       TE:  3.57 against  3.65  -0.08   (74% the same men)
+       WR:  3.63 against  3.50  +0.13   (60% the same men)
+  2. most xFP (C) against the xFP list (B), all four: +0.04 [-0.05, +0.11], better in 8 of 15
+       RB:  2.93 against  2.93  +0.00   (100% the same men)
+       TE:  3.52 against  3.50  +0.03   (98% the same men)
+       WR:  3.60 against  3.51  +0.09   (95% the same men)
+  printed: most points (D) against the xFP list (B): +0.03 [-0.27, +0.29], better in 9 of 15
+       RB:  2.73 against  2.93  -0.20   (90% the same men)
+       TE:  3.55 against  3.50  +0.06   (65% the same men)
+       WR:  3.63 against  3.51  +0.12   (53% the same men)

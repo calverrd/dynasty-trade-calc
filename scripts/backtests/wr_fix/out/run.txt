@@ -1,0 +1,35 @@
+# Prospects 2.0 at receiver; score; 2026-12-29 02:33Z; 414 drafted receivers, classes 2011-2023 (13), each held out; graded on the best two of Years 1-3 averaged; hits at 14+: 39
+
+## The usual yardstick: correlation with the best two of Years 1-3, all classes thrown together
+  WR: pick number 0.622; log of the pick 0.628
+    tab         having seen the players 0.643, held out 0.631
+    draft       having seen the players 0.589, held out 0.576
+    flags       having seen the players 0.618, held out 0.605
+    early       having seen the players 0.611, held out 0.598
+    yards       having seen the players 0.622, held out 0.609
+    early_yards having seen the players 0.626, held out 0.610
+    shared      having seen the players 0.623, held out 0.602
+  RB: pick number 0.630; log of the pick 0.653; Prospects 2.0 (its three marks added) having seen them 0.645, held out 0.626
+  TE: pick number 0.650; log of the pick 0.651; Prospects 2.0 (its three marks added) having seen them 0.601, held out 0.585
+  QB: pick number 0.657; log of the pick 0.723; Prospects 2.0 (its three marks added) having seen them 0.738, held out 0.716
+
+## The test
+  form picked inside the other twelve classes: tab 13
+  pairs right: against the tab's receiver odds +3.25% [95% +1.97%, +4.65%], better in 12 of 13; against draft order +0.89% [95% +0.03%, +1.64%], better in 10 of 13
+  error over six marks against the tab's +0.0000 [90% +0.0000, +0.0000]; at 14+ +0.0000 [+0.0000, +0.0000]
+  rule 1 more pairs right than the tab's receiver odds, 95% range above 0: holds
+  rule 2 at least level with draft order (point difference 0 or better): holds
+  rule 3 error over six marks no higher than the tab's: holds
+  rule 4 error at 14+ no higher: holds
+  => PASSES
+
+Each form alone, no verdict: pairs against draft order / against the tab / error over six marks and at 14+ against the tab / hits in its best 18 and 52
+  tab         +0.89% [95% +0.03%, +1.64%], better in 10 of 13 / +3.25% / +0.0000, +0.0000 / 8, 17
+  draft       +0.00% [95% +0.00%, +0.00%], better in 0 of 13 / +2.36% / +0.0105, +0.0151 / 8, 17
+  flags       +0.44% [95% -0.89%, +1.57%], better in 9 of 13 / +2.80% / +0.0068, +0.0111 / 8, 17 ; dealt-out college numbers do as well 2% of the time
+  early       +0.43% [95% -0.61%, +1.46%], better in 8 of 13 / +2.79% / +0.0061, +0.0028 / 8, 16 ; dealt-out college numbers do as well 1% of the time
+  yards       +0.70% [95% -0.60%, +1.91%], better in 8 of 13 / +3.05% / +0.0067, +0.0119 / 7, 16 ; dealt-out college numbers do as well 0% of the time
+  early_yards +0.60% [95% -0.97%, +2.03%], better in 9 of 13 / +2.96% / +0.0059, +0.0067 / 9, 17 ; dealt-out college numbers do as well 0% of the time
+  shared      -0.14% [95% -1.72%, +1.42%], better in 7 of 13 / +2.22% / +0.0089, +0.0114 / 8, 15 ; dealt-out college numbers do as well 12% of the time
+
+[Note added Dec 28 after Fable's check: not a pass. No form changed the odds, so rules 3 and 4 tested nothing, and rule 1 compared two sorts. README.md has the corrected reading. The lines above are the run as printed.]

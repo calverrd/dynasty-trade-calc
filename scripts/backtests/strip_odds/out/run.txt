@@ -1,0 +1,21 @@
+J127, one run.
+
+Best two seasons of Years 1-3 (QB: best one): 1019 players of 13 classes (2011-2023), six marks each
+  Brier: own odds 0.0661, his tier's record 0.0685: -0.0025 [97.5% -0.0045, -0.0006], lower in 10 of 13 classes (needs 9): yes
+  by position: QB -0.0001, RB -0.0019, WR -0.0041, TE -0.0016
+  said   0- 10%:  4399 calls, said  3.1%, did  2.7% (-0.5)
+  said  10- 25%:   942 calls, said 15.8%, did 16.8% (+0.9)
+  said  25- 50%:   452 calls, said 35.0%, did 36.9% (+2.0)
+  said  50- 75%:   216 calls, said 61.2%, did 63.9% (+2.7)
+  said  75-100%:   105 calls, said 86.4%, did 85.7% (-0.7)
+  PASSES
+
+A season at each mark, any year so far: 1019 players of 13 classes (2011-2023), six marks each
+  Brier: own odds 0.0987, his tier's record 0.1039: -0.0052 [97.5% -0.0073, -0.0033], lower in 12 of 13 classes (needs 9): yes
+  by position: QB -0.0023, RB -0.0046, WR -0.0075, TE -0.0034
+  said   0- 10%:  3239 calls, said  4.2%, did  3.7% (-0.5)
+  said  10- 25%:  1424 calls, said 16.0%, did 15.9% (-0.1)
+  said  25- 50%:   826 calls, said 35.3%, did 36.3% (+1.0)
+  said  50- 75%:   399 calls, said 61.6%, did 62.9% (+1.3)
+  said  75-100%:   226 calls, said 85.9%, did 88.5% (+2.5)
+  PASSES

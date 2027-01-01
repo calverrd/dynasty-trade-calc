@@ -1,0 +1,8 @@
+seed 11  F avg1.0, N pool0.3 against today's: 0.3371 -> 0.3321, -0.0050 [97.5% -0.0107, -0.0001], better in 10 of 13 | WR -0.0042  RB -0.0059  TE -0.0076  QB -0.0018 [np.True_, np.True_, np.True_, np.True_] => PASS 
+seed 12  F avg1.0, N pool0.3 against today's: 0.3280 -> 0.3261, -0.0019 [97.5% -0.0061, +0.0024], better in 8 of 13 | WR -0.0031  RB +0.0023  TE -0.0024  QB -0.0082 [np.False_, np.True_, np.False_, np.True_] => NO PASS 
+seed 13  F avg1.0, N pool0.3 against today's: 0.3375 -> 0.3337, -0.0038 [97.5% -0.0084, -0.0008], better in 10 of 13 | WR -0.0009  RB -0.0061  TE +0.0009  QB -0.0163 [np.True_, np.True_, np.False_, np.True_] => NO PASS 
+seed 14  F avg1.0, N pool0.3 against today's: 0.3322 -> 0.3286, -0.0035 [97.5% -0.0072, +0.0003], better in 8 of 13 | WR -0.0021  RB -0.0024  TE -0.0030  QB -0.0136 [np.False_, np.True_, np.True_, np.True_] => NO PASS 
+seed 15  F avg1.0, N pool0.3 against today's: 0.3347 -> 0.3336, -0.0011 [97.5% -0.0103, +0.0062], better in 5 of 13 | WR -0.0023  RB -0.0058  TE -0.0055  QB +0.0245 [np.False_, np.False_, np.False_, np.False_] => NO PASS 
+seed 16  F avg1.0, N pool0.3 against today's: 0.3318 -> 0.3293, -0.0025 [97.5% -0.0103, +0.0025], better in 6 of 13 | WR +0.0007  RB -0.0071  TE -0.0031  QB -0.0014 [np.False_, np.False_, np.True_, np.True_] => NO PASS 
+seed 17  F avg1.0, N pool0.3 against today's: 0.3355 -> 0.3319, -0.0036 [97.5% -0.0077, +0.0008], better in 8 of 13 | WR -0.0008  RB -0.0045  TE -0.0064  QB -0.0079 [np.False_, np.True_, np.True_, np.True_] => NO PASS 
+seed 18  F avg1.0, N pool0.3 against today's: 0.3327 -> 0.3303, -0.0024 [97.5% -0.0063, +0.0015], better in 8 of 13 | WR -0.0018  RB +0.0008  TE -0.0054  QB -0.0096 [np.False_, np.True_, np.True_, np.True_] => NO PASS 

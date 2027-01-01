@@ -26,21 +26,23 @@ from datetime import date, datetime, timezone
 import numpy as np, pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from wr_model import P, CACHE, NFLV, norm, csv, class_ranks  # noqa: E402
+import seasons  # noqa: E402
+from wr_model import P, CACHE, NFLV, model_facts, norm, csv, class_ranks  # noqa: E402
 from rbte_model import UNDRAFTED  # noqa: E402
 from sklearn.linear_model import LogisticRegression  # noqa: E402
 
-FIELDS = ["n", "yr", "pk", "rd", "rk", "ep", "cs", "ty", "ph", "p2", "tier", "b2s", "up", "safe", "oof", "st", "bd", "sc6", "ht", "wt", "pe"]
-ELITE = 24   # extra column: P(24+ PPG in Years 1-3), an "elite season" read beside the 20+ headline (tiers stay on 20+) (NUMBERS.md N47: no source)
-MARKS = [12, 16, 20, 22, 24, 26]   # index 1 = second mark (16), index 2 = headline (20): the chart reads them by position
-HEAD, SECOND = 20, 16   # NUMBERS.md N47: the owner's Hit Rates sheet tiers
+FIELDS = ["n", "yr", "pk", "rd", "rk", "ep", "cs", "ty", "ph", "p2", "tier", "b2s", "up", "safe", "oof", "st", "bd", "sc6", "ht", "wt", "pe", "sc2"]   # sc2: sc6 at Prospects 2.0's marks (site_two.py)
+_F = model_facts.facts("one", "prospect")["QB"]   # marks and tier lines: model-facts.js
+ELITE = _F["top"]   # extra column: P(24+ PPG in Years 1-3), an "elite season" read beside the 20+ headline (tiers stay on 20+) (NUMBERS.md N47: no source)
+MARKS2 = model_facts.facts("two", "prospect")["QB"]["marks"]
+MARKS = _F["marks"]   # index 1 = second mark (16), index 2 = headline (20): the chart reads them by position
+HEAD, SECOND = _F["hit"], _F["second"]   # NUMBERS.md N47: the owner's Hit Rates sheet tiers
 FIRST = 2011
 # QB: four tiers, TE's cuts, on P(20+) (NUMBERS.md N53). Owner, Dec 14 2026, from the R30 lab (scripts/backtests/qb_tiers/:
 # 150 QBs, classes 2011-2023): with WR's five, Blue Chip (70+) and Cornerstone (40-70) hit 20+ at the same rate (70% / 71%);
 # with these, 71% / 43% / 9% / 5%, the top two apart in 92% of class resamples. Its plan's full rule wasn't met (the
 # bottom pair 76%, Cornerstone 14 QBs). Its own list, not TE's, so a TE change doesn't move QBs.
-QB_TIERS = [dict(name="Blue Chip", min=50, max=100), dict(name="Cornerstone", min=25, max=50), dict(name="Upside", min=10, max=25),
-            dict(name="Longshot", min=0, max=10)]
+QB_TIERS = model_facts.tiers("one", "prospect", "QB")
 
 
 def qtype(cs):
@@ -210,7 +212,7 @@ def ladder(hist):
 
 def main():
     today = date.today()
-    lcs = today.year - (1 if today.month >= 3 else 2)   # last completed NFL season
+    lcs = seasons.last_finished(today)   # last completed NFL season
     settled_max = lcs - 2                                # three NFL seasons played (targets use Years 1-3)
     b2s_max = lcs - 2
     dp = draft_picks()
@@ -258,9 +260,11 @@ def main():
         s = NS.get(g, {}) if isinstance(g, str) else {}
         first3 = sorted([s.get(y + i, 0.0) for i in range(3)], reverse=True)
         y3 = [v for k, v in s.items() if y <= k <= y + 2]   # Years 1-3: the window the odds predict
-        return [sum(1 for v in s.values() if v >= t - 1e-9) for t in MARKS], (first3[0] + first3[1]) / 2, max(y3) if y3 else 0.0
+        at = lambda marks: [sum(1 for v in s.values() if v >= t - 1e-9) for t in marks]
+        return at(MARKS), (first3[0] + first3[1]) / 2, max(y3) if y3 else 0.0, at(MARKS2)
     oc = [outc(g, int(y)) for g, y in zip(w.gsis, w.yr)]
     w["sc6"] = [o[0] for o in oc]
+    w["sc2"] = [o[3] for o in oc]
     settled = (w.yr <= settled_max).values
     w["b2s"] = np.where(w.yr <= b2s_max, [o[1] for o in oc], np.nan)
     best = np.array([o[2] for o in oc])
@@ -303,7 +307,7 @@ def main():
     r1 = lambda v: None if pd.isna(v) else round(float(v), 1)
     ri = lambda v: None if pd.isna(v) else int(v)
     rows = [[r.name, int(r.yr), ri(r.pick), ri(r.rd), ri(r.class_rank), ri(r.ep), r1(r.cs * 100) if not pd.isna(r.cs) else None, r.ty if isinstance(r.ty, str) else None, r1(r.ph), r1(r.p2), r.tier if isinstance(r.tier, str) else None,
-             r1(r.b2s), ri(r.up), ri(r.safe), int(r.oof), r.st, ri(r.bd), r.sc6, None, None, r1(r.pe)] for r in w.itertuples()]
+             r1(r.b2s), ri(r.up), ri(r.safe), int(r.oof), r.st, ri(r.bd), r.sc6, None, None, r1(r.pe), r.sc2] for r in w.itertuples()]
     out = dict(version=f"qb-v1 {today.isoformat()}", pos="QB", head=HEAD, second=SECOND, elite=ELITE, marks=MARKS, b2m=MARKS, tep=False, last_b2s=int(b2s_max), window="Years 1-3", lcs=int(lcs), scoring="6-pt passing TDs",
                model=dict(cols=["log_pick", "rush_yard_share"], up=dict(coef=np.round(m.coef_[0], 4).tolist(), intercept=round(float(m.intercept_[0]), 4)),
                           safe=dict(coef=np.round(m2.coef_[0], 4).tolist(), intercept=round(float(m2.intercept_[0]), 4)),

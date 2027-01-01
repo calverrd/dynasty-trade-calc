@@ -11,7 +11,7 @@ import pandas as pd
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.join(HERE, "..", "draft_night"), os.path.dirname(HERE)]
 import look3 as M  # noqa: E402  (J71: the slide, the slot odds, the night's price; through it J65's lab)
 from stamp import stamp  # noqa: E402
-N, J, K2 = M.N, M.J, M.K; POS = J.POS; C13 = list(range(2011, 2024)); out_ = []
+N, J, K2 = M.N, M.J, M.K; from mended import FULLBACKS; POS = J.POS; C13 = list(range(2011, 2024)); out_ = []
 def say(s=""): print(s, flush=True); out_.append(s)
 _so = os.path.join(tempfile.mkdtemp(), "sim4.so"); subprocess.run(["gcc", "-O3", "-shared", "-fPIC", "-o", _so, os.path.join(HERE, "sim4.c"), "-lm"], check=True)
 _c = ctypes.CDLL(_so); _c.haul.restype = ctypes.c_double; _c.choose.restype = ctypes.c_int; D_ = ctypes.c_double; PD, PI = ctypes.POINTER(D_), ctypes.POINTER(ctypes.c_int)
@@ -27,7 +27,7 @@ def haul(l, R, V, y, ahead=0, n=NSIM):
 def orders(lab, fmt):
     """J65's orders for 2019-2023 (and 2024 for the lock), the real ones of prices.py for 2011-2018"""
     O = dict(J.Lab.orders(lab, fmt)); m = pd.read_csv(os.path.join(HERE, "orders.csv")); m = m[m.fmt == fmt]; at = {(y, p, k): i for i, y, p, k in zip(lab.D.index, lab.D.yr, lab.D.pos, lab.D.pick)}
-    for y, d in m.groupby("yr"): d = d.sort_values("place"); O[int(y)] = [at[(y, p, k)] for p, k in zip(d.pos, d.pick)]; assert len(O[int(y)]) == (lab.D.yr == y).sum()
+    for y, d in m.groupby("yr"): d = d.sort_values("place"); got = [at.get((y, p, k)) for p, k in zip(d.pos, d.pick)]; O[int(y)] = [i for i in got if i is not None]; fb = sum(z == y for _, z in FULLBACKS); assert got.count(None) in (0, fb) and len(O[int(y)]) == (lab.D.yr == y).sum(), (y, got.count(None), fb)      # (Dec 31) the fullbacks are in the price file and, since J109, out of the odds: nobody else may be missing
     return O
 
 

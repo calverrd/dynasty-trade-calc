@@ -1,0 +1,21 @@
+stamp: PLAN8.md 9f687092e134, chance.py 8c9cf05cd6ad, calls.py eab04487ce62, whole.py 6a53a5b8b386, commit d17cb177 at 2026-12-31T01:13:02-06:00; real results; summers 2015-2023 (9), results through 2025; players only; each summer's chances from summers that share no season with it
+172,800 sides of trades: 70,707 contender, 31,155 retool, 70,938 rebuild
+read back: the 2-year change is the same from both seats within 1 point in 100.0% of 76,965 trades
+
+THIS SEASON, one line for every team, from the lineup change: said and happened, in fifths
+  contender 32% 30%; 40% 40%; 50% 49%; 54% 53%; 64% 63%   (furthest apart 1.9)
+  retool    33% 33%; 43% 43%; 50% 50%; 58% 57%; 68% 68%   (furthest apart 1.4)
+  rebuild   34% 37%; 45% 47%; 54% 55%; 62% 62%; 71% 72%   (furthest apart 2.7)
+  contenders, the miss: today's total 20.46, part 1's form 20.06, this one 20.02; over today's total +0.45 [low end +0.10], 8 of 9; by type A +0.62, B +0.51, C +0.41, D +0.31
+  fitted on all nine summers: log odds = 0.0015 + 0.2541 x root of the lineup change
+
+SEASONS TWO AND THREE, one line for every team, from the lineup change and the 2-year value change: said and happened, in fifths
+  contender 38% 39%; 45% 46%; 50% 51%; 55% 54%; 62% 61%   (furthest apart 1.2)
+  retool    39% 39%; 46% 45%; 51% 52%; 56% 53%; 63% 61%   (furthest apart 2.7)
+  rebuild   38% 39%; 46% 47%; 52% 51%; 57% 56%; 64% 64%   (furthest apart 1.1)
+  rebuilds, the miss: today's total 21.44, part 1's form 20.91, this one 20.96; over today's total +0.48 [low end -0.01], 7 of 9; by type A +0.51, B +0.55, C +0.53, D +0.39
+  fitted on all nine summers: log odds = 0.0094 + 0.1668 x root of the lineup change + 0.0691 x root of the 2-year change
+
+=> FAILS on 1 as good as the longer form and better than today's total, both horizons
+
+30 seconds

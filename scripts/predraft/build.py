@@ -3,6 +3,7 @@
 Pool: every WR / RB / TE drafted or invited to the Combine, draft classes PD_FIRST (2011) to the newest (2026 in Dec
 2026). The college files start in 2004 and each class reads up to five college seasons, so 2009 is the earliest class
 with the full window (Fable, Dec 11: a PD_FIRST=2009 run left every 2011+ row identical; test it at a refresh first).
+Dec 28 2026: the owner set 2011 as the floor (CLAUDE.md rule 5), so the 2009 test is struck and PD_FIRST stays 2011 by rule.
 Outcomes (settled classes, 2+ NFL seasons: 2011-2024 in Dec 2026): the repo owner's Hit Rates sheet tiers (scripts/refresh/sheet_tiers.json),
 falling back to nflverse: best 8+ game season PPG (full PPR; TE + 0.5 / catch).
   Safe   = 12+ PPG (all three positions)
@@ -19,6 +20,11 @@ import pandas as pd
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score, brier_score_loss
 
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+import seasons   # noqa: E402
+import model_facts   # noqa: E402  (the marks, from model-facts.js: this model's own set, "one")
+
 OUT = "data"
 os.makedirs(OUT, exist_ok=True)
 REPORT = []
@@ -32,12 +38,13 @@ SDV = "https://github.com/sportsdataverse/sportsdataverse-data/releases/download
 # Classes roll forward by date: the last completed NFL season ends in February; a new draft class joins in May
 from datetime import date as _date
 _T = _date.today()
-_LCS = _T.year - (1 if _T.month >= 3 else 2)              # last completed NFL season (2025 in Dec 2026)
+_LCS = seasons.last_finished(_T)              # last completed NFL season (2025 in Dec 2026)
 FIRST = int(os.environ.get("PD_FIRST", "2011"))
 LAST_SETTLED = int(os.environ.get("PD_SETTLED", _LCS - 1))  # classes with 2+ seasons count as settled (2024 in Dec 2026)
 LAST = int(os.environ.get("PD_LAST", _T.year if _T.month >= 5 else _T.year - 1))   # newest draft class in the pool
 POSS = ("WR", "RB", "TE")
-UP = {"WR": 14, "RB": 15, "TE": 17}   # NUMBERS.md N47: the owner's Hit Rates sheet tiers (Safe = 12+ for all three)
+_F = model_facts.facts("one", "prospect")
+UP = {"WR": _F["WR"]["hit"], "RB": _F["RB"]["hit"], "TE": _F["TE"]["second"]}   # NUMBERS.md N47: the owner's Hit Rates sheet tiers (Safe = 12+ for all three)
 
 
 def get(url, kind="csv"):
@@ -465,7 +472,7 @@ def rho_within(x, p):
 
 
 for pos in POSS:
-    x = df[(df.pos == pos) & (df.yr <= 2023) & df.b2s.notna()].reset_index(drop=True)
+    x = df[(df.pos == pos) & (df.yr <= seasons.THREE) & df.b2s.notna()].reset_index(drop=True)
     anchor = ["log_rank"] if pos == "WR" else ["log_pick"]
     base = loso_reg(x, anchor); y = x.b2s.values
     say(f"\n## {pos} (n={len(x)}, mean B2S {y.mean():.1f}) anchor {anchor}: LOSO R² {r2(y, base):.3f}, MAE {np.abs(y-base).mean():.2f}, R1-3 Spearman {rho_within(x, base):.3f}")

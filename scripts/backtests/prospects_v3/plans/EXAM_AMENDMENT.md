@@ -51,3 +51,18 @@ Fable's third review: some of the locked odds carry a wrong input. The Combine f
 - **The locked files stay as they are, and they decide.** v3 and the current model carry the same mistake. January's plan has no forty input, so against it the mistake counts only on v3's side.
 - right_flags_2024_2026.csv (sha256 92075777e5589d28bcffc41c724a5de61a8d5fd94661fa4f642f69621f76f91f) holds RB and TE with those rows put right. `january_exam_pos.py grade` prints it after the exam, for the record only.
 - How much it matters on finished classes: under .002 in RB error at every mark (looks/combine_ids.txt).
+
+## Amendment 4 (Dec 31, 6:37 am Chicago, before Week 18; no 2024-2026 result read)
+The exams' own guard asked only that the file holds a line from Week 18, which is true from Saturday night on. Both now ask what the other January tests ask (`season_final.py`): every game of 2026 has its score, and the
+file they grade from has both teams of every game. Nothing about the odds, the marks, the margins or the rule changes. Practised the same morning on seasons 2024 to 2026 with every man's lines handed to another man at his
+position, at random: both run to the end, and both stop on a file with one team's Week 18 taken out.
+
+## Amendment 5 (Dec 31, 9:00 pm Chicago, before Week 18; no 2024-2026 result read)
+Found by Fable. The odds were frozen on Dec 21 by the rule filed that day: a game is a week with a stat line. On the morning of Dec 31 the builders beside the exams took the owner's rule for a game (a week with a snap), and the
+exams called the builders' function, so they would have been graded by a rule nobody filed: it moves the best two seasons of 174 of the 414 finished receivers, 64 of them by half a point or more, and of 76 backs and 119 tight ends.
+**Both exams now carry the filed rule themselves** (`january_exam.py` `filed_ppg`). Proof that it is that rule: with it, fitting both models again on the classes of 2011-2023 gives every one of the 345 frozen rows back to the last digit.
+Nothing about the odds, the marks, the margins or the rule changes. The exams read one file a season again (`nfl_week`), which is what their guard asks for.
+
+## Amendment 6 (Jan 1 2027, 2:10 am Chicago, before Week 18; no 2024-2026 result read)
+`grade` printed as it went and filed nothing, so one that stopped half way would have shown part of its answer and could have been run again. Both exams now keep what they say until the last position is worked out, file it
+(`exam_wr.txt`, `exam_pos.txt`), then show it, and won't start once that file is there. A folder of made-up results is only printed, never filed. Nothing about the odds, the marks, the margins or the rule changes.

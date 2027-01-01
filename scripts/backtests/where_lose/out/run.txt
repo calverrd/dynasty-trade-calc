@@ -1,0 +1,39 @@
+stamp: plan where_lose/PLAN.md sha256 39308750f9ce, commit 10580de0 at 2026-12-31T21:46:53-06:00; script sha256 e870e0faa8a2; run started 2026-12-31T21:46:55-06:00
+17924 ranked player-games of 23144, 2022-2025; ours = the live form (S4), each season by a fit on the seasons before; experts = their consensus turned into points
+31 kinds
+
+kind                                          games         ours less experts, squared  seasons pairs ours  experts   pairs our lean  theirs
+everybody                                     17924      -1.40 [  -1.62,   -1.19]        4 of 4       58.9     57.2   44907    +0.04   +0.36
+QB                                             1706      -2.07 [  -3.01,   -1.10]        4 of 4       54.9     54.3    2231    +0.07   +0.64
+RB                                             4438      -2.60 [  -3.15,   -2.08]        4 of 4       61.6     58.8   14261    +0.06   +0.40
+WR                                             7480      -1.01 [  -1.31,   -0.72]        4 of 4       58.5     57.4   25029    +0.15   +0.51
+TE                                             4300      -0.58 [  -0.83,   -0.34]        3 of 4       53.2     51.1    3386    -0.16   -0.05
+experts' place 1-6                             1488      -2.38 [  -3.46,   -1.26]        4 of 4        nan      nan       0    -0.10   +0.60
+experts' place 7-12                            1488      -1.34 [  -2.11,   -0.62]        3 of 4        nan      nan       0    -0.10   +0.48
+experts' place 13-24                           2976      -0.94 [  -1.45,   -0.45]        4 of 4       55.2     54.4    1908    -0.31   -0.17
+experts' place 25-36                           2450      -1.82 [  -2.51,   -1.16]        4 of 4       51.1     50.9    1202    -0.09   +0.10
+experts' place 37 on                           9522      -1.29 [  -1.55,   -1.05]        4 of 4       58.2     55.1   37325    +0.24   +0.54
+Weeks 2-4                                      3121      -0.95 [  -1.34,   -0.56]        4 of 4       57.2     55.8    7244    -0.03   -0.08
+Weeks 5-9                                      5611      -1.53 [  -1.96,   -1.15]        4 of 4       58.6     57.1   14486    +0.10   +0.50
+Weeks 10-13                                    4368      -1.50 [  -1.92,   -1.07]        4 of 4       59.4     58.0   11587    +0.18   +0.69
+Weeks 14-17                                    4824      -1.45 [  -1.88,   -1.05]        4 of 4       59.9     57.5   11590    -0.10   +0.19
+listed Questionable                             800      -3.21 [  -4.81,   -1.71]        4 of 4      100.0    100.0       1    +0.31   +0.49
+missed his team's last game                    2719      -1.51 [  -2.02,   -1.00]        4 of 4       63.0     62.8    1608    +0.17   +0.13
+last game under 60% of his usual snaps          957      -2.53 [  -3.40,   -1.57]        4 of 4        nan      nan       0    +0.47   +1.01
+last game over 140% of his usual snaps         1497      -1.62 [  -2.36,   -0.87]        4 of 4       50.8     50.8      65    +0.08   +0.59
+rookies                                        2710      -1.61 [  -2.12,   -1.13]        4 of 4       58.5     57.3     513    -0.07   +0.39
+second year                                    2549      -1.63 [  -2.21,   -1.10]        4 of 4       67.1     68.0     438    -0.08   +0.32
+another quarterback than last time             1739      -1.36 [  -1.93,   -0.81]        4 of 4       64.6     63.4     478    +0.24   +0.63
+work at his position newly out                  603      -2.67 [  -4.36,   -1.21]        4 of 4      100.0    100.0       1    -0.18   -0.69
+favored by 6+                                  3152      -1.58 [  -2.15,   -1.08]        4 of 4       65.9     65.9    2364    -0.14   +0.14
+underdog by 6+                                 3016      -1.16 [  -1.65,   -0.67]        4 of 4       65.3     64.9    1837    +0.22   +0.55
+game total 48+                                 3501      -1.77 [  -2.28,   -1.23]        4 of 4       67.0     66.8    4777    -0.02   +0.31
+game total 41 or less                          4054      -1.26 [  -1.71,   -0.80]        4 of 4       65.9     65.5   10000    +0.05   +0.45
+10+ days of rest                               2713      -1.60 [  -2.23,   -1.01]        4 of 4       65.9     66.3    2199    +0.03   +0.45
+last game double his average or more            766      -1.70 [  -2.81,   -0.63]        4 of 4       57.1     28.6       7    -0.50   -0.13
+last game under half his average               1962      -1.81 [  -2.43,   -1.23]        4 of 4       56.9     56.4     362    +0.08   +0.50
+experts disagree most (top fifth)              3588      -2.18 [  -2.76,   -1.62]        4 of 4       61.2     58.0    4895    +0.13   +0.15
+we are 2+ over the experts                      302     -16.80 [ -22.26,  -11.37]        4 of 4        nan      nan       0    -0.91   -3.85
+we are 2+ under the experts                     649      -7.79 [ -10.30,   -5.26]        4 of 4       69.4     66.7      36    +0.26   +2.70
+
+places where we lose, by the plan's rule: none

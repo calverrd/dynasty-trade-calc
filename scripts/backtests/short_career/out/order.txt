@@ -1,0 +1,8 @@
+414 receivers of 2011-2023; pairs of one class in the right order, weighted by the points between them
+  right count against the site's: 84.7% against 85.0%: -0.31 [95% -0.98, +0.42], better in 5 of 13
+  site's count against the draft: 85.0% against 84.1%: +0.89 [95% +0.04, +1.63], better in 10 of 13
+  right count against the draft: 84.7% against 84.1%: +0.58 [95% -0.51, +1.65], better in 7 of 13
+  hits (14+) among each class's first ten: right count 30, the site's 31, draft order 28 of 39
+  points a game (best two) of each class's first five, ten, twenty: right count 11.67, 10.04, 7.54; the site's 11.32, 10.11, 7.55; draft order 11.40, 9.89, 7.57
+  14 move five places or more within their class; the ones that fall: Cody Core (2016, 4.5), Trey Palmer (2023, 4.2), Niles Paul (2011, 1.5), Charlie Jones (2023, 1.1), Marvin McNutt (2012, 0.0), Kolby Listenbee (2016, 0.0), Daurice Fountain (2018, 0.0), Frank Darby (2021, 0.0)
+  the ones that rise: Junior Hemingway (2012, 2.6), James Wright (2014, 1.7), Darren Waller (2015, 1.5), Dax Milne (2021, 1.4), Mario Alford (2015, 0.0)

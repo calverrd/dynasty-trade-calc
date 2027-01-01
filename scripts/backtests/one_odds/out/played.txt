@@ -1,0 +1,70 @@
+stamp: plan one_odds/PLAN.md sha256 3042e341b00f, commit 0334468c at 2027-01-01T03:16:48-06:00; script sha256 23eed3b77108 (not committed as run); run started 2027-01-01T04:03:14-06:00
+960 leagues; 912 were played right through; left out 48: 12 with a week where nobody scored, 37 with a score over 400
+
+===== J143 (one_odds/lab.py) on the leagues that were played
+53190 team-weeks of 912 leagues, seasons 2021:172 2022:183 2023:187 2024:182 2025:188, after Weeks 4 6 8 10 12
+Brier score of making the playoffs: records alone 0.1069, League tab without the lineup 0.1007, League tab 0.0997, redraft without the lineup 0.1005, redraft 0.0987
+N against D: -0.0010 [95% -0.0015, -0.0006] | by season 2021 -0.0016 2022 -0.0011 2023 -0.0008 2024 -0.0008 2025 -0.0009 | the five seasons alone [-0.0014, -0.0007] | N against D0 -0.0020 [-0.0027, -0.0014]
+  after Week: 4 D 0.1455 N 0.1429; 6 D 0.1198 N 0.1189; 8 D 0.1017 N 0.1008; 10 D 0.0789 N 0.0784; 12 D 0.0525 N 0.0524
+  League tab, said / did (team-weeks): 0 / 1 (11186); 5 / 10 (4371); 17 / 22 (4308); 37 / 40 (5385); 63 / 62 (5961); 83 / 79 (4994); 95 / 91 (5407); 100 / 99 (11578)
+  redraft, said / did (team-weeks): 0 / 0 (9245); 6 / 5 (4376); 17 / 17 (4945); 37 / 37 (6573); 63 / 64 (7429); 83 / 83 (5761); 95 / 94 (5610); 100 / 100 (9251)
+  (a) 1% and its range under 0: True | (b) 5 of 5 seasons: True | (c) furthest band 0.8 points: True | (d) better than D0: True -> PASSES
+
+===== J146 (slot_ahead/lab.py) on the leagues that were played
+85104 team-weeks of 912 leagues, seasons 2021:172 2022:183 2023:187 2024:182 2025:188; 2027 picks at KTC's superflex prices of Dec 24 2026
+
+LOOK A, after Weeks 4 to 12 (53190 team-weeks). How far off a first's price is (root mean squared, points): the standings' slot 390, one average price 702, the played-out place 340
+  against the standings: -36,910 [-39,356, -34,490]
+  against one average price: -378,197 [-383,868, -372,708]
+  by season 2021 -37,603 2022 -35,503 2023 -33,979 2024 -40,353 2025 -37,184 | the five seasons alone [-39,900, -33,949]
+  by week, points off (standings / average / played out): 4: 533 / 702 / 457; 6: 447 / 702 / 390; 8: 374 / 702 / 330; 10: 299 / 702 / 264; 12: 219 / 702 / 192
+  places missed by, on average: standings 1.27, played out 1.21 | a second's price: 231 / 409 / 203
+  by third of the standings (worst first), price today / played out / where it landed: 6,509 / 6,357 / 6,372; 5,590 / 5,571 / 5,601; 4,902 / 5,011 / 5,020
+  the last-placed team (4560): priced 6,859, played out 6,695, landed 6,700; still last at the end 67%
+  the played-out price in fifths, said / was: 4,833 / 4,840; 5,210 / 5,225; 5,542 / 5,589; 6,011 / 6,023; 6,568 / 6,574
+  (a) better than the standings, its range under 0: True | (b) 5 of 5 seasons: True | (c) better than one average price: True | (d) better at every week: True -> PASSES
+
+LOOK B, after Weeks 1 to 3 (31914 team-weeks). How far off a first's price is (root mean squared, points): the standings' slot 652, one average price 702, the played-out place 561
+  against the standings: -110,407 [-116,734, -103,818]
+  against one average price: -178,760 [-186,253, -171,095]
+  by season 2021 -122,235 2022 -105,502 2023 -100,718 2024 -115,493 2025 -109,119 | the five seasons alone [-121,095, -100,131]
+  by week, points off (standings / average / played out): 1: 732 / 702 / 619; 2: 635 / 702 / 553; 3: 580 / 702 / 505
+  places missed by, on average: standings 2.38, played out 2.21 | a second's price: 384 / 409 / 332
+  by third of the standings (worst first), price today / played out / where it landed: 6,509 / 6,082 / 6,127; 5,590 / 5,562 / 5,622; 4,902 / 5,180 / 5,229
+  the last-placed team (2736): priced 6,859, played out 6,349, landed 6,410; still last at the end 40%
+  the played-out price in fifths, said / was: 5,037 / 5,069; 5,320 / 5,377; 5,543 / 5,631; 5,841 / 5,887; 6,254 / 6,286
+  (a) better than the standings, its range under 0: True | (b) 5 of 5 seasons: True | (c) better than one average price: True | (d) better at every week: True -> PASSES
+
+===== J147 (trade_swing/lab.py) on the leagues that were played
+53190 team-weeks of 912 leagues, seasons 2021:172 2022:183 2023:187 2024:182 2025:188, after Weeks 4 6 8 10 12
+
+League tab: the weight on the lineup's move 0.52 [0.43, 0.63] (1 = the right size); on the odds without it 0.93; by season 2021:0.47 2022:0.37 2023:0.61 2024:0.68 2025:0.52
+  moved by (points): without / with / did (team-weeks)
+  -100 to -15: 44 / 25 / 28 (886)
+  -15 to -8: 39 / 28 / 32 (2733)
+  -8 to -3: 33 / 28 / 30 (6014)
+  -3 to +3: 52 / 52 / 52 (33970)
+  +3 to +8: 70 / 75 / 72 (6200)
+  +8 to +15: 64 / 74 / 72 (2567)
+  +15 to +100: 54 / 74 / 66 (820)
+
+redraft formula: the weight on the lineup's move 0.94 [0.81, 1.09] (1 = the right size); on the odds without it 1.05; by season 2021:0.80 2022:0.63 2023:1.19 2024:1.33 2025:0.94
+  moved by (points): without / with / did (team-weeks)
+  -100 to -15: 57 / 39 / 35 (388)
+  -15 to -8: 57 / 46 / 46 (2057)
+  -8 to -3: 57 / 52 / 52 (5919)
+  -3 to +3: 52 / 52 / 52 (36659)
+  +3 to +8: 47 / 52 / 51 (5701)
+  +8 to +15: 44 / 55 / 54 (1968)
+  +15 to +100: 40 / 61 / 56 (498)
+
+===== J148 (move_worth/lab.py) on the leagues that were played
+42552 team-weeks of 912 leagues, seasons 2021:172 2022:183 2023:187 2024:182 2025:188; lineup moved by half a point or more in 5746, by a trade in 3318
+
+every move (trades, waivers, drops): a projected point a week brought 1.03 [0.89, 1.15] -> counts in full; beside it the points so far 0.57, the lineup held before 0.48; by season 2021:0.57 2022:0.87 2023:1.23 2024:1.39 2025:1.20
+  better lineups only 0.87, worse only 1.11
+  projected / brought, points a week (team-weeks): -13.4 / -15.6 (577); -5.1 / -7.3 (968); -1.6 / -0.8 (850); +0.0 / +0.0 (36807); +1.6 / +2.6 (1807); +4.9 / +5.2 (1220); +11.2 / +8.3 (321)
+
+men who went from one team to another only: a projected point a week brought 1.14 [1.04, 1.24] -> neither; beside it the points so far 0.57, the lineup held before 0.47; by season 2021:0.84 2022:0.94 2023:1.33 2024:1.35 2025:1.20
+  better lineups only 0.98, worse only 1.22
+  projected / brought, points a week (team-weeks): -13.2 / -16.0 (578); -5.1 / -7.2 (958); -1.7 / -0.7 (743); +0.0 / +0.0 (37863); +1.7 / +3.7 (1067); +4.9 / +5.3 (1064); +11.2 / +9.6 (279)
