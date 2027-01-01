@@ -29,15 +29,21 @@ class Guard(unittest.TestCase):
         return pd.DataFrame(dict(game_type=["REG", "REG", "WC"], season=[2026, 2026, 2026], home_score=[20.0, last, np.nan]))
 
     def test_final_only_when_every_regular_season_game_has_a_score(self):
-        self.assertTrue(guard.is_final(self.games(17.0))); self.assertFalse(guard.is_final(self.games(np.nan)))
-        self.assertFalse(guard.is_final(self.games(17.0).assign(season=2025)))   # last year's finished file isn't this season
+        whole = pd.concat([self.games(17.0)[:1]] * 271 + [self.games(17.0)[1:]]); self.assertEqual((whole.game_type == "REG").sum(), 272); self.assertTrue(guard.is_final(whole)); self.assertFalse(guard.is_final(pd.concat([whole, self.games(np.nan)[1:2]])))
+        self.assertFalse(guard.is_final(whole.assign(season=2025)))   # last year's finished file isn't this season
+        self.assertFalse(guard.is_final(whole[1:]))      # (Dec 31, Fable) a schedule that leaves its unplayed games out
+        self.assertTrue(guard.is_final(self.games(17.0), made=True)); self.assertFalse(guard.is_final(self.games(np.nan), made=True)); self.assertTrue(guard.is_final(whole[1:].assign(season=2022), 2022)); self.assertTrue(guard.is_final(whole[16:].assign(season=2020), 2020)); self.assertFalse(guard.is_final(whole[17:].assign(season=2020), 2020))
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "games.csv"); whole[1:].assign(week=1, home_team="A", away_team="B").to_csv(p, index=False)
+            with self.assertRaises(SystemExit) as e: guard.require_final(p, ())
+            self.assertIn("doesn't list every game", str(e.exception)); open(os.path.join(d, "PRACTICE.txt"), "w").close(); guard.require_final(p, ())
 
     def test_the_files_have_to_hold_every_game(self):   # (Dec 30, Fable) the lab folders on this Mac were cut to Week 15 by hand
         g = pd.DataFrame(dict(game_type=["REG", "REG", "WC", "REG"], season=[2026, 2026, 2026, 2025], week=[1, 2, 19, 5], home_team=["LA", "BUF", "BUF", "NYJ"], away_team=["BUF", "NYJ", "LA", "BUF"], home_score=[20.0, 17.0, np.nan, 3.0]))
         whole = pd.DataFrame(dict(team=["LA", "BUF", "BUF", "NYJ", None], week=[1, 1, 2, 2, 2]))
         self.assertEqual(guard.played(g), {("LAR", 1), ("BUF", 1), ("BUF", 2), ("NYJ", 2)})
         with tempfile.TemporaryDirectory() as d:
-            p = os.path.join(d, "games.csv"); g.to_csv(p, index=False); go = lambda need=(), **k: guard.require_final(p, need, **k); go()   # a lab that reads no season file there
+            open(os.path.join(d, "PRACTICE.txt"), "w").close(); p = os.path.join(d, "games.csv"); g.to_csv(p, index=False); go = lambda need=(), **k: guard.require_final(p, need, **k); go()   # a lab that reads no season file there
             for f, c in {**guard.FILES, **guard.WEEKLY}.items():
                 with self.assertRaises(SystemExit) as e: go((f,))      # (Dec 30, Fable) a file the lab reads and the folder lacks: it used to pass
                 self.assertIn(f"{f}_2026.csv isn't in", str(e.exception)); x = os.path.join(d, f"{f}_2026.csv"); whole.rename(columns=dict(team=c)).to_csv(x, index=False); go((f,))
@@ -71,9 +77,28 @@ class Guard(unittest.TestCase):
         self.assertEqual(seen, {"alpha_filter/january.py": ("nfl_week|stats",), "draft_list/lab.py": ("stats_player_week|nfl_week",), "draft_list_v2/jan_oneqb.py": ("stats_player_week|nfl_week",), "j33_rookie_order/lab.py": ("stats_player_week",), "j34_line_days/lab.py": (), "j39_neutral/lab.py": guard.BUILD,
                                 "j7_lines_step/lab.py": ("stats",), "open_2024.py": ("nfl_week|stats",), "prospects_v3/january_exam.py": ("nfl_week",), "prospects_v3/january_exam_pos.py": ("nfl_week",), "range_fix2/lab.py": guard.BUILD, "ros_start/lab.py": ("stats", "ep"), "short_career/january.py": ("nfl_week|stats",), "trade_outlook/summer24.py": ("stats",), "usage_moves/jan2026.py": (), "y24_update/build.py": ("nfl_week", "roster_week", "injuries", "snaps")})      # check.py files are left out above; j64_gap/check.py reads none
         for f, need in {**seen, "draft_list_v2/jan_oneqb.py": ()}.items():      # jan_oneqb.py reads it through draft_list/lab.py
-            code = (BT / f).read_text(encoding="utf-8")
+            code = (BT / f).read_text(encoding="utf-8").replace("{NFLV}/stats_player/stats_player_week_{y}.csv", "")      # an address, not a file in the folder
             for name in guard.FILES:
                 opens = f'{name}_{{y}}.csv' in code; self.assertFalse(opens and name not in "|".join(need).split("|"), f"{f} opens {name}_ and doesn't name it")
+
+    def test_the_exams_grade_by_the_rule_their_odds_were_locked_on(self):
+        """(Dec 31, Fable) the two v3 exams were filed on the stat line; the rebuild counts a game by the snap, and they had followed it. What they open, and a man with a snap and no line"""
+        V3 = str(BT / "prospects_v3"); sys.path.insert(0, V3); self.addCleanup(lambda: sys.path.remove(V3)); import january_exam as X, january_exam_pos as XP; opened = []
+        class Raw:
+            def csv(self, url, name, usecols=None):
+                opened.append(name); y = int(name[-8:-4]); return pd.DataFrame([dict(player_id=i, season=y, week=w, season_type="REG", fantasy_points_ppr=p, receptions=2.0, passing_tds=1.0) for i, p, n in (("A", 16.0, 7), ("B", 16.0, 6), ("C", 10.0, 18)) for w in range(1, n + 1)])[usecols]
+        q = X.filed_ppg(Raw(), 2024, 2026, "two"); self.assertEqual((q["A", 2026], q["B", 2026], q["C", 2026]), (16.0, 0.0, 10.0)); self.assertEqual(X.filed_ppg(Raw(), 2026, 2026, "one"), {("A", 2026): 0.0, ("B", 2026): 0.0, ("C", 2026): 10.0})
+        self.assertEqual(XP.points("TE", Raw(), 2026)["A", 2026], 17.0); self.assertEqual(XP.points("RB", Raw(), 2026)["A", 2026], 16.0); self.assertEqual(XP.points("QB", Raw(), 2026)["C", 2026], 12.0)
+        self.assertEqual({n.rsplit("_", 1)[0] for n in opened}, {"nfl_week"}); self.assertFalse([f for f in ("january_exam.py", "january_exam_pos.py") if "season_ppg(raw" in (BT / "prospects_v3" / f).read_text(encoding="utf-8") or "R.ppg(" in (BT / "prospects_v3" / f).read_text(encoding="utf-8")])
+
+    def test_the_three_graders_start_in_the_copy_open_2024_makes(self):
+        """(Dec 31, Fable) the copy lacked a file the live builders read since Dec 30, and all three stopped on their first line. Loads each in the copy; runs none"""
+        import open_2024 as O, subprocess
+        with tempfile.TemporaryDirectory() as t:
+            root = O.copy(t)
+            for f, *_ in O.RUNS:
+                r = subprocess.run([sys.executable, "-W", "ignore", "-c", f"import runpy, sys; sys.path.insert(0, '.'); runpy.run_path({os.path.basename(f)!r}, run_name='loaded')"], cwd=os.path.join(root, os.path.dirname(f)), capture_output=True, text=True); self.assertEqual(r.returncode, 0, f"{f}: {r.stderr[-400:]}")
+            os.remove(os.path.join(t, "scripts", "model_facts.py")); r = subprocess.run([sys.executable, "-W", "ignore", "-c", "import runpy; runpy.run_path('january24.py', run_name='loaded')"], cwd=os.path.join(root, "rookies_v2"), capture_output=True, text=True); self.assertNotEqual(r.returncode, 0)
 
     def test_made_rows_have_to_reach_week_18(self):
         Z = pd.DataFrame([dict(season=s, week=w) for s in (2025, 2026) for w in range(1, 19) for _ in range(10)]); g = pd.DataFrame([dict(game_type="REG", season=2026, week=w, home_team="A", away_team="B", home_score=3.0) for w in range(1, 19)]); t = lambda z: guard.thin(z, "x", g); self.assertEqual(t(Z), "")
@@ -231,6 +256,7 @@ class EndToEnd(unittest.TestCase):
         return b.getvalue()
 
     def final(self, d):
+        open(os.path.join(d, "PRACTICE.txt"), "w").close()      # a short made-up schedule
         g = LineDays().games((2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026), 8); g["game_id"] = [f"x{i}" for i in range(len(g))]; g["home_score"], g["location"] = 20.0, "Home"; p = os.path.join(d, "games.csv"); g.to_csv(p, index=False); z = pd.DataFrame(sorted(guard.played(g.assign(game_type="REG"))), columns=["team", "week"])
         for f in guard.BUILD: z.rename(columns={"team": guard.FILES.get(f, "team")}).to_csv(os.path.join(d, f"{f}_2026.csv"), index=False)      # the season's files, whole
         self.whole = z; return g, p

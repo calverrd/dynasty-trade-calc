@@ -1,5 +1,5 @@
 """The January guard (Dec 23 2026): a lab that scores anything real stops here until the 2026 regular season is final. "Final" = every regular-season game of that season has a score in
-the schedule file, the same rule as build_pick_odds.py. Tests and --prep / --step0 modes don't call it.
+the schedule file, the same rule as build_pick_odds.py, and the file lists all 272 of them (Dec 31, Fable: one that had dropped its unplayed games passed). Tests and --prep / --step0 modes don't call it.
 And the files the lab grades from have to hold that whole season (Dec 30, Fable): the lab folders on this Mac were cut to Week 15 by hand, and a cut file beside a finished games.csv would have spent the test's
 one run without a word. So each lab names the season files it reads (need), and each of them has to be there with rows for both teams of every game played. The first version looked for four names and
 passed over the rest (stats_player_week, nfl_week, inj, ros), and a folder with none of them passed; it also stopped a lab for a file that lab never opens (Fable, Dec 30).
@@ -10,16 +10,18 @@ import sys
 
 import pandas as pd
 
-SEASON = 2026
+SEASON = 2026      # the season January 2027's one-time tests are about; refit.py passes its own (seasons.py DONE)
+GAMES = {**{y: 256 for y in range(2011, 2021)}, 2022: 271}      # regular-season games in the schedule file, a season not named here 272 (2022 lost Buffalo at Cincinnati): counted in games.csv, Dec 31 2026
 FILES = {"stats": "team", "stats_player_week": "team", "nfl_week": "team", "ep": "posteam", "snaps": "team", "snap_counts": "team", "ros": "team", "roster_week": "team"}      # the season files that have a row for each team in each game it plays, by the names our folders give them (NAME_2026.csv), and the column with the team
 WEEKLY = {"inj": "team", "injuries": "team"}      # an injury report: a team may have nobody on it, so it has to have every week, not every team
 BUILD = ("stats", "ep", "snaps", "inj", "ros")      # what build_proj.py reads
 SAME = {"LA": "LAR", "JAC": "JAX", "WSH": "WAS", "OAK": "LV", "SD": "LAC", "STL": "LAR"}
 
 
-def is_final(games, season=SEASON):
+def is_final(games, season=SEASON, made=False):
+    """every game of it has a score, and the file lists them all. made: a made-up schedule (a folder marked PRACTICE.txt) may be short"""
     g = games[(games.game_type == "REG") & (games.season == season)]
-    return len(g) > 0 and bool(g.home_score.notna().all())
+    return len(g) >= (1 if made else GAMES.get(season, 272)) and bool(g.home_score.notna().all())
 
 
 def played(games, season=SEASON):
@@ -61,10 +63,10 @@ def site_holes(repo, games, season=SEASON):
 
 def require_final(path, need, season=SEASON, repo=None):
     """path: RAW/games.csv. need: the season files this lab reads from the same folder, () if it reads none there. repo: for a lab that grades from the page's own stats file"""
-    g = pd.read_csv(path, low_memory=False)
-    if not is_final(g, season):
-        sys.exit(f"The {season} regular season isn't final in {path}: this lab doesn't score anything before then (PLAN.md).")
-    bad = holes(os.path.dirname(os.path.abspath(path)), g, need, season) + (site_holes(repo, g, season) if repo else [])
+    g = pd.read_csv(path, low_memory=False); d = os.path.dirname(os.path.abspath(path))
+    if not is_final(g, season, os.path.exists(os.path.join(d, "PRACTICE.txt"))):
+        sys.exit(f"The {season} regular season isn't final in {path}, or its schedule doesn't list every game: this lab doesn't score anything before then (PLAN.md).")
+    bad = holes(d, g, need, season) + (site_holes(repo, g, season) if repo else [])
     if bad:
         sys.exit("Not the whole season: " + "; ".join(bad) + ". Get the files again (JANUARY_PLAN.md, step 1a).")
     return g
