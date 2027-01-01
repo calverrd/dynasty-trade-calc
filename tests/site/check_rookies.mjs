@@ -23,22 +23,23 @@
 //  10. phones (390): 12 cards then Show all, nothing scrolls sideways, a past class's Year 2 tile is labeled (no bare *)
 // Usage: PW_MODULE=<playwright> [CHROME_PATH=<chrome>] OFFLINE=1 node tests/site/check_rookies.mjs [repo root]
 import http from 'http'; import fs from 'fs'; import path from 'path';
-import { buildLeague } from './fixture.mjs';
+import { buildLeague } from './fixture.mjs'; import mf, { at } from './facts.mjs';
 
 const ROOT = path.resolve(process.argv[2] || '.'), PORT = +(process.env.PORT || 8796);
 const { chromium } = await import(process.env.PW_MODULE || 'playwright');
 const HOOK_AT = '    function all() {';
-let MODE = 'normal';   // 'offseason' (last_done = season) / 'missing' (404) for data/rookie-y2.json
-const Y2RAW = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/rookie-y2.json'), 'utf8'));
+const TWO = mf.set('rookie') === 'two';   // the set in use (model-facts.js)
+let MODE = 'normal';   // 'offseason' (last_done = season) / 'missing' (404) for the odds' file
+const Y2RAW = Object.fromEntries(['data/rookie-y2.json', at('rookie')].map(f => [`/${f}`, JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'))]));   // the older cards' own file, and the one the rest of the site reads (the same one until the switch to 2.0)
 const srv = http.createServer((q, r) => {
   const u = decodeURIComponent(q.url.split('?')[0]), f = path.join(ROOT, u === '/' ? '/index.html' : u);
-  if (u === '/data/rookie-y2.json' && MODE !== 'normal') {
+  if (Y2RAW[u] && MODE !== 'normal') {
     if (MODE === 'missing') { r.writeHead(404); r.end(); return; }
     if (MODE === 'nick') {   // (Dec 14, RK-C3) one of this season's RBs listed under a big-board nickname (BOARD_ALIAS)
-      const d = JSON.parse(JSON.stringify(Y2RAW)), x = d.pos.RB.players.find(p => p.yr === d.season);
+      const d = JSON.parse(JSON.stringify(Y2RAW[u])), x = d.pos.RB.players.find(p => p.yr === d.season);
       x.n = 'Hollywood Smothers'; r.writeHead(200, { 'content-type': 'application/json' }); r.end(JSON.stringify(d)); return;
     }
-    r.writeHead(200, { 'content-type': 'application/json' }); r.end(JSON.stringify({ ...Y2RAW, last_done: Y2RAW.season })); return;
+    r.writeHead(200, { 'content-type': 'application/json' }); r.end(JSON.stringify({ ...Y2RAW[u], last_done: Y2RAW[u].season })); return;
   }
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
   let b = fs.readFileSync(f); if (u === '/index.html') b = b.toString('utf8').replace(HOOK_AT, `    window.__ev = s => eval(s);\n${HOOK_AT}`);
@@ -139,15 +140,19 @@ const TABS = { QB: 'qbs', WR: 'rookies', RB: 'rbs', TE: 'tes' };
   ok(`a Year 2-3 player's live odds are the same in the tab's file and the site-wide index (${n6.live} players)`, n6.live > 5 && !n6.bad.length, JSON.stringify(n6.bad));
   ok(`QB marks and PPG say 6-point passing TDs (${n6.qbUnit}${n6.qbLive ? '; ' + n6.qbLive.slice(0, 60) : ''})`, n6.qbUnit === ' (6-pt passing TDs)' && (!n6.qbLive || /6-pt passing TDs/.test(n6.qbLive)), JSON.stringify(n6));
   // 7a. (Dec 22) the card's two columns say what they are: before the draft = any season ever (QB: Years 1-3, the model's own window), now = Year 2 or 3
-  for (const [pos, want] of [['WR', 'any season ever'], ['RB', 'any season ever'], ['TE', 'any season ever'], ['QB', 'any of Years 1–3']]) { const t = await ev(`(() => { const x = Y2IDX.by, k = Object.keys(x).find(z => z.startsWith('${pos}|') && x[z].yr === Y2IDX.season && x[z].now != null); return pmnPriorTable({ pos: '${pos}', name: x[k].n }, x[k]); })()`); ok(`${pos} card: before the draft reads "${want}", now "Year 2 or 3 only"`, t.includes(`>${want}<`) && t.includes('>Year 2 or 3 only<'), t.slice(0, 300)); }
+  // (Dec 31) with 2.0 on, his draft-day odds are about the same years and mark, and both columns say them (Years 2-4)
+  const now = `${mf.v('rookie.or')} only`, first = pos => (TWO ? mf.v('rookie.or') : mf.ever(pos) ? 'any season ever' : 'any of Years 1–3');
+  for (const [pos, want] of ['WR', 'RB', 'TE', 'QB'].map(p => [p, first(p)])) { const t = await ev(`(() => { const x = Y2IDX.by, k = Object.keys(x).find(z => z.startsWith('${pos}|') && x[z].yr === Y2IDX.season && x[z].now != null); return pmnPriorTable({ pos: '${pos}', name: x[k].n }, x[k]); })()`); ok(`${pos} card: ${TWO ? 'on draft day' : 'before the draft'} reads "${want}", now "${now}"`, t.includes(`>${want}<`) && t.includes(`>${now}<`) && t.includes(TWO ? '>On draft day<' : '>Before the draft<'), t.slice(0, 900)); }
   // 7. the young-core count and the card
-  const h7 = await J(`(() => { const E = P.filter(p => p && !p.pick && V[p.id] && (lifeStage(p) || {}).early).map(p => { const y = youngOdds(p), L = lifeStage(p);
-      return { n: p.name, odds: y && y.odds, src: y && y.src, live: !!(L.y && L.y.s2on), panel: L.y && L.y.s2on ? (pmnLivePanel(p) || '').replace(/<[^>]+>/g, ' ').includes(L.y.s2_stage === 'settled' ? 'Year 2' : Math.round(L.y.now) + '%') : null }; });
-    const w = P.find(p => p && !p.pick && p.pos === 'WR' && (lifeStage(p) || {}).stage === 'pre' && modelRow(p) && ['Blue Chip', 'Contributor', 'Upside'].includes(modelRow(p).r.tier));
+  // (Dec 31) with 2.0 on, a mark he reached as a rookie settles nothing: those men (had) keep their live odds
+  const h7 = await J(`(() => { const E = P.filter(p => p && !p.pick && V[p.id] && (lifeStage(p) || {}).${TWO ? 'had' : 'early'}).map(p => { const y = youngOdds(p), L = lifeStage(p);
+      return { n: p.name, odds: y && y.odds, src: y && y.src, now: L.y ? L.y.now : null, live: !!(L.y && L.y.s2on), panel: L.y && L.y.s2on ? (pmnLivePanel(p) || '').replace(/<[^>]+>/g, ' ').includes(L.y.s2_stage === 'settled' ? 'Year 2' : Math.round(L.y.now) + '%') : null }; });
+    const w = P.find(p => p && !p.pick && p.pos === 'WR' && (lifeStage(p) || {}).stage === '${TWO ? 'y2' : 'pre'}' && modelRow(p) && ['Blue Chip', 'Contributor', 'Upside'].includes(modelRow(p).r.tier));
     const tp = w ? pmnTierPanel(w) : ''; return { E, tierLine: (tp.match(/\\d+ of \\d+ in '\\d\\d(–'\\d\\d)? already hit \\d+\\+/) || [null])[0], w: w && w.name }; })()`);
-  ok(`every Years 1-3 player who already hit reads 100% in the young-core count (${h7.E.map(x => x.n).join(', ')})`, h7.E.length >= 3 && h7.E.every(x => x.odds === 100 && x.src === 'hit'), JSON.stringify(h7.E.filter(x => x.odds !== 100)));
+  if (TWO) ok(`a second-year player who reached the mark as a rookie keeps his own odds in the young-core count (${h7.E.map(x => `${x.n} ${Math.round(x.odds)}%`).join(', ')})`, h7.E.length >= 3 && h7.E.every(x => x.src === 'y2' && x.odds === x.now) && h7.E.some(x => x.odds < 100), JSON.stringify(h7.E));
+  else ok(`every Years 1-3 player who already hit reads 100% in the young-core count (${h7.E.map(x => x.n).join(', ')})`, h7.E.length >= 3 && h7.E.every(x => x.odds === 100 && x.src === 'hit'), JSON.stringify(h7.E.filter(x => x.odds !== 100)));
   ok('their cards still show the live Year 2-3 panel (his odds of another one, or his Year 2 hit)', h7.E.filter(x => x.live).every(x => x.panel) && h7.E.some(x => x.live), JSON.stringify(h7.E));
-  ok(`the card's tier panel shows the early-hit line (${h7.w}: ${h7.tierLine})`, !!h7.tierLine, JSON.stringify(h7));
+  ok(`the card's tier panel ${TWO ? 'has no early-hit line: his best two are known after Year 3' : 'shows the early-hit line'} (${h7.w}: ${h7.tierLine})`, !!h7.w && !!h7.tierLine === !TWO, JSON.stringify(h7));
   ok('no page errors (1280)', !errs.length, errs.join(' | '));
   await ctx.close();
 }

@@ -737,7 +737,7 @@
         const L4 = Object.values(d.pos); BT.all = { list: L4.flatMap(v => v.list), tiers: MF.TIERS.filter(n => L4.some(v => v.tiers.some(t => t.name === n))).map(name => ({ name })) };
         { const L = Object.values(d.pos).flatMap(v => v.list), ys = q => [...new Set(L.filter(q).map(r => r.yr))].sort((a, b) => b - a); BT.cls = CL.make(d.season, d.held, ys(() => true), ys(r => r.b2s != null)); }
         BT.d = d; BT.state = 'ok'; btWork(); betaPos(host, BT.pos);
-      }).catch(e => { BT.state = 'failed'; host.innerHTML = '<p class="text-sm text-slate-500 dark:text-slate-400 py-4">The ' + (TWO ? '' : 'beta ') + 'odds didn’t load. ' + (CL ? 'Open the tab again' : 'Reload the page') + ' to retry.</p>'; console.warn('Prospects 2.0 Beta: data file', e); });
+      }).catch(e => { BT.state = 'failed'; host.innerHTML = '<p class="text-sm text-slate-500 dark:text-slate-400 py-4">The ' + (TWO ? '' : 'beta ') + 'odds didn’t load. ' + (CL && !TWO ? 'Open the tab again' : 'Reload the page') + ' to retry.</p>'; console.warn('Prospects 2.0 Beta: data file', e); });
     }
     // Every list of the class on the page, with each man where he stands now (ST, draft-picks.js): his own pick moved, a receiver's place in the class, or neither, and then the file's numbers stay. Men the file's list
     // leaves out (on no mock board) join once they have a pick; the undrafted leave it, because the model has only ever seen drafted players
@@ -821,6 +821,7 @@
         host.querySelector('#btGone').addEventListener('click', e => { const b = e.target.closest('[data-ungone]'); if (b) { putPick(b.dataset.ungone, null); render(); } });
       }
       host.querySelector('#btRows').addEventListener('click', e => { const go = e.target.closest('[data-btgo]'); if (go) { betaPos(host, go.dataset.btgo, true); return; }
+        const pc = e.target.closest('[data-btcard]'); if (pc) { const r = BT.v.list.find(x => btId(x) === pc.dataset.btcard); if (r) window.parent.postMessage({ type: 'dtc-open-player', name: r.n, pos: r.p, yr: r.yr, hit: r.h, second: r.s, tier: r.tier }, location.origin); return; }
         const tr = e.target.closest('tr.bt-row'), b = e.target.closest('[data-bt]') || (tr && !e.target.closest('button, a, input') && !String(getSelection()) && tr.querySelector('[data-bt]')); if (!b) return; BT.open.has(b.dataset.bt) ? BT.open.delete(b.dataset.bt) : BT.open.add(b.dataset.bt); betaRows(b.dataset.bt); });
     }
     const btHint = (t, bad) => { const h = document.querySelector('#btRows [data-pk="hint"]'); if (h) { h.textContent = t; h.className = bad ? HINT.bad : HINT.ok; } };
@@ -869,7 +870,7 @@
         : `<span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap ${[RES_CLS.bust, RES_CLS.st, RES_CLS.hit][lvl]}">${['Bust', `Starter (${v.second}+)`, `Hit (${v.head}+)`][lvl]} · ${down1(r.b2s)} PPG</span> <span class="inline-block text-[11px] text-slate-500 dark:text-slate-400">${r.bs ? `Best season ${down1(r.bs)} in ${r.bsy}` : 'No 8-game season'}</span>`;
       return `<tr class="bt-row" data-id="${id}"><td data-c="name"><button type="button" data-bt="${id}" aria-expanded="${open}" class="bt-name cursor-pointer"><b><svg viewBox="0 0 9 10" aria-hidden="true"><path d="M1 .6 8 5 1 9.4Z"/></svg>${esc(r.n)}</b><span>${[mixed && r.yr, r.sc && esc(r.sc), 'file' in r && !r.file && 'on no mock board'].filter(Boolean).join(' · ')}</span></button>${r.lost ? '<div class="text-[11px] text-amber-700 dark:text-amber-300">These odds are still for the board’s pick: his inputs aren’t on file</div>' : ''}</td>
         <td data-c="tier"><span class="bt-tag bt-p ${POS_CLS[r.p]}">${r.p}</span><span class="bt-tag ${TIER_CLS[r.tier] || ''}">${esc(r.tier)}</span></td>
-        <td data-c="odds">${btStrip(r, v, 'b6', w.two)}</td>${open ? `<td data-c="any">${btStrip(r, v, 'c6', BT_CAREER)}</td>` : ''}
+        <td data-c="odds">${btStrip(r, v, 'b6', w.two)}</td>${open ? `<td data-c="any">${btStrip(r, v, 'c6', BT_CAREER)}${TWO && inHub() ? `<button type="button" data-btcard="${id}" class="bt-card min-h-[44px] pt-1 text-xs font-bold text-sky-700 dark:text-sky-300 hover:underline cursor-pointer">Player card →</button>` : ''}</td>` : ''}
         <td data-c="b2">${w.proj} <b>${r.pb.toFixed(1)}</b> PPG</td><td data-c="pick">${BT.k === 'up' ? btVs(r) : ''}${past ? `<div><b>#${r.pk}</b> pick · Rd ${r.rd}</div>` : btPick(r, id)}</td>${past ? `<td data-c="res">${res}</td>` : ''}</tr>${BT.edit === id ? btEditor(r, id) : ''}`;
     }
     // By position: a heading over each one's cards, with the mark that counts there

@@ -26,6 +26,7 @@ def load(root, f):
 
 def prospects(old, new, pos, done, version):
     """The old file's men and facts with 2.0's odds, tiers and results."""
+    assert old["lcs"] >= done + 2, f"{pos}: 2.0's results go through the class of {done}, whose third season was {done + 2}, and predraft-{pos.lower()}.json stops at the season of {old['lcs']}: run the model builders before this"
     F, G = old["fields"], new["fields"]; i, j = F.index, G.index; by = {(r[j("yr")], r[j("n")]): r for r in new["rows"]}; assert len(by) == len(new["rows"]), f"{pos}: a man twice in 2.0's file"
     head, second = new["head"], new["second"]; h, s = ODDS[pos]; lh, ls = LABEL[pos]; counts = "sc6" if pos == "WR" else "sc2"; assert counts in F, f"{pos}: no season counts at 2.0's marks (sc2): run the model builder first"
     facts = [k for k in ("rk", "ed", "bo", "rs", "nf", "ty") if k in F and k in G]      # mended in 2.0's file: seasons in college, the forty flag, blank catch shares. Not "ms": a share here, a percent there, the same number

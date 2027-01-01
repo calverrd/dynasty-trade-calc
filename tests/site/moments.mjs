@@ -113,6 +113,9 @@ export function buildMoment(ROOT, M) {
 }
 // data/rookie-y2.json as the Tuesday after Week 18 writes it (y2_model.py, y2_stage2.py), made up from the committed one: last_done is this season; the
 // class whose Year 3 it was is settled (best: his best Year 2 or 3 season of 8+ games; no live fields); a Year 2 man has hit or waits for Year 3
+// a class still on the board, as if drafted: every prospect with odds at his projected spot, the others undrafted (the files drop them)
+export const drafted = d => { const b = structuredClone(d), at = k => b.fields.indexOf(k); b.current.phase = 'final'; const proj = r => r[at('yr')] === b.current.season && r[at('st')] === 'proj'; b.rows = b.rows.filter(r => !proj(r) || r[at('tier')]);
+  b.rows.filter(proj).forEach((r, i) => { const pk = (at('ep') >= 0 && r[at('ep')]) || r[at('bd')] || 200 + i; r[at('st')] = 'final'; r[at('pk')] = Math.round(pk); r[at('rd')] = Math.min(7, Math.ceil(pk / 32)); }); return b; };
 export const finishY2 = d => { const b = structuredClone(d), S = b.season; if (b.last_done >= S) return b; b.last_done = S; b.through = 18;
   Object.values(b.pos).forEach(P => P.players.forEach(x => {
     if (x.yr === S - 2) { x.best = Math.max(x.y2 || 0, (x.s2_g || 0) >= 8 ? x.s2_ppg || 0 : 0); x.settled = true; Object.keys(x).filter(k => k.startsWith('s2')).forEach(k => delete x[k]); }

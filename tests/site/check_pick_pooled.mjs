@@ -21,7 +21,7 @@
 // Negative control: origin/main c2e9e81 has no pooled tag, so A, B, C, D fail there.
 // Usage: PW_MODULE=<playwright> [CHROME_PATH=<chrome>] OFFLINE=1 node tests/site/check_pick_pooled.mjs [repo root]
 import http from 'http'; import fs from 'fs'; import path from 'path';
-import { buildLeague } from './fixture.mjs';
+import { buildLeague } from './fixture.mjs'; import { at } from './facts.mjs';
 
 const ROOT = path.resolve(process.argv[2] || '.'), PORT = +(process.env.PORT || 8798);
 const { chromium } = await import(process.env.PW_MODULE || 'playwright');
@@ -36,7 +36,7 @@ const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath
 let pass = 0, fail = 0;
 const ok = (m, c, x) => { if (c) pass++; else fail++; console.log(`${c ? 'ok  ' : 'FAIL'} ${m}${!c && x ? ' :: ' + String(x).slice(0, 400) : ''}`); };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const DATA = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'pick-odds.json'), 'utf8'));
+const DATA = JSON.parse(fs.readFileSync(path.join(ROOT, at('pick')), 'utf8'));   // the table of the set in use (model-facts.js)
 const NR = 7;   // the table's 7 rows (PICK_ODDS_LABELS)
 
 // --- the expectation, from the file (written here, not copied from the page) ---
@@ -52,9 +52,10 @@ function expectTags(T, RAW) {   // {row: {lo, hi, n, a, z}} for rows the page sh
   }
   return out;
 }
-const partial = (T, RAW) => { const bad = []; for (let i = 0; i < NR; i++) {
-  const inRun = [i - 1, i + 1].some(j => j >= 0 && j < NR && eq3(T[j], T[i]));
-  if (moved(T[i], RAW[i]) && !inRun) bad.push(i); } return bad; };
+// (Dec 31) a hit-only pool that moved no group by more than a point is let be: the row is off by less than the rounding of a tag's own numbers (the 2.0 table: 13-18 and 19-24 came out 13 and 14 of 78, both shown as 17%)
+const partial = (T, RAW) => { const bad = [], far = i => { let a = i, z = i; while (a > 0 && T[a - 1][2] === T[i][2]) a--; while (z < NR - 1 && T[z + 1][2] === T[i][2]) z++;
+    return T.slice(a, z + 1).some((t, k) => Math.abs(t[2] - RAW[a + k].hit) > 1 || Math.abs(t[2] + t[3] - RAW[a + k].hit - RAW[a + k].starter) > 1); };
+  for (let i = 0; i < NR; i++) { const inRun = [i - 1, i + 1].some(j => j >= 0 && j < NR && eq3(T[j], T[i])); if (moved(T[i], RAW[i]) && !inRun && far(i)) bad.push(i); } return bad; };
 const aligned = (T, RAW) => Array.from({ length: NR }, (_, i) => i).every(i => RAW[i] && RAW[i].lo === T[i][0] && RAW[i].hi === T[i][1]);
 const tipFor = r => `Picks ${r.lo}–${r.hi}: ${r.hit}% hit (${r.n > 100 ? 'about ' : ''}${Math.round(r.hit * r.n / 100)} of ${r.n})`;
 
@@ -111,6 +112,10 @@ for (const [k, T, RAW] of [['sf', DATA.sf, DATA.audit.sfRaw], ['oneQb', DATA.one
 { const T = [[1, 4, 75, 11, 14], [5, 8, 61, 14, 25], [9, 12, 47, 14, 39], [13, 18, 41, 20, 39], [19, 24, 26, 9, 65], [25, 36, 15, 10, 75], [37, 48, 8, 6, 86]];
   const R = T.map(t => ({ hit: t[2], starter: t[3] }));
   ok('G. quiet on equal rounded numbers that weren\'t pooled (39% bust twice)', partial(T, R).length === 0); }
+
+{ const T = [[1, 4, 67, 14, 19], [5, 8, 33, 16, 51], [9, 12, 29, 20, 51], [13, 18, 17, 14, 69], [19, 24, 17, 6, 77], [25, 36, 8, 6, 86], [37, 48, 3, 3, 94]];
+  const R = [[67, 13], [33, 15], [29, 21], [17, 14], [18, 5], [8, 6], [3, 3]].map(([hit, starter]) => ({ hit, starter }));
+  ok('G. quiet on a hit-only pool that moved a group by one point (13-18 and 19-24), loud when it moved by two', partial(T, R).length === 0 && partial(T, R.map((r, i) => (i === 4 ? { hit: 19, starter: 4 } : r))).join() === '4', JSON.stringify(partial(T, R))); }
 
 // the made-up file for B, C and D: picks 5-12 pooled from 19 of 36 and 20 of 36; 25-48 pooled from two groups of 108
 // (so "about" shows); 13-18 and 19-24 equal by rounding only (not pooled)

@@ -1406,7 +1406,7 @@
       } else if (ranked.length) {
         const rk = ranked.filter(x => x.o.cohort === 'rookie'), vt = ranked.filter(x => x.o.cohort === 'vet');
         if (rk.length && vt.length) h += `<p class="text-[11px] text-amber-700 dark:text-amber-300 pb-1">Rookies and veterans answer different questions (breakout in Years 1–3 vs 12+ again next season), so they aren't ranked against each other.</p>`;
-        if (rk.length) h += list(rk, `Rookies / second-years: ${mf('rookie.yr')} starter odds${y2MarkTxt('starter') ? ` (${y2MarkTxt('starter')})` : ''}, or the Prospect Model before 2+ NFL games`);
+        if (rk.length) h += list(rk, `Rookies / second-years: ${TWO ? '' : `${mf('rookie.yr')} `}starter odds${y2MarkTxt('starter') ? ` (${y2MarkTxt('starter')})` : ''}, or the Prospect Model before 2+ NFL games`);
         if (vt.length) h += list(vt, 'Veterans: chance of 12+ PPG again next season');
       }
       { const pre = ranked.filter(x => x.o.pre), preQB = pre.some(x => x.d.p.pos === 'QB'), preSk = pre.some(x => x.d.p.pos !== 'QB');
@@ -1633,7 +1633,7 @@
           // rated (Dec 10, the owner): counts toward the hit rates = every player with 3+ finished NFL seasons (a player inside
           // his first three hasn't missed, he's unfinished); played = at least one finished season (not this
           // year's rookies); settled: his class has played the full window the odds predict
-          return Object.assign(o, { idx: B.off + i, pos: p, name: o.n, year: o.yr, isRookie: o.oof === 0, settled: o.up != null, rated: o.yr <= LCS - 2 || (p === 'QB' && o.up != null), played: o.up != null || o.yr <= LCS, norm: normStr(o.n) });
+          return Object.assign(o, { idx: B.off + i, pos: p, name: o.n, year: o.yr, isRookie: o.oof === 0, settled: o.up != null || (TWO && o.st === 'final'), rated: o.yr <= LCS - 2 || (p === 'QB' && o.up != null), played: o.up != null || o.yr <= LCS, norm: normStr(o.n) });
         });
         S.rows.forEach(o => { S.byKey.set(`${letterKey(o.n)}|${o.yr}`, o); WRM_ROW.set(o.idx, o); });
         S.data = d;

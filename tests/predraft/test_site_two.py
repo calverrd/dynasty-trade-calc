@@ -65,6 +65,10 @@ class Files(unittest.TestCase):
         """a class whose three seasons are over with no season counts at 2.0's marks (found in the January rehearsal: it ended in a TypeError)"""
         f = "data/predraft-rb.json"; c = self.col(f); self.edit(f, lambda d: [r.__setitem__(c("sc2"), None) for r in d["rows"] if r[c("yr")] == 2023]); self.refused("run the model builder")
 
+    def test_a_season_behind(self):
+        """2.0 refit with the newest season in, the builders not run yet: the page would call its newest finished class unfinished"""
+        self.edit("data/predraft-te.json", lambda d: d.update(lcs=d["lcs"] - 1)); self.refused("run the model builders")
+
     def test_a_rookie_missing(self):
         i = self.col("data/rookies-beta.json", "WR")("yr"); S = self.J("data/rookie-y2.json")["season"]; self.edit("data/rookies-beta.json", lambda d: d["pos"]["WR"]["rows"].remove(next(r for r in d["pos"]["WR"]["rows"] if r[i] == S))); self.refused("not in")
 

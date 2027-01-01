@@ -224,12 +224,15 @@ const preG = await J(`(() => { const U = [['QB', 'Blue Chip', true], ['QB', 'Cor
   // pre-draft QB, his tier set to Cornerstone for the test) with his redraft value cut to 1, so the dynasty-over-redraft
   // gap is there. He must stay off the young BUY with the QB rule, and be a young BUY ('live') without it.
   const cand = pre.filter(x => x.p.pos === 'QB' && Number(x.p.age) <= 26.5 && (V[x.p.id] || 0) >= 1500);   // 26.5: YOUNG.QB inside strategyTagMap (N85); 1,500: its value floor
+  // (Dec 31) with 2.0 on, a rookie has his draft-day odds on the Rookies tab from the start, so nobody is left on his pre-draft odds once the tab lists him: a rookie QB is taken off it for the test
+  const off = []; if (!cand.length) { const q = P.find(p => p && !p.pick && p.pos === 'QB' && Number(p.age) <= 26.5 && (V[p.id] || 0) >= 1500 && (lifeStage(p) || {}).stage === 'y2' && lifeStage(p).y.yr === Y2IDX.season);
+    if (q) { const y = y2By(q.pos, q.name); Object.keys(Y2IDX.by).filter(k => Y2IDX.by[k] === y).forEach(k => { off.push([k, y]); delete Y2IDX.by[k]; }); const yo = youngOdds(q); if (yo && yo.src === 'pre') cand.push({ p: q, y: yo }); } }
   const tgt = cand.find(x => x.y.L.m.r.tier === 'Cornerstone') || cand[0], inj = { who: tgt ? tgt.p.name : null };
   if (tgt) { const r = tgt.y.L.m.r, keepT = r.tier, keepR = tgt.p.rdv; r.tier = 'Cornerstone'; tgt.p.rdv = 1;
     STRAT_MEMO.key = ''; const tA = strategyTagMap().get(tgt.p.id) || {}; delete STRAT_PRE_TIERS.QB; STRAT_MEMO.key = ''; const tB = strategyTagMap().get(tgt.p.id) || {};
     STRAT_PRE_TIERS.QB = keepQ; r.tier = keepT; tgt.p.rdv = keepR; STRAT_MEMO.key = '';
     Object.assign(inj, { tier0: keepT, withRule: [tA.r, tA.kr || ''], without: [tB.r, tB.kr || ''] }); }
-  const back = sig(strategyTagMap()) === a0;
+  off.forEach(([k, y]) => { Y2IDX.by[k] = y; }); STRAT_MEMO.key = ''; const back = sig(strategyTagMap()) === a0;
   return { inj, opened, back, unit, txt: [stratPreTxt('QB'), stratPreTxt('WR')], via: via.length, wrong: wrong.map(x => x.p.name), qbCs: qbCs.map(x => [x.p.name, x.t ? x.t.r : '-', x.t ? x.t.kr || '' : '']) }; })()`);
 ok(`young BUY pre-draft check: QBs Blue Chip only, others Blue Chip / Cornerstone (${preG.via} live tags through it; pre-draft Cornerstone QBs: ${preG.qbCs.map(x => x[0]).join(', ') || 'none today'}; with the QB rule taken away: ${preG.opened.join(', ') || 'no tag changes'}; put back, the same tags)`,
   preG.back && !preG.unit.length && preG.txt[0] === 'Blue Chip' && preG.txt[1] === 'Blue Chip / Cornerstone' && !preG.wrong.length && preG.qbCs.every(x => x[2] !== 'live'), JSON.stringify(preG));
