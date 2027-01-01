@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 J, HERE, DRAWS = Q.J, Q.HERE, 2000
 USUAL = dict(C=167.70, D=157.03)   # the price's usual haul, 2011-2023, from the dry run of Dec 29 2026: a check, not a setting
-sys.path.insert(0, os.path.join(HERE, "..")); from season_final import read_once, require_final  # noqa: E402
+sys.path.insert(0, os.path.join(HERE, "..")); from season_final import read_once, require_final, tell  # noqa: E402
 
 
 def lead(L, y, lists, base):
@@ -44,7 +44,7 @@ def main(raw, dry):
         q = {n: F[(F.league == k) & (F.form == n)].sort_values("market_place") for n in ("today", "half")}; assert list(zip(q["today"].pos, q["today"].pick)) == list(zip(q["half"].pos, q["half"].pick))
         w = L.worth(J.LEAGUES[k][0], 3, [2024]); y[k] = np.array([w[at[(p, n)]] for p, n in zip(q["today"].pos, q["today"].pick)]); lists.update({(k, n): v.value.values for n, v in q.items()})
     m, d = lead(L, y, lists, base); a = np.append(old, m); t = f"The class of 2024, one QB, Years 1-3 (2024-2026), {DRAWS} draws: half and half {m:+.1f} over today's list ({', '.join(f'{k} {x:+.1f}' for k, x in d.items())}). Fourteen classes: {a.mean():+.1f}, ahead in {(a > 0).sum()}. VERDICT: {verdict(m, old)}"
-    print(t); open(os.path.join(HERE, "out", "jan_oneqb.txt"), "w").write(t + "\n")
+    tell(os.path.join(HERE, "out", "jan_oneqb.txt"), [t])
 
 
 if __name__ == "__main__":

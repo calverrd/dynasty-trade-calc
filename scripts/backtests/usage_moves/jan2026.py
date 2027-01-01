@@ -69,9 +69,9 @@ def main():
     if mode == "--power" and not rest: power(run(repo, 2025), print)
     elif mode == "--practice" and len(rest) == 1 and re.fullmatch(r"20(1[6-9]|2[0-5])", rest[0]): report(run(repo, 2025), int(rest[0]), print)
     elif mode == "--real" and len(rest) == 1:
-        sys.path.insert(0, os.path.join(HERE, "..")); from season_final import require_final; from stamp import stamp
+        sys.path.insert(0, os.path.join(HERE, "..")); from season_final import require_final, tell; from stamp import stamp
         if os.path.exists(OUT): sys.exit("out/jan2026.txt is there already: this runs once")
-        require_final(rest[0], (), repo=repo); (ready() and sys.exit(ready())); L = []; say = lambda s: (print(s), L.append(s)); say(stamp(os.path.join(HERE, "jan2026.py"), "PLAN9.md")); report(run(repo, 2026), 2026, say); open(OUT, "w").write("\n".join(L) + "\n")
+        require_final(rest[0], (), repo=repo); (ready() and sys.exit(ready())); L = []; say = L.append; say(stamp(os.path.join(HERE, "jan2026.py"), "PLAN9.md")); report(run(repo, 2026), 2026, say); tell(OUT, L)
     else: sys.exit(__doc__)
 
 if __name__ == "__main__": main()

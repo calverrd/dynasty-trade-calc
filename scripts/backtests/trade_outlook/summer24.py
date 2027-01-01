@@ -15,8 +15,8 @@ sys.dont_write_bytecode = True; HERE = os.path.dirname(os.path.abspath(__file__)
 import calls as C, chance as H  # noqa: E402
 W, J, M = C.W, C.J, C.M; Y = 2024; DRAFTS = 27; FIFTH = 8.; WORSE = H.WORSE; MAIN = [k for k in J.LG if J.LG[k]["teams"] < 20]; COLS = dict(now=8, fit=9, fut=10, age=11)      # DRAFTS, FIFTH: PLAN8.md, "Once more"; both judgement (N305)
 LINES, LOCK, TEXT = (os.path.join(OUT, f"summer24{x}") for x in ("_lines.json", "_lock.txt", ".txt")); own = {h: H.KINDS.index(next(k for k, v in W.KIND.items() if v == h)) for h in J.HOR}
-out_ = []; LEAD = {}; T10 = 2.262      # Student's t, 9 degrees of freedom, one-sided 97.5%
-def say(s=""): print(s, flush=True); out_.append(s)
+LOUD = True; out_ = []; LEAD = {}; T10 = 2.262      # Student's t, 9 degrees of freedom, one-sided 97.5%
+def say(s=""): out_.append(s); LOUD and print(s, flush=True)      # the real read is shown when it is whole and on file (season_final.tell)
 sha = lambda f: hashlib.sha256(open(f, "rb").read()).hexdigest()
 def mod(n): s = importlib.util.spec_from_file_location(n, os.path.join(HERE, n + ".py")); m = importlib.util.module_from_spec(s); s.loader.exec_module(m); return m
 
@@ -102,9 +102,9 @@ def main():
         n = len(files(a[1])); assert n == 2 * 4 * DRAFTS, f"{n} files, not {2 * 4 * DRAFTS}"; open(LOCK, "w").write(locked(a[1])); print(f"{n + 1} files locked; the lock's own sha256 {sha(LOCK)}"); return
     made = a[:1] == ["--practice"]
     if len(a) != (4 if made else 2) or a[1 if made else 0].startswith("-"): sys.exit(__doc__)
-    raw, lab = a[1:3] if made else a; plan = open(os.path.join(HERE, "PLAN8.md"), encoding="utf-8").read()
+    global LOUD; LOUD = made; raw, lab = a[1:3] if made else a; plan = open(os.path.join(HERE, "PLAN8.md"), encoding="utf-8").read()
     if not made:
-        from season_final import require_final
+        from season_final import require_final, tell
         require_final(os.path.join(raw, "games.csv"), ("stats",))
         if os.path.exists(TEXT): sys.exit("out/summer24.txt is there: the read is made once")
         for f in ("summer24.py", "PLAN8.md", "calls.py", "chance.py", "whole.py", "team.py", "lineup.c", "lab.py", "out/summer24_lines.json", "out/summer24_lock.txt", "out/lines.json", "out/chance.json"):
@@ -115,7 +115,7 @@ def main():
     say(f"J102 on the summer of {Y}, once: {DRAFTS} leagues a type, seasons {Y}, {Y + 1} and {Y + 2}; players only; no line fitted again" + (". PRACTICE: every man plays the seasons 2021-2023 of the man at his position and place in the summer of 2021" if made else ""))
     with ProcessPoolExecutor(3) as ex: R = dict(ex.map(one, [(raw, lab, k, 3 if made else 0, a[3] if made else None) for k in J.LG]))
     verdict(R, json.load(open(LINES))); say(f"\n{time.time() - t0:.0f} seconds")
-    if not made: open(TEXT, "w").write("\n".join(out_) + "\n")
+    if not made: tell(TEXT, out_)
 
 
 if __name__ == "__main__": main()

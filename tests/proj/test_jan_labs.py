@@ -103,11 +103,43 @@ class Guard(unittest.TestCase):
         """(Jan 1 2027, Fable) open_2024.py printed what a grader had said before it stopped, and the next start ran it again: whoever mended it had seen half the answer"""
         import contextlib, io, open_2024 as O; from unittest import mock
         with tempfile.TemporaryDirectory() as t, tempfile.TemporaryDirectory() as raw, tempfile.TemporaryDirectory() as out:
-            for n, end in (("a", "open('a.txt', 'w').write('x')"), ("b", "sys.exit('no file here')")): os.makedirs(os.path.join(t, n)); open(os.path.join(t, n, "g.py"), "w").write(f"import sys; print('{n} says KEEP'); {end}")
+            for n, end in (("a", "open('a.txt', 'w').write('x')"), ("b", "open('b.txt', 'w').write('b says HALF'); sys.exit('no file here')")): os.makedirs(os.path.join(t, n)); open(os.path.join(t, n, "g.py"), "w").write(f"import sys; print('{n} says KEEP'); {end}")
             open(os.path.join(raw, "PRACTICE.txt"), "w").close(); said = io.StringIO(); runs = [(f"{n}/g.py", "--grade", f"{n}.txt", "", "") for n in "ab"]
             with mock.patch.multiple(O, RUNS=runs, HERE=t, copy=lambda _: t, fill=lambda *_: None, deal=lambda *_: None, seasons=lambda *_: None, require_final=lambda *_: None), mock.patch.object(sys, "argv", ["x", "--practice", raw, out]), contextlib.redirect_stdout(said):
                 with self.assertRaises(SystemExit) as e: O.main()
-            self.assertEqual(str(e.exception), "stopped: b/g.py"); self.assertIn("a says KEEP", said.getvalue()); self.assertNotIn("b says KEEP", said.getvalue()); self.assertIn("no file here", said.getvalue())
+            self.assertEqual(str(e.exception), "stopped: b/g.py"); self.assertIn("a says KEEP", said.getvalue()); self.assertNotIn("b says KEEP", said.getvalue()); self.assertIn("no file here", said.getvalue()); self.assertEqual(os.listdir(os.path.join(out)), ["a_g.py.txt"])      # and what it left behind isn't filed as its printout
+
+    def test_an_answer_is_on_file_before_it_is_on_the_screen(self):
+        """(Jan 1 2027, Fable) draft_list's verdict was on the screen and out/jan.json written when its last step, the real drafts, stopped it: no mark of the read, so the next start would have read again. Every one-time test outside open_2024.py goes through season_final.tell"""
+        import ast, contextlib, io, types, season_final as SF
+        with tempfile.TemporaryDirectory() as d:
+            f = os.path.join(d, "o", "x.txt"); said = io.StringIO()
+            class Out(io.StringIO):
+                def write(s, t): assert open(f, encoding="utf-8").read() == "one\ntwo\n"; return said.write(t)
+            with contextlib.redirect_stdout(Out()): SF.tell(f, ["one", "two"])
+            self.assertEqual(said.getvalue(), "one\ntwo\n")
+        for f in ("draft_list/lab.py", "draft_list_v2/jan_oneqb.py", "rookie_prices/class2024.py", "short_career/january.py", "alpha_filter/january.py", "usage_moves/jan2026.py", "ros_start/lab.py", "trade_outlook/summer24.py"):
+            self.assertEqual(sum(isinstance(n, ast.Call) and getattr(n.func, "id", "") == "tell" for n in ast.walk(ast.parse((BT / f).read_text(encoding="utf-8")))), 1, f)
+        # the draft list's own run, its last step broken: nothing said, nothing written
+        sys.path.insert(0, str(BT / "draft_list")); self.addCleanup(lambda: sys.path.remove(str(BT / "draft_list"))); import importlib.util as U; s = U.spec_from_file_location("dl_lab", BT / "draft_list" / "lab.py"); L = U.module_from_spec(s); sys.modules["dl_lab"] = L; self.addCleanup(lambda: sys.modules.pop("dl_lab")); s.loader.exec_module(L); import jan, season_final
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "out")); keep = (jan.run, season_final.require_final, sys.argv); self.addCleanup(lambda: (setattr(jan, "run", keep[0]), setattr(season_final, "require_final", keep[1]), setattr(sys, "argv", keep[2]))); L.HERE = d; season_final.require_final = lambda *a, **k: None; sys.argv = ["lab.py", "--jan", d]
+            def broken(lab, raw, drafts, say): say("VERDICT: SHIP"); raise RuntimeError("the real drafts")
+            jan.run = broken; out = io.StringIO()
+            with contextlib.redirect_stdout(out), self.assertRaises(RuntimeError): L.main()
+            self.assertNotIn("VERDICT", out.getvalue()); self.assertEqual(os.listdir(os.path.join(d, "out")), [])
+            jan.run = lambda lab, raw, drafts, say: (say("VERDICT: SHIP"), dict(cls=2024, pairs={}))[1]
+            with contextlib.redirect_stdout(out): L.main()
+            self.assertIn("VERDICT", out.getvalue()); self.assertEqual(sorted(os.listdir(os.path.join(d, "out"))), ["jan.json", "jan.txt"])
+
+    def test_the_prices_test_looks_for_the_made_up_mark_in_both_folders(self):
+        import season_final as SF
+        with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
+            SF.read_once(os.path.join(a, "no.txt"), a, b); open(os.path.join(b, "PRACTICE.txt"), "w").close()
+            for q in ((a, b), (b, a)):
+                with self.assertRaises(SystemExit) as e: SF.read_once(os.path.join(a, "no.txt"), *q)
+                self.assertIn("holds made-up results", str(e.exception))
+        self.assertIn("read_once(OUT, a[2], folder)", (BT / "rookie_prices" / "class2024.py").read_text(encoding="utf-8"))
 
     def test_the_three_graders_start_in_the_copy_open_2024_makes(self):
         """(Dec 31, Fable) the copy lacked a file the live builders read since Dec 30, and all three stopped on their first line. Loads each in the copy; runs none"""
