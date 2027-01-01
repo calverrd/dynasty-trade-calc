@@ -22,3 +22,11 @@ Filed Dec 31 2026 with its code, before any ESPN number is set against a result 
 **Hand-set numbers.** The late-scratch line (1 and 4) is a guess made before the run, used only in the check.
 
 **Where I'd look hardest for my own error.** (a) ESPN's filed number is the last before kickoff; a page built that morning sees an earlier one. Sleeper's file has the same fault, so the two are level, but the gain on the page may be smaller. Line 5 is there for it. (b) Players joined by ESPN id; a wrong id would only add noise. (c) The games are ones a man played; ESPN marking a man out early helps nobody here.
+
+## Result (Dec 31 2026, one run; `out/run.txt`): passes
+
+2022-2025, 23,144 games. Squared error 33.91 to 33.74, -0.168 [95% -0.240, -0.094], lower in 4 of 4 seasons. Close calls 56.94 to 57.25 in 100. By position: QB -0.203 [-0.408, -0.004], RB -0.155 [-0.334, +0.014], WR -0.204 [-0.335, -0.080], TE -0.104 [-0.184, -0.029]. Without 238 late scratches -0.182, 4 of 4. Against the experts on ranked games: 58.91 to 59.47 in 100, theirs 57.2 to 57.5 (the pairs counted shift a little with the number).
+- In proportion: our number is 0.80 closer than Sleeper's on squared error (34.74 to 33.94); this adds 0.17 to that. Points off move by 0.005 to 0.017.
+- Running back is the soft spot: error lower, but close calls 59.41 to 59.10 and the range takes in 0.
+- ESPN by itself is worse than either (35.68). It helps because it is wrong in other places.
+- Held. Its exam is 2026 in January. Nothing on the page reads ESPN.

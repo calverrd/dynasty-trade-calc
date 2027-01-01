@@ -19,3 +19,9 @@ Filed Dec 31 2026 with its code, before any ESPN kicker or defense number is set
 **Hand-set numbers.** None that reach the page: the seasons (ESPN and Sleeper start in 2018; three to learn from), ESPN's top projected kicker over half a point as the team's kicker, as mixdata.py does for Sleeper.
 
 **Where I'd look hardest for my own error.** ESPN scores defenses its own way (yards allowed count); only the order and the gaps inside a week are used. ESPN has no kicker for 4 to 10 in 100 team-weeks, and that may itself be news (a late change of kicker); such a team gets ours, so nothing is gained from it. The number on file is the last before kickoff.
+
+## Result (Dec 31 2026, one run; `out/run.txt`): no pass at either
+
+2021-2025, 2,398 team-weeks a position. **Kickers:** squared error +0.032 [-0.011, +0.076], 1 of 5; pairs -0.07. **D/ST:** -0.034 [-0.168, +0.115], 4 of 5; pairs +0.04. The weights settle near 0.5 to 0.8 on ours, 0.02 to 0.25 on ESPN's, nothing on Sleeper's, about 0.2 on the experts'. A gain the size the trial could see (0.10 and 0.46) isn't there; a smaller one can't be ruled out.
+
+**Report only, each number by itself, same team-weeks, pairs in 100:** kickers ours 56.0 to ESPN's 54.3 (+1.76 [+0.30, +3.25]), 55.7 to Sleeper's 54.2 (+1.52 [+0.29, +2.77]), 55.5 to the experts' 55.2 (+0.31 [-0.68, +1.26]). D/ST ours 60.7 to ESPN's 59.5 (+1.19 [+0.46, +1.90]), 60.7 to Sleeper's 60.0 (+0.68 [-0.02, +1.36]), 60.3 to the experts' 59.5 (+0.73 [-0.07, +1.47]). The live D/ST weights were fit on 2016-2025, so its lead is flattered a little; the kickers' are refit each season on the ones before.

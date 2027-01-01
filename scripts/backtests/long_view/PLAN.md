@@ -17,3 +17,7 @@ Filed Dec 31 2026 with its code, before any long-view rank is set against a resu
 **Hand-set numbers.** 14 days: lists are weekly, and two were missed in September 2024. Set before the run.
 
 **Where I'd look hardest for my own error.** (a) Time: a list is used only if its date is before the game's day, never the same day; the archive's date is when it was copied. (b) A man on the list with an injury: his place falls for weeks he won't play, and we score only games he did play; that can only blur it. (c) These seasons have been looked at many times for this number.
+
+## Result (Dec 31 2026, one run; `out/run.txt`): no pass
+
+2022-2025, 23,144 games: -0.002 [97.5% -0.013, +0.008], 2 of 4 seasons; close calls 57.13 to 57.17. In the 5,220 games with no weekly rank, -0.008. Sleeper's, ESPN's and our own number already hold what the long list knows. No other form of it on these seasons.
