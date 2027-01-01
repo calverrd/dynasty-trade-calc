@@ -1,0 +1,11 @@
+stamp: plan third_source/PLAN.md sha256 c0d8f2f2ef11, commit 4d71c696 at 2026-12-31T22:34:23-06:00; script sha256 e99d9bb4c1b1 (not committed as run); run started 2026-12-31T23:03:22-06:00
+CONTROL: the hole in ESPN's file read as no number
+
+all four (23144 games): squared error 33.91 to 33.73, -0.185 [95% -0.256, -0.114], lower in 4 of 4 seasons; close calls right 56.82 to 57.28 in 100 (52179)
+  QB (2196): -0.133 [-0.311, +0.044], 4 of 4; close calls 51.99 to 52.92; points off 5.869 to 5.867
+  RB (5750): -0.215 [-0.388, -0.051], 4 of 4; close calls 59.20 to 59.15; points off 4.355 to 4.336
+  WR (9667): -0.237 [-0.368, -0.118], 4 of 4; close calls 56.30 to 57.02; points off 4.377 to 4.361
+  TE (5531): -0.084 [-0.160, -0.016], 3 of 4; close calls 53.91 to 54.25; points off 3.163 to 3.155
+  without 33 late scratches (ESPN at 1 or under, Sleeper at 4 or over): -0.184 [-0.251, -0.116], 4 of 4
+  closer yes, seasons yes, calls yes, position yes, late yes
+  ESPN's number by itself: squared error 34.74, Sleeper's 34.75, ours 33.95, with ESPN 33.76 (22779 games)

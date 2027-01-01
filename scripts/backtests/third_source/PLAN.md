@@ -26,7 +26,17 @@ Filed Dec 31 2026 with its code, before any ESPN number is set against a result 
 ## Result (Dec 31 2026, one run; `out/run.txt`): passes
 
 2022-2025, 23,144 games. Squared error 33.91 to 33.74, -0.168 [95% -0.240, -0.094], lower in 4 of 4 seasons. Close calls 56.94 to 57.25 in 100. By position: QB -0.203 [-0.408, -0.004], RB -0.155 [-0.334, +0.014], WR -0.204 [-0.335, -0.080], TE -0.104 [-0.184, -0.029]. Without 238 late scratches -0.182, 4 of 4. Against the experts on ranked games: 58.91 to 59.47 in 100, theirs 57.2 to 57.5 (the pairs counted shift a little with the number).
-- In proportion: our number is 0.80 closer than Sleeper's on squared error (34.74 to 33.94); this adds 0.17 to that. Points off move by 0.005 to 0.017.
-- Running back is the soft spot: error lower, but close calls 59.41 to 59.10 and the range takes in 0.
-- ESPN by itself is worse than either (35.68). It helps because it is wrong in other places.
+- In proportion: on the games with an ESPN number ours is 0.80 closer than Sleeper's on squared error (34.74 to 33.94) and with ESPN in 0.96 (33.78). Points off move by 0.005 to 0.017 a game. These seasons have been looked at many times, and both numbers are the last before kickoff.
 - Held. Its exam is 2026 in January. Nothing on the page reads ESPN.
+
+## After the checker's read (Fable 5.2, Dec 31 2026): the pass stands, three statements above don't
+**ESPN's file has no numbers for Week 1 of 2023:** 0 for 86% of that week's scored men; no other week of 2022-2025 is over 7.8% (of the men Sleeper has at 4 or more, 86% there and 1.7% at most in any other week of 2018-2025). The lab read those zeros as forecasts.
+- "238 late scratches" is 33: the other 205 are that week. Line 5 holds with 33 as well.
+- "ESPN by itself is worse than either (35.68)" is wrong: without that week it is 34.74 to Sleeper's 34.75, level.
+- The hole worked against ESPN: +0.831 in that week, -0.182 in the other 71.
+**A control, not a new form** (`--hole`, `out/hole.txt`): that week read as "no number", the form's own rule for a man without one. All five lines again: -0.185 [-0.256, -0.114], 4 of 4; QB -0.133 [-0.311, +0.044], RB -0.215 [-0.388, -0.051], WR -0.237 [-0.368, -0.118], TE -0.084 [-0.160, -0.016]; close calls 56.82 to 57.28. Fable's own run of it agrees. The filed result stays the one above.
+**What isn't solid:** the gain in close calls (+0.31 in 100 [-0.10, +0.72] by weeks; +0.46 [+0.08, +0.84] with the hole mended) and the lead over the experts' order. They are about the size of the noise and aren't quoted as a finding. Running backs' dip in close calls is inside luck (-0.31 [-0.93, +0.28]; -0.05 [-0.59, +0.48] mended); backs stay in, since leaving them out would be a second form picked after the result.
+**Where the gain is:** in the 16% of games where ESPN and Sleeper are 2 to 5 points apart (79% of it); within half a point there is none. It isn't the injury list: -0.165 among men with no tag at all. No sign that ESPN's file knows the result or the inactives better than Sleeper's.
+**Still unknown, and the biggest thing:** both are last numbers before kickoff. What a morning build would gain can't be tested on these files.
+
+**January's exam (fixed now, before any 2026 number with ESPN is scored):** first `--check` on the 2026 file, which reads no result: a week where more than 20% of the men Sleeper has at 4 or more stand at 0 (`HOLE`) is read as "no number" (`mended`), as in the control. Then the five lines once on 2026, Weeks 1-18 (the line on seasons falls away), with running backs' close calls printed on a line of their own.

@@ -16,6 +16,13 @@ def whole(N, games, season):
     for w in WEEKS: played = set(g[g.week == w].home_team) | set(g[g.week == w].away_team); miss = played - set(N[N.week == w][tm]); assert not miss, f"Week {w}: no rows for {sorted(miss)}"
 
 
+RANKED = .7      # the least share of a week's rows with an experts' rank, Weeks 16 and 17: 93% and 81% in 2025 (Week 18 never has any). Hand-set
+def fed(N):
+    """stops if the experts' ranks or the team-context columns weren't rebuilt with the rest: both are joined on, and a row without them falls back without a word (Fable, Dec 31)"""
+    r = N.ecr.notna().groupby(N.week).mean(); short = [w for w in WEEKS[:2] if r.get(w, 0) < RANKED]; assert not short, f"Weeks {short}: too few men with an experts' rank ({', '.join(f'{r.get(w, 0):.0%}' for w in short)}): ecr.pkl is old"
+    t = N[C.TC.NEW].notna().all(axis=1).groupby(N.week).mean(); low = [w for w in WEEKS if t.get(w, 0) < .99]; assert not low, f"Weeks {low}: team context missing: tc_rows.pkl is old"
+
+
 def build(season):
     G, F = C.rows(); FN = ["sl", "oursf", "gap", "has_ours"] + C.LINE + F + C.TC.NEW; FE1 = FN + C.CONS; FE0 = ["sl", "oursf", "gap", "has_ours"] + C.LINE + F + C.CONS; R = C.season(G, season, FN, FE0, FE1); return R[R.week.isin(WEEKS)].reset_index(drop=True)
 
@@ -23,10 +30,14 @@ def build(season):
 if __name__ == "__main__":
     games = pd.read_csv(os.path.join(os.path.expanduser(os.environ["RAW_DIR"]), "games.csv"))
     if ARGS[0] == "--check":
-        N = build(2025); R = pd.read_pickle(os.path.expanduser("~/proj_lab/where/R.pkl")); R = R[(R.season == 2025) & R.week.isin(WEEKS)].reset_index(drop=True); k = ["season", "week", "player_id"]; a, b = N.sort_values(k).reset_index(drop=True), R.sort_values(k).reset_index(drop=True); assert len(a) == len(b) and np.abs(a.S4 - b.S4).max() < 1e-9 and (a.ppr == b.ppr).all(); whole(N, games, 2025); print(f"2025 Weeks 16-18: {len(N)} rows, the rehearsal's to the digit, whole")
+        N = build(2025); R = pd.read_pickle(os.path.expanduser("~/proj_lab/where/R.pkl")); R = R[(R.season == 2025) & R.week.isin(WEEKS)].reset_index(drop=True); k = ["season", "week", "player_id"]; a, b = N.sort_values(k).reset_index(drop=True), R.sort_values(k).reset_index(drop=True); assert len(a) == len(b) and np.abs(a.S4 - b.S4).max() < 1e-9 and (a.ppr == b.ppr).all(); whole(N, games, 2025); fed(N); print(f"2025 Weeks 16-18: {len(N)} rows, the rehearsal's to the digit, whole")
         for what, bad, g in (("a missing week", N[N.week != 17], games), ("a missing team", N[~((N.week == 18) & (N["team" if "team" in N else "recent_team"] == "KC"))], games), ("a game not over", N, games.assign(home_score=games.home_score.where(~((games.season == 2025) & (games.week == 18) & (games.home_team == games[(games.season == 2025) & (games.week == 18)].home_team.iloc[0])))))):
             try: whole(bad, g, 2025)
             except AssertionError as e: print(f"{what}: stops ({str(e)[:60]})")
             else: raise SystemExit(f"{what} got through")
+        for what, bad in (("old experts' ranks", N.assign(ecr=N.ecr.where(N.week != 17))), ("old team context", N.assign(**{C.TC.NEW[0]: N[C.TC.NEW[0]].where(N.week != 18)}))):
+            try: fed(bad)
+            except AssertionError as e: print(f"{what}: stops ({str(e)[:60]})")
+            else: raise SystemExit(f"{what} got through")
         sys.exit()
-    C.W26 = 18; N = build(2026); whole(N, games, 2026); N.to_pickle(os.path.expanduser(ARGS[0])); print(f"{len(N)} rows, 2026 Weeks 16-18")
+    C.W26 = 18; N = build(2026); whole(N, games, 2026); fed(N); N.to_pickle(os.path.expanduser(ARGS[0])); print(f"{len(N)} rows, 2026 Weeks 16-18")

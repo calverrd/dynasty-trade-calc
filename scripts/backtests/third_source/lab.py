@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """J24's first half (PLAN.md): ESPN's weekly projection as a third source in the live weekly number (S4: our model, Sleeper, the experts' consensus and team context).
-usage: SL=~/proj_lab/sl REPO=~/proj_lab/repo RAW_DIR=~/dec22_raw LAB_DIR=~/dec22_lab ESPN_DIR=~/more_raw/espn python3 lab.py {--check | --selftest | --run}
+usage: SL=~/proj_lab/sl REPO=~/proj_lab/repo RAW_DIR=~/dec22_raw LAB_DIR=~/dec22_lab ESPN_DIR=~/more_raw/espn python3 lab.py {--check | --selftest | --run | --hole}
 --check: who has an ESPN number; no result is read. --selftest: made-up ESPN numbers only. --run: once. Never reads 2026."""
 import glob, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); ARGS = sys.argv[1:]; sys.path[:0] = [os.path.join(HERE, "..", "proj_dec28"), os.path.join(HERE, "..")]; sys.argv = ["cons.py", "check"]
@@ -8,6 +8,7 @@ from stamp import stamp                     # noqa: E402
 import numpy as np, pandas as pd            # noqa: E402,E401
 import cons as C                            # noqa: E402
 NEW = ["es", "esgap", "has_es"]; YEARS = (2022, 2023, 2024, 2025)
+HOLE = .2                                   # a week where more than this share of the men Sleeper has at 4 or more stand at 0 with ESPN is a hole in the file, not a forecast. Hand-set after the run (Fable, Dec 31): 86% in 2023's Week 1, 1.7% at most in any other
 LATE = (1., 4.)                             # a late scratch: ESPN at 1 or under where Sleeper still has 4 or more. The result has to hold without them: they are news, not a better forecast
 
 
@@ -19,6 +20,8 @@ def espn():
 
 def rows():
     G, F = C.rows(); G = G[G.season <= 2025].reset_index(drop=True); n = len(G); G = G.merge(espn(), on=["season", "week", "player_id"], how="left"); assert len(G) == n; return put(G), F
+def holes(G): q = G[(G.sl >= LATE[1]) & G.es_raw.notna()]; z = (q.es_raw <= 0).groupby([q.season, q.week]).mean(); return z[z > HOLE]
+def mended(G): h = set(holes(G).index); G = G.copy(); G.loc[[k in h for k in zip(G.season, G.week)], "es_raw"] = np.nan; return put(G)      # a hole is no number, as the form has it for any man without one
 def put(G): G = G.copy(); G["has_es"] = G.es_raw.notna() * 1.0; G["es"] = G.es_raw.fillna(G.sl); G["esgap"] = G.es - G.sl; return G
 
 
@@ -45,7 +48,9 @@ if __name__ == "__main__":
     print(stamp(__file__)); G, F = rows()
     if ARGS[0] == "--check":
         print("games with a Sleeper number, and how many have an ESPN number (no result is read here)"); g = G.groupby(["season", "position"]).has_es.agg(["size", "mean"]).unstack(); print((g["mean"] * 100).round(1).to_string()); print(g["size"].to_string())
-        x = G[G.has_es > 0]; print(f"ESPN and Sleeper: correlation {x.es.corr(x.sl):.3f}, {(x.es - x.sl).abs().mean():.2f} points apart on average; late scratches {int(((x.es_raw <= LATE[0]) & (x.sl >= LATE[1])).sum())}"); sys.exit()
+        x = G[G.has_es > 0]; print(f"ESPN and Sleeper: correlation {x.es.corr(x.sl):.3f}, {(x.es - x.sl).abs().mean():.2f} points apart on average; late scratches {int(((x.es_raw <= LATE[0]) & (x.sl >= LATE[1])).sum())}"); z = holes(G); print("weeks ESPN's file has no numbers for (0 for men Sleeper has at 4 or more): " + (", ".join(f"{y} Week {w} ({v:.0%})" for (y, w), v in z.items()) or "none")); sys.exit()
+    if ARGS[0] == "--hole":      # after the result, a control and not a new form: the same fit with the hole read as no number
+        R = graded(mended(G), F); print("CONTROL: the hole in ESPN's file read as no number\n"); verdict(R); q = R[R.has_es > 0].reset_index(drop=True); print(f"  ESPN's number by itself: squared error {((q.es - q.ppr) ** 2).mean():.2f}, Sleeper's {((q.sl - q.ppr) ** 2).mean():.2f}, ours {((q.now - q.ppr) ** 2).mean():.2f}, with ESPN {((q.new - q.ppr) ** 2).mean():.2f} ({len(q)} games)"); sys.exit()
     if ARGS[0] == "--selftest":
         r = np.random.default_rng(24)
         for nm in ("no news", "a little news"):      # the made-up third number: Sleeper's with noise; or 4% of the way from there to what happened, with the same noise

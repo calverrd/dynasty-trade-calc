@@ -18,7 +18,7 @@ Filed Dec 31 2026 with its code, before any ESPN kicker or defense number is set
 
 **Hand-set numbers.** None that reach the page: the seasons (ESPN and Sleeper start in 2018; three to learn from), ESPN's top projected kicker over half a point as the team's kicker, as mixdata.py does for Sleeper.
 
-**Where I'd look hardest for my own error.** ESPN scores defenses its own way (yards allowed count); only the order and the gaps inside a week are used. ESPN has no kicker for 4 to 10 in 100 team-weeks, and that may itself be news (a late change of kicker); such a team gets ours, so nothing is gained from it. The number on file is the last before kickoff.
+**Where I'd look hardest for my own error.** ESPN scores defenses its own way (yards allowed count); only the order and the gaps inside a week are used. ESPN has no kicker for 4 to 10 in 100 team-weeks; such a team gets ours, so nothing is gained from it. (Put right after Fable's read: that isn't news. The file holds one team a season for each kicker, so one who moved sits on the wrong team, 227 of 2,398. By the weekly rosters ours leads ESPN's by 1.69 pairs in 100 [+0.38, +3.01] and the mix still doesn't pass, +0.047 [-0.005, +0.102].) The number on file is the last before kickoff.
 
 ## Result (Dec 31 2026, one run; `out/run.txt`): no pass at either
 
