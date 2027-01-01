@@ -1,0 +1,67 @@
+# Built, not live yet
+
+One list of everything that is finished (or nearly) and not on the live site, so nothing built gets forgotten. Started Jan 1 2027, after the owner asked:
+"I just don't want to forget that we built it and then never release it".
+
+**How to use it**
+- Something built and held gets a row here the same day, with its branch and its date. A row leaves only when it's live (move it to "Done", with the commit) or the owner says drop it.
+- Read it before January is called finished, before the two sites are merged, and on the dates below. `git log BRANCH --not origin/main` shows what a branch still holds.
+- Nothing here goes live without the owner's `push`.
+
+## 1. January, after Week 18 (from Jan 14, all before March 1)
+
+| What | Where | Waits for |
+|---|---|---|
+| The 2.0 models everywhere: player cards, Draft Board, tags, pick odds, the new Prospects cards | `switch-two` | January's one-time tests, the 2026 refit, the owner |
+| The daily job that keeps Prospects 2.0 and its real picks fresh | `switch-two` (`board-job`) | goes in with the switch |
+| Trade Calc: 2.0 odds, "Ask for this", "Balance by adding", the 1.01 at 1.30 times the Early 1st once the order is final | `switch-two` | the switch |
+| Nine more cuts that make the pages simpler, and trade ideas without the Fit score | `switch-two` (`cuts-january`) | the switch |
+| ESPN as a third source for the weekly projections | `switch-two`, switched off | its exam on 2026, then the owner |
+| The middle number ("as likely over as under") for weekly projections (J134) | `switch-two`, lab only | its exam on Weeks 16 to 18 |
+| Past seasons' stats put right (missing players and games) | `past-seasons`, not in `switch-two` yet | the switch; merge it in with the next row |
+| The daily check of our stats against a second source | `second-source`, not in `switch-two` yet | with or after the row above, never before |
+| Injury fill-ins ranked by this week's projection (4.41 points a game against 3.74 by usage) | `scout-rank`, **not in `switch-two` yet** | one check on 2026's logged free agents (JANUARY_PROCESS section 8): then it ships or it's dropped |
+| One NFL schedule per season. Without it the page asks Sleeper about 28 times a second in Week 1 in some leagues | `sched-by-season`, **not in `switch-two` yet** | merge by May 1 at the latest |
+| A test that reads "Close calls:" too | `close-calls` | any next push |
+| Two redraft checks that failed on good code | redraft repo, `tests-catch-up` | `push redraft` |
+
+## 2. February and March, when the two sites become one
+
+In this order: `one-site`, `one-engine`, `first-by-chance`, `league-odds`. The last one holds them all, so merging it releases every row here.
+
+| What | Starts showing |
+|---|---|
+| The redraft and keeper pages inside this site, in orange | on the day |
+| Keeper tools: next summer's prices, which players to keep, trades with picks | on the day; the owner is asked first about the keeper pages' order |
+| The rest-of-season number with the experts' ranks heard (4% closer on a Tuesday, 6% at the weekend) | after Week 1 of 2027 |
+| **This year's firsts priced by their chances**: leagues of 10 to 32 teams, with divisions, and by lowest Max PF (J152, J158, J162) | **after Week 1 of 2027, by itself** |
+| **The League tab's playoff odds on projected lineups**, a trade counted in full (J149), and a true "Lowest Max PF" chance | **after Week 4 of 2027, by itself** |
+| Redraft power rankings with points so far (J150) | after Week 4 of 2027 |
+| A title chance before the playoffs | only if J161 passes and the owner wants it back |
+
+## 3. Spring and summer 2027
+
+| What | By |
+|---|---|
+| The Draft Board in the look of the Prospects cards (a first drawing is on `board-list`) | before April 10; remind the owner once the draft guide is finished |
+| Draft night: real picks live, odds within the hour | live by April 10, practice by April 17, the draft is May 1 |
+| The pre-season guide, shorter version, updated every Saturday | on the site by July 1, weekly from July 17 |
+| A rookie quarterback's two numbers, chance to play and points if he does (J132) | September 2027 |
+
+**Look on the live site:** after Week 1 of 2027 (about Sept 15) that a first says "priced by its chances", also in the league that drafts by Max PF, and after Week 4 (about Oct 6) that the playoff odds use the lineups.
+
+## 4. The owner's yes or no
+
+| What | Where |
+|---|---|
+| The player card: where his KeepTradeCut price is likely to be a year from now, a range for half of players like him and one for 8 in 10. On the last two winters it held 56% and 86% of 400 players | `price-range` (N209) |
+| Refreshing the weather shortly before kickoffs | not built; suggested yes |
+| The title chance before the playoffs | after J161 |
+
+## 5. Old branches to read through in January
+
+`draft-list-more`, `y2-price`: lab reads from Dec 24, their notes are in JANUARY_PROCESS. `still-there` is done with (live since Dec 24 by another build). `orange-look`, `january-merge`, `safari-look`, `news-trial`, `staging/jan-preview`: nothing in them waits to go live, as far as their last commits say; look once more before deleting any.
+
+## Done
+
+Nothing yet. What went live before Jan 1 2027 is in SWARM_BOARD.md.

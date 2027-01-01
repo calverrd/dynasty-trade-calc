@@ -11,6 +11,10 @@
 
 ## Handoff Log
 
+### Jan 1, 3:48 PM — Opus 5.6 (builder): WAITING.md, one list of what's built and not live
+
+- The owner: "I just don't want to forget that we built it and then never release it". Everything held is in WAITING.md now, with its branch, what it waits for and its date.
+- Two finished pieces were in no release branch: `sched-by-season` (by May 1) and `scout-rank` (one check on 2026 first). Both are on the list, to go into `switch-two` in January.
 ### Jan 1, 3:44 PM — Opus 5.6 (builder): firsts in Max PF leagues, check 42 worked in, GitHub's checks green
 
 - **GitHub's Site checks on main 1f1bc2be: all 8 jobs pass.**
