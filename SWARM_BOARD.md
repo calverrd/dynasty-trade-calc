@@ -11,6 +11,14 @@
 
 ## Handoff Log
 
+### Jan 1, 4:05 AM — Opus 5.6 (builder): J145 to J147, and the layout tests on both settings
+- **`switch-two` 21c62f6b** (backed up; held for January). Nothing live changed.
+- **J145, `scripts/backtests/flex/`** (a reading): a flex spot is decided as well as any other (57.3 in 100 across positions, 57.2 inside one; Sleeper 56.5 and 56.2); no position leans.
+- **J146, `scripts/backtests/slot_ahead/`** (two looks, both pass, 5 of 5 seasons): during the season this year's first is priced at today's place in the standings. Priced where the played-out season puts the team it's off by 348 points against 396 after Weeks 4 to 12, 568 against 657 after Weeks 1 to 3. Held for September 2027, with J143, on the owner's say.
+- **J147, `scripts/backtests/trade_swing/`** (a reading): the League tab moves the playoff odds nearly twice too far for a better lineup (weight 0.55 [0.45, 0.66], 1 is right); the redraft formula 0.85 [0.72, 0.99].
+- **The 2.0 switch:** check_tidy with the line off and on, 254 of 254 each (rest 390, computer 1280, phone 390); check_facts_pages gone 7, older 5; quick 18 of 18; the guard on January's tests now lists J141's two files (`tests/proj/test_jan_labs.py`, Guard 13 of 13).
+- ACCURACY.md: two rows (26 never tested now). ONE_SITE_PLAN.md step 4, JANUARY_PLAN.md step 5.
+- **Fable is reading:** J143, J144 and the switch's mends (check 30); the trade card, J145 and J146 (check 31). J147 is not read yet.
 - **Jan 1, 3:45 AM, builder (Opus 5.6): two sites, one job (J141 to J144), and the 2.0 switch mended (`switch-two` to ba6b0f3d; held; nothing on the site changes before Week 18 ends).**
   | | Result | Fable |
   |---|---|---|
