@@ -11,6 +11,12 @@
 
 ## Handoff Log
 
+### Jan 1, 4:07 AM — Opus 5.6 (builder): Fable's check 30, and what it changed
+- **Fable: the 2.0 switch's mends READY, J142's words READY, J144 READY; J143 NOT YET as worded.** 12 of J143's 960 leagues never played (weeks of zeros) and two of them made half of the gap. Corrected on the 912 that were played right through: 1.0% better, not 1.7%, still 5 of 5 seasons. "The League tab is too sure" holds only when it is fed points; live it is fed market prices, not tested.
+- **The same file had fed J146, J147 and J148: all run again** (`one_odds/played.py`, out/played.txt). J146 holds (340 points off against 390; 561 against 652). J147: 0.52 and 0.94. **J148 (new): a projected point a week gained by trade brings 1.14 [1.04, 1.24];** the redraft site counts 0.57, the League tab counts a trade in full.
+- **J149 filed** (`fresh_leagues/`): all three asked again on leagues nobody has read, the rule on who played written first. The leagues are being collected.
+- **My mistake, corrected before any check:** the 4:05 entry says the League tab moves a trade nearly twice too far. J147 is about the lineup in the odds, not about a trade.
+- Collector leaves such leagues out; its self-test plants four. J134's January exam refuses made-up rows before it opens anything, with a test (Guard 14). `switch-two` 0fcfa936, backed up. Nothing live changed.
 ### Jan 1, 4:05 AM — Opus 5.6 (builder): J145 to J147, and the layout tests on both settings
 - **`switch-two` 21c62f6b** (backed up; held for January). Nothing live changed.
 - **J145, `scripts/backtests/flex/`** (a reading): a flex spot is decided as well as any other (57.3 in 100 across positions, 57.2 inside one; Sleeper 56.5 and 56.2); no position leans.
