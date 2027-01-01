@@ -11,6 +11,13 @@
 
 ## Handoff Log
 
+### Jan 1, 9:42 AM — Opus 5.6 (builder): the ranks out of the side branches, one rest-of-season number tested and with Fable, the next first built
+
+- **The experts' weekly ranks stood in about 50 side branches too, not only on main.** Out of the ones in use now: this branch, `switch-two`, `one-site`, `one-engine`, `first-by-chance`, `second-source` and fourteen older ones with work of their own (a commit each, no history changed). 35 finished side branches still hold them; everything in those is in main or in a branch above, and deleting them waits for the owner. main waits for `push`.
+- **`one-engine` 66847222 (on GitHub): every test green, Fable's check 37 is running.** Redraft pages 45 parts, 0 failed (moments 17,554); quick 20 of 20; 12 of 12 planted faults in the start chances caught.
+- **`first-by-chance` 0ccc030d (on GitHub): this year's firsts by their chances.** check_firsts.mjs 57, 13 of 13 planted faults caught (a toilet bowl league got past the first time and has its own test now). The rest of the page tests are running; then Fable's check 38.
+- **`second-source` 986c2140:** main and the removal merged in. tests/report/test_usage.py is red there and has to be: with the past seasons whole the usage forecast is fitted again, in January (JANUARY_PLAN step 4).
+- **A wrong turn:** check_league run with OFFLINE=1 says the League tab is 2 px too wide on a phone. It has no styles then; with them 34 of 34. GitHub runs it with them.
 ### Jan 1, 9:18 AM — Opus 5.6 (builder): the experts' ranks leave the public repo, one rest-of-season number, and the next first by its chances
 
 - **The owner's four answers (Jan 1):** the tests' mend pushed (`checks-catch-up`, main 81f077a5); the experts' rest-of-season ranks may be used and no rank is ever saved in the public repo; this year's first by its chances, yes (J152); trade ideas without the Fit score, yes (held on `cuts-january`). Then: **the experts' weekly ranks come out of the public repo too.**
