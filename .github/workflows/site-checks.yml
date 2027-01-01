@@ -69,7 +69,7 @@ jobs:
         run: python3 tests/site/check_data.py .
 
       # (Dec 31) our box scores against Sleeper's own, the newest season and one finished one a day in turn: a hole in ours can't be seen in our own files (past seasons had left out one game in eight).
-      # Sleeper not answering is a note, never red
+      # Sleeper not answering, or a new week it hasn't filled in yet, is a note, never red
       - name: Box scores against a second source
         if: ${{ !cancelled() }}
         run: |

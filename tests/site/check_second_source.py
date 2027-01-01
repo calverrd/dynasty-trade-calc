@@ -1,20 +1,23 @@
 #!/usr/bin/env python3
-"""Our box scores against a second source, Sleeper's own weekly stats: games, teams, opponents, snaps and eleven counts for every QB, RB, WR and TE.
+"""Our box scores against a second source, Sleeper's own weekly stats: games, teams, opponents, snaps and thirteen counts for every QB, RB, WR and TE.
 Why (Dec 31 2026): the Stats tab left out about one game in eight of 2020-2025 (men who played without touching the ball) and nothing noticed, because every check read our own files. Ours come from
 nflverse, Sleeper's from another company, so a hole or a wrong column on our side shows up here.
 FAIL: a season where more than the share in LIMITS is missing, extra or different, and any whole week or club's game that isn't there, or game that's there twice. A finished season has to have every week; the newest one every
-week whose last game is LATE days past. NOTE: Sleeper can't be reached or has no such week (their fault, not the data's), and the men behind the biggest gaps.
+week whose last game is LATE days past. Any line of ours past the season's last week (a playoff game), and any club's week in which nobody has a single stat (a bye).
+NOTE: Sleeper can't be reached, has no such week, or has the week's men without their stats, for all clubs or some (their fault, not the data's: what they lack isn't compared that day), and the men behind the biggest gaps.
 Left out on purpose: fullbacks (our files don't carry them), men without a Sleeper id, points (Sleeper took 2 for an interception until 2022).
+What it can't see (Fable, Dec 31 2026): a fault smaller than its limit, such as one position's games without a stat (0.3% missing) or two weeks of one club swapped; and the columns it doesn't read: two-point tries, return touchdowns, fumbles kept, completions.
 Usage: python3 tests/site/check_second_source.py [repo root] [--seasons 2018-2026] [--raw DIR]     the newest season, and one finished season a day in turn, about 36 calls; --raw keeps and reuses what was fetched
        python3 tests/site/check_second_source.py [repo root] --selftest                            made-up faults, nothing fetched"""
 import collections, copy, datetime as dt, gzip, json, os, sys, time, urllib.request
 
 FIRST = 2018      # Sleeper's weekly stats with snaps begin here
 POS = ("QB", "RB", "WR", "TE")
-COLS = dict(rec="rec", cy="rec_yd", ctd="rec_td", car="rush_att", ry="rush_yd", rtd="rush_td", att="pass_att", py="pass_yd", ptd="pass_td", int="pass_int", fl="fum_lost", tgt="rec_tgt")
+COLS = dict(rec="rec", cy="rec_yd", ctd="rec_td", car="rush_att", ry="rush_yd", rtd="rush_td", att="pass_att", py="pass_yd", ptd="pass_td", int="pass_int", fl="fum_lost", tgt="rec_tgt", frtd="fum_rec_td")
 # NUMBERS N310. Per cent of a season's player-games. On Dec 31 2026 the mended seasons 2018-2026 stood at most at: missing 0.40, extra 0.29, a count 0.26 (targets), team and opponent 0, snaps 2.6 (2020; 0.1 elsewhere). The fault this was made for: 11 to 14 missing
-# nobody (their man played, and we have him nowhere) 1.53 in 2026, 0.55 elsewhere; one club left out is 3. noid (our games under no Sleeper id, which nothing here can compare) 0.79. position 0.66. week, club, twice: 0, and one is a fault
-LIMITS = dict(missing=2.0, extra=2.0, count=1.0, team=0.5, opponent=0.5, snaps=5.0, nobody=2.5, noid=2.5, position=2.0, week=0, club=0, twice=0)
+# nobody (their man played, and we have him nowhere) 1.53 in 2026, 0.55 elsewhere; one club left out is 3. noid (our games under no Sleeper id, which nothing here can compare) 0.79. position 0.66. week, club, twice, playoff, bye: 0, and one is a fault
+LIMITS = dict(missing=2.0, extra=2.0, count=1.0, team=0.5, opponent=0.5, snaps=5.0, nobody=2.5, noid=2.5, position=2.0, week=0, club=0, twice=0, playoff=0, bye=0)
+last_week = lambda y: 17 if y < 2021 else 18
 LATE = 4          # days after a week's last game (N310): the stats job runs on Tuesday and Wednesday, this check in the morning
 STOPPED = {(2022, 17): ("BUF", "CIN")}      # Bills at Bengals, stopped in the first quarter and never finished: Sleeper lists those minutes, no box score counts them
 FIX = {"JAC": "JAX", "LA": "LAR", "WSH": "WAS", "OAK": "LV", "SD": "LAC", "STL": "LAR"}
@@ -46,8 +49,9 @@ def compare(d, theirs, y=0):
     every = [(p, r) for p in d["players"].values() for r in p["rows"] if r[c["w"]] in theirs]; per = collections.Counter((club(r[c["tm"]]), r[c["w"]]) for _, r in every)
     for p, r in every:
         if not p.get("sl"): k["noid"] += 1; ex["noid"].append((r[c["snp"]] or 0, f"{p['n']} {p['pos']}"))
-    for (i, w), n in collections.Counter((p.get("sl") or f"{p['n']} {p['pos']}", r[c["w"]]) for p, r in every).items():
-        if n > 1: k["twice"] += n - 1; ex["twice"].append((n, f"{name.get(i, i)} week {w}: {n} lines"))
+    whose = {g: p for g, p in d["players"].items()}      # by Sleeper's id, or our own number: two men of one name are two men (Fable, Dec 31 2026)
+    for (i, w), n in collections.Counter((p.get("sl") or g, r[c["w"]]) for g, p in whose.items() for r in p["rows"] if r[c["w"]] in theirs).items():
+        if n > 1: k["twice"] += n - 1; ex["twice"].append((n, f"{name.get(i) or whose[i]['n']} week {w}: {n} lines"))
     for w, rows in theirs.items():
         seen, side = {}, collections.Counter()
         for x in rows: seen[str(x["player_id"])] = x
@@ -62,7 +66,7 @@ def compare(d, theirs, y=0):
                 continue
             both += 1; g = lambda q: r[c[q]] or 0
             for a, b in COLS.items():
-                if g(a) != (s.get(b) or 0): k[a] += 1; ex[a].append((abs(g(a) - (s.get(b) or 0)), f"{name[i]} week {w} {a}: ours {g(a)}, theirs {s.get(b) or 0:.0f}"))
+                if a in c and g(a) != (s.get(b) or 0): k[a] += 1; ex[a].append((abs(g(a) - (s.get(b) or 0)), f"{name[i]} week {w} {a}: ours {g(a)}, theirs {s.get(b) or 0:.0f}"))
             if real and who["position"] != name[i].split()[-1]: k["position"] += 1; ex["position"].append((1, f"{name[i]}: theirs {who['position']}"))
             if snp and abs(g("snp") - snp) > 3: k["snaps"] += 1; ex["snaps"].append((abs(g("snp") - snp), f"{name[i]} week {w} snaps: ours {g('snp')}, theirs {snp:.0f}"))
             for a, b in (("tm", "team"), ("opp", "opponent")):
@@ -74,6 +78,33 @@ def compare(d, theirs, y=0):
     return both, k, ex
 
 
+def alone(d, y):
+    """what our file shows wrong by itself, before Sleeper is asked: games past the season's last week, and a club's week in which at least five men have a line and none has a stat (a bye). Fable, Dec 31 2026: both stayed green, because only weeks Sleeper lists were looked at"""
+    c = {k: i for i, k in enumerate(d["cols"])}; k, ex, sides = collections.Counter(), collections.defaultdict(list), collections.defaultdict(list)
+    for p in d["players"].values():
+        for r in p["rows"]:
+            if not 1 <= r[c["w"]] <= last_week(y): k["playoff"] += 1; ex["playoff"].append((r[c["w"]], f"{p['n']} {p['pos']} week {r[c['w']]}"))
+            else: sides[(r[c["tm"]], r[c["w"]])].append(any(r[c[a]] for a in COLS if a in c))
+    for (t, w), x in sides.items():
+        if len(x) >= 5 and not any(x): k["bye"] += 1; ex["bye"].append((len(x), f"{t} week {w}: {len(x)} men, not one stat"))
+    return k, ex
+
+
+def trim(d, th, recent):
+    """leaves out of both sides what Sleeper hasn't filled in yet: a club it lists for the week (five men or more) where under a third as many men have a stat as in our file. Only in `recent`, the newest season's last two weeks: later than that a hole is looked into,
+    whoever's it is. Returns (our file, Sleeper's lists, {week: clubs left out})"""
+    c = {k: i for i, k in enumerate(d["cols"])}; out = {}
+    for w in recent:
+        if w not in th: continue
+        mine = collections.Counter(club(r[c["tm"]]) for p in d["players"].values() for r in p["rows"] if r[c["w"]] == w and any(r[c[a]] for a in COLS if a in c)); got, men = collections.Counter(), collections.Counter()
+        for x in th[w]: s = x.get("stats") or {}; t = club(x.get("team")); men[t] += 1; got[t] += bool(s.get("off_snp") or any(s.get(b) for b in COLS.values()))
+        t = {t for t, n in mine.items() if n >= 3 and men[t] >= 5 and got[t] < n / 3}
+        if t: out[w] = t
+    d = dict(d, players={g: dict(p, rows=[r for r in p["rows"] if r[c["w"]] in th and club(r[c["tm"]]) not in out.get(r[c["w"]], ())]) for g, p in d["players"].items()})
+    left = {w: [x for x in q if club(x.get("team")) not in out.get(w, ())] for w, q in th.items()}; played = {r[c["w"]] for p in d["players"].values() for r in p["rows"]}
+    return d, {w: q for w, q in left.items() if w in played or w not in out}, out
+
+
 def judge(both, k):
     """the kinds over their limit, as per cent of the games both have"""
     return {q: round(100 * n / max(both, 1), 2) for q, n in k.items() if 100 * n / max(both, 1) > LIMITS.get(q, LIMITS["count"])} or ({} if both else {"nothing compared": 100})
@@ -81,7 +112,7 @@ def judge(both, k):
 
 def expected(y, newest, weeks, get, day):
     """the weeks our file has to have. get(w): Sleeper's list"""
-    if not newest: return list(range(1, (17 if y < 2021 else 18) + 1))
+    if not newest: return list(range(1, last_week(y) + 1))
     w = max(weeks, default=0); out = list(range(1, w + 1))
     while w < 18:
         w += 1; q = get(w); last = max((x.get("date") or "" for x in q), default="")
@@ -124,11 +155,24 @@ def selftest(root):
         for w in t: t[w][i]["team"] = "KC"
     b, k, _ = compare(d, t); fine = not judge(b, k); [d["players"][f"g{i}"]["rows"].pop(2) for i in range(12)]; b, k, _ = compare(d, t); ok("one club's one game gone fails, though it is 1 in 100 of the games", fine and list(judge(b, k)) == ["club"])
     d = copy.deepcopy(base); [p.__setitem__("pos", "QB") for p in list(d["players"].values())[1::16]]; b, k, _ = compare(d, th); ok("one man in sixteen at the wrong position fails", list(judge(b, k)) == ["position"])
+    d = copy.deepcopy(base); [p["rows"].append([19, "LA", "JAX", 40] + [1] * len(COLS)) for p in d["players"].values()]; k, _ = alone(d, 2026); ok("a playoff game in our file fails, and week 18 before 2021 is one", list(judge(1000, k)) == ["playoff"] and k["playoff"] == 200 and not alone(base, 2026)[0]
+       and alone(dict(base, players={"a": dict(n="A", pos="QB", rows=[[18, "LA", "JAX", 1] + [1] * len(COLS)])}), 2020)[0]["playoff"] == 1)
+    d = copy.deepcopy(base); [p["rows"].append([6, "LA", "JAX", 0] + [0] * len(COLS)) for p in list(d["players"].values())[:8]]; k, _ = alone(d, 2026); ok("a club's bye with eight empty lines fails", list(judge(1000, k)) == ["bye"])
+    nil = lambda t, w, n: [x.__setitem__("stats", {}) for x in t[w][:n]]
+    t = copy.deepcopy(th); nil(t, 5, 200); a, u, o = trim(base, t, [4, 5]); b, k, _ = compare(a, u); ok("the newest week listed on Sleeper without its stats: left out with a note, not a failure", o == {5: {"LAR"}} and b == 800 and not judge(b, k) and bool(judge(*compare(base, t)[:2])))
+    a, u, o = trim(base, t, []); b, k, _ = compare(a, u); ok("the same hole in an older week isn't let off", not o and bool(judge(b, k)))
+    d = copy.deepcopy(base); t = copy.deepcopy(th)
+    for i in range(20):
+        d["players"][f"g{i}"]["rows"][4][1] = "KC"; t[5][i]["team"] = "KC"; t[5][i]["stats"] = {}
+    a, u, o = trim(d, t, [4, 5]); b, k, _ = compare(a, u); ok("one club's stats not in yet: that club's game alone is left out", o == {5: {"KC"}} and b == 980 and not judge(b, k))
+    a, u, o = trim(d, {w: [x for x in q if x["team"] != "KC"] for w, q in t.items()}, [4, 5]); b, k, _ = compare(a, u); ok("a club Sleeper doesn't list at all that week isn't let off: that is our line too many", not o and "extra" in judge(b, k))
+    d = copy.deepcopy(base); [d["players"][g].update(n="Man 0", pos="QB", sl=None) for g in ("g0", "g4")]; b, k, _ = compare(d, th); ok("two men of one name without a Sleeper id aren't one man twice", not k["twice"] and not judge(b, k))
+    d["players"]["g4"]["rows"] *= 2; b, k, x = compare(d, th); ok("and one of them listed twice still is", k["twice"] == 5 and "Man 0" in x["twice"][0][1])
     wk = lambda last: lambda w: [dict(date=last)] * 200 if w == 16 else []; day = dt.date(2026, 12, 31)
     ok("a finished season needs every week, 17 or 18", expected(2020, False, {1}, None, day) == list(range(1, 18)) and len(expected(2024, False, set(), None, day)) == 18)
     ok("the newest season: a week we lack counts once its last game is four days old", expected(2026, True, {1, 15}, wk("2026-12-28"), day) == list(range(1, 16)) and expected(2026, True, {15}, wk("2026-12-27"), day) == list(range(1, 17)) and expected(2026, True, {15}, lambda w: [], day) == list(range(1, 16)))
     s = list(range(1999, 2027)); ok("every finished season comes round, and the newest every day", {today(root, s, dt.date(2027, 1, 1) + dt.timedelta(days=j))[0] for j in range(8)} == set(range(2018, 2026)) and today(root, s, dt.date(2027, 1, 1))[-1] == 2026)
-    ok("a limit for every kind", set(LIMITS) == {"missing", "extra", "count", "team", "opponent", "snaps", "nobody", "noid", "position", "week", "club", "twice"}); print(f"{good} of {good + bad} pass"); return bad
+    ok("a limit for every kind", set(LIMITS) == {"missing", "extra", "count", "team", "opponent", "snaps", "nobody", "noid", "position", "week", "club", "twice", "playoff", "bye"}); print(f"{good} of {good + bad} pass"); return bad
 
 
 def main():
@@ -146,8 +190,9 @@ def main():
         except Exception as e: print(f"NOTE {y}: Sleeper didn't answer ({type(e).__name__}); not compared"); continue
         if len(th) < len(weeks): print(f"NOTE {y}: Sleeper has no list for week {', '.join(str(w) for w in weeks if w not in th)}")
         if not th: continue
-        for p in d["players"].values(): p["rows"] = [r for r in p["rows"] if r[0] in th]
-        both, k, ex = compare(d, th, y); over = judge(both, k); red += bool(over); pc = lambda n: f"{100 * n / both:.2f}%" if both else "none to compare"
+        k0, ex0 = alone(d, y); d, th, empty = trim(d, th, weeks[-2:] if y == have[-1] else [])
+        for w, t in sorted(empty.items()): print(f"NOTE {y}: Sleeper lists week {w} without stats for {', '.join(sorted(t)) if len(t) < 9 else f'{len(t)} clubs'}; not compared there")
+        both, k, ex = compare(d, th, y); k.update(k0); ex.update(ex0); over = judge(both, k); red += bool(over); pc = lambda n: f"{100 * n / both:.2f}%" if both else "none to compare"
         print(f"{'FAIL' if over else 'ok  '} {y}, {len(th)} weeks: {both:,} player-games in both; missing {k['missing']} ({pc(k['missing'])}), extra {k['extra']} ({pc(k['extra'])}), " + ", ".join(f"{q} {n}" for q, n in k.most_common() if q not in ("missing", "extra", "nobody", "noid")) + f"; men we haven't got {k['nobody']} ({pc(k['nobody'])}), games under no Sleeper id {k['noid']} ({pc(k['noid'])})")
         if not any((x.get("stats") or {}).get("off_snp") for v in th.values() for x in v): print("     their lists have no snaps that season, so a game without a touch that we left out can't be seen there")
         men = collections.Counter(t for _, t in ex["nobody"])
