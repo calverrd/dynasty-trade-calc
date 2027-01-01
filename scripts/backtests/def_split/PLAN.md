@@ -33,7 +33,8 @@ players who left a game hurt count with what they scored.
 
 ## Result (Dec 31 2026, one run; `out/run.txt`)
 
-**Nothing passes; the shown number already takes the matchup off.**
+**Nothing passes. For quarterbacks and receivers the shown number already takes the matchup off; for backs and tight ends it takes off about half, and adding the rest wasn't shown to help.**
+(Reworded Dec 31 after Fable's read: the first wording said "already takes the matchup off" for all four. Against the best eight, tight ends are shown 0.48 lower and score 0.94 lower, backs 0.40 and 0.73. Fable's range for what is left over takes in zero for both: tight ends [-0.98, +0.24], backs [-0.70, +0.25]. So the other half is neither shown nor ruled out.)
 
 - What happened, 2011-2025 (points less his own average so far, best 8 defenses / worst 8): QB by the pass -1.23 / +1.26 (15 of 15 seasons), WR by the pass -0.44 / +0.40 (13), TE by the pass -0.71 / +0.33 (14), RB by the run
   -0.85 / +0.79 (14). A back loses as much to a good pass defense (-0.88 / +0.78, 15 of 15) as to a good run defense. Receivers and tight ends don't care about the run defense (8 and 6 of 15).

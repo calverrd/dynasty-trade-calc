@@ -8,6 +8,13 @@ lower bounds.
 any more: it doesn't train, grade or check. Entries below that used 1999-2010 or 2005-2010 stay as records; what they found there no longer counts for or against.
 
 
+**Filed, then run: how to show it (Fable, Dec 31 2026).** For J96 to J129 the "filed" commit and the "result" commit are often under a minute apart, and commit times alone can't show which came first. The builder's session log can: on the twelve checked (J104, J106, J109 to J114, J116,
+J117, J127, J129) the commit of the plan and the run stand in one command, the commit first; the runs take seconds. From J130 on every lab prints `stamp.py`'s line at the top of its output (the plan's commit, its time, the run's start, and a warning if the plan or the script isn't committed), which nine of these didn't.
+
+**Fable's read of J96 to J118, J127 and J129 (Dec 31 2026, high): every number it rebuilt with its own code matched** (J100 part 1, J102 regraded from saved rows, J107, J111, J113, J114, J116 part B within 0.1, J118 part A, J127, J129). READY: J107 (a mend, not a gain), J102 and J103 (as one read on summer 2024), J113 (one read; a hold goes to the owner), J114, J127, J129.
+What it would still believe of the passes: J107, J127, J111, J100's "was Out", J97's touchdown looks and the points from shares, J104 at quarterback. Direction yes, size unproven: J102 for contenders, J113 at back and tight end, J104 at tight end. Thin: J104 at receiver, J102 for rebuilders, J97's looks 9 and 13, J99's "cheap for his odds". Nearly built in: J105 and J106. The ones that didn't pass stand as "no large effect".
+Graded as the page marks them, every free man under the line instead of five, J114 says the same: +0.02 [-0.39, +0.47], 6 of 15 seasons.
+
 ## Budget for 2027 (Dec 21, Fable review 9; owner's rulings the same day)
 - **A look counts in the year it's scored**, not the year it's filed (owner).
 - **Cap:** 8 looks per dataset per year (Fable's rule, jan_ideas_lab).
@@ -403,7 +410,8 @@ The rookie drafts of 2025 and 2026 in the same public 12-team superflex leagues,
 - **J116, Dec 31 2026, pass and run defenses (the owner's question; scripts/backtests/def_split/PLAN.md on `cuts-january`; filed with its code before its run, 22159dd7).** Expected points a play given up, corrected for the
   offenses met, as an added input to the shown number; 2022-2025, 2026 Weeks 1-15 as a used veto; **k = 4** (QB, WR, TE by the pass, RB by the run), 98.75% ranges. **None passes:** QB +0.0479 [-0.0333, +0.1330], WR +0.0184
   [-0.0696, +0.1104], TE -0.0707 [-0.3812, +0.2318], RB +0.0202 [-0.0444, +0.0927]; lower in 1, 2, 3 and 2 of 4 seasons. No second form on these seasons. The facts beside it, 2011-2025: the best 8 defenses cost a QB 1.2
-  points, a WR 0.4, a TE 0.7 and an RB 0.9 against his own average so far; the shown number takes off 1.1, 0.3, 0.5 and 0.4 of them (2022-2025, where they cost 1.2, 0.3, 0.9 and 0.7).
+  points, a WR 0.4, a TE 0.7 and an RB 0.9 against his own average so far; the shown number takes off 1.1, 0.3, 0.5 and 0.4 of them (2022-2025, where they cost 1.2, 0.3, 0.9 and 0.7):
+  all of it for quarterbacks and receivers, about half for tight ends and backs, and the other half is neither shown nor ruled out (Fable, Dec 31).
 - **J117, Dec 31 2026, a defense by where the points come from (the owner's question; scripts/backtests/def_places/PLAN.md on `cuts-january`; filed with its code before its run, b658b79c).** Points allowed above expectation to
   backs' runs, backs' catches, and receivers and tight ends over the middle or to the sides (a stand-in for slot and outside), as added inputs to the shown number; 2022-2025, 2026 Weeks 1-15 as a used veto; **k = 3**, in one
   family of 7 with J116, 99.29% ranges. **None passes:** backs +0.0387 [-0.0326, +0.1166], receivers +0.1031 [+0.0014, +0.2010] (worse), tight ends +0.1700 [-0.0153, +0.3890]; lower in 0, 0 and 1 of 4 seasons. No second

@@ -60,3 +60,5 @@ looked at made-up lists only, so it missed it. Now an unknown team stops the scr
 - The void run said the same four verdicts with wrong sizes (10.6 and 28.5 for a contender).
 
 **What follows:** nothing changes on the page. The line may say it was tested: "about 2 in 100 of these turn out to be a man you'd wish you'd kept". Not read by the checker yet.
+
+**Fable, Dec 31: the result stands, the rate doesn't carry over.** The leagues were made up from expert lists. In a real one the free men are those twelve people passed on, so 2 in 100 is too kind. The page may say the rule was tested and beat "fewest recent points", without the rate. And looks 1 and 3 lean towards passing by how they are built: today's price is set against a price a year on.
