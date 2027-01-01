@@ -11,6 +11,12 @@
 
 ## Handoff Log
 
+### Jan 1, 4:41 PM — Opus 5.6 (builder): title chances tested, the schedule fix finished, check 43 worked in
+
+- **Fable's check 43:** the Max PF firsts (J162) and the two small fixes before it are ready; every figure came out the same. Its six small points are in `league-odds` (45a7048a). Found beside them: 23 of 434 finished leagues without divisions keep old division numbers on Sleeper, and the held page would have treated those as division leagues. It asks the league's own setting now.
+- **J161, a title chance before the playoffs: no pass** (`league-odds` 52fb62b2). The mend for the too-high favorites works on 1,484 new league seasons, but beats the records alone in only 3 of 5. The title chance stays hidden until the playoffs start.
+- **J163, title odds once the playoffs are on** (`league-odds`, `title_now/`): on 3,381 league seasons read before, both sites' big favorites ran high on the eve of the playoffs (said 44%, 36 to 37% won). One fix is filed and waits on new leagues, which are being collected.
+- **Put right:** WAITING.md said `sched-by-season` wasn't live. Its main part is, since Dec 30 by another build. The rest is in `switch-two` (199d746b): seven readers name the season they mean; check_paths part N, 20 page checks and quick 19 of 19 pass, 320 views read the same as before.
 ### Jan 1, 3:48 PM — Opus 5.6 (builder): WAITING.md, one list of what's built and not live
 
 - The owner: "I just don't want to forget that we built it and then never release it". Everything held is in WAITING.md now, with its branch, what it waits for and its date.
