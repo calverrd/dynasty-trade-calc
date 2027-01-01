@@ -15,3 +15,7 @@ Filed Jan 1 2027 with its code, before the run. Builder: Opus 5.6.
 **Hand-set numbers:** none new.
 
 **Where I'd look hardest for my own error.** A team never meets itself, so a good team's schedule is easier by a little; both sides have that alike. Opponents' real scores hold one-week luck no number can see: shares will be far nearer 50 than J150's.
+
+---
+
+**Result (run once, Jan 1 2027, 5:04 am; out/run.txt): no pass.** The harder of two schedules called right 64.3 in 100 by the odds' number, 63.9 by points so far: +0.37 [+0.22, +0.53], 5 of 5 seasons. But it isn't closer on the number (off by 11.35 points a game against 11.34; every schedule alike 12.85), and the rule asked for both. The column stays on points so far. Not asked again on these leagues. (In the code the page's number is column C and the lineup alone A.)
