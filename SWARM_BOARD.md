@@ -11,6 +11,14 @@
 
 ## Handoff Log
 
+### Jan 1, 1:08 PM — Opus 5.6 (builder): check 39's mends, two leftovers of the experts' list, the League tab's odds on the lineups, J158 filed
+
+- **Two leftovers on `main`, found by Fable's check 39, mended on `points-out` c0161b9b (waits for the owner's `push`).** (1) `scripts/backtests/props_lab/out/smoke_2026_w15.csv`, public since Dec 18, held the experts' projected points for 437 players: the column is out, and `smoke_week.py` never writes it again. (2) For men we don't project ourselves a saved number rested on the rank alone: they keep Sleeper's number now (about 9 a week, 0.4 points away on average, 2022-2025), and the saved rows are put right (14 men in `data/proj.json`, 25 rows of the projection log). Three new guards in `tests/proj`. tests/proj all pass, quick 16 of 16, page tests pass.
+- The same file is clean on fifteen older branches here (a commit each), on `switch-two` 29e66594, `second-source` af38746b, and the backups of `one-engine` and `first-by-chance`; `backup/one-site` still has it and gets its turn with its next backup. A scan of every data file's column names on both repos found nothing else.
+- **Check 39's other mends are on `one-engine`**: on the Cheat Sheet a man on IR whom Sleeper projects no longer jumps when his game kicks off, and a team off its bye is read one way on Tuesday; the shared-data check waits for a season to have 1,500 player-games before it compares positions (two false alarms before, none now in 486 season pairs). Nine planted faults, all caught. The words say what the 4% and 6% are against: the rule the page used before.
+- **The League tab's playoff odds on the lineups** (`league-odds`, held for September 2027; N345): once four weeks are played the card, Matchups and a trade's swing use the redraft pages' tested strengths. Where nothing may change (Weeks 1 to 3, a file missing, the season's end) they are the same, character for character. `check_odds.mjs` (new, 43 checks, 13 planted faults). The lab's 1.2% is against the older formula fed the same lineups, not against the live tab, which feeds it market values.
+- **J158 is filed with its code** (`scripts/backtests/big_leagues`): both new things in leagues of 15 or more teams and in leagues with divisions, where neither was tested. Collecting now; scored once.
+- Branches with the experts' August list in their history stay off GitHub; `league-odds` has a clean copy, `backup/league-odds`.
 ### Jan 1, 11:53 AM — Opus 5.6 (builder): the ranks out is live, check 37's mends, the nine quarterbacks, old branches deleted
 
 - **Pushed on the owner's word: `ranks-out` is main 6b47a8c1.** No expert's weekly rank on the site's branch, nor in the projection log (its field 10 now says only whether a man was ranked), nor in the two test fixtures (made-up ranks now). The ranks are still read each morning and no projection changed. Old versions stay in the history: taking them out means rewriting it.
