@@ -20,3 +20,12 @@ Hand-set: the marks (the page's own, N249, and .01); 8 classes of 12.
 **Where I'd look hardest for my own error.** (1) It is a better way to put the same odds, not new knowledge. (2) The chance to play says as much about his team's need as about him. (3) The three stages are the same men three times; the range redraws whole classes, so they count once. (4) 136 quarterbacks.
 
 Run: `python3 lab.py --selftest`, then once `python3 lab.py > out/run.txt`.
+
+## Result (Dec 31 2026, one run, 1dd36681; `out/run.txt`): passes
+The two numbers against today's one: -10.8% [95% -14.5%, -6.5%], better in 11 of 12 classes. Among the 56 who had a season that counts, today's number missed by 8.41 points, his points if he plays by 5.03.
+**But the chance itself isn't fit to show during the season.** After Game 12 it said 35% and 17% came, 61% and 42%; at the season's end 35% and 22%, 63% and 50%. On draft day it is right (15 / 13, 37 / 41, 63 / 53, 90 / 96).
+
+## Amendment 1 (filed before its run): the chance to play gets a correction of its own
+**Why it runs high.** The page's model ends in one slope and level "so that what it says is what happens" (`ahead.stretch`), learned on the six marks from 16 to 26 points. At "has a season at all" it was never taught anything. So that chance gets its own, learned the same way: the four forms averaged, then a slope and level from classes the fits hadn't seen, his own class out throughout. Draft day, the six marks, the odds and the order stay as they are; marks under 16 give way to both.
+**One look, and it passes if** the error of the chance to play (log loss, after Game 12 and at the season's end together) is lower with the 95% range not above 0, and the two numbers still pass the plan's rule and lose no more than a point of their lead. **A pass is what gets built. A fail:** during the season the page shows his points if he plays without a percentage.
+Said now: I saw the table above first. The cause was in the code before it, and no other correction is tried.

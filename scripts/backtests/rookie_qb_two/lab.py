@@ -2,6 +2,7 @@
 
     python3 lab.py --selftest          # made-up results only
     python3 lab.py > out/run.txt       # once
+    python3 lab.py --own > out/own.txt # once: Amendment 1, the chance to play with a correction of its own
 """
 import os, sys, warnings
 import numpy as np, pandas as pd
@@ -33,6 +34,14 @@ def curves(c):
     return c, out
 
 
+def own(c):
+    """Amendment 1: class c's chance of a season that counts, the four forms averaged, then a stretch learned on that chance alone (blend's own is learned on 16+ to 26+ points). Draft day stays as it is"""
+    D, pr, yr, v, var = Z["D"], Z["prior"][c], Z["yr"], Z["v"], Z["var"]; E = D[D.k == F.FINAL]; yes = (yr != c) & ~np.isnan(v); i = D.i.values; w = 1 / np.bincount(i)[i]; M = [.01]; H = np.full((len(D), 1), np.nan); Y = (v[i][:, None] >= .01 - 1e-9) * 1
+    for j in np.unique(yr[yes]): a = yes & (yr != j); X = A.inputs(D, pr, A.pull(E, var, pr, a)); r, q = a[i], yr[i] == j; H[q] = np.mean([A.fit(f, X[r], v[i][r], w[r], M)(X[q]) for f in A.FORMS], 0)
+    r = yes[i]; st = A.stretch(H[r], Y[r], w[r]); X = A.inputs(D, pr, A.pull(E, var, pr, yes)); q = yr == c; go = [A.fit(f, X[r], v[i][r], w[r], M) for f in A.FORMS]
+    return c, {n: st(np.mean([g(X[(D.k.values == k) & q[i]]) for g in go], 0))[:, 0] for n, k in STAGES.items() if k}
+
+
 def at(P, q):
     """the points his chance falls through q at, straight lines between marks; 0 when he never gets there"""
     x = np.array([0., *MARKS[1:]]); out = np.zeros(len(P))
@@ -45,16 +54,21 @@ def at(P, q):
 def crps(P, y): x = np.array([0., *MARKS[1:]]); e = (P - (y[:, None] >= np.array(MARKS)[None] - 1e-9)) ** 2; return ((e[:, :-1] + e[:, 1:]) / 2 * np.diff(x)).sum(1)
 
 
-def rows(z, jobs=4):
+def rows(z, jobs=4, mend=False):
     """every quarterback at every stage: today's one number (the middle) with the misses of the other classes' men around it, and the two numbers' whole curve"""
     take(z); yr, v = z["yr"], z["v"]; know = ~np.isnan(v); cs = np.unique(yr[know])
     if jobs > 1:
         with ProcessPoolExecutor(jobs, initializer=take, initargs=(z,)) as ex: C = dict(ex.map(curves, cs))
     else: C = dict(curves(c) for c in cs)
-    o = []
+    o = []; C1 = {}
+    if mend:
+        with ProcessPoolExecutor(jobs, initializer=take, initargs=(z,)) as ex: C1 = dict(ex.map(own, cs))
+    top = MARKS.index(16.0)
     for n in STAGES:
         P = np.full((len(yr), len(MARKS)), np.nan)
-        for c in cs: P[yr == c] = C[c][n]
+        for c in cs:
+            P[yr == c] = C[c][n]
+            if mend and n in C1[c]: b = P[yr == c]; b[:, 0] = np.maximum(C1[c][n], b[:, top]); b[:, 1:top] = np.minimum(b[:, 1:top], b[:, :1]); P[yr == c] = b      # the page's odds at 16+ and up stay as they are; the marks under 16 give way
         m, play, ifp = np.full(len(yr), np.nan), P[:, 0], np.full(len(yr), np.nan); m[know] = at(P[know], .5); ifp[know] = at(P[know], play[know] / 2); d = np.full_like(P, np.nan)
         for c in cs: q, t = (yr == c) & know, (yr != c) & know; left = v[t] - m[t]; d[q] = (np.clip(m[q][:, None] + left[None], 0, None)[:, :, None] >= np.array(MARKS)[None, None] - 1e-9).mean(1)
         o.append(pd.DataFrame(dict(stage=n, yr=yr, who=z["R"].name, pick=z["R"].pick, y=v, now=m, plays=play, if_plays=ifp, one=np.nan, two=np.nan))[know].assign(one=crps(d[know], v[know]), two=crps(P[know], v[know])))
@@ -79,8 +93,18 @@ def selftest(n=8):
     t = np.array([[.4] * 6 + [0.] * 10, [.9] * 11 + [0.] * 5]); assert at(t, .5)[0] == 0 and 10 <= at(t, t[:, 0] / 2)[0] <= 12 and 20 <= at(t, .5)[1] <= 22; print("the readings are right on two curves drawn by hand")
 
 
+def amend():
+    """Amendment 1's one look: the chance to play, said and came, with its own correction against without"""
+    z = data(); a, b = rows(z), rows(z, mend=True); k = a.stage != "draft day"; e = lambda R: F.ll((R.y.values > 0) * 1., R.plays.values); d = pd.DataFrame(dict(yr=a.yr[k], was=e(a[k]), now=e(b[k]))); lo, hi = F.boot((d.now - d.was).values, d.yr.values, .025); g = d.groupby("yr").sum(); V, W = verdict(a), verdict(b); ok = d.now.mean() < d.was.mean() and hi <= 0 and W["ok"] and W["all"] <= V["all"] + .01
+    print(f"Error of the chance to play after Game 12 and at the season's end: {d.was.mean():.4f} to {d.now.mean():.4f}, {d.now.mean() - d.was.mean():+.4f} [95% {lo:+.4f}, {hi:+.4f}], better in {(g.now < g.was).sum()} of {len(g)} classes"); print(f"The two numbers against today's one: {V['all']:+.1%} before, {W['all']:+.1%} [{W['lo']:+.1%}, {W['hi']:+.1%}] with it, {W['better']} of {W['n']} classes; among those who played {V['now']:.2f} before, {W['now']:.2f} with it\n\nTHE RULE: {'PASS' if ok else 'no pass'}\n")
+    for n, R in (("before", a), ("with it", b)):
+        for s, g in R[k].groupby("stage", sort=False): c = pd.cut(g.plays, [0, .25, .5, .75, 1]); print(f"  {n}, {s}: said and came " + "; ".join(f"{100 * q.plays.mean():.0f}% / {100 * (q.y > 0).mean():.0f}% ({len(q)})" for _, q in g.groupby(c, observed=True)) + f"; all {100 * g.plays.mean():.0f}% / {100 * (g.y > 0).mean():.0f}%")
+    b.round(4).to_csv(os.path.join(HERE, "out", "own.csv"), index=False)
+
+
 if __name__ == "__main__":
     print(stamp(__file__))
+    if "--own" in sys.argv: amend(); sys.exit()
     if "--selftest" in sys.argv: selftest(); sys.exit()
     R = rows(data()); R.round(4).to_csv(os.path.join(HERE, "out", "rows.csv"), index=False); V = verdict(R); n = R[R.stage == "draft day"]
     print(f"Rookies 2.0, quarterbacks: {len(n)} drafted in classes {n.yr.min()}-{n.yr.max()}, each scored by fits that never saw his class; result = his best season of Years 2-4 (8+ games; none = 0), {(n.y > 0).sum()} had one")
