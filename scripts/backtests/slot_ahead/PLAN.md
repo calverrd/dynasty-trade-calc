@@ -1,0 +1,25 @@
+# J146: where will this year's first land?
+
+Filed Jan 1 2027 with its code, before any league here is scored. Builder: Opus 5.6. The owner, Dec 30: "ways to make our trade Calc more accurate"; Dec 31: "Are there other edges in our website we need to research more".
+
+**The gap.** From Week 1 on the site prices a team's next rookie picks at its place in today's standings (`sortedForDraft`, index.html). After one game the team that lost by most is priced as the 1.01. The same site plays out the season for its playoff odds, and never uses that for the pick. J51 tested next season's firsts by lineup; nobody tested this season's.
+
+**The leagues** of J143 (`one_odds/`): 960 finished public dynasty leagues of 10 to 14 teams without divisions, 2021-2025. 2021 is the first season for J143's reason. The file stays outside the repo and holds no id or name.
+
+**The prices**, after Weeks 1, 2, 3, 4, 6, 8, 10 and 12, later scores blank. The page's own price line on KTC's 2027 picks, superflex, saved Dec 24 2026:
+- **S**, today's: the slot by fewest wins, then fewest points.
+- **A**: the average finish over the redraft formula's 2,000 played-out seasons (`playoffOdds`, the one that passed J143), read off the line between slots. From Week 4 with the lineup's rest-of-season points; before that the rest-of-season number doesn't exist, so scores alone.
+- **F**: one average price for every first.
+- **The truth**: the line at the slot by the final regular-season table, the page's own rule.
+
+**Two looks, squared error of a first's price: A against S. Look A, after Weeks 4 to 12; look B, after Weeks 1 to 3.** Each passes when all four hold: (a) lower, the 95% range drawing leagues under 0; (b) lower in 4 or more of 5 seasons; (c) lower than F as well, its range under 0; (d) lower after every one of its weeks.
+
+**Trial first:** a finish equal to the standings must not pass, a finish drawn by lot must pass 1 of 20 or fewer, a finish around the played-out place must pass.
+
+**What ships.** Nothing now: it changes a pick's value, so it's the owner's call after Week 18, and no one sees it before September 2027. A pass: during a season this year's picks are priced at the played-out place, and the page says "about 1.05". Once the regular season is over nothing changes.
+
+**Hand-set numbers (N334).** 4 of 5, the eight weeks, 2,000 played-out seasons (the page's own).
+
+**Where I'd look hardest for my own error.** (1) Beating the standings early is easy: pulling to the middle does most of it. That is why F is in. (2) Playoff teams really pick by when they go out, and Max PF leagues and lotteries order the rest another way: the truth here is the table's order only. (3) The price at the average place isn't the average of the prices; the line bends little. (4) Leagues of one season share the same NFL games: the five seasons are printed on their own. (5) What managers pay in September isn't tested: they may well pay for the standings. (6) J143 read the same leagues; its formula was fit elsewhere, and nothing is picked here.
+
+**The trial** (3:50 am): after Weeks 4 to 12 and after Weeks 1 to 3, a finish equal to the standings doesn't pass, a finish drawn by lot passes 0 of 20, one around the played-out place passes. Later scores change no earlier price, and every league's average places add up (three leagues with made-up scores).
