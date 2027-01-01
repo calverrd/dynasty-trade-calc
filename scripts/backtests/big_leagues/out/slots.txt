@@ -1,0 +1,8 @@
+stamp: plan big_leagues/PLAN.md sha256 97671112dce9, commit 132c0f03 at 2027-01-01T14:28:49-06:00; script sha256 3ff424c6238f (not committed as run); run started 2027-01-01T15:05:56-06:00
+Points off, root mean squared. S: the page today (the standings' slot); S2: the standings' slot with each division's best among the playoff teams; E: by the chances of each place (J158); F: by the chances of each slot (the mend)
+15 or more teams with divisions, after Weeks 1 to 3: 324 league seasons, 21372 team-weeks | S 1113, S2 1116, E 1003, F 1001 | F closer than S 10.0%, than E 0.2% [95% 0.1, 0.3], better in 5 of 5 seasons
+15 or more teams with divisions, after Weeks 4 to 12: 324 league seasons, 35620 team-weeks | S 710, S2 712, E 621, F 616 | F closer than S 13.3%, than E 0.9% [95% 0.4, 1.3], better in 5 of 5 seasons
+  the teams in from below the table's cut, Weeks 4 to 12: 151 league seasons, price by place 3854, by slot 3690, worth 3146
+10 to 14 teams with divisions, after Weeks 1 to 3: 641 league seasons, 22530 team-weeks | S 879, S2 880, E 820, F 820 | F closer than S 6.7%, than E -0.0% [95% -0.0, 0.0], better in 1 of 5 seasons
+10 to 14 teams with divisions, after Weeks 4 to 12: 641 league seasons, 37550 team-weeks | S 645, S2 645, E 531, F 531 | F closer than S 17.6%, than E 0.0% [95% -0.1, 0.1], better in 4 of 5 seasons
+  the teams in from below the table's cut, Weeks 4 to 12: 53 league seasons, price by place 5769, by slot 5726, worth 5407

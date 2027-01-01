@@ -44,3 +44,6 @@ did so on rule (c) alone: true title chances break a band by luck in about one s
 - The real bracket had other teams than the top of the table in 25 league seasons of 981, other byes in 1 of 940.
 
 The page says so: byes hold up; titles beat the records alone, but a chance over about 30% has run about 5 points high. Whether the title chance stays is the owner's call, as filed.
+
+**Put right (Jan 1 2027, later).** The first lines of this plan say the card and every trade show a title chance. They don't: the League card's title column went with the cuts of Dec 31, because ten champions hadn't shown it to beat the records, and the trade strip shows the playoffs and the bye. So the question for the owner isn't whether it stays but whether it may come back.
+By season the chances over 30% (3,117 team-weeks) ran 8.7, 9.2 and 6.7 points high in 2021 to 2023, 7.4 low in 2024 and 4.8 high in 2025 (Fable's check 42, counted again here).

@@ -56,3 +56,16 @@ Chance of an odds pass if the gain here is J149's, by redrawing J149's leagues: 
 The rule (each division's best in and seeded first) came from the brackets of these same leagues, so this only says what it does to the chances. After Weeks 4, 8 and 12, a team in the real bracket or not:
 - 15 or more teams with divisions (324 league seasons): Brier score 0.0994 with the rule, 0.1134 by the overall table, -12.4% [95% of the difference -0.0180, -0.0100], better in 5 of 5 seasons. By the table a 94% chance came in 87 times in 100; with the rule 92.
 - 10 to 14 teams with divisions (641): 0.1037 and 0.1044, -0.7% [-0.0016, +0.0003]: too close to call, 4 of 5 seasons. Six places in a league of 12 hold nearly every division winner anyway.
+
+## After Fable's check 42 (Jan 1 2027; `slots.mjs`, `slots.py`, `out/slots.txt`; a reading, no form is picked from it)
+Two mends to the page, both of Sleeper's own rule:
+- **More divisions than places.** The page fell back to the overall table. In the 10 such league seasons here (32 teams, 8 divisions, 4 to 7 places) the best of the division winners were the real field 9 times, the top of the table once. Now the best winners are in.
+- **A first is priced by the slot, not the place.** 276 teams in 151 of the 324 big division league seasons got in from below the table's cut, and 57 in 53 of the 641 small ones; they pick after every team that missed. This test graded the place in the table. Against the slot really got, root mean squared, Weeks 4 to 12:
+
+| | Today's price | By the chance of each place | By the chance of each slot |
+|---|---|---|---|
+| 15 or more teams with divisions | 710 | 621 | **616** |
+| 10 to 14 teams with divisions | 645 | 531 | **531** |
+
+The gain over the place is small (0.9% [0.4, 1.3] in the big ones, better in 5 of 5 seasons; nothing in the small ones), because nobody knows early which weak division will send a team. For those teams the price falls from 3,854 to 3,690; the slot was worth 3,146.
+The skill over records alone with 15 or more teams is 7.52% before rounding: 7.5%, not the 7.6% first written on the page.

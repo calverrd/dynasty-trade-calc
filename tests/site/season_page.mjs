@@ -58,10 +58,10 @@ export async function seasonPages(ROOT, { port, offline: OFF = false }) {
   }
   /** Every player's points in the weeks left, from the Cheat Sheet's own rows, as the redraft engine takes them. */
   const points = S => S.ev(`(() => { const D = csData(); return { inSeason: true, weeks: D.weeks, players: Object.fromEntries(['QB','RB','WR','TE'].flatMap(pos => D.rows[pos].map(r => [r.sid, { pos, weekly: r.by, had: r.had }]))) }; })()`);
-  /** The chances worked out here, with or without the lineups: {roster id: [chance of slot 1, 2, …]}. */
-  async function chances(S, lineups) {
+  /** The chances worked out here, with or without the lineups: {roster id: [chance of slot 1, 2, …]}. draft: the order a final table leads to, first pick first (the table turned over, if none is given). */
+  async function chances(S, lineups, draft = t => [...t].reverse()) {
     const st = await state(S); let strength = null; if (lineups) strength = LM.projectedStrength(st, S.D = await points(S));
-    const r = LM.playoffOdds(st, { sims: await S.ev('PO_N'), strength }); return { status: r.status, strength, at: Object.fromEntries(st.teams.map(t => [t.teamId, r.odds[t.teamId].at && [...r.odds[t.teamId].at].reverse()])) };
+    const r = LM.playoffOdds(st, { sims: await S.ev('PO_N'), strength, draft }); return { status: r.status, strength, at: Object.fromEntries(st.teams.map(t => [t.teamId, r.odds[t.teamId].slot || null])), place: Object.fromEntries(st.teams.map(t => [t.teamId, r.odds[t.teamId].at || null])) };
   }
   return { open, state, points, chances, J, LM, close: async () => { await browser.close(); srv.close(); } };
 }

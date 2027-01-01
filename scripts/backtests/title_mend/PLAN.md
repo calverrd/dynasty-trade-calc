@@ -2,7 +2,7 @@
 
 Filed Jan 1 2027, with the code, before any league of it was collected.
 
-**Why.** J159: the League tab's title chances (built and held on `league-odds`) beat the records alone in all five seasons, but a big favorite's run about 5 points high. They said 34% and 29% won.
+**Why.** J159: the title chances worked out on `league-odds` beat the records alone in all five seasons, but a big favorite's run about 5 points high. They said 34% and 29% won.
 
 **The idea.** The page plays the playoffs with every team as strong, against the league's middle, as it is in the regular-season weeks left. By then part of that edge is gone: injuries, rest, trades, pickups.
 So in the bracket, and only there, a team's edge over the league's middle counts K of itself. The playoff chance and the bye don't move.
@@ -48,3 +48,8 @@ Fable's check 42 is reading how the page plays its bracket while this is filed. 
 4. Two-week rounds and finals are few (they're counted). K was fitted almost only on one-week rounds.
 5. The trade strip shows how a trade moves the title chance. With K it moves less. Nothing here grades a move, only the chance itself.
 6. In the other kinds, a league's divisions are read as they stood when the season ended.
+
+## Before the run (Jan 1 2027)
+- **Fable's check 42 found no mistake in how the page plays the bracket**, so the run goes ahead. Two things in the page changed since K was fitted, neither for J159's kind of league: with more divisions than places the best division winners are in, and a first goes by the slot. The code path of the title chance in a league without divisions is the same.
+- **Put right:** this plan says the title chance "stays". It isn't shown before the playoffs start, on the live page or on the held one. So a pass means it may come back on the card, if the owner wants it; a no pass means it stays hidden.
+- J159's gap went the other way in 2024 (7.4 points low; 4.8 to 9.2 high in the other four), which K can't mend. Each season is graded with a K picked without it, as filed.

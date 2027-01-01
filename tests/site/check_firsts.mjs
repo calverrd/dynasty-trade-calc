@@ -5,7 +5,7 @@
 //   B. Week 3: the same without lineups (they come in from Week 4 on, as tested)
 //   C. Friday of Week 10: a man whose game is over still counts in how strong his team is
 //   D. leagues it wasn't tested for (under 10 teams, lowest Max PF, a lottery, a toilet bowl), a season that's over, a league still to draft, no league: the slot's own price and no word of chances; a league with
-//      divisions: the chances, by the overall table (lab J158); lowest Max PF with divisions: each division's best team picks with the playoff teams
+//      divisions: the chances of the slots, each division's best team picking with the playoff teams (Fable's check 42), and the Draft Board's order the same; lowest Max PF with divisions: the same order, no chances
 //   E. the regular season over: the order stands, the 1.01 at its own price; the tests of A use these as the prices at the end
 //   F. the rest-of-season file, the schedule, the projections or the simulator missing: today's slot price, no error, nothing stuck; when a file comes late the price follows by itself
 //   G. the words: beside the pick in the calculator, in its tooltip, on the pick's card; the Draft Board keeps each slot's own price; a second Sync changes nothing
@@ -30,8 +30,8 @@ let END = null, LINE = null;
   await S.ctx.close(); }
 ok('the 1.01 and the 1.12 are worth different things (or nothing here would show)', END[0] > 1.5 * END[11], END);
 
-const A = async (name, when, lineups, o) => {
-  const S = await open(when, o), f = await S.wait(), want = await chances(S, lineups); let off = f.map(p => p.ch && Math.max(...p.ch.map((q, i) => Math.abs(q - want.at[p.rid][i]))));
+const A = async (name, when, lineups, o, draft) => {
+  const S = await open(when, o), f = await S.wait(), want = await chances(S, lineups, draft && draft(S)); let off = f.map(p => p.ch && Math.max(...p.ch.map((q, i) => Math.abs(q - want.at[p.rid][i]))));
   ok(`${name}: every first has its team's chances, the redraft simulator's own`, want.status === 'simulated' && !!want.strength === lineups && off.every(x => x !== null && x < 1e-9), [want.status, off]);
   if (f.every(p => p.ch)) {
     ok(`${name}: a team's chances add up to 1, and so do a slot's`, f.every(p => near(sum(p.ch), 1, 1e-9)) && END.every((_, i) => near(sum(f.map(p => p.ch[i])), 1, 1e-9)));
@@ -54,7 +54,14 @@ if (RUN('C')) { const x = await A('C. Friday of Week 10', KO.w10f, true), P0 = x
 if (RUN('D')) {
   // three divisions, one of them the four worst records: its best team is in the playoffs all the same
   const rec = r => r.settings.wins * 1e5 + r.settings.fpts, split = (l, B) => { l.settings.divisions = 3; const R = B.body[`/league/${B.L}/rosters`].slice().sort((a, b) => rec(b) - rec(a)); R.forEach((r, i) => { r.settings.division = i >= 8 ? 3 : (i % 2) + 1; }); };
-  { const x = await A('D. divisions', KO.w10, true, { league: split }); await x.S.ctx.close(); }
+  // the draft a final table leads to there: the places are six, the best of each division has one, the next three records have the others (worked out here, not read from the page)
+  const inn = (t, D, n = 6) => { const won = [1, 2, 3].map(d => t.find(r => D[r] === d)); return new Set([...won, ...t.filter(r => !won.includes(r)).slice(0, n - 3)]); }, divOf = S => Object.fromEntries(S.B.body[`/league/${S.B.L}/rosters`].map(r => [r.roster_id, r.settings.division])), last = (t, f) => [...t.filter(r => !f.has(r)).reverse(), ...t.filter(r => f.has(r)).reverse()];
+  { const x = await A('D. divisions', KO.w10, true, { league: split }, S => { const D = divOf(S); return t => last(t, inn(t, D)); }), R = x.S.B.body[`/league/${x.S.B.L}/rosters`].slice().sort((a, b) => rec(b) - rec(a)).map(r => r.roster_id), w = R[8], lo = [8, 9, 10, 11].map(i => R[i]), head = (o, n) => sum(lo.map(r => sum(o[r].slice(0, n))));
+    ok('D. and that rule matters: by the table the weak division has the 1.01 to 1.04 far more often than it can', near(sum(R.map(r => x.want.at[r][11])), 1, 1e-9) && head(x.want.at, 6) < 3.001 && head(Object.fromEntries(R.map(r => [r, [...x.want.place[r]].reverse()])), 6) > 3.5, [head(x.want.at, 6), w]);
+    ok('D. the order on the Draft Board: the weak division\'s best picks with the playoff teams', x.f.map(p => p.rid).join() === last(R, inn(R, divOf(x.S))).join() && x.f.findIndex(p => p.rid === w) === 6, [x.f.map(p => p.rid), R]); await x.S.ctx.close(); }
+  // the playoffs are on: the order stands, and the bracket's own teams pick last, whoever the rule would have put in
+  for (const [what, set] of [['the standings', {}], ['lowest Max PF', { draftOrder: 'maxpf' }]]) { const S = await open(KO.w15, { league: split, set }); await sleep(1500); const f = await S.firsts(), B = S.B.body, wb = new Set(B[`/league/${S.B.L}/winners_bracket`].flatMap(m => [m.t1, m.t2]).filter(Number.isInteger));
+    ok(`D. divisions, the playoffs on, ${what}: no chances, the 1.01 ${set.draftOrder ? 'on the line' : 'at its own price'}, the bracket's teams last`, f.every(p => p && !p.ch) && wb.size === 6 && f.slice(6).every(p => wb.has(p.rid)) && near(f[0].k, set.draftOrder ? LINE[0] : END[0], 2) && !S.errs.length, [f.map(p => p.rid), [...wb], f[0].k, S.errs]); await S.ctx.close(); }
   { const S = await open(KO.w10, { set: { draftOrder: 'maxpf' }, league: split }); await sleep(2500); const f = await S.firsts(), R = S.B.body[`/league/${S.B.L}/rosters`].slice().sort((a, b) => rec(b) - rec(a)).map(r => r.roster_id);
     ok('D. lowest Max PF with divisions: the weak division\'s best picks with the playoff teams, the sixth best record with the others', f.every(p => p && !p.ch) && f.slice(6).map(p => p.rid).join() === [R[8], R[4], R[3], R[2], R[1], R[0]].join() && !S.errs.length, [f.map(p => p.rid), R]); await S.ctx.close(); }
   for (const [name, o] of [['a lottery', { set: { draftLottery: true } }]]) {

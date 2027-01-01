@@ -269,8 +269,8 @@ are under `scripts/backtests/`. Results quoted here are the ones recorded in the
   - a trade moves its two teams by the points a week their best lineups gain or lose, counted in full (N345); through Week 3 by their Win Now change;
   - league division rules apply (N87).
 - **Tested with the lineups in** (J149, 1,179 finished seasons of public leagues, 2021–2025, after Weeks 4 to 12, no divisions): making the playoffs +7.8% over records alone, the older formula +6.7%; closer in all five seasons;
-  said 95%, 95% happened (the older formula 91%). Byes and titles on 981 other finished seasons (J159): byes +6.2% over records alone, and they ran true; titles +2.6%, closer in all five seasons, but a chance over about 30% ran high (said 34%, 29% won).
-  Leagues with divisions (J158, 642 seasons) +5.4%, leagues of 15 to 32 teams (583) +7.6%, where the lineups add too little to show. With divisions and no rules of its own saved, each division's winner is in and seeded first, Sleeper's rule: it named the real field in 92 of 100 league seasons, the overall table in 80.
+  said 95%, 95% happened (the older formula 91%). Byes and titles on 981 other finished seasons (J159): byes +6.2% over records alone, and they ran true; titles +2.6%, closer in all five seasons, but a chance over about 30% ran about 5 points high in four of them (said 34%, 29% won; 2024 ran 7 low), so the pages show no title chance until the playoffs start.
+  Leagues with divisions (J158, 642 seasons) +5.4%, leagues of 15 to 32 teams (583) +7.5%, where the lineups add too little to show. With divisions and no rules of its own saved, each division's winner is in and seeded first, Sleeper's rule: it named the real field in 92 of 100 league seasons, the overall table in 80.
   The older formula got the same projected lineups there;
   the League tab fed it market values, which no lab has tried, so the gain over the live tab itself isn't known.
 - **The older formula, tested** (Dec 10 backtest, then lab 59 with the page's own code; skill over a records-only baseline, Week 3 to the
