@@ -30,3 +30,5 @@ Filed Jan 1 2027 with its code, before any of it is scored. Two looks, 97.5% ran
 **Look 2, the stat lines: no pass.** +0.033 [-0.015, +0.125], lower in 3 of 8 seasons, close calls -0.02. What ESPN knows is in its points. No other form of its stat lines on these seasons.
 
 J24's January exam stays as filed. Nothing on the page reads ESPN.
+
+**Beside it, a reading and no look (`against.py`, `out/against.txt`):** the number with ESPN's points in it against each source by itself, close calls right in 100, 2022-2025: 57.6 to Sleeper's 55.8, 57.7 to ESPN's 56.6, 59.4 to the experts' 57.3 (ranked games only), 57.3 to our live number's 56.8; ahead in 4 of 4 seasons against each, every range above 0. 2018-2021 the same but for one season against ESPN.
