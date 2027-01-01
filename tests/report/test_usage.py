@@ -27,6 +27,8 @@ for y in range(2016, 2026):
 base = lambda f: 100 * np.mean([r["nx"] > r["avg"] for r in R if r["y"] >= 2016 and r["nx"] is not None and f(r)]); al, qa = base(lambda r: r["pos"] != "QB" and r["floor"]), base(lambda r: r["pos"] == "QB")
 P = lambda v: round(100 * float(np.mean(v))); got = dict(up=[P(rec["up"]), len(rec["up"])], down=[P(rec["down"]), len(rec["down"])], hurt=P(left), qb_up=P(rec["qb_up"]), qb_down=P(rec["qb_down"]), all=[round(al), round(100 - al)], qb_all=[round(qa), round(100 - qa)], pts=[P(pts["up"]), P(pts["down"])], none=[P(none["up"]), P(none["down"])], qb_none=[P(none["qb_up"]), P(none["qb_down"])])
 u = re.search(r"const U_REC = (\{ up: .*?), snap:", page).group(1) + "}"; q = json.loads(re.sub(r"(\w+):", r'"\1":', u))
+# the page no longer prints how often a falling quarterback's next game was lower (the cuts of Dec 31 2026)
+got.pop("qb_down")
 ok("the rates on the page are the lists' own record, and every player's beside them", q == got, f"page {q}, worked out {got}")
 
 # the numbers that come from the lab's own files, not from here: the page has to say what NUMBERS.md says

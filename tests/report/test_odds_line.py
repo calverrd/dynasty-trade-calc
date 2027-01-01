@@ -7,7 +7,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 def ok(n, c, d=""): print(("ok   " if c else "FAIL ") + n + (f"  [{d}]" if d and not c else "")); c or fails.append(n)
 src = open(os.path.join(ROOT, "report.html"), encoding="utf-8").read()
 js = lambda s: re.compile(s)   # these two patterns are the same in Python
-CHIP = js(re.search(r"const n5 = ps\.map\(x => /(.+?)/\.exec", src).group(1)); BOIL = js(re.search(r"const N_BOIL = /(.+)/;", src).group(1))
+CHIP = js(re.search(r"const nFive = t => \(t\.p \|\| \[\]\)\.map\(x => /(.+?)/\.exec", src).group(1)); BOIL = js(re.search(r"const N_BOIL = /(.+)/;", src).group(1))
 ed = json.load(open(os.path.join(ROOT, "data/reports/index.json")))["editions"][0]["file"]
 def column(recap):
     d = tempfile.mkdtemp()

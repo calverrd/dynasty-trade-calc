@@ -5,7 +5,8 @@
 
 (Dec 29 2026) Five lines went live on How it works without their rows in check_data.py. GitHub's run said so inside a
 minute, but the next push cancelled each run and nobody read it. This reads the steps from site-checks.yml itself, so a
-check added there is run here too.
+check added there is run here too. (Dec 31 2026) The ones it runs on saved prices (`node tests/site/prices.mjs run ....py`)
+were skipped without a word, and two of them went red after a push: they are read too.
 """
 import glob
 import os
@@ -35,7 +36,7 @@ def steps(text):
     out = []
     for line in text.split("\n"):
         line = re.sub(r"(^|\s)#.*$", "", line)
-        for m in re.finditer(r"python3 ((?:-W ignore )?tests/[^&|;\n]+)", line):
+        for m in re.finditer(r"(?:python3 |node (?=tests/site/prices\.mjs run tests/\S+\.py))((?:-W ignore )?tests/[^&|;\n]+)", line):
             cmd = m.group(1).strip()
             if cmd not in out:
                 out.append(cmd)
@@ -46,7 +47,7 @@ def main():
     with open(os.path.join(ROOT, ".github", "workflows", "lab-tests.yml" if "--labs" in sys.argv else "site-checks.yml"), encoding="utf-8") as fh:
         text = fh.read()
     todo = steps(text)
-    plain = [x for x in text.split("\n") if "python3" in x and "tests/" in x and not x.strip().startswith("#")]
+    plain = [x for x in text.split("\n") if ("python3" in x or re.search(r"prices\.mjs run \S+\.py", x)) and "tests/" in x and not x.strip().startswith("#")]
     if not todo or len(todo) < len(plain):
         sys.exit(f"{len(plain)} python checks in the workflow, {len(todo)} read: the way it lists them has changed")
     # (Dec 31) a check no job runs can fail for weeks unseen (four were found, one of them failing); one kept for use by hand goes in BY_HAND with its reason
@@ -61,7 +62,7 @@ def main():
 
     def one(cmd):
         t = time.time()
-        return cmd, subprocess.run([sys.executable, *cmd.split()], cwd=ROOT, capture_output=True, text=True), time.time() - t
+        return cmd, subprocess.run(["node" if cmd.startswith("tests/site/prices.mjs") else sys.executable, *cmd.split()], cwd=ROOT, capture_output=True, text=True), time.time() - t
     with ThreadPoolExecutor(4 if "--labs" in sys.argv else 1) as pool:
         for cmd, r, took in pool.map(one, todo):
             print(f"{'ok  ' if r.returncode == 0 else 'FAIL'} {cmd} ({took:.0f}s)")

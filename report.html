@@ -450,12 +450,13 @@
         <li><b>Running cold</b> closed ${g.cold_closed}% of the gap and ${g.cold_more}% scored more${v ? `; only ${v.cold_beat}% kept up with similar players' trade values over six weeks (about ${v.cold_6w}%): SELL-LEAN.` : '.'}</li></ul></details></section>`;
     }
     const N_BOIL = /^(Plan on about|For a dynasty trade|Drops stick more|Next five weeks[:,]|Weeks \d+–\d+, if he plays)|flagged (risers|fallers)/;
+    // write_column.py's odds line: "Next five weeks: about a 60% chance he scores like a top-24 WR" (editions to Dec 19 2026), then with
+    // ", if he plays two or more of them", and late in the season "Weeks 16–18, if he plays ..."
+    const nFive = t => (t.p || []).map(x => /^(Next five weeks|Weeks \d+–\d+)(?:, if he plays[^:]*)?: about an? (\d+)% chance he scores like a (top-\d+ [A-Z]+)/.exec(x)).find(Boolean);
     function nTake(t, i) {
       const nm = (t.who || [])[0] || '', [dir, m] = nm ? nMover(nm) : [null, null], ps = t.p || [];
-      // write_column.py's odds line: "Next five weeks: about a 60% chance he scores like a top-24 WR" (editions to Dec 19 2026), then with
-      // ", if he plays two or more of them", and late in the season "Weeks 16–18, if he plays ..."
-      const n5 = ps.map(x => /^(Next five weeks|Weeks \d+–\d+)(?:, if he plays[^:]*)?: about an? (\d+)% chance he scores like a (top-\d+ [A-Z]+)/.exec(x)).find(Boolean);
-      const hurt = HURT(m), stat = [m ? `Role ${Math.round(m.was)} &rarr; ${Math.round(m.now)}` : '', hurt ? `<span class="n-vi">${esc(m.inj)}</span>` : '', m && t.tag !== 'OUT' && !hurt ? `Expect ${f1(m.exp)} PPG` : '', n5 && !hurt ? `${n5[2]}% ${esc(n5[3])} ${n5[1] === 'Next five weeks' ? 'next 5 wks' : esc(n5[1].replace('Weeks', 'Wks'))}` : ''].filter(Boolean).join(' &middot; ')
+      const n5 = nFive(t);
+      const hurt = HURT(m), stat = [m ? `Role ${Math.round(m.was)} &rarr; ${Math.round(m.now)}` : '', m && m.inj ? `<span class="n-vi">${esc(m.inj)}</span>` : '', m && m.lim ? '<span class="n-vi">under half his usual snaps last game</span>' : '', m && t.tag !== 'OUT' && !hurt ? `Expect ${f1(m.exp)} PPG` : '', n5 && !hurt ? `${n5[2]}% ${esc(n5[3])} ${n5[1] === 'Next five weeks' ? 'next 5 wks' : esc(n5[1].replace('Weeks', 'Wks'))}` : ''].filter(Boolean).join(' &middot; ')
         || (o => o && /^Takeaway \d+\./.test(o.t || '') ? esc(o.t.replace(/^Takeaway \d+\. */, '').replace(/\.$/, '')) : '')((ART.notes || {})[nm]);   // no role move (running hot or cold): his own note's numbers
       let lead = ps.filter(x => !N_BOIL.test(x)), ctx = ps.filter(x => N_BOIL.test(x));
       if (!lead.length) { lead = ps.slice(0, 1); ctx = ps.slice(1); }
@@ -474,8 +475,8 @@
       const tk = (ART.takeaways || []).map((t, i) => [t, i]).filter(([t]) => !(t.who || []).length || (t.who || []).some(n => ownOk(n)));
       const col = `<section class="n-card"><div class="n-kick">Week ${ED.week} column${ART.auto ? ' &middot; written from the numbers' : ''}</div><h2 class="n-h2" style="font-size:15px;margin-top:2px">${esc(ART.title)}</h2>${ART.dek ? `<p class="n-hint" style="font-size:12px">${esc(ART.dek)}</p>` : ''}
         ${ART.auto ? `<details class="n-fold"><summary style="font-size:11px">How the column is written</summary><p class="n-hint" style="margin:0 0 6px">Written automatically from this week's numbers and Sleeper's injury list; it does not read the news. The rates quoted are this report's own grades on ${esc(String(g.seasons || '2016–2025').replace(/(\d{4})-(\d{4})/g, '$1–$2'))}. The starter odds (top-24 RB or WR, top-12 TE, over the next five weeks or the weeks left) were fitted on 2016–2021 risers and fallers and tested on 2022–2025: in most ranges they were within 10 points of what happened, and off by up to 16 in the worst. They aren't given with two weeks or fewer left, where they run low.</p></details>` : ''}
-        ${tk.length ? tk.map(([t, i]) => nTake(t, i)).join('') : '<div class="n-empty">Nobody in this week\'s column matches the filter.</div>'}</section>`;
-      const on = new Set([...(ED.up || []), ...(ED.down || [])].map(m => m.n)), told = new Set(tk.flatMap(([t]) => t.who || [])), rest = Object.entries(ART.notes || {}).filter(([n, x]) => !on.has(n) && ownOk(n) && !(told.has(n) && /^Takeaway \d+\./.test(x.t || '')));   // a takeaway's own man isn't listed a second time
+        ${tk.length && tk.length < ART.takeaways.length ? `<p class="n-hint" data-tkof>${tk.length} of ${ART.takeaways.length} takeaways match the filter.</p>` : ''}${tk.length ? tk.map(([t, i]) => nTake(t, i)).join('') : '<div class="n-empty">Nobody in this week\'s column matches the filter.</div>'}</section>`;
+      const on = new Set([...(ED.up || []), ...(ED.down || [])].map(m => m.n)), told = new Set(tk.filter(([t]) => !nFive(t)).map(([t]) => (t.who || [])[0])), rest = Object.entries(ART.notes || {}).filter(([n, x]) => !on.has(n) && ownOk(n) && !(told.has(n) && /^Takeaway \d+\./.test(x.t || '')));   // a takeaway's own man isn't listed a second time when his note is the line under his headline (nTake)
       const more = rest.length ? `<section class="n-card"><h2 class="n-kick" style="font-size:11px">More notes</h2><div class="n-list" style="margin-top:4px">${rest.map(([n, x]) => `<div class="n-row"><div style="font-size:12px;line-height:1.45">${nName(n, nPosOf(n))}${nOwn(n, true)} <span class="n-mut">&middot; ${esc(x.t)}</span></div>${nTag(x.tag)}</div>`).join('')}</div></section>` : '';
       return col + more + nRecords();
     }

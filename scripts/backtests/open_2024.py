@@ -56,6 +56,12 @@ def fill(S, root):
         miss = [k for k in I[n].pick.astype(float) if k not in hit]; assert not miss, f"{p}: picks {miss} of {CLASS} aren't in the rookie file"; I.loc[n, "best_two"] = [hit[k] for k in I[n].pick.astype(float)]; I.to_csv(g, index=False)
 
 
+def copy(t):
+    """the scratch tree the graders run in, and where its labs are. Beside the lab and builder folders it needs the files the live builders read from outside those folders: every script that sits in scripts/ itself (model_facts.py) and the sheet it reads. Without them all three graders stopped before they started (Fable, Dec 31)"""
+    top = os.path.join(HERE, "..", ".."); root = os.path.join(t, "scripts", "backtests"); shutil.copytree(HERE, root, ignore=shutil.ignore_patterns("__pycache__")); [shutil.copytree(os.path.join(HERE, "..", d), os.path.join(t, "scripts", d), ignore=shutil.ignore_patterns("__pycache__")) for d in ("predraft", "refresh")]
+    [shutil.copy(os.path.join(top, "scripts", f), os.path.join(t, "scripts", f)) for f in sorted(os.listdir(os.path.join(top, "scripts"))) if f.endswith(".py")]; shutil.copy(os.path.join(top, "model-facts.js"), t); os.symlink(os.path.abspath(os.path.join(top, "data")), os.path.join(t, "data")); return root
+
+
 def deal(root):
     """practice: every locked figure goes to another man of his position, and the lock is written again"""
     for f, _, _, lock, _ in RUNS:
@@ -78,8 +84,7 @@ def main():
     if mode != "--practice": compare(S, HERE)      # made-up seasons don't match the file
     if mode == "--check": return print(f"checked; nothing of the class of {CLASS} was printed or written")
     with tempfile.TemporaryDirectory() as t:
-        root = os.path.join(t, "scripts", "backtests"); shutil.copytree(HERE, root, ignore=shutil.ignore_patterns("__pycache__")); [shutil.copytree(os.path.join(HERE, "..", d), os.path.join(t, "scripts", d), ignore=shutil.ignore_patterns("__pycache__")) for d in ("predraft", "refresh")]
-        os.symlink(os.path.abspath(os.path.join(HERE, "..", "..", "data")), os.path.join(t, "data")); fill(S, root); bad = []
+        root = copy(t); fill(S, root); bad = []
         if mode == "--practice": deal(root)
         for f, how, o, _, what in RUNS:
             d = os.path.join(root, os.path.dirname(f)); r = subprocess.run([sys.executable, "-W", "ignore", os.path.basename(f), how], cwd=d, capture_output=True, text=True); print(f"\n== {f} {how}: {what}\n{r.stdout}"); to = os.path.join(a[1], f.replace("/", "_") + ".txt") if mode == "--practice" else os.path.join(HERE, os.path.dirname(f), o); os.makedirs(os.path.dirname(to), exist_ok=True)

@@ -403,7 +403,7 @@ jobs:
         run: node tests/site/prices.mjs run check_se_week.mjs
 
       # (Dec 17, swarm Pass 2) Weekly Report on the live edition with injected fixtures: smoke at 1280 / 390, the "mostly
-      # priced" pill (graded.value.cheap), "also Running hot", Doubtful without Expect next, the Movers position toggle,
+      # priced" pill (graded.value.cheap), Doubtful without Expect next, the Movers position toggle,
       # "another X+ PPG (hit as rookie)", the Streamers D/ST pill with no empty tags, no empty league cache after a 500
       - name: Weekly Report
         if: ${{ !cancelled() }}
