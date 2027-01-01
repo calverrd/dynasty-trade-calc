@@ -60,7 +60,7 @@ def results(path, today=None):
 
 def book(path, other=None, here=HERE, known=OTHERS, today=None):
     """(the men to count, the men of the December list nobody drafted). Anybody who can't be placed stops it"""
-    L = files(here); Z = results(path, today); same, apart = (lock.looked_up(w, here) for w in ("same", "two")); over = {tuple(x) for x in Z[["model", "class"]].drop_duplicates().values}; L = L[[(m, c) in over for m, c in zip(L.model, L["class"])]].copy(); L["nk"] = L.name.map(key); real = L.pick_is == "real"
+    L = files(here); Z = results(path, today); off = lock.left_out(here); z = np.array([(c, p, n) in off for c, p, n in zip(Z["class"], Z.pos, Z.nk)], bool); Z = Z[~z]; z.any() and print(f"drafted, never on the page, so counted for nobody (names.csv): {', '.join(sorted(set(results(path, today).name[z])))}"); same, apart = (lock.looked_up(w, here) for w in ("same", "two")); over = {tuple(x) for x in Z[["model", "class"]].drop_duplicates().values}; L = L[[(m, c) in over for m, c in zip(L.model, L["class"])]].copy(); L["nk"] = L.name.map(key); real = L.pick_is == "real"
     for m, c in sorted(over): assert ((L.model == m) & (L["class"] == c) & real).any(), f"{m} {c} has results and no lock on its real picks: nothing can be said of a class from its December list alone"
     a = L[real].merge(Z[[*J, "pick", "nk", "result"]].rename(columns={"nk": "zk"}), on=[*J, "pick"], how="left"); b = a[a.result.isna()]; assert not len(b), f"drafted and not in RESULTS: {list(b.name[:5])}"
     b = a[np.array([x != y and (c, x, y) not in same for c, x, y in zip(a["class"], a.nk, a.zk)], bool)]; assert not len(b), f"another name at that pick: {[(x.name, x.zk) for x in b.itertuples(index=False)][:5]}"; b = len(Z) - len(a); assert b == 0, f"{b} men in RESULTS who were never locked"
@@ -99,7 +99,7 @@ def told(T, gone):
 def learn(p, last=2023, held=()):
     """the men and results ours was fit on: Prospects 2011 to last without the held classes, Rookies 2011-2022"""
     sys.path[:0] = [os.path.join(BT, d) for d in ("b2s_forms", "rookies_v2", "prospects_v3")]; import live_on_b2s as LB, grade as G; from nextup import future
-    D = LB.frame(p)[0]; D = D[D.yr.between(2011, last) & ~D.yr.isin(list(held))]; R, _ = G.load(p); R = R.merge(D[["yr", "pick"]], on=["yr", "pick"]); know = future(p, R)[1]; ok = ~np.isnan(know); return D, R[ok], know[ok]
+    D = LB.frame(p)[0]; D = D[D.yr.between(2011, last) & ~D.yr.isin(list(held))]; blank = D[D.best_two.isna()]; assert not len(blank) and (D[D.yr == D.yr.max()].best_two > 0).sum() > 1, f"{p}: the page has learned from classes up to {last}, and the results of {sorted(set(blank.yr)) or D.yr.max()} aren't in the builders' files; a blank would count as a miss at every mark"; R, _ = G.load(p); R = R.merge(D[["yr", "pick"]], on=["yr", "pick"]); know = future(p, R)[1]; ok = ~np.isnan(know); return D, R[ok], know[ok]
 
 
 def ladder(X, y, Z, p):

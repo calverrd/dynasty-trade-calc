@@ -3,7 +3,7 @@
 usage: python3 lock.py SITE DATE               locked_DATE.csv. A class already locked on real picks is never written again, so the file of draft night holds the class of 2027 alone, and only once that draft is whole
        python3 lock.py --adp CLASS FILE DATE   adp_DATE.csv: rookie-draft ADP of a class the lock had none for. FILE: shaped like data/rookie-adp.json (the class of 2027: that file, on June 1 2027)
        python3 lock.py --check                 the files still have the hashes they were locked with
-names.csv (class,pos,name,other,is): what a person has looked up when a name stops one of these files. "same": two spellings of one man; "two": two men who look alike"""
+names.csv (class,pos,name,other,is): what a person has looked up when a name stops one of these files. "same": two spellings of one man; "two": two men who look alike; "off": a drafted man the page leaves out on purpose, and other says why"""
 import csv, hashlib, json, os, sys, unicodedata
 HERE = os.path.dirname(os.path.abspath(__file__)); POS = ("QB", "RB", "WR", "TE"); CLASSES = {"prospects": (2025, 2026, 2027), "rookies": (2025, 2026)}; ADP_DAYS = {2027: ("2027-06-01", "2027-06-07")}; sha = lambda p: hashlib.sha256(open(p, "rb").read()).hexdigest()
 
@@ -19,8 +19,13 @@ def looked_up(word, here=HERE):
     """names.csv's pairs of that word, both ways round: (class, pos or "", name, other)"""
     f = os.path.join(here, "names.csv")
     if not os.path.exists(f): return set()
-    R = list(csv.DictReader(open(f))); assert all(r["is"] in ("same", "two") and r["name"] and r["other"] for r in R), "names.csv: class,pos,name,other,is, and is says same or two"
+    R = list(csv.DictReader(open(f))); assert all(r["is"] in ("same", "two", "off") and r["name"] and r["other"] and (r["is"] != "off" or r["pos"] in POS) for r in R), "names.csv: class,pos,name,other,is, and is says same, two or off (off needs his position)"
     return {(int(r["class"]), *q) for r in R if r["is"] == word for q in ((key(r["name"]), key(r["other"])), (key(r["other"]), key(r["name"])))}
+
+
+def left_out(here=HERE):
+    """names.csv's men the page leaves out on purpose: {(class, pos, key): why}"""
+    f = os.path.join(here, "names.csv"); return {(int(r["class"]), r["pos"], key(r["name"])): r["other"] for r in csv.DictReader(open(f)) if r["is"] == "off"} if looked_up("off", here) else {}
 
 
 def listed(here=HERE):
@@ -45,13 +50,16 @@ def whole(site, c):
 
 
 def put_in(site, c, rows, here=HERE):
-    """(Fable, Jan 1 2027) the draft being whole doesn't say the page has it: December's expected picks would have been locked as real ones. Every man of that class has to stand in the page's file as the draft's own list has him: his round filled in, his name and position at that pick"""
+    """(Fable, Jan 1 2027) the draft being whole doesn't say the page has it: December's expected picks would have been locked as real ones. Every man of that class has to stand in the page's file as the draft's own list has him: his round filled in, his name and position at that pick. And every quarterback, back, receiver and tight end on that list has to be on the page: a position whose model failed that night still holds its morning file (Fable, check 27)"""
     if c <= 2026: return
     at = {v["pick"]: k for k, v in json.load(open(os.path.join(site, "draft_latest.json")))["picks"].items()}; same = looked_up("same", here); bad = []
     for p, n, pick, rd in rows:
         who, _, pos = at.get(pick, "nobody|").partition("|")
         if rd is None or pos != p or key(who) != key(n) and (c, key(n), key(who)) not in same: bad.append(f"{n} {p} at {pick} (the draft's list: {who} {pos})")
     if bad: sys.exit(f"the page's file doesn't have the draft's picks yet for {len(bad)} of {len(rows)} men of {c}: {'; '.join(bad[:4])}. Run the refresh job first; if it is a spelling, add it to names.csv as the same man")
+    off = left_out(here); have = {r[2] for r in rows}; gone = [(w, pos, pick) for pick, k in sorted(at.items()) for w, _, pos in [k.partition("|")] if pos in POS and pick not in have]; known = [g for g in gone if (c, g[1], key(g[0])) in off]; gone = [g for g in gone if g not in known]
+    if gone: sys.exit(f"{len(gone)} drafted men of {c} aren't on the page: {'; '.join(f'{w} {pos} at {pick}' for w, pos, pick in gone[:6])}. Did every model run that night? If the page leaves one out on purpose, say so in names.csv (is: off)")
+    if known: print(f"drafted in {c}, and the page leaves them out on purpose: {', '.join(g[0] for g in known)}")
 
 
 def lock(site, day, here=HERE):
@@ -60,7 +68,7 @@ def lock(site, day, here=HERE):
         for f in listed(here):
             if f.startswith("locked_"): done |= {(r["model"], int(r["class"]), r["pick_is"]) for r in csv.DictReader(open(os.path.join(here, f)))}
     P, R, A = (json.load(open(os.path.join(site, "data", f))) for f in ("prospects-beta.json", "rookies-beta.json", "rookie-adp.json")); rows = []
-    adp = {(c, k, n): x for c, v in A["classes"].items() for k in ("one", "sf", "oneqb") if k in v for n, _, x, *_ in v[k]["p"]}
+    adp = {(c, k, n): x for c, v in A["classes"].items() if int(c) not in ADP_DAYS for k in ("one", "sf", "oneqb") if k in v for n, _, x, *_ in v[k]["p"]}      # a class whose ADP has its own day gets it then: on draft night the site's file may hold three drafts of it (Fable, check 27)
     for what, D in (("prospects", P), ("rookies", R)):
         assert D["held"] in ([2024], [])          # the class of 2024 has its own locked files and its own exam in January
         for c in CLASSES[what]:

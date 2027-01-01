@@ -35,7 +35,7 @@ def main():
         return
     if ARGS[0] == "--jan":
         from season_final import once      # kept, filed, then shown, and once (Jan 1 2027)
-        with once(os.path.join(HERE, "out", "jan.txt")):
+        with once(os.path.join(HERE, "out", "jan.txt"), os.path.dirname(os.path.abspath(ARGS[1]))):
             print(stamp(__file__)); N = pd.read_pickle(ARGS[1]); N = N[(N.season == 2026) & N.week.between(16, 18)].reset_index(drop=True); assert N.week.nunique() == 3, "2026 Weeks 16-18 aren't whole"      # jan_rows.py made them and stops unless every game is over and every team is in
             print("PASSES" if show(put(R, N)) else "doesn't pass")
         return
