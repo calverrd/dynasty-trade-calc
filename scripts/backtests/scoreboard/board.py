@@ -48,8 +48,8 @@ def models():
 
 
 def weekly():
-    sys.path[:0] = [os.path.join(BT, "where_lose")]; sys.argv = ARGS[:1]
-    import lab as WL; C = WL.C; R = pd.read_pickle(os.path.expanduser("~/proj_lab/where/R.pkl")); Q = R[R.ecr.notna()].reset_index(drop=True)
+    sys.path[:0] = [os.path.join(BT, "proj_dec28")]; sys.argv = ["cons.py", "check"]
+    import cons as C; R = pd.read_pickle(os.path.expanduser("~/proj_lab/where/R.pkl")); Q = R[R.ecr.notna()].reset_index(drop=True)
     print(f"Weekly number, 2022-2025, each season by a fit on the seasons before: {len(Q)} player-games with an experts' rank, {len(R)} that Sleeper projected. Close start / sit pairs right, in 100; the usual miss, points a game")
     for lab, D, ks in (("games the experts ranked", Q, (("the experts", "ep"), ("Sleeper", "sl"))), ("every game Sleeper projected", R, (("Sleeper", "sl"),))):
         for p in ("all four", *POS):
