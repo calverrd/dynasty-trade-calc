@@ -119,8 +119,8 @@ are under `scripts/backtests/`. Results quoted here are the ones recorded in the
   - **The model** is the redraft site's: a ridge fit per stat and boosted trees for the share of games he plays, from season-to-date, last-4 and
     last-season rates, expected stats, team volume and shares; each stat capped, then combined with his season rate; then where FantasyPros' experts rank him for the rest of the season, and his injury tag (the owner's yes, Jan 1 2027; the ranks are read each morning and never saved or shown).
     The build as it stands, on 2021–2025, top 30 QB, 60 RB, 72 WR, 30 TE after Weeks 4–14, each season by earlier ones (5,760 rows, 496 men; the redraft lab's J157), points a team game left through
-    Week 17, a missed game 0: average miss 3.743 PPR points on a Tuesday against 3.899 for the site's own model without the ranks (−0.156, 95% −0.226 to −0.090), 3.538 against 3.760 by the weekend
-    (−0.221, −0.304 to −0.142); closer in all five seasons both times, least in 2021 and at tight end. After Weeks 1 to 3: its own weights, with his August draft place until the week's list is out (J124).
+    Week 17, a missed game 0: average miss 3.743 PPR points on a Tuesday against 3.899 for the rule the page used before, the site's own model without the ranks (−0.156, 95% −0.226 to −0.090), 3.538 against 3.760 by the weekend
+    (−0.221, −0.304 to −0.142); closer in all five seasons both times, least in 2021 and at tight end. About a point of the 4% and the 6% can be a head start: the way the ranks are mixed in was picked on these seasons. After Weeks 1 to 3: its own weights, with his August draft place until the week's list is out (J124).
   - **Injury tags.** The morning's file has one average chance over the games he has left, with that day's tag in it; the page shares it out over the weeks by how many such players were back by then, so the weeks
     add up to the file's total, also once this week's game has kicked off. A tag that came or
     went since the file was built: the share of such players who were back by then alone, one game at a time (2012–2025; IR from 2022, when four games became the

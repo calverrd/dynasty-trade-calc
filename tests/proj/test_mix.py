@@ -88,10 +88,12 @@ class Shown(unittest.TestCase):
         self.assertAlmostEqual(float(D.loc["1", "delta"]), float(D.loc["1", "shown"]) - 17.0)
 
     def test_rank_moves_him_we_of_the_way(self):
-        t = pd.DataFrame({"sleeper_id": [], "position": [], "proj": []})
+        t = pd.DataFrame({"sleeper_id": ["2"], "position": ["WR"], "proj": [12.0]})
         D = MX.shown(t, self.lines, {"2": (3.0, 1.0)}, self.m, BLEND).set_index("sid")
         ep = MX.consensus_points(self.m, "WR", 3.0)
-        self.assertAlmostEqual(float(D.loc["2", "shown"]), 12.0 + self.m["we"] * (ep - 12.0), places=6)
+        self.assertAlmostEqual(float(D.loc["2", "mixed"]), 12.0 + self.m["we"] * (ep - 12.0), places=6)
+        # (Jan 1 2027, check 39) without a number of ours his rank isn't used
+        D = MX.shown(pd.DataFrame({"sleeper_id": [], "position": [], "proj": []}), self.lines, {"2": (3.0, 1.0)}, self.m, BLEND).set_index("sid"); self.assertEqual(float(D.loc["2", "shown"]), 12.0)
 
     def test_fails_soft(self):
         with tempfile.TemporaryDirectory() as d:
