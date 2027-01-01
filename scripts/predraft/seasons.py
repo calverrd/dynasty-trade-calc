@@ -21,7 +21,8 @@ READ = {2024: ["p2_average/january24.txt", "year2_price/fresh24.txt", "rookies_v
 
 
 def unread(c, lab=os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "backtests")):
-    """the class's one-time tests that have no printout on file"""
+    """the class's one-time tests that have no printout on file. A later class without a list of its own isn't read either: write one into READ first, empty if it has no tests (Fable, Jan 1 2027: it passed here in silence and stopped refit.py)"""
+    if c > max(READ): return [f"no list for the class of {c} in seasons.py READ"]
     return [f for f in READ.get(c, []) if not os.path.exists(os.path.join(lab, f))]
 
 

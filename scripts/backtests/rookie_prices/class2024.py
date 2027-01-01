@@ -7,7 +7,7 @@ import numpy as np, pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, "..")]
 import lab as L  # noqa: E402
-from season_final import require_final  # noqa: E402
+from season_final import read_once, require_final  # noqa: E402
 
 EARLY = (4, 6, 8, 10)                 # N288: the moments the card is for. Games 12, 14 and the season's end were level on 2019-2023 (53% of 47)
 WHO = ("RB", "WR")                    # N288: quarterbacks (38% of 8) and tight ends (0% of 2) were too few
@@ -66,7 +66,7 @@ def main():
     if not real and not (len(a) == 3 and a[2] == "--check"): sys.exit(__doc__)
     repo, folder = a[:2]; out = []; say = lambda s: (print(s), out.append(s)); git = lambda *q: subprocess.run(["git", "-C", HERE, *q], capture_output=True, text=True)
     if real:
-        if os.path.exists(OUT): sys.exit("out/class2024.txt is there already: the run is made once")
+        read_once(OUT, a[2])      # once, and not with a made-up season beside it: the prices it grades are real (Fable, Jan 1 2027)
         top = git("rev-parse", "--show-toplevel").stdout.strip(); f = [HERE, *(os.path.join(repo, V2, x) for x in ("locked24.csv", "locked24.sha256", *(f"{p.lower()}_{k}.csv" for p in L.POS for k in ("ahead", "weeks", "rookies"))))]
         if not top or os.path.realpath(repo) != os.path.realpath(top) or git("status", "--porcelain", "--", *f).stdout.strip() or any(git("ls-files", "--error-unmatch", "--", x).returncode for x in (os.path.join(HERE, "class2024.py"), os.path.join(HERE, "PLAN_2.md"), os.path.join(HERE, "lab.py"), *f[1:])): sys.exit("commit the plan, the code and the files they read first")
         require_final(os.path.join(a[2], "games.csv"), ()); h = hashlib.sha256(); [h.update(x.encode() + open(os.path.join(folder, x), "rb").read()) for x in sorted(os.listdir(folder)) if x.endswith(".csv")]

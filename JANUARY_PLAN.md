@@ -19,7 +19,7 @@ and stop. Every test keeps its own PLAN.md, and that file's rule decides the tes
 | Fifth | Trade Calc's January version, Trade Chart tags, Scout and Waivers | your calls, then `push` |
 | By April 10 | Draft night: real picks on the page as they're made. Practice by April 17 | your draft is Sat May 1, 7 pm |
 
-**Hard date: March 1, and before `DONE = 2026` goes to `main`, whichever is first.** From March the live jobs count the class of 2024 as finished and refit the old models on it by themselves; with `DONE = 2026` (step 5) they do it the day it is pushed. Every one-time test on that class has to be done before then. The builders refuse an early `DONE` while one of the eight printouts is missing (`seasons.py` `READ`).
+**Hard date: March 1, and before `DONE = 2026` goes to `main`, whichever is first.** From March the live jobs count the class of 2024 as finished and refit the old models on it by themselves; with `DONE = 2026` (step 5) they do it the day it is pushed. Every one-time test on that class has to be done before then. The builders refuse an early `DONE` while one of the eight printouts is missing (`seasons.py` `READ`). **Commit each printout before anything else:** that file is what stops a second reading, and another checkout on the same Mac doesn't see it until it is committed.
 
 **Your calls** (nothing waits on the ones marked *can wait*):
 1. ~~Strike the work on the old rookie and prospect models?~~ **Yes** (Dec 30). Struck, row by row, further down.

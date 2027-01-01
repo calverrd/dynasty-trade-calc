@@ -91,6 +91,24 @@ class Guard(unittest.TestCase):
         self.assertEqual(XP.points("TE", Raw(), 2026)["A", 2026], 17.0); self.assertEqual(XP.points("RB", Raw(), 2026)["A", 2026], 16.0); self.assertEqual(XP.points("QB", Raw(), 2026)["C", 2026], 12.0)
         self.assertEqual({n.rsplit("_", 1)[0] for n in opened}, {"nfl_week"}); self.assertFalse([f for f in ("january_exam.py", "january_exam_pos.py") if "season_ppg(raw" in (BT / "prospects_v3" / f).read_text(encoding="utf-8") or "R.ppg(" in (BT / "prospects_v3" / f).read_text(encoding="utf-8")])
 
+    def test_a_test_that_is_read_once_wont_start_another_way(self):
+        """(Jan 1 2027, Fable) with the guard out of one of these, every check stayed green. The three graders outside open_2024.py, and the three that take a folder of their own on a made-up one. Each runs in the scratch copy, where the class is blank, and on a folder with nothing in it"""
+        import open_2024 as O, subprocess; env = {k: v for k, v in os.environ.items() if k != "OPEN_2024"}
+        with tempfile.TemporaryDirectory() as t, tempfile.TemporaryDirectory() as raw:
+            root = O.copy(t); open(os.path.join(raw, "PRACTICE.txt"), "w").close(); go = lambda f, *a: subprocess.run([sys.executable, "-W", "ignore", os.path.basename(f), *a], cwd=os.path.join(root, os.path.dirname(f)), capture_output=True, text=True, env=env)
+            for f, how, *_ in O.RUNS: r = go(f, how); self.assertNotEqual(r.returncode, 0, f); self.assertIn("run open_2024.py RAW", r.stderr, f); self.assertEqual(r.stdout, "", f)
+            for f, a in (("draft_list/lab.py", ("--jan", raw)), ("draft_list_v2/jan_oneqb.py", (raw,)), ("rookie_prices/class2024.py", (raw, raw, raw, "--real"))): r = go(f, *a); self.assertNotEqual(r.returncode, 0, f); self.assertIn("holds made-up results", r.stderr, f)
+
+    def test_a_grader_that_stops_shows_nothing_of_its_answer(self):
+        """(Jan 1 2027, Fable) open_2024.py printed what a grader had said before it stopped, and the next start ran it again: whoever mended it had seen half the answer"""
+        import contextlib, io, open_2024 as O; from unittest import mock
+        with tempfile.TemporaryDirectory() as t, tempfile.TemporaryDirectory() as raw, tempfile.TemporaryDirectory() as out:
+            for n, end in (("a", "open('a.txt', 'w').write('x')"), ("b", "sys.exit('no file here')")): os.makedirs(os.path.join(t, n)); open(os.path.join(t, n, "g.py"), "w").write(f"import sys; print('{n} says KEEP'); {end}")
+            open(os.path.join(raw, "PRACTICE.txt"), "w").close(); said = io.StringIO(); runs = [(f"{n}/g.py", "--grade", f"{n}.txt", "", "") for n in "ab"]
+            with mock.patch.multiple(O, RUNS=runs, HERE=t, copy=lambda _: t, fill=lambda *_: None, deal=lambda *_: None, seasons=lambda *_: None, require_final=lambda *_: None), mock.patch.object(sys, "argv", ["x", "--practice", raw, out]), contextlib.redirect_stdout(said):
+                with self.assertRaises(SystemExit) as e: O.main()
+            self.assertEqual(str(e.exception), "stopped: b/g.py"); self.assertIn("a says KEEP", said.getvalue()); self.assertNotIn("b says KEEP", said.getvalue()); self.assertIn("no file here", said.getvalue())
+
     def test_the_three_graders_start_in_the_copy_open_2024_makes(self):
         """(Dec 31, Fable) the copy lacked a file the live builders read since Dec 30, and all three stopped on their first line. Loads each in the copy; runs none"""
         import open_2024 as O, subprocess
