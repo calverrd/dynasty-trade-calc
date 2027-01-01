@@ -1,0 +1,17 @@
+stamp: plan ceiling/read.py sha256 d9f189d3b908, NOT COMMITTED; script sha256 d9f189d3b908 (not committed as run); run started 2026-12-31T21:34:43-06:00
+Pairs of one class and position in the right order, in 100, counted by the points between them. Every class by fits that never saw it
+
+Prospects 2.0, classes 2011-2023, best two of Years 1-3 (QB best one)
+  QB                           draft order 87.8, ours 88.8, the most our own odds allow 83.5 (luck alone moves it 77.4 to 88.4)
+  RB                           draft order 82.8, ours 84.1, the most our own odds allow 79.6 (luck alone moves it 75.7 to 82.8)
+  WR                           draft order 84.1, ours 84.7, the most our own odds allow 81.9 (luck alone moves it 78.7 to 84.8)
+  TE                           draft order 84.7, ours 85.2, the most our own odds allow 78.7 (luck alone moves it 74.1 to 83.3)
+  all four                     draft order 84.3, ours 85.1, the most our own odds allow 81.2 (luck alone moves it 79.4 to 83.1)
+
+Rookies 2.0 at the end of the rookie year, classes 2011-2022, best two of Years 2-4 (QB best one)
+  WR                           draft order 81.5, ours 89.8, the most our own odds allow 90.1 (luck alone moves it 88.2 to 91.6)
+  RB                           draft order 80.5, ours 85.2, the most our own odds allow 83.6 (luck alone moves it 80.0 to 87.2)
+  TE                           draft order 82.9, ours 86.1, the most our own odds allow 83.8 (luck alone moves it 78.5 to 88.1)
+  QB                           draft order 85.5, ours 91.7, the most our own odds allow 87.2 (luck alone moves it 82.4 to 91.3)
+  all four                     draft order 81.8, ours 88.5, the most our own odds allow 87.3 (luck alone moves it 85.8 to 88.9)
+done
