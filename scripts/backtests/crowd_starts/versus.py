@@ -1,8 +1,9 @@
-"""VERSUS.md: our number, Sleeper's and the experts' against what managers of public leagues started, where they disagree. usage: python3 versus.py > out/versus.txt"""
+"""VERSUS.md: our number, Sleeper's and the experts' against what managers of public leagues started, where they disagree. usage: python3 versus.py > out/versus.txt        python3 versus.py 14 > out/versus_14.txt (weeks 1 to 14 only)"""
 import os, sys
 import numpy as np, pandas as pd
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")); from stamp import stamp; print(stamp(__file__, "VERSUS.md"))
 R = pd.read_pickle(os.path.expanduser("~/proj_lab/crowd/R.pkl")); R = R[R.sh.between(.05, .95)]; rows = []
+if sys.argv[1:]: R = R[R.week <= int(sys.argv[1])]; print(f"Weeks 1 to {sys.argv[1]} only")
 for (y, w, p), g in R.groupby(["season", "week", "position"]):
     a, b = np.triu_indices(len(g), 1); sh, pts = g.sh.values, g.ppr.values; m = np.abs(sh[a] - sh[b]) >= .10; a, b = a[m], b[m]; s = np.sign(sh[a] - sh[b]); won = .5 + .5 * np.sign(pts[a] - pts[b]) * s      # the managers' man did better: 1
     for nm, c in (("ours", "now"), ("Sleeper's", "sl"), ("the experts'", "ep")):
