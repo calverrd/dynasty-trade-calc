@@ -321,6 +321,9 @@ Up to 330 public 12-team superflex dynasty leagues, their accepted trades of Jan
 - **Which source fits a league (scripts/backtests/source_fit/PLAN.md, filed Dec 24 before its run): 1 look,** 4 of 8 for 2026: are two trades of one league alike in which source calls them closer to even, past chance and by at least 0.05? (NOTES J59: the League tab's "which source fits your league best"; the coin flip behind its verdict is the wrong yardstick.)
   - **Result (Dec 24, source_fit/README.md): they don't lean.** −0.018 on 9,950 pairs of 2,181 trades in 300 leagues; 95% of shuffles are under 0.015; it asked for 0.05. January's version of the box names no source.
 
+## The two price lists, day by day, from Nov 27 2026 (its own dataset; section started Jan 1 2027)
+- **Jan 1 2027, J144, when the two lists disagree, which one moves (`price_gap/PLAN.md`; filed with its code before the run; 1 look, counted in 2027):** each list's 14-day move on the gap of two to five days before. Five weeks of one season: a first look.
+
 ## Playoff odds on public dynasty leagues, 2021-2025 (its own dataset; section started Jan 1 2027)
 - **Jan 1 2027, J143, one set of playoff odds for both sites (`one_odds/PLAN.md`; filed with its code before a league is scored; 1 look, counted in 2027):** the League tab's own code against the redraft site's own code, after Weeks 4 to 12, on finished seasons of public Sleeper dynasty leagues without divisions. The League tab's weights are hand-set (P6, P10) and its lineup term was never graded.
 
