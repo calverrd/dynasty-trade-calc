@@ -32,7 +32,7 @@ class Files(unittest.TestCase):
         P = self.J("data/prospects-beta.json"); held = P["held"] or []; n = 0
         for p, (h, s) in T.ODDS.items():
             two, old = self.J(f"data/two/{p.lower()}.json"), self.J(f"data/predraft-{p.lower()}.json"); v = P["pos"][p]; by = {(r["yr"], r["n"]): r for r in (dict(zip(two["fields"], x)) for x in two["rows"])}; self.assertEqual(len(two["rows"]), len(old["rows"]))
-            for g in (dict(zip(v["fields"], x)) for x in v["rows"]): r = by.pop((g["yr"], g["n"])); n += 1; self.assertEqual((r[h], r[s], r["pe"], r["tier"], r["pb"]), (g["h"], g["s"], g["t"], g["tier"], g["pb"]), g["n"])
+            for g in (dict(zip(v["fields"], x)) for x in v["rows"]): r = by.pop((g["yr"], g["n"])); n += 1; self.assertEqual((r[h], r[s], r["pe"], r["tier"]), (g["h"], g["s"], g["t"], g["tier"]), g["n"])
             for r in by.values(): self.assertEqual((r[h], r[s], r["tier"]), (None, None, None), r["n"])
             self.assertTrue(set(held) <= {k[0] for k in by}, (p, held))      # a class held back is there, without odds
         self.assertGreater(n, 900)

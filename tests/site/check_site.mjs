@@ -9,7 +9,7 @@
 // Usage: node tests/site/check_site.mjs [repo root]. Env: PW_MODULE (path to playwright), OFFLINE=1 + TW_CSS (no network:
 // stub Tailwind's CDN and the NFL schedule), PORT.
 import http from 'http'; import fs from 'fs'; import path from 'path';
-import { buildLeague } from './fixture.mjs'; import { forecast } from './moments.mjs'; import { at } from './facts.mjs';
+import { buildLeague } from './fixture.mjs'; import { forecast } from './moments.mjs'; import { at as factFile } from './facts.mjs';
 
 const ROOT = path.resolve(process.argv[2] || '.');
 const PORT = +(process.env.PORT || 8790), OFFLINE = !!process.env.OFFLINE;
@@ -40,7 +40,7 @@ const srv = http.createServer((q, r) => {
 
 const { L, body: SL } = buildLeague(ROOT);
 const TABS = ['calc', 'chart', 'trades', 'league', 'mine', 'rookies', 'pros', 'draft', 'buckets', 'scout', 'stats', 'report', 'weather', 'about'];
-const PICK = JSON.parse(fs.readFileSync(path.join(ROOT, at('pick')), 'utf8'));   // the table of the set in use (model-facts.js)
+const PICK = JSON.parse(fs.readFileSync(path.join(ROOT, factFile('pick')), 'utf8'));   // the table of the set in use (model-facts.js)
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});   // CHROME_PATH: local runs
 
 async function openSite(width, query = '') {
@@ -201,7 +201,7 @@ try {
 
     // pick odds: the page's table equals its file
     const po = await ev(page, 'JSON.stringify(PICK_ODDS)');
-    if (po === JSON.stringify(PICK.sf)) pass(`pick odds equal ${at('pick')}`); else fail('pick odds', `page ${String(po).slice(0, 120)} vs file ${JSON.stringify(PICK.sf).slice(0, 120)}`);
+    if (po === JSON.stringify(PICK.sf)) pass(`pick odds equal ${factFile('pick')}`); else fail('pick odds', `page ${String(po).slice(0, 120)} vs file ${JSON.stringify(PICK.sf).slice(0, 120)}`);
 
     // value history: each player's latest saved Blend value is on the same scale as his value today
     const hv = JSON.parse(await ev(page, `(() => { const days = FC_HISTORY && FC_HISTORY.days ? Object.keys(FC_HISTORY.days).sort() : []; const last = days[days.length - 1]; if (!last) return JSON.stringify({ none: true });

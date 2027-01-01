@@ -50,3 +50,5 @@ Report only: the average off the same curve, squared error -2.6% [-5.2%, +0.1%].
 The chance to play, said and came true: quarterbacks 18% and 11%, 33% and 32%, 62% and 81% (16 men), 92% and 97%; the other positions within 7 points in every row. The middle half of outcomes holds 73% of the quarterbacks and 58 to 63% of the others, because many sit exactly at 0: it is a little wide.
 
 **One thing to see to when it is built:** the middle falls off a cliff where the chance to play crosses 50% (a quarterback at pick 41 reads 12, one at pick 79 reads 0). That is why quarterbacks get the two numbers, not the middle.
+
+Built the same evening on `switch-two` (prospects_v3/live_on_b2s.py `curve`, `project`; N321). The file's 1,019 finished rows are this run's to rounding (`out/rows.csv`: middle, plays, if_plays).

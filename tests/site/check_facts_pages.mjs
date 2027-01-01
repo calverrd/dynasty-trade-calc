@@ -61,7 +61,7 @@ const OLD = /\bYears? 2[–-]3\b|\bYr 2[–-]3|\bY2[–-]3|\bYear 2 or (?:Year )
 const KEEP = [['ask for one big season in', 'Rookies 2.0 tells its odds from the original ones, on purpose']];
 const left = o => Object.entries(o).flatMap(([k, ls]) => (Array.isArray(ls) ? ls : []).map(l => [k, l])).filter(([, l]) => OLD.test(l) && !KEEP.some(([w]) => l.includes(w))).map(([k, l]) => { const i = l.search(OLD); return `${k}: ${l.slice(Math.max(0, i - 60), i + 70)}`; });
 // 2.0's own marks in the sentences that name them (Dec 31): Elite is 14 for a tight end, not his starter mark; a rookie's Years 2–4 are three seasons; each position's own tier lines
-const WRONG2 = /Elite odds: TE 10\+|TE Elite is 10\+|dark green is 10\+|17\+ adds|\d\+ season in 20\d\d or 20\d\d/, RIGHT2 = [/Elite odds: TE 14\+/, /TE Elite is 14\+/, /\d\+ season in 20\d\d to 20\d\d/, /QBs: Blue Chip 50%\+, Cornerstone 25–50%/, /RBs: Blue Chip 50%\+, Cornerstone 25–50%, Contributor 10–25%/];
+const WRONG2 = /Elite odds: TE 10\+|TE Elite is 10\+|dark green is 10\+|17\+ adds|\d\+ season in 20\d\d or 20\d\d/, RIGHT2 = [/TE Elite is 14\+/, /best two (seasons )?of Years 2–4, averaged/, /QBs: Blue Chip 50%\+, Cornerstone 25–50%/, /RBs: Blue Chip 50%\+, Cornerstone 25–50%, Contributor 10–25%/];
 const NOTBAD = /frozen its sweep at ×0\.00/;   // an old Updates line that names the fault
 const broken = o => Object.entries(o).flatMap(([k, ls]) => (Array.isArray(ls) ? ls : []).filter(l => /\bundefined\b|\bNaN\b|\bnull\b|\{(?:one:|two:)?(?:prospect|rookie|young|pick|season)\.\w/.test(l) && !NOTBAD.test(l)).map(l => `${k}: ${l.slice(0, 160)}`));
 // a card's own tier record, "Cornerstone WR: 20 of 39 …": what it counts, card by card

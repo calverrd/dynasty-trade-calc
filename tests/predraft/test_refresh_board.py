@@ -65,7 +65,7 @@ class Refresh(unittest.TestCase):
                 T = LB.position(p); T = T[T.yr == self.C].set_index("name"); L = rows(files[R.PAGE]["pos"][p], self.C); self.assertEqual({r["n"] for r in L}, set(T.index), p); was = {r["n"]: r for r in rows(load(ROOT, R.PAGE)["pos"][p], self.C)}
                 for r in L:
                     t = T.loc[r["n"]]
-                    for k, c, room in (("h", "p_head", .1), ("s", "p_second", .1), ("t", "p_top", .1), ("any", "p_any", .1), ("slot", "slot", .1), ("pb", "projected", .051), ("x", "points", .0051)): self.assertTrue(-.002 - (.051 if k in ("pb", "x") else 0) <= t[c] - r[k] < room + .002, (p, r["n"], k, r[k], t[c]))
+                    for k, c, room in (("h", "p_head", .1), ("s", "p_second", .1), ("t", "p_top", .1), ("any", "p_any", .1), ("slot", "slot", .1), ("pb", "projected", .051), ("pi", "if_plays", .051), ("pl", "plays", .1), ("x", "points", .0051)): self.assertTrue(-.002 - (.051 if k in ("pb", "pi", "x") else 0) <= t[c] - r[k] < room + .002, (p, r["n"], k, r[k], t[c]))
                     for q, k in (("b", "b6"), ("c", "c6")): self.assertTrue(all(-.002 <= t[f"{q}{i + 1}"] - v < 1.002 for i, v in enumerate(r[k])), (p, r["n"], k))
                     self.assertEqual(r["tier"], t["tier"], (p, r["n"]))
                 self.assertGreaterEqual(sum(r["n"] in was and r["h"] != was[r["n"]]["h"] for r in L), 3, p); self.assertEqual([r["us"] for r in sorted(L, key=lambda r: (-T.points[r["n"]], -T.p_head[r["n"]], r["pk"]))], list(range(1, len(L) + 1)), p); self.assertEqual(sorted(r["dk"] for r in L), list(range(1, len(L) + 1)), p)

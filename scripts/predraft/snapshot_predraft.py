@@ -54,7 +54,7 @@ if have and not FORCE:
 path = os.path.join(out, f"{today.isoformat()}.json")
 two = None
 try:
-    P = json.load(open(os.path.join(D, "prospects-beta.json"))); KEEP = ["n", "pk", "tier", "h", "s", "t", "any", "pb", "slot", "b6", "c6", "us"]
+    P = json.load(open(os.path.join(D, "prospects-beta.json"))); KEEP = ["n", "pk", "tier", "h", "s", "t", "any", "pb", "pl", "pi", "slot", "b6", "c6", "us"]
     L = [{"pos": p, **{k: r[v["fields"].index(k)] for k in KEEP}} for p, v in P["pos"].items() for r in v["rows"] if r[v["fields"].index("yr")] == cls and r[v["fields"].index("rd")] is None]
     if P["season"] == cls and L: two = {"version": P["version"], "board": P["board"], "marks": {p: [v["second"], v["head"], v["top"]] for p, v in P["pos"].items()}, "rows": L}
     print(f"Prospects 2.0: {len(L)} players of {cls} on the board of {P['board']}" if two else f"Prospects 2.0 is on the class of {P['season']}: not in this snapshot")

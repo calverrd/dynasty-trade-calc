@@ -12,7 +12,8 @@ B2S = his best two seasons of Years 1-3 averaged (7+ games, weeks 1-17, a shorte
 "Any year" is the same form fit to his best season so far, at the same marks. Never below the B2S odds.
 b1 to b6, c1 to c6: the two strips on his card, his B2S odds and his "any year" odds at the position's six marks (strip).
 points: the order the tab opens on since Dec 28 (plans/order.md, order.py): his odds at the position's six marks, each times the points it adds. An order, not a projection.
-Projected points: the live projection (data/predraft-b2s.json). QB's is the same ridge aimed at his best single season of Years 1-3.
+Projected points (Dec 31, J130, scripts/backtests/b2s_forms): read off the same odds, at every mark from "he has a season that counts" to 30 (curve, project). The middle outcome: half the time he does better, half worse. A quarterback also gets
+his chance to have a season that counts and the middle if he does, because one number for a man who either starts or never plays fits neither. Until then a straight line (scripts/predraft/b2s_proj.py's) gave the average of the two.
 """
 import json, os, sys, warnings
 import numpy as np, pandas as pd
@@ -26,6 +27,7 @@ OLD = (2005, 2010)
 SPEC = {"QB": dict(head=20, second=16, top=24, tiers=PM.SPEC["QB"]["tiers"]), "RB": dict(head=14, second=12, top=16, tiers=PM.SPEC["RB"]["tiers"]),
         "WR": dict(head=14, second=12, top=16, tiers=W.TIERS), "TE": dict(head=12, second=10, top=14, tiers=PM.SPEC["TE"]["tiers"])}
 SIX = {"QB": [16, 18, 20, 22, 24, 26], "RB": [10, 12, 14, 16, 18, 20], "WR": [10, 12, 14, 16, 18, 20], "TE": [8, 10, 12, 14, 16, 18]}      # the tier matrix's six marks (make_beta_json.MARKS); `points` adds up what his odds at each are worth: the first mark's points, then the step to each next one (NUMBERS.md N255)
+CURVE, REACHED = [.01, *range(1, 31)], 3      # the marks his projected points are read off: .01 = a season that counts at all (7+ games); nobody has averaged 30. A mark fewer than three men of the fit reached counts as never reached (NUMBERS.md N321)
 lines = []; OUT = {}
 def say(s=""): print(s); lines.append(s)
 def live(p):
@@ -77,8 +79,21 @@ def strip(P, six, pins):
     return P
 
 
+def curve(T): return [k for k in CURVE if (T.best_two.values >= k - 1e-9).sum() >= REACHED]
+
+
+def project(p, marks):
+    """one man's projected points from his chances at `marks` (curve's: .01 first, then 1, 2, 3 ...; none at the mark after the last) -> the middle of all his outcomes (0 when he more likely has no season that counts), his chance
+    to have one, and the middle if he does. Between two marks a straight line"""
+    x, p = [0, *marks[1:], marks[-1] + 1], [*map(float, p), 0.0]
+    def at(q):
+        if p[0] <= q: return 0.0
+        j = next(j for j in range(1, len(p)) if p[j] <= q); return x[j - 1] + (p[j - 1] - q) / (p[j - 1] - p[j]) * (x[j] - x[j - 1])
+    return at(.5), p[0], at(p[0] / 2)
+
+
 def b2_inputs(pos, D):
-    """what projected B2S goes by (scripts/predraft/b2s_proj.py's inputs, for its ridge): his place among the receivers, Breakout Score and early breakout; pick and share of the catches, the yards, the rushing. A quarterback's is aimed at his best single season"""
+    """J130's "today's line" (scripts/backtests/b2s_forms/lab.py), which the page showed until Dec 31 2026; nothing here uses it now. What it goes by (scripts/predraft/b2s_proj.py's inputs, for its ridge): his place among the receivers, Breakout Score and early breakout; pick and share of the catches, the yards, the rushing. A quarterback's is aimed at his best single season"""
     X = np.stack(D.X.values); return np.column_stack({"WR": lambda: [np.log(D.rk.astype(float) + 2), D.bsp.astype(float), D.eb.astype(float)], "RB": lambda: [X[:, 0], X[:, 1]], "TE": lambda: [X[:, 0], D.share.astype(float)], "QB": lambda: [X[:, 0], X[:, 1]]}[pos]())
 
 
@@ -95,9 +110,10 @@ def position(pos):
     # (Dec 25, Gemini) a class still on the mock boards: his pick and rank as they are now. The inputs file has them as they were, and anyone who had moved got the middle rookie's odds
     up = N.loc[m, ["yr", "pick"]].assign(rank=N.rk[m].astype(float)); up["lp"], up["lr"], up["sq"] = np.log(up.pick), np.log(up["rank"] + 2), np.sqrt(up.pick); assert (np.diff(m * 1) >= 0).all(); n0 = pd.concat([n0, up], ignore_index=True)
     sl = np.r_[(W.held_out if pos == "WR" else PM.held_out)(a0, slot)[:, ja], slot(a0, n0)[:, ja]]
-    g = lambda T, U: BP.pred(BP.fit(b2_inputs(pos, T), T.best_two.values), b2_inputs(pos, U)).clip(0); pb = np.r_[np.concatenate([g(A[A.yr != y], A[A.yr == y]) for y in sorted(A.yr.unique())]), g(A, N)].round(1); assert np.isfinite(pb).all(), pos      # projected B2S: each finished class by a fit without it
+    def points(T, Q): ks = curve(T); return np.array([project(p, ks) for p in odds(pos, T, Q, "two", ks)])
+    mid, plays, if_plays = np.vstack([held(A, points), points(A, N)]).T; assert np.isfinite([mid, plays, if_plays]).all() and (plays >= two.max(1) - 1e-9).all(), pos      # projected points: each finished class by a fit without it. His chance to play is never under his odds
     b6, c6 = (np.vstack([held(A, f(k, SIX[pos])), f(k, SIX[pos])(A, N)]) for k in ("two", "any"))
-    R = pd.DataFrame(dict(pos=pos, yr=F.yr, name=F.n, pick=F.pick, rd=F.rd_l if "rd_l" in F else F.rd, school=[next((x for x in q if isinstance(x, str)), "") for q in zip(F.last_college, F.college)], status=F.status, best_two=F.best_two, best_any=F.best_any, best_any_year=F.best_any_year, tier=[next(n for n, c in S["tiers"].items() if x >= c) for x in col[h]], p_head=col[h], p_second=np.maximum(col[s2], col[h]), p_top=np.minimum(col[t], col[h]), p_any=np.maximum(100 * any_, col[h]), projected=pb, slot=100 * sl, now=F.now, now_tier=F.now_tier, points=b6 @ np.r_[SIX[pos][0], np.diff(SIX[pos])]))
+    R = pd.DataFrame(dict(pos=pos, yr=F.yr, name=F.n, pick=F.pick, rd=F.rd_l if "rd_l" in F else F.rd, school=[next((x for x in q if isinstance(x, str)), "") for q in zip(F.last_college, F.college)], status=F.status, best_two=F.best_two, best_any=F.best_any, best_any_year=F.best_any_year, tier=[next(n for n, c in S["tiers"].items() if x >= c) for x in col[h]], p_head=col[h], p_second=np.maximum(col[s2], col[h]), p_top=np.minimum(col[t], col[h]), p_any=np.maximum(100 * any_, col[h]), projected=mid.round(1), plays=100 * plays, if_plays=if_plays.round(1), slot=100 * sl, now=F.now, now_tier=F.now_tier, points=b6 @ np.r_[SIX[pos][0], np.diff(SIX[pos])]))
     S6 = strip(100 * b6, SIX[pos], {s2: R.p_second, h: R.p_head, t: R.p_top}); C6 = np.maximum(strip(100 * c6, SIX[pos], {h: R.p_any}), S6); assert (np.diff(S6) <= 1e-9).all() and (np.diff(C6) <= 1e-9).all(), pos
     for q, V in (("b", S6), ("c", C6)): R[[f"{q}{i + 1}" for i in range(6)]] = V
     if pos == "TE": F["ms100"] = 100 * F.share
@@ -114,6 +130,6 @@ def position(pos):
 
 if __name__ == "__main__":
     say("The live prospect models retrained on B2S . live_on_b2s.py"); T = pd.concat([position(p) for p in SPEC], ignore_index=True)
-    for c in ("p_head", "p_second", "p_top", "p_any", "slot", *(f"{q}{i}" for q in "bc" for i in range(1, 7))): T[c] = T[c].round(6)      # (Dec 31) six places, not three: the page rounds down, and a 3.29959 saved as 3.3 showed 3.3 where the add-a-prospect box, which works it out itself, had 3.2
+    for c in ("p_head", "p_second", "p_top", "p_any", "slot", "plays", *(f"{q}{i}" for q in "bc" for i in range(1, 7))): T[c] = T[c].round(6)      # (Dec 31) six places, not three: the page rounds down, and a 3.29959 saved as 3.3 showed 3.3 where the add-a-prospect box, which works it out itself, had 3.2
     T["points"] = T.points.round(6)      # six here too (Dec 31): 2.70497 saved as 2.705 came out as 2.71 on the page and 2.70 in the box
     T.to_csv(os.path.join(HERE, "live_on_b2s.csv"), index=False); json.dump(OUT, open(os.path.join(HERE, "live_on_b2s.json"), "w"), indent=1); open(os.path.join(HERE, "live_on_b2s.txt"), "w").write("\n".join(lines) + "\n")

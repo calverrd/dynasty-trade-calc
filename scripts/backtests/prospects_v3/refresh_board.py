@@ -25,7 +25,7 @@ def need(ok, why):
 
 def shown(o):
     """`work`'s numbers as the page's file keeps them"""
-    return dict(h=down(r6(o["h"]), 10), s=down(r6(o["s"]), 10), t=down(r6(o["t"]), 10), any=down(r6(o["any"]), 10), pb=round(round(float(o["pb"]), 1), 1), slot=down(r6(o["slot"]), 10), x=round(r6(o["x"]), 2), b6=whole(map(r6, o["b6"])), c6=whole(map(r6, o["c6"])))
+    return dict(h=down(r6(o["h"]), 10), s=down(r6(o["s"]), 10), t=down(r6(o["t"]), 10), any=down(r6(o["any"]), 10), pb=round(float(o["pb"]), 1), pl=down(r6(o["pl"]), 10), pi=round(float(o["pi"]), 1), slot=down(r6(o["slot"]), 10), x=round(r6(o["x"]), 2), b6=whole(map(r6, o["b6"])), c6=whole(map(r6, o["c6"])))
 
 
 def drafted(root):
@@ -41,7 +41,7 @@ def old_numbers(page, fit):
     for p in POS:
         v, P = page["pos"][p], fit["pos"][p]; f = v["fields"]
         for r in (dict(zip(f, x)) for x in v["rows"] if x[1] == page["season"]):
-            need(r["n"] in P["who"], f"{p} {r['n']}: on the page, not in the weights' file"); o = shown(E.work(P, P["who"][r["n"]], r["pk"], r.get("rk"), r["rd"] is not None)); off = [k for k in o if np.abs(np.subtract(o[k], r[k])).max() > (1 if k in ("b6", "c6") else .051 if k == "pb" else .011 if k == "x" else .11)]
+            need(r["n"] in P["who"], f"{p} {r['n']}: on the page, not in the weights' file"); o = shown(E.work(P, P["who"][r["n"]], r["pk"], r.get("rk"), r["rd"] is not None)); off = [k for k in o if np.abs(np.subtract(o[k], r[k])).max() > (1 if k in ("b6", "c6") else .051 if k in ("pb", "pi") else .011 if k == "x" else .11)]
             need(not off, f"{p} {r['n']}: the weights don't give the file's {off}")
 
 
@@ -51,7 +51,7 @@ def position(p, d, page, P, school):
     need(len({r["n"] for r in now}) == len(now), f"{p}: a name is in the class twice"); pick = lambda r: r["pk"] if r["pk"] is not None else r["bd"]; on, off = [r for r in now if pick(r) is not None], [r for r in now if pick(r) is None]; need(on, f"{p}: nobody in the class of {C} has a pick")
     who, more, out = {}, {}, []; odd = "p14" if p == "WR" else "ph"
     for r in on:
-        x, facts = E.raw(p, r); who[r["n"]] = x = {k: E.num(a) for k, a in x.items()}; o = E.work(P, x, pick(r), r["rk"] if p == "WR" else None, r["st"] != "proj"); need(all(np.isfinite(o[k]) for k in ("h", "s", "t", "any", "x", "pb", "slot")), f"{p} {r['n']}: no odds came out")
+        x, facts = E.raw(p, r); who[r["n"]] = x = {k: E.num(a) for k, a in x.items()}; o = E.work(P, x, pick(r), r["rk"] if p == "WR" else None, r["st"] != "proj"); need(all(np.isfinite(o[k]) for k in ("h", "s", "t", "any", "x", "pb", "pl", "pi", "slot")), f"{p} {r['n']}: no odds came out")
         out.append((r6(o["x"]), r6(o["h"]), dict(n=r["n"], yr=C, pk=int(pick(r)), rd=None if r["rd"] is None else int(r["rd"]), sc=(had.get(r["n"]) or {}).get("sc") or school.get((p, mended.norm(r["n"])), ""), tier=next(n for n, c in P["tiers"].items() if r6(o["h"]) >= c), now=r[odd], nt=r["tier"], b2s=None, bs=None, bsy=None, **shown(o), **{**({"rk": int(r["rk"])} if p == "WR" else {}), **facts})))
     for r in off: who[r["n"]], more[r["n"]] = E.raw(p, r)
     for i, j in enumerate(sorted(range(len(out)), key=lambda j: (-out[j][0], -out[j][1], out[j][2]["pk"]))): out[j][2]["us"] = i + 1

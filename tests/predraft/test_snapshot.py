@@ -23,7 +23,7 @@ class Snapshot(unittest.TestCase):
         for p, v in P["pos"].items():
             self.assertEqual(s["two"]["marks"][p], [v["second"], v["head"], v["top"]])
             for r in (dict(zip(v["fields"], x)) for x in v["rows"]):
-                if r["yr"] == self.year: n += 1; w = by[(p, r["n"])]; self.assertEqual({k: r[k] for k in w if k != "pos"}, {k: w[k] for k in w if k != "pos"}); self.assertEqual(set(w), {"pos", "n", "pk", "tier", "h", "s", "t", "any", "pb", "slot", "b6", "c6", "us"})
+                if r["yr"] == self.year: n += 1; w = by[(p, r["n"])]; self.assertEqual({k: r[k] for k in w if k != "pos"}, {k: w[k] for k in w if k != "pos"}); self.assertEqual(set(w), {"pos", "n", "pk", "tier", "h", "s", "t", "any", "pb", "pl", "pi", "slot", "b6", "c6", "us"})
         self.assertTrue(n == len(by) >= 40, (n, len(by))); self.assertGreaterEqual(len(s["rows"]), 40); self.assertTrue(all(r["pos"] in ("WR", "RB", "TE", "QB") and "tier" in r for r in s["rows"]))
 
     def test_once_a_week(self):

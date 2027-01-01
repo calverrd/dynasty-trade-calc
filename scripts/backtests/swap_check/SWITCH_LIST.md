@@ -135,7 +135,7 @@ Also: Prospects 2.0 had no refresh job until Dec 31 (`prospects_v3/refresh_board
 | `scripts/predraft/wr_model.py` | Old receiver model and its facts | Facts stay; odds kept one offseason so the switch can be undone |
 | `scripts/predraft/rbte_model.py` | Old back and tight end models | The same |
 | `scripts/predraft/qb_model.py` | Old quarterback model | The same model on both pages |
-| `scripts/predraft/b2s_proj.py` | Projected best two | 2.0's `pb` replaces it |
+| `scripts/predraft/b2s_proj.py` | Projected best two | 2.0's own replaces it: `pb`, and for quarterbacks `pl` and `pi` (J130, N321). How it works says so once the switch is on |
 | `scripts/predraft/fetch_board.py` | The consensus board | Stays |
 | `scripts/predraft/sync_boards.py` | One board rank for every page | Stays |
 | `scripts/predraft/seasons.py` | The dates both 2.0 builds and the draft list go by (N318) | The one file to edit in January (JANUARY_PLAN step 5) |

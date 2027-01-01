@@ -93,7 +93,9 @@ Odds for the 141 RBs, TEs and QBs and the 102 WRs of 2024-2026 were locked Dec 2
 - `simulate_exam.py`, `simulate_exam.txt`: what the exam can and can't show, from the locked odds alone. `red_team.py`: the RED_TEAM_CHECKLIST checks. `plans/`: the test plans and the exam amendment, with each version's hash (cut a file at an "## Amendment" heading, drop the last newline, and it matches the line above). `looks/`: every round's script and printout, and the WR side checks.
 
 ## How far off the projected points are (Dec 31 2026)
-Projected B2S (`pb`), classes 2011-2023, every drafted man, each class held out, against the file's own result; full-sample averages from `data/prospects-beta.json`, which carries them now (`grade.miss`, make_beta_json.py):
+**Now (J130, `../b2s_forms/`):** the points are read off the odds (`curve` and `project` in live_on_b2s.py, N321), no longer a straight line of their own: his middle outcome (`pb`), and for a quarterback his chance of a season that counts (`pl`) and his points if he has one (`pi`). Average miss, same men, each class held out: WR 3.0 (62% within 3), RB 3.5 (57%), TE 2.5 (71%), QB 3.9 (67%); the quarterbacks who did have a season landed 4.3 from their `pi`. `grade.miss` in the file carries these, and the page says them.
+
+**Until then**, a straight line (b2s_proj.py's ridge), which this table and Fable's read are about. Projected B2S (`pb`), classes 2011-2023, every drafted man, each class held out, against the file's own result; full-sample averages from `data/prospects-beta.json`, which carries them now (`grade.miss`, make_beta_json.py):
 
 | | Men | Average miss | Within 3 | Draft slot alone misses by (Fable) |
 |---|---|---|---|---|

@@ -223,7 +223,7 @@ are under `scripts/backtests/`. Results quoted here are the ones recorded in the
   - **RB no-forty flag:** 15+ AUC 0.796 → 0.817 (N54);
   - **audit:** about 50 changes were tested leave-one-class-out against the live odds, and none helps WR, TE or QB
     (NOTES, prospect models). The limit is the number of hits, not the choice of stat.
-- **Best-two-seasons projection (`b2s_proj.py`):** ridge, graded each class held out (N57).
+- **Best-two-seasons projection (`b2s_proj.py`):** ridge, graded each class held out (N57). Prospects 2.0 reads its points off its odds instead: the middle outcome, and for quarterbacks a chance to play with points if he does (N321, J130).
 - **Weak spots:**
   - the hit-season rule (R26);
   - fit strengths recorded without their tested values (R27);
