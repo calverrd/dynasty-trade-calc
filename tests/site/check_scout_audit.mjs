@@ -189,7 +189,7 @@ for (const width of [1280, 390]) {
     const id = Number(document.querySelector('#waiverBody [data-player]').dataset.player), row = () => { const b = document.querySelector('#waiverBody [data-player="' + id + '"]'); return b ? b.closest('tr').textContent.replace(/\\s+/g, ' ') : ''; };
     const a = row(); INJ_SRC = null; DEPTH.out[sidOf(P[id])] = 'IR'; DEPTH.inj[sidOf(P[id])] = ['IR', '', '']; renderScout(); const b = row(), all = document.getElementById('waiverBody').textContent;
     DEPTH = D0; INJ_SRC = null; st.waiverPos = 'ALL'; renderScout(); switchTab(tab); return { a, b, flex: /Immediate flex/.test(all) }; })()`);
-  ok(`${width}: SC-B4 a hurt free agent wears his status and reads "a stash, not a start"`, !/a stash, not a start/.test(b4.a) && / IR/.test(b4.b) && /Hurt: a stash, not a start/.test(b4.b) && !/Strong role|New starter|Bigger role/.test(b4.b), JSON.stringify(b4).slice(0, 400));
+  ok(`${width}: SC-B4 a hurt free agent wears his status, and no role word`, / IR/.test(b4.b) && !/ IR/.test(b4.a) && !/Strong role|New starter|Bigger role/.test(b4.b), JSON.stringify(b4).slice(0, 400));
   ok(`${width}: SC-B4 nobody is an "Immediate flex" on dynasty value alone`, !b4.flex);
   // SC-B5: the riser card: Out has no points number, IR isn't a buy
   const b5 = await ev(page, `(() => { const D0 = DEPTH, R0 = SCOUT_RPT, T0 = SCOUT_RPT_TRIED, p = P.find(q => q && !q.pick && !q.alt && q.pos === 'WR' && OWN[q.id] && OWN[q.id] !== ME && V[q.id] > 0 && sidOf(q));
@@ -197,7 +197,7 @@ for (const width of [1280, 390]) {
     SCOUT_RPT = { ed: { recap: 14, up: [m], hot: [], cold: [], graded: {} }, art: { notes: { [p.name]: { tag: 'BUY', t: 'Role score 50 to 80. Plan on about 13.5 a game.' } } } };
     const card = () => { renderBuySell(); return document.querySelector('[data-bscard="buy"]').textContent.replace(/\\s+/g, ' '); };
     const a = card(); DEPTH.inj[sidOf(p)] = ['Out', '', '']; const b = card(); DEPTH.out[sidOf(p)] = 'IR'; const c = card(); DEPTH = D0; SCOUT_RPT = R0; SCOUT_RPT_TRIED = T0; try { renderBuySell(); } catch (e) { /* */ } return { a, b, c }; })()`);
-  ok(`${width}: SC-B5 healthy riser: expect 13.5, and the note`, /expect 13\.5 PPG next/.test(b5.a) && /Plan on about 13\.5/.test(b5.a), b5.a.slice(-260));
+  ok(`${width}: SC-B5 healthy riser: expect 13.5, and his role score`, /Expect 13\.5 PPG next/.test(b5.a) && /Role score 50 → 80/.test(b5.a), b5.a.slice(-260));
   ok(`${width}: SC-B5 riser ruled out: no points number, still a buy`, /Out now/.test(b5.b) && !/13\.5/.test(b5.b) && /BUY/.test(b5.b), b5.b.slice(-260));
   ok(`${width}: SC-B5 riser on IR: INJURY, no Offer`, /INJURY/.test(b5.c) && !/Offer →/.test(b5.c) && !/13\.5/.test(b5.c), b5.c.slice(-260));
   // SC-B6: the next healthy back is never a Doubtful one (League's handcuffs, the Contender handcuff boost)

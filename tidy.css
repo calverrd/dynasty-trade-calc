@@ -87,7 +87,7 @@ html.nl.tidy body :is(.tabular-nums, .font-mono, .num, .pmn-mono, .cm-rk, .cm-va
   font-family: inherit !important; }   /* not a font's name: with Glass on the page is in the phone's own font, and a number should be too */
 /* 44px to tap. A name in a row gets a taller tap, not a taller row */
 html.nl.tidy :is(#ideaSelGrid select, #chartCtlRight select, #chartCtlRight button, #ideaTolRow button, #ideaArchRow button, #ideaMeRow button) { min-height: 44px; }
-html.nl.tidy :is(#ideaTolRow button, #ideaArchRow button, #ideaMeRow button, [data-mktwhy], [data-y2own]) { min-width: 44px; }
+html.nl.tidy :is(#ideaTolRow button, #ideaArchRow button, #ideaMeRow button, [data-y2own]) { min-width: 44px; }
 html.nl.tidy :is(#sellCard button[data-player], #roomCard button[data-player], button[data-y2open].truncate) { padding-block: 14px; margin-block: -14px; }
 html.nl.tidy #roomCard tr:has(button[data-player]) > td { height: 44px; }
 html.nl.tidy #roomCard td:has(> button[data-player] ~ button[data-player]) { line-height: 44px; } html.nl.tidy #roomCard td:has(> button[data-player] ~ button[data-player]) > button { line-height: 16px; }   /* two men in one cell can fall on two lines: 16px apart, a tap could open the other's card (Dec 27, a daily run) */

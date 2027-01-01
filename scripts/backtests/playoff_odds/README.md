@@ -37,7 +37,7 @@ The Actions workflow runs the Python twin with a fixed seed (4,000 simulations),
 ## Standalone function (J8 prep, Dec 13 2026)
 
 - **`po_core.mjs`:** the page's own playoff odds as a standalone function. It reads `playoffModel`, `runPlayoffSim`,
-  `playoffSeeds`, `rebuildRecords`, `mulberry32`, `hashStr` and `ptsOf` verbatim from index.html at run time and closes
+  `playoffSeeds`, `mulberry32`, `hashStr` and `ptsOf` verbatim from index.html at run time (its own copy of `rebuildRecords`, which left the page Dec 31) and closes
   them over explicit inputs: league settings, teams, divisions, Win Now values, matchups, rules and "as of" week.
   - Unlike the Dec 10 port, it applies the division quotas and fixed brackets the page uses (LEAGUE_RULES).
   - It can't drift from the site, because it runs the site's code.

@@ -223,10 +223,12 @@ async function cards(name, S, width) {
       all += `== ${t}\n${x}\n`;
     }
     ok(`${at}: reads clean (${all.length} characters)`, all.length > 150, all.slice(0, 200)); ok(`${at}: no page errors`, errs.length === n0, errs.slice(n0, n0 + 2).join(' | '));
-    if (k === 'player' && T0 && name !== 'no-stats') {   // the season's name, and his projection's, as the season stands
-      const old = !!T0.fresh, tm = await ev(`(P[st.pm.id] || {}).team || ''`), g = T0.type === 'regular' ? B.statusOf(T0.projWeek || T0.week, { LAR: 'LA' }[tm] || tm) : '', pj = (all.match(/^.*Week \d+ proj [\d.]+.*$/m) || [''])[0].replace(/\s*Sched.*/, '');
-      ok(`${at}: ${old ? "last season's stats aren't this season's" : 'his line is this season'}`, old ? /last season · 2026/i.test(all) && !/this season · /i.test(all) : /this season · 2026/i.test(all), (all.match(/^.*season · .*$/im) || [])[0]);
-      if (pj) ok(`${at}: his projection reads as the week stands`, T0.type !== 'regular' ? (old ? /^Last season's/ : / · season over$/).test(pj) : !/^Last/.test(pj) && (name === 'schedule-down' || (/ · played$/.test(pj) ? 'complete' : / · playing now$/.test(pj) ? 'in_game' : 'pre_game') === (g || 'pre_game')), `${pj} (${tm}: ${g})`);
+    if (k === 'player' && T0 && name !== 'no-stats') {   // the season his points a game are from, and his game, as the season stands
+      // (Dec 31) the "This season" line is gone from the card: his points a game are in the strip on top, and the week's game sits under his ranks
+      const old = !!T0.fresh, tm = await ev(`(P[st.pm.id] || {}).team || ''`), g = T0.type === 'regular' ? B.statusOf(T0.projWeek || T0.week, { LAR: 'LA' }[tm] || tm) : '', gm = (all.match(/^Week \d+ (?:vs|at) .*$/m) || [''])[0], pg = (all.match(/^a game.*$/m) || [''])[0];
+      ok(`${at}: ${old ? "last season's points a game say so" : 'his points a game are this season\'s'}`, pg === (old ? 'a game last season' : 'a game'), pg || all.slice(0, 300).replace(/\s+/g, ' '));
+      if (T0.type !== 'regular') ok(`${at}: no game of a week when there's none`, !gm, gm);
+      else if (gm) ok(`${at}: his game reads as the week stands`, name === 'schedule-down' || (/ · played$/.test(gm) ? 'complete' : / · playing now$/.test(gm) ? 'in_game' : 'pre_game') === (g || 'pre_game'), `${gm} (${tm}: ${g})`);
     }
     if (DUMP) { fs.mkdirSync(DUMP, { recursive: true }); fs.writeFileSync(path.join(DUMP, `${name}${width < 640 ? '-phone' : ''}__card-${k}.txt`), all); }
   }

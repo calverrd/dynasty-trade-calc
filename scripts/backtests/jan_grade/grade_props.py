@@ -12,7 +12,8 @@ does). Sources, each the last one taken before that player's own kickoff (games.
             players matched to Sleeper ids by props_implied.match_player (complete core markets only)
   props_cal props with a leave-one-week-out straight-line fix per position (actual ~ a + b x props, fit on the other
             weeks), for the slight low bias from the markets props can't price (fumbles, 2-point plays)
-  ecr       FantasyPros' projected points, data/ecrlog/<season>-w<week>.json (fp_id -> Sleeper id by db_playerids)
+  ecr       FantasyPros' projected points, RAW_DIR/ecr/<season>-w<week>.json (fp_id -> Sleeper id by db_playerids). Kept on the owner's
+            machine only: the public log of them came out on Jan 1 2027 (owner). No file: that column is empty
   mix3      ours + sleeper + props: (a) equal thirds, (b) leave-one-week-out least-squares weights per position
 Measures per position and all four, on the rows every compared source has (each comparison says its rows):
 MAE; Spearman within position-week; FantasyPros' accuracy gap (union of the source's top N and the actual top N,
@@ -177,7 +178,7 @@ def build_rows(repo, raw, season, weeks, PI=None):
             notes[wk] = "no projlog"; continue
         log = json.load(open(lf)); bw = log.get("blend", {})
         props, pn = props_week(PI, os.path.join(repo, "data", "propslog", f"{season}-w{wk}.json.gz"), idx)
-        ecr = ecr_week(os.path.join(repo, "data", "ecrlog", f"{season}-w{wk}.json"), fp2s)
+        ecr = ecr_week(os.path.join(raw, "ecr", f"{season}-w{wk}.json"), fp2s)
         game = {}
         for r in games[(games.season == season) & (games.week == wk)].itertuples():
             game[TF.get(r.home_team, r.home_team)] = game[TF.get(r.away_team, r.away_team)] = r.game_id
