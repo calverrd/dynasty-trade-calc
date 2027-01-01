@@ -1,0 +1,25 @@
+# J141: does the rest-of-season number get closer when it hears the projections?
+
+Filed Jan 1 2027 with its code, before any real projection is put beside these rows. Builder: Opus 5.6. The owner, Dec 31: "They don't all have to be my ideas. You can try other things.", "Keep going. Push harder."
+
+**The gap.** The rest-of-season number (`scripts/proj/ros_model.py`: the Cheat Sheet, the player card's bar, My Players) is made from what a man has done: his stats this season, his last four games, last season. It knows nothing of a changed role. A projection for one game does: somebody has looked at the depth chart. The same idea was seen to help another number, the Role Forecast's points a game (the redraft site's January list, item 7: -0.18 a game for backs, about half that with Tuesday's numbers). It was never tried here.
+
+**The form (one).** new = today's points a game + slope x (the projection - today's points a game) + a constant. One line a position, least squares on earlier seasons' rows, weighted by the games the man went on to play. No projection on file: today's number. His chance to play isn't touched.
+
+**Two looks, 97.5% ranges:**
+- **A, known on Tuesday.** The projection for the game his team has just played, or the one before it if he had none. Graded on every week after the cutoff. Nothing in it is newer than the cutoff.
+- **B, known by Sunday.** The projection for the coming game (Sleeper's archive holds the last one before kickoff). Graded only on the weeks *after* that game, for both numbers, so nothing it knows about that game counts.
+
+**Rows.** `ros_tags`' own: after Weeks 4, 6, 8, 10, 12 and 14, 2018-2025 (Sleeper's archive starts in 2018; that is the window's reason), 2019-2025 graded, each season by weights from earlier ones; the top 30 QB, 60 RB, 72 WR and 30 TE by points a game with 2+ games. The first step's fits read 2016 on, as the live model does (J83 settles that in January). Without injury tags on both sides. 2026 isn't loaded.
+
+**A look passes when all four hold:** (a) the miss (points a team game left through Week 17, a missed game 0) is lower by 1% or more and its range, drawing men again, is under 0; (b) lower in 5 or more of 7 seasons; (c) closer in the games he did play, squared; (d) no position shown worse.
+
+**What ships.** Nothing now. B alone: a lead, until a season of Tuesday's numbers is logged. A: built and held, then one exam on 2026 in January, half of the gain seen here or more. If A passes and the reading at the bottom of the printout (A's weights on the coming game's projection) has its range under 0 too, the page would use his newest number; if not, A's own. The site would feed it our own weekly number; the test uses Sleeper's, the only one on file back to 2018.
+
+**Trial before the run** (`--trial`, made-up projections on the real rows): one that knows nothing must pass next to never, and one that knows a sixth of the way to the truth must be found. If either fails, the real ones aren't read.
+
+**Budget.** Rest-of-season rows have had six looks; these are two more, counted in 2027.
+
+**Hand-set numbers (N329).** 1%: under that a second feed isn't worth its upkeep. 5 of 7 seasons: this dataset's own bar. The two-week reach back and the weeks graded are choices, no other tried.
+
+**Where I'd look hardest for my own error.** (1) Timing: B's number is from just before a kickoff; its gain on a Tuesday is smaller and unknown. (2) One man counts at up to six cutoffs: the ranges draw men, and the seven seasons are shown by themselves. (3) 2019's weights come from 2018 alone. (4) The chance to play stays today's, so a projection that knows he has lost his job only half helps. (5) Ids: a man Sleeper's list can't be matched to keeps today's number.
