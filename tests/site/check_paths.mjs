@@ -19,6 +19,7 @@
 //      and a card opened meanwhile stays on its player
 //   X. HTML in team and league names is shown as text, never run
 //   Z. the same minute in Sydney, London and Honolulu: the same games played, the same week (a game's day ends at 4 a.m. Eastern, not at the visitor's midnight)
+//   N. Week 1 of a new season, the stats still on the last one: the same page whichever season's schedule was asked for last, and Sleeper is asked for each season's once
 //   P. a phone: Back with a filter sheet open leaves none over the next tab; a phone turned gets the lists of its new width; Profile Buckets' table fits the width it's drawn at
 // Usage: [OFFLINE=1 TW_CSS=<sheet>] node tests/site/check_paths.mjs [repo root]. Env: PW_MODULE, CHROME_PATH, PORT (default 8830), ONLY=R,O (sections), JOBS (pages at once, default 2), BROWSER=webkit (Safari's engine), V=1.
 import http from 'http'; import fs from 'fs'; import path from 'path';
@@ -260,6 +261,14 @@ const RUN = {
     const run = 'window.__ran=(window.__ran||0)+1', mark = `"><img src=x onerror="${run}"><b class='q`, S = await open({ on: 'A', tweak: (b, L) => { b[`/league/${L}`].name = `Alpha${mark}`; b[`/league/${L}/users`].forEach(u => { u.metadata.team_name += mark; }); b[`/league/${L}/traded_picks`] = [2, 3, 4, 5, 6, 7].map((r, i) => ({ season: '2027', round: 1, roster_id: r, previous_owner_id: r, owner_id: i < 4 ? 1 : 8 })); } }), bad = [];
     for (const p of PLACES) { await go(S, p); await sleep(250); await settle(S, p, 3000); let n = 0; for (const f of S.page.frames()) n += await f.evaluate(() => { const e = document.querySelectorAll('img[src="x"], b.q'), k = (window.__ran || 0) + e.length; window.__ran = 0; e.forEach(x => x.remove()); return k; }).catch(() => 0); if (n) bad.push([p, n]); }
     ok('X. HTML in a team or league name is shown as text, on every place', !bad.length, bad); ok('X. and it is shown', /<img src=x/.test(await S.page.evaluate(() => { document.querySelector('[data-tab="league"]')?.click(); return document.body.innerText; }))); await S.done('X. HTML in names');
+  },
+  N: async () => {
+    const S = await open({ on: 'B', M: { now: '2027-09-12T19:30Z', week: 1, type: 'regular', season: 2027, fresh: true, status: 'in_season' } }), PL = ['card/Josh Allen|QB|overview', 'league/season', 'mine', 'scout/signals', 'scout/depth', 'scout/waivers', 'scout/cheat', 'stats/proj', 'stats/stream'], asked = {};
+    S.page.on('request', r => { const m = r.url().match(/schedule\/nfl\/regular\/(\d+)/); if (m) asked[m[1]] = (asked[m[1]] || 0) + 1; });
+    await read(S, PL); const a = await read(S, PL), b = await read(S, PL.slice().reverse()); ok('N. his game is on, and the card says so', /playing now|in progress|Live/i.test(a[PL[0]]), a[PL[0]].slice(0, 600)); same('N. Week 1, the tabs opened in one order or the other', a, b);
+    const by = await S.ev(`(() => { const was = SCHED, q = { week: () => (waiverWeekInfo() || {}).week, now: activeWeekNow, over: pickupsOver, his: () => projBegun('BUF'), mine: () => JSON.stringify(mypWeek()), sheet: () => csData().w0, old: () => csOldTags(1)('BUF') }, out = {}; for (const y of [2026, 2027]) { out[y] = {}; for (const k in q) { SCHED = { ...SCHED_ALL[y], season: y, loading: false }; try { out[y][k] = q[k](); } catch (e) { out[y][k] = e.message; } } } SCHED = was; return out; })()`);
+    ok('N. with either season\'s schedule asked for last, the week, the card, My Players and the Cheat Sheet read the league\'s own', JSON.stringify(by[2026]) === JSON.stringify(by[2027]) && by[2027].week === 1 && by[2027].now === 1 && /playing now/.test(by[2027].his), by);
+    ok('N. Sleeper is asked for each schedule a few times at most', Object.values(asked).every(n => n <= 3), asked); await S.done('N. Week 1');
   },
   P: async () => {
     const G = await open({ on: 'B', width: 390, tweak: (b, L) => b[`/league/${L}/users`].forEach((u, i) => { if (i % 2) u.metadata.team_name += ', The Very Long Team Name Somebody Thought Was Funny in 2019'; }) }), over = []; for (const p of PLACES) { await go(G, p); await sleep(250); await settle(G, p, 3000); const w = await G.page.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (w > 1) over.push([p, w]); } ok('P. long team names: no place is wider than the phone', !over.length, over); await G.done('P. long team names');

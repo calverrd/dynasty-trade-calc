@@ -1599,8 +1599,10 @@ different filter, and it silently looks like a worse model rather than a wrong t
     of this season's matchups" until Try again or a minute later). Of the eight orders the two can end in, that one and one more were wrong. Good weeks count now whichever load brings them, and a failure only
     when it's the newest load's and nothing good is in (`PO_RUN`; the plain counter it suggested fixes its order, leaves the other wrong and breaks a third). It confirmed that fix the same evening, no blockers. Its two nits, left: `ensureYoungCache` goes by the season of
     rookie-y2.json, which loads once a visit; and with two finished rounds both missing the title odds name only the later one.
-  - **Found and left for January** (only from May to the first Tuesday of the season): the page keeps one season's NFL schedule at a time, and by then the stats and the league are on different seasons, so in
-    Week 1 a card's "playing now" and Scout's week depend on which tab was open last.
+  - **Found here, mended in two steps** (only from May to the first Tuesday of the season): the page kept one season's NFL schedule at a time, and by then the stats and the league are on different seasons. Since Dec 30
+    each season's is kept once it's here (`SCHED_ALL`, live), which ended the endless asking. Jan 1 2027, for the switch: the readers that took whichever came last (the coming week, the week being played, "no more
+    pickups", a card's "playing now", My Players, the Cheat Sheet, last week's tags) name their season through `schedOf(year)`. Nothing on a screen was seen wrong before it: each tab asks for its own first. It
+    replaces the branch `sched-by-season` (Dec 23). check_paths part N opens Week 1 of 2027 with the stats still on 2026.
 - **How sure a start / sit call reads (Dec 28; `muCall`, NUMBERS N142; branch `dec28-fixes`; test: scripts/backtests/startsit_shown on the notes branch, rules filed first).** Owner, on the 70% cap and the divisors: "fix these".
   - **The divisors stay.** Fit again on the number the page shows, 1,014,058 pairs of 2022–2025, none beat today's. The worry that they had been fit on our number alone came to nothing.
   - **The caps go up:** the % stops at 90 (was 70, and 83 for a QB against another position), and at 80 for two QBs (was 70). In every 5-point step up to there the chance shown was within about 2 points of what happened; 2026 Weeks 1–15 agree
