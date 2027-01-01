@@ -1,0 +1,22 @@
+stamp: plan trade_swing/PLAN.md sha256 706dcf1eb98f, commit 3a44a631 at 2027-01-01T03:52:57-06:00; script sha256 5b4e4aa7fcb1; run started 2027-01-01T03:52:57-06:00
+55870 team-weeks of 960 leagues, seasons 2021:190 2022:195 2023:191 2024:189 2025:195, after Weeks 4 6 8 10 12
+
+League tab: the weight on the lineup's move 0.55 [0.45, 0.66] (1 = the right size); on the odds without it 0.88; by season 2021:0.50 2022:0.48 2023:0.62 2024:0.71 2025:0.48
+  moved by (points): without / with / did (team-weeks)
+  -100 to -15: 44 / 25 / 29 (954)
+  -15 to -8: 39 / 28 / 32 (2845)
+  -8 to -3: 33 / 28 / 31 (6216)
+  -3 to +3: 53 / 53 / 53 (35878)
+  +3 to +8: 70 / 75 / 72 (6422)
+  +8 to +15: 63 / 74 / 71 (2670)
+  +15 to +100: 53 / 74 / 65 (885)
+
+redraft formula: the weight on the lineup's move 0.85 [0.72, 0.99] (1 = the right size); on the odds without it 1.01; by season 2021:0.67 2022:0.56 2023:1.14 2024:1.28 2025:0.88
+  moved by (points): without / with / did (team-weeks)
+  -100 to -15: 57 / 39 / 35 (405)
+  -15 to -8: 57 / 47 / 47 (2152)
+  -8 to -3: 57 / 52 / 53 (6258)
+  -3 to +3: 52 / 52 / 52 (38470)
+  +3 to +8: 46 / 51 / 50 (5970)
+  +8 to +15: 44 / 54 / 53 (2090)
+  +15 to +100: 40 / 61 / 55 (525)

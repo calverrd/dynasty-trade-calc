@@ -16,3 +16,14 @@ Filed Jan 1 2027 with its code, before the run. Builder: Opus 5.6. The owner, De
 **Where I'd look hardest for my own error.** (1) These are different teams with different lineups, not one team before and after a trade: a trade's swing is right only if the formula treats both alike, which it does by its own code. (2) The lineup's worth is rest-of-season points by past stats, not the market's price the League tab uses live. (3) Same leagues as J143: a second reading of spent rows, so it can't be a new proof of the formula.
 
 **The trial** (3:52 am): outcomes by the formula's own odds give 1.00 for both, with the lineup counting half 0.49.
+
+**The reading (one run, Jan 1 2027, 3:52 am; out/run.txt):**
+
+| | Weight on the lineup's move (1 = right size) |
+|---|---|
+| League tab | 0.55 [0.45, 0.66] |
+| Redraft formula | 0.85 [0.72, 0.99] |
+
+**The League tab makes a better lineup count for nearly twice what it's worth.** Where the lineup lifted a team by 15 points or more it said 53 to 74 in 100, and 65 made it; where it dropped one by 15 or more, 44 to 25, and 29 did. In all five seasons its weight is under 1 (0.48 to 0.71). The redraft formula is much closer and still a little too big (40 to 61 said, 55 did), and its seasons differ a lot (0.56 to 1.28).
+
+**What it means.** The "Playoffs" line on the trade card and the what-ifs on the League tab overstate a trade by about as much. Live, the League tab takes the lineup from market prices, which aren't on file for past seasons, so the live size could differ. **Nothing ships now.** J143's formula takes over before September 2027 on the owner's say, and mends most of this; no weight is fitted here, since these rows are spent.
