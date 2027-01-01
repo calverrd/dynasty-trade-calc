@@ -32,3 +32,21 @@ Hand-set: 2% and 8 of 13 (the register's usual guards), three men a mark, marks 
 been looked at many times, though not in this way. Quarterbacks are 150 men.
 
 Run: `python3 lab.py --selftest`, then once `python3 lab.py > out/run.txt`.
+
+## Result (Dec 31 2026, one run; `out/run.txt`): both pass
+
+| Usual miss, points a game | today | the middle off the odds |
+|---|---|---|
+| Quarterbacks | 5.08 | 3.85 |
+| Running backs | 3.74 | 3.48 |
+| Receivers | 3.17 | 2.99 |
+| Tight ends | 2.60 | 2.46 |
+
+1. The middle against today's line: -10.5% [97.5% -14.7%, -6.4%], better in 12 of 13 classes, closer at every position. **Passes.**
+2. Quarterbacks as a chance to play and points if he does: -14.2% [-20.2%, -8.0%], 11 of 13. **Passes.** Among the 64 who had a season that counts: 6.9 by today's number, 4.3 by points if he plays, 5.4 by one number for all of them.
+
+Report only: the average off the same curve, squared error -2.6% [-5.2%, +0.1%]. So nothing new is known about a player; the same odds are put in a way that lands closer.
+
+The chance to play, said and came true: quarterbacks 18% and 11%, 33% and 32%, 62% and 81% (16 men), 92% and 97%; the other positions within 7 points in every row. The middle half of outcomes holds 73% of the quarterbacks and 58 to 63% of the others, because many sit exactly at 0: it is a little wide.
+
+**One thing to see to when it is built:** the middle falls off a cliff where the chance to play crosses 50% (a quarterback at pick 41 reads 12, one at pick 79 reads 0). That is why quarterbacks get the two numbers, not the middle.
