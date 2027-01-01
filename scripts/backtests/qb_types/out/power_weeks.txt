@@ -1,0 +1,5 @@
+stamp: plan qb_types/PLAN.md sha256 fbf23b51b674, NOT COMMITTED; script sha256 cfb13022dfdc (not committed as run); run started 2027-01-01T13:38:40-06:00
+Made-up weeks, 25 sets a kind, 200 redraws of quarterbacks each: a runner's bad weeks 15% smaller, or his big ones 15% bigger
+  none    12272 starts: bad weeks +0.3 in 100, found   4 /   0; big weeks +0.0 in 100, found   0 /   0
+  floor   12242 starts: bad weeks -1.8 in 100, found  64 /  36; big weeks -1.7 in 100, found   0 /   0
+  upside  12202 starts: bad weeks +2.0 in 100, found   0 /   0; big weeks +0.3 in 100, found  12 /   4

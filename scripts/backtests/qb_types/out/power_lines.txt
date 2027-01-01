@@ -1,0 +1,3 @@
+stamp: plan qb_types/PLAN.md sha256 7ad1022f9f6d, NOT COMMITTED; script sha256 71223c7b4aa8 (not committed as run); run started 2027-01-01T13:46:38-06:00
+Made-up careers on the real picks and shares of 150 quarterbacks, 60 sets a kind, 300 redraws of classes each. In 100 sets, how often (90% range leaves 0 out / 99%):
+  lines   (40/21/8 men at 16/20/24+): A1 upside more  38 /  18, floor more   0 /   0 | A2 low end up  67 /  25, high end up  72 /  47 | A3 passes (of 20) early 1, cap 0, start 1

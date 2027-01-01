@@ -1,0 +1,5 @@
+stamp: plan qb_types/PLAN.md sha256 487895ca0b48, NOT COMMITTED; script sha256 000377fc4022 (not committed as run); run started 2027-01-01T13:49:16-06:00
+Made-up careers on the real picks and shares of 150 quarterbacks, 60 sets a kind, 300 redraws of classes each. In 100 sets, how often (90% range leaves 0 out / 99%):
+  none   A3 `early` passes 0 of 40; middle change +0.0024
+  both   A3 `early` passes 0 of 40; middle change +0.0005
+  early  A3 `early` passes 20 of 40; middle change -0.0099
