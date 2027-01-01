@@ -4,6 +4,8 @@ And the files the lab grades from have to hold that whole season (Dec 30, Fable)
 one run without a word. So each lab names the season files it reads (need), and each of them has to be there with rows for both teams of every game played. The first version looked for four names and
 passed over the rest (stats_player_week, nfl_week, inj, ros), and a folder with none of them passed; it also stopped a lab for a file that lab never opens (Fable, Dec 30).
   python3 season_final.py RAW [REPO]     step 1b of JANUARY_PLAN.md: every file build_proj.py reads, any other season file in RAW, and REPO/data/stats; says what is short and stops with an error if anything is"""
+import contextlib
+import io
 import json
 import os
 import sys
@@ -80,7 +82,8 @@ def made(raw):
 def tell(out, lines):
     """a one-time test's printout: on file first, on the screen after. Said as it went, a test that stopped near its end had shown its verdict, left no mark of it, and would have been read again (Fable, Jan 1 2027). So its lines are kept until the last one is worked out"""
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True); t = "\n".join(lines) + "\n"
-    with open(out, "w", encoding="utf-8") as f: f.write(t)
+    with open(out + ".part", "w", encoding="utf-8") as f: f.write(t)
+    os.replace(out + ".part", out)      # all of it or none: half a file would have said "read already" with the verdict missing
     print(t, end="", flush=True)
 
 
@@ -89,6 +92,14 @@ def read_once(out, *raws):
     for raw in raws:
         if made(raw): sys.exit(f"{raw} holds made-up results (PRACTICE.txt): this test is read once, on real ones")
     if os.path.exists(out): sys.exit(f"read already: {out}. This test is read once")
+
+
+@contextlib.contextmanager
+def once(out, *raws):
+    """read_once and tell for a lab that prints as it goes: what it prints inside is kept, filed when it ends well, and shown after that. Stopped, it shows nothing of its answer, only the error"""
+    read_once(out, *raws); b = io.StringIO()
+    with contextlib.redirect_stdout(b): yield
+    tell(out, b.getvalue().rstrip("\n").split("\n"))
 
 
 def opened():

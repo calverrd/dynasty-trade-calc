@@ -64,7 +64,7 @@ if JAN:
     TXT = f"{ROOT}/scripts/backtests/ros_tags/out/jan29.txt"
     if os.path.exists(TXT): sys.exit("out/jan29.txt is there already: read once")
     say = verdict([(r["w"], r["sl"], PTS[r["sid"]].get(r["w"], 0)) for r in rows if r["tag"] in ("Out", "Doubtful")]) + f"\n{left} tagged men with no stats all season are left out"
-    print(say); open(TXT, "w").write(say + "\n"); sys.exit()
+    sys.path.insert(0, f"{ROOT}/scripts/backtests"); from season_final import tell; tell(TXT, [say]); sys.exit()
 out, res = [r for r in rows if r["tag"] in ("Out", "Doubtful")], [r for r in rows if r["tag"] in ("IR", "PUP", "NFI", "Sus")]
 avg = lambda q: (sum(r["sl"] for r in q) / len(q), sum(PTS[r["sid"]].get(r["w"], 0) for r in q) / len(q)) if q else (0, 0)
 print(f"{S}. Sleeper's tags on the first Tuesday run of Weeks {sorted({r['w'] for r in rows})}: players with stats this season ({left} without any left out), whose team plays that week.")

@@ -147,5 +147,7 @@ def score(frame, lines, gpath):
 if __name__ == "__main__":
     a = sys.argv[1:]
     if a[:1] == ["--step0"] and len(a) == 2: step0(a[1])
-    elif a[:1] == ["--score"] and len(a) == 4: score(*a[1:])
+    elif a[:1] == ["--score"] and len(a) == 4:
+        from season_final import once
+        with once(os.path.join(HERE, "run.txt"), *(os.path.dirname(os.path.abspath(x)) for x in a[1:])): score(*a[1:])
     else: sys.exit(__doc__)

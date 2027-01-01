@@ -74,7 +74,7 @@ def grade(D, first_walk):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("raw"); ap.add_argument("out"); ap.add_argument("--first", type=int, default=2011)
-    a = ap.parse_args()
+    a = ap.parse_args(); sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")); from season_final import read_once, tell; read_once(a.out)
     games = pd.read_csv(os.path.join(a.raw, "games.csv"), low_memory=False); done = NL.last_complete(games)
     if done < FIRST_FINAL:
         sys.exit(f"the last complete season is {done}: J3 runs once the {FIRST_FINAL} regular season is final (base season 2025's outcome)")
@@ -85,7 +85,7 @@ def main():
     for pos in ("RB", "WR", "TE"):
         t = NL.season_table(wk, pl, pos); ss[pos] = t if pos == "TE" else t.assign(ppg=t.pts / t.gp)
     D = rows(ss, a.first, last); H = D[D.season < last]; T = D[D.season == last]
-    L = []; say = lambda s: (print(s, flush=True), L.append(s))
+    L = []; say = lambda s: L.append(s)      # said at the end, once it is on file (season_final.tell)
     g = grade(H, a.first + 5)
     ok = g["hi"] < 0 and g["walk"] < 0 and all(b[4] != "off" for b in g["bins"])
     say(f"# J3 missed-season veterans: seasons s {a.first}-{last - 1} graded, {last} confirmed once")
@@ -98,7 +98,7 @@ def main():
         say(f"confirmation, s = {last} (outcome {last + 1}), scored once: {len(Tm)} players, {int(Tm.y.sum())} posted 12+; Brier model "
             f"{np.mean((p - Tm.y) ** 2):.4f}, base rate ({base:.0%}) {np.mean((base - Tm.y) ** 2):.4f}")
     say(f"verdict: {'PASS: the card can show a percent again' if ok else 'no: the line keeps no percent'}")
-    open(a.out, "w").write("\n".join(L) + "\n")
+    tell(a.out, L)
 
 
 if __name__ == "__main__":

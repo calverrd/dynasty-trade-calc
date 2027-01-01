@@ -118,8 +118,43 @@ class Guard(unittest.TestCase):
                 def write(s, t): assert open(f, encoding="utf-8").read() == "one\ntwo\n"; return said.write(t)
             with contextlib.redirect_stdout(Out()): SF.tell(f, ["one", "two"])
             self.assertEqual(said.getvalue(), "one\ntwo\n")
-        for f in ("draft_list/lab.py", "draft_list_v2/jan_oneqb.py", "rookie_prices/class2024.py", "short_career/january.py", "alpha_filter/january.py", "usage_moves/jan2026.py", "ros_start/lab.py", "trade_outlook/summer24.py"):
-            self.assertEqual(sum(isinstance(n, ast.Call) and getattr(n.func, "id", "") == "tell" for n in ast.walk(ast.parse((BT / f).read_text(encoding="utf-8")))), 1, f)
+        for f in ("draft_list/lab.py", "draft_list_v2/jan_oneqb.py", "rookie_prices/class2024.py", "short_career/january.py", "alpha_filter/january.py", "usage_moves/jan2026.py", "ros_start/lab.py", "trade_outlook/summer24.py",
+                  "range_fix2/lab.py", "j67_jan/j67.py", "ros_tags/leftover_count.py", "prospects_v3/january_exam.py", "prospects_v3/january_exam_pos.py", "jan_age/j3_missed_season.py", "next_year_price/freeze.py", "j33_rookie_order/lab.py", "j34_line_days/lab.py", "j7_lines_step/lab.py"):      # the second line: Fable's next check, the same night, found three of these still saying it as they went
+            code = (BT / f).read_text(encoding="utf-8"); way = "once" if f.startswith(("j33", "j34", "j7_")) else "tell"
+            self.assertEqual(sum(isinstance(n, ast.Call) and getattr(n.func, "id", "") == way for n in ast.walk(ast.parse(code))), 1, f)
+            for n in ast.walk(ast.parse(code)):      # and its say prints nothing in the real run: no print in it, or one behind a condition
+                if isinstance(n, ast.Assign) and isinstance(n.value, ast.Lambda) and getattr(n.targets[0], "id", "") == "say":
+                    free = [m for m in ast.walk(n.value) if isinstance(m, ast.Call) and getattr(m.func, "id", "") == "print"]; held = [m for b in ast.walk(n.value) if isinstance(b, ast.BoolOp) for m in b.values[1:]]; self.assertTrue(all(m in held for m in free), f)
+        # all of a printout or none, and a lab that prints as it goes
+        with tempfile.TemporaryDirectory() as d:
+            f = os.path.join(d, "x.txt"); said = io.StringIO()
+            with self.assertRaises(UnicodeEncodeError), contextlib.redirect_stdout(said): SF.tell(f, ["VERDICT: SHIP", "\ud800"])
+            self.assertEqual((said.getvalue(), os.path.exists(f)), ("", False))
+            with self.assertRaises(SystemExit), contextlib.redirect_stdout(said):
+                with SF.once(f, d): print("VERDICT: SHIP"); sys.exit("no file here")
+            self.assertEqual((said.getvalue(), os.path.exists(f)), ("", False))
+            with contextlib.redirect_stdout(said):
+                with SF.once(f, d): print("one"); print("two")
+            self.assertEqual((said.getvalue(), open(f, encoding="utf-8").read()), ("one\ntwo\n",) * 2)
+            for go in (lambda: SF.once(f, d).__enter__(), lambda: (os.remove(f), open(os.path.join(d, "PRACTICE.txt"), "w").close(), SF.once(f, d).__enter__())):
+                with self.assertRaises(SystemExit): go()
+        # a v3 exam whose second position stops: nothing said, nothing on file; whole, both; a made-up folder is never filed
+        V3 = str(BT / "prospects_v3"); sys.path.insert(0, V3); self.addCleanup(lambda: sys.path.remove(V3)); import january_exam_pos as XP; from unittest import mock
+        with tempfile.TemporaryDirectory() as d:
+            n = []; raw = types.SimpleNamespace(d=d, csv=lambda *a, **k: pd.DataFrame(dict(season_type=["REG"], week=[18]))); f = os.path.join(d, "exam.txt")
+            def score(pos, F, q, say=print, exam=True):
+                say(f"{pos} VERDICT"); n.append(pos)
+                if len(n) == 2: raise RuntimeError("the second position")
+            with mock.patch.multiple(XP, Raw=lambda _: raw, READ=f, score=score, points=lambda *a: {}, put_right=lambda pos, K, q, say=print: say("put right")), mock.patch.object(SF, "require_final", lambda *a, **k: None), mock.patch.object(sys, "argv", ["x", "grade", d]):
+                def go():
+                    out = io.StringIO()
+                    with contextlib.redirect_stdout(out): XP.main()
+                    return out.getvalue()
+                said = io.StringIO()
+                with self.assertRaises(RuntimeError), contextlib.redirect_stdout(said): XP.main()
+                self.assertEqual((said.getvalue(), os.path.exists(f)), ("", False)); self.assertEqual(go(), open(f, encoding="utf-8").read()); self.assertIn("VERDICT", open(f, encoding="utf-8").read())
+                with self.assertRaises(SystemExit): go()
+                os.remove(f); open(os.path.join(d, "PRACTICE.txt"), "w").close(); self.assertTrue(go().startswith("PRACTICE")); self.assertFalse(os.path.exists(f))
         # the draft list's own run, its last step broken: nothing said, nothing written
         sys.path.insert(0, str(BT / "draft_list")); self.addCleanup(lambda: sys.path.remove(str(BT / "draft_list"))); import importlib.util as U; s = U.spec_from_file_location("dl_lab", BT / "draft_list" / "lab.py"); L = U.module_from_spec(s); sys.modules["dl_lab"] = L; self.addCleanup(lambda: sys.modules.pop("dl_lab")); s.loader.exec_module(L); import jan, season_final
         with tempfile.TemporaryDirectory() as d:
