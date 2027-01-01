@@ -65,3 +65,5 @@ Run: `python conferences.py RAW`, `python lab.py RAW --selftest`, then `python l
 **Part D:** no other credit for the schedule passes: 0: +0.0040, 0.055: +0.0017, 0.30: +0.0003, every range across 0. 0.15 stays; it now has a comparison on record (N52).
 
 **Not to be made into a rule:** 1 of 113 SEC players picked in rounds 4 to 7 hit, where the pick said 4. One of some 30 slices printed; no test was filed for it and these classes are used up. It can be counted again on the classes of 2024 and later.
+
+**Fable, Dec 31 (high): READY, "no pass" is the right call.** Its own typed list of conferences agrees for all 1,019; the counts and every lean rebuild exactly; by position the largest of 24 leans is 1.16 on the odds, where luck's middle value is 2.0, so pooling hides nothing. Part D: "0.15 stays" means not beaten, not confirmed: no credit at all isn't shown worse either (+0.0040 [-0.0028, +0.0100]).
