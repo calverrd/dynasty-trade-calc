@@ -11,6 +11,13 @@
 
 ## Handoff Log
 
+### Jan 1, 5:42 AM — Opus 5.6 (builder): Fable's check 31, a wrong number taken back, and a better price for a next first
+- **Fable: the trade card READY, J145 READY, J146 NOT YET as written.** J146 and J149 priced a finished 1.01 on the line (6,859); the page's own final price is 8,434. Against that, pricing a next first where the played-out season puts a team is **1 to 2% closer, not 13 to 14%**. Corrected everywhere it was written (`slot_ahead/first_pick.py`), and the owner told.
+- **J152, filed before its leagues were collected, run once: passes.** The chance at every slot times its price, the 1.01 at its own: 20% closer than the page after Weeks 4 to 12, 7% after Weeks 1 to 3, 5 of 5 seasons, 1,127 leagues nobody had read. Chance of finishing last, said / happened: 22 / 22, 39 / 41, 62 / 62, 91 / 91. Nothing built; September 2027, the owner's call.
+- **J151 (the redraft standings' schedule left): no pass**, the column stays.
+- **Trade card mends on `switch-two` (de24ae1b, 679a554d):** a lineup with a W/R beside a W/T slot could come out lower than before once a waiver level filled the empty slots; the card's check now puts you on either side, with traded picks, IR and taxi, and catches the three planted faults that went through or weren't looked for.
+- **`one-site` 7c86d160:** check 32's mends and the redraft pages moved in again; the folder's whole test batch passes (17,554 season lines, none failed). Fable's check 33 is reading both.
+- Nothing live changed.
 ### Jan 1, 5:03 AM — Opus 5.6 (builder): the league tests held on new leagues, and the redraft power rankings
 - **J149, run once on 1,179 leagues nobody had read (2021-2025): all three hold.** The redraft formula's playoff odds 1.2% better than the League tab's fed with points, 5 of 5 seasons; this year's first at the played-out place off by 334 points against 383 (Weeks 4 to 12) and 554 against 642 (Weeks 1 to 3); a projected point a week gained by trade brought 1.10 [1.03, 1.18], so it counts in full. Same five NFL seasons as the first set. `switch-two` 6624291b.
 - **J150, filed and run once: passes.** Which of two teams scores more the rest of the way: the lineup alone 73.5 in 100 (the redraft power rankings until now), the playoff odds' own number 74.8; +1.30 [+1.15, +1.48], 5 of 5 seasons, smallest in 2025 (+0.68). `switch-two` 86539e7e.
