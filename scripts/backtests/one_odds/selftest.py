@@ -20,6 +20,11 @@ def run(L, nm):
 
 
 L = [league(2023, 12, 6, 14, 0), league(2022, 10, 4, 13, 1), league(2025, 14, 7, 15, 0), league(2024, 12, 6, 14, 0, flat=True)]; A = run(L, "a"); C = ["D", "D0", "R", "N", "P"]
+sys.path.insert(0, HERE); from played import played; Z = copy.deepcopy(L[0]); E, H, O = copy.deepcopy(Z), copy.deepcopy(Z), copy.deepcopy(Z); O["weeks"][3][0][2] = 0
+for t in Z["weeks"][5]: t[2] = 0
+for t in E["weeks"][2][:4]: t[3] = []
+H["weeks"][1][0][2] = 401
+ok(all(played(g) for g in L) and played(O), "leagues that played are kept, one team's zero too"); ok(not played(Z), "a league with a week of zeros is left out"); ok(not played(E), "and one where a third of the teams list nobody"); ok(not played(H), "and one with a score over 400")
 M = copy.deepcopy(L)
 for g in M:
     for w in g["weeks"][4:]:

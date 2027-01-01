@@ -8,6 +8,9 @@ OUT, WANT = sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 150; YEARS =
 argv, sys.argv = sys.argv, ["x", OUT]; sp = importlib.util.spec_from_file_location("crowd", os.path.join(HERE, "..", "crowd_starts", "collect.py")); C = importlib.util.module_from_spec(sp); sp.loader.exec_module(C); sys.argv = argv; get = C.get      # one paced reader for both
 
 
+sys.path.insert(0, HERE); from played import played
+
+
 def fits(g):
     s, r = g.get("settings") or {}, g.get("roster_positions") or []; n, p, w = s.get("num_teams") or 0, s.get("playoff_teams") or 0, s.get("playoff_week_start") or 0
     return int(g.get("season") or 0) in YEARS and s.get("type") == 2 and 10 <= n <= 14 and not s.get("best_ball") and g.get("status") == "complete" and (s.get("divisions") or 0) < 2 and 4 <= p <= 8 and p < n and 14 <= w <= 16 and "QB" in r and sum(x in ("RB", "WR", "TE", "FLEX", "REC_FLEX", "WRRB_FLEX", "SUPER_FLEX") for x in r) >= 5
@@ -22,11 +25,12 @@ def read(a):
     ids = sorted(t["roster_id"] for t in W[0]); new = list(range(len(ids))); rng.shuffle(new); ix = dict(zip(ids, new))
     if any(set(t["roster_id"] for t in m) != set(ids) for m in W): return None
     pts = lambda t: float(t["custom_points"] if t.get("custom_points") is not None else t.get("points") or 0)
-    return dict(season=int(g["season"]), n=s["num_teams"], p=s["playoff_teams"], median=int(s.get("league_average_match") or 0), slots=g["roster_positions"], rec=sc.get("rec") or 0, tep=sc.get("bonus_rec_te") or 0, ptd=sc.get("pass_td") or 4, weeks=[[[ix[t["roster_id"]], t["matchup_id"], round(pts(t), 2), t.get("players") or []] for t in sorted(m, key=lambda t: ix[t["roster_id"]])] for m in W])
+    out = dict(season=int(g["season"]), n=s["num_teams"], p=s["playoff_teams"], median=int(s.get("league_average_match") or 0), slots=g["roster_positions"], rec=sc.get("rec") or 0, tep=sc.get("bonus_rec_te") or 0, ptd=sc.get("pass_td") or 4, weeks=[[[ix[t["roster_id"]], t["matchup_id"], round(pts(t), 2), t.get("players") or []] for t in sorted(m, key=lambda t: ix[t["roster_id"]])] for m in W])
+    return out if played(out) else None      # (Jan 1 2027, Fable) 12 of the first 960 leagues had weeks of nothing but zeros and made over half of the gap
 
 
 def main():
-    rng = random.Random(143); L, seen, t0 = {}, set(), time.time(); front = [x for x in os.environ["SEED_LEAGUES"].split(",") if x]; have = lambda: collections.Counter(int(g["season"]) for g in L.values())
+    rng = random.Random(int(os.environ.get("SEED", 143))); L, seen, t0 = {}, set(), time.time(); front = [x for x in os.environ["SEED_LEAGUES"].split(",") if x]; have = lambda: collections.Counter(int(g["season"]) for g in L.values())
     with ThreadPoolExecutor(12) as ex:
         while front and min(have()[y] for y in YEARS) < WANT * 1.5 and len(seen) < 3000:
             users = sorted({u["user_id"] for r in ex.map(lambda l: get(f"/league/{l}/users"), front) for u in r or [] if u.get("user_id")} - seen); rng.shuffle(users); users = users[:200]; seen |= set(users); new = []
