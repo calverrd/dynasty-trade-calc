@@ -23,7 +23,7 @@ import numpy as np, pandas as pd
 import pos_model as PM, pos_build_inputs as R, qb_build_inputs as QB
 from wr_build_inputs import NFLV, Raw, outcome
 from january_exam import filed_ppg
-HERE = os.path.dirname(os.path.abspath(__file__)); FROZEN, DRAFT, RIGHT = (os.path.join(HERE, f) for f in ("frozen_pos_2024_2026.csv", "frozen_draft_score_2024_2026.csv", "right_flags_2024_2026.csv"))
+HERE = os.path.dirname(os.path.abspath(__file__)); FROZEN, DRAFT, RIGHT = (os.path.join(HERE, f) for f in ("frozen_pos_2024_2026.csv", "frozen_draft_score_2024_2026.csv", "right_flags_2024_2026.csv")); READ = os.path.join(HERE, "exam_pos.txt")      # READ: grade's printout; grade runs once
 SHA256 = "c03836ea63250f7478c963a5750481b34ecc1d735570de1d4a8151072b71c30b"                                                                                        # of frozen_pos_2024_2026.csv; grade refuses to run on anything else
 SHA_DRAFT = "7fb290c7991e94f9fbfd0b733072cfb44e89561e76c7940c6d97306992d9d44f"                                                                                        # of frozen_draft_score_2024_2026.csv
 SHA_RIGHT = "92075777e5589d28bcffc41c724a5de61a8d5fd94661fa4f642f69621f76f91f"                                                                                        # of right_flags_2024_2026.csv (Amendment 3)
@@ -79,11 +79,11 @@ def main():
     elif mode == "grade":
         assert sha(FROZEN) == SHA256 and sha(DRAFT) == SHA_DRAFT and sha(RIGHT) == SHA_RIGHT, "the frozen odds have changed since December 2026"
         k = raw.csv(f"{NFLV}/stats_player/stats_player_week_2026.csv", "nfl_week_2026.csv", usecols=["season_type", "week"]); assert k[k.season_type == "REG"].week.max() == 18, "Week 18 of 2026 isn't in the file yet (delete nfl_week_2026.csv and rerun after it is)"
-        sys.path.insert(0, os.path.join(HERE, "..")); from season_final import require_final; require_final(os.path.join(raw.d, "games.csv"), ("nfl_week",))      # Amendment 4: some Week 18 lines isn't the whole season
-        if os.path.exists(os.path.join(raw.d, "PRACTICE.txt")): print("PRACTICE: made-up results, not the exam")
+        sys.path.insert(0, os.path.join(HERE, "..")); from season_final import made, read_once, require_final, tell; dry, L, say = made(raw.d), [], lambda s: L.append(s); dry or read_once(READ); require_final(os.path.join(raw.d, "games.csv"), ("nfl_week",))      # Amendment 4: some Week 18 lines isn't the whole season
         F = pd.read_csv(FROZEN); G = pd.read_csv(DRAFT); F = F.merge(G[G.pos != "WR"].drop(columns=["name", "gsis", "rank", "years"]), on=["pos", "yr", "pick"], how="left"); assert len(F) == 141
         K = pd.read_csv(RIGHT)
-        for pos in PM.SPEC: print("THE EXAM:", pos); q = points(pos, raw, 2026); score(pos, F, q); [put_right(pos, K, q)] if pos in ("RB", "TE") else None
+        for pos in PM.SPEC: say(f"THE EXAM: {pos}"); q = points(pos, raw, 2026); score(pos, F, q, say); [put_right(pos, K, q, say)] if pos in ("RB", "TE") else None
+        print("PRACTICE: made-up results, not the exam\n" + "\n".join(L)) if dry else tell(READ, L)      # Amendment 6
     elif mode == "rehearse":
         for pos in PM.SPEC:
             D = PM.load(pos); q = points(pos, raw, 2023); r = []; print(pos)

@@ -101,5 +101,8 @@ def build(raw, drafts, ids, out):
 
 if __name__ == "__main__":
     a = sys.argv[1:]; M = {"--step0": (step0, 1), "--counts": (counts, 2), "--build": (build, 4)}
-    if a and a[0] in M and len(a) == M[a[0]][1] + 1: M[a[0]][0](*a[1:])
+    if a[:1] == ["--build"] and len(a) == 5:
+        from season_final import once
+        with once(os.path.join(HERE, "build.txt"), a[1]): build(*a[1:])
+    elif a and a[0] in M and len(a) == M[a[0]][1] + 1: M[a[0]][0](*a[1:])
     else: sys.exit(__doc__)
