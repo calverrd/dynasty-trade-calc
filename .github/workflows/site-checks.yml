@@ -266,6 +266,13 @@ jobs:
           OFFLINE: "1"
         run: node tests/site/prices.mjs run check_firsts.mjs
 
+      # (Jan 1 2027) the League tab's playoff odds on the lineups: strengths, chances and a trade's swing against the redraft engine run on its own
+      - name: Playoff odds on the lineups
+        if: ${{ !cancelled() }}
+        env:
+          OFFLINE: "1"
+        run: node tests/site/prices.mjs run check_odds.mjs
+
       # what the Trade Calc says was tested (Dec 29): each figure in its three report-card lines, the Finder's note and the card's heading, against the labs' saved results
       - name: Trade Calc test records
         if: ${{ !cancelled() }}

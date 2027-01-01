@@ -15,6 +15,7 @@
 //             not the Dec 10 backtest (that shrank toward the league mean); J8 grades with all-equal or all-0 values now.
 //     data    { weeks: [Sleeper matchups per week], regEnd, state }  (the page's playoffData())
 //     rules   the league's LEAGUE_RULES entry or null;  asOf  { G, w, pf, N } or omitted (live)
+//             (Jan 1 2027) asOf.X = { now, sc }: the strengths of the redraft engine (leagueMath.js withStrength), as the page uses them from Week 4 on; without it the older blend runs (P6 to P10)
 //   m.base = { po, bye, title, last, poN, cond } (percent per team in owners order), plus the model's means and spread.
 //   playoffOdds.records(inp, upto) = rebuildRecords below: { w, pf } as of week `upto` (for asOf). It was the page's until its
 //     week-by-week trend came out (Dec 31 2026); the copy here is that code, unchanged.
@@ -81,7 +82,8 @@ export function loadCore(html) {
     const { owners, T, activeLeague } = env;
     const LEAGUE_RULES = { [activeLeague.id]: env.rules || undefined }, rulesOf = l => LEAGUE_RULES[l.id] || null;   // (Dec 24) the page asks for them through rulesOf
     const PLAYOFF = { key: env.dataKey || 'lab' };
-    let PO_MODEL = { key: '', m: null };
+    let PO_MODEL = { key: '', m: null }, PO_WAIT = false;
+    const lgStrength = () => null;   // (Jan 1 2027) the page's strengths from Week 4 on are asked for by a live league only; a lab gives its own in asOf.X, or runs the older blend
     const PO_N = ${PO_N};
     const DRAFT_DUE = null;   // a renewed league before its draft has no odds; the labs' leagues are in season
     const winNowOf = ids => env.winNow[ids] || 0;

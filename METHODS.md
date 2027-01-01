@@ -263,10 +263,15 @@ are under `scripts/backtests/`. Results quoted here are the ones recorded in the
 
 - **Method:**
   - 2,000 seeded season simulations from today's records;
-  - each team's scoring mean blends its points per game with a Win Now lineup term (P6, P10); spread and stand-ins are
+  - once four weeks are played, each team's scoring mean is the redraft pages' own: points so far and the lineup it can field for the weeks left, with a draw for how unsure that still is (N345; held for September 2027);
+  - through Week 3, or when a file doesn't come, it blends its points per game with a Win Now lineup term (P6, P10); spread and stand-ins are
     P7–P9;
+  - a trade moves its two teams by the points a week their best lineups gain or lose, counted in full (N345); through Week 3 by their Win Now change;
   - league division rules apply (N87).
-- **Tested** (Dec 10 backtest, then lab 59 with the page's own code; skill over a records-only baseline, Week 3 to the
+- **Tested with the lineups in** (J149, 1,179 finished seasons of public leagues, 2021–2025, after Weeks 4 to 12, no divisions): making the playoffs +7.8% over records alone, the older formula +6.7%; closer in all five seasons;
+  said 95%, 95% happened (the older formula 91%). Byes and titles weren't graded with them. The older formula got the same projected lineups there;
+  the League tab fed it market values, which no lab has tried, so the gain over the live tab itself isn't known.
+- **The older formula, tested** (Dec 10 backtest, then lab 59 with the page's own code; skill over a records-only baseline, Week 3 to the
   second-to-last regular-season week):
   - **No divisions (6 league-seasons):** playoffs +15.4%.
   - **All 10:** +8.5% equal-season, +6.9% pooled.
@@ -275,7 +280,8 @@ are under `scripts/backtests/`. Results quoted here are the ones recorded in the
   settled goes by its scores (the same as Sleeper in 249 of 249 of the owner's leagues' finished games).
 - **Weak spots:**
   - division leagues need their own plan (NOTES J8);
-  - P6–P10 untested;
+  - division leagues and leagues under 10 or over 14 teams aren't tested with the lineups in;
+  - P6–P10 untested (through Week 3 only, from September 2027);
   - the Win Now term can't be backtested (no stored past lineup values).
 
 ## 10. Weekly Report (risers / fallers, hot / cold, starter odds, finish ranges)

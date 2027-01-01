@@ -10,60 +10,12 @@
 //   G. the words: beside the pick in the calculator, in its tooltip, on the pick's card; the Draft Board keeps each slot's own price; a second Sync changes nothing
 // Planted faults (each on a changed copy, run by hand): see the list at the end of the file.
 // Usage: [OFFLINE=1] node tests/site/check_firsts.mjs [repo root]. Env: PW_MODULE, CHROME_PATH, PORT (default 8846), PART=A,B,… , V=1.
-import http from 'http'; import fs from 'fs'; import path from 'path'; import { pathToFileURL } from 'url';
-import { buildMoment } from './moments.mjs';
+import path from 'path'; import { seasonPages, KO } from './season_page.mjs';
 
 const ROOT = path.resolve(process.argv[2] || '.'), PORT = +(process.env.PORT || 8846), OFF = process.env.OFFLINE === '1', PART = (process.env.PART || '').split(',').filter(Boolean), RUN = p => !PART.length || PART.includes(p);
-const { chromium } = await import(process.env.PW_MODULE || 'playwright'), LM = await import(pathToFileURL(path.join(ROOT, 'redraft/assets/js/engines/leagueMath.js')).href);
-const J = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8')), ROS = J('tests/site/fixtures/ros_w15.json'), FILE = 'redraft/data/projections_ros.json';
 let pass = 0, fail = 0; const sleep = ms => new Promise(r => setTimeout(r, ms));
 const ok = (m, c, x) => { if (c) pass++; else fail++; if (!c || process.env.V) console.log(`${c ? 'ok  ' : 'FAIL'} ${m}${!c && x !== undefined ? ' :: ' + String(typeof x === 'string' ? x : JSON.stringify(x)).slice(0, 420) : ''}`); return c; };
-const srv = http.createServer((q, r) => {
-  const u = decodeURIComponent(q.url.split('?')[0]), f = path.join(ROOT, u === '/' ? '/index.html' : u);
-  if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
-  let b = fs.readFileSync(f); if (u === '/index.html') b = b.toString('utf8').replace('    function all() {', '    window.__ev = s => eval(s);\n    function all() {');
-  r.writeHead(200, { 'content-type': f.endsWith('.html') ? 'text/html' : f.endsWith('.json') ? 'application/json' : f.endsWith('.css') ? 'text/css' : 'text/javascript' }); r.end(b);
-}).listen(PORT);
-const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
-const SLOTS = ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'FLEX', 'FLEX', 'SUPER_FLEX'];
-
-// o: { set: what the saved league says about its draft, league: (league body, B) => void, dead: url => bool, late: url => ms to wait, width }
-async function open(M, o = {}) {
-  const B = buildMoment(ROOT, { type: 'regular', ...M }), ctx = await browser.newContext({ viewport: { width: o.width || 1280, height: 900 }, timezoneId: 'America/Chicago' }), page = await ctx.newPage(), errs = [], dead = o.dead || (() => false);
-  if (o.league) o.league(B.body[`/league/${B.L}`], B);
-  const files = { [FILE]: () => ({ ...ROS, season: 2026, statsThroughWeek: M.week - 1 }) };
-  await page.clock.setFixedTime(new Date(M.now)); page.on('pageerror', e => errs.push(String(e.message || e).slice(0, 220))); page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|net::ERR/.test(m.text())) errs.push(m.text().slice(0, 220)); });
-  await page.addInitScript(([lg, set, slots]) => { try { localStorage.setItem('dtv_hub_active_league_v2', lg); localStorage.setItem('dtv_hub_leagues_v2', JSON.stringify([{ id: lg, name: 'Test League', numTeams: 12, isSf: true, ppr: 1, tep: 0, rounds: 4, slots, me: 'Team1', qbValMode: 'auto', ...set }])); } catch (e) { /* */ } }, [B.L, o.set || {}, SLOTS]);
-  const js = (route, x) => route.fulfill({ body: JSON.stringify(x), contentType: 'application/json', headers: { 'access-control-allow-origin': '*' } });
-  await page.route(/./, async route => { const url = route.request().url(), u = new URL(url), wait = o.late ? o.late(url) : 0;
-    if (wait) await sleep(wait); if (dead(url)) return u.host.startsWith('localhost') ? route.fulfill({ status: 404, body: '' }) : route.abort();
-    if (u.host.startsWith('localhost')) { const f = u.pathname.slice(1), g = files[f] || B.files[f]; return g && fs.existsSync(path.join(ROOT, f)) ? js(route, g(J(f))) : route.continue(); }
-    if (/cdn\.tailwindcss\.com/.test(u.host)) return OFF ? route.fulfill({ body: 'window.tailwind = window.tailwind || {};', contentType: 'text/javascript' }) : route.continue();
-    if (/api\.sleeper\.com/.test(u.host)) return js(route, B.sleeperProj(url));
-    if (/api\.sleeper\.app/.test(u.host)) { if (/schedule\/nfl/.test(u.pathname)) return js(route, B.schedOf(+u.pathname.split('/').pop())); const b = B.body[u.pathname.replace('/v1', '')]; return js(route, b !== undefined ? b : []); }
-    if (/fantasycalc/.test(u.host)) return route.fulfill({ status: 500, body: 'x' }); return route.fulfill({ body: '' }); });
-  await page.goto(`http://localhost:${PORT}/index.html#calc`); const ev = s => page.evaluate(x => window.__ev(x), s);
-  for (let i = 0; i < 40; i++) { try { if (await ev('owners.length') >= 12) break; } catch (e) { /* */ } await sleep(300); }
-  const S = { B, M, ctx, page, errs, ev };
-  /** This draft year's firsts by slot, as the page prices them. */
-  S.firsts = () => ev(`Array.from({ length: owners.length }, (_, i) => { const p = P[PICK_LOOKUP[DRAFT_YEARS[0] + '_1_' + (i + 1)]]; return p && { id: p.id, k: p.k, f: p.f, line: p.line, end: p.end, ch: p.ch || null, rid: +Object.entries(SLOT_BY_RID).find(e => e[1] === i + 1)[0], v: V[p.id] }; })`);
-  S.wait = async (want = true, ms = 20000) => { let f = null; for (const t = Date.now(); Date.now() - t < ms;) { f = await S.firsts(); if (f.every(p => p && (!!p.ch) === want)) break; await sleep(250); } await sleep(400); return S.firsts(); };
-  return S;
-}
-const KO = { w3: { now: '2026-09-22T18:00:00Z', week: 3 }, w10: { now: '2026-11-10T18:00:00Z', week: 10 }, w10f: { now: '2026-11-13T18:00:00Z', week: 10 }, w15: { now: '2026-12-15T18:00:00Z', week: 15 } };
-const ELIG = { QB: ['QB'], RB: ['RB'], WR: ['WR'], TE: ['TE'], FLEX: ['RB', 'WR', 'TE'], SUPER_FLEX: ['QB', 'RB', 'WR', 'TE'] };
-/** The chances worked out here: the redraft pages' state built from Sleeper's rows, their simulator, the lineups from the Cheat sheet's own rows. {roster id: [chance of slot 1, 2, …]} */
-async function chances(S, lineups) {
-  const { B, M } = S, L = B.L, ros = B.body[`/league/${L}/rosters`], lg = B.body[`/league/${L}`], end = lg.settings.playoff_week_start - 1, G = M.week - 1, count = {}; SLOTS.forEach(s => { count[s] = (count[s] || 0) + 1; });
-  // the page's own order of teams: the simulator deals its luck in that order
-  const ids = (await S.ev('owners.map(k => T[k].rid)')).map(Number), by = Object.fromEntries(ros.map(r => [r.roster_id, r]));
-  const state = { syncedAt: 'x', currentWeek: G + 1, settings: { playoffs: { teams: lg.settings.playoff_teams, startWeek: end + 1, byes: 0, weeks: 0 }, divisions: [], median: false, starterSlots: Object.entries(count).map(([slot, count]) => ({ slot, count, eligible: ELIG[slot] })) },
-    teams: ids.map(id => ({ teamId: String(id), name: String(id), pf: by[id].settings.fpts, record: { wins: by[id].settings.wins, losses: by[id].settings.losses, ties: 0 }, roster: by[id].players, ir: [] })),
-    matchups: Array.from({ length: end }, (_, i) => B.body[`/league/${L}/matchups/${i + 1}`].map(m => ({ week: i + 1, teamId: String(m.roster_id), matchupId: m.matchup_id, points: i < G ? m.points : 0 }))).flat() };
-  let strength = null;
-  if (lineups) { const D = await S.ev(`(() => { const D = csData(); return { weeks: D.weeks, players: Object.fromEntries(['QB','RB','WR','TE'].flatMap(pos => D.rows[pos].map(r => [r.sid, { pos, weekly: r.by, had: r.had }]))) }; })()`); S.D = D; strength = LM.projectedStrength(state, { inSeason: true, ...D }); }
-  const r = LM.playoffOdds(state, { sims: await S.ev('PO_N'), strength }); return { status: r.status, strength, at: Object.fromEntries(ids.map(id => [id, r.odds[String(id)].at && [...r.odds[String(id)].at].reverse()])) };
-}
+const { open, chances, close, J } = await seasonPages(ROOT, { port: PORT, offline: OFF });
 const near = (a, b, e = 1) => Math.abs(a - b) <= e, sum = a => a.reduce((x, y) => x + y, 0);
 
 // ---- E first: what each slot brings once the order stands
@@ -123,7 +75,7 @@ if (RUN('G')) { const { S, f } = W10, { page, ev } = S, id = f[1].id, pct = x =>
   await ev(`switchTab('draft')`).catch(() => {}); await sleep(800); ok('G. no errors on the Draft tab', !S.errs.length, S.errs);
 }
 if (W10) await W10.S.ctx.close();
-console.log(`\n${pass} passed, ${fail} failed`); await browser.close(); srv.close(); process.exit(fail ? 1 : 0);
+console.log(`\n${pass} passed, ${fail} failed`); await close(); process.exit(fail ? 1 : 0);
 
 // Planted faults (Jan 1 2027), each in a copy of index.html, all caught: lineups never in, or from Week 1; the best team at the 1.01; the slots at today's price; this week counted as played; divisions, a lottery,
 // a toilet bowl or lowest Max PF let in; a man who has played counting for nothing; the 1.01 at the line once the order stands; the price not following when the simulator comes late; the card calling KTC's half published.
