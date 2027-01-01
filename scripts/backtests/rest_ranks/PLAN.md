@@ -29,3 +29,18 @@ Filed Jan 1 2027 with its code, before any of it is run on real projections or r
 **Where I'd look hardest for my own error.** (1) That E gets T's rows is known: that site's run 4 was graded on these seasons, and its form was picked there, so E has a small head start over P. (2) Timing: Tuesday's ranks are from the Friday before the cutoff week's games; the live feed can be fresher. (3) "Has a projection" on Tuesday says he played last week. (4) Five seasons, one man at up to six cutoffs. (5) The roster file leaves out teams on a bye: a man on injured reserve then has no tag that week, on all four forms alike.
 
 **The trial** (Jan 1 2027, 2:43 am): a source that knows nothing new passes 0 of 40 on both looks, one that knows a sixth of the way 40 of 40 on both (-0.059, -0.080).
+
+**Result (one run, Jan 1 2027, 2:44 am; out/run.txt).** Points a team game left, 2021-2025, 5,760 rows of 496 men, injury tags in on every side.
+
+| | Tuesday: miss, change [97.5%] | Seasons lower | Weekend: change [97.5%] | |
+|---|---|---|---|---|
+| Look 1: the projection beside the ranks | 3.755 -> 3.754, -0.000 [-0.010, +0.008] | 3 of 5 | -0.002 [-0.020, +0.014] | no pass |
+| Look 2: the ranks beside the projection | 3.939 -> 3.754, -0.184 [-0.253, -0.119] | 5 of 5 | -0.232 [-0.307, -0.162] | passes |
+| Reading: the projection, no ranks (J141 with the tags in) | 4.002 -> 3.939, -0.064 [-0.100, -0.031] | 5 of 5 | -0.086 [-0.133, -0.047] | |
+| Reading: the ranks, no projection | 4.002 -> 3.755, -0.247 [-0.332, -0.169] | 5 of 5 | -0.317 [-0.411, -0.233] | |
+
+**The ranks hold everything the projection knows, and three to four times as much.** So:
+- The redraft site's number stays as it is; it needs no projection.
+- The dynasty page's number would be 6% closer on a Tuesday and 7.5% by the weekend with the ranks in, in every one of the five seasons. That is the redraft site's own number. **Whether the dynasty page may use them is the owner's call** (Dec 18: comparison only; Dec 28: on, for the weekly number). With a yes, J141's exam in January decides nothing; with a no, J141 is the next best thing.
+
+Against it: (1) The size rests on a form picked on these same seasons by the redraft lab (point 1 above). Its own grade on 2026 (Weeks 4 to 12, scored through Week 14, this season unseen when it was picked) is the cleaner check: 3.79 without the ranks, **3.80 with Tuesday's, 3.58 with the weekend's**. So the weekend's gain came again (5.5%) and Tuesday's didn't. (2) Tight ends by themselves aren't shown. (3) A page that hears the ranks is no longer a second opinion to set beside them.
