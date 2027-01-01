@@ -12,7 +12,7 @@ Rule (NOTES J3, filed before lab 50; lab 50 P50-5 settled the bins): pass if the
 range is below 0 and walk-forward is better; the "every 10-point bin within 5 points" part is graded only in bins
 with 20+ players and reported as "can't tell" below that (P50-5: the rule can't be met at this size). Then the card
 can show a percent again; otherwise the line keeps no percent.
-usage: python3 -I j3_missed_season.py RAW_DIR OUT_FILE [--first 2011]
+usage: python3 -I j3_missed_season.py RAW_DIR [--first 2011]      -> out/j3.txt, once
 """
 import argparse, os, sys
 
@@ -73,8 +73,8 @@ def grade(D, first_walk):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("raw"); ap.add_argument("out"); ap.add_argument("--first", type=int, default=2011)
-    a = ap.parse_args(); sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")); from season_final import read_once, tell; read_once(a.out)
+    ap = argparse.ArgumentParser(); ap.add_argument("raw"); ap.add_argument("--first", type=int, default=2011)
+    a = ap.parse_args(); here = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(here, "..")); from season_final import read_once, tell; out = os.path.join(here, "out", "j3.txt"); read_once(out, a.raw)      # one name for its printout: under another the test could have been read again (Fable, check 27)
     games = pd.read_csv(os.path.join(a.raw, "games.csv"), low_memory=False); done = NL.last_complete(games)
     if done < FIRST_FINAL:
         sys.exit(f"the last complete season is {done}: J3 runs once the {FIRST_FINAL} regular season is final (base season 2025's outcome)")
@@ -98,7 +98,7 @@ def main():
         say(f"confirmation, s = {last} (outcome {last + 1}), scored once: {len(Tm)} players, {int(Tm.y.sum())} posted 12+; Brier model "
             f"{np.mean((p - Tm.y) ** 2):.4f}, base rate ({base:.0%}) {np.mean((base - Tm.y) ** 2):.4f}")
     say(f"verdict: {'PASS: the card can show a percent again' if ok else 'no: the line keeps no percent'}")
-    tell(a.out, L)
+    tell(out, L)
 
 
 if __name__ == "__main__":
