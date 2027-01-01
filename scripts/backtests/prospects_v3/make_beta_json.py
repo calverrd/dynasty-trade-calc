@@ -20,6 +20,7 @@ T["us"] = T.sort_values(["points", "p_head", "pick"], ascending=[False, False, T
 versus = lambda p: dict(ours=ORD[p]["draft"]["now"], draft=ORD[p]["draft"]["was"], lo=ORD[p]["draft"]["lo"], hi=ORD[p]["draft"]["hi"], better=ORD[p]["draft"]["better"], classes=ORD[p]["draft"]["classes"], **({} if p == "all" else dict(hits=ORD[p]["hits"], top=ORD[p]["top"]["ours"], first=ORD[p]["top"]["first"])))
 
 
+BEFORE = pd.read_csv(os.path.join(HERE, "..", "before_draft", "out", "rows.csv"))
 def position(p):
     c, M, D = SPEC[p], MARKS[p], T[T.pos == p]; h = c["head"]; assert D[D.yr > DONE][["best_two", "best_any"]].isna().all().all(), f"a result after {DONE} is in the file"
     rows = [[r["name"], int(r["yr"]), int(r["pick"]), num(r["rd"], 0), word(r["school"]) or "", r["tier"], odds(r["p_head"]), odds(r["p_second"]), odds(r["p_top"]), odds(r["p_any"]), num(r["projected"]), odds(r["plays"]), num(r["if_plays"]), odds(r["slot"]), num(r["now"]), word(r["now_tier"]), ppg(r["best_two"]), ppg(r["best_any"]), num(r["best_any_year"], 0), num(r["points"], 2), int(r["us"]), int(r["dk"]), *([int(np.floor(r[f"{q}{i}"] + 1e-9)) for i in range(1, 7)] for q in "bc")]
@@ -33,6 +34,7 @@ def position(p):
     # 75% or more to have a season that counts: [from, men, how many had one]; off: how far the points were from it for the men who did
     q = [dict(zip(fields, r)) for r in rows if r[1] <= DONE]; off = [abs(r["pb"] - r["b2s"]) for r in q]; miss = dict(n=len(q), avg=round(float(np.mean(off)), 1), in3=int(round(100 * np.mean([x <= 3 for x in off]))))
     if p == "QB": some = [r for r in q if r["b2s"] > 0]; miss.update(none=len(q) - len(some), off=round(float(np.mean([abs(r["pi"] - r["b2s"]) for r in some])), 1), play=[[lo, len(w), sum(r["b2s"] > 0 for r in w)] for lo in (0, 25, 50, 75) for w in [[r for r in q if lo <= r["pl"] < lo + 25 + (lo == 75)]]])
+    w = BEFORE[(BEFORE.pos == p) & ((p != "QB") | (BEFORE.y > 0))]; miss["early"] = dict(n=len(w), avg=round(float((w["ip_b" if p == "QB" else "mid_b"] - w.y).abs().mean()), 1), classes=[int(w.yr.min()), int(w.yr.max())])      # the same with a board's rank in place of his pick (before_draft/PLAN.md; a quarterback's: points if he plays, those who did)
     g = G[p]; print(f"{p}: {len(rows)} rows, classes {D.yr.min()}-{D.yr.max()} without {HELD}; tiers through {DONE} ({h}+): " + ", ".join(f"{m['tier']} {m['b2s'][M.index(h)]}/{m['n']}" for m in matrix))
     return dict(marks=M, head=h, second=c["second"], top=c["top"], tiers=[dict(name=n, min=x, max=tiers[i - 1][1] if i else 100) for i, (n, x) in enumerate(tiers)], fields=fields, rows=rows, matrix=matrix, grade=dict(classes=[int(F.yr.min()), int(F.yr.max())], n=len(F), auc=g["auc"], older=g["older"], order=versus(p), miss=miss), live=g["live"])
 

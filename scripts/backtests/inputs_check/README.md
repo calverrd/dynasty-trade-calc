@@ -12,9 +12,11 @@ Dec 31 2026. The owner, Dec 30: "Those are the kinds of things we need to be cat
 | **Short college career** | WR | the lab's own count of seasons, 550 men | **93 wrong. Mended in January: the odds get better (J107, `short_career/`)** |
 | **No Combine forty** | RB | the Combine archive, 189 Day 3 backs | **13 wrong. Mended in January: it changes next to nothing (J108, `forty_flag/`)** |
 | Birthday | WR (under 21 and a half; breakout age) | the player-id table and Sleeper, 1,267 men | 11 wrong. **None of them changes an input**; the age shown is off by one month to a year |
-| Quarterbacks' rushing share | QB | | only one source for it: not checked |
+| Quarterbacks' rushing share (added later on Dec 31) | QB | worked out again from the play-by-play's own player totals (141 of the 150 of 2011-2023), which leave sacks out themselves | true. The two go together .987; 107 within two points, 20 three or more apart, nearly all of them non-runners whose games without a carry the second source doesn't count. One is far off: Tom Savage, -2.2 against 8.7 (2014, pick 135). No other is 7 or more apart |
 
 **Blank where there is a number:** five backs have no share of catches in our file though the college data has one: LaMichael James 8.4%, Kenneth Gainwell 18.1%, Dan Herron 11.9%, Brandon Wilson 2.0%, Matthew Dayes 12.2%. The model fills a blank with the middle back's. Worth filling in January; Gainwell sat out his last year, which is why his is blank.
+
+**Eight quarterbacks have no rushing share,** all from schools below the top level, which the college files don't cover: Jimmy Garoppolo, Carson Wentz, Kyle Lauletta, Easton Stick, Trey Lance, Chris Oladokun, B.J. Coleman, Brad Sorensen (and Tommy Mellott of 2025). The model gives each the middle passer's. Stick and Lance ran a great deal, so for them that is wrong and not just blank. Their schools' season totals would fill it: January, by hand, with the source beside each number, and read once as a mend (J107's rule).
 
 **Birthdays to override in January** (the player-id table and Sleeper agree with each other and not with ours). Austin Pettis is the least sure.
 

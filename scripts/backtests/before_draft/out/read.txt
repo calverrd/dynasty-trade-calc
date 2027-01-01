@@ -1,0 +1,43 @@
+stamp: plan before_draft/PLAN.md sha256 8b44219c93a8, commit b9e12dfd at 2026-12-31T21:48:39-06:00; script sha256 671560d47cba; run started 2026-12-31T21:48:40-06:00
+ESPN's boards, 2011-2021: 1175 ranked; by class {2011: 109, 2012: 80, 2013: 81, 2014: 108, 2015: 116, 2016: 113, 2017: 122, 2018: 101, 2019: 122, 2020: 109, 2021: 114}
+QB: 127 drafted, 93% on the board; rounds 1-2 and not on it: []
+RB: 231 drafted, 87% on the board; rounds 1-2 and not on it: []
+WR: 353 drafted, 88% on the board; rounds 1-2 and not on it: []
+TE: 149 drafted, 85% on the board; rounds 1-2 and not on it: []
+
+757 drafted men with a rank, 426 on the board who weren't drafted (or don't match a name): not scored
+
+                              men  miss at his pick  at the board rank  lean at the pick  at the rank
+QB                            118              3.84               5.03             -2.26        -3.09
+  board rank 1-32              34              5.75               6.49             -1.09        -2.10
+  board rank 33-64             24              4.18               6.90             -2.98        -4.58
+  board rank 65-105            18              3.67               6.44             -3.67        -5.05
+  board rank 106 on            42              2.18               2.18             -2.18        -2.18
+  QB: the rank costs +1.19 points [95% +0.62, +1.73]
+RB                            201              3.53               3.95             -0.40        -0.45
+  board rank 1-32              17              2.97               2.98             -0.58        +0.14
+  board rank 33-64             24              4.66               4.53             +0.68        +1.22
+  board rank 65-105            44              4.64               5.11             -0.60        +0.19
+  board rank 106 on           116              2.96               3.54             -0.52        -1.12
+  RB: the rank costs +0.42 points [95% +0.22, +0.63]
+WR                            311              3.11               3.38             -0.78        -0.89
+  board rank 1-32              46              3.71               3.91             +0.42        +0.58
+  board rank 33-64             53              4.02               4.26             -1.52        -1.09
+  board rank 65-105            47              2.88               3.35             +0.18        +0.66
+  board rank 106 on           165              2.72               2.96             -1.14        -1.68
+  WR: the rank costs +0.27 points [95% +0.11, +0.45]
+TE                            127              2.66               2.97             -0.67        -0.70
+  board rank 1-32              12  too few
+  board rank 33-64             20              2.81               3.16             -0.47        -0.03
+  board rank 65-105            24              3.05               3.47             +0.78        +1.47
+  board rank 106 on            71              2.66               3.02             -1.26        -1.75
+  TE: the rank costs +0.31 points [95% +0.09, +0.55]
+
+quarterbacks who had a season (52): points if he plays missed by 4.23 at his pick, 4.91 at the board rank
+  chance to play 0%-25%   at his pick: 45 men said 18 came 4   at the rank: 39 men said 18 came 10
+  chance to play 25%-50%   at his pick: 30 men said 33 came 33   at the rank: 34 men said 36 came 35
+  chance to play 50%-75%   at his pick: 13 men said 62 came 85   at the rank: 23 men said 61 came 65
+  chance to play 75%-100%   at his pick: 30 men said 92 came 97   at the rank: 22 men said 88 came 95
+
+how far the pick was from the rank, men ranked in the first 105: middle distance QB 14, RB 16, WR 11, TE 12
+pairs put right inside a class and position (6884): 75.5% at his pick, 71.8% at the board rank
