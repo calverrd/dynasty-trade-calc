@@ -1,0 +1,15 @@
+stamp: plan step_by_step/PLAN.md sha256 eb61b51a0ea7, NOT COMMITTED; script sha256 a9155f9d5251 (not committed as run); run started 2027-01-01T17:48:15-06:00
+By itself, 2018-2021, the 18381 games our own model has a number for. Average miss in points, then the better of two startable men higher
+  QB  (1829): our model 6.40, step by step 6.27, Sleeper 6.30 | 58.3, 59.2, 60.2 of 100 (13997 pairs)
+  RB  (4636): our model 5.23, step by step 5.13, Sleeper 4.89 | 64.8, 64.4, 66.7 of 100 (55137 pairs)
+  WR  (7697): our model 5.17, step by step 4.98, Sleeper 4.94 | 62.3, 62.1, 62.7 of 100 (99309 pairs)
+  TE  (4219): our model 3.92, step by step 3.60, Sleeper 3.58 | 63.0, 61.6, 64.0 of 100 (14855 pairs)
+  all (18381): our model 5.02, step by step 4.83, Sleeper 4.75 | 62.8, 62.5, 63.8 of 100 (183298 pairs)
+In the live mix, all 19370 games of 2018-2021, squared error (fits on 2022-2025). +: its points and the gap to Sleeper's. ++: its targets, carries, throws and touchdowns too
+  QB : now 60.38, + -0.033, ++ -0.066 | with ESPN in 60.17, + +0.015, ++ -0.014
+  RB : now 42.58, + +0.000, ++ -0.004 | with ESPN in 42.09, + +0.005, ++ +0.018
+  WR : now 41.87, + -0.027, ++ -0.016 | with ESPN in 41.41, + -0.006, ++ -0.004
+  TE : now 24.52, + -0.054, ++ +0.171 | with ESPN in 24.27, + -0.031, ++ +0.203
+  all: now 39.82, + -0.027, ++ +0.026 | with ESPN in 39.42, + -0.007, ++ +0.049
+  now+ against now: -0.027 [95% -0.058, -0.003], lower in 4 of 4 seasons; pairs {'now+': np.float64(62.7), 'now': np.float64(62.7)}
+  espn+ against espn: -0.007 [95% -0.026, +0.008], lower in 3 of 4 seasons; pairs {'espn+': np.float64(62.6), 'espn': np.float64(62.6)}
