@@ -28,8 +28,8 @@ def run(lab, raw, drafts, say):
         q = Q[Q.league == k].sort_values("market_place"); y = A.worth(l, 3, [2024]); w = np.array([y[at[(p, n)]] for p, n in zip(q.pos, q.pick)]); m, x = lab.sim(-q.market_place.values.astype(float), q.value.values, w, l["teams"], R); g[k] = 100 * (x - m) / H["base"][k]; say(f"  League {k}: market {m:.0f}, list {x:.0f} ({g[k]:+.1f}% of the usual market haul)")
     res = {}
     for p, ks in lab.PAIRS.items(): main = float(np.mean([g[k] for k in ks])); fl = H["pairs"][p]["floor"]; res[p] = dict(main=main, floor=fl, verdict=verdict(main, fl)); say(f"MAIN, {p} (League {' and '.join(ks)}): {main:+.1f}%. VERDICT: {verdict(main, fl)}  (floor {fl:+.1f}%)"); say(f"  reported, with 2024 in, 14 classes: {lab.line(list(H['pairs'][p]['by_class'].values()) + [main])}")
-    json.dump(dict(cls=2024, pairs=res), open(os.path.join(here, "out", "jan.json"), "w"), indent=1)      # lab.py --build puts it in the page's file (tested()); the page's words for each outcome were written Dec 24
     if drafts:
         lab.load_ids(A, raw); d = json.load(open(drafts))["drafts"]
         r = lab.replay(A, d, [2024], None, True, .5)      # one cut, named in PLAN.md before the look
         if len(r): say(f"  reported, real drafts, superflex, TE +0.5: {lab.replay_line(r)}")
+    return dict(cls=2024, pairs=res)      # out/jan.json: lab.py --build puts it in the page's file (tested()); the page's words for each outcome were written Dec 24

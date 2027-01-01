@@ -186,7 +186,7 @@ def cell(lab, l, fmt, O, learn=CLASSES):
 
 
 def tested(record, J):
-    """January's outcome (out/jan.json, written by jan.run) into the page's file: the class and the % for PLAN's sentence, and off for a kind of league under its floor. The page reads both (dlNote, dlOff), so nothing on it is edited with the result in hand"""
+    """January's outcome (out/jan.json, written when jan.run is through) into the page's file: the class and the % for PLAN's sentence, and off for a kind of league under its floor. The page reads both (dlNote, dlOff), so nothing on it is edited with the result in hand"""
     for p, q in J["pairs"].items(): record["pairs"][p]["tests"] = [dict(cls=J["cls"], pct=q["main"])]; record["pairs"][p].update(dict(off=True) if q["verdict"] == "DON'T SHIP" else {})
     return record
 
@@ -196,11 +196,11 @@ def main():
     if not a or a[0] not in ("--history", "--checks", "--settings", "--build", "--cases", "--jan"): sys.exit(__doc__)
     from stamp import stamp
     raw = a[1]; say_ = []
-    def say(s=""): print(s, flush=True); say_.append(s)
+    def say(s=""): say_.append(s); a[0] == "--jan" or print(s, flush=True)      # the one-time read is shown when it is whole and on file (tell)
     say(stamp(__file__))
     if a[0] == "--jan":
-        from season_final import read_once, require_final
-        read_once(os.path.join(HERE, "out", "jan.txt"), raw); require_final(f"{raw}/games.csv", ("stats_player_week|nfl_week",)); import jan; jan.run(sys.modules[__name__], raw, a[2] if len(a) > 2 else None, say); f = "jan.txt"
+        from season_final import read_once, require_final, tell
+        read_once(os.path.join(HERE, "out", "jan.txt"), raw); require_final(f"{raw}/games.csv", ("stats_player_week|nfl_week",)); import jan; J = jan.run(sys.modules[__name__], raw, a[2] if len(a) > 2 else None, say); json.dump(J, open(os.path.join(HERE, "out", "jan.json"), "w"), indent=1); return tell(os.path.join(HERE, "out", "jan.txt"), say_)
     else:
         lab = Lab(raw, LAST); C = list(CLASSES)      # no class that is still shut is ever asked for (worth())
         if a[0] == "--history":

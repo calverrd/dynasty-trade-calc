@@ -7,7 +7,7 @@ import numpy as np, pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, "..")]
 import lab as L  # noqa: E402
-from season_final import read_once, require_final  # noqa: E402
+from season_final import read_once, require_final, tell  # noqa: E402
 
 EARLY = (4, 6, 8, 10)                 # N288: the moments the card is for. Games 12, 14 and the season's end were level on 2019-2023 (53% of 47)
 WHO = ("RB", "WR")                    # N288: quarterbacks (38% of 8) and tight ends (0% of 2) were too few
@@ -64,9 +64,9 @@ def verdict(N, F, say):
 def main():
     a = sys.argv[1:]; real = len(a) == 4 and a[3] == "--real"
     if not real and not (len(a) == 3 and a[2] == "--check"): sys.exit(__doc__)
-    repo, folder = a[:2]; out = []; say = lambda s: (print(s), out.append(s)); git = lambda *q: subprocess.run(["git", "-C", HERE, *q], capture_output=True, text=True)
+    repo, folder = a[:2]; out = []; say = lambda s: (out.append(s), real or print(s)); git = lambda *q: subprocess.run(["git", "-C", HERE, *q], capture_output=True, text=True)
     if real:
-        read_once(OUT, a[2])      # once, and not with a made-up season beside it: the prices it grades are real (Fable, Jan 1 2027)
+        read_once(OUT, a[2], folder)      # once, and not with a made-up season beside it: the prices it grades are real (Fable, Jan 1 2027)
         top = git("rev-parse", "--show-toplevel").stdout.strip(); f = [HERE, *(os.path.join(repo, V2, x) for x in ("locked24.csv", "locked24.sha256", *(f"{p.lower()}_{k}.csv" for p in L.POS for k in ("ahead", "weeks", "rookies"))))]
         if not top or os.path.realpath(repo) != os.path.realpath(top) or git("status", "--porcelain", "--", *f).stdout.strip() or any(git("ls-files", "--error-unmatch", "--", x).returncode for x in (os.path.join(HERE, "class2024.py"), os.path.join(HERE, "PLAN_2.md"), os.path.join(HERE, "lab.py"), *f[1:])): sys.exit("commit the plan, the code and the files they read first")
         require_final(os.path.join(a[2], "games.csv"), ()); h = hashlib.sha256(); [h.update(x.encode() + open(os.path.join(folder, x), "rb").read()) for x in sorted(os.listdir(folder)) if x.endswith(".csv")]
@@ -75,7 +75,7 @@ def main():
     if real:
         if book.dates[-1] < L.tuesday(2024, 18) + pd.Timedelta(days=364).to_pytimedelta(): sys.exit("the price files stop before a year after the class's last moment: bring them up to date")
         F, N = L.graded(L.said(five), book), one_class(locked(repo, 2024), five, book, 2024); say(f"REAL: class of 2024, {len(N)} moments, {N.id.nunique()} rookies priced in the first {L.TOP}; beside 2019-2023 ({len(F)} moments)"); verdict(N, F, say)
-        os.makedirs(os.path.dirname(OUT), exist_ok=True); open(OUT, "w").write("\n".join(out) + "\n"); return
+        return tell(OUT, out)
     # the check: 2023 written in the lock's form, read back through the same door, its line from 2019-2022
     with tempfile.TemporaryDirectory() as t:
         o = []

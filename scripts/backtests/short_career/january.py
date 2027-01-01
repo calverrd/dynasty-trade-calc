@@ -59,16 +59,17 @@ def main():
     if len(ARGS) != (3 if made else 1): sys.exit(__doc__)
     raw = ARGS[1 if made else 0]; sha = hashlib.sha256(open(LOCK, "rb").read()).hexdigest()
     if made != os.path.exists(os.path.join(raw, "PRACTICE.txt")): sys.exit("made-up data goes with --practice, and only that")
+    from season_final import require_final, tell
+    if made and os.path.realpath(ARGS[2]) == os.path.realpath(OUT): sys.exit("a practice printout doesn't go where the real one will")
     if sha not in open(os.path.join(HERE, "PLAN.md"), encoding="utf-8").read(): sys.exit("the lock isn't the one the plan filed")
     Q = pd.read_csv(LOCK)
     if made: odds = [c for c in Q if c[0] in "sr" and c[1:] in [*map(str, MARKS), "pts"]] + ["short_site", "short_right"]; Q[odds] = Q[odds].sample(frac=1, random_state=1).values
     else:
-        from season_final import require_final
         require_final(os.path.join(raw, "games.csv"), ("nfl_week|stats",))
         if os.path.exists(OUT): sys.exit("out/january.txt is there: the read is made once")
         for f in ("january.py", "PLAN.md", "out/locked_2024_both.csv"):
             if subprocess.run(["git", "diff", "--quiet", "HEAD", "--", f], cwd=HERE).returncode or subprocess.run(["git", "ls-files", "--error-unmatch", f], cwd=HERE, capture_output=True).returncode: sys.exit(f"{f} isn't committed")
-    out, _ = read(Q, results(raw, Q)); out = [f"J107 on the class of {CLASS}, once. Lock sha256 {sha[:12]}" + (". PRACTICE: made-up results, odds dealt to other men" if made else "")] + out; print("\n".join(out)); open(ARGS[2] if made else OUT, "w").write("\n".join(out) + "\n")
+    out, _ = read(Q, results(raw, Q)); out = [f"J107 on the class of {CLASS}, once. Lock sha256 {sha[:12]}" + (". PRACTICE: made-up results, odds dealt to other men" if made else "")] + out; tell(ARGS[2] if made else OUT, out)
 
 
 if __name__ == "__main__": main()

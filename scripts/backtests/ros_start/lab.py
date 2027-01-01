@@ -74,9 +74,9 @@ def ready():
 
 def main():
     if len(sys.argv) != 4 or sys.argv[3] not in ("--trial", "--real"): sys.exit(__doc__)
-    raw, out, trial = sys.argv[1], sys.argv[2], sys.argv[3] == "--trial"; t0 = time.time(); L = []; say = lambda s: (print(s, flush=True), L.append(s)); last = 2025 if trial else 2026; os.makedirs(out, exist_ok=True)     # it is written to after a quarter of an hour of fits
+    raw, out, trial = sys.argv[1], sys.argv[2], sys.argv[3] == "--trial"; t0 = time.time(); L = []; say = lambda s: (L.append(s), trial and print(s, flush=True)); last = 2025 if trial else 2026; os.makedirs(out, exist_ok=True)     # it is written to after a quarter of an hour of fits
     if not trial:
-        from season_final import require_final; from stamp import stamp
+        from season_final import require_final, tell; from stamp import stamp
         if os.path.exists(TXT): sys.exit("out/run.txt is there already: this runs once")
         require_final(f"{raw}/games.csv", ("stats", "ep"))      # every game has its score, and stats_2026.csv and ep_2026.csv have both teams of every one of them
         (ready() and sys.exit(ready())); say(stamp(os.path.join(HERE, "lab.py")))
@@ -88,7 +88,7 @@ def main():
         for a, S, b in ex.map(season, sorted(J, key=lambda j: -j[2])): B[a][S] = b; print(f"  {a} {S}: {len(b)} rows", flush=True)
     R = {a: finish(b) for a, b in B.items()}
     for a in R: R[a].to_pickle(os.path.join(out, f"{'trial' if trial else 'real'}_{a}.pkl"))
-    compare(R["2016"], R["2011"], say); say(f"({time.time() - t0:.0f} seconds)"); f = os.path.join(out, "trial.txt") if trial else TXT; os.makedirs(os.path.dirname(f), exist_ok=True); open(f, "w").write("\n".join(L) + "\n")
+    compare(R["2016"], R["2011"], say); say(f"({time.time() - t0:.0f} seconds)"); f = os.path.join(out, "trial.txt") if trial else TXT; (open(f, "w").write("\n".join(L) + "\n") if trial else tell(f, L))
 
 
 if __name__ == "__main__": main()
