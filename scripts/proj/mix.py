@@ -7,7 +7,8 @@ Why (scripts/backtests/stack_lab/PLAN.md): the page mixed ours and Sleeper with 
 (-0.51 to -0.12), pairs 56.8% against 56.2% (the pair counts differ because each comparison sets its own tiers).
 
   today    = Sleeper + BLEND x (ours - Sleeper)                                       (build_proj.py; Sleeper alone where we have no number)
-  mixed    = today + WE x (consensus points - today)                                  (NUMBERS N177; = today for a player with no rank, and for
+  mixed    = today + WE x (consensus points - today)                                  (NUMBERS N177; = today for a player with no rank or that we
+                                                                                        don't project ourselves (check 39), and for
                                                                                         everyone in a run with no ranks;
                                                                                         consensus points = a curve on his position rank)
   shown    = mixed + (ridge + boosting) / 2, both fit to what "mixed" missed           (NUMBERS N176; only where we have a number of ours)
@@ -175,8 +176,10 @@ def shown(test, lines, ranks, model, blend):
     D["oursf"] = D.proj.where(has, D.sl)
     D["gap"], D["has_ours"] = D.oursf - D.sl, has.astype(float)
     D["today"] = D.sl + D.pos.map(blend).astype(float) * D.gap
-    D["ecr"] = [ranks.get(s, (np.nan, np.nan))[0] for s in D.index]
-    D["ecr_sd"] = [ranks.get(s, (np.nan, np.nan))[1] for s in D.index]
+    # (Jan 1 2027, Fable's check 39) only a man we project ourselves hears his rank. Anyone else keeps Sleeper's number, so nothing
+    # the site saves rests on his rank alone: about 9 men a week, 0.4 points away on average (2022-2025: they missed by 4.31 with the rank, root mean squared, and by 4.36 without; NUMBERS N237)
+    D["ecr"] = [ranks.get(s, (np.nan, np.nan))[0] if h else np.nan for s, h in zip(D.index, has)]
+    D["ecr_sd"] = [ranks.get(s, (np.nan, np.nan))[1] if h else np.nan for s, h in zip(D.index, has)]
     D["ep"] = [consensus_points(model, p, e) for p, e in zip(D.pos, D.ecr)]
     D["epgap"] = D.ep - D.sl
     D["mixed"] = (D.today + model["we"] * (D.ep - D.today)).fillna(D.today)

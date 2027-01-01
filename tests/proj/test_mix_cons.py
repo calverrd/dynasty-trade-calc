@@ -301,9 +301,32 @@ class NothingGivesARankAway(unittest.TestCase):
         feed = [{"player_id": str(i), "team": "AAA", "stats": {"pts_ppr": float(sl[i])}, "player": {"position": "WR"}} for i in range(n)]
         (D, info), a = quiet(ns["build_mix"], t, feed, None, ids, 2026, 17, {"AAA"}, team=True); self.assertEqual(info["ranked"], n, a)
         # an older run in this week's log, from before the change: put right when the next run adds to it
-        os.makedirs(os.path.join(d, "projlog")); open(os.path.join(d, "projlog", "2026-w17.json"), "w").write(json.dumps({"season": 2026, "week": 17, "blend": {}, "fields": [], "snaps": [{"run": "b0", "p": {str(i): [None] * 8 + [1.0, 20 - ecr[i] / 9, 1.0] for i in range(n)}}]}))
+        os.makedirs(os.path.join(d, "projlog")); open(os.path.join(d, "projlog", "2026-w17.json"), "w").write(json.dumps({"season": 2026, "week": 17, "blend": {}, "fields": [], "snaps": [{"run": "b0", "p": {str(i): [1.0] + [None] * 7 + [1.0, 20 - ecr[i] / 9, 1.0] for i in range(n)}}]}))
         _, b = quiet(ns["snapshot"], {"season": 2026, "week": 17, "built": "b1", "teams": ["AAA"], "blend": {}, "p": {str(i): [float(ours[i])] for i in range(n)}, "mix": info}, None, feed, D)
         return ecr, got, a + b
+
+    def test_a_man_we_dont_project_keeps_sleepers_number(self):
+        """(Fable's check 39) nothing saved may rest on his rank alone. Ten men, the last five without our number."""
+        need = [c for c in MX.load_model(MX.MODEL_TEAM_CONS)["features"] if c not in MX.OWN]; rng = np.random.default_rng(3); ids = [str(i) for i in range(10)]
+        t = pd.DataFrame({c: rng.uniform(0, 5, 5) for c in need}).assign(sleeper_id=ids[:5], position="WR", proj=[9.0, 8, 7, 6, 5]); feed = [{"player_id": i, "team": "AAA", "stats": {"pts_ppr": 7.0}, "player": {"position": "WR"}} for i in ids]
+        see = lambda src: [src({i: (r, 2.0) for i, r in zip(ids, q)}) for q in ([3, 9, 20, 31, 44, 5, 12, 18, 40, 70], [70, 40, 18, 12, 5, 44, 31, 20, 9, 3])]
+        def run(ranks): D = MX.shown(t, MX.sleeper_lines(feed), ranks, MX.load_model(MX.MODEL_TEAM_CONS), BLEND).set_index("sid"); return D.loc[ids]
+        a, b = see(run); self.assertEqual(a.shown[5:].tolist(), [7.0] * 5); self.assertEqual(b.shown[5:].tolist(), [7.0] * 5); self.assertTrue(a.consensus[5:].isna().all()); self.assertEqual(a.consensus.notna().sum(), 5)
+        self.assertGreater((a.shown[:5] - b.shown[:5]).abs().min(), .05)      # the men we project still hear theirs
+
+    def test_an_older_row_of_such_a_man_is_put_right(self):
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "projlog")); f = os.path.join(d, "projlog", "2026-w17.json"); open(f, "w").write(json.dumps({"season": 2026, "week": 17, "blend": {}, "fields": [], "snaps": [{"run": "b0", "p": {"1": [None] + [5.0] * 7 + [6.4, 1, 5.0], "2": [4.0] + [5.0] * 7 + [6.4, 1, 5.2], "3": [None] + [5.0] * 7 + [5.0, None, 5.0]}}]}))
+            keep = [x for x in ast.parse(SRC).body if isinstance(x, ast.FunctionDef) and x.name in ("snapshot", "write_json_atomic")]; ns = {"pd": pd, "np": np, "os": os, "json": json, "tempfile": tempfile, "OUT": os.path.join(d, "proj.json"), "TEAM_FIX": {}, "BLEND": BLEND, "SL_STATUS_SID": {}, "FIRST_TRAIN": 2013, "QB6": {}}
+            exec(compile(ast.Module(keep, []), "build", "exec"), ns); quiet(ns["snapshot"], {"season": 2026, "week": 17, "built": "b1", "teams": [], "blend": {}, "p": {}}, None, [], None)
+            p = json.load(open(f))["snaps"][0]["p"]; self.assertEqual([p[k][8:] for k in "123"], [[5.0, None, 5.0], [6.4, 1, 5.2], [5.0, None, 5.0]])
+
+    def test_no_saved_row_gives_one_back(self):
+        """the files as they are: nobody without our own number is marked as ranked, or moved off Sleeper's number by this week's file"""
+        import glob; bad = []; proj = json.load(open(os.path.join(ROOT, "data/proj.json")))
+        for f in glob.glob(os.path.join(ROOT, "data/projlog/*-w??.json")):
+            for sn in json.load(open(f))["snaps"]: bad += [(os.path.basename(f), sn["run"], i) for i, r in sn["p"].items() if len(r) > 9 and r[9] is not None and r[0] is None]
+        bad += [i for i, v in (proj.get("m") or {}).items() if v and i not in proj["p"] and i not in ((proj.get("mix") or {}).get("missed") or [])]; self.assertEqual(bad, [])
 
     def give_away(self, d, ecr, said):
         bad = [f"{e} in the log" for e in ecr if str(e) in said]; n = len(ecr); place = ecr.argsort().argsort()

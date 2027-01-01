@@ -904,6 +904,8 @@ def snapshot(doc, todo, sl=None, mx=None):
         for r in sn["p"].values():
             if len(r) > 9 and r[9] is not None:
                 r[9] = 1
+                if r[0] is None:   # (check 39) nor with Sleeper's number beside it: a man we don't project ourselves gets the number without the ranks, as he does from this day on (mix.shown)
+                    r[8], r[9] = (r[10] if len(r) > 10 else None), None
     # (Dec 20, Fable review 5) which model made this run: its training window (N1) and commit; (Dec 28) and which fitted mix, so January can
     # grade the Dec 22, Dec 24 and Dec 28 versions apart (the live scorecard counts them as one "New mix")
     model = {"first_train": FIRST_TRAIN, "sha": (os.environ.get("GITHUB_SHA") or "")[:7] or None, "mix": (doc.get("mix") or {}).get("form")}
