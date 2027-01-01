@@ -1,0 +1,24 @@
+stamp: plan next_number/PLAN.md sha256 d3ff6a46ef28, commit 2479b037 at 2027-01-01T02:38:03-06:00; script sha256 96b64cabadb3; run started 2027-01-01T02:38:04-06:00
+look A, graded men with a projection, and on file that season at all: 2018 73 81; 2019 84 92; 2020 87 98; 2021 87 98; 2022 89 100; 2023 91 100; 2024 92 100; 2025 90 100
+look B, graded men with a projection, and on file that season at all: 2018 75 81; 2019 87 92; 2020 89 98; 2021 90 98; 2022 91 100; 2023 93 100; 2024 94 100; 2025 92 100
+a projection on file: look A 75 in 100 rows, look B 78
+
+Look A, known on Tuesday: the projection for the game just played: 8064 rows of 609 men, 2019-2025, each season by weights from earlier ones; the number moves for 89 in 100
+  miss, PPR points a team game: today 4.034, with it 3.953, -0.081 [97.5% -0.117, -0.046] | by season 2019 -0.144 2020 -0.149 2021 +0.035 2022 -0.117 2023 -0.083 2024 -0.055 2025 -0.049
+  from the seven seasons alone (95%): -0.081 [-0.140, -0.021]
+  by position: QB -0.080 [-0.174, +0.004]; RB -0.062 [-0.120, -0.004]; TE -0.107 [-0.258, +0.016]; WR -0.086 [-0.128, -0.041]
+  squared error of points in the games he played -1.00 | close calls (within 3 points) right: 59.59 -> 60.56 in 100 of 108445
+  weight on the projection, 2025's fit: QB 0.50, RB 0.34, WR 0.41, TE 0.57
+  by weeks played: 4 -0.096 6 -0.062 8 -0.073 10 -0.078 12 -0.100 14 -0.075
+  (a) lower by 1% and its range under 0: True | (b) 6 of 7 seasons: True | (c) games played: True | (d) no position shown worse: True | (e) against a constant alone (-0.007 by itself): -0.073 [-0.108, -0.043]: True -> PASSES
+
+Look B, known by Sunday: the projection for the coming game, graded on the weeks after it: 8064 rows of 609 men, 2019-2025, each season by weights from earlier ones; the number moves for 91 in 100
+  miss, PPR points a team game: today 4.311, with it 4.214, -0.096 [97.5% -0.140, -0.056] | by season 2019 -0.163 2020 -0.114 2021 +0.009 2022 -0.134 2023 -0.093 2024 -0.086 2025 -0.094
+  from the seven seasons alone (95%): -0.096 [-0.146, -0.047]
+  by position: QB -0.065 [-0.162, +0.025]; RB -0.106 [-0.182, -0.036]; TE -0.132 [-0.308, +0.001]; WR -0.086 [-0.132, -0.035]
+  squared error of points in the games he played -1.46 | close calls (within 3 points) right: 58.62 -> 60.12 in 100 of 107750
+  weight on the projection, 2025's fit: QB 0.51, RB 0.42, WR 0.46, TE 0.59
+  by weeks played: 4 -0.109 6 -0.092 8 -0.107 10 -0.092 12 -0.081 14 -0.096
+  (a) lower by 1% and its range under 0: True | (b) 6 of 7 seasons: True | (c) games played: True | (d) no position shown worse: True | (e) against a constant alone (-0.004 by itself): -0.092 [-0.133, -0.055]: True -> PASSES
+
+Reading, no verdict: look A's weights on the coming game's projection, weeks after it: -0.090 [-0.131, -0.053], 6 of 7

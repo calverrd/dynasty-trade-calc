@@ -29,3 +29,21 @@ Filed Jan 1 2027 with its code, before any real projection is put beside these r
 **Amendment 1 (Jan 1 2027, before any result; the first start stopped at its own guard and showed nothing).** The guard asked for a projection on 80 in 100 of all rows. Only 54 (2018) to 81 have one, for two reasons, counted without reading a result. Men who were hurt have none, and keep today's number: as meant. And Sleeper's archive has lost men who later retired: of the graded men 81 in 100 are in it at all in 2018 and 92 in 2019, then 98 to 100. So "has a projection" says a little about how long a career went on, and a man who lasted may also have beaten his number that year. A constant learned from such men could look like a gain with no projection in it.
 - The guard now asks it of the graded men: 70 in 100 with a projection, and from 2019 on 90 in 100 in the file at all.
 - **Rule (e), added:** the same men's number moved by a constant alone is the control, and the look has to beat it too, its 97.5% range under 0. (a) to (d) stand as filed, so this can only make a pass harder.
+
+**Result (one run, Jan 1 2027, 2:38 am; out/run.txt): both looks pass all five rules.** Points a team game left, 2019-2025, 8,064 rows of 609 men.
+
+| Look | Miss today | With the projection | Change [97.5%] | Seasons lower | Against the constant alone |
+|---|---|---|---|---|---|
+| A, Tuesday | 4.034 | 3.953 | -0.081 [-0.117, -0.046] | 6 of 7 | -0.073 [-0.108, -0.043] |
+| B, Sunday | 4.311 | 4.214 | -0.096 [-0.140, -0.056] | 6 of 7 | -0.092 [-0.133, -0.055] |
+
+About 2% closer. Two men with numbers within 3 points are in the right order 60.56 times in 100, 59.59 before (look A). The line leans a third to a half of the way to the projection (2025's fit: QB 0.50, RB 0.34, WR 0.41, TE 0.57).
+
+Against it:
+- **The size isn't steady.** 2021 went the wrong way (+0.035) and the last two seasons are the smallest of the rest (-0.055, -0.049). From the seven seasons alone look A's range is [-0.140, -0.021].
+- By itself a quarterback's and a tight end's gain isn't shown in look A; RB and WR are.
+- The page also counts the day's injury tag, which both sides here leave out. Whether the gain holds with the tags in is J142's first line.
+- The bottom reading (look A's weights on the coming game's projection, weeks after it: -0.090 [-0.131, -0.053]) says the page may use his newest number, as filed.
+
+**Amendment 2 (Jan 1 2027, 2026 not loaded): January's exam.** Look A once on 2026, by weights from 2018-2025, before J83 or the refit touches the model: `prep.py --jan`, then `lab.py --jan` -> out/jan.txt. **Pass: the miss lower by 0.040 or more (half of what was seen) and the squared error in the games he played lower.** With seasons that differ as much as these seven did, a real gain passes 73 times in 100 and none at all 27 (86 and 14 if they only differ by who played). So a pass is a second good sign, not proof; a fail leaves the number as it is. Run on 2025 the exam gives the filed -0.049. Practised on a made-up 2026 (2025's files with the year changed); a missing week in Sleeper's file or the stats file, or thin projections, stops it before an answer.
+A pass: built into `build_ros.py` in spring, seen first in September's Week 4, the first week this number exists. Nothing on the page moves before that.
