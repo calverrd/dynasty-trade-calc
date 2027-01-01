@@ -2,9 +2,10 @@
 """The challenge's locked files (PLAN.md): what Prospects 2.0 and Rookies 2.0 said, on a date, about classes whose results aren't in, and what their rivals said. No result is read: only the name, class, pick, odds and projected points are copied.
 usage: python3 lock.py SITE DATE               locked_DATE.csv. A class already locked on real picks is never written again, so the file of draft night holds the class of 2027 alone, and only once that draft is whole
        python3 lock.py --adp CLASS FILE DATE   adp_DATE.csv: rookie-draft ADP of a class the lock had none for. FILE: shaped like data/rookie-adp.json (the class of 2027: that file, on June 1 2027)
-       python3 lock.py --check                 the files still have the hashes they were locked with"""
+       python3 lock.py --check                 the files still have the hashes they were locked with
+names.csv (class,pos,name,other,is): what a person has looked up when a name stops one of these files. "same": two spellings of one man; "two": two men who look alike"""
 import csv, hashlib, json, os, sys, unicodedata
-HERE = os.path.dirname(os.path.abspath(__file__)); POS = ("QB", "RB", "WR", "TE"); CLASSES = {"prospects": (2025, 2026, 2027), "rookies": (2025, 2026)}; sha = lambda p: hashlib.sha256(open(p, "rb").read()).hexdigest()
+HERE = os.path.dirname(os.path.abspath(__file__)); POS = ("QB", "RB", "WR", "TE"); CLASSES = {"prospects": (2025, 2026, 2027), "rookies": (2025, 2026)}; ADP_DAYS = {2027: ("2027-06-01", "2027-06-07")}; sha = lambda p: hashlib.sha256(open(p, "rb").read()).hexdigest()
 
 
 def key(s):
@@ -12,6 +13,14 @@ def key(s):
     w = "".join(c if c.isalnum() else " " if c in " -" else "" for c in unicodedata.normalize("NFKD", str(s).lower())).split()
     while len(w) > 1 and w[-1] in ("jr", "sr", "ii", "iii", "iv", "v"): w.pop()
     return "".join(w)
+
+
+def looked_up(word, here=HERE):
+    """names.csv's pairs of that word, both ways round: (class, pos or "", name, other)"""
+    f = os.path.join(here, "names.csv")
+    if not os.path.exists(f): return set()
+    R = list(csv.DictReader(open(f))); assert all(r["is"] in ("same", "two") and r["name"] and r["other"] for r in R), "names.csv: class,pos,name,other,is, and is says same or two"
+    return {(int(r["class"]), *q) for r in R if r["is"] == word for q in ((key(r["name"]), key(r["other"])), (key(r["other"]), key(r["name"])))}
 
 
 def listed(here=HERE):
@@ -35,6 +44,16 @@ def whole(site, c):
     return int(d.get("season") or 0) == c and bool(d["whole"] if "whole" in d else any((v or {}).get("rd", 0) >= 7 for v in (d.get("picks") or {}).values()))
 
 
+def put_in(site, c, rows, here=HERE):
+    """(Fable, Jan 1 2027) the draft being whole doesn't say the page has it: December's expected picks would have been locked as real ones. Every man of that class has to stand in the page's file as the draft's own list has him: his round filled in, his name and position at that pick"""
+    if c <= 2026: return
+    at = {v["pick"]: k for k, v in json.load(open(os.path.join(site, "draft_latest.json")))["picks"].items()}; same = looked_up("same", here); bad = []
+    for p, n, pick, rd in rows:
+        who, _, pos = at.get(pick, "nobody|").partition("|")
+        if rd is None or pos != p or key(who) != key(n) and (c, key(n), key(who)) not in same: bad.append(f"{n} {p} at {pick} (the draft's list: {who} {pos})")
+    if bad: sys.exit(f"the page's file doesn't have the draft's picks yet for {len(bad)} of {len(rows)} men of {c}: {'; '.join(bad[:4])}. Run the refresh job first; if it is a spelling, add it to names.csv as the same man")
+
+
 def lock(site, day, here=HERE):
     done = set()
     if os.path.exists(os.path.join(here, "locked.sha256")):
@@ -44,6 +63,8 @@ def lock(site, day, here=HERE):
     adp = {(c, k, n): x for c, v in A["classes"].items() for k in ("one", "sf", "oneqb") if k in v for n, _, x, *_ in v[k]["p"]}
     for what, D in (("prospects", P), ("rookies", R)):
         assert D["held"] in ([2024], [])          # the class of 2024 has its own locked files and its own exam in January
+        for c in CLASSES[what]:
+            if whole(site, c) and (what, c, "real") not in done: put_in(site, c, [(p, r[0], r[2], r[3]) for p in POS for r in D["pos"][p]["rows"] if r[1] == c], here)
         for p in POS:
             d = D["pos"][p]; i = {k: j for j, k in enumerate(d["fields"])}; odds = i["b6" if what == "prospects" else "m"]; pts = i["pb" if what == "prospects" else "p"]
             for r in d["rows"]:
@@ -57,9 +78,9 @@ def lock(site, day, here=HERE):
 
 
 def adp(c, path, day, here=HERE):
-    v = json.load(open(path))["classes"][str(c)]; L = {}; who = {}
+    assert c in ADP_DAYS, f"no day was named for the ADP of {c}"; d = json.load(open(path)); v = d["classes"][str(c)]; L = {}; who = {}; a, b = ADP_DAYS[c]; assert a <= str(d.get("built"))[:10] <= b, f"the ADP of {c} is the one of {a} (up to {b} if the job was late), and this file was built {str(d.get('built'))[:10]}"
     for f in listed(here):
-        if f.startswith("adp_"): assert str(c) not in {r["class"] for r in csv.DictReader(open(os.path.join(here, f)))}, f"{c} has its ADP already ({f})"
+        if f.startswith(("adp_", "locked_")): assert not any(r["class"] == str(c) and (r["adp_one_qb"] or r["adp_superflex"]) for r in csv.DictReader(open(os.path.join(here, f)))), f"{c} has its ADP already ({f})"
         if f.startswith("locked_"): [who.__setitem__((r["pos"], key(r["name"])), r["name"]) for r in csv.DictReader(open(os.path.join(here, f))) if r["class"] == str(c)]
     for k, j in (("oneqb", 0), ("sf", 1)):
         for n, p, x, *_ in v.get(k, {"p": []})["p"]:

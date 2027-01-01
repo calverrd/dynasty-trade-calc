@@ -1,0 +1,30 @@
+stamp: plan more_classes/PLAN.md sha256 7a62f11fd576, commit 4d71c696 at 2026-12-31T22:34:23-06:00, EDITED SINCE THAT COMMIT; script sha256 87b7083b00af (not committed as run); run started 2026-12-31T22:37:14-06:00
+Rookies 2.0 at the end of the rookie year, classes 2011-2022; 939 men, 10 random halves a class; error = log loss over the six marks, 0.2166 with all the other classes
+  all four   50% of the classes: error +0.0059 against all of them [95% +0.0041, +0.0078]
+  all four   75% of the classes: error +0.0027 against all of them [95% +0.0012, +0.0042]
+  WR         50% of the classes: error +0.0022 against all of them [95% +0.0009, +0.0036]
+  WR         75% of the classes: error +0.0007 against all of them [95% -0.0001, +0.0014]
+  RB         50% of the classes: error +0.0052 against all of them [95% +0.0018, +0.0086]
+  RB         75% of the classes: error +0.0048 against all of them [95% +0.0016, +0.0082]
+  TE         50% of the classes: error +0.0069 against all of them [95% +0.0018, +0.0130]
+  TE         75% of the classes: error +0.0036 against all of them [95% +0.0002, +0.0074]
+  QB         50% of the classes: error +0.0160 against all of them [95% +0.0092, +0.0233]
+  QB         75% of the classes: error +0.0034 against all of them [95% -0.0018, +0.0080]
+  pairs in the right order, in 100: 50% 88.34, 75% 88.39, 100% 88.49
+
+
+# Prospects 2.0: the run with 3 halves a class, made to time it (mc.txt). The counted runs, with 20 and then 8 halves, were stopped by their time limits and printed nothing
+stamp: plan more_classes/PLAN.md sha256 6d08bad0131b, commit 4d71c696 at 2026-12-31T22:34:23-06:00; script sha256 b759910fc616; run started 2026-12-31T22:34:24-06:00
+Prospects 2.0, classes 2011-2023; 1019 men, 3 random halves a class; error = log loss over the six marks, 0.2256 with all the other classes
+  all four   50% of the classes: error +0.0078 against all of them [95% +0.0043, +0.0113]
+  all four   75% of the classes: error +0.0034 against all of them [95% +0.0012, +0.0058]
+  WR         50% of the classes: error +0.0050 against all of them [95% +0.0018, +0.0086]
+  WR         75% of the classes: error +0.0012 against all of them [95% +0.0002, +0.0023]
+  RB         50% of the classes: error +0.0095 against all of them [95% +0.0016, +0.0201]
+  RB         75% of the classes: error +0.0042 against all of them [95% -0.0006, +0.0103]
+  TE         50% of the classes: error +0.0092 against all of them [95% +0.0051, +0.0138]
+  TE         75% of the classes: error +0.0013 against all of them [95% -0.0016, +0.0050]
+  QB         50% of the classes: error +0.0110 against all of them [95% -0.0002, +0.0230]
+  QB         75% of the classes: error +0.0106 against all of them [95% +0.0031, +0.0170]
+  pairs in the right order, in 100: 50% 85.12, 75% 85.06, 100% 85.09
+

@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """The challenge's counts, written before any result (PLAN.md, "The counts, whole"). Every choice is made here, so nobody makes one in 2028.
-usage: python3 -W ignore score.py RESULTS.csv [OTHER.csv]   the counts, on every file in locked.sha256 (it stops when one was touched). RESULTS: model,class,pos,name,pick,result, every drafted man of a class that is over, 0 for one who never had a season. OTHER: guide A's own file (ver,yr,pos,name,score), private, one of OTHERS below
+usage: python3 -W ignore score.py RESULTS.csv [OTHER.csv]   the counts, on every file in locked.sha256 (it stops when one was touched). RESULTS: model,class,pos,name,pick,result,through: every drafted man of a class that is over, 0 for one who never had a season; through: the last NFL season in the result. OTHER: guide A's own file (ver,yr,pos,name,score), private, one of OTHERS below
        python3 -W ignore score.py --rivals SITE DATE        rivals_DATE.csv: each locked man's odds from his draft slot alone, and a rookie's points a game so far. Reads no result of a class after 2023
        python3 -W ignore score.py --plain SITE DATE         plain_DATE.csv: a locked rookie's odds from two numbers, his draft slot and his points a game so far. Reads no result of a class after 2022
        python3 -W ignore score.py --selftest"""
-import csv, hashlib, json, os, sys
+import csv, datetime, hashlib, json, os, sys
 import numpy as np, pandas as pd
 HERE = os.path.dirname(os.path.abspath(__file__)); BT = os.path.dirname(HERE); ARGS, sys.argv = sys.argv[1:], sys.argv[:1]; sys.path.insert(0, HERE); import lock; key = lock.key
 POS = ("QB", "RB", "WR", "TE"); MARKS = {"QB": range(16, 27, 2), "RB": range(10, 21, 2), "WR": range(10, 21, 2), "TE": range(8, 19, 2)}; M6, S6, P6 = ([f"{w}{j}" for j in range(1, 7)] for w in ("mark", "slot", "plain"))
 FLOOR, DRAWS, SEED, WHOLE = .5, 4000, 11, {"prospects": 3, "rookies": 2}      # N327: odds read between 0.5% and 99.5% (the pages round down, so "0%" means under 1%); draws of the range; classes before anybody says "better"
 OTHERS = {"c77241d0b18cd692"}      # sha256 (first 16) of the lists guide A's side may be read from: its scores for the classes of 2025 and 2026, as they stood on Dec 31 2026. A later list is added here before its class has played a game
-J = ["model", "class", "pos"]
+J = ["model", "class", "pos"]; LAST = {"prospects": 2, "rookies": 3}      # seasons after his draft year that the result runs to (Years 1-3, Years 2-4)
 
 
 def share(score, real, n=None):
@@ -41,27 +41,34 @@ def files(here=HERE):
     L = add(L, pd.concat(read("rivals")), [*S6, "ppg"]); L = add(L, pd.concat(read("plain")), P6); rook = L.model == "rookies"
     assert L.slot1.notna().all(), f"no slot odds for {list(L[L.slot1.isna()].name[:5])}: run --rivals after every lock"; assert L[rook].plain1.notna().all(), "a locked rookie without his two-number odds: run --plain"
     for A in read("adp"):
+        two = set(A["class"]) & set(L[L.adp_one_qb.notna() | L.adp_superflex.notna()]["class"]); assert not two, f"a second ADP for {two}: a class has one, the first that was locked"
         L = L.merge(A[["class", "pos", "name", "adp_one_qb", "adp_superflex"]], on=["class", "pos", "name"], how="left", suffixes=("", "_x"), validate="m:1")
         for c in ("adp_one_qb", "adp_superflex"): L[c] = L[c].fillna(L.pop(c + "_x"))
     return L
 
 
-def results(path):
-    Z = pd.read_csv(path); assert list(Z.columns[:6]) == [*J, "name", "pick", "result"], "RESULTS: model,class,pos,name,pick,result"; Z["nk"] = Z.name.map(key); b = Z[~Z.result.between(0, 40)]
+def results(path, today=None):
+    Z = pd.read_csv(path); assert list(Z.columns[:7]) == [*J, "name", "pick", "result", "through"], "RESULTS: model,class,pos,name,pick,result,through"; Z["nk"] = Z.name.map(key); b = Z[~Z.result.between(0, 40)]; today = today or datetime.date.today()
+    for m, c, s in Z[["model", "class", "through"]].drop_duplicates().itertuples(index=False): want = c + LAST[m]; assert s == want, f"{m} {c} is scored on results through the season of {want}, and RESULTS says {s}"; assert today >= datetime.date(want + 1, 1, 12), f"the season of {want} isn't over on {today}: {m} {c} can't be scored"
+    for c, q in Z.groupby("class"):
+        w = q.pivot_table(index=["pos", "pick"], columns="model", values="result", aggfunc="first").dropna()
+        assert w.shape[1] < 2 or (w.prospects > 0).sum() < 5 or not np.allclose(w.prospects, w.rookies), f"class {c}: Rookies' results are Prospects' to the last man. Prospects counts Years 1 to 3, Rookies Years 2 to 4"
     assert not len(b), f"a result that is blank or isn't points a game: {list(b.name[:5])} (a drafted man who never had a season is 0)"
     for by in ([*J, "nk"], ["model", "class", "pick"]): d = Z[Z.duplicated(by, keep=False)]; assert not len(d), f"twice in RESULTS: {sorted(set(d.name))[:5]}"
     return Z
 
 
-def book(path, other=None, here=HERE, known=OTHERS):
+def book(path, other=None, here=HERE, known=OTHERS, today=None):
     """(the men to count, the men of the December list nobody drafted). Anybody who can't be placed stops it"""
-    L = files(here); Z = results(path); over = {tuple(x) for x in Z[["model", "class"]].drop_duplicates().values}; L = L[[(m, c) in over for m, c in zip(L.model, L["class"])]].copy(); L["nk"] = L.name.map(key); real = L.pick_is == "real"
+    L = files(here); Z = results(path, today); same, apart = (lock.looked_up(w, here) for w in ("same", "two")); over = {tuple(x) for x in Z[["model", "class"]].drop_duplicates().values}; L = L[[(m, c) in over for m, c in zip(L.model, L["class"])]].copy(); L["nk"] = L.name.map(key); real = L.pick_is == "real"
     for m, c in sorted(over): assert ((L.model == m) & (L["class"] == c) & real).any(), f"{m} {c} has results and no lock on its real picks: nothing can be said of a class from its December list alone"
     a = L[real].merge(Z[[*J, "pick", "nk", "result"]].rename(columns={"nk": "zk"}), on=[*J, "pick"], how="left"); b = a[a.result.isna()]; assert not len(b), f"drafted and not in RESULTS: {list(b.name[:5])}"
-    b = a[a.nk != a.zk]; assert not len(b), f"another name at that pick: {[(x.name, x.zk) for x in b.itertuples(index=False)][:5]}"; b = len(Z) - len(a); assert b == 0, f"{b} men in RESULTS who were never locked"
-    e = L[~real].merge(Z[[*J, "nk", "result"]], on=[*J, "nk"], how="left"); gone = e[e.result.isna()]; free = Z[~Z.nk.isin(set(e.nk))]
-    near = [(g.name, z.name) for g in gone.itertuples(index=False) for z in Z[(Z.model == g.model) & (Z["class"] == g[1])].itertuples(index=False) if z.nk == g.nk or (z.nk in set(free.nk) and key(z.name.split()[-1]) == key(g.name.split()[-1]))]
-    assert not near, f"December's list and RESULTS may mean the same man, by another spelling or position: {near[:5]}. Write him in RESULTS as he was locked, or, if they are two men, give RESULTS' one his full name"
+    b = a[np.array([x != y and (c, x, y) not in same for c, x, y in zip(a["class"], a.nk, a.zk)], bool)]; assert not len(b), f"another name at that pick: {[(x.name, x.zk) for x in b.itertuples(index=False)][:5]}"; b = len(Z) - len(a); assert b == 0, f"{b} men in RESULTS who were never locked"
+    e = L[~real].copy(); z = Z[["model", "class", "nk", "pos"]].drop_duplicates(["model", "class", "nk"]).set_index(["model", "class", "nk"]).pos.to_dict(); e["nk"] = [n if (m, c, n) in z else next((o for (k, x, o) in sorted(same) if k == c and x == n and (m, c, o) in z), n) for m, c, n in zip(e.model, e["class"], e.nk)]
+    at2 = e[np.array([((m, c, n) in z and z[m, c, n] != p and (c, n, n) not in apart and any(k == c and x == n for k, x, _ in same)) for m, c, n, p in zip(e.model, e["class"], e.nk, e.pos)], bool)]; e = e.drop(at2.index); [print(f"drafted at another position, left out of December's list: {n}") for n in at2.name]      # names.csv says he is the same man: a pair is made inside one position, so he has none there
+    e = e.merge(Z[[*J, "nk", "result"]], on=[*J, "nk"], how="left"); gone = e[e.result.isna()]; free = Z[~Z.nk.isin(set(e.nk))]
+    near = [(g.name, z.name) for g in gone.itertuples(index=False) for z in Z[(Z.model == g.model) & (Z["class"] == g[1])].itertuples(index=False) if z.nk == g.nk or (z.nk in set(free.nk) and key(z.name.split()[-1]) == key(g.name.split()[-1])) if (g[1], g.nk, z.nk) not in apart]
+    assert not near, f"December's list and RESULTS may mean the same man, by another spelling or position: {near[:5]}. Look him up and say so in names.csv (is: same, or two)"
     T = pd.concat([a.drop(columns="zk"), e[e.result.notna()]], ignore_index=True)
     if other:
         assert lock.sha(other)[:16] in known, "that list isn't one named before the class played (OTHERS)"; O = pd.read_csv(other); O = O[O.ver == O.yr].rename(columns={"yr": "class"}).assign(model="prospects", nk=lambda d: d.name.map(key)); q = O[O["class"].isin(T["class"])]
@@ -89,10 +96,10 @@ def told(T, gone):
     return out
 
 
-def learn(p):
-    """the men and results ours was fit on: Prospects 2011-2023, Rookies 2011-2022"""
+def learn(p, last=2023, held=()):
+    """the men and results ours was fit on: Prospects 2011 to last without the held classes, Rookies 2011-2022"""
     sys.path[:0] = [os.path.join(BT, d) for d in ("b2s_forms", "rookies_v2", "prospects_v3")]; import live_on_b2s as LB, grade as G; from nextup import future
-    D = LB.frame(p)[0]; D = D[D.yr.between(2011, 2023)]; R, _ = G.load(p); R = R.merge(D[["yr", "pick"]], on=["yr", "pick"]); know = future(p, R)[1]; ok = ~np.isnan(know); return D, R[ok], know[ok]
+    D = LB.frame(p)[0]; D = D[D.yr.between(2011, last) & ~D.yr.isin(list(held))]; R, _ = G.load(p); R = R.merge(D[["yr", "pick"]], on=["yr", "pick"]); know = future(p, R)[1]; ok = ~np.isnan(know); return D, R[ok], know[ok]
 
 
 def ladder(X, y, Z, p):
@@ -113,9 +120,9 @@ def unlocked(what):
 
 
 def rivals(site, day):
-    pg, _ = so_far(site); out = []; L = unlocked("rivals"); assert len(L), "every locked man has his slot's odds"
+    pg, _ = so_far(site); out = []; L = unlocked("rivals"); assert len(L), "every locked man has his slot's odds"; page = json.load(open(os.path.join(site, "data", "prospects-beta.json")))      # done, held: the classes the page's own fit has learned from, so the slot has as many as ours (Fable: they were typed in, and draft night's fit has 2024 in it)
     for p in POS:
-        D, R, know = learn(p)
+        D, R, know = learn(p, page["done"], page["held"])
         for m, pick, y in (("prospects", D.pick.values, D.best_two.values), ("rookies", R.pick.values, know)):
             q = L[(L.model == m) & (L.pos == p)]
             if not len(q): continue
@@ -138,5 +145,6 @@ def plain(site, day):
 if __name__ == "__main__":
     if ARGS[:1] in (["--rivals"], ["--plain"]) and len(ARGS) == 3: (rivals if ARGS[0] == "--rivals" else plain)(*ARGS[1:])
     elif ARGS == ["--selftest"]: import selftest; selftest.main()
-    elif len(ARGS) in (1, 2) and not ARGS[0].startswith("-"): print("\n".join(told(*book(*ARGS))))
+    elif len(ARGS) in (1, 2) and not ARGS[0].startswith("-"):
+        T = book(*ARGS); print("read: " + "; ".join(f"{os.path.basename(f)} {lock.sha(f)[:16]}" for f in [*ARGS, *(os.path.join(HERE, x) for x in lock.listed()), *([os.path.join(HERE, "names.csv")] if os.path.exists(os.path.join(HERE, "names.csv")) else [])])); print("\n".join(told(*T)))
     else: sys.exit(__doc__)
