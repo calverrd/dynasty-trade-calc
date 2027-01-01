@@ -11,6 +11,20 @@
 
 ## Handoff Log
 
+- **Jan 1, 2:05 AM, builder (Opus 5.6): the owner's challenge, second half (`switch-two` to 8b7cd424; all of it held; nothing on the site changes before Week 18 ends).**
+  | | Result | Fable |
+  |---|---|---|
+  | Our number against what hundreds of public leagues started (`crowd_starts/VERSUS.md`), Weeks 1 to 14 of 2022-2025 | the two differ on 4 pairs in 100; there ours is right 52.7 in 100 [50.5, 55.0]; over every pair managers lean on they are level (66.3 and 66.1). A first count said 54.3 with left-over Week 18 lineups in it: not to be quoted | READY, told with its size |
+  | J139, those leagues' start shares as one more weekly source | no pass: -0.032 [-0.090, +0.027] | READY |
+  | Rookies 2.0 against a plain sheet of draft slot and points a game (`scoreboard/two.txt`, classes 2011-2022) | end of the rookie year 88.5 to 88.1, +0.35 [-0.39, +1.08]: not shown. So nearly all of the lead on draft order (81.8) is the rookie year itself | READY |
+  | The same after 4, 8 and 12 games | order +1.03 [+0.29, +1.87] after 4, +0.84 and +0.51 after 8 and 12 (not shown); its odds 3 to 4% closer at all three | being read |
+  | J140, the average of ours and that sheet | designed, not run: its trial finds a true effect 36 times in 100 | right call |
+  | Would more draft classes help (`more_classes/`) | the odds' size a little, the order not: half the classes order Rookies as well (88.3 to 88.5); Prospects on 3 halves only, the longer runs hit their time limits | being read |
+  | Boom or bust inside a season (`win_or_points/`) | doesn't carry over from game to game | READY |
+  **Our picks for the classes of 2025, 2026 and 2027 are locked with a date** (`challenge/`, 413 men, on GitHub since 12:38 am Jan 1), with every choice in the scoring made and three of Fable's reads mended. Rookies' headline rival is now the plain sheet. Only 2027 is a clean class.
+  **January's one-time tests** (`step-five` 84745e44, in `cuts-january` c24f2109 and `switch-two`): each files its answer before it shows it, runs once and refuses made-up results; seventeen of them now, held by `tests/proj/test_jan_labs.py`. J24's exam on 2026 (ESPN) is written and practised; its rule was changed before any of its data exists (Amendment 1: half the gain seen, no harm shown).
+  **The 2.0 switch, turned on in a copy:** check_moments 6,795 passed, check_shorter 96, check_scout_held 90, check_weeks and check_card clean but for the class of 2024, which is held back until January (clean on the January rehearsal). Turned off: nothing on the site differs but J130's points line.
+  Changed: `scripts/backtests/challenge/`, `crowd_starts/`, `scoreboard/`, `more_classes/`, `win_or_points/`, `rookie_two_numbers/`, `third_source/`, `middle_weekly/`, `season_final.py` and the labs that call it, `tests/proj/test_jan_labs.py`, `tests/site/check_tidy.mjs`, NUMBERS N325 to N328, JANUARY_PLAN steps 3, 4 and 8, REGISTER.
 - **Dec 31, 11:55 PM, builder (Opus 5.6): what went live at 8:42 pm, and what the checker read tonight.**
   **Live:** `first-cuts` and `shorter-pages` (1fb4393a; the owner's "Push when ready"): the 37 cuts that change no call, the shorter Schedule Edge, League, Scout, card and report. Fable's two reads were mended first (53808715, c0fafd3b), then Gemini's (2184aae5: a kicker's row had lost who has him; a tap on a name in the week's list could open the man under it) and its
   confirmation is in NOTES. **GitHub's check went red after it** for two Python checks that `quick.py` never ran and that read the old words; mended on `checks-catch-up` (f3bc343b, tests only). It waits for the owner's `push`.
