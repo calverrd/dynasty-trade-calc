@@ -61,6 +61,8 @@ Two more kept the same way (Dec 30 2026, JANUARY_PLAN step 0), because one Janua
   - "ranks": the experts' ranks in the number (NUMBERS N237). Players with a rank, the shown number beside the same number with the ranks off (field 11, logged since Dec 28).
   - "missed_practice": the point off a man who missed the last practice (N260). The men in the snapshot's "missed", the shown number beside the same number with the point back (its weather too).
     One cut to exactly 0 is left out: how much came off him isn't known.
+And a third, held with its source (Jan 1 2027, build_proj.ESPN_ON): "espn", every player of a run with ESPN's points in, the shown number beside the same number without them (field 13), and how many
+had a number there. "ranks" then grades field 13, not the shown number: with and without the ranks, ESPN out of both.
 
 Usage: python scripts/proj/scorecard.py RAW_DIR DATA_DIR   (RAW_DIR = build_proj.py's download folder)
 """
@@ -319,8 +321,10 @@ def main():
                 rec.update(shown=float(r[8]), ranked=len(r) > 9 and r[9] is not None)
                 if wxs.get(pos):
                     rec.update(no_wx=float(r[8]) / (1 + float(wxs[pos]) / 100))
-                if rec["ranked"] and len(r) > 10 and r[10] is not None:
-                    rec.update(no_ranks=float(r[10]))
+                if len(r) > 12 and r[12] is not None:      # a run with ESPN in: the number without it
+                    rec.update(no_espn=float(r[12]), at_espn=r[11] is not None)
+                if rec["ranked"] and len(r) > 10 and r[10] is not None and not (len(r) > 12 and r[12] is None):      # with ESPN in, the number without the ranks has no ESPN in it either: its partner is the one without ESPN
+                    rec.update(no_ranks=float(r[10]), ranks_on=rec.get("no_espn", rec["shown"]))
                 if cut and float(r[8]) > 0:
                     rec.update(no_cut=float(r[8]) + size * (1 + float(wxs.get(pos) or 0) / 100))
             f0 = list(first); f0[2] = sl_ppr(f0)
@@ -356,10 +360,12 @@ def main():
         wx = df.dropna(subset=["no_wx"]) if "no_wx" in df.columns else pd.DataFrame()
         if len(wx):
             wk["weather"] = grade(wx, ["no_wx", "shown"])
-        for block, col in (("ranks", "no_ranks"), ("missed_practice", "no_cut")):
+        for block, col in (("ranks", "no_ranks"), ("missed_practice", "no_cut"), ("espn", "no_espn")):
             t = df.dropna(subset=[col]) if col in df.columns else pd.DataFrame()
             if len(t):
-                wk[block] = grade(t, [col, "shown"])
+                wk[block] = grade(t.assign(shown=t.ranks_on) if block == "ranks" else t, [col, "shown"])
+                if block == "espn":
+                    wk[block]["numbered"] = int(t.at_espn.astype(bool).sum())
         fd = df.dropna(subset=["ours_first"])
         if len(fd) and len(snaps) > 1:
             wk["first_vs_final"] = {"first_run": snaps[0]["run"], "n": int(len(fd)),

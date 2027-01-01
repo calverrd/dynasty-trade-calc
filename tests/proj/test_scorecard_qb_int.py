@@ -109,6 +109,12 @@ ok("the record's own numbers don't move with the new blocks", w3["final"]["QB"] 
 ok("a week whose log has neither: no block", "ranks" not in w and "missed_practice" not in w, sorted(w))
 w5 = run(full, snaps=sn, extra={"missed": ["103"], "missed_cut": 2.0, "wx": {"AAA": {"WR": -10.0}}})
 ok("a run that took off 2 gets 2 back, whatever the size is now: 9.9 + 1.8 = 11.7, a miss of 0.3", abs(w5["missed_practice"]["WR"]["no_cut"]["mae"] - .3) < 2e-3, w5.get("missed_practice"))
+# a run with ESPN in (fields 12 and 13): the ranks are graded on the numbers without it, and ESPN has its own block; he who has no number there is in it too
+es = {"101": full["101"][:8] + [14.0, 17.0, 19.0, 11.0, 16.0], "103": full["103"] + [None, 11.5], "104": full["104"] + [3.0, None]}
+w6 = run(es, snaps=sn); R6, E6 = w6.get("ranks") or {}, w6.get("espn") or {}
+ok("ESPN in: the ranks' two numbers are 16 and 19 for 18, as without ESPN, not 14; the man whose number without ESPN is missing is in neither", R6.get("ALL", {}).get("n") == 1 and R6["QB"]["shown"]["mae"] == 2 and R6["QB"]["no_ranks"]["mae"] == 1, R6)
+ok("ESPN's own block: 14 shown for 16 without it, and the receiver 9.9 for 11.5; one of the two has a number there", E6.get("ALL", {}).get("n") == 2 and E6["QB"]["shown"]["mae"] == 4 and E6["QB"]["no_espn"]["mae"] == 2 and abs(E6["WR"]["no_espn"]["mae"] - .5) < 2e-3 and E6["numbered"] == 1, E6)
+ok("no ESPN in the log: no block", "espn" not in w3 and "espn" not in w, sorted(w3))
 w4 = run(full, snaps=sn, extra={"wx": {"AAA": {"WR": -10.0}}})
 ok("injection: nobody named as missed, no block", "missed_practice" not in w4 and "ranks" in w4, sorted(w4))
 print("## Scorecard: QB interception rule and who counts as played\n" + "\n".join("- " + p for p in passes) + ("\n## FAIL\n" + "\n".join("- " + f for f in fails) if fails else ""))

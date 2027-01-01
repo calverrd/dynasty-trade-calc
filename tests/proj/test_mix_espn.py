@@ -47,6 +47,8 @@ class Page(unittest.TestCase):
         self.assertEqual(use(raw), {str(i): 6. for i in range(10)})                       # only men Sleeper projects
         one = {**raw, "e5": 0.}; self.assertEqual(use(one)["5"], 0.)                     # one of nine at 0 (ruled out there) is a forecast
         self.assertEqual(use({**one, "e6": 0.}), {})                                      # two of nine: over a fifth, a hole
+        self.assertEqual(use({**one, "e5": 6., "e1": 0., "e6": 0.}), {})                  # a man at 4 exactly counts (sl 3 + 1)
+        ten = {str(i): {"sl": 9.} for i in range(10)}; self.assertEqual(len(quiet(EW.by_sleeper, {**raw, "e5": 0., "e6": 0.}, sid, ten, ("A",))[0]), 10)      # two of ten, a fifth and no more: used
         self.assertEqual(use({**raw, "e0": 0.})["0"], 0.)                                 # a man Sleeper has under 4 doesn't count toward it
         self.assertEqual(use(raw, ("A", "B", "C")), {}); self.assertEqual(use({}), {})    # ten men for three teams: broken
 
@@ -103,6 +105,19 @@ class Build(unittest.TestCase):
             (D, a), said = self.go(page=page); self.assertEqual(a, b, what); pd.testing.assert_frame_equal(D, E); self.assertIn("ESPN: not used" if what != "empty" and what != "last week's" else "ESPN: 0 players", said, what)
         model(MX.MODEL_ESPN); m = json.load(open(MX.MODEL_ESPN)); m["ridge"]["WR"]["b"].pop(); json.dump(m, open(MX.MODEL_ESPN, "w")); (D, a), said = self.go(); self.assertEqual(a, b); self.assertIn("no usable model", said); pd.testing.assert_frame_equal(D[E.columns], E)
         for kw in (dict(ranks=False), dict(team=False)): (D, a), _ = self.go(**kw); (E, b), _ = self.go(on=False, **kw); self.assertEqual(a, b); pd.testing.assert_frame_equal(D[E.columns], E)
+
+    def test_a_number_for_the_log_never_takes_the_shown_one_down(self):
+        (D, a), said = self.go(); self.assertIn("1 of 6 players have no number there", said); self.assertNotIn("at 0 there", said); real = MX.pick_model; n = []
+        def breaks(*x):
+            n.append(x)
+            if len(n) == 2: raise ValueError("spoiled")
+            return real(*x)
+        try: MX.pick_model = breaks; (E, b), said = self.go()
+        finally: MX.pick_model = real
+        self.assertEqual(a, b); self.assertTrue(E.no_espn.isna().all()); self.assertIn("without ESPN couldn't be made for the log", said); pd.testing.assert_frame_equal(D.drop(columns=["no_espn"]), E.drop(columns=["no_espn"]))
+
+    def test_the_run_says_who_stands_at_0(self):
+        self.pts[104] = 0.; (_, _), said = self.go(); self.assertIn("at 0 there and 10 or more at Sleeper: 4", said)
 
     def test_the_log(self):
         (D, info), _ = self.go(missed=("g1",)); (E, _), _ = self.go(on=False, missed=("g1",)); np.testing.assert_allclose(D.no_espn, E.shown); import wx

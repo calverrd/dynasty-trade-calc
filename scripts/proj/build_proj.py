@@ -771,7 +771,12 @@ def build_mix(test, sl_feed, games, ids, cur, wk, teams, team=False, missed=()):
         D = MX.shown(test, lines, ranks, model, BLEND, **({"espn": espn} if heard else {}))
         if espn:   # its number this morning, and what the page would have shown without it: for the log alone
             D["espn"] = D.sid.map(espn).astype(float)
-            m1, t1 = MX.pick_model(team, bool(ranks)); D1 = MX.shown(test, lines, ranks if t1 else {}, m1, BLEND); D["no_espn"] = D.sid.map(dict(zip(D1.sid, D1.shown))).astype(float)
+            big = [k for k, v in lines.items() if k in espn and v["sl"] >= 10 and espn[k] <= 0]   # he counts on Sleeper's page and not on ESPN's: about a fifth comes off his number, so the run says who (Fable, check 35; its line of 10 is only for this printed line)
+            print(f"  ESPN: {int(D.espn.isna().sum())} of {len(D)} players have no number there" + (f"; at 0 there and 10 or more at Sleeper: {', '.join(sorted(big))}" if big else ""))
+            try:   # (Jan 1 2027, Fable) as below: a number made for the log alone never takes the shown one down with it
+                m1, t1 = MX.pick_model(team, bool(ranks)); D1 = MX.shown(test, lines, ranks if t1 else {}, m1, BLEND); D["no_espn"] = D.sid.map(dict(zip(D1.sid, D1.shown))).astype(float)
+            except Exception as e:  # noqa: BLE001
+                D["no_espn"] = np.nan; print(f"  mix: the number without ESPN couldn't be made for the log ({type(e).__name__}: {str(e)[:120]}); the shown number is unchanged")
         D["no_ranks"] = D.shown   # a run with no ranks in: the two are one number
         if ranks:
             # (Dec 28 2026, Opus's check) the number this same run would have shown with the ranks off, saved beside the shown one in the run log
