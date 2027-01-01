@@ -24,3 +24,18 @@ Filed Jan 1 2027 with its code, before any league here is scored. Builder: Opus 
 **Read in** (Jan 1 2027): 960 league seasons (2021: 190, 2022: 195, 2023: 191, 2024: 189, 2025: 195), 15 of 975 left out for a week without a full slate; all that were read are used, so more than the 150 a season asked for. 55,870 team-weeks. `selftest.py`: all passed (made-up leagues: no later score gets in). `odds.mjs` got a switch to run a third of the leagues at a time; nothing else changed.
 
 **The trial** (3:16 am): outcomes drawn from N's own chances pass 40 of 40, from D's 0 of 40.
+
+**Result (one run, Jan 1 2027, 3:16 am; out/run.txt): N passes all four.** Brier score of making the playoffs, after Weeks 4 to 12 of 2021-2025, lower is better:
+
+| Records alone | League tab, no lineup (D0) | League tab (D) | Redraft, no lineup (P) | Redraft (N) |
+|---|---|---|---|---|
+| 0.1099 | 0.1037 | 0.1029 | 0.1030 | **0.1012** |
+
+N against D: -0.0017 [95% -0.0034, -0.0003], lower in 5 of 5 seasons. The size is small, 1.7% of the score, and the five seasons alone reach 0 [-0.0038, +0.0005]: most of it is 2022. What is plain is how sure each is, said / did:
+
+| | | | | | | | | |
+|---|---|---|---|---|---|---|---|---|
+| League tab | 0 / 1 | 5 / 10 | 17 / 22 | 37 / 40 | 63 / 62 | 83 / 79 | 95 / 91 | 100 / 98 |
+| Redraft | 0 / 1 | 6 / 5 | 17 / 17 | 37 / 38 | 63 / 64 | 83 / 83 | 95 / 94 | 100 / 99 |
+
+The League tab takes each team's strength as known; the redraft formula draws it anew for each played-out season. That is the fix. **Nothing ships now:** the League tab takes the redraft formula with the shared copy (ONE_SITE_PLAN step 4) or before September 2027, and P6 and P10 go with it. The same model feeds the bye, title and last-place odds, the playoff swing and the what-ifs; each is looked at when it is built.

@@ -327,6 +327,7 @@ Up to 330 public 12-team superflex dynasty leagues, their accepted trades of Jan
 
 ## Playoff odds on public dynasty leagues, 2021-2025 (its own dataset; section started Jan 1 2027)
 - **Jan 1 2027, J143, one set of playoff odds for both sites (`one_odds/PLAN.md`; filed with its code before a league is scored; 1 look, counted in 2027):** the League tab's own code against the redraft site's own code, after Weeks 4 to 12, on finished seasons of public Sleeper dynasty leagues without divisions. The League tab's weights are hand-set (P6, P10) and its lineup term was never graded.
+  - **Result (one run; out/run.txt): the redraft formula passes.** 960 league seasons, 55,870 team-weeks: Brier 0.1029 -> 0.1012, -0.0017 [95% -0.0034, -0.0003], 5 of 5 seasons (the five alone [-0.0038, +0.0005]); records alone 0.1099. The League tab runs too sure (said 5, 17, 83, 95: did 10, 22, 79, 91); the redraft formula is within a point in every band. Ships with the shared copy, before September 2027.
 
 ## Rookie drafts of public leagues (its own dataset; section started Dec 24 2026)
 The rookie drafts of 2025 and 2026 in the same public 12-team superflex leagues, against KeepTradeCut's list of the week. Raw answers stay private. Cap 8 a year. scripts/backtests/rookie_lasts.
