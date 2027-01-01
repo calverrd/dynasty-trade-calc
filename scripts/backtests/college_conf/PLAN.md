@@ -43,3 +43,25 @@ Filed Dec 31, 2026, with its code, before any of its numbers was looked at.
 - `out/selftest.txt`'s made-up runs take 2.0's odds as right. Where they aren't, rule 1 is a little too easy.
 
 Run: `python conferences.py RAW`, `python lab.py RAW --selftest`, then `python lab.py RAW > out/run.txt`.
+
+## Result (Dec 31, 2026, one run; `out/run.txt`): nothing to add, and the pick is the reason
+
+**Good programs do send the better players.** Of 119 hits among the 1,019, 100 came from the five big conferences, the Big East and Notre Dame. Schools in the top tenth of recruiting hit 18% of the time, those in the bottom half 7%.
+
+| Last college season | Drafted | Middle pick | Hit | The pick alone said |
+|---|---|---|---|---|
+| SEC | 218 | 106 | 31 (14%) | 32 |
+| Big Ten | 140 | 130 | 22 (16%) | 17 |
+| Big 12 | 104 | 112 | 15 (14%) | 15 |
+| ACC | 131 | 135 | 15 (11%) | 16 |
+| Pac-12 | 128 | 122 | 14 (11%) | 16 |
+| Other top-division schools | 199 | 142 | 13 (7%) | 15 |
+| Below the top division | 63 | 168 | 6 (10%) | 5 |
+
+(Big East, 14 players, and Notre Dame, 22, are left out of the table.)
+
+**The draft has already counted it.** Once the pick is known none of the six signals leans further than luck does: the largest on the odds is 1.22 times its usual luck (luck alone does that 60% of the time), on the points 1.03 (72%). Picked and weighed on the other classes they make both a little worse: log loss +0.0025 [97.5% -0.0003, +0.0055], better in 6 of 13 classes; squared miss +0.0045 [+0.0023, +0.0068], 2 of 13. **No pass, B or C.**
+
+**Part D:** no other credit for the schedule passes: 0: +0.0040, 0.055: +0.0017, 0.30: +0.0003, every range across 0. 0.15 stays; it now has a comparison on record (N52).
+
+**Not to be made into a rule:** 1 of 113 SEC players picked in rounds 4 to 7 hit, where the pick said 4. One of some 30 slices printed; no test was filed for it and these classes are used up. It can be counted again on the classes of 2024 and later.
