@@ -67,7 +67,9 @@ def main():
             s = np.nan_to_num(np.stack(D[col])[:, 1], nan=mid); T["best_two"] = np.clip(base + 120 * (s - mid) * (1 if sign < 0 else np.where(np.isnan(np.stack(D.X0)[:, 1]), 0, 1)), 0, 32); r, _, _ = grade(T); print(f"results built on {col}:", {k: round(v, 4) for k, v in r.items()}); assert r["all"] * sign > .0010, r["all"]; assert verdict(r).startswith("FILL") == (sign < 0)
         T["X1"] = T["X0"]; r, _, _ = grade(T); assert r["all"] == 0 == r["head"]; print("no change in, no change out; self-test passes"); return
     assert not D.best_two[D.yr > LAST].notna().any(), "a held-back class has a result"
-    r, p, q = grade(D); assert abs(r["tab"] - TAB) < 6e-5, r["tab"]; r["verdict"] = verdict(r)
+    T = D[new]; A = T.assign(X=T.X0); Y3 = (T.best_two.values >= HEAD - 1e-9) * 1.; p3 = np.full(len(T), np.nan)
+    for y in range(FIRST, LAST + 1): i = (T.yr == y).values; p3[i] = L.odds("QB", A[~i], A[i], "two", [16, 20, 24])[:, 1]      # the three marks TAB was printed with: with nine, a man's 20+ is also held under his 18+, and the error moves by 0.0001
+    assert abs(loss(Y3, p3).mean() - TAB) < 6e-5, loss(Y3, p3).mean(); r, p, q = grade(D); r["verdict"] = verdict(r)
     say(f"\nClasses 2011-2023, each held out, {r['n']} drafted quarterbacks, best season of Years 1-3. The tab's log loss {r['tab_all']:.4f} over every mark, {r['tab']:.4f} at 20+. Filled less blank (below 0 is better; full-sample point differences, 90% range over redraws of whole classes):")
     say(f"  every mark {r['all']:+.4f} [{r['lo']:+.4f}, {r['hi']:+.4f}], better in {r['classes']} of {r['of']} classes | 20+ {r['head']:+.4f} | forward 2016-2023 {r['forward']:+.4f}\n  -> {r['verdict']}")
     h = MARKS.index(HEAD)

@@ -18,3 +18,6 @@ Nothing here reads a result of 2024-2026 (the run stops if one is there).
 1. A share at a smaller school may not mean what it means at a big one: 25% of North Dakota State's yards is not 25% of Alabama's. Eight men can't say.
 2. The split of the team's sacks by passes is an estimate. None or all of them puts Wentz between 15.1% and 17.7%, Lance between 23.6% and 24.9%, and Lauletta, the one most open to it, between 6.4% and 18.5%.
 3. Hand copying. The numbers are in one table in `lab.py`, and `--counts` prints each share with both ends of 2.
+
+## Amendment 1 (Jan 1 2027, before any result was seen)
+The first run (commit d9545998) stopped at its own check that the code is the tab's: it asked for the tab's error at 20+ (0.3296) and got 0.3295. The tab's figure was printed with three marks; with nine, a man's 20+ is also held under his 18+, which moves it by 0.0001. The check now fits the same three marks. It printed that one number, today's own, and nothing of the filled shares; the rule and the inputs are as filed.
