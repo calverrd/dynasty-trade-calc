@@ -30,7 +30,7 @@ UTC = D.timezone.utc
 MINUTE = D.timedelta(minutes=1)
 
 # The jobs the clock starts. Left out, because a late start costs them nothing: site-checks, backup, snapshot-class, build-predraft-data.
-JOBS = ["update-ktc", "trade-log", "wr-model", "stats-refresh", "proj-refresh", "propslog", "ecrlog", "weather-shadow", "pred-log",
+JOBS = ["update-ktc", "trade-log", "wr-model", "stats-refresh", "proj-refresh", "propslog", "weather-shadow", "pred-log",
         "injury-daily", "rookie-adp", "news"]
 # A planned time older than this is left to the job's own late line. Picked by hand, no test: well over the longest wait between two ticks in
 # the plan's trial (63 minutes), and shorter than the time between two runs of a daily job.

@@ -103,7 +103,7 @@ breaks = [("trade-log", "run-name: ", "# run-name: "), ("trade-log", "      slot
           ("proj-refresh", "    if: ${{ !cancelled() && needs.gate.outputs.go == 'true' }}", "    if: needs.gate.outputs.go == 'true'"), ("rookie-adp", "SCHEDULE: ${{ github.event.schedule || inputs.slot }}", "SCHEDULE: ${{ github.event.schedule }}"),
           ("wr-model", "github.event_name == 'workflow_dispatch' && !inputs.slot", "github.event_name == 'workflow_dispatch' "), ("update-ktc", "        if: github.event.schedule || inputs.slot\n", ""),
           ("update-ktc", "steps.today.outputs.skip", "steps.todya.outputs.skip"), ("update-ktc", "  actions: read ", "  # actions: read "), ("update-ktc", "          SLOT: ${{", "          SLOTT: ${{"),
-          ("trade-log", "      - name: Commit if anything changed\n", "      - name: Commit if anything changed\n        if: github.event_name == 'schedule'\n"), ("ecrlog", "      - name: Commit ", "      - name: Save "),
+          ("trade-log", "      - name: Commit if anything changed\n", "      - name: Commit if anything changed\n        if: github.event_name == 'schedule'\n"), ("propslog", "      - name: Commit ", "      - name: Save "),
           ("update-ktc", "    needs: gate\n", ""), ("news", "run-name: ", "# run-name: "), ("trade-log", "[{0}]', github.event.schedule || inputs.slot)", "[{0}]', github.event.schedule)")]
 for job, a, b in breaks:
     t = read(job); f = faults(job, t.replace(a, b), common); ok(f"1. {job} without “{a.strip()[:60]}” is caught".replace("\n", " "), a in t and f, "not in the file" if a not in t else "passes")
