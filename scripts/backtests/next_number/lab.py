@@ -6,7 +6,7 @@ import numpy as np, pandas as pd
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.join(HERE, "..", "..", "proj"), os.path.join(HERE, "..")]; import ros_model as M; from stamp import stamp; from season_final import once, made, require_final
 RAW, LAB = os.path.expanduser(os.environ["RAW_DIR"]), os.path.expanduser("~/proj_lab/ros"); POOL = {"QB": 30, "RB": 60, "WR": 72, "TE": 30}      # ros_tags' graded men
 FLOOR, NEED, TAIL, DRAWS = .01, 5, 1.25, 4000      # N329: the gain has to be 1% of today's miss; 5 of 7 seasons; two looks share 5% (97.5% ranges); draws of the range
-JAN = {"--jan": "_jan", "--practice": "_practice"}.get(" ".join(sys.argv[1:]), ""); LAST = 2026 if JAN else 2025; HALF = .040      # the exam: half of look A's gain on 2019-2025
+JAN = {"--jan": "_jan", "--practice": "_practice"}.get(" ".join(sys.argv[1:]), ""); LAST = 2026 if JAN else 2025; HALF, WHOLE = .040, .85      # the exam: half of look A's gain on 2019-2025; and how whole Sleeper's 2026 file has to be (2021-2025 had a projection for 87 to 92 in 100 graded men)
 
 
 def today():
@@ -84,12 +84,12 @@ def show(nm, r, W):
 def covered(R, P, pairs_):
     """who has a projection, season by season, among the graded men; the run stops when too few do (N329)"""
     on = {(s, p) for s, _, p in P}
-    for nm, N in pairs_: T = R.assign(has=~np.isnan(N), file=[(s, p) in on for s, p in zip(R.season, R.pid)]); T = pd.concat([x.sort_values("std_pts", ascending=False).head(POOL[p]) for (_, _, p), x in T.groupby(["season", "k0", "position"])]); h = T.groupby("season")[["has", "file"]].mean(); print(f"look {nm}, graded men with a projection, and on file that season at all: " + "; ".join(f"{s} {100 * a:.0f} {100 * b:.0f}" for s, a, b in h.itertuples())); assert h.has.min() > .7 and h.file[1:].min() > .9, h
+    for nm, N in pairs_: T = R.assign(has=~np.isnan(N), file=[(s, p) in on for s, p in zip(R.season, R.pid)]); T = pd.concat([x.sort_values("std_pts", ascending=False).head(POOL[p]) for (_, _, p), x in T.groupby(["season", "k0", "position"])]); h = T.groupby("season")[["has", "file"]].mean(); print(f"look {nm}, graded men with a projection, and on file that season at all: " + "; ".join(f"{s} {100 * a:.0f} {100 * b:.0f}" for s, a, b in h.itertuples())); assert h.has.min() > .7 and h.file[1:].min() > .9 and (not JAN or h.has[LAST] >= WHOLE), h
 
 
 def exam():
     """Amendment 2: look A on 2026 by weights from 2018 to 2025. Every week of Sleeper's file has to be there first"""
-    R = today(); g, pts, n = R.ros_games.values.astype(float), R.ros_pts.values.astype(float), R.ros_team_games.values.astype(float); P = sleeper(); w = pd.Series([k[1] for k in P if k[0] == LAST]).value_counts().reindex(range(1, 18), fill_value=0); assert w.min() >= 200, f"Sleeper's {LAST} file is thin: {w.to_dict()}"
+    R = today(); g, pts, n = R.ros_games.values.astype(float), R.ros_pts.values.astype(float), R.ros_team_games.values.astype(float); P = sleeper(); w = pd.Series([k[1] for k in P if k[0] == LAST]).value_counts().reindex(range(1, 18), fill_value=0); t = pd.read_pickle(f"{LAB}/team_weeks{JAN}.pkl"); w = w / t[t.season == LAST].groupby("week").team.nunique().reindex(range(1, 18)); assert w.min() >= max(WHOLE * w.median(), 9), f"Sleeper's {LAST} file is thin, men a team that plays: {w.round(1).to_dict()}"
     A, B = numbers(R, P); covered(R, P, (("A", A),)); new, W = hear(R, A, g, pts); r = grade(R, new, g, pts, n, first=LAST); ok = bool(r["d"] <= -HALF and r["q"] < 0); a, m = pairs(r["D"], "spg"); b, _ = pairs(r["D"], "new")
     print(f"{LAST}, {r['n']} rows of {r['men']} men: miss {r['today']:.3f} -> {r['today'] + r['d']:.3f}, {r['d']:+.3f} [97.5% {r['r'][0]:+.3f}, {r['r'][1]:+.3f}], asked for -{HALF:.3f} or better; points in the games he played, squared {r['q']:+.2f}, asked for under 0")
     print("  by position: " + "; ".join(f"{p} {d:+.3f} [{lo:+.3f}, {hi:+.3f}]" for p, (d, lo, hi) in r["pos"].items()) + f" | close calls {a:.2f} -> {b:.2f} in 100 of {m} | weight on the projection: " + ", ".join(f"{p} {W[LAST, p][0]:.2f}" for p in M.POS)); print("THE EXAM: " + ("PASS" if ok else "no pass"))
