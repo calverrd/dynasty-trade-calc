@@ -11,6 +11,19 @@
 
 ## Handoff Log
 
+### Jan 1, 11:53 AM — Opus 5.6 (builder): the ranks out is live, check 37's mends, the nine quarterbacks, old branches deleted
+
+- **Pushed on the owner's word: `ranks-out` is main 6b47a8c1.** No expert's weekly rank on the site's branch, nor in the projection log (its field 10 now says only whether a man was ranked), nor in the two test fixtures (made-up ranks now). The ranks are still read each morning and no projection changed. Old versions stay in the history: taking them out means rewriting it.
+- **34 finished side branches deleted from GitHub** (owner: "Yes if we don't need them"); each one's work is in main or in a branch still there, and the list with their last commits is kept on this Mac. Twelve more in use were cleaned with a commit each. `one-engine` and `first-by-chance` follow with their next backup.
+- **Nine small-school quarterbacks' rushing shares are in Prospects 2.0** (`switch-two` 6fe481df, e0266a7d; owner: "4. Yes"): a corrected input, not a passed test. Classes 2011-2023: the order over all four positions 85.1% to 85.0% (draft order 84.3%), quarterbacks 88.8% to 88.2% (draft 87.8%), mostly Trey Lance.
+- **Fable's check 37 said "not yet" to the one rest-of-season number, and every point I tested was right. Mended on `one-engine` (182f03c6, a42f9254):** a man on injured reserve lost part of his total when his team kicked off; a man without a team had no number (31% now, N344); the bye, a file a game behind, leagues that run through Week 18; the words.
+- **J157 (redraft repo, ros_mends/PLAN.md; filed before its run): the build as it stands, graded.** 2021-2025, 5,760 rows, against the page's live rule: 3.899 to 3.743 on a Tuesday (4.0%), 3.760 to 3.538 by the weekend (5.9%), 5 of 5 seasons. The mends stay; the weights wait for the refit with 2026.
+- **`check_shared.mjs` would have raised a false alarm most days from Week 3 to Week 11 next season and stopped the redraft site's daily data.** Found by running it on 112 pairs of real past seasons cut mid-year; gone. It now also sees wrong numbers in the right shape (890 of 903 swapped columns).
+- **The pre-season guide hardly needs the experts' list** (targets 57.9% without, 57.5% with; avoids 61.1% either way): it comes out at the spring refit, before June 1. Written in both plans.
+- **The redraft site's own mend is live: redraft repo `ranks-out` is its main a1ef0e8** (owner: "Push redraft", 11:50 AM). Its daily job would have begun to save the experts' whole draft list around mid-January. The page is byte for byte the same. GitHub's check on it is red for two tests that trip on today's date, as they did before the push; the mend for them (`tests-catch-up` 82e5ae5 there) goes with the next push.
+- **The guide, the keeper pages and the engine's mends are backed up in the redraft repo** as one commit, `guide-backup` e0c118a. Not with the working branch's history: an early commit of it held the experts' list. Later backups go on top of that commit, never from `guide-editions` itself.
+- **`check_cheat.mjs`** failed on a right page because one of its made-up men kept a flag from today's injury file; mended (f8ea2277).
+- **Next:** Fable's re-check (39), then `first-by-chance` (38).
 ### Jan 1, 9:42 AM — Opus 5.6 (builder): the ranks out of the side branches, one rest-of-season number tested and with Fable, the next first built
 
 - **The experts' weekly ranks stood in about 50 side branches too, not only on main.** Out of the ones in use now: this branch, `switch-two`, `one-site`, `one-engine`, `first-by-chance`, `second-source` and fourteen older ones with work of their own (a commit each, no history changed). 35 finished side branches still hold them; everything in those is in main or in a branch above, and deleting them waits for the owner. main waits for `push`.
