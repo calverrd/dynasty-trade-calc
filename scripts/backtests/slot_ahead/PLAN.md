@@ -39,6 +39,8 @@ Filed Jan 1 2027 with its code, before any league here is scored. Builder: Opus 
 
 Better in 5 of 5 seasons in both looks; the five seasons alone leave 0 far away. After one game the standings do worse than giving every first the same price. After Weeks 1 to 3 the last-placed team is still last at the end 39 times in 100: the site prices its first at 6,859, and it was worth 6,399. The firsts of the top third are priced 4,906 and were worth 5,238. After Weeks 4 to 12 the same two are 6,859 against 6,695 and 4,906 against 5,028. The played-out price is close to the truth in every fifth.
 
+**On the 912 leagues that were really played** (`one_odds/out/played.txt`; 12 of the 960 never played, 36 had another kind of scoring): 340 against 390 after Weeks 4 to 12, 561 against 652 after Weeks 1 to 3, one price for all 702; both looks still pass all four, 5 of 5 seasons. Asked again on new leagues in J149.
+
 **What it doesn't say:** what managers pay for those picks; Max PF leagues, lotteries and division leagues; the order among playoff teams, which goes by when they lose.
 
 **Nothing ships now.** It goes in with J143's odds, on the owner's say, before September 2027: from Week 1 to the end of the regular season this year's picks are priced at the played-out place and named "about 1.05".

@@ -5,6 +5,16 @@ import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); ARGS = sys.argv[1:]; sys.path[:0] = [os.path.join(HERE, "..", "proj_dec28"), os.path.join(HERE, "..")]; sys.argv = ["cons.py", "check"]
 from stamp import stamp                     # noqa: E402
 import numpy as np, pandas as pd            # noqa: E402,E401
+
+
+def real(f):
+    """January's rows, or a stop: made-up ones carry a mark, and rows without the word aren't trusted"""
+    N = pd.read_pickle(f); mark = N.get("made_up")
+    if mark is None or mark.any(): sys.exit(f"{f}: " + ("no word on whether these rows are real: make them with jan_rows.py" if mark is None else "rows from a folder of made-up results. This exam is read once, on real ones"))
+    return N
+
+
+JAN = real(ARGS[1]) if ARGS[:1] == ["--jan"] else None      # before anything else is opened
 import cons as C                            # noqa: E402
 from sklearn.linear_model import QuantileRegressor      # noqa: E402
 POS = C.POS
@@ -35,10 +45,8 @@ def main():
         return
     if ARGS[0] == "--jan":
         from season_final import once      # kept, filed, then shown, and once (Jan 1 2027)
-        mark = pd.read_pickle(ARGS[1]).get("made_up")
-        if mark is None or mark.any(): sys.exit(f"{ARGS[1]}: " + ("no word on whether these rows are real: make them with jan_rows.py" if mark is None else "rows from a folder of made-up results. This exam is read once, on real ones"))
         with once(os.path.join(HERE, "out", "jan.txt"), os.path.dirname(os.path.abspath(ARGS[1]))):
-            print(stamp(__file__)); N = pd.read_pickle(ARGS[1]); N = N[(N.season == 2026) & N.week.between(16, 18)].reset_index(drop=True); assert N.week.nunique() == 3, "2026 Weeks 16-18 aren't whole"      # jan_rows.py made them and stops unless every game is over and every team is in
+            print(stamp(__file__)); N = JAN[(N.season == 2026) & N.week.between(16, 18)].reset_index(drop=True); assert N.week.nunique() == 3, "2026 Weeks 16-18 aren't whole"      # jan_rows.py made them and stops unless every game is over and every team is in
             print("PASSES" if show(put(R, N)) else "doesn't pass")
         return
     print(stamp(__file__))

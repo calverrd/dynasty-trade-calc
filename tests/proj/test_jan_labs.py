@@ -176,6 +176,16 @@ class Guard(unittest.TestCase):
                 self.assertIn("holds made-up results", str(e.exception))
         self.assertIn("read_once(OUT, a[2], folder)", (BT / "rookie_prices" / "class2024.py").read_text(encoding="utf-8"))
 
+    def test_the_middle_exam_takes_only_rows_that_say_they_are_real(self):
+        """(Jan 1 2027, Fable) J134's exam: marked rows, and rows with no word, stop it before it opens anything; real ones get past that, to data this empty home doesn't have"""
+        import subprocess
+        with tempfile.TemporaryDirectory() as t:
+            N = pd.DataFrame(dict(season=[2026], week=[16], ppr=[1.0]))
+            for nm, mark, why in (("marked", [True], "made-up results"), ("none", None, "no word on whether"), ("real", [False], "")):
+                f = os.path.join(t, nm + ".pkl"); (N if mark is None else N.assign(made_up=mark)).to_pickle(f)
+                r = subprocess.run([sys.executable, "-W", "ignore", str(BT / "middle_weekly" / "lab.py"), "--jan", f], capture_output=True, text=True, env={**os.environ, "HOME": t}); self.assertNotEqual(r.returncode, 0, nm); self.assertIn(why, r.stderr, nm); self.assertEqual(r.stdout, "", nm); self.assertEqual("Traceback" in r.stderr, nm == "real", nm)
+        self.assertFalse((BT / "middle_weekly" / "out" / "jan.txt").exists())
+
     def test_the_three_graders_start_in_the_copy_open_2024_makes(self):
         """(Dec 31, Fable) the copy lacked a file the live builders read since Dec 30, and all three stopped on their first line. Loads each in the copy; runs none"""
         import open_2024 as O, subprocess

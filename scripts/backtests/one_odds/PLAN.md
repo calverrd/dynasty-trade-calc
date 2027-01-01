@@ -39,3 +39,10 @@ N against D: -0.0017 [95% -0.0034, -0.0003], lower in 5 of 5 seasons. The size i
 | Redraft | 0 / 1 | 6 / 5 | 17 / 17 | 37 / 38 | 63 / 64 | 83 / 83 | 95 / 94 | 100 / 99 |
 
 The League tab takes each team's strength as known; the redraft formula draws it anew for each played-out season. That is the fix. **Nothing ships now:** the League tab takes the redraft formula with the shared copy (ONE_SITE_PLAN step 4) or before September 2027, and P6 and P10 go with it. The same model feeds the bye, title and last-place odds, the playoff swing and the what-ifs; each is looked at when it is built.
+
+**Corrected after Fable's read (check 30, Jan 1 2027; `played.py`, out/played.txt).** The pass stands; three things above don't:
+1. **12 of the 960 leagues never played**: weeks of zeros, empty player lists. Two of them made half of the gap. On the 912 leagues played right through (37 more are out for scores over 400, another kind of scoring) N against D is **-0.0010 [-0.0015, -0.0006], 1.0%**, in every season between -0.0008 and -0.0016, the five seasons alone [-0.0014, -0.0007]. "Most of it is 2022" was those leagues. 1.7% was 1.6% even on the filed rows.
+2. **"Said 95, got 91" is the League tab fed a lineup made of points.** Without its lineup term it says 95 and gets 93. Live it is fed market prices, which aren't on file for past seasons: whether the live odds are too sure is not tested. Here the slope sat at its 0.5 cap in 84% of league-weeks.
+3. **"That is the fix" is wrong.** Drawing each team's strength anew is worth 0.3%; the rest is how the redraft formula weighs the lineup. Most of the gain is early: 2% after Week 4, nothing by Week 12.
+
+The collector now leaves such leagues out and the self-test plants four. J149 (`fresh_leagues/`) asks again on new leagues.

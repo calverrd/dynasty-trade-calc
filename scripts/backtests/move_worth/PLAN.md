@@ -19,3 +19,14 @@ Filed Jan 1 2027 with its code, before the run. Builder: Opus 5.6.
 - trial, move, a point worth 0.57: range on average [0.56, 0.59]; called right 8 of 10
 - trial, trade, a point worth 1.0: range on average [0.94, 1.05]; called right 9 of 10
 - trial, trade, a point worth 0.57: range on average [0.51, 0.63]; called right 10 of 10
+
+**The reading (one run, Jan 1 2027, 4:02 am; out/run.txt) had the leagues that never played in it.** A handful of empty player lists made moves of 140 points a week, 90% of all the squares in "every move": 0.20 [0.10, 0.46] for those, 1.37 [1.08, 1.82] for trades. That run answers nothing.
+
+**On the 912 leagues played right through** (`one_odds/out/played.txt`; a rule written after the result):
+
+| A projected point a week brought | | By season, 2021 to 2025 |
+|---|---|---|
+| every move | 1.03 [0.89, 1.15] | 0.57, 0.87, 1.23, 1.39, 1.20 |
+| men who went from one team to another | 1.14 [1.04, 1.24] | 0.84, 0.94, 1.33, 1.35, 1.20 |
+
+Better lineups after trades 0.98, worse ones 1.22: a team that sells also scores a little less than its lineup says. By size, projected and brought: +4.9 / +5.3, +11.2 / +9.6, -5.1 / -7.2, -13.2 / -16.0. **A trade counts in full or nearly**, not at 0.57, so the redraft site's playoff swing for a trade is about half of what it should be. The League tab already adds a trade in full, on market prices. Nothing changes on this alone: J149 asks it on new leagues with the rule filed first.
