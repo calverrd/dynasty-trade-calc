@@ -48,3 +48,5 @@ Whole men drawn again 4,000 times, two looks share the 5% (97.5% each, one-sided
 - It holds in both formats, both roster sizes, in season (13.0 against 7.7) and between seasons (14.0 against 3.9).
 
 **What follows:** nothing changes on the page. The list may say what it's worth: "about 1 in 4 of the first five are worth keeping at some time in the next year; 1 in 7 when you go by recent points". Not read by the checker yet.
+
+**Fable, Dec 31: the result stands, the rate doesn't carry over.** As with J105, the leagues were made up; in a real one twelve people have passed on the free men, so 1 in 4 is too kind. The page may say the list did about twice as well as recent points, without the rate.
