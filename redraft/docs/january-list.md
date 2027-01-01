@@ -41,7 +41,7 @@ can't be kept, so he'd be worth nothing to anybody then, and he'd show 10,374. N
 finding; Gemini agrees that it can wait.)
 
 **2. Next season's values.** Next year = 0.6 x redraft + 0.4 x dynasty value (`keeper.js` `VALUE_BLEND`), set by judgement. In the owner's one-QB league it puts quarterbacks 11 places too high on average (Brock Purdy
-39th, not 107th). Tested, passed in two steps: now, 0.2 / 0.8 for the order and the usual August places for the price; from late January, the experts' new draft list. Early each January the feed shows last season's list
+by far the most). Tested, passed in two steps: now, 0.2 / 0.8 for the order and the usual August places for the price; from late January, the experts' new draft list. Early each January the feed shows last season's list
 again, so the switch needs a guard. Superflex is a judgement call. The weekly copies of FantasyCalc's values (`scripts/snapshot_values.py`) are for checking this too.
 
 **3. Auction prices from real auctions** (F-A1, F-U9). The formula spreads the money by value over replacement to the power 1.2 (`auction.js` `ALPHA`), a hand-set number. Tested on 2026's real Sleeper auctions, with

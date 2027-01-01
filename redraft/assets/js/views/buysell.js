@@ -1,9 +1,9 @@
 // Buy & Sell: Buy Low / Sell High boards from the Redraft Mispricing Score (engines/mispricing.js), each card with an
 // expandable Role Forecast and expected-points breakdown.
 import { h, warnings, injuryMark } from './dom.js?v=f1d33c6b';
-import { getModel, getUsage, fmt, teamName, myTeam } from '../model.js?v=de3e0b0f';
+import { getModel, getUsage, fmt, teamName, myTeam } from '../model.js?v=04b8f067';
 import { mispricing, usageFor, BOARD_CUT, ROLE_MOVE, MOSTLY_OUT, MIN_GAMES } from '../engines/mispricing.js?v=5434690d';
-import { deadlinePassed } from '../engines/leagueMath.js?v=0788ef03';
+import { deadlinePassed } from '../engines/leagueMath.js?v=576c78b8';
 import { timeText } from '../engines/freshness.js?v=bf483296';
 
 export async function render(el) {
