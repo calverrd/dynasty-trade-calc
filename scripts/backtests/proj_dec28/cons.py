@@ -21,8 +21,11 @@ def rows():
     return G, F
 
 
+W26 = 15      # 2026 is read to here. Only middle_weekly/jan_rows.py moves it, in January (J134's exam); Weeks 16-18 are shut until then
+
+
 def season(G, S, FN, FE0, FE1):
-    tr, te = G[(G.season < S)].copy(), G[(G.season == S) & ((G.season < 2026) | (G.week <= 15))].copy(); tc = tr[tr.season >= 2020]; h = te.has_ours > 0
+    tr, te = G[(G.season < S)].copy(), G[(G.season == S) & ((G.season < 2026) | (G.week <= W26))].copy(); tc = tr[tr.season >= 2020]; h = te.has_ours > 0
     for x in (tr, te): x["ep"] = curve(tc, x); x["E"] = (x.inc + WE * (x.ep - x.inc)).fillna(x.inc); x["epgap"] = x.ep - x.sl
     assert (te.E[te.ecr.isna()] == te.inc[te.ecr.isna()]).all(), "a player with no rank did not fall back to the blend"
     put = lambda base, fit: (te[base] + np.where(h, fit(te), 0)).clip(lower=0).values

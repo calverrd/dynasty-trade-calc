@@ -44,3 +44,5 @@ Run: `python3 lab.py --selftest`, then once `python3 lab.py > out/run.txt`.
 The order rule passes, the error rule fails: quarterbacks' odds get 4.5% worse (one-quarterback rooms squeeze them together, weak spot 4 above), tight ends' 0.7%; backs' and receivers' are 1.5% and 1.4% better. By the plan that ends it: no other weight, room or set of positions on these classes.
 
 What it does say: **ADP by itself orders a position worse than draft order does (83.5% against 84.3%), and Prospects 2.0 better than both (85.1%).** Our 2.0 already beats ADP: nothing needs mixing in for that.
+
+**After the checker's read (Dec 31):** that last line is too strong. The lead over ADP is +1.64 pairs in 100 [95% -0.11, +3.38], 8 of 13 classes: ahead, not shown. And by its own trials this rule misses a real gain 42 times in 100, so the "no" closes the idea on these classes without proving there is nothing in it.

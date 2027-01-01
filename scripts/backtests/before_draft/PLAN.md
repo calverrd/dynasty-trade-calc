@@ -17,7 +17,7 @@ Names are matched with the site's own normalizer. Anybody whose name doesn't mat
 
 | | at his pick | at the board's rank | the rank costs (95%) |
 |---|---|---|---|
-| Quarterbacks who had a season (52), points if he plays | 4.2 | 4.9 | |
+| Quarterbacks who had a season (52), points if he plays | 4.2 | 4.9 | on all 118: +1.19 [+0.62, +1.73] |
 | Running backs (201) | 3.5 | 4.0 | +0.42 [+0.22, +0.63] |
 | Receivers (311) | 3.1 | 3.4 | +0.27 [+0.11, +0.45] |
 | Tight ends (127) | 2.7 | 3.0 | +0.31 [+0.09, +0.55] |

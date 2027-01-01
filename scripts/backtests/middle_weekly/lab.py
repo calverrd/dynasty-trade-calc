@@ -35,7 +35,7 @@ def main():
         return
     print(stamp(__file__))
     if ARGS[0] == "--jan":
-        N = pd.read_pickle(ARGS[1]); N = N[(N.season == 2026) & N.week.between(16, 18)].reset_index(drop=True); assert N.week.nunique() == 3 and len(N) > 600, "2026 Weeks 16-18 aren't whole"
+        N = pd.read_pickle(ARGS[1]); N = N[(N.season == 2026) & N.week.between(16, 18)].reset_index(drop=True); assert N.week.nunique() == 3, "2026 Weeks 16-18 aren't whole"      # jan_rows.py made them and stops unless every game is over and every team is in
         print("PASSES" if show(put(R, N)) else "doesn't pass"); return
     E = pd.concat([put(R[R.season < y], R[R.season == y]) for y in (2023, 2024, 2025)]).reset_index(drop=True); print(f"Rehearsal, 2023-2025, {len(E)} player-games, each season by lines from the seasons before (2022 on). Points off"); show(E); L = lines(R, "S4"); print("the lines on 2022-2025: " + ", ".join(f"{p} {a:+.2f} + {b:.3f} x" for p, (a, b) in L.items()))
     E["wk"] = E.season * 100 + E.week; ws = sorted(E.wk.unique()); r = np.random.default_rng(3); n = 0

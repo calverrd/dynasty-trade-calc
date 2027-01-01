@@ -33,3 +33,15 @@ Said now: I saw the table above first. The cause was in the code before it, and 
 ## Amendment 1's result (Dec 31 2026, one run, f5622d94; `out/own.txt`): no pass, by its range
 The error of the chance to play falls from 0.4475 to 0.4152 (-0.0323), better in 9 of 12 classes, but the 95% range is [-0.0812, +0.0260] and the code asks for an upper end at or under 0. With it the chance comes true (12% said and 11% came, 34 / 39, 62 / 57, 91 / 90; all 42% / 41%, where it was 51% / 41%), and the two numbers gain a little more (-12.3% [-17.3%, -7.4%], 11 of 12).
 **So, by the plan:** until a team's 12th game the page says both numbers (draft day's chance is right as it is); from then on his points if he plays, without a percentage. The class of 2023 finishes its Year 4 with this season and is the first this can be asked of again, after Week 18: about a dozen quarterbacks, so it can only speak against it. Or the owner decides: the corrected chance is the better number on everything but its range.
+
+## The checker's read (Fable 5.2, Dec 31 2026), each point recounted here from `out/rows.csv` and true
+**Not to be built: "points if he plays" alone from Game 12 on.** That is what Amendment 1's fail clause says, and the clause was written after the first table was seen. For all 136 quarterbacks it misses by 8.66 after Game 12 and 8.14 at the season's end, where today's one number misses by 4.41 and 4.14; closer in 1 and 2 of 12 classes. Most of them never have a season that counts, and a big number beside a backup reads as his projection.
+**What the 10.8% is.** It is the whole spread of outcomes against one number with its usual misses around it. The two numbers as a person sees them (nothing, or his points if he plays):
+
+| | against today's bare number | against it with its misses around it |
+|---|---|---|
+| all three stages | -15.2% [95% -21.4, -7.0], 10 of 12 classes | +5.0% [-1.8, +13.2] |
+| draft day | -21.3% [-26.3, -14.5], 12 of 12 | -2.7% [-8.0, +3.5] |
+| after Game 12 | -11.7% [-19.3, -1.0], 10 of 12 | +9.5% [+0.9, +20.6] |
+
+**What gets built** (held until after Week 18): both numbers until his team's 12th game, where the chance is right (41% said, 41% came); from then on the one number the page has today, unless the owner picks the corrected chance. The second leg of the rule (8.41 to 5.03 among the 56) is picked on the outcome, so it says little by itself.

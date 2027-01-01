@@ -30,3 +30,9 @@ Filed Dec 31 2026 with its code, before any middle is fit.
 It does what it says. Our middle is 0.14 closer than Sleeper's number [90% 0.11, 0.16] and, middle against middle, 0.06 closer [0.05, 0.07], at every position. So on points off ours does know more; the tie came from sending an average. Quarterbacks need nothing: their average is their middle (51 in 100 finish under it) and the line makes them a hair worse.
 The lines on 2022-2025: a back 1.1 off, a receiver 1.15 off and 3%, a tight end 0.7 off and 5%, a quarterback 0.2 off and 1%.
 Three weeks of these seasons, picked at random, show both (a) and (b) 170 times in 200. The exam is 2026 Weeks 16-18 in January, with the quarterbacks' line in, as filed.
+
+## After the checker's read (Dec 31 2026), before any 2026 week after 15 is in
+- **The rows for January are built by `jan_rows.py`, filed now.** `proj_dec28/cons.py` stopped 2026 at Week 15, so the plan's "rows by the same `season`" would have held none of the exam. Its stop is a name now (`W26`, 15 as before) and `jan_rows.py` is the only file that moves it.
+- **What counts as whole:** all three weeks over in the schedule file, and every team that played in one has rows in it. The old check (three weeks, 600 rows) would have passed with a week missing.
+- "Nobody's order changes" holds inside a position. Across positions each has its own line: of pairs of a back, receiver or tight end within 2 points of each other, about 1 in 12 swap. So the page keeps its average for lineups on that ground too; the middles of a lineup also add up about 10 points short.
+- (b) sets our middle against Sleeper's average. Whether ours knows more rests on middle against middle, which has no rule: 0.06 in the rehearsal.
