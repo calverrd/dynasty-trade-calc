@@ -1,0 +1,12 @@
+stamp: plan crowd_starts/PLAN.md sha256 e778e4808039, commit c395dac0 at 2026-12-31T23:21:23-06:00; script sha256 5864c54c8b8c; run started 2027-01-01T00:39:52-06:00
+PART 1. Against the live number. 2022-2025, each season by fits on the ones before it (2018 on; shares from 2019); games a man played with a Sleeper number
+
+all four (23144 games): squared error 33.91 to 33.88, -0.032 [98.3% -0.090, +0.027], lower in 3 of 4 seasons; close calls right 57.16 to 57.21 in 100 (52185)
+  QB (2196): +0.029 [95% -0.186, +0.256], 2 of 4; close calls 53.09 to 53.24; points off 5.869 to 5.882
+  RB (5750): -0.034 [95% -0.145, +0.072], 2 of 4; close calls 58.73 to 58.70; points off 4.355 to 4.363
+  WR (9667): -0.054 [95% -0.121, +0.013], 3 of 4; close calls 57.15 to 57.29; points off 4.377 to 4.379
+  TE (5531): -0.015 [95% -0.086, +0.055], 3 of 4; close calls 53.31 to 52.90; points off 3.163 to 3.171
+  men with no tag on the injury report (22139): -0.027 [95% -0.074, +0.020], 3 of 4
+  closer NO, seasons yes, calls yes, position yes, untagged NO
+
+PART 1: no pass
