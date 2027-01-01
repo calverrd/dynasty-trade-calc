@@ -46,7 +46,7 @@ window.modelFacts = (() => {
       },
       "rookie": {
         "name": "Years 2–4 odds", "best": 2, "years": [2, 4], "games": 7, "tiers": { "A": 50, "B": 25, "C": 10, "D": 0 },
-        "core": "rookies and picks by their best two seasons averaged, QBs by one; second- and third-year players by one season at the mark in Year 2 or 3, and one who has had it counts as 1", "coreTip": "Rookies and picks count by their best two seasons averaged (QBs by one), second- and third-year players by one season at the mark in Year 2 or 3: one who has had it counts as 1", "live": "Years 2–4 odds as a rookie, Year 2–3 odds in his second and third seasons", "blank": "from Year 4",
+        "core": "rookies and picks by their best two seasons averaged, QBs by one; second- and third-year players by one season at the mark in {young.or}, and one who has had it counts as 1", "coreTip": "Rookies and picks count by their best two seasons averaged (QBs by one), second- and third-year players by one season at the mark in {young.or}: one who has had it counts as 1", "live": "{rookie.name} as a rookie, {young.name} in his second and third seasons", "blank": "from Year 4",
         "WR": { "hit": 14, "starter": 12, "top": 16 }, "RB": { "hit": 14, "starter": 12, "top": 16 }, "TE": { "hit": 12, "starter": 10, "top": 14 }, "QB": { "hit": 20, "starter": 16, "top": 24, "best": 1, "games": 8 }
       },
       "pick": {   // N297
@@ -101,7 +101,7 @@ window.modelFacts = (() => {
     else if (key in span(k, a)) x = span(k, a)[key];
     else x = own(k, a, key);
     if (x === undefined || x === null || typeof x === 'object') throw new Error(`model-facts.js has no ${path}`);
-    return x;
+    return typeof x === 'string' ? x.replace(/\{([a-z:]+\.[^{}]+)\}/g, (_, p) => ask(p)) : x;      // a sentence here may hold another fact: the years of second- and third-year men
   }
   const v = path => { try { return ask(path); } catch (e) { console.error(e.message); return '…'; } };
   // "{rookie.name}" in a page's own markup: text and tooltips of every element marked data-mf (and what is inside it), filled once when the page starts
