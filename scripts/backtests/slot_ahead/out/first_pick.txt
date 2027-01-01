@@ -1,0 +1,18 @@
+stamp: plan slot_ahead/PLAN.md sha256 127426a7a6c5, commit 6624291b at 2027-01-01T04:39:22-06:00, EDITED SINCE THAT COMMIT; script sha256 cda691fd6200 (not committed as run); run started 2027-01-01T05:09:58-06:00
+960 leagues, 89392 team-weeks; the 1.01 on the line 6,859, the page's final price 8,434; 8.6% of rows finish there
+A, after Weeks 4 to 12: as filed, today 396, half way to the middle 449, played out 348; the 1.01 at its final price, today 642, half way 773, played out 634 (1.2% closer)
+  played out against today -9,834 [-15,237, -2,907]; by season 2021 -10,661 2022 -355 2023 -12,567 2024 -12,374 2025 -13,220; weeks better 5 of 5; rules [True, True, True, True]
+  teams that do finish last (4800 rows): priced 6,705 today, 6,610 played out, worth 8,434
+B, after Weeks 1 to 3: as filed, today 657, half way to the middle 582, played out 568; the 1.01 at its final price, today 879, half way 882, played out 860 (2.2% closer)
+  played out against today -33,091 [-43,885, -23,065]; by season 2021 -49,723 2022 -19,773 2023 -20,311 2024 -39,466 2025 -36,594; weeks better 3 of 3; rules [True, True, True, True]
+  teams that do finish last (2880 rows): priced 6,387 today, 6,105 played out, worth 8,434
+
+stamp: plan slot_ahead/PLAN.md sha256 127426a7a6c5, commit 6624291b at 2027-01-01T04:39:22-06:00, EDITED SINCE THAT COMMIT; script sha256 cda691fd6200 (not committed as run); run started 2027-01-01T05:10:00-06:00
+1179 leagues, 110672 team-weeks; the 1.01 on the line 6,859, the page's final price 8,434; 8.5% of rows finish there
+A, after Weeks 4 to 12: as filed, today 383, half way to the middle 444, played out 334; the 1.01 at its final price, today 628, half way 767, played out 617 (1.7% closer)
+  played out against today -13,322 [-15,956, -10,619]; by season 2021 -11,385 2022 -10,293 2023 -12,988 2024 -11,378 2025 -20,098; weeks better 5 of 5; rules [True, True, True, True]
+  teams that do finish last (5895 rows): priced 6,725 today, 6,644 played out, worth 8,434
+B, after Weeks 1 to 3: as filed, today 642, half way to the middle 574, played out 554; the 1.01 at its final price, today 855, half way 870, played out 842 (1.6% closer)
+  played out against today -22,935 [-29,678, -16,105]; by season 2021 -47,565 2022 -19,919 2023 -3,021 2024 -8,527 2025 -35,651; weeks better 3 of 3; rules [True, True, True, True]
+  teams that do finish last (3537 rows): priced 6,457 today, 6,152 played out, worth 8,434
+

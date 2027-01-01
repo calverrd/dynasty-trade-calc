@@ -46,3 +46,14 @@ Better in 5 of 5 seasons in both looks; the five seasons alone leave 0 far away.
 **Nothing ships now.** It goes in with J143's odds, on the owner's say, before September 2027: from Week 1 to the end of the regular season this year's picks are priced at the played-out place and named "about 1.05".
 
 **Asked again on 1,179 new leagues (J149, `fresh_leagues/`): holds**, 334 points against 383 after Weeks 4 to 12, 554 against 642 after Weeks 1 to 3, every season and every week.
+
+**Corrected (Fable's check 31, Jan 1 2027; `first_pick.py`, out/first_pick.txt): the truth above isn't the page's own rule for the 1.01.** Once the order is final the page prices that pick at 1.30 times KTC's Early first (8,434), not on the line (6,859). With the finished 1.01 at that price, points off, root mean squared:
+
+| Leagues | After | Today | Played-out place | Closer by |
+|---|---|---|---|---|
+| J146's 960 | Weeks 4 to 12 | 642 | 634 | 1.2% |
+| J146's 960 | Weeks 1 to 3 | 879 | 860 | 2.2% |
+| J149's 1,179 | Weeks 4 to 12 | 628 | 617 | 1.7% |
+| J149's 1,179 | Weeks 1 to 3 | 855 | 842 | 1.6% |
+
+Still better in every season and every week, but **1 to 2% closer, not 13 to 14%**. A team that does finish last is priced about 6,700 today and 6,600 played out, and its pick is worth 8,434: neither price gets near it. In Weeks 1 to 3 a plain pull half way to the middle did most of what the played-out place did as filed (582 against 568). **So this isn't worth changing the page for;** the chance at every slot with the 1.01 at its own price is asked on new leagues in J152 (`first_chance/`).
