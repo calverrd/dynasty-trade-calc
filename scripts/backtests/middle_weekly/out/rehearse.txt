@@ -1,0 +1,24 @@
+stamp: plan middle_weekly/PLAN.md sha256 04602faf8191, commit 5e9a84a4 at 2026-12-31T21:54:28-06:00; script sha256 4a610a05e262; run started 2026-12-31T21:54:30-06:00
+Rehearsal, 2023-2025, 17225 player-games, each season by lines from the seasons before (2022 on). Points off
+all four (17225): results under our average 61 in 100, under our middle 49
+  our middle v our average                     4.087 v 4.225: -0.138 [90% -0.157, -0.119]
+  our middle v Sleeper's number                4.087 v 4.223: -0.136 [90% -0.158, -0.114]
+  our middle v Sleeper's middle                4.087 v 4.147: -0.060 [90% -0.071, -0.049]
+QB (1649): results under our average 51 in 100, under our middle 46
+  our middle v our average                     6.052 v 6.013: +0.039 [90% +0.002, +0.077]
+  our middle v Sleeper's number                6.052 v 6.052: -0.000 [90% -0.069, +0.071]
+  our middle v Sleeper's middle                6.052 v 6.135: -0.083 [90% -0.143, -0.021]
+RB (4245): results under our average 61 in 100, under our middle 50
+  our middle v our average                     4.178 v 4.327: -0.148 [90% -0.182, -0.114]
+  our middle v Sleeper's number                4.178 v 4.278: -0.100 [90% -0.132, -0.069]
+  our middle v Sleeper's middle                4.178 v 4.224: -0.046 [90% -0.065, -0.027]
+WR (7291): results under our average 62 in 100, under our middle 49
+  our middle v our average                     4.140 v 4.330: -0.191 [90% -0.221, -0.159]
+  our middle v Sleeper's number                4.140 v 4.339: -0.199 [90% -0.228, -0.170]
+  our middle v Sleeper's middle                4.140 v 4.211: -0.071 [90% -0.088, -0.055]
+TE (4040): results under our average 62 in 100, under our middle 50
+  our middle v our average                     3.094 v 3.198: -0.105 [90% -0.133, -0.078]
+  our middle v Sleeper's number                3.094 v 3.208: -0.114 [90% -0.147, -0.079]
+  our middle v Sleeper's middle                3.094 v 3.139: -0.045 [90% -0.061, -0.030]
+the lines on 2022-2025: QB -0.22 + 0.991 x, RB -1.14 + 0.993 x, WR -1.15 + 0.970 x, TE -0.69 + 0.954 x
+any three weeks of these seasons show both (a) and (b), by week clusters alone: 170 of 200

@@ -32,7 +32,7 @@ def rookies():
         R, W = G.load(pos); D0, _ = L.frame(pos); keep = pd.MultiIndex.from_frame(D0[["yr", "pick"]]); R, W = (x[(x.yr <= G.LAST) & pd.MultiIndex.from_frame(x[["yr", "pick"]]).isin(keep)].reset_index(drop=True) for x in (R, W)); know = future(pos, R)[1]; pr = A.draft_day(pos, R)
         D = A.season(R, W, S, [0, 4, 8, 12, F.FINAL]); var = A.spread(W, R, S); yr = R.yr.values; O = np.full((len(R), 6), np.nan); E = D[D.k == F.FINAL].set_index("i")
         for c in np.unique(yr[~np.isnan(know)]): f, *_ = A.blend(D, pr[c], var, know, yr, S, (c,), pos); q = D[(D.k == F.FINAL) & (yr[D.i.values] == c)]; O[q.i.values] = f(q, pr[c], True)[0]
-        g = ~np.isnan(know); o = np.r_[S["rungs"][0], np.diff(S["rungs"])]; T = R.assign(pos=pos, odds=O @ o, know=know, ppg=E.ppg.reindex(range(len(R))).fillna(0).values)[g].reset_index(drop=True); out[pos] = T
+        g = ~np.isnan(know); o = np.r_[S["rungs"][0], np.diff(S["rungs"])]; T = R.assign(pos=pos, odds=O @ o, know=know, ppg=(E.pts / E.n.where(E.n > 0)).reindex(range(len(R))).fillna(0).values)[g].reset_index(drop=True); out[pos] = T
     return out
 
 
@@ -42,7 +42,7 @@ def models():
     import live_on_b2s as L, ahead as A, forms as F, grade as G; from nextup import LEARN, against, future, pairs
     print("Pairs of one class and position in the right order, in 100, counted by the points between them (a tie is half right)")
     P = pd.read_csv(os.path.join(BT, "crowd_odds", "out", "rows.csv")); table("Prospects 2.0, classes 2011-2023, best two seasons of Years 1-3 (a quarterback's best one)", {p: (q.y.values, q.yr.values, {"ours": q.s_ours.values, "draft order": q.s_draft.values, "rookie-draft ADP": q.s_adp.values}) for p in POS for q in [P[P.pos == p]]})
-    T = rookies(); import lab as Y; S = {}
+    T = rookies(); import importlib.util as U; sp = U.spec_from_file_location("price", os.path.join(BT, "year2_price", "lab.py")); Y = U.module_from_spec(sp); sp.loader.exec_module(Y); S = {}
     for p, q in T.items(): lr, seen, _ = Y.listed(q); S[p] = (q.know.values, q.yr.values, {"ours": q.odds.values, "draft order": -q.pick.values.astype(float), "rookie points a game": q.ppg.values, "next August's price": -lr})
     table(f"Rookies 2.0 at the end of the rookie year, classes 2011-{LEARN}, best two seasons of Years 2-4 (a quarterback's best one)", {p: S[p] for p in POS})
 

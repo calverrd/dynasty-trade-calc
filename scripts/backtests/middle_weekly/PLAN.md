@@ -14,3 +14,19 @@ Filed Dec 31 2026 with its code, before any middle is fit.
    Until then the answer for a contest on points off is "send the middle, tested only on seasons we already knew".
 
 **Where I'd look hardest for my own error.** The line is fit on games a man played; a man ruled out after the number was made isn't in the rows, for either side. Three weeks may be too few (the rehearsal prints how often they would do). Rows are the games Sleeper projected.
+
+## The rehearsal (Dec 31 2026, one run; `out/rehearse.txt`)
+
+2023-2025, 17,225 player-games, each season by lines from the seasons before. Points off:
+
+| | our middle | our average | Sleeper's number | Sleeper's middle |
+|---|---|---|---|---|
+| All four | 4.09 | 4.23 | 4.22 | 4.15 |
+| QB | 6.05 | 6.01 | 6.05 | 6.14 |
+| RB | 4.18 | 4.33 | 4.28 | 4.22 |
+| WR | 4.14 | 4.33 | 4.34 | 4.21 |
+| TE | 3.09 | 3.20 | 3.21 | 3.14 |
+
+It does what it says. Our middle is 0.14 closer than Sleeper's number [90% 0.11, 0.16] and, middle against middle, 0.06 closer [0.05, 0.07], at every position. So on points off ours does know more; the tie came from sending an average. Quarterbacks need nothing: their average is their middle (51 in 100 finish under it) and the line makes them a hair worse.
+The lines on 2022-2025: a back 1.1 off, a receiver 1.15 off and 3%, a tight end 0.7 off and 5%, a quarterback 0.2 off and 1%.
+Three weeks of these seasons, picked at random, show both (a) and (b) 170 times in 200. The exam is 2026 Weeks 16-18 in January, with the quarterbacks' line in, as filed.
