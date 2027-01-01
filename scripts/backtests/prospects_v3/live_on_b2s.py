@@ -27,7 +27,7 @@ OLD = (2005, 2010)
 SPEC = {"QB": dict(head=20, second=16, top=24, tiers=PM.SPEC["QB"]["tiers"]), "RB": dict(head=14, second=12, top=16, tiers=PM.SPEC["RB"]["tiers"]),
         "WR": dict(head=14, second=12, top=16, tiers=W.TIERS), "TE": dict(head=12, second=10, top=14, tiers=PM.SPEC["TE"]["tiers"])}
 SIX = {"QB": [16, 18, 20, 22, 24, 26], "RB": [10, 12, 14, 16, 18, 20], "WR": [10, 12, 14, 16, 18, 20], "TE": [8, 10, 12, 14, 16, 18]}      # the tier matrix's six marks (make_beta_json.MARKS); `points` adds up what his odds at each are worth: the first mark's points, then the step to each next one (NUMBERS.md N255)
-CURVE, REACHED = [.01, *range(1, 31)], 3      # the marks his projected points are read off: .01 = a season that counts at all (7+ games); nobody has averaged 30. A mark fewer than three men of the fit reached counts as never reached (NUMBERS.md N321)
+CURVE, REACHED = [.01, *range(1, 31)], 3      # the marks his projected points are read off: .01 = a season that counts at all (7+ games); two quarterbacks have averaged 30 or more, too few for a mark. A mark fewer than three men of the fit reached counts as never reached (NUMBERS.md N321)
 lines = []; OUT = {}
 def say(s=""): print(s); lines.append(s)
 def live(p):

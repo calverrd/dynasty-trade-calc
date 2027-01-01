@@ -12889,7 +12889,7 @@
       }
       if (g.live === 'b2s' && TWO) {      // 2.0's own record (J130), from the prospect files
         const ks = ['WR', 'RB', 'TE', 'QB'].filter(k => MODEL[k] && MODEL[k].miss), m = k => MODEL[k].miss; if (ks.length < 4) return '';
-        metric = ks.map(k => `${k} ${m(k).avg.toFixed(1)}`).join(' · ');
+        metric = ks.map(k => `${k} ${(k === 'QB' ? m(k).off : m(k).avg).toFixed(1)}`).join(' · ');      // a quarterback's: what his card shows, points if he plays, among those who did
         lines = ks.map(k => { const x = m(k); return k !== 'QB' ? `${k}: ${x.in3} in 100 within 3 PPG (${x.n} players)` : `QB: ${x.none} of ${x.n} never had a season that counts. Given 75%+ to play, ${x.play[3][2]} of ${x.play[3][1]} got one; given under 25%, ${x.play[0][2]} of ${x.play[0][1]}. Of those who did, his PPG missed by ${x.off.toFixed(1)}`; });
       } else if (g.live === 'b2s') {
         const P = AB.live && AB.live.b2 && AB.live.b2.pos;

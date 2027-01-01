@@ -858,11 +858,11 @@
     const btProj = r => r.p === 'QB' ? `<b>${Math.floor(r.pl)}%</b> to play · <b>${Math.round(r.pi)}</b> PPG if he does` : `${BTP[r.p].proj} <b>${r.pb < 1 ? 'under 1' : r.pb.toFixed(1)}</b> PPG`;
     // what those are, and how far off they usually are (the file's grade.miss: every finished class, each held out)
     const btMissTxt = (all, v, w) => {
-      const g = BT.d.pos, m = k => g[k].grade.miss, q = m('QB'); if (!q || !q.play) return '';
+      const g = BT.d.pos, m = k => g[k].grade.miss, far = x => x.avg.toFixed(1), q = m('QB'); if (!q || !q.play) return '';
       const share = ([, n, k]) => Math.round(100 * k / n), two = `A quarterback has two numbers, because he starts or he doesn’t: ${q.none} of ${q.n} drafted in past classes never had a season of 7+ games in Years 1&ndash;3. <strong>To play</strong> is his chance of one. Of those given 75% or more, ${share(q.play[3])} in 100 got it; of those under 25%, ${share(q.play[0])} in 100. The points are for that season, and past ones landed ${q.off} away on average.`;
       const one = '<strong>Projected points</strong> come from the same odds and are the middle guess: half the time he does better, half worse. “Under 1” means that, more likely than not, he never plays much.';
-      if (all) return `${one} Past players landed about ${m('TE').avg} (tight ends), ${m('WR').avg} (receivers) and ${m('RB').avg} (backs) points a game away on average. ${two}`;
-      return BT.pos === 'QB' ? `<strong>Projected points</strong> come from the same odds. ${two}` : `${one} The ${v.grade.miss.n} ${w.many} of past classes landed ${v.grade.miss.avg} points a game away on average, ${v.grade.miss.in3} in 100 within 3.`;
+      if (all) return `${one} Past players landed about ${far(m('TE'))} (tight ends), ${far(m('WR'))} (receivers) and ${far(m('RB'))} (backs) points a game away on average. ${two} Sorted by projected points, a quarterback stands by one middle guess that counts the chance he never plays, so he can sit under a back with fewer points.`;
+      return BT.pos === 'QB' ? `<strong>Projected points</strong> come from the same odds. ${two}` : `${one} The ${v.grade.miss.n} ${w.many} of past classes landed ${far(v.grade.miss)} points a game away on average, ${v.grade.miss.in3} in 100 within 3.`;
     };
     const btPick = (r, id) => { const a = r.at, cons = r.file ? r.file.pk : null; if (!BT.fit || (ST.full && !(a && a.src === 'typed'))) return `<div><b>#${r.pk}</b> ${a && a.rd ? `pick · Rd ${a.rd}` : a && a.made ? 'picked' : 'projected'}</div>`;
       if (a && a.src !== 'edit') return pickNow({ id, n: r.n, src: a.src === 'file' || a.src === 'live' ? 'drafted' : a.src, from: a.src, by: a.by, pick: r.pk, rd: a.rd, cons, other: a.other, typed: a.src === 'typed', rank: r.p === 'WR' ? r.rk : null });

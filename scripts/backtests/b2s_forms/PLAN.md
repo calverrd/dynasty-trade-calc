@@ -52,3 +52,12 @@ The chance to play, said and came true: quarterbacks 18% and 11%, 33% and 32%, 6
 **One thing to see to when it is built:** the middle falls off a cliff where the chance to play crosses 50% (a quarterback at pick 41 reads 12, one at pick 79 reads 0). That is why quarterbacks get the two numbers, not the middle.
 
 Built the same evening on `switch-two` (prospects_v3/live_on_b2s.py `curve`, `project`; N321). The file's 1,019 finished rows are this run's to rounding (`out/rows.csv`: middle, plays, if_plays).
+
+## The checker's read (Dec 31 2026): the lab ready, and what its two percentages mean
+
+Every figure above came out again on the checker's own code. Three things to say more exactly:
+
+- **The 10.5% is two things.** Any middle beats any average on this score where outcomes pile up at 0: the middle of the old line's own spread is 4.1% closer than the line [-5.7%, -2.4%], so that control would have passed look 1 too. The middle off the odds is another 6.8% closer than that one
+  [-10.8%, -3.3%], 13 of 13 classes, mostly from knowing who is likely to sit at 0. The average off the odds is no closer than the line (+0.8% [-1.1%, +2.9%]). The self-test's "must not pass" world had even misses and no pile at 0, so it couldn't show this.
+- **The quarterbacks' 14.2% is the whole curve's.** The two numbers as shown on the page (nothing, or his points if he plays) are 4.9% closer than the line with its misses around it [-10.0%, -0.3%], 9 of 13 classes, and 36% closer than the one number the page had.
+- **"Marks to 30" above, and the note in lab.py, give a wrong reason in the code ("nobody has averaged 30").** Two quarterbacks did, 32.3 (2017) and 32.5 (2018). No score moves: a mark needs three men.
