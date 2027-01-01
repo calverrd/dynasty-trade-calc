@@ -4,6 +4,8 @@ Four are set by hand; the rest follow from them. Nothing here reads a clock: a m
 When the 2026 season is final and step 3's one-time tests are read:       DONE = 2026, SHUT = 2025, HELD = ()
 When the 2027 season starts (the first Tuesday refresh, September 2027):  NOW = 2027 and nothing else. DONE stays 2026 until that season is over: season.py fills in a rookie's Year 1 by itself in December
 Standard library only: refresh.py and the site checks import it."""
+import os
+
 NOW = 2026         # the season being played, or just played: this season's rookies and weekly files. The next draft class is NOW + 1
 DONE = 2025        # the last NFL season that is over and may be learned from: NOW - 1 while it is played, NOW once it is final
 SHUT = 2024        # the first draft class whose Years 2 and on stay blank (its one-time tests aren't read yet)
@@ -15,6 +17,14 @@ FOUR = min(DONE - 3, SHUT - 1)       # the newest class with Years 2-4 on file: 
 SIX = min(DONE - 5, SHUT - 1)        # the newest class with six seasons: what the career number learns from (NUMBERS.md N171: 2020 in December 2026, when that class had six)
 
 
+READ = {2024: ["p2_average/january24.txt", "year2_price/fresh24.txt", "rookies_v2/january24.txt", "draft_list/out/jan.txt", "draft_list_v2/out/jan_oneqb.txt", "rookie_prices/out/class2024.txt", "short_career/out/january.txt", "alpha_filter/out/january.txt"]}      # the printouts of the one-time tests waiting for a class (JANUARY_PLAN step 3, a to d2), in scripts/backtests/. A class with none gets an empty list; one with no entry stops refit.py
+
+
+def unread(c, lab=os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "backtests")):
+    """the class's one-time tests that have no printout on file"""
+    return [f for f in READ.get(c, []) if not os.path.exists(os.path.join(lab, f))]
+
+
 OVER = (1, 11)      # the first day, month and day, a season can be called over: Week 18 has ended on January 4 to 10 in every season since 2021, and no game is played on the Monday (NUMBERS.md N318)
 
 
@@ -22,7 +32,9 @@ def last_finished(today):
     """the last finished season for the builders that go by the calendar (scripts/predraft/*_model.py, build.py): from March on, last year's; before March the year before that, unless DONE already says more.
     It refuses a DONE set too early (Fable, Dec 31): these builders run by themselves on a push, and nothing else in them asks whether the last games have been played"""
     if DONE >= today.year or DONE == today.year - 1 and (today.month, today.day) < OVER: raise ValueError(f"seasons.py says the {DONE} season is over, and on {today:%Y-%m-%d} it isn't")
-    return max(today.year - (1 if today.month >= 3 else 2), DONE)
+    said = today.year - (1 if today.month >= 3 else 2)
+    if DONE > said and unread(DONE - 2): raise ValueError(f"seasons.py says the {DONE} season is over, which finishes the class of {DONE - 2}, and its one-time tests aren't read: {', '.join(unread(DONE - 2))} (JANUARY_PLAN step 3)")      # Fable, Dec 31: a DONE pushed before the tests would have shown the class's results in the old models that evening
+    return max(said, DONE)
 
 
 def wrong():

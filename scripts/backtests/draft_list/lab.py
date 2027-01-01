@@ -199,8 +199,8 @@ def main():
     def say(s=""): print(s, flush=True); say_.append(s)
     say(stamp(__file__))
     if a[0] == "--jan":
-        from season_final import require_final
-        require_final(f"{raw}/games.csv", ("stats_player_week|nfl_week",)); import jan; jan.run(sys.modules[__name__], raw, a[2] if len(a) > 2 else None, say); f = "jan.txt"
+        from season_final import read_once, require_final
+        read_once(os.path.join(HERE, "out", "jan.txt"), raw); require_final(f"{raw}/games.csv", ("stats_player_week|nfl_week",)); import jan; jan.run(sys.modules[__name__], raw, a[2] if len(a) > 2 else None, say); f = "jan.txt"
     else:
         lab = Lab(raw, LAST); C = list(CLASSES)      # no class that is still shut is ever asked for (worth())
         if a[0] == "--history":

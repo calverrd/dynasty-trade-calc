@@ -2,7 +2,7 @@
 
     python3 january24.py --lock      # locked24.csv and its hash, written once: every drafted WR and RB of 2024 at the six marks, the page's odds and the average, fits on 2011-2023, every forty flag right on both sides. Prints no odds
     python3 january24.py --power     # what the rule says of each past class alone (classes v3 was picked on)
-    python3 january24.py --grade     # after Week 18, when <pos>_inputs.csv has the class's best_two. january24.txt
+    python3 january24.py --grade     # run by ../open_2024.py only, once. january24.txt
     python3 january24.py --selftest  # made-up results; nothing real is scored
 """
 import hashlib, importlib.util, os, sys; ARG = sys.argv[1:]; sys.argv = sys.argv[:1]; HERE = os.path.dirname(os.path.abspath(__file__))
@@ -52,6 +52,7 @@ if "--selftest" in ARG:
     for w in (1, -1): got.append(read(T, {(r.pos, r.yr, float(r.pick)): (25.0 if w * up[i] > 0 else 0.0) for i, r in enumerate(P["page"].itertuples())}, lambda s: None))      # results that go the way the average moved him, then against it
     assert got == [dict(WR=True, RB=True), dict(WR=False, RB=False)], got; print("selftest: the rule goes both ways at both positions, and the lock is whole")
 if "--grade" in ARG:
+    sys.path.insert(0, os.path.join(HERE, "..")); from season_final import opened, read_once; opened(); read_once(os.path.join(HERE, "january24.txt"))
     assert sha(FILE) == open(SUM).read().split()[0], "the lock has changed"; B = {}
     for pos in POS: I = pd.read_csv(os.path.join(Q.V3, f"{pos.lower()}_inputs.csv")); I = I[I.yr == 2024]; assert I.best_two.notna().all(), f"{pos}: the class of 2024 has no results on file yet"; B.update({(pos, 2024, float(k)): float(b) for k, b in zip(I.pick, I.best_two)})
     say("The class of 2024 on odds locked Dec 29 2026: Prospects 2.0 averaged with v3 against the page. Best two of Years 1-3"); read(pd.read_csv(FILE), B); open(os.path.join(HERE, "january24.txt"), "w").write("\n".join(out) + "\n")
