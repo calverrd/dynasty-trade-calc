@@ -14,3 +14,5 @@ Fourteen days on: how far did each price move, against the day's line too (a lis
 **Hand-set numbers (N332).** 14 days, 1,000, two to five days back. No other tried.
 
 **Where I'd look hardest for my own error.** (1) Two or three separate fortnights, all in season: news hits both lists, one a day sooner; that is "who is faster", not "who is right". (2) The site copies FantasyCalc at most every few hours and KeepTradeCut daily: a day's lag either way. (3) 200 players the log follows, not all.
+
+**Result (one run, Jan 1 2027; out/run.txt): not shown, either list.** 35 days, 19 start days, 110 players worth 1,000 or more on both. The middle gap is 4%; 20% or more apart: 2 rows in 100. In 14 days FantasyCalc moved 0.213 of the gap toward KeepTradeCut [97.5% -0.035, +0.477], KeepTradeCut 0.035 away from FantasyCalc [-0.067, +0.152]. So nothing is said on the page about who follows whom. It can be asked once more when a year of days is on file (Nov 2027), same form.

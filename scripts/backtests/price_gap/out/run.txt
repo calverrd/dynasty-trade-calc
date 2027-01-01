@@ -1,0 +1,5 @@
+stamp: plan price_gap/PLAN.md sha256 56c8d6bb2d8b, commit 037bf415 at 2027-01-01T02:54:26-06:00; script sha256 7add8de85c67; run started 2027-01-01T02:54:27-06:00
+35 days on file, Nov 27 to Dec 31; 19 start days, 1891 rows of 110 players; 20% apart or more: 2 in 100 rows; the middle gap 4%
+  KeepTradeCut's move in 14 days on the gap: +0.035 [97.5% -0.067, +0.152] | first half +0.006, second +0.063 -> not shown
+  FantasyCalc's move in 14 days on the gap: +0.213 [97.5% -0.035, +0.477] | first half +0.305, second +0.124 -> not shown
+  of a gap, gone after 14 days: 18 in 100: -3 by KeepTradeCut, 21 by FantasyCalc

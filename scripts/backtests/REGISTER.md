@@ -323,6 +323,7 @@ Up to 330 public 12-team superflex dynasty leagues, their accepted trades of Jan
 
 ## The two price lists, day by day, from Nov 27 2026 (its own dataset; section started Jan 1 2027)
 - **Jan 1 2027, J144, when the two lists disagree, which one moves (`price_gap/PLAN.md`; filed with its code before the run; 1 look, counted in 2027):** each list's 14-day move on the gap of two to five days before. Five weeks of one season: a first look.
+  - **Result (one run; out/run.txt): not shown, either list.** FantasyCalc +0.213 of the gap toward KeepTradeCut in 14 days [97.5% -0.035, +0.477], KeepTradeCut +0.035 away [-0.067, +0.152]; 110 players, the middle gap 4%, 20% or more apart in 2 rows of 100. Asked again, same form, once a year of days is on file (Nov 2027).
 
 ## Playoff odds on public dynasty leagues, 2021-2025 (its own dataset; section started Jan 1 2027)
 - **Jan 1 2027, J143, one set of playoff odds for both sites (`one_odds/PLAN.md`; filed with its code before a league is scored; 1 look, counted in 2027):** the League tab's own code against the redraft site's own code, after Weeks 4 to 12, on finished seasons of public Sleeper dynasty leagues without divisions. The League tab's weights are hand-set (P6, P10) and its lineup term was never graded.
