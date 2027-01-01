@@ -670,7 +670,7 @@
       if (det && !det.dataset.nlclosed && !st.nlSeen) { det.open = false; det.dataset.nlclosed = '1'; }   // "How to read this" starts closed
       st.nlSeen = true;
       if (!st.sub) { try { const v = localStorage.getItem('dtc_prsub'); st.sub = v === 'tiers' || v === 'beta' ? v : 'board'; } catch (e) { st.sub = 'board'; } }
-      if (TWO) { st.sub = 'beta'; main.dataset.two = ''; document.getElementById('beta').setAttribute('aria-label', 'Prospects'); }
+      if (TWO) { st.sub = 'beta'; main.dataset.two = ''; document.getElementById('beta').setAttribute('aria-label', 'Prospects'); const l28 = document.getElementById('w28'); if (main.lastElementChild !== l28) main.append(l28); }      // the class after next goes under the cards
       main.dataset.prsub = st.sub;
       const h1 = document.querySelector('header h1');
       let sub = document.getElementById('prNlSub');

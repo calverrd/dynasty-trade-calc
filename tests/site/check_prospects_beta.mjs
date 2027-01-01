@@ -143,7 +143,7 @@ const folds = page => page.$$eval('#beta [data-btfold]', d => d.map(e => [e.data
 asked = 0;
 if (part('B') && TWO) {
   const { ctx, page, errs } = await open(1280); const s = await shown(page);
-  ok('B. with 2.0 on the page is the cards: the header, the draft-night box and its own section, no tabs', s.length === 3 && ['beta', 'dq'].every(k => s.includes(k)) && !(await page.$$eval('#prNlTabs button', b => b.length)), s);
+  ok('B. with 2.0 on the page is the cards: the header, its own section, the draft-night box, the 2028 list last, no tabs', s.length === 4 && s.slice(1).join() === (MADE ? 'dq,beta,w28' : 'beta,dq,w28') && !(await page.$$eval('#prNlTabs button', b => b.length)), s);
   for (const p of POS) await pick(page, p); ok('B. fetched once, through four positions', asked === 1, asked);
   ok('B. nothing on it calls itself a beta or speaks of a live board', !/\bbeta\b|live (board|odds|model)/i.test(await page.$eval('main', e => e.innerText)), (await page.$eval('main', e => e.innerText)).match(/.{0,60}(\bbeta\b|live (board|odds|model)).{0,40}/i));
   ok('B. no page errors', !errs.length, errs); await ctx.close();
