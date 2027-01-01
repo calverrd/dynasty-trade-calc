@@ -1,0 +1,5 @@
+stamp: plan rookie_two_numbers/PLAN.md sha256 e3b0c44298fc, NOT COMMITTED; script sha256 715adddb7f76 (not committed as run); run started 2027-01-01T01:15:27-06:00
+the average moves 57% of the men's odds by more than a point; ours and the plain one at the third mark: r = 0.971
+results from the average: passes 36% (error 81%, order 44%); middle change in error against ours -0.013, in order +0.15
+results from ours: passes 2% (error 5%, order 23%); middle change in error against ours +0.013, in order -0.15
+results from the two-number model: passes 3% (error 7%, order 34%); middle change in error against ours -0.034, in order +0.45
