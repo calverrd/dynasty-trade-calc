@@ -259,6 +259,13 @@ jobs:
           OFFLINE: "1"
         run: node tests/site/prices.mjs run check_calc_picks.mjs
 
+      # (Jan 1 2027) this year's firsts by their chances: each price against the redraft simulator run on its own
+      - name: Firsts by their chances
+        if: ${{ !cancelled() }}
+        env:
+          OFFLINE: "1"
+        run: node tests/site/prices.mjs run check_firsts.mjs
+
       # what the Trade Calc says was tested (Dec 29): each figure in its three report-card lines, the Finder's note and the card's heading, against the labs' saved results
       - name: Trade Calc test records
         if: ${{ !cancelled() }}

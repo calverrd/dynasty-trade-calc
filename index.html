@@ -1750,6 +1750,13 @@
       const L = p.lot, rd = p.rd || 1, sl = j => `${rd}.${String(j).padStart(2, '0')}`, ex = L.reduce((a, q, j) => a + q * (j + 1), 0), top3 = L[0] + L[1] + L[2];
       return `Lottery (it sets every round's order): ${Math.round(100 * L[0])}% at ${sl(1)}, ${Math.round(100 * top3)}% top 3, ${Math.round(100 * (L[L.length - 3] + L[L.length - 2] + L[L.length - 1]))}% at ${sl(L.length - 2)}–${sl(L.length)}; expected slot ${ex.toFixed(1)}. Valued at the lottery average, from today's standings.`;
     }
+    // a first priced by its chances (firstsPrice): where the team ends up
+    function chanceText(p, short) {
+      if (!p || !p.ch) return '';
+      const q = p.ch, n = q.length, sl = j => `1.${String(j).padStart(2, '0')}`, pc = x => (x > 0 && x < 0.005 ? '<1' : x < 1 && x >= 0.995 ? '>99' : Math.round(100 * x)) + '%', top = q.map((x, i) => [x, i + 1]).sort((a, b) => b[0] - a[0])[0];
+      if (short) return `priced by its chances: ${sl(1)} ${pc(q[0])}, top 3 ${pc(q[0] + q[1] + q[2])}`;
+      return `Worth what it would bring at every slot this team can still land on, by the chances: ${[...new Set([1, top[1]])].map(j => `${sl(j)} ${pc(q[j - 1])}`).join(', ')}, top 3 ${pc(q[0] + q[1] + q[2])}, ${sl(n - 2)} to ${sl(n)} ${pc(q[n - 3] + q[n - 2] + q[n - 1])}. On KTC\'s half; FantasyCalc\'s goes by today\'s slot.`;
+    }
     // What a rookie pick at this slot usually becomes (the pick-odds table): hit / starter / bust shares; a lottery pick
     // mixes them over where the lottery can send it. Shared by the pick card line and the pick badge (Dec 8).
     function pickOddsRow(p) {
@@ -1776,7 +1783,7 @@
       const n = activeLeague.numTeams || 12;
       const r12 = Math.ceil(o / 12), s12 = o - (r12 - 1) * 12;
       const ctx = n !== 12 ? `${n}-team: ~#${o} overall ≈ 12-team ${r12}.${String(s12).padStart(2, '0')}${p.lgMult && p.lgMult !== 1 ? ` · ${n}-team pick discount ×${p.lgMult.toFixed(2)}` : ''}` : '';
-      const lotT = lotteryText(p);
+      const lotT = lotteryText(p) || chanceText(p);
       if (compact) {   // Trade Chart Pick view: bar + Hit / Starter only / Bust numbers, the full read in the tooltip
         const tip = `${lotT ? lotT + ' ' : ''}Historically: ${e}% hit, ${s}% starter only, ${bu}% bust at ~#${o} overall${ctx ? ` (${ctx})` : ''} (${pickOddsIs1qb() ? '1QB' : 'superflex'} pick-odds table)`;
         return `<span class="inline-flex items-center gap-1.5 align-middle" title="${esc(tip)}"><span class="inline-flex w-14 h-2 rounded-sm overflow-hidden"><span class="bg-emerald-600" style="width:${e}%"></span><span class="bg-amber-400" style="width:${s}%"></span><span class="bg-rose-500" style="width:${bu}%"></span></span><span class="text-[10px] tabular-nums text-[#5d6672] dark:text-[#98a2ae]">${e}/${s}/${bu}</span></span>`;
@@ -2430,7 +2437,7 @@
           if (PICK_LOOKUP[`${y}_${rd}_1`] === undefined) break;
           val[rd] = [0]; lotVal[rd] = [0];
           for (let sl = 1; sl <= N; sl++) {
-            const p = P[PICK_LOOKUP[`${y}_${rd}_${sl}`]]; val[rd][sl] = p ? Math.round(p.ex ? valueFor({ ...p, ...p.ex }, st.src) : (V[p.id] || 0)) : 0;
+            const p = P[PICK_LOOKUP[`${y}_${rd}_${sl}`]]; val[rd][sl] = p ? Math.round(p.ex ? valueFor({ ...p, ...p.ex }, st.src) : p.ch ? valueFor({ ...p, k: p.line }, st.src) : (V[p.id] || 0)) : 0;   // ch: the slot's own price, not one team's chances
             lotVal[rd][sl] = p && p.ex ? Math.round(V[p.id] || 0) : null;   // (R10-05) the hub's own lottery average, so the board's ~ chip matches the chart
           }
         }
@@ -3741,9 +3748,11 @@
         // their Early 1st and the other slots on the line within 4%; in real trades that spring people paid that much or more (scripts/backtests/slot_price). A list with single slots on it prices it itself.
         // Only once the order is final: set on Sleeper, or by the final standings (the season is complete, or the league has renewed and its draft is still ahead). All of that evidence is on slots people already
         // knew. During a season the 1.01 is only the team that's worst so far, so it stays on the line
+        // (Jan 1 2027) In a league that drafts by the standings the 1.01 is also known once the regular season is over: the last team can't climb any more. Until then each of this year's firsts is priced by its team's
+        // chance at every slot (firstsPrice)
         const FIRST_PICK = 1.30;   // NUMBERS.md N211
-        const orderFinal = orderSet || activeLeague.status === 'complete' || !!(DRAFT_DUE && DRAFT_DUE.last);
-        const ktcAt = (year, rd, slot) => { const a = orderFinal && year === y0 && rd === 1 && slot === 1 && ktcPickTable[year] && ktcPickTable[year][1]; return a && a.length > 1 && Math.abs(a[0][0] - TIER_FRAC.Early) < 1e-9 ? Math.round(a[0][1] * FIRST_PICK) : pickValueFrom(ktcPickTable, year, rd, slot || null, nTeams); };
+        const orderFinal = orderSet || activeLeague.status === 'complete' || !!(DRAFT_DUE && DRAFT_DUE.last) || (poOn && byStandings(stand.some(r => Number(r.settings?.division))));
+        const ktcAt = (year, rd, slot, last = orderFinal) => { const a = last && year === y0 && rd === 1 && slot === 1 && ktcPickTable[year] && ktcPickTable[year][1]; return a && a.length > 1 && Math.abs(a[0][0] - TIER_FRAC.Early) < 1e-9 ? Math.round(a[0][1] * FIRST_PICK) : pickValueFrom(ktcPickTable, year, rd, slot || null, nTeams); };
         const fcAt = (year, rd, slot) => pickValueFrom(fcPickTable, year, rd, slot || null, nTeams);
         const addPick = (year, rd, slot) => {
           const pid = newP.length;
@@ -3794,7 +3803,7 @@
             k: Math.round((kv || (fv ? 0 : fallback)) * lm),
             fRaw: Math.round((fv || (kv ? 0 : fallback)) * lm),
             f: Math.round((fv ? fK : (kv ? 0 : fallback)) * lm),
-            est: !kv && !fv, lgMult: lm, ...(lot ? { lot, ex: (() => {   // this slot's own value, without the lottery average (Draft Board)
+            est: !kv && !fv, lgMult: lm, ...(!lot && year === y0 && rd === 1 && slot ? { line: Math.round(kv * lm), end: Math.round(ktcAt(year, rd, slot, true) * lm) } : {}), ...(lot ? { lot, ex: (() => {   // this slot's own value, without the lottery average (Draft Board)
               const kx = ktcAt(year, rd, slot), fx = pickValueFrom(fcPickTable, year, rd, slot, nTeams);
               return { k: Math.round(kx * lm), fRaw: Math.round(fx * lm), f: Math.round((fx ? (pastFc(slot) ? fcOnKtc(slot) : FC_SCALE.toKtc(fx)) : 0) * lm) };
             })() } : {}),
@@ -4011,8 +4020,9 @@
         if (!st.tB || !T[st.tB] || st.tB === st.tA) st.tB = owners.find(o => o !== st.tA) || '';
         if (!st.radarTeam || !T[st.radarTeam]) st.radarTeam = st.tA;
 
+        try { firstsPrice(); } catch (e) { console.error(e); }   // a Sync: the season's files are here already, so the prices don't jump
         recompute();   // also fills the menus, once values exist
-        pmOwnCard();
+        pmOwnCard(); firstsRedraw();
         // (Dec 23) a search list still open names players by their place in the old list: draw it again
         [['searchA', 'dropA'], ['searchB', 'dropB'], ['nlPalInput', 'nlPalette']].forEach(([i, l]) => { if (document.getElementById(l)?.classList.contains('hidden') === false) document.getElementById(i)?.dispatchEvent(new Event('input')); });
 
@@ -4592,7 +4602,7 @@
       const posLbl = p.pick ? 'Pick' : p.pos;
       document.getElementById('pmHeader').innerHTML = `
         <div class="flex items-center gap-2 flex-wrap">${posTag(p.pos)}<h3 class="text-base sm:text-lg font-extrabold">${esc(p.name)}</h3>${p.pick ? pickOddsHtml(p) : bucketBadge(p) + sellBadge(p)}${!p.pick && OWN[p.id] !== undefined && OWN[p.id] !== ME && T[ME] ? `<button type="button" data-findpkg="${p.id}" class="ml-auto px-2.5 py-1 rounded-lg text-[11px] font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer">Find offers for him →</button>` : ''}</div>
-        <div class="text-xs text-[#5d6672] dark:text-[#98a2ae] mt-0.5">${p.pick ? `Projected ${esc(p.tier || 'mid')} pick · KTC history uses its “${esc((p.ktcKey || '').split('|')[0])}” value` : `${esc(p.team || 'FA')}${p.age ? ` · Age ${Number(p.age).toFixed(1)}` : ''}${sellLine(p)}`} · ${esc(ownTxt(p.id))}</div>${bucketBar(p)}${(t => t ? `<div class="mt-1.5 text-[11px] leading-snug text-[#3d4652] dark:text-[#c3cad3]"><div class="flex flex-wrap items-center gap-1 mb-0.5">${stratPills(p, true)}<span class="px-1 rounded bg-amber-400/20 text-amber-800 dark:text-amber-300 font-bold text-[10px]">BETA</span></div><div><b>Contender:</b> ${esc(t.whyC)}${t.kc ? `<div class="text-[10.5px] text-[#5d6672] dark:text-[#98a2ae]">${esc(stratTrack(t.kc))}</div>` : ''}</div><div class="mt-0.5"><b>Rebuilder:</b> ${esc(t.whyR)}${t.kr ? `<div class="text-[10.5px] text-[#5d6672] dark:text-[#98a2ae]">${esc(stratTrack(t.kr))}${esc(stratCaveat(t.kr))}</div>` : ''}</div>${t.c === 'SELL' && t.r === 'SELL' ? `<div class="mt-0.5 text-[10.5px] text-[#5d6672] dark:text-[#98a2ae]"><b>Double sell:</b> ${esc(stratTrack('dsell'))}</div>` : ''}</div>` : '')(!p.pick && strategyTagMap() ? strategyTagMap().get(p.id) : null)}`;
+        <div class="text-xs text-[#5d6672] dark:text-[#98a2ae] mt-0.5">${p.pick ? `Projected ${esc(p.tier || 'mid')} pick · ${p.ch ? `${esc(chanceText(p, true))} · ` : ''}KTC history uses its “${esc((p.ktcKey || '').split('|')[0])}” value` : `${esc(p.team || 'FA')}${p.age ? ` · Age ${Number(p.age).toFixed(1)}` : ''}${sellLine(p)}`} · ${esc(ownTxt(p.id))}</div>${bucketBar(p)}${(t => t ? `<div class="mt-1.5 text-[11px] leading-snug text-[#3d4652] dark:text-[#c3cad3]"><div class="flex flex-wrap items-center gap-1 mb-0.5">${stratPills(p, true)}<span class="px-1 rounded bg-amber-400/20 text-amber-800 dark:text-amber-300 font-bold text-[10px]">BETA</span></div><div><b>Contender:</b> ${esc(t.whyC)}${t.kc ? `<div class="text-[10.5px] text-[#5d6672] dark:text-[#98a2ae]">${esc(stratTrack(t.kc))}</div>` : ''}</div><div class="mt-0.5"><b>Rebuilder:</b> ${esc(t.whyR)}${t.kr ? `<div class="text-[10.5px] text-[#5d6672] dark:text-[#98a2ae]">${esc(stratTrack(t.kr))}${esc(stratCaveat(t.kr))}</div>` : ''}</div>${t.c === 'SELL' && t.r === 'SELL' ? `<div class="mt-0.5 text-[10.5px] text-[#5d6672] dark:text-[#98a2ae]"><b>Double sell:</b> ${esc(stratTrack('dsell'))}</div>` : ''}</div>` : '')(!p.pick && strategyTagMap() ? strategyTagMap().get(p.id) : null)}`;
       const t7 = trendWindow(p, 7, gm), t30 = trendWindow(p, 30, gm);
       const chg = (t, lbl) => {
         if (!t) return `<div class="text-sm font-extrabold text-[#5d6672] dark:text-[#98a2ae]">—</div><div class="text-[10px] text-[#5d6672] dark:text-[#98a2ae]">${lbl}: not enough history yet</div>`;
@@ -4721,7 +4731,7 @@
       const sell = si && si.flag ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${si.flag === 'now' ? PMN_TONE.down : PMN_TONE.amber}" title="${sellTip(p, si)}">${sellTxt(si)}</span>` : '';
       const m = kind === 'player' ? pmnModel(p) : null, rk = pmnPosRank(p);
       const sub = kind === 'pick'
-        ? `Draft pick · Projected ${esc(p.tier || 'mid')} pick`
+        ? `Draft pick · Projected ${esc(p.tier || 'mid')} pick${p.ch ? ` · <span title="${esc(chanceText(p))}">${esc(chanceText(p, true))}</span>` : ''}`
         : [esc(p.team || 'FA'), p.age ? `Age ${Number(p.age).toFixed(1)}` : '', m ? `${m.r.yr} Class` : '', rk ? `<span title="${p.pos}${rk} by trade value (the calculator's source)">${p.pos}${rk}</span>` : ''].filter(Boolean).join(' · ');   // (Dec 11, Fable R29-04) say the rank's basis
       const who = owners.length ? chartOwners()(p.id) : [];
       const own = who.length ? who.map(o => { const a = OWN_ARCH[teamArchetype(o).archetype] || OWN_ARCH.retool, arch = teamArchetype(o).archetype;
@@ -5174,7 +5184,7 @@
       const same30 = !!(t7 && t30 && !t7.full && !t30.full && t7.from === t30.from);
       const tiles = [
         ['Calculator value', fmt(V[p.id]), legs ? `${st.w}% × KTC ${fmt(kL)} + ${100 - st.w}% × FC ${fmt(fL)}` : st.src === 'blend' ? `Blend ${st.w}% KTC` : st.src.toUpperCase(), ''],
-        ['KTC / FantasyCalc', `${p.k ? fmt(p.k) : '—'} / ${p.fRaw ? fmt(p.fRaw) : '—'}`, `as published${fL && p.fRaw && st.src !== 'ktc' ? ` · FC ${fmt(p.fRaw)} = ${fmt(fL)} on KTC's scale` : ''}${sp != null ? ` · KTC vs FC ${(r => (r > 0 ? '+' : r < 0 ? '−' : ''))(Math.round(sp))}${Math.abs(Math.round(sp))}%` : ''}`, ''],
+        ['KTC / FantasyCalc', `${p.k ? fmt(p.k) : '—'} / ${p.fRaw ? fmt(p.fRaw) : '—'}`, `${p.ch ? "KTC's by its chances" : 'as published'}${fL && p.fRaw && st.src !== 'ktc' ? ` · FC ${fmt(p.fRaw)} = ${fmt(fL)} on KTC's scale` : ''}${sp != null ? ` · KTC vs FC ${(r => (r > 0 ? '+' : r < 0 ? '−' : ''))(Math.round(sp))}${Math.abs(Math.round(sp))}%` : ''}`, ''],
         [`${SRC_NAME[gm]} ${t7 && !t7.full ? `since ${shortDate(t7.from)}` : '7 days'}`, mv(t7), t7 ? '' : 'not enough history yet', tone(t7)],
         // (Dec 11, Fable R28-04 polish) history shorter than a week: both windows start on the same day, so the second
         // tile would repeat the first under the same heading; say where the history starts instead
@@ -5184,7 +5194,7 @@
       let pick = '';
       const po = pmnPickOdds(p);
       if (po) {
-        const lt = lotteryText(p);
+        const lt = lotteryText(p) || chanceText(p);
         pick = `<div class="pmn-panel p-3.5 space-y-2">${pmnLbl('What a pick here usually becomes')}
             <div class="flex h-4 rounded-md overflow-hidden pmn-mono text-[10px] font-bold"><div class="bg-emerald-600 text-white flex items-center justify-center" style="width:${po.e}%">${po.e >= 9 ? po.e + '%' : ''}</div><div class="bg-amber-400 text-amber-950 flex items-center justify-center" style="width:${po.s}%">${po.s >= 9 ? po.s + '%' : ''}</div><div class="bg-rose-500 text-white flex items-center justify-center" style="width:${po.bu}%">${po.bu >= 9 ? po.bu + '%' : ''}</div></div>
             <div class="text-xs font-semibold"><span class="text-emerald-700 dark:text-emerald-400">${po.e}% hit</span> · <span class="text-amber-700 dark:text-amber-400">${po.s}% starter only</span> · <span class="text-rose-700 dark:text-rose-400">${po.bu}% bust</span></div>
@@ -6028,7 +6038,7 @@
               ${posTag(p.pos, posRank[p.id] ? `${p.pos}${posRank[p.id]}` : '')}
               <div class="min-w-0">
                 <button type="button" data-player="${p.id}" class="font-semibold hover:underline cursor-pointer text-left">${esc(p.name)}</button>${injMark(p)}
-                <div class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]">${p.pick ? `Draft Pick${p.lot ? ' · <span class="font-semibold text-sky-700 dark:text-sky-300" title="' + esc(lotteryText(p)) + '">~ lottery avg</span>' : ''}${viaOf[p.id] ? ` · via ${esc(viaOf[p.id])}` : ''}${p.est ? ' · estimate (no source prices it)' : ''}` : `${esc(p.team || 'FA')}${p.age ? ` · Age ${Number(p.age).toFixed(1)}` : ''}${p.ktcOnly ? ' · KTC only' : ''}`}${own ? `<span class="sm:hidden"> · ${esc(own)}</span>` : ''}${sp != null && Math.abs(sp) >= 10 ? `<span class="sm:hidden"> · KTC vs FC ${spreadTxt(p)}</span>` : ''}</div>
+                <div class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]">${p.pick ? `Draft Pick${p.lot ? ' · <span class="font-semibold text-sky-700 dark:text-sky-300" title="' + esc(lotteryText(p)) + '">~ lottery avg</span>' : p.ch ? ' · <span class="font-semibold text-sky-700 dark:text-sky-300" title="' + esc(chanceText(p)) + '">~ by its chances</span>' : ''}${viaOf[p.id] ? ` · via ${esc(viaOf[p.id])}` : ''}${p.est ? ' · estimate (no source prices it)' : ''}` : `${esc(p.team || 'FA')}${p.age ? ` · Age ${Number(p.age).toFixed(1)}` : ''}${p.ktcOnly ? ' · KTC only' : ''}`}${own ? `<span class="sm:hidden"> · ${esc(own)}</span>` : ''}${sp != null && Math.abs(sp) >= 10 ? `<span class="sm:hidden"> · KTC vs FC ${spreadTxt(p)}</span>` : ''}</div>
                 ${tt ? `<div class="flex flex-wrap gap-x-2">${tt}</div>` : ''}
                 ${p.pick ? '' : (sp0 => sp0 ? `<div class="flex flex-wrap gap-1 mt-0.5">${sp0}</div>` : '')(stratPills(p))}
                 ${owners.length && ownerTag(p.id, whoOf, archFull) ? `<div class="sm:hidden text-[11px] mt-0.5 max-w-[220px]">${ownerCellHtml(p.id, whoOf, archFull)}</div>` : ''}
@@ -6056,7 +6066,7 @@
       const mob = document.getElementById('chartMobList');
       if (mob && !NLON()) { if (mob.innerHTML) mob.innerHTML = ''; }
       else if (mob) {
-        const subTxt = p => p.pick ? `Draft Pick${p.lot ? ' · <span class="font-semibold text-sky-700 dark:text-sky-300" title="' + esc(lotteryText(p)) + '">~ lottery avg</span>' : ''}${viaOf[p.id] ? ` · via ${esc(viaOf[p.id])}` : ''}${p.est ? ' · estimate (no source prices it)' : ''}` : `${esc(p.team || 'FA')}${p.age ? ` · Age ${Number(p.age).toFixed(1)}` : ''}${p.ktcOnly ? ' · KTC only' : ''}`;
+        const subTxt = p => p.pick ? `Draft Pick${p.lot ? ' · <span class="font-semibold text-sky-700 dark:text-sky-300" title="' + esc(lotteryText(p)) + '">~ lottery avg</span>' : p.ch ? ' · <span class="font-semibold text-sky-700 dark:text-sky-300" title="' + esc(chanceText(p)) + '">~ by its chances</span>' : ''}${viaOf[p.id] ? ` · via ${esc(viaOf[p.id])}` : ''}${p.est ? ' · estimate (no source prices it)' : ''}` : `${esc(p.team || 'FA')}${p.age ? ` · Age ${Number(p.age).toFixed(1)}` : ''}${p.ktcOnly ? ' · KTC only' : ''}`;
         const MUT = 'text-[#697480] dark:text-[#98a3af]';
         mob.innerHTML = list.length ? list.slice(0, showN).map((p, idx) => {
           const own = owners.length ? ownerCellHtml(p.id, whoOf, archFull) : '', tt = chartTrendTags(p), pills = p.pick ? '' : stratPills(p), badge = bucketBadge(p, true) + chartSell(p);
@@ -8660,6 +8670,7 @@
       let data = null;
       try { const r = await fetch(`https://api.sleeper.app/schedule/nfl/regular/${season}`); data = r.ok ? await r.json() : null; } catch (e) { data = null; }
       SCHED = { season, data: Array.isArray(data) ? data : (SCHED_ALL[season] || {}).data || null, loading: false, at: Date.now() }; SCHED_ALL[season] = { ...SCHED };
+      firstsRedraw();
       if (st.tab === 'scout') renderScoutTab();
       if (st.tab === 'stats' && STV.sub === 'stream') renderStats();
       if (st.tab === 'stats' && STV.sub === 'proj') { try { renderProj(); } catch (e) { /* not ready */ } }   // (Dec 18) Projections → D/ST waits on the schedule
@@ -9473,7 +9484,7 @@
       ROSP.loading = true;
       // (Jan 1 2027, owner: yes to the experts' rest-of-season ranks, "but keep them private in the repo") the file has our own number only, with the ranks heard; no rank is in it
       fetch('./redraft/data/projections_ros.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null)
-        .then(j => { ROSP.loading = false; if (j && j.players && Array.isArray(j.stats) && j.returns && Array.isArray(j.returns.out)) ROSP.doc = { season: j.season, through: j.statsThroughWeek, stats: j.stats, inj: j.returns, players: j.players }; else ROSP.err = true; csRedraw(); fitRedraw(); mypRedraw(); pmnRedraw(); });
+        .then(j => { ROSP.loading = false; if (j && j.players && Array.isArray(j.stats) && j.returns && Array.isArray(j.returns.out)) ROSP.doc = { season: j.season, through: j.statsThroughWeek, stats: j.stats, inj: j.returns, players: j.players }; else ROSP.err = true; csRedraw(); fitRedraw(); mypRedraw(); pmnRedraw(); firstsRedraw(); });
     }
     const csOpen = () => CS.on && st.tab === 'scout' && (document.getElementById('view-scout') || { dataset: {} }).dataset.scsub === 'waivers';
     function csRedraw(focus) { if (csOpen()) try { renderCheat(focus); } catch (e) { console.error(e); } }
@@ -9572,7 +9583,7 @@
         // is the tag about the game just played? By the day (old), also on a bye; once this week's game has kicked off, only if the file was built after it. A game behind, no word but IR means what it did
         const ch = r ? csChances(ros.inj, since && r.tag !== 'ir' ? { ...r, tag: '' } : r, tag, miss, G.map(w => nth(tm, w)), bye, again, lastG[T] === w1 ? knew : old(T), base) : []; weeks.forEach(w => { const i = G.indexOf(w); by[w] = w === w1 ? now : i < 0 ? 0 : rate * ch[i]; });
         const o = own(pid, sid);
-        rows[pos].push({ sid, pid, nm, tm, by, o, st: status(o, true), inRos: !!r, gone, bye: gone ? null : byeOf(tm), tag: out && !(wkTag && past) ? tag : '', dnp: wkTag && past ? tag : '', hurt: !missed(sid, tm) });
+        rows[pos].push({ sid, pid, nm, tm, by, had: r && !gone && !here && !bye && !out ? rate * (Number(r.tag && !tag ? r.well : r.avail) || 0) : 0, o, st: status(o, true), inRos: !!r, gone, bye: gone ? null : byeOf(tm), tag: out && !(wkTag && past) ? tag : '', dnp: wkTag && past ? tag : '', hurt: !missed(sid, tm) });
       });
       // kickers: his team's top kicker in Sleeper's list gets our number every week, as on Stats → Projections; a team on its bye isn't in that list, so its
       // kicker comes from the names file (the one somebody in the league has, when it names two)
@@ -10830,6 +10841,7 @@
         renderPlayoffCard();
         try { renderMatchups(); } catch (e) { console.error(e); }
         try { renderCalc(); if (lineupScale().k !== k0) renderTradeIdeas(); } catch (e) { console.error(e); }   // the Finder's calls use the same lineup scale as the card's
+        firstsRedraw();
       } catch (e) {
         if (run === PO_RUN) PLAYOFF.loading = '';
       }
@@ -10849,6 +10861,54 @@
     // (Dec 24) a renewed league has no schedule on Sleeper before its rookie draft: every week comes back empty. With nobody to play, every simulated season was the same, so the first few teams on
     // the list read 100% to make the playoffs and the rest 0%, and a trade's strip said the same of its two. No games, no odds
     const poNoGames = d => !!d && !d.weeks.some(wk => (wk || []).some(m => m && (m.matchup_id || Number(m.points) > 0)));
+    // Weeks played = the last week with matchup points, minus the NFL week still in progress.
+    // (Wins + losses can't be used: leagues with a median game log two results a week.)
+    function poWeeksIn(d) {
+      let G = 0;
+      d.weeks.forEach((wk, i) => { if ((wk || []).some(m => Number(m.points) > 0)) G = i + 1; });
+      const stw = d.state && !d.state.guess && String(d.state.season) === String(activeLeague.season) && d.state.season_type === 'regular' ? Number(d.state.week) : null;
+      if (stw && G >= stw) G = stw - 1;
+      return Math.min(G, d.regEnd);
+    }
+    // ---- This year's firsts, priced by their chances (Jan 1 2027, owner: yes; lab J152, scripts/backtests/first_chance) ----
+    // While the regular season is on, a team's next first is worth what it would bring at every slot the team can still land on, weighed by how often it lands there when the rest of the season is played
+    // out (the redraft pages' own simulator, redraft/assets/js/engines/leagueMath.js), with the 1.01 at its final price (FIRST_PICK). On 1,127 finished league seasons of 2021-2025 that was 20% closer to
+    // what the pick was worth at the end than today's place in the standings after Weeks 4 to 12, and 7% closer after Weeks 1 to 3. KTC's half only; FantasyCalc's keeps its line. As tested: a team's
+    // points so far, and from Week 4 on the lineup it can field for the weeks left (QB to TE, the rest-of-season file). Tested where the draft goes by the standings, with 10 to 14 teams and no divisions: a league
+    // of another size, or with lowest Max PF, a lottery, a toilet bowl or divisions keeps the slot the page projects
+    const FIRST_LINEUP = 4, FIRST_TEAMS = [10, 14];   // NUMBERS.md N343
+    const LGM = { m: null, asked: false };
+    const byStandings = div => activeLeague.draftOrder !== 'maxpf' && !activeLeague.draftLottery && !rulesOf(activeLeague) && !div;
+    function lgmLoad() { if (LGM.asked) return; LGM.asked = true; import('./redraft/assets/js/engines/leagueMath.js').then(m => { LGM.m = m; firstsRedraw(); }, () => {}); }
+    // { team: [its chance of 1st, 2nd … last place in the final table] }, or null: not a league or a time of year for it, or something it needs isn't here yet (then it's asked for)
+    function firstOdds() {
+      if (owners.length < FIRST_TEAMS[0] || owners.length > FIRST_TEAMS[1] || DRAFT_DUE || activeLeague.status !== 'in_season' || !byStandings(owners.some(k => T[k].div))) return null;
+      const d = playoffData(); if (!d || poNoGames(d)) return null;
+      const G = poWeeksIn(d); if (G < 1) return null; if (!LGM.m) { lgmLoad(); return null; }
+      const key = {}; owners.forEach(k => { key[T[k].rid] = k; });
+      const held = {}; Object.entries(SID_OWNER).forEach(([sid, k]) => { (held[k] = held[k] || []).push(sid); });
+      const ELIG = { QB: ['QB'], RB: ['RB'], WR: ['WR'], TE: ['TE'], FLEX: ['RB', 'WR', 'TE'], REC_FLEX: ['WR', 'TE'], WRRB_FLEX: ['RB', 'WR'], SUPER_FLEX: ['QB', 'RB', 'WR', 'TE'] }, n = {}; (activeLeague.slots || []).forEach(s => { n[s] = (n[s] || 0) + 1; });
+      const S = { syncedAt: '2020-01-01T00:00:00Z', currentWeek: G + 1, settings: { playoffs: { teams: playoffFieldSize(), startWeek: d.regEnd + 1, byes: 0, weeks: 0 }, divisions: [], median: !!activeLeague.median, starterSlots: Object.entries(n).map(([slot, count]) => ({ slot, count, eligible: ELIG[slot] })) },
+        teams: owners.map(k => { const [w = 0, l = 0, t = 0] = String(T[k].r || '0-0').split('-').map(Number); return { teamId: k, name: k, pf: T[k].pf || 0, record: { wins: w, losses: l, ties: t }, roster: held[k] || [], ir: [] }; }),
+        matchups: d.weeks.slice(0, d.regEnd).flatMap((wk, i) => (wk || []).filter(m => key[m.roster_id] && m.matchup_id).map(m => ({ week: i + 1, teamId: key[m.roster_id], matchupId: m.matchup_id, points: i < G ? ptsOf(m) : 0 }))) };
+      let strength = null;
+      if (G >= FIRST_LINEUP && G < d.regEnd) {
+        const season = Number(activeLeague.season); projLoad(); rosLoad(); muEnsureNames(); if (SCHED.season == null) loadSched(season);
+        if (!PROJ.doc || Number(PROJ.doc.season) !== season || !ROSP.doc || SCHED.season !== season || !SCHED.data || !MU.names) return null;
+        const D = csData(); if (!D || !D.ros) return null;
+        const players = {}; ['QB', 'RB', 'WR', 'TE'].forEach(pos => D.rows[pos].forEach(r => { players[r.sid] = { pos, weekly: r.by, had: r.had }; }));
+        strength = LGM.m.projectedStrength(S, { inSeason: true, weeks: D.weeks, players }); if (!strength) return null;
+      }
+      const o = LGM.m.playoffOdds(S, { sims: PO_N, strength }); return /^(simulated|final)$/.test(o.status) && owners.every(k => o.odds[k].at) ? Object.fromEntries(owners.map(k => [k, o.odds[k].at])) : null;
+    }
+    // puts the prices on the picks; true when one changed
+    function firstsPrice() {
+      const at = s => P[PICK_LOOKUP[`${DRAFT_YEARS[0]}_1_${s}`]], n = owners.length, L = Array.from({ length: n }, (_, i) => at(i + 1)); if (!n || L.some(p => !p || !(p.end > 0))) return false;
+      const o = firstOdds(); if (!o) return false; let moved = false;
+      owners.forEach(k => { const p = at(SLOT_BY_RID[T[k].rid]); if (!p) return; const ch = L.map((_, i) => o[k][n - 1 - i]), v = Math.round(ch.reduce((a, q, i) => a + q * L[i].end, 0)); if (v !== p.k) { p.k = v; moved = true; } p.ch = ch; });
+      return moved;
+    }
+    function firstsRedraw() { try { if (firstsPrice()) recompute(); } catch (e) { console.error(e); } }
     function playoffModel(asOf) {
       const d = playoffData();
       if (!d || DRAFT_DUE || poNoGames(d)) return null;   // DRAFT_DUE: the records are still last season's
@@ -10862,14 +10922,7 @@
       const key = `${PLAYOFF.key}|${keys.map(k => `${T[k].r}:${Math.round(wn[k])}:${Math.round(T[k].pf || 0)}:${T[k].div || 0}`).join(',')}|${activeLeague.playoffType}|${activeLeague.playoffReseed}|${quota ? JSON.stringify(quota) : ''}|${bracket ? JSON.stringify(bracket) : ''}|${activeLeague.draftOrder || ''}|${activeLeague.median ? 1 : 0}|${activeLeague.playoffTeams || ''}`;
       if (!asOf && PO_MODEL.key === key) return PO_MODEL.m;
       const rec = k => { const [w = 0, l = 0, t = 0] = String(T[k].r || '0-0').split('-').map(Number); return { w, l, t, g: w + l + t }; };
-      // Weeks played = the last week with matchup points, minus the NFL week still in progress.
-      // (Wins + losses can't be used: leagues with a median game log two results a week.)
-      let G = 0;
-      d.weeks.forEach((wk, i) => { if ((wk || []).some(m => Number(m.points) > 0)) G = i + 1; });
-      const stw = d.state && !d.state.guess && String(d.state.season) === String(activeLeague.season) && d.state.season_type === 'regular' ? Number(d.state.week) : null;
-      if (stw && G >= stw) G = stw - 1;
-      G = Math.min(G, d.regEnd);
-      if (asOf) G = asOf.G;
+      const G = asOf ? asOf.G : poWeeksIn(d);
       const N = asOf ? asOf.N : PO_N;
       const keyByRid = {}; keys.forEach(k => { keyByRid[T[k].rid] = k; });
       const ix = {}; keys.forEach((k, i) => { ix[k] = i; });
@@ -11097,7 +11150,7 @@
       if (MU.names || MU.namesLoading) return;
       MU.namesLoading = true;
       fetch('./data/sleeper-names.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null)
-        .then(j => { MU.names = j && j.p ? j : { p: {} }; MU.namesLoading = false; renderMatchups(); renderRoom(); csRedraw(); wxRedraw(); mypRedraw(); if (st.tab === 'stats' && STV.sub === 'usage' && UV.rook) renderUsage(); if (st.tab === 'stats' && STV.sub === 'proj') renderProj(); if (st.tab === 'stats' && STV.sub === 'stream') renderStream(); });
+        .then(j => { MU.names = j && j.p ? j : { p: {} }; MU.namesLoading = false; firstsRedraw(); renderMatchups(); renderRoom(); csRedraw(); wxRedraw(); mypRedraw(); if (st.tab === 'stats' && STV.sub === 'usage' && UV.rook) renderUsage(); if (st.tab === 'stats' && STV.sub === 'proj') renderProj(); if (st.tab === 'stats' && STV.sub === 'stream') renderStream(); });
     }
     // (Dec 23) A bracket or a week Sleeper didn't send isn't one it hasn't posted: the cards said "hasn't posted this league's bracket yet" and "No game" for the whole visit.
     // They say it didn't come, and it's asked for again after a minute, or at once with Try again
@@ -12534,7 +12587,7 @@
         ['Role Fcst', 'Stats, RBs / WRs / TEs. Two numbers. The 0–100 score is his role this season: snap share, rush share, target share, air-yard share and PPR points a game over his last 4 games and his season, each also × 4 ÷ (games + 4) so a short season counts for less, plus his last 1 and 2 games against his season. The ≈ number is the PPR PPG expected over his next 4 games: the same 27 inputs plus last season\'s PPG (4+ games), draft pick and Years 1–3, then moved part of the way toward Sleeper\'s projection for his next game: about a third to a half of the gap after one game, a quarter by season\'s end; with no projection for him it comes down a little instead. One ridge fit per position on every 2013–2025 game with 1+ offensive snap (scripts/backtests/role_v3), the step toward his next game on 2018–2025 (dec24_day). The 0–100 score never reads a projection. 100 = 20.75 PPG at RB, 18.24 at WR, 15.05 at TE; about 1% of games reach it. Past seasons, whose files count games another way, keep the version before (his last 4 games blended with his season). A forecast, not a pure opportunity read (± xFP is). The Weekly Report\'s role score is the last-3-games version.', 'Stats'],
         ['± xFP', 'Points per game minus xFP/G at every position, both in your league\'s reception, TE-premium, pass-TD and INT values (yardage / first-down bonuses left out of both). ▲ / ▼ at ±3 and 20%+; needs 4+ games (3 in Last 4), 40%+ snaps, 5+ expected PPG. A rest-of-season points read, not a dynasty buy / sell: in 2016–2025, ▲ WRs / TEs scored less the rest of the way than players with the same PPG and ▼ WRs / QBs more (RB flags didn\'t hold), while ▲ players\' dynasty values kept rising against similarly valued players and ▼ players\' kept falling (a count on those seasons; the check isn\'t in the repo yet)', 'Stats'],
         ['Tier Grid', '16 bands: 7,200 · 6,100 · 5,150 · 4,350 · 3,650 · 3,050 · 2,800 · 2,550 · 2,300 · 2,100 · 1,900 · 1,700 · 1,500 · 1,350 · 1,200 · 1,000 on KTC\'s scale; on FantasyCalc, players are placed by FantasyCalc\'s own value mapped onto that scale', 'Chart'],
-        ['Picks', `${DRAFT_YEARS[0]} at its projected slot; later years at Mid; ${DRAFT_YEARS[1]}–${String(DRAFT_YEARS[2]).slice(2)} Early / Mid / Late chips in the calculator only; leagues over 12 teams price by overall pick; once the order is final, the 1.01 at 1.30 times KTC\'s Early 1st, as on KTC\'s own slot-by-slot list`, 'Calculator, Chart, League'],
+        ['Picks', `${DRAFT_YEARS[0]} at its projected slot. In a season, in a league of 10 to 14 teams that drafts by the standings and has no divisions, a team\'s next first is worth what it would bring at every slot the team can still land on, by the chances when the rest of the regular season is played out 2,000 times (KTC\'s half). On 1,127 past league seasons that came 20% closer to the pick\'s price at the end than today\'s slot after Weeks 4 to 12, and 7% closer after Weeks 1 to 3; what managers pay for one wasn\'t tested. Later years at Mid; ${DRAFT_YEARS[1]}–${String(DRAFT_YEARS[2]).slice(2)} Early / Mid / Late chips in the calculator only; leagues over 12 teams price by overall pick; once the order is final, the 1.01 at 1.30 times KTC\'s Early 1st, as on KTC\'s own slot-by-slot list`, 'Calculator, Chart, League'],
         ['Draft order', leaguesDraft + (savedLeagues.some(l => l.draftLottery) ? '. Lottery leagues value .01–.10 at the lottery average for the projected slot' : ''), 'League, pick values'],
         ['Trends', '7d from local snapshots ("since" the first snapshot date until 7 full days); FantasyCalc\'s published 30-day change shows until local history covers it', 'Chart, Scout, player popup'],
         ['Trade History', 'Every Sleeper trade this season and last, graded at today\'s values on KTC, FC and Blend; trades over 30 days old are tagged "today\'s values". A trade with a pick that has already been used, or a player no longer on the value list, is marked Not graded and left out of the manager totals', 'League'],
@@ -12612,7 +12665,7 @@
       'Role Fcst': ['weekly', 'stats', 'His role this season from 0 to 100, and beside it (≈) the PPR PPG we expect over his next 4 games.'],
       '± xFP': ['weekly', 'stats', 'Points per game minus expected points per game, flagged at ±3 and 20%+: a rest-of-season read, not a dynasty one.'],
       'Tier Grid': ['values', 'chart', '16 value bands on KTC\'s scale.'],
-      'Picks': ['values', 'calc', 'Next year\'s picks at their projected slot; later years at Mid.'],
+      'Picks': ['values', 'calc', 'Next year\'s picks at their projected slot, a first in season by its chance at every slot; later years at Mid.'],
       'Draft order': ['team', 'league', 'How each league\'s draft order is set: standings, Max PF, lottery or Toilet Bowl.'],
       'Trends': ['values', 'chart', '7-day trends from daily snapshots; FantasyCalc\'s 30-day change until our history covers it.'],
       'Trade History': ['team', 'league', 'Every Sleeper trade this season and last, graded at today\'s values.'],
@@ -14338,7 +14391,7 @@
         if (PROJ.doc && (!doc || !Object.keys(m).length)) { PROJ.loading = false; PROJ.failed = Date.now(); mypRedraw(); return; }
         // (Dec 24) neither came: ask again later, as above. An empty week was kept here, so a weak signal at the start left the page without projections until it was loaded again
         if (!doc && !Object.keys(m).length) { PROJ.err = 'Sleeper\'s projections didn\'t load.'; PROJ.loading = false; PROJ.failed = Date.now(); projRerender(); return; }
-        PROJ.err = ''; PROJ.doc = doc || { season, week, p: {}, blend: {} }; PROJ.sl = m; if (Object.keys(mk).length || !PROJ.slK || PROJ.wk !== week) PROJ.slK = mk; PROJ.wk = week; PROJ.at = Date.now(); PROJ.loading = false;
+        PROJ.err = ''; PROJ.doc = doc || { season, week, p: {}, blend: {} }; PROJ.sl = m; if (Object.keys(mk).length || !PROJ.slK || PROJ.wk !== week) PROJ.slK = mk; PROJ.wk = week; PROJ.at = Date.now(); PROJ.loading = false; firstsRedraw();
         projRerender();
       });
     }

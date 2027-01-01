@@ -65,7 +65,7 @@ export function coreSource(html) {
   const noGames = (html.match(/^\s*const poNoGames = d => [^\n]+$/m) || [])[0];   // (Dec 24) no schedule, no odds
   if (!noGames) throw new Error('index.html no longer defines poNoGames');
   // (Dec 20) playoffFieldSize too: playoffModel calls it since 982eaa0 (Dec 14), and step 0 failed without it
-  const fns = ['mulberry32', 'hashStr', 'playoffFieldSize', 'playoffSeeds', 'runPlayoffSim', 'playoffModel'].map(n => extract(html, `function ${n}(`));
+  const fns = ['mulberry32', 'hashStr', 'playoffFieldSize', 'playoffSeeds', 'runPlayoffSim', 'poWeeksIn', 'playoffModel'].filter(n => n !== 'poWeeksIn' || html.includes('function poWeeksIn(')).map(n => extract(html, `function ${n}(`));
   const rules = { QUOTA_LOTTERY_RULES: extract(html, 'const QUOTA_LOTTERY_RULES = '), DIV_BRACKET_RULES: extract(html, 'const DIV_BRACKET_RULES = ') };
   return { PO_N, ptsOf: ptsOf.trim(), noGames: noGames.trim(), fns, rules };
 }
