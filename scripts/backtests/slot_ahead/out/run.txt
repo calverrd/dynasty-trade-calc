@@ -1,0 +1,24 @@
+stamp: plan slot_ahead/PLAN.md sha256 0d8f00edaf5e, commit 3584434d at 2027-01-01T03:50:47-06:00; script sha256 edc9d316f7b2; run started 2027-01-01T03:50:48-06:00
+89392 team-weeks of 960 leagues, seasons 2021:190 2022:195 2023:191 2024:189 2025:195; 2027 picks at KTC's superflex prices of Dec 24 2026
+
+LOOK A, after Weeks 4 to 12 (55870 team-weeks). How far off a first's price is (root mean squared, points): the standings' slot 396, one average price 702, the played-out place 348
+  against the standings: -35,553 [-39,504, -30,594]
+  against one average price: -371,009 [-377,499, -364,337]
+  by season 2021 -38,046 2022 -27,345 2023 -35,088 2024 -40,355 2025 -37,035 | the five seasons alone [-41,752, -29,396]
+  by week, points off (standings / average / played out): 4: 539 / 702 / 467; 6: 455 / 702 / 402; 8: 379 / 702 / 336; 10: 305 / 702 / 272; 12: 224 / 702 / 200
+  places missed by, on average: standings 1.28, played out 1.23 | a second's price: 236 / 410 / 208
+  by third of the standings (worst first), price today / played out / where it landed: 6,510 / 6,349 / 6,368; 5,594 / 5,576 / 5,604; 4,906 / 5,021 / 5,028
+  the last-placed team (4800): priced 6,859, played out 6,682, landed 6,695; still last at the end 67%
+  the played-out price in fifths, said / was: 4,835 / 4,849; 5,214 / 5,230; 5,544 / 5,592; 6,011 / 6,020; 6,567 / 6,569
+  (a) better than the standings, its range under 0: True | (b) 5 of 5 seasons: True | (c) better than one average price: True | (d) better at every week: True -> PASSES
+
+LOOK B, after Weeks 1 to 3 (33522 team-weeks). How far off a first's price is (root mean squared, points): the standings' slot 657, one average price 702, the played-out place 568
+  against the standings: -109,343 [-117,046, -101,639]
+  against one average price: -170,191 [-178,367, -161,891]
+  by season 2021 -119,140 2022 -99,289 2023 -104,766 2024 -114,501 2025 -109,351 | the five seasons alone [-119,117, -99,701]
+  by week, points off (standings / average / played out): 1: 736 / 702 / 622; 2: 641 / 702 / 562; 3: 585 / 702 / 514
+  places missed by, on average: standings 2.39, played out 2.23 | a second's price: 388 / 410 / 337
+  by third of the standings (worst first), price today / played out / where it landed: 6,510 / 6,077 / 6,121; 5,594 / 5,568 / 5,627; 4,906 / 5,188 / 5,238
+  the last-placed team (2880): priced 6,859, played out 6,340, landed 6,399; still last at the end 39%
+  the played-out price in fifths, said / was: 5,034 / 5,077; 5,321 / 5,386; 5,545 / 5,633; 5,843 / 5,890; 6,263 / 6,274
+  (a) better than the standings, its range under 0: True | (b) 5 of 5 seasons: True | (c) better than one average price: True | (d) better at every week: True -> PASSES
