@@ -51,7 +51,7 @@ CFG = {
 # dropped: linear share for 12+, ratio to team WR1, 1.5 TEP fantasy share, consistency, gadget carries, vertical
 # floor, play-by-play first-down / 3rd-down / 15+ yd / between-20s / EPA shares, RAS, HaSS and pick-by-production interactions.
 TE_HEAVY, TE_CAP, TE_C = 258, 0.22, 0.3   # NUMBERS.md N55 (258 lbs, 22% cap; R31) and N49 (C)
-FIELDS = ["n", "yr", "pk", "rd", "rk", "ep", "rs", "ph", "p2", "tier", "b2s", "up", "safe", "oof", "st", "bd", "sc6", "ht", "wt", "ms", "nf"]   # nf: no Combine forty (1), ran one (0), not known yet (null)
+FIELDS = ["n", "yr", "pk", "rd", "rk", "ep", "rs", "ph", "p2", "tier", "b2s", "up", "safe", "oof", "st", "bd", "sc6", "ht", "wt", "ms", "nf", "sc2"]   # nf: no Combine forty (1), ran one (0), not known yet (null); sc2: sc6 at Prospects 2.0's marks (site_two.py)
 UNDRAFTED = 262   # stand-in pick: the largest draft since 2000 (2003, 2022); NUMBERS.md P16
 D3_FROM = 105   # RB no-forty input: Day 3 picks only (after pick 105, the end of Round 3); NUMBERS.md N54
 D3_RAMP = (90, 120)   # (Dec 10 audit R15-03) a projected pick (class not drafted yet): the cut fades in over picks 90-120; NUMBERS.md N54, no source (R31)
@@ -403,6 +403,8 @@ def build(pos, ds, drafted):
     lcs = seasons.last_finished(date.today())
     SC = season_counts(2011, lcs, cfg["marks"], cfg["tep"])
     w["sc6"] = [SC.get(g, [0] * 6) if isinstance(g, str) else [0] * 6 for g in w.gsis]
+    S2 = season_counts(2011, lcs, model_facts.facts("two", "prospect")[pos]["marks"], cfg["tep"])   # the same seasons at 2.0's marks: backs 14, tight ends 14 and 16
+    w["sc2"] = [S2.get(g, [0] * 6) if isinstance(g, str) else [0] * 6 for g in w.gsis]
     TT = TE_TIERS if pos == "TE" else TIERS
     pend = (w.st == "proj") & w.bd.isna()   # no big-board rank: no odds or tier until one is added
     w.loc[pend, ["ph", "p2"]] = np.nan
@@ -413,7 +415,7 @@ def build(pos, ds, drafted):
     ri = lambda v: None if pd.isna(v) else int(v)
     last_b2s = int(w[w.b2s.notna()].yr.max()) if w.b2s.notna().any() else None
     rows = [[r.name, int(r.yr), ri(r.pick), ri(r.rd), ri(r.class_rank), ri(r.ep), r1(r.rs * 100) if not pd.isna(r.rs) else None, r1(r.ph), r1(r.p2), r.tier if isinstance(r.tier, str) else None,
-             r1(r.b2s) if last_b2s and r.yr <= last_b2s else None, ri(r.up), ri(r.safe), int(r.oof), r.st, ri(r.bd), r.sc6, ri(r.ht), ri(r.wt), None if pd.isna(r.ms) else round(float(r.ms), 4), None if pd.isna(r.no_forty) or r.no_forty not in (0, 1) else int(r.no_forty)] for r in w.itertuples()]
+             r1(r.b2s) if last_b2s and r.yr <= last_b2s else None, ri(r.up), ri(r.safe), int(r.oof), r.st, ri(r.bd), r.sc6, ri(r.ht), ri(r.wt), None if pd.isna(r.ms) else round(float(r.ms), 4), None if pd.isna(r.no_forty) or r.no_forty not in (0, 1) else int(r.no_forty), r.sc2] for r in w.itertuples()]
     out = dict(version=f"{pos.lower()}-{'v2' if pos == 'TE' else 'v1'} {date.today().isoformat()}", pos=pos,
                head=cfg["head"][1], second=cfg["second"][1], marks=cfg["marks"], b2m=cfg["b2m"], tep=cfg["tep"], last_b2s=last_b2s, lcs=int(lcs),   # lcs: last finished NFL season, as qb_model.py writes (Dec 14, Gemini)
                model=dict(cols=cfg["cols"], coef=np.round(m.coef_, 4).tolist(), intercept=round(float(m.intercept_), 4), mu=np.round(s[1], 4).tolist(), sd=np.round(s[2], 4).tolist(), impute=np.round(s[0], 4).tolist(),

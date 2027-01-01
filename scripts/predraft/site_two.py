@@ -1,0 +1,83 @@
+"""Prospects 2.0's and Rookies 2.0's odds in the files every page reads: data/two/wr.json, rb.json, te.json, qb.json and rookies.json.
+
+    python3 scripts/predraft/site_two.py [repo root] [--check]      # --check writes nothing and fails when the files on disk aren't what it would write
+
+The player card, the Trade Chart, League, Scout, the trade cards, Profile Buckets, the weekly report and the logs read two kinds of file: data/predraft-<pos>.json (every drafted man and the class on the boards: his odds, tier,
+facts and seasons at each mark) and data/rookie-y2.json (odds that move with the games). 2.0's own files have the odds and not all of the facts. So the two are joined here, once, in the old files' shape, and model-facts.js says
+which of them the pages load ("use", "files"). Nothing is fit or worked out again here: odds, tiers, marks and points a game are copied.
+
+What a number means changes with the file: the mark is for his best TWO seasons of Years 1-3, averaged (a rookie: Years 2-4; a quarterback: his best one). "hit" and "starter" in a row say whether he reached it, blank until his
+three seasons are over. Seasons at each mark ("3x 14+") stay counts of single seasons: "sc6" at this file's marks, "sc1" at the original models' (a second- or third-year man's odds are still about one season at those: lab J88).
+Left without odds or a tier: a prospect on no board yet, a fullback (out of the 2.0 models, J109), and a class seasons.py still holds back.
+"""
+import json, os, sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import model_facts
+
+POS, ODDS = ("WR", "RB", "TE", "QB"), {"WR": ("p14", "p12"), "RB": ("ph", "p2"), "TE": ("ph", "p2"), "QB": ("ph", "p2")}
+LABEL = {"WR": ("up", "safe"), "RB": ("up", "safe"), "TE": ("safe", "up"), "QB": ("up", "safe")}      # which of the old file's two flags is the headline mark (rbte_model.py CFG: the tight ends' is "safe")
+OUT = [f"data/two/{p.lower()}.json" for p in POS] + ["data/two/rookies.json"]
+
+
+def load(root, f):
+    with open(os.path.join(root, f), encoding="utf-8") as fh: return json.load(fh)
+
+
+def prospects(old, new, pos, done, version):
+    """The old file's men and facts with 2.0's odds, tiers and results."""
+    F, G = old["fields"], new["fields"]; i, j = F.index, G.index; by = {(r[j("yr")], r[j("n")]): r for r in new["rows"]}; assert len(by) == len(new["rows"]), f"{pos}: a man twice in 2.0's file"
+    head, second = new["head"], new["second"]; h, s = ODDS[pos]; lh, ls = LABEL[pos]; counts = "sc6" if pos == "WR" else "sc2"; assert counts in F, f"{pos}: no season counts at 2.0's marks (sc2): run the model builder first"
+    facts = [k for k in ("rk", "ed", "bo", "rs", "nf", "ms", "ty") if k in F and k in G]; fields = [k for k in F if k not in ("sc", "sc2", "oof")] + ["oof", "sc1", "pb"]; rows, seen = [], set()
+    for r in old["rows"]:
+        o = dict(zip(F, r)); t = by.get((o["yr"], o["n"])); o["sc1"], o["sc6"] = o["sc6"], o[counts]; o.pop("sc", None); o.pop("sc2", None); o["pb"] = None
+        if t is None: o.update({h: None, s: None, "tier": None, "b2s": None, "up": None, "safe": None, "oof": 0}); o["st"] = "final" if o["st"] == "oof" else o["st"]
+        else:
+            seen.add((o["yr"], o["n"])); g = dict(zip(G, t)); over = o["yr"] <= done; assert o["pk"] is None or o["pk"] == g["pk"], f"{pos} {o['n']}: pick {o['pk']} in one file, {g['pk']} in the other"
+            assert over == (g["b2s"] is not None), f"{pos} {o['n']} {o['yr']}: results and {done} don't agree"
+            o.update({h: g["h"], s: g["s"], "tier": g["tier"], "b2s": g["b2s"], "pb": g["pb"], lh: int(g["b2s"] >= head) if over else None, ls: int(g["b2s"] >= second) if over else None, "oof": int(over), "st": "oof" if over else "proj" if o["st"] == "proj" else "final"}, **{k: g[k] for k in facts if g[k] is not None})
+        rows.append([o[k] for k in fields])
+    lost = sorted(set(by) - seen); assert not lost, f"{pos}: in 2.0's file and not in predraft-{pos.lower()}.json: {lost[:5]}"
+    return dict(version=version, live=old["version"], pos=pos, head=head, second=second, top=new["top"], marks=new["marks"], b2m=new["marks"], tep=pos == "TE", last_b2s=done, lcs=old["lcs"], window="Years 1-3", current=old["current"], tiers=new["tiers"], fields=fields, rows=rows)
+
+
+def rookies(old, new, pros, two, where="data/rookies-beta.json"):
+    """The old file with this season's rookies on Rookies 2.0. Second- and third-year men keep their own odds (lab J88)."""
+    S = old["season"]; assert new["season"] == S, f"{where} is about {new['season']}'s rookies and data/rookie-y2.json about {S}'s: run rookies_v2/refresh.py first"
+    out = {k: v for k, v in old.items() if k != "pos"}; out["two"] = dict(version=new["version"], through=new["through"], start={}); out["pos"] = {}
+    for p in POS:
+        O, N = old["pos"][p], new["pos"][p]; G = N["fields"]; mark, st = N["head"], N["second"]; assert (mark, st) == (two[p]["hit"], two[p]["starter"]), p
+        mine = {r[G.index("pk")]: dict(zip(G, r)) for r in N["rows"] if r[G.index("yr")] == S}; f = pros[p]["fields"].index; tier = {(r[f("yr")], r[f("n")]): r[f("tier")] for r in pros[p]["rows"]}; L = []
+        for x in O["players"]:
+            if x["yr"] != S: L.append({**{k: v for k, v in x.items() if k != "bl"}, "ptier": tier.get((x["yr"], x["n"]))}); continue
+            g = mine.pop(x["pk"], None); assert g and g["n"] == x["n"], f"{p} {x['n']}: not in {where}"
+            L.append(dict(n=x["n"], yr=S, pk=x["pk"], gid=x.get("gid"), two=1, mark=mark, starter=st, pd=g["dd"], ptier=g["tier"] and tier.get((S, x["n"])), v=g["v"], now=g["h"], now12=g["s"], any=g["c"], proj=g["p"], k=g["k"], gp=g["g"], ppg=g["pg"], fin=x["fin"], thin=False, tier=g["tier"], best=None, y2=None, settled=False))
+        assert not mine, f"{p}: in {where} and not in data/rookie-y2.json: {[g['n'] for g in mine.values()][:5]}"
+        i = N["marks"].index(mark); track = [dict(lo=t["min"], hi=t["max"], n=m["n"], hit=round(100 * m["hit"][i] / m["n"], 1) if m["n"] else None) for t, m in zip(N["tiers"], N["matrix"])]
+        out["two"]["start"][p] = N["start"]; out["pos"][p] = {**{k: v for k, v in O.items() if k != "players"}, "two": dict(mark=mark, starter=st, classes=N["span"], track=track, miss=N["miss"], grade={k: N["grade"][k] for k in ("n", "hits", "auc")}), "players": L}
+    return out
+
+
+def build(root):
+    P, R, Y = load(root, "data/prospects-beta.json"), load(root, "data/rookies-beta.json"), load(root, "data/rookie-y2.json"); facts = model_facts.load(os.path.join(root, "model-facts.js")); F, out = facts["two"], {}
+    use = {k: facts["use"][k] for k in ("prospect", "rookie", "pick", "season")}; assert len(set(use.values())) == 1, f"model-facts.js: these turn together: {use}"
+    assert use["prospect"] == "one" or not P["held"], f"model-facts.js says 2.0, and the class of {P['held']} is still held back (scripts/predraft/seasons.py HELD): every man in it would lose his odds and his card"
+    for p in POS:
+        K, N = F["prospect"][p], P["pos"][p]; assert (N["head"], N["second"], N["marks"]) == (K["hit"], K["second"], K["marks"]) and [(t["name"], t["min"]) for t in N["tiers"]] == list(K["tiers"].items()), f"{p}: 2.0's file and model-facts.js don't say the same marks or tier lines"
+        out[p] = prospects(load(root, f"data/predraft-{p.lower()}.json"), N, p, P["done"], P["version"])
+    return {**{f"data/two/{p.lower()}.json": out[p] for p in POS}, "data/two/rookies.json": rookies(Y, R, out, F["rookie"])}
+
+
+def main(root, check=False):
+    text = {f: json.dumps(d, ensure_ascii=False, separators=(",", ":"), allow_nan=False) for f, d in build(root).items()}; assert list(text) == OUT      # all five or none
+    if check:
+        old = [f for f in OUT if not os.path.exists(os.path.join(root, f)) or open(os.path.join(root, f), encoding="utf-8").read() != text[f]]; print(f"not what site_two.py would write: {', '.join(old)}" if old else "data/two: as it would be written"); return 1 if old else 0
+    os.makedirs(os.path.join(root, "data", "two"), exist_ok=True)
+    for f, t in text.items():
+        with open(os.path.join(root, f) + ".new", "w", encoding="utf-8") as fh: fh.write(t)
+    for f in OUT: os.replace(os.path.join(root, f) + ".new", os.path.join(root, f))
+    print("wrote " + ", ".join(f"{f} ({len(t) // 1024} KB)" for f, t in text.items())); return 0
+
+
+if __name__ == "__main__":
+    A = [a for a in sys.argv[1:] if not a.startswith("--")]; sys.exit(main(A[0] if A else os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."), "--check" in sys.argv))

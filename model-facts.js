@@ -10,6 +10,10 @@
 window.modelFacts = (() => {
   const F = /* facts */ {
     "use": { "prospect": "one", "rookie": "one", "young": "one", "pick": "one", "season": "one" },
+    "files": {   // the files behind each set, for the hub, Profile Buckets and the weekly report. "two": both models' odds joined to the same facts, in the same shape (scripts/predraft/site_two.py). prospect and rookie turn together
+      "one": { "prospect": "data/predraft-{pos}.json", "rookie": "data/rookie-y2.json", "pick": "data/pick-odds.json" },
+      "two": { "prospect": "data/two/{pos}.json", "rookie": "data/two/rookies.json", "pick": "data/two/pick-odds.json" }
+    },
     "one": {
       "prospect": {   // hit marks NUMBERS.md N47 (the owner's Hit Rates sheet), tier lines N53. years: null = any season so far; marks: the matrix's columns, b2m: the same for his best two seasons. elite (tight ends): the mark the pages call Elite, from which his share of the receiving yards counts
         "best": 1, "years": null,
@@ -76,6 +80,9 @@ window.modelFacts = (() => {
   // the years a kind of odds counts, the ways the site says them
   const span = (k, pos) => { const y = own(k, pos, 'years'); if (!y) return { yr: '', yrs: '', or: '', orLong: '', and: '', tag: '' }; const [a, b] = y, two = b === a + 1;
     return { yr: two ? `Year ${a}–${b}` : `Years ${a}–${b}`, yrs: `Years ${a}–${b}`, or: two ? `Year ${a} or ${b}` : `Years ${a}–${b}`, orLong: two ? `Year ${a} or Year ${b}` : `Years ${a}–${b}`, and: two ? `Years ${a} and ${b}` : `Years ${a}–${b}`, tag: `Y${a}–${b}` }; };
+  // what his odds are odds of. aim: "a 14+ PPG season" or "a 14+ PPG average over his best two seasons"; todo: "to hit 14+" or "to average 14+ in his best two"; the years are said beside it (span)
+  const pair = (k, pos) => own(k, pos, 'best') > 1, file = (k, pos = '') => `./${F.files[F.use[k]][k].replace('{pos}', pos.toLowerCase())}`, set = k => F.use[k];
+  const aim = (k, pos, mark, unit = '') => pair(k, pos) ? `a ${mark}+ PPG${unit} average over his best two seasons` : `a ${mark}+ PPG${unit} season`, todo = (k, pos, mark) => pair(k, pos) ? `to average ${mark}+ in his best two` : `to hit ${mark}+`;
   // the positions with one mark said together: "WR / RB 12+ · TE 10+ · QB 16+"
   const ever = pos => !own('prospect', pos, 'years');      // his odds before he plays count any season of his career, not a run of years
   const marks = (k, key, order = POS, sep = ' · ') => { const g = []; order.forEach(pos => { const v = own(k, pos, key), l = g[g.length - 1]; l && l.v === v ? l.p.push(pos) : g.push({ v, p: [pos] }); }); return g.map(x => `${x.p.join(' / ')} ${x.v}+`).join(sep); };
@@ -111,5 +118,5 @@ window.modelFacts = (() => {
     Longshot: { chip: 'bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300', soft: 'bg-rose-500/15 text-rose-700 dark:text-rose-300', key: 'bg-rose-500/15 text-rose-700 dark:text-rose-300', dot: 'bg-rose-500' } };
   const tones = look => Object.fromEntries(TIERS.map(t => [t, TONE[t][look]]));
 
-  return { F, POS, TIERS, own, lines, range, tierText, groups, byTiers, byPos, across, span, ever, marks, ask, v, say, fill, tones, at: (k, key) => Object.fromEntries(POS.map(p => [p, own(k, p, key)])) };
+  return { F, POS, TIERS, own, lines, range, tierText, groups, byTiers, byPos, across, span, ever, pair, aim, todo, file, set, marks, ask, v, say, fill, tones, at: (k, key) => Object.fromEntries(POS.map(p => [p, own(k, p, key)])) };
 })();
