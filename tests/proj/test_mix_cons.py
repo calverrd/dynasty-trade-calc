@@ -31,7 +31,7 @@ def quiet(f, *a, **k):
 
 def builder(*names, **ns):
     """functions out of build_proj.py without running the script (it reads sys.argv and downloads on import)"""
-    ns = {"pd": pd, "np": np, "os": os, "json": json, **ns}
+    ns = {"pd": pd, "np": np, "os": os, "json": json, "ESPN_ON": False, **ns}
     for n in ast.parse(SRC).body:
         if isinstance(n, ast.FunctionDef) and n.name in names: exec(compile(ast.Module([n], []), n.name, "exec"), ns)
     return ns

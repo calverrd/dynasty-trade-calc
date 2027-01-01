@@ -218,7 +218,7 @@ class Inputs(unittest.TestCase):
     def test_build_mix_refuses(self):
         import contextlib, io
         node = next(n for n in ast.parse(SRC).body if isinstance(n, ast.FunctionDef) and n.name == "build_mix")
-        ns = {"pd": pd, "np": np, "MIX_ON": True, "CONSENSUS_ON": False, "TEAM_FIX": {}, "BLEND": BLEND, "consensus_ranks": None}
+        ns = {"pd": pd, "np": np, "MIX_ON": True, "CONSENSUS_ON": False, "ESPN_ON": False, "TEAM_FIX": {}, "BLEND": BLEND, "consensus_ranks": None}
         exec(compile(ast.Module([node], []), "build_mix", "exec"), ns)
         m = MX.load_model(); need = [c for c in m["features"] if c not in MX.OWN]
         feed = [{"player_id": str(i), "team": "AAA", "stats": {"pts_ppr": 8.0 + i}, "player": {"position": "WR"}} for i in range(6)]

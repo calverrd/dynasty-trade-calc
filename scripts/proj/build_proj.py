@@ -78,6 +78,9 @@ CONSENSUS_ON = True and not os.environ.get("PROJ_CONSENSUS_OFF")
 # (Dec 24 2026) Team context in the mix (team_context.py, mix_model_team.json; NUMBERS N220; scripts/backtests/dec24_day). TEAM_ON = False (or PROJ_TEAM_OFF=1): the mix as it
 # was from Dec 22. Until Dec 28 the consensus switched it off; now the two run together (mix_model_team_cons.json).
 TEAM_ON = not os.environ.get("PROJ_TEAM_OFF")
+# (Jan 1 2027, HELD) ESPN's weekly projection as one more source in the mix (espn_week.py, mix_model_espn.json; J24 and J153, scripts/backtests/third_source and espn_lines: squared error lower
+# in 8 of 8 seasons, 2018-2025). Off: nothing is asked of ESPN and no number moves. It goes on after J24's January exam on 2026 and the owner's yes, with the model file that exam's export writes
+ESPN_ON = False or bool(os.environ.get("PROJ_ESPN_ON"))
 os.makedirs(RAW, exist_ok=True)
 
 
@@ -671,6 +674,17 @@ def consensus_ranks(ids, cur, wk, teams):
         return {}, None
 
 
+def espn_points(ids, cur, wk, lines, teams):
+    """ESPN's points for this week, {Sleeper id: points}; {} on any trouble, and the mix runs without them (espn_week.py)."""
+    try:
+        import espn_week as EW
+        m = ids[["espn_id", "sleeper_id"]].apply(pd.to_numeric, errors="coerce").dropna().astype(int).astype(str)
+        return EW.by_sleeper(EW.read(cur, wk), dict(zip(m.espn_id, m.sleeper_id)), lines, teams)
+    except Exception as e:  # noqa: BLE001
+        print(f"  ESPN: not used ({type(e).__name__}: {str(e)[:160]})")
+        return {}
+
+
 def qb_weeks(cur, wk):
     """Each team's highest-projected QB of this season's earlier weeks (Sleeper's number at kickoff), for team_context: read once a week and kept in data/projlog/qbs/<season>.json.
     A week that can't be read is left out and tried again next run."""
@@ -742,7 +756,8 @@ def build_mix(test, sl_feed, games, ids, cur, wk, teams, team=False, missed=()):
         # (Dec 28 2026, Opus's check) only a rank for a player Sleeper projects this run can move a number, so only those count as "ranks in":
         # before, one rank for a player with no Sleeper number picked the consensus model and ran it with nobody ranked
         ranks = {k: v for k, v in ranks.items() if k in lines}
-        model, takes = MX.pick_model(team, bool(ranks))
+        espn = espn_points(ids, cur, wk, lines, teams) if ESPN_ON else {}
+        model, takes = MX.pick_model(team, bool(ranks), bool(espn))
         if not takes:   # a model fit without the ranks: none are handed to it
             ranks, scraped = {}, None
         if model is None or not lines:
@@ -752,7 +767,11 @@ def build_mix(test, sl_feed, games, ids, cur, wk, teams, team=False, missed=()):
             print(f"  mix: {len(gone)} of its {n_in} builder inputs aren't in this build ({', '.join(gone[:8])}); not used")
             return None, None
         print(f"  mix: all {n_in} builder inputs present" + (f"; blank for everyone this run: {', '.join(blank)}" if blank else ""))
-        D = MX.shown(test, lines, ranks, model, BLEND)
+        heard = all(c in model["features"] for c in MX.ESPN_IN)   # ESPN's number reaches the page only through a model fit with it
+        D = MX.shown(test, lines, ranks, model, BLEND, **({"espn": espn} if heard else {}))
+        if espn:   # its number this morning, and what the page would have shown without it: for the log alone
+            D["espn"] = D.sid.map(espn).astype(float)
+            m1, t1 = MX.pick_model(team, bool(ranks)); D1 = MX.shown(test, lines, ranks if t1 else {}, m1, BLEND); D["no_espn"] = D.sid.map(dict(zip(D1.sid, D1.shown))).astype(float)
         D["no_ranks"] = D.shown   # a run with no ranks in: the two are one number
         if ranks:
             # (Dec 28 2026, Opus's check) the number this same run would have shown with the ranks off, saved beside the shown one in the run log
@@ -776,7 +795,7 @@ def build_mix(test, sl_feed, games, ids, cur, wk, teams, team=False, missed=()):
             return None, None
         mv = (D.shown - D.today).abs()
         info = {"form": model["form"], "trained": model["trained"], "players": int(len(D)), "consensus": bool(CONSENSUS_ON), "team": "mt_d_t" in model["features"],
-                "ranked": int(D.consensus.notna().sum()), "scraped": scraped, "missed": cut, "missed_cut": MX.MISSED_CUT}   # missed: Sleeper ids with the N260 point off; missed_cut: how much came off
+                "ranked": int(D.consensus.notna().sum()), **({"espn": int(D.espn.notna().sum())} if heard else {}), "scraped": scraped, "missed": cut, "missed_cut": MX.MISSED_CUT}   # missed: Sleeper ids with the N260 point off; missed_cut: how much came off
         print(f"  mix: {info['form']}; {len(D)} players, {(str(info['ranked']) + ' with a consensus rank' if ranks else 'no consensus ranks this run') if CONSENSUS_ON else 'consensus off'}; moves the blend by {mv.mean():.2f} on average, {int((mv >= 1).sum())} by 1+ point")
         return D, info
     except Exception as e:  # noqa: BLE001
@@ -874,6 +893,8 @@ def snapshot(doc, todo, sl=None, mx=None):
     n0 = lambda r: getattr(r, "no_ranks", r.shown)   # (Dec 28) field 11: the shown number with the consensus ranks off, same weather (build_mix)
     SH = {} if mx is None else {r.sid: [round(float(r.shown) * wxf(r), 2), None if pd.isna(r.consensus) else round(float(r.consensus), 2),
                                         None if pd.isna(n0(r)) else round(float(n0(r)) * wxf(r), 2)] for r in mx.itertuples()}
+    if mx is not None and "espn" in mx:   # (Jan 1 2027, held with ESPN_ON) fields 12-13: ESPN's points this morning, and the shown number without them, same weather
+        for r in mx.itertuples(): SH[r.sid] += [None if pd.isna(r.espn) else round(float(r.espn), 2), None if pd.isna(r.no_espn) else round(float(r.no_espn) * wxf(r), 2)]
     # (patch 106, Gemini) late_out players too: Sleeper's feed has dropped them and they have no projection of ours, so
     # without a row here Streamers' "If he sits" would fall back to the depth chart's morning status (Questionable)
     for sid in set(doc["p"]) | set(S) | set(doc.get("late_out") or []):
@@ -892,7 +913,7 @@ def snapshot(doc, todo, sl=None, mx=None):
     log = json.load(open(f)) if os.path.exists(f) else {"season": doc["season"], "week": doc["week"], "blend": doc["blend"],
                                                           "fields": ["ours_ppr", "ours_qb6", "sleeper_ppr", "sleeper_qb6", "status", "team", "pos"], "snaps": []}
     # (Dec 20) older snapshots in the same file keep 7 fields; the scorecard reads the 8th only when it's there
-    log["fields"] = ["ours_ppr", "ours_qb6", "sleeper_ppr", "sleeper_qb6", "status", "team", "pos", "sleeper_pass_int", "shown_ppr", "consensus_ppr", "shown_no_ranks_ppr"]
+    log["fields"] = ["ours_ppr", "ours_qb6", "sleeper_ppr", "sleeper_qb6", "status", "team", "pos", "sleeper_pass_int", "shown_ppr", "consensus_ppr", "shown_no_ranks_ppr"] + (["espn_ppr", "shown_no_espn_ppr"] if mx is not None and "espn" in mx else log["fields"][11:])   # the last two only with ESPN_ON
     # (Dec 20, Fable review 5) which model made this run: its training window (N1) and commit; (Dec 28) and which fitted mix, so January can
     # grade the Dec 22, Dec 24 and Dec 28 versions apart (the live scorecard counts them as one "New mix")
     model = {"first_train": FIRST_TRAIN, "sha": (os.environ.get("GITHUB_SHA") or "")[:7] or None, "mix": (doc.get("mix") or {}).get("form")}

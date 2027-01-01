@@ -39,6 +39,8 @@ jobs:
       # (Dec 28) the expert consensus with team context: against the scored model, which model a run uses, and that no ranks or a broken feed leaves the number as it was
       - name: Consensus with team context
         run: python tests/proj/test_mix_cons.py
+      - name: ESPN in the shown projection, held - off is off, and a bad page changes nothing
+        run: python tests/proj/test_mix_espn.py
 
       - name: Mix, roofs and role inputs
         run: python -m unittest discover -s tests/proj -p "test_mix.py" && python -m unittest discover -s tests/proj -p "test_role_priors.py" && python -m unittest discover -s tests/proj -p "test_two_way.py" && python -m unittest discover -s tests/proj -p "test_kdst.py" && python -m unittest discover -s tests/proj -p "test_dec22_fixes.py"

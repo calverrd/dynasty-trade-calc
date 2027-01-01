@@ -32,6 +32,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 MODEL = os.path.join(HERE, "mix_model.json")
 MODEL_TEAM = os.path.join(HERE, "mix_model_team.json")   # (Dec 24 2026) the same form with team_context.py's inputs; build_proj.TEAM_ON picks it
 MODEL_TEAM_CONS = os.path.join(HERE, "mix_model_team_cons.json")   # (Dec 28 2026) team context and the consensus ranks together (NUMBERS N237)
+MODEL_ESPN = os.path.join(HERE, "mix_model_espn.json")   # (Jan 1 2027, held) those two and ESPN's weekly number (J24, J153). Not in the repo until J24's January exam: third_source/export_espn.py writes it
+ESPN_IN = ["es", "esgap", "has_es"]   # its three inputs: ESPN's points (Sleeper's where it has none), those less Sleeper's, whether it has one
 CONS_IN = ["ep", "epgap", "ecr_sd"]   # the three inputs made from a consensus rank; a model without them was fit without the ranks
 POS = ["QB", "RB", "WR", "TE"]
 LINE = {"s_rec_tgt": "rec_tgt", "s_rec": "rec", "s_rec_yd": "rec_yd", "s_rec_td": "rec_td", "s_rush_att": "rush_att", "s_rush_yd": "rush_yd",
@@ -61,15 +63,16 @@ def load_model(path=MODEL):
         return None
 
 
-def pick_model(team, ranked):
+def pick_model(team, ranked, espn=False):
     """(the fitted model this run uses, whether it may be handed the ranks). NUMBERS N237; scripts/backtests/proj_dec28/PLAN.md, Amendment 2.
+      (held) those and ESPN's number    -> mix_model_espn.json. Without the ranks or team context it isn't used: it was never scored that way
       team context made and ranks in    -> mix_model_team_cons.json, with the ranks (a player with no rank keeps a blank, as it was scored).
                                            "Ranks in" means a rank for a player Sleeper projects this run: the builder drops the others before it asks
       team context made, no rank at all -> mix_model_team.json, no ranks: the number as it was before Dec 28 (the list is last week's, or the feed is down)
       no team context                   -> mix_model.json; it takes the ranks when there are any (it was fit with them: N177)
     A file that can't be read, or has lost a part load_model() checks for, falls to the next line down. A model fit without the ranks is never handed them: the 0.35 step would move a player
     and nothing fitted would answer for it."""
-    for want, path in ((team and ranked, MODEL_TEAM_CONS), (team, MODEL_TEAM), (True, MODEL)):
+    for want, path in ((team and ranked and espn, MODEL_ESPN), (team and ranked, MODEL_TEAM_CONS), (team, MODEL_TEAM), (True, MODEL)):
         m = load_model(path) if want else None
         if m is not None:
             return m, bool(ranked) and all(c in m["features"] for c in CONS_IN)
@@ -101,7 +104,7 @@ def _trees(model, X):
     return out
 
 
-OWN = ["sl", "oursf", "gap", "has_ours", *LINE, "ep", "epgap", "ecr_sd", "isQB", "isRB", "isWR"]   # made in shown(); every other input comes from the builder
+OWN = ["sl", "oursf", "gap", "has_ours", *LINE, "ep", "epgap", "ecr_sd", *ESPN_IN, "isQB", "isRB", "isWR"]   # made in shown(); every other input comes from the builder
 
 
 def check_inputs(model, test):
@@ -162,9 +165,9 @@ def consensus(rows, week_key, season, week, sid_of, teams):
     return out
 
 
-def shown(test, lines, ranks, model, blend):
+def shown(test, lines, ranks, model, blend, espn=None):
     """One row a Sleeper player: sid, sleeper, today, consensus, mixed, shown, delta. test: this run's players with sleeper_id, position, proj
-    and the builder's inputs; players Sleeper projects but we don't get the mix without the correction."""
+    and the builder's inputs; players Sleeper projects but we don't get the mix without the correction. espn: {Sleeper id: ESPN's points}, read only by a model fit with them."""
     T = test[test.sleeper_id.map(lambda v: isinstance(v, str)) & test.proj.notna()].drop_duplicates("sleeper_id").set_index("sleeper_id")
     L = pd.DataFrame.from_dict(lines, orient="index")
     if L.empty:
@@ -180,6 +183,9 @@ def shown(test, lines, ranks, model, blend):
     D["ep"] = [consensus_points(model, p, e) for p, e in zip(D.pos, D.ecr)]
     D["epgap"] = D.ep - D.sl
     D["mixed"] = (D.today + model["we"] * (D.ep - D.today)).fillna(D.today)
+    e = pd.Series([(espn or {}).get(s, np.nan) for s in D.index], index=D.index, dtype=float)
+    D["has_es"], D["es"] = e.notna().astype(float), e.fillna(D.sl)
+    D["esgap"] = D.es - D.sl
     for p in POS[:3]:
         D[f"is{p}"] = (D.pos == p).astype(float)
     add = pd.Series(0.0, index=D.index)
@@ -216,7 +222,7 @@ def missed_last_practice(inj, season, week):
 def cut_missed(D, sids, points=MISSED_CUT):
     """D (shown's table, no_ranks added) with `points` off the shown number of the Sleeper ids in sids, never below 0; everyone else is untouched."""
     D, hit = D.copy(), D.sid.isin(set(sids))
-    for c in ("shown", "no_ranks"):
+    for c in ("shown", "no_ranks", "no_espn"):
         if c in D:
             D.loc[hit, c] = (D.loc[hit, c] - points).clip(lower=0)
     D.loc[hit, "delta"] = D.loc[hit, "shown"] - D.loc[hit, "sleeper"]
