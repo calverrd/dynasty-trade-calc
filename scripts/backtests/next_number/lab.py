@@ -41,13 +41,13 @@ def later(R):
     return np.array([len(x) for x in n], float), np.array([sum(b for _, b in x) for x in n], float), np.array([sum(a > k + 1 for a in t[(s, m)]) for s, m, k in zip(R.season, R.team, R.k0)], float)
 
 
-def hear(R, N, g, pts, other=None):
-    """his points a game with the projection heard: spg + slope x (N - spg) + a constant, a line a position, fit on earlier seasons by the games they went on to play. No projection: today's. other: fit on that number, used on N"""
+def hear(R, N, g, pts, other=None, flat=False):
+    """his points a game with the projection heard: spg + slope x (N - spg) + a constant, a line a position, fit on earlier seasons by the games they went on to play. No projection: today's. other: fit on that number, used on N. flat: the constant alone, on the same men (Amendment 1's control)"""
     F = N if other is None else other; out = R.spg.values.copy(); W = {}
     for S in range(2019, 2026):
         for p in M.POS:
             here = (R.season == S).values & (R.position == p).values & ~np.isnan(N); t = (R.season < S).values & (R.position == p).values & ~np.isnan(F) & (g > 0); spg = R.spg.values
-            w = M.lstsq((F - spg)[t][:, None], pts[t] / g[t] - spg[t], g[t]); W[S, p] = w; out[here] = np.clip(spg[here] + w[0] * (N - spg)[here] + w[1], 0, None)
+            w = np.r_[0.0, np.average(pts[t] / g[t] - spg[t], weights=g[t])] if flat else M.lstsq((F - spg)[t][:, None], pts[t] / g[t] - spg[t], g[t]); W[S, p] = w; out[here] = np.clip(spg[here] + w[0] * (N - spg)[here] + w[1], 0, None)
     return out, W
 
 
@@ -67,11 +67,17 @@ def pairs(D, c):
     return 100 * ok / n, n
 
 
+def control(r, c):
+    """Amendment 1, rule (e): the men with a projection on file may simply be the ones who lasted. Their number moved by a constant alone, against the projection heard: the gap of the two misses, and its range"""
+    D, E = r["D"], c["D"]; assert (D[["pid", "season", "k0"]].values == E[["pid", "season", "k0"]].values).all(); q = pd.DataFrame({"pid": D.pid, "d": D.b - E.b, "w": 1.0}).groupby("pid")[["d", "w"]].sum().values; v = q[np.random.default_rng(7).integers(0, len(q), (DRAWS, len(q)))].sum(1)
+    e = (float((D.b - E.b).mean()), *np.percentile(v[:, 0] / v[:, 1], [TAIL, 100 - TAIL])); r["rules"].append(e[2] < 0); r["ok"] = all(r["rules"]); r["flat"] = (c["d"], e)
+
+
 def show(nm, r, W):
     print(f"\n{nm}: {r['n']} rows of {r['men']} men, 2019-2025, each season by weights from earlier ones; the number moves for {100 * r['moved']:.0f} in 100\n  miss, PPR points a team game: today {r['today']:.3f}, with it {r['today'] + r['d']:.3f}, {r['d']:+.3f} [97.5% {r['r'][0]:+.3f}, {r['r'][1]:+.3f}] | by season " + " ".join(f"{s} {v:+.3f}" for s, v in r["seasons"].items()))
     x = r["seasons"].values; h = 2.447 * x.std(ddof=1) / 7 ** .5; print(f"  from the seven seasons alone (95%): {x.mean():+.3f} [{x.mean() - h:+.3f}, {x.mean() + h:+.3f}]\n  by position: " + "; ".join(f"{p} {a:+.3f} [{lo:+.3f}, {hi:+.3f}]" for p, (a, lo, hi) in r["pos"].items()))
     a, n = pairs(r["D"], "spg"); b, _ = pairs(r["D"], "new"); print(f"  squared error of points in the games he played {r['q']:+.2f} | close calls (within 3 points) right: {a:.2f} -> {b:.2f} in 100 of {n}"); print("  weight on the projection, 2025's fit: " + ", ".join(f"{p} {W[2025, p][0]:.2f}" for p in M.POS)); print("  by weeks played: " + " ".join(f"{k} {v:+.3f}" for k, v in r["D"].groupby("k0").d.mean().items()))
-    print(f"  (a) lower by 1% and its range under 0: {r['rules'][0]} | (b) {int((x < 0).sum())} of 7 seasons: {r['rules'][1]} | (c) games played: {r['rules'][2]} | (d) no position shown worse: {r['rules'][3]} -> {'PASSES' if r['ok'] else 'no pass'}")
+    print(f"  (a) lower by 1% and its range under 0: {r['rules'][0]} | (b) {int((x < 0).sum())} of 7 seasons: {r['rules'][1]} | (c) games played: {r['rules'][2]} | (d) no position shown worse: {r['rules'][3]} | (e) against a constant alone ({r['flat'][0]:+.3f} by itself): {r['flat'][1][0]:+.3f} [{r['flat'][1][1]:+.3f}, {r['flat'][1][2]:+.3f}]: {r['rules'][4]} -> {'PASSES' if r['ok'] else 'no pass'}")
 
 
 def main(real):
@@ -82,10 +88,11 @@ def main(real):
             for k, a in c.items():
                 e = r.normal(0, 3.0, len(R)); N = np.clip(R.spg.values + a * (y - R.spg.values) + e, .1, None); q = grade(R, hear(R, N, g, pts)[0], g, pts, n, draws=400); T[k] += q["ok"]; gain[k].append(q["d"])
         print("trial, 40 made-up projections each on the real rows: " + "; ".join(f"one that knows {k}: passes {T[k]} times, moves the miss {np.mean(gain[k]):+.3f}" for k in c)); return
-    P = sleeper(); A, B = numbers(R, P)
-    for nm, N in (("A", A), ("B", B)): h = pd.Series(~np.isnan(N)).groupby(R.season).mean(); assert h.min() > .8, (nm, h.round(2).to_dict())
+    P = sleeper(); A, B = numbers(R, P); on = {(s, p) for s, _, p in P}
+    for nm, N in (("A", A), ("B", B)): T = R.assign(has=~np.isnan(N), file=[(s, p) in on for s, p in zip(R.season, R.pid)]); T = pd.concat([x.sort_values("std_pts", ascending=False).head(POOL[p]) for (_, _, p), x in T.groupby(["season", "k0", "position"])]); h = T.groupby("season")[["has", "file"]].mean(); print(f"look {nm}, graded men with a projection, and on file that season at all: " + "; ".join(f"{s} {100 * a:.0f} {100 * b:.0f}" for s, a, b in h.itertuples())); assert h.has.min() > .7 and h.file[1:].min() > .9, h
     assert (A != B)[~np.isnan(A)].mean() > .5; print(f"a projection on file: look A {100 * np.mean(~np.isnan(A)):.0f} in 100 rows, look B {100 * np.mean(~np.isnan(B)):.0f}")
-    a, Wa = hear(R, A, g, pts); show("Look A, known on Tuesday: the projection for the game just played", grade(R, a, g, pts, n), Wa); b, Wb = hear(R, B, g2, pts2); rb = grade(R, b, g2, pts2, n2); show("Look B, known by Sunday: the projection for the coming game, graded on the weeks after it", rb, Wb)
+    a, Wa = hear(R, A, g, pts); ra = grade(R, a, g, pts, n); control(ra, grade(R, hear(R, A, g, pts, flat=True)[0], g, pts, n)); show("Look A, known on Tuesday: the projection for the game just played", ra, Wa)
+    b, Wb = hear(R, B, g2, pts2); rb = grade(R, b, g2, pts2, n2); control(rb, grade(R, hear(R, B, g2, pts2, flat=True)[0], g2, pts2, n2)); show("Look B, known by Sunday: the projection for the coming game, graded on the weeks after it", rb, Wb)
     x, _ = hear(R, B, g, pts, other=A); q = grade(R, x, g2, pts2, n2); print(f"\nReading, no verdict: look A's weights on the coming game's projection, weeks after it: {q['d']:+.3f} [{q['r'][0]:+.3f}, {q['r'][1]:+.3f}], {int((q['seasons'] < 0).sum())} of 7")
 
 

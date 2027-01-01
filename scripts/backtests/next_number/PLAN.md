@@ -23,3 +23,9 @@ Filed Jan 1 2027 with its code, before any real projection is put beside these r
 **Hand-set numbers (N329).** 1%: under that a second feed isn't worth its upkeep. 5 of 7 seasons: this dataset's own bar. The two-week reach back and the weeks graded are choices, no other tried.
 
 **Where I'd look hardest for my own error.** (1) Timing: B's number is from just before a kickoff; its gain on a Tuesday is smaller and unknown. (2) One man counts at up to six cutoffs: the ranges draw men, and the seven seasons are shown by themselves. (3) 2019's weights come from 2018 alone. (4) The chance to play stays today's, so a projection that knows he has lost his job only half helps. (5) Ids: a man Sleeper's list can't be matched to keeps today's number.
+
+**The trial** (Jan 1 2027, 2:31 am): one that knows nothing passes 0 of 40 (miss +0.004), one that knows a sixth of the way to the truth 40 of 40 (-0.064).
+
+**Amendment 1 (Jan 1 2027, before any result; the first start stopped at its own guard and showed nothing).** The guard asked for a projection on 80 in 100 of all rows. Only 54 (2018) to 81 have one, for two reasons, counted without reading a result. Men who were hurt have none, and keep today's number: as meant. And Sleeper's archive has lost men who later retired: of the graded men 81 in 100 are in it at all in 2018 and 92 in 2019, then 98 to 100. So "has a projection" says a little about how long a career went on, and a man who lasted may also have beaten his number that year. A constant learned from such men could look like a gain with no projection in it.
+- The guard now asks it of the graded men: 70 in 100 with a projection, and from 2019 on 90 in 100 in the file at all.
+- **Rule (e), added:** the same men's number moved by a constant alone is the control, and the look has to beat it too, its 97.5% range under 0. (a) to (d) stand as filed, so this can only make a pass harder.
