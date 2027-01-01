@@ -21,3 +21,20 @@ Filed Jan 1 2027 with its code, before the leagues are collected. Builder: Opus 
 **Hand-set numbers (N339).** 4 of 5, 5%, 400 leagues, and the eight weeks of J146.
 
 **Where I'd look hardest for my own error.** (1) This form was thought of after seeing where J146's two prices miss, so its direction is no surprise; the leagues are new, the seasons are not. (2) The 1.01's price is KTC's list for a slot people already knew; a likely 1.01 in October may trade for less. Nothing here tests what managers pay. (3) The finish is the table's order: playoff teams really pick by when they go out, and Max PF leagues and lotteries order the rest another way. (4) The formula's chances must be right at the bottom of the table, and it was graded on who makes the playoffs: the printout has the chance of finishing last against how often it happened.
+
+---
+
+## Result (run once, Jan 1 2027, 5:42 am Chicago; out/run.txt): both looks pass all five
+
+1,222 league seasons read, 47 were in the first set and 48 in J149's: **1,127 new leagues** (209, 235, 226, 227 and 230 for 2021 to 2025), 104,912 team-weeks. Points off, root mean squared:
+
+| After | Today | Standings, last place at the 1.01's price | Played-out place | By the chances |
+|---|---|---|---|---|
+| Weeks 4 to 12 | 636 | 609 | 626 | **511** |
+| Weeks 1 to 3 | 868 | 959 | 852 | **808** |
+
+**19.7% closer than the page after Weeks 4 to 12 and 6.9% after Weeks 1 to 3**, in 5 of 5 seasons and after every one of the eight weeks (Week 1 946 -> 885, Week 12 523 -> 314). The trial said 21% and 7% is the most there is to win if the chances are right.
+
+The chances are right: finishing last, said and happened, 9 / 9, 22 / 22, 39 / 41, 62 / 62 and 91 / 91 in 100 after Weeks 4 to 12; 9 / 9, 21 / 21, 38 / 43 and 60 / 66 after Weeks 1 to 3. By fifths of the price, said and worth are within 15 points of each other after Weeks 4 to 12 and within 39 after Weeks 1 to 3.
+
+**What it doesn't say.** What managers pay for a likely 1.01 in October. The order among playoff teams, Max PF leagues, lotteries and division leagues. The same five NFL seasons as the first two sets. **Nothing ships now:** it needs the redraft formula on the dynasty pages (the one-site build), and the owner's say, before September 2027. **Spent:** no other form on these leagues.
