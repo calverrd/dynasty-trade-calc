@@ -8,8 +8,8 @@ export const LEAGUE_ID = '900000000000000001';
 function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 2 ** 32; }; }
 
 // opts (Dec 14, check_calc_picks.mjs): n teams (even), sf (a superflex slot), rounds (draft rounds); the defaults are the
-// league every other check uses, unchanged
-export function buildLeague(root, { n: nTeams = 12, sf = true, rounds = 4 } = {}) {
+// league every other check uses, unchanged. moved (Jan 1 2027, check_flip_ask.mjs): traded picks, so a team can hold two of one pick and another none of it, two men on IR and two on the taxi squad
+export function buildLeague(root, { n: nTeams = 12, sf = true, rounds = 4, moved = false } = {}) {
   const ktc = JSON.parse(fs.readFileSync(`${root}/ktc.json`, 'utf8')).players
     .filter(p => p.sleeperId && ['QB', 'RB', 'WR', 'TE'].includes(p.position))
     .sort((a, b) => (b.superflexValues?.value || 0) - (a.superflexValues?.value || 0));
@@ -41,13 +41,13 @@ export function buildLeague(root, { n: nTeams = 12, sf = true, rounds = 4 } = {}
     body[`/league/${L}/matchups/${w}`] = rows;
   }
   const rosters = teams.map((pl, i) => ({
-    roster_id: i + 1, owner_id: `u${i + 1}`, players: pl, reserve: [], taxi: [], starters: pl.slice(0, 9),
+    roster_id: i + 1, owner_id: `u${i + 1}`, players: pl, reserve: moved ? [pl[9], pl[14]] : [], taxi: moved ? pl.slice(18, 20) : [], starters: pl.slice(0, 9),
     settings: { wins: rec[i].w, losses: rec[i].l, ties: 0, fpts: Math.floor(rec[i].pf), fpts_decimal: 0, ppts: Math.floor(rec[i].pf * 1.1), ppts_decimal: 0, fpts_against: Math.floor(rec[i].pa), fpts_against_decimal: 0 }
   }));
   const league = {
     league_id: L, name: 'Test League', season: '2026', status: 'in_season', total_rosters: n, roster_positions: rosterPositions,
     scoring_settings: { pass_yd: 0.04, pass_td: 4, pass_int: -1, pass_2pt: 2, rush_yd: 0.1, rush_td: 6, rush_2pt: 2, rec: 1, rec_yd: 0.1, rec_td: 6, rec_2pt: 2, fum_lost: -2 },
-    settings: { playoff_teams: 6, playoff_week_start: 15, num_teams: n, type: 2, reserve_slots: 2, taxi_slots: 0, draft_rounds: rounds, leg: 14 }
+    settings: { playoff_teams: 6, playoff_week_start: 15, num_teams: n, type: 2, reserve_slots: 2, taxi_slots: moved ? 2 : 0, draft_rounds: rounds, leg: 14 }
   };
   // a few trades for the trade history and the Auto fit (one-for-one and uneven)
   const now = Date.now(), day = 864e5, tx = []; let id = 1;
@@ -67,7 +67,9 @@ export function buildLeague(root, { n: nTeams = 12, sf = true, rounds = 4 } = {}
   body[`/league/${L}`] = league;
   body[`/league/${L}/users`] = users;
   body[`/league/${L}/rosters`] = rosters;
-  body[`/league/${L}/traded_picks`] = [];
+  // every third team has sold its next 1st and a later 2nd to the team after it, and every fourth has bought the 2nd of the one before
+  const sold = (season, round, from, to) => ({ season, round, roster_id: from + 1, previous_owner_id: from + 1, owner_id: to % n + 1 });
+  body[`/league/${L}/traded_picks`] = !moved ? [] : teams.flatMap((_, i) => [...(i % 3 === 0 ? [sold('2027', 1, i, i + 1), sold('2028', 2, i, i + 1)] : []), ...(i % 4 === 1 ? [sold('2027', 2, i, i + 1), sold('2029', 1, i, i + 1)] : [])]);
   body[`/league/${L}/transactions/1`] = tx;
   body['/state/nfl'] = { season: '2026', season_type: 'regular', week: 14, display_week: 14, leg: 14, league_season: '2026' };
   return { L, body };

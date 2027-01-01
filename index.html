@@ -6876,7 +6876,7 @@
       if (mine) {
         const me = take[mine], c = me.call[0];
         let tip = '';
-        if (((c.startsWith('Lean no') || c === 'Pass') && me.score > -15) || consVal[mine].maj === 'lose') {
+        if (((c.startsWith('Lean no') || c === 'Pass') && me.score > -15) || consVal[mine].maj === 'lose') {   // -15: NUMBERS.md N315, no source on record
           const o = other(mine), left = dropPicks((T[key[o]].pk || []).map(([id]) => id), list[o].map(e => e.id));   // a pick already in the deal, set to Early or Late too, isn't theirs to add
           const theirs = [...new Set(left)].filter(id => V[id] > 0 && !inTradeOnce(id)).sort((p, q) => V[p] - V[q]);
           const yes = r => r && (r.me === 'Take it' || r.me === 'Lean yes');
