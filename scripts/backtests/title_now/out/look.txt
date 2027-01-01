@@ -1,0 +1,85 @@
+stamp: plan title_now/PLAN.md sha256 43ce2927f046, commit 00cffbfc at 2027-01-01T16:28:41-06:00; script sha256 daa28135d833; run started 2027-01-01T16:28:52-06:00
+
+10 to 14 teams, no divisions: 2346 league seasons, 14214 teams in the playoffs, seasons 2021:435 2022:462 2023:485 2024:462 2025:502; places 4:8 5:2 6:2248 7:20 8:68; reseeded 715; lg by kind same:2346
+  a coin for every game                          Brier 0.13127, log loss 0.42558
+  the dynasty page                               Brier 0.12819, log loss 0.41337 | less the coin -0.00307 [95% -0.00445, -0.00171], better in 4 of 5 seasons
+  the redraft page                               Brier 0.12879, log loss 0.41498 | less the coin -0.00248 [95% -0.00374, -0.00123], better in 3 of 5 seasons
+  points so far and the lineup, edge x 1         Brier 0.12785, log loss 0.41196 | less the coin -0.00342 [95% -0.00470, -0.00216], better in 4 of 5 seasons
+  points so far and the lineup, edge x 0.8       Brier 0.12727, log loss 0.40986 | less the coin -0.00400 [95% -0.00503, -0.00298], better in 4 of 5 seasons
+  points so far and the lineup, edge x 0.6       Brier 0.12713, log loss 0.40935 | less the coin -0.00413 [95% -0.00494, -0.00334], better in 5 of 5 seasons
+  points so far and the lineup, edge x 0.4       Brier 0.12748, log loss 0.41049 | less the coin -0.00379 [95% -0.00437, -0.00321], better in 5 of 5 seasons
+  points so far and the lineup, edge x 0.2       Brier 0.12833, log loss 0.41327 | less the coin -0.00294 [95% -0.00335, -0.00252], better in 5 of 5 seasons
+  points so far and the lineup, edge x 0         Brier 0.12967, log loss 0.41768 | less the coin -0.00159 [95% -0.00194, -0.00124], better in 5 of 5 seasons
+  the redraft page's lineups, edge x 0.8         Brier 0.12802, log loss 0.41216 | less the coin -0.00325 [95% -0.00428, -0.00222], better in 4 of 5 seasons
+  the redraft page's lineups, edge x 0.6         Brier 0.12768, log loss 0.41098 | less the coin -0.00358 [95% -0.00440, -0.00278], better in 5 of 5 seasons
+  the redraft page's lineups, edge x 0.4         Brier 0.12783, log loss 0.41150 | less the coin -0.00344 [95% -0.00403, -0.00282], better in 5 of 5 seasons
+  the redraft page's lineups, edge x 0.2         Brier 0.12850, log loss 0.41374 | less the coin -0.00276 [95% -0.00318, -0.00232], better in 5 of 5 seasons
+  the redraft page's lineups, edge x 0           Brier 0.12970, log loss 0.41770 | less the coin -0.00157 [95% -0.00192, -0.00120], better in 5 of 5 seasons
+  the dynasty page, said / did (teams): 3 / 5 (2550); 7 / 10 (3666); 12 / 14 (2198); 17 / 17 (1228); 23 / 22 (985); 27 / 25 (1018); 34 / 32 (1580); 44 / 36 (715); 56 / 44 (274)
+  the redraft page, said / did (teams): 3 / 5 (2399); 7 / 9 (3295); 12 / 13 (2363); 17 / 17 (1508); 22 / 23 (1214); 27 / 27 (1113); 34 / 32 (1518); 44 / 36 (625); 55 / 38 (179)
+  points so far and the lineup, edge x 1, said / did (teams): 3 / 5 (2334); 7 / 9 (3619); 12 / 13 (2301); 17 / 18 (1335); 22 / 22 (1090); 27 / 25 (1083); 34 / 33 (1627); 44 / 36 (628); 56 / 42 (197)
+  points so far and the lineup, edge x 0.6, said / did (teams): 4 / 3 (1142); 8 / 7 (3684); 12 / 12 (3132); 17 / 16 (1475); 23 / 24 (1254); 28 / 27 (1697); 34 / 35 (1638); 43 / 41 (181); 52 / 45 (11)
+  a coin for every game, said / did (teams): 12 / 11 (9660); 25 / 29 (4554)
+  the redraft page less the dynasty page: +0.00059 [95% -0.00009, +0.00130]; by season 2021 +0.00144 2022 +0.00085 2023 -0.00149 2024 +0.00177 2025 +0.00055
+  points so far and the lineup, edge x 1 less the dynasty page: -0.00035 [95% -0.00060, -0.00008]; by season 2021 -0.00049 2022 -0.00047 2023 -0.00091 2024 +0.00027 2025 -0.00015
+  points so far and the lineup, edge x 1 less the redraft page: -0.00094 [95% -0.00140, -0.00050]; by season 2021 -0.00193 2022 -0.00132 2023 +0.00059 2024 -0.00150 2025 -0.00070
+  the later rounds' edge, points so far and the lineup: best by log loss x 0.6; leaving one season out 2021 x 0.6, 2022 x 0.8, 2023 x 0.6, 2024 x 0.6, 2025 x 0.6
+  the later rounds' edge, the lineups alone: best by log loss x 0.6; leaving one season out 2021 x 0.6, 2022 x 0.6, 2023 x 0.6, 2024 x 0.6, 2025 x 0.4
+  teams without one (9692): won 10.7%; said a coin for every game 12.5, the dynasty page 9.2, the redraft page 10.1, points so far and the lineup, edge x 1 9.5
+  teams with a bye (4522): won 28.9%; said a coin for every game 25.0, the dynasty page 32.2, the redraft page 30.3, points so far and the lineup, edge x 1 31.4
+
+15 to 32 teams, or divisions: 1035 league seasons, 6937 teams in the playoffs, seasons 2021:196 2022:198 2023:211 2024:198 2025:232; places 4:8 5:3 6:631 7:40 8:353; reseeded 298; lg by kind big:479 div:556
+  a coin for every game                          Brier 0.12294, log loss 0.40741
+  the dynasty page                               Brier 0.11467, log loss 0.37468 | less the coin -0.00827 [95% -0.01010, -0.00630], better in 5 of 5 seasons
+  the redraft page                               Brier 0.11641, log loss 0.38054 | less the coin -0.00653 [95% -0.00830, -0.00457], better in 5 of 5 seasons
+  points so far and the lineup, edge x 1         Brier 0.11472, log loss 0.37505 | less the coin -0.00822 [95% -0.00986, -0.00643], better in 5 of 5 seasons
+  points so far and the lineup, edge x 0.8       Brier 0.11497, log loss 0.37597 | less the coin -0.00797 [95% -0.00937, -0.00649], better in 5 of 5 seasons
+  points so far and the lineup, edge x 0.6       Brier 0.11559, log loss 0.37815 | less the coin -0.00735 [95% -0.00848, -0.00614], better in 5 of 5 seasons
+  points so far and the lineup, edge x 0.4       Brier 0.11661, log loss 0.38162 | less the coin -0.00633 [95% -0.00720, -0.00538], better in 5 of 5 seasons
+  points so far and the lineup, edge x 0.2       Brier 0.11804, log loss 0.38641 | less the coin -0.00491 [95% -0.00558, -0.00419], better in 5 of 5 seasons
+  points so far and the lineup, edge x 0         Brier 0.11983, log loss 0.39253 | less the coin -0.00311 [95% -0.00368, -0.00252], better in 5 of 5 seasons
+  the redraft page's lineups, edge x 0.8         Brier 0.11617, log loss 0.37954 | less the coin -0.00677 [95% -0.00828, -0.00512], better in 5 of 5 seasons
+  the redraft page's lineups, edge x 0.6         Brier 0.11634, log loss 0.38003 | less the coin -0.00660 [95% -0.00783, -0.00524], better in 5 of 5 seasons
+  the redraft page's lineups, edge x 0.4         Brier 0.11695, log loss 0.38209 | less the coin -0.00599 [95% -0.00698, -0.00491], better in 5 of 5 seasons
+  the redraft page's lineups, edge x 0.2         Brier 0.11805, log loss 0.38578 | less the coin -0.00489 [95% -0.00566, -0.00407], better in 5 of 5 seasons
+  the redraft page's lineups, edge x 0           Brier 0.11961, log loss 0.39111 | less the coin -0.00333 [95% -0.00397, -0.00266], better in 5 of 5 seasons
+  the dynasty page, said / did (teams): 3 / 3 (1269); 7 / 8 (1805); 12 / 14 (1300); 17 / 18 (774); 22 / 20 (530); 27 / 26 (419); 34 / 34 (517); 44 / 41 (212); 56 / 52 (111)
+  the redraft page, said / did (teams): 3 / 4 (1347); 7 / 8 (1638); 12 / 13 (1195); 17 / 19 (893); 22 / 19 (578); 27 / 26 (449); 34 / 33 (560); 44 / 38 (210); 56 / 54 (67)
+  points so far and the lineup, edge x 1, said / did (teams): 3 / 3 (1118); 7 / 7 (1799); 12 / 13 (1399); 17 / 18 (833); 22 / 21 (563); 27 / 28 (460); 34 / 35 (500); 44 / 43 (202); 56 / 54 (63)
+  points so far and the lineup, edge x 0.6, said / did (teams): 3 / 2 (605); 8 / 6 (1838); 12 / 13 (1765); 17 / 17 (983); 22 / 20 (623); 27 / 32 (586); 34 / 38 (475); 43 / 54 (56); 53 / 67 (6)
+  a coin for every game, said / did (teams): 12 / 12 (5594); 25 / 28 (1343)
+  the redraft page less the dynasty page: +0.00174 [95% +0.00074, +0.00274]; by season 2021 +0.00329 2022 +0.00096 2023 +0.00197 2024 +0.00204 2025 +0.00064
+  points so far and the lineup, edge x 1 less the dynasty page: +0.00005 [95% -0.00034, +0.00043]; by season 2021 +0.00029 2022 +0.00010 2023 +0.00022 2024 +0.00050 2025 -0.00071
+  points so far and the lineup, edge x 1 less the redraft page: -0.00169 [95% -0.00242, -0.00095]; by season 2021 -0.00300 2022 -0.00086 2023 -0.00175 2024 -0.00154 2025 -0.00135
+  the later rounds' edge, points so far and the lineup: best by log loss x 1; leaving one season out 2021 x 1, 2022 x 1, 2023 x 1, 2024 x 1, 2025 x 1
+  the later rounds' edge, the lineups alone: best by log loss x 0.8; leaving one season out 2021 x 0.8, 2022 x 0.8, 2023 x 0.8, 2024 x 0.6, 2025 x 0.8
+  teams without one (5626): won 11.8%; said a coin for every game 12.6, the dynasty page 11.1, the redraft page 11.6, points so far and the lineup, edge x 1 11.3
+  teams with a bye (1311): won 28.3%; said a coin for every game 25.0, the dynasty page 31.2, the redraft page 29.2, points so far and the lineup, edge x 1 30.3
+
+All: 3381 league seasons, 21151 teams in the playoffs, seasons 2021:631 2022:660 2023:696 2024:660 2025:734; places 4:16 5:5 6:2879 7:60 8:421; reseeded 1013; lg by kind big:479 div:556 same:2346
+  a coin for every game                          Brier 0.12854, log loss 0.41962
+  the dynasty page                               Brier 0.12376, log loss 0.40068 | less the coin -0.00478 [95% -0.00587, -0.00366], better in 5 of 5 seasons
+  the redraft page                               Brier 0.12473, log loss 0.40368 | less the coin -0.00381 [95% -0.00485, -0.00272], better in 4 of 5 seasons
+  points so far and the lineup, edge x 1         Brier 0.12354, log loss 0.39985 | less the coin -0.00499 [95% -0.00601, -0.00396], better in 5 of 5 seasons
+  points so far and the lineup, edge x 0.8       Brier 0.12323, log loss 0.39874 | less the coin -0.00530 [95% -0.00613, -0.00445], better in 5 of 5 seasons
+  points so far and the lineup, edge x 0.6       Brier 0.12335, log loss 0.39912 | less the coin -0.00519 [95% -0.00584, -0.00452], better in 5 of 5 seasons
+  points so far and the lineup, edge x 0.4       Brier 0.12391, log loss 0.40102 | less the coin -0.00462 [95% -0.00510, -0.00413], better in 5 of 5 seasons
+  points so far and the lineup, edge x 0.2       Brier 0.12495, log loss 0.40446 | less the coin -0.00358 [95% -0.00393, -0.00322], better in 5 of 5 seasons
+  points so far and the lineup, edge x 0         Brier 0.12644, log loss 0.40943 | less the coin -0.00209 [95% -0.00239, -0.00179], better in 5 of 5 seasons
+  the redraft page's lineups, edge x 0.8         Brier 0.12413, log loss 0.40146 | less the coin -0.00440 [95% -0.00526, -0.00350], better in 5 of 5 seasons
+  the redraft page's lineups, edge x 0.6         Brier 0.12396, log loss 0.40083 | less the coin -0.00458 [95% -0.00525, -0.00388], better in 5 of 5 seasons
+  the redraft page's lineups, edge x 0.4         Brier 0.12426, log loss 0.40185 | less the coin -0.00427 [95% -0.00478, -0.00374], better in 5 of 5 seasons
+  the redraft page's lineups, edge x 0.2         Brier 0.12507, log loss 0.40457 | less the coin -0.00346 [95% -0.00384, -0.00307], better in 5 of 5 seasons
+  the redraft page's lineups, edge x 0           Brier 0.12639, log loss 0.40898 | less the coin -0.00215 [95% -0.00247, -0.00183], better in 5 of 5 seasons
+  the dynasty page, said / did (teams): 3 / 4 (3819); 7 / 9 (5471); 12 / 14 (3498); 17 / 17 (2002); 22 / 21 (1515); 27 / 25 (1437); 34 / 33 (2097); 44 / 37 (927); 56 / 46 (385)
+  the redraft page, said / did (teams): 3 / 4 (3746); 7 / 9 (4933); 12 / 13 (3558); 17 / 17 (2401); 22 / 22 (1792); 27 / 27 (1562); 34 / 32 (2078); 44 / 36 (835); 55 / 42 (246)
+  points so far and the lineup, edge x 1, said / did (teams): 3 / 4 (3452); 7 / 8 (5418); 12 / 13 (3700); 17 / 18 (2168); 22 / 22 (1653); 27 / 26 (1543); 34 / 34 (2127); 44 / 37 (830); 56 / 45 (260)
+  points so far and the lineup, edge x 0.6, said / did (teams): 4 / 3 (1747); 8 / 7 (5522); 12 / 12 (4897); 17 / 17 (2458); 23 / 22 (1877); 27 / 28 (2283); 34 / 36 (2113); 43 / 44 (237); 52 / 53 (17)
+  a coin for every game, said / did (teams): 12 / 11 (15254); 25 / 29 (5897)
+  the redraft page less the dynasty page: +0.00097 [95% +0.00040, +0.00154]; by season 2021 +0.00206 2022 +0.00088 2023 -0.00036 2024 +0.00186 2025 +0.00058
+  points so far and the lineup, edge x 1 less the dynasty page: -0.00022 [95% -0.00043, -0.00000]; by season 2021 -0.00023 2022 -0.00029 2023 -0.00054 2024 +0.00035 2025 -0.00034
+  points so far and the lineup, edge x 1 less the redraft page: -0.00119 [95% -0.00158, -0.00079]; by season 2021 -0.00229 2022 -0.00117 2023 -0.00018 2024 -0.00151 2025 -0.00092
+  the later rounds' edge, points so far and the lineup: best by log loss x 0.8; leaving one season out 2021 x 0.8, 2022 x 0.8, 2023 x 0.8, 2024 x 0.6, 2025 x 0.6
+  the later rounds' edge, the lineups alone: best by log loss x 0.6; leaving one season out 2021 x 0.6, 2022 x 0.8, 2023 x 0.6, 2024 x 0.6, 2025 x 0.6
+  teams without one (15318): won 11.1%; said a coin for every game 12.6, the dynasty page 9.9, the redraft page 10.6, points so far and the lineup, edge x 1 10.2
+  teams with a bye (5833): won 28.8%; said a coin for every game 25.0, the dynasty page 32.0, the redraft page 30.1, points so far and the lineup, edge x 1 31.2

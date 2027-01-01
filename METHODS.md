@@ -278,7 +278,7 @@ are under `scripts/backtests/`. Results quoted here are the ones recorded in the
   - **No divisions (6 league-seasons):** playoffs +15.4%.
   - **All 10:** +8.5% equal-season, +6.9% pooled.
   - **Seasons where a league's division rules match Sleeper (2):** about even (−1.7%).
-- **In the playoffs, Title odds** add up every way Sleeper's bracket can still go: this week's games at Matchups' chance, later rounds at season strength. Since Dec 22, a finished round Sleeper hasn't
+- **In the playoffs, Title odds** add up every way Sleeper's bracket can still go: this week's games at Matchups' chance, later rounds by points so far and the lineup each team can field in the weeks left, with 0.8 of the difference (J163: on 1,725 finished league seasons of 10 to 14 teams without divisions, seen on the eve of the playoffs, teams given 44% won 43%; the older season strength said 56 and they won 47). Since Dec 22, a finished round Sleeper hasn't
   settled goes by its scores (the same as Sleeper in 249 of 249 of the owner's leagues' finished games).
 - **Weak spots:**
   - division leagues need their own plan (NOTES J8);

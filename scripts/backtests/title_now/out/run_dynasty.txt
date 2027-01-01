@@ -1,0 +1,8 @@
+stamp: plan title_now/PLAN.md sha256 381ad1ecba86, commit 0b55aeb9 at 2027-01-01T16:32:31-06:00; script sha256 b62053c26a55; run started 2027-01-01T17:21:04-06:00
+1725 new dynasty league seasons of 10 to 14 teams without divisions, 10443 teams in the playoffs; 2021:304 2022:343 2023:354 2024:358 2025:366
+
+THE DYNASTY PAGE. Brier score: a coin 0.13066, the page as it is 0.12649, new 0.12590 | new less the page -0.00059 [95% -0.00110, -0.00009] | new less the coin -0.00476 [-0.00593, -0.00355]
+  by season, new less the page: 2021 -0.00078 2022 -0.00080 2023 -0.00142 2024 +0.00039 2025 -0.00039 | new less the coin: 2021 -0.00451 2022 -0.00324 2023 -0.00216 2024 -0.00574 2025 -0.00797
+  the page as it is, said / did (teams): 3 / 4 (1935); 7 / 9 (2636); 12 / 14 (1543); 17 / 18 (961); 23 / 22 (756); 28 / 26 (762); 34 / 31 (1113); 44 / 39 (530); 56 / 47 (207, surely off)
+  new, said / did (teams): 3 / 3 (1249); 7 / 7 (2774); 12 / 13 (1892); 17 / 19 (1041); 23 / 23 (917); 28 / 27 (989); 34 / 33 (1188); 44 / 43 (341)
+  (a) closer than the page, 90% range under 0 True (its upper end -0.00016) | (b) better than a coin in 5 of 5 seasons True | (c) no band surely off True -> PASS

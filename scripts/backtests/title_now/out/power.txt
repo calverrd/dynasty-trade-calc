@@ -1,0 +1,7 @@
+stamp: plan title_now/PLAN.md sha256 43ce2927f046, commit 00cffbfc at 2027-01-01T16:28:41-06:00; script sha256 4eb8145db044 (not committed as run); run started 2027-01-01T16:30:05-06:00
+  The dynasty page, 1100 leagues, champions from the new chances: passes 26 of 40 ((a) 29, (b) 40, (c) 37)
+  The dynasty page, 1100 leagues, champions from the page's own: passes 0 of 40 ((a) 0, (b) 40, (c) 20)
+  The dynasty page, 1100 leagues, champions from a coin: passes 0 of 40 ((a) 40, (b) 0, (c) 0)
+  The redraft page, 1100 leagues, champions from the new chances: passes 34 of 40 ((a) 35, (b) 40, (c) 39)
+  The redraft page, 1100 leagues, champions from the page's own: passes 0 of 40 ((a) 0, (b) 40, (c) 33)
+  The redraft page, 1100 leagues, champions from a coin: passes 0 of 40 ((a) 40, (b) 0, (c) 0)

@@ -8,8 +8,9 @@
 //   C. a tag left over from last week (check_mix.mjs has the rule itself): the lineup check and the win chance count him, and say "was Out"; on Saturday they don't
 //   D. (Dec 23, owner) the lineup check says "If he plays" about a player whose tag says he might not (it said "clear call (70%+)" on the points alone), which day the other one plays
 //      when that's sooner, and which of the starters it's counting on; and it says when a kicker, D/ST or any other starting slot has nobody in it
+//   E. (Jan 1 2027) the rounds after this week's go by points so far and the lineups for the weeks left (lab J163)
 // The results are worked out here from the made-up scores, not read off the page. Run it on an older index.html (first argument) and it fails.
-// Usage: PW_MODULE=<playwright> [CHROME_PATH=] OFFLINE=1 [TW_CSS=] [V=1: list passes too] [PART=A|B|C|D] node tests/site/check_matchups.mjs [repo root]
+// Usage: PW_MODULE=<playwright> [CHROME_PATH=] OFFLINE=1 [TW_CSS=] [V=1: list passes too] [PART=A|B|C|D|E] node tests/site/check_matchups.mjs [repo root]
 import http from 'http'; import fs from 'fs'; import path from 'path';
 import { buildMoment } from './moments.mjs';
 const ROOT = path.resolve(process.argv[2] || '.'), PORT = +(process.env.PORT || 8799), OFF = process.env.OFFLINE === '1', FIX = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
@@ -67,7 +68,7 @@ const read = S => S.page.evaluate(() => {
     title: Object.fromEntries([...po.querySelectorAll('tbody tr')].map(r => [tm(r.cells[0].textContent), [...r.cells].slice(1).map(c => T(c.textContent))])), tb: (T(po.textContent).match(/the winner picks 1\.01\): (.*)$/) || [])[1] || '', po: T(po.textContent),
     tile: (e => (e ? T(e.closest('button').textContent) : ''))([...document.querySelectorAll('#lgSnap button div')].find(d => /Wk \d+|Season|Matchup/.test(d.textContent))) };
 });
-const PART = process.env.PART || 'ABCD', TUE = { now: '2026-12-22T18:00Z', week: 16, type: 'regular' }, WED = { now: '2026-12-16T18:00Z', week: 15, type: 'regular' }, nm = r => `Team ${r}`, vs = (a, b) => [nm(a), nm(b)].sort().join(' v ');
+const PART = process.env.PART || 'ABCDE', TUE = { now: '2026-12-22T18:00Z', week: 16, type: 'regular' }, WED = { now: '2026-12-16T18:00Z', week: 15, type: 'regular' }, nm = r => `Team ${r}`, vs = (a, b) => [nm(a), nm(b)].sort().join(' v ');
 
 try {
   // ---- A. IR and taxi (Week 10, a Wednesday: nobody has kicked off) ----
@@ -262,6 +263,25 @@ try {
       const S = await openD(M, cut(true), { me: 2 }), x = await read(S); ok('D. an empty FLEX with someone on the bench: started, and filled', /^Start /.test(x.li[0]) && x.li.includes('1 empty starting slot filled'), JSON.stringify(x.li)); await S.close();
       const S2 = await openD(M, cut(false), { me: 2 }), y = await read(S2); ok('D. with nobody on the bench: it doesn\'t say it filled it', same(y.li, ['A starting slot is empty, and nobody on your bench can fill it.']), JSON.stringify(y.li)); await S2.close();
     }
+  }
+  if (PART.includes('E')) {   // (J163, Jan 1 2027) the rounds after this week's: points so far and the lineup each can field in the rounds left, 0.8 of the difference (scripts/backtests/title_now)
+    const cdf = z => { const t = 1 / (1 + 0.2316419 * Math.abs(z)), p = Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI) * t * (0.31938153 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429)))); return z > 0 ? 1 - p : p; }, mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+    const words = S => S.page.evaluate(() => document.getElementById('playoffCard').textContent.replace(/\s+/g, ' ')), total = S => S.ev('(() => { const x = playoffNow(); return x.o ? Object.values(x.o.champ).reduce((a, b) => a + b, 0) : 0; })()');
+    const S = await open(WED, null), a = await S.ev(`(() => { const x = playoffNow(), d = playoffData(), L = lgProj(), G = d.regEnd, t = titleStrength(d, G + 2, G + x.R), st = lgState(d, G), m = LGM.m;
+      const pts = Object.fromEntries(owners.map(k => [k, d.weeks.slice(0, G).map(w => ptsOf((w || []).find(z => z.roster_id === T[k].rid)))]));
+      const one = w => m.projectedStrength({ ...st, settings: { ...st.settings, playoffs: { ...st.settings.playoffs, startWeek: 18 } } }, { ...L, weeks: [w] });
+      return { strong: x.strong, cur: x.cur, R: x.R, G, pts, w16: one(G + 2), w17: one(G + 3), mean: t.mean, sd: t.sd, rid: Object.fromEntries(owners.map(k => [k, T[k].rid])), p: owners.slice(1).map(k => x.pOf(x.cur + 1, T[owners[0]].rid, T[k].rid)), old: owners.slice(1).map(k => { const q = playoffModel(); return muCdf((q.mu[q.ix[owners[0]]] - q.mu[q.ix[k]]) / (q.sdG * Math.SQRT2)); }), ks: owners }; })()`);
+    // the same numbers worked out here: a team's scores pulled to the league's by four made-up weeks, half of that distance, 0.57 of its projected lineup's, averaged over the weeks after this one
+    const A = a.ks.map(k => mean(a.pts[k])), lg = mean(Object.values(a.pts).flat()), pulled = a.ks.map((k, i) => (A[i] * a.G + lg * 4) / (a.G + 4)), lm = mean(pulled), now = a.ks.map(k => (a.w16[k] + a.w17[k]) / 2), ln = mean(now), mine = a.ks.map((k, i) => lm + 0.5 * (pulled[i] - lm) + 0.57 * (now[i] - ln));
+    ok('E. the eve of the playoffs: three rounds, the new strength is in', a.strong && a.cur === 1 && a.R === 3, JSON.stringify([a.strong, a.cur, a.R]));
+    ok('E. a team\'s strength is its points so far and its lineups for the rounds after this one, worked out here', mine.every((v, i) => Math.abs(v - a.mean[a.ks[i]]) < 0.02) && new Set(mine.map(v => v.toFixed(1))).size > 6, JSON.stringify(mine.map((v, i) => [+v.toFixed(2), +a.mean[a.ks[i]].toFixed(2)])));
+    const want = a.ks.slice(1).map((k, i) => cdf(0.8 * (mine[0] - mine[i + 1]) / (a.sd * Math.SQRT2)));
+    ok('E. a later game goes by 0.8 of the difference', want.every((v, i) => Math.abs(v - a.p[i]) < 0.002) && want.some(v => Math.abs(v - 0.5) > 0.05) && a.old.some((v, i) => Math.abs(v - a.p[i]) > 0.01), JSON.stringify(want.map((v, i) => [+v.toFixed(3), +a.p[i].toFixed(3), +a.old[i].toFixed(3)])));
+    ok('E. the chances add up to one title', Math.abs(await total(S) - 1) < 1e-9); const t1 = await words(S);
+    ok('E. and the card says what they rest on and how they did', /later rounds use points so far and the lineup each can field in the weeks left/.test(t1) && /teams given about 44% won 43%/.test(t1) && !/can't be tested/.test(t1), t1.slice(0, 900)); await S.close();
+    const D = await open(WED, null, { dead: /engines\/leagueMath\.js/ }), t2 = await words(D), o = await D.ev('(() => { const x = playoffNow(); return [x.strong, Math.round(1e6 * Object.values(x.o.champ).reduce((a, b) => a + b, 0))]; })()');
+    ok('E. the engine doesn\'t come: the older strength stands in, and the words say that one', same(o, [false, 1e6]) && /Win Now lineup/.test(t2) && !/44%/.test(t2), JSON.stringify([o, t2.slice(0, 500)])); await D.close();
+    const F = await open({ now: '2026-12-29T18:00Z', week: 17, type: 'regular' }, null), t3 = await words(F); ok('E. the final has no later round, and claims no more than was tested', /Championship week/.test(t3) && !/later rounds use/.test(t3) && /on the eve of the playoffs only/.test(t3), t3.slice(0, 600)); await F.close();
   }
 } finally { await browser.close(); srv.close(); }
 console.log(`\n${pass} passed, ${fail} failed`); process.exitCode = fail ? 1 : 0;

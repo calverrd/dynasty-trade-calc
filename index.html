@@ -10861,7 +10861,7 @@
     const winNowOf = ids => solveLineup((ids || []).filter(id => !longOut(id, OWN[id])), id => (P[id] && P[id].rdv) || 0, waiverFill('rdv')).total;   // empty slots at waiver level, as on the Trade Card   // picks count 0 this season; IR / PUP / Sus players don't play (same as the Trade Card)
     // NUMBERS.md N87; the model's priors are P6-P10
     const PO_N = 2000;
-    let PO_MODEL = { key: '', m: null }, PO_WAIT = false;   // PO_WAIT: the lineups it needs are still loading
+    let PO_MODEL = { key: '', m: null }, PO_WAIT = false, TITLE_WAIT = false;   // PO_WAIT: the lineups it needs are still loading. TITLE_WAIT: the same, for the title odds' later rounds
     // A matchup's score: Sleeper's commissioner override when there is one
     const ptsOf = m => Number(m.custom_points != null ? m.custom_points : m.points) || 0;
     // asOf (the labs only, scripts/backtests/playoff_odds/po_core.mjs; the page's own trend of it came out Dec 31): { G, w, pf, N } replays the
@@ -10952,6 +10952,7 @@
       try {
         const was = `${PO_WAIT}|${PO_MODEL.key}`; if (firstsPrice()) return recompute();
         if (owners.length < 4 || !playoffData()) return;
+        if (TITLE_WAIT) renderPlayoffCard();   // in the playoffs nothing below changes, and the card would wait for good
         playoffModel(); if (`${PO_WAIT}|${PO_MODEL.key}` !== was) { renderPlayoffCard(); renderMatchups(); renderCalc(); }
       } catch (e) { console.error(e); }
     }
@@ -11756,6 +11757,15 @@
       return rid => bySeed.indexOf(keyOf[rid]);
     }
     // what the card shows once the regular season is over: { wait } while things load, { msg }, or the odds
+    // the rounds after this week's: what each team should score a week, from its points so far and the lineup it can field in the rounds left, as for the odds from Week 4 on (lgStrength), with 0.8 of the difference between two teams
+    // (lab J163, scripts/backtests/title_now: on 1,725 league seasons nobody had read, teams given 44% won 43%; the page's older strength said 56 and they won 47). { mean: { team }, sd }; null: a file it needs didn't come, and the older strength stands in; undefined: still loading
+    const TITLE_KEPT = 0.8;   // NUMBERS.md N351
+    function titleStrength(d, from, to) {
+      if (!LGM.m) { lgmLoad(); return LGM.err ? null : undefined; }
+      const L = lgProj(); if (!L) return L;
+      const S = lgState(d, d.regEnd), late = { ...S, settings: { ...S.settings, playoffs: { ...S.settings.playoffs, startWeek: to + 1 } } }, now = LGM.m.projectedStrength(late, { ...L, weeks: L.weeks.filter(w => w >= from) }); if (!now) return null;
+      const sc = LGM.m.withStrength(LGM.m.teamScoring(S), now), one = sc[owners[0]]; return { mean: Object.fromEntries(owners.map(k => [k, sc[k].mean])), sd: Math.hypot(one.sd, one.meanSd) };
+    }
     function playoffNow() {
       const lg = activeLeague, lid = lg.id, d = playoffData(), m = playoffModel();
       if (!d || !m || m.left > 0) return null;
@@ -11773,7 +11783,8 @@
       if (!data) { muFetchWeek(lid, w, false); return gone(muMiss(k), `Week ${w}'s matchups`); }
       projLoad();
       const row = {}; data.forEach(x => { row[x.roster_id] = x; });
-      const ix = rid => m.ix[keyOf[rid]], later = (a, b) => (ix(a) == null || ix(b) == null ? 0.5 : muCdf((m.mu[ix(a)] - m.mu[ix(b)]) / (m.sdG * Math.SQRT2)));
+      const X = cur < R ? titleStrength(d, w + 1, pws + R - 1) : null; TITLE_WAIT = X === undefined; if (TITLE_WAIT) return { wait: true };
+      const ix = rid => m.ix[keyOf[rid]], later = (a, b) => (ix(a) == null || ix(b) == null ? 0.5 : X ? muCdf(TITLE_KEPT * (X.mean[keyOf[a]] - X.mean[keyOf[b]]) / (X.sd * Math.SQRT2)) : muCdf((m.mu[ix(a)] - m.mu[ix(b)]) / (m.sdG * Math.SQRT2)));
       const posted = sw === w && data.some(x => ptsOf(x) > 0), pj = muProjFor(w), gameOf = muGameOf(w), done = posted && muWeekDone(w), memo = {};
       const rankOf = poRankOf(m);
       // (Dec 21, Gemini) a level score goes to the higher seed, Sleeper's playoff rule (it read 100% for both teams)
@@ -11790,7 +11801,7 @@
       const reseed = !!lg.playoffReseed && !m.quota && !m.bracket, o = bracketOdds(br.w, pOf, rankOf, reseed);
       if (!o) return { msg: 'Sleeper\'s bracket for this league couldn\'t be read.' };
       const tb = m.bracket && br.l.length ? bracketOdds(br.l, pOf, rankOf, false) : null;   // leagues whose rules give 1.01 to the Toilet Bowl winner
-      return { o, tb, cur, R, w, keyOf, pOf, row, est: br.w.some(e => e.est), lost: br.lost, later: rid => br.w.some(e => Number(e.r) > cur && (e.t1 === rid || e.t2 === rid)), live: posted && !done && !!(pj && gameOf), pjUsed: !!(pj && gameOf), posted, done };
+      return { o, tb, cur, R, w, keyOf, pOf, row, est: br.w.some(e => e.est), lost: br.lost, strong: !!X, later: rid => br.w.some(e => Number(e.r) > cur && (e.t1 === rid || e.t2 === rid)), live: posted && !done && !!(pj && gameOf), pjUsed: !!(pj && gameOf), posted, done };
     }
     function renderPlayoffNow(el) {
       const x = playoffNow();
@@ -11804,7 +11815,7 @@
       const rows = Object.keys(x.o.champ).map(Number).concat(Object.keys(opp).map(Number)).filter((r, i, a) => a.indexOf(r) === i && x.keyOf[r])
         .map(rid => ({ rid, k: x.keyOf[rid], t: x.o.champ[rid] || 0, f: x.o.fin[rid] || 0, op: opp[rid] })).filter(r => r.t > 0 || r.op != null).sort((a, b) => b.t - a.t || b.f - a.f);
       const wk = r => (r.op == null ? (x.later(r.rid) ? 'Bye' : `<span class="${MUTED}">Opponent not posted yet</span>`) : (p => `<b class="tabular-nums">${pc(p)}</b> <span class="${MUTED}">vs ${T[x.keyOf[r.op]] ? esc(T[x.keyOf[r.op]].n) : 'Unknown team'}${x.posted && x.row[r.rid] && x.row[r.op] ? ` · ${ptsOf(x.row[r.rid]).toFixed(1)}–${ptsOf(x.row[r.op]).toFixed(1)}` : ''}</span>`)(x.pOf(x.cur, r.rid, r.op)));
-      const rd = x.cur === x.R ? 'Championship week' : `Round ${x.cur} of ${x.R}`, sub = `${rd}, Week ${x.w}${x.live ? ', games in progress' : x.done ? ', games over' : ''}. This week's chances ${x.pjUsed ? `${x.posted ? 'count the score so far and' : 'use'} the projections of starters still to play, as on the Matchups card` : 'use each team\'s season strength (its projections aren\'t loaded)'}${x.cur < x.R ? '; later rounds use season strength (points per game so far and the Win Now lineup)' : ''}. The bracket is Sleeper's${x.est ? ' (it hasn\'t filled in last week\'s results yet, so those are read off the scores)' : ''}, and every way it can still go is added up. The weekly chance was tested on 1,225 finished games (2023–2025); title odds can't be tested on this few champions, so read them loosely.`;
+      const rd = x.cur === x.R ? 'Championship week' : `Round ${x.cur} of ${x.R}`, sub = `${rd}, Week ${x.w}${x.live ? ', games in progress' : x.done ? ', games over' : ''}. This week's chances ${x.pjUsed ? `${x.posted ? 'count the score so far and' : 'use'} the projections of starters still to play, as on the Matchups card` : 'use each team\'s season strength (its projections aren\'t loaded)'}${x.cur < x.R ? `; later rounds use ${x.strong ? 'points so far and the lineup each can field in the weeks left' : 'season strength (points per game so far and the Win Now lineup)'}` : ''}. The bracket is Sleeper's${x.est ? ' (it hasn\'t filled in last week\'s results yet, so those are read off the scores)' : ''}, and every way it can still go is added up. The weekly chance was tested on 1,225 finished games (2023–2025). ${x.strong && x.cur === 1 ? 'On the eve of the playoffs these title odds ran true in 1,725 finished seasons of leagues of 10 to 14 teams without divisions: teams given about 44% won 43%.' : 'Title odds were tested on the eve of the playoffs only (1,725 finished league seasons), not round by round.'}`;
       const tb = x.tb ? Object.entries(x.tb.champ).sort((a, b) => b[1] - a[1]).filter(z => z[1] > 0) : [];
       el.innerHTML = cardHead('Title odds', sub) + (x.lost ? `<div class="text-xs ${MUTED}">Sleeper didn't send Week ${x.lost}'s scores, so that round counts as not played yet.</div>${PO_AGAIN}` : '') + `<div class="overflow-x-auto"><table class="w-full text-xs border-collapse">
           <thead><tr class="text-[10px] uppercase tracking-wider ${MUTED}"><th class="sticky left-0 z-[1] bg-white dark:bg-[#171b21] text-left py-1 pr-2">Team</th><th class="px-1.5 text-right">Win title</th>${x.cur < x.R ? '<th class="px-1.5 text-right">Reach final</th>' : ''}<th class="px-1.5 text-left">Week ${x.w}</th></tr></thead>

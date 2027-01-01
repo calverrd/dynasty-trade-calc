@@ -1,0 +1,4 @@
+stamp: plan title_now/PLAN.md sha256 381ad1ecba86, commit 0b55aeb9 at 2027-01-01T16:32:31-06:00; script sha256 b62053c26a55; run started 2027-01-01T17:20:42-06:00
+  The dynasty page, 1725 leagues, champions from the new chances: passes 33 of 40 ((a) 35, (b) 40, (c) 38)
+  The dynasty page, 1725 leagues, champions from the page's own: passes 0 of 40 ((a) 0, (b) 40, (c) 17)
+  The dynasty page, 1725 leagues, champions from a coin: passes 0 of 40 ((a) 40, (b) 0, (c) 0)
