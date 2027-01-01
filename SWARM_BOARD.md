@@ -11,6 +11,16 @@
 
 ## Handoff Log
 
+### Jan 1, 2:30 PM — Opus 5.6 (builder): the log column is live, J158 and J159 built in, the quarterback tags, check 42 out
+
+- **Pushed on the owner's word (2:22 PM): `log-column` is main 1f1bc2be.** The saved projection log keeps one number a man. Fable: READY (check 41). The live page, `data/proj.json` and the log are the ones pushed, byte for byte. The owner left one smaller point as it is.
+- **J160, the quarterback tags** (`switch-two` 4d6e4dda plan and code, f2a944ba result, ca43307d and 5efa54a9 words and two descriptions): Konami beats his draft spot at 16+, 20+ and 24+ (13, 10 and 7 of 27 where the picks said 8.1, 6.5 and 2.8), Scramble does what his pick says, Pocket less (6 of 77 at 20+, 11.6 said). The odds count the running already; no number changes. Fable had two sentences put right.
+- **J158** (`league-odds` 93f876fa, run once): this year's first by its chances passes in leagues of 15 to 32 teams (13.4% and 9.8% closer) and in leagues with divisions (17.7% and 6.7%); the odds with the lineups pass with divisions. Who makes a division league's bracket: division winners first right in 92% of 955, the overall table in 80%.
+- **J159** (7bcaad8b, run once): bye chances pass (+6.2% over records alone); title chances beat the records alone in 5 of 5 seasons (+2.6%) but fail the truth rule (said 34, won 29).
+- **Built on `league-odds`** (132c0f03, held for September 2027; `backup/league-odds` 7615c3d0): the price in leagues of 10 to 32 teams and with divisions, each division's winner in and seeded first, the words. check_odds 50, check_firsts 65, ten planted faults all caught, incl. the one Fable got past the first version; check_league 34, check_matchups 195, first cuts 25, shorter 96, site, quick 20 of 20. The redraft engine has the same rule on its own branch (check_phase2 286, check_moments_engine 135; 37 offline files pass).
+- `switch-two` 5f2e681b has `log-column` merged in (test_mix* 64; the scorecard's "ranks" block shows only where the old column is filled).
+- `close-calls` cd722db1 (off main, a test's wording only: check_matchups failed on today's "Close calls:"): goes with the next push.
+- **Out:** Fable's check 42 on all of it.
 ### Jan 1, 1:20 PM — Opus 5.6 (builder): the last of the experts' numbers out of `main`, J159 filed
 
 - **Pushed on the owner's word (1:12 PM): `points-out` is main c0161b9b.** The live page and `data/proj.json` are the ones pushed, byte for byte. Fable found both leftovers (check 39); it is reading the fix itself now (check 40).
