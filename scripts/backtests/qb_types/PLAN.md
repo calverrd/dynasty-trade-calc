@@ -56,7 +56,7 @@ How many of each tag had a 20+ season in the first three years: Konami 12 of 27,
 4. Running quarterbacks are more common in late seasons, and scoring differs by season: Part B's lines are each season's own, and his average is taken against the season's.
 
 ## Result (Jan 1 2027, once, commit 4d6e4dda; out/lab.txt)
-**Both a better floor and a higher ceiling than his draft spot says, not one of them; and no safer from week to week.**
+**Both a better floor and a higher ceiling than his draft spot says; which of the two gains more can't be told. Week to week no tighter and no wilder as far as this can see, but a runner scores a bit more than his average says.** (Words put right after Fable's check 41, below.)
 
 **Draft day.** 150 quarterbacks of 2011-2023, best season of Years 1-3. "Said" = what his pick alone said, each class held out.
 
@@ -71,7 +71,7 @@ How many of each tag had a 20+ season in the first three years: Konami 12 of 27,
 - A3: running doesn't count more for an early pick: +0.0033 [-0.0047, +0.0115], 6 of 13 classes, forward +0.0033. **No.** The odds stay as they are.
 
 **Week to week.** 6,677 starts by 119 quarterbacks, 2011-2025. A runner (6.2 runs a start) against a passer (1.4), both expected to score the same: bad weeks 24.0 v 24.2 in 100, big weeks 24.5 v 23.8, the usual miss 7.7 v 7.4 points. No difference shown in any line.
-By the college tag, Konami men had more very bad weeks (the bottom tenth) at the same expected points: 13 v 8 in 100, shown. Plainly counted they had fewer (8 in 100; Pocket 12), because they score more: 22.7 points a start against 18.6. So running doesn't protect an ordinary scorer.
+By the college tag, Konami men had more very bad weeks (the bottom tenth) at the same expected points: 13 v 8 in 100, shown. Plainly counted they had fewer (8 in 100; Pocket 12), because they score more: 22.7 points a start against 18.6.
 At the same average in his other starts a Konami man scores 1.7 points more that day [99% +0.5, +3.1]: his kind scores more, so a middling average is more often bad luck.
 
 **Speed and staying.** Nothing shown in Year 1 (+0.2 points a game per 10 points of share); from Year 2 on +1.6, +1.5, +1.3, +1.4 (Year 2 shown, 3 to 5 leans). No sign of fading through Year 5. Of 267 seasons at 18+ points, those of men who run more were followed by another as often as others' at the same points and age (0.00 [90% -0.65, +0.61]).
@@ -87,3 +87,14 @@ At the same average in his other starts a Konami man scores 1.7 points more that
 - `arm_legs.py` (Jan 1 2027, after the result; the owner: "Konami have high ceilings but oftentimes can also be too dependent on their legs. Scramble can sometimes be the sweet spot."). A description; nothing is to be picked from it. Starts of Years 1 to 5, men with 7 or more:
   Konami 15.1 points a start from throwing and 5.5 from running, Scramble 14.3 and 2.8, Pocket 13.6 and 1.5. Konami men with a 20+ season threw for 17.6 and ran for 6.0; the seven starters without one 11.5 and 4.8: the arm parts them, not the legs. In round 1, 8 of 10 Konami, 9 of 19 Scramble
   and 5 of 12 Pocket reached 20; later 2 of 17, 5 of 27 and 1 of 65. The tab's odds, each class held out, had said 9.6, 12.3 and 8.1 in all against 10, 14 and 6, so nothing changes.
+
+### After Fable's check 41 (Jan 1 2027)
+The counts came out the same from the raw files (0 of 150 men differ). What the words had too strong:
+- **"No safer from week to week."** The run asked at the same expected points, and can't see a gap under about 2 bad weeks in 100; a higher ceiling of 15% it finds 12 times in 100. Asked at the same average in his other starts (`same_avg.py`, a description; Fable's own count agrees), the runner has 23.1 bad weeks in 100 against 25.5
+  (-2.4 [90% -4.5, -0.5]), 26.1 big ones against 22.6 (+3.6 [+1.1, +6.0]) and 0.7 points more a start [+0.3, +1.2]; each a lean (the 99% ranges hold 0). The spread itself is no smaller.
+- **"Not one of them" / "as much as".** Upside less floor is "can't tell", and a lift of the floor alone would be found 13 times in 100: "as well as", not "as much as".
+- **"Doesn't fade".** True of the draft-day lift through Year 5. Whether a good season is followed by another can't be told (-0.65 to +0.61 is 52 to 79 in 100), and only 5 of the 57 runner seasons are at 30 or older, by 4 men: nothing is known about ageing.
+- **The lead under 5%.** Against the pick alone 4.3 were said; the odds as they stand, which count his running, said 2.4 of the 30, and none at all would happen 7.5 times in 100. The classes of 2024 and 2025 hold 5 such men whose picks say 1.0 between them, so that read can knock the lead down and can't confirm it.
+- **Konami's very bad weeks:** three men make 39 of the 89; one line of 17 at the 99% range. Not a finding.
+- "12 of 27, 14 of 41, 10 of 74" in the questions above came from an older count with other rules (its source isn't at hand); the run's own counts are the ones to use.
+
