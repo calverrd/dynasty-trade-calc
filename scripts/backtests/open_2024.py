@@ -1,6 +1,6 @@
 """January, once: the class of 2024's Years 1-3 opened for the three tests that were filed and locked for it, and for nothing else.
 
-  python3 open_2024.py RAW            after Week 18: the three graders, once each. Refuses until every 2026 regular-season game in RAW/games.csv has a score, and if any of the three has already been read
+  python3 open_2024.py RAW            after Week 18: the three graders, once each. Refuses until every 2026 regular-season game in RAW/games.csv has a score. One that has been read isn't run again; if one stopped, the next start runs only that one
   python3 open_2024.py --check RAW    the same results worked out for the classes on file (2011-2023) and compared, no 2024 result printed. Safe before January
   python3 open_2024.py --practice RAW OUT   on made-up data only (RAW needs a PRACTICE.txt): the locked odds are dealt to other men first, so nothing about them is shown
 
@@ -78,16 +78,18 @@ def main():
     if made != (mode == "--practice"): sys.exit("made-up data goes with --practice, and only that" if made else f"--practice needs made-up data (no PRACTICE.txt in {raw})")
     if mode != "--check":
         require_final(os.path.join(raw, "games.csv"), ("nfl_week|stats",))
-        done = [os.path.join(HERE, os.path.dirname(f), o) for f, _, o, _, _ in RUNS if os.path.exists(os.path.join(HERE, os.path.dirname(f), o))]
-        if done and mode != "--practice": sys.exit(f"read already: {', '.join(done)}. The class of {CLASS} is read once")
+    done = [] if mode else [f for f, _, o, _, _ in RUNS if os.path.exists(os.path.join(HERE, os.path.dirname(f), o))]; runs = [r for r in RUNS if r[0] not in done]
+    if not runs: sys.exit(f"read already: {', '.join(done)}. The class of {CLASS} is read once")
+    if done: print(f"read already, not run again: {', '.join(done)}")      # one of the three stopped last time (Fable, Dec 31): only what has no printout runs
     S = seasons(raw)
     if mode != "--practice": compare(S, HERE)      # made-up seasons don't match the file
     if mode == "--check": return print(f"checked; nothing of the class of {CLASS} was printed or written")
     with tempfile.TemporaryDirectory() as t:
         root = copy(t); fill(S, root); bad = []
         if mode == "--practice": deal(root)
-        for f, how, o, _, what in RUNS:
-            d = os.path.join(root, os.path.dirname(f)); r = subprocess.run([sys.executable, "-W", "ignore", os.path.basename(f), how], cwd=d, capture_output=True, text=True); print(f"\n== {f} {how}: {what}\n{r.stdout}"); to = os.path.join(a[1], f.replace("/", "_") + ".txt") if mode == "--practice" else os.path.join(HERE, os.path.dirname(f), o); os.makedirs(os.path.dirname(to), exist_ok=True)
+        for f, how, o, _, what in runs:
+            d = os.path.join(root, os.path.dirname(f)); old = os.path.join(d, o); os.path.exists(old) and os.remove(old)      # the scratch copy's, never the repo's
+            r = subprocess.run([sys.executable, "-W", "ignore", os.path.basename(f), how], cwd=d, capture_output=True, text=True, env={**os.environ, "OPEN_2024": "1"}); print(f"\n== {f} {how}: {what}\n{r.stdout}"); to = os.path.join(a[1], f.replace("/", "_") + ".txt") if mode == "--practice" else os.path.join(HERE, os.path.dirname(f), o); os.makedirs(os.path.dirname(to), exist_ok=True)
             if r.returncode: bad.append(f); print(r.stderr[-1500:])
             if os.path.exists(os.path.join(d, o)): shutil.copy(os.path.join(d, o), to)
             elif not r.returncode: bad.append(f + " (left no file)")

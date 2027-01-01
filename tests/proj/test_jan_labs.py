@@ -100,6 +100,29 @@ class Guard(unittest.TestCase):
                 r = subprocess.run([sys.executable, "-W", "ignore", "-c", f"import runpy, sys; sys.path.insert(0, '.'); runpy.run_path({os.path.basename(f)!r}, run_name='loaded')"], cwd=os.path.join(root, os.path.dirname(f)), capture_output=True, text=True); self.assertEqual(r.returncode, 0, f"{f}: {r.stderr[-400:]}")
             os.remove(os.path.join(t, "scripts", "model_facts.py")); r = subprocess.run([sys.executable, "-W", "ignore", "-c", "import runpy; runpy.run_path('january24.py', run_name='loaded')"], cwd=os.path.join(root, "rookies_v2"), capture_output=True, text=True); self.assertNotEqual(r.returncode, 0)
 
+    def test_each_grader_is_read_once_and_a_stop_loses_nothing(self):
+        """(Dec 31, Fable) one of the three stopping left the other two read and the start shut; run by hand after the refit each would have written a second answer over its first. Three small graders in place of the real ones"""
+        import contextlib, io, open_2024 as O, season_final as SF
+        body = "import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')); from season_final import opened, read_once; opened(); read_once('out.txt')\nif os.path.exists('BREAK'): sys.exit('broken')\nopen('out.txt', 'w').write(os.path.basename(os.getcwd())); print('graded')\n"
+        with tempfile.TemporaryDirectory() as t, tempfile.TemporaryDirectory() as raw:
+            here = os.path.join(t, "scripts", "backtests"); [os.makedirs(os.path.join(here, d)) for d in "abc"]; [open(os.path.join(here, d, "g.py"), "w").write(body) for d in "abc"]; open(os.path.join(here, "b", "BREAK"), "w").close(); import shutil; shutil.copy(SF.__file__, here)
+            keep = {n: getattr(O, n) for n in ("HERE", "RUNS", "require_final", "seasons", "compare", "fill", "copy")}; self.addCleanup(lambda: [setattr(O, n, v) for n, v in keep.items()]); old = sys.argv; self.addCleanup(lambda: setattr(sys, "argv", old)); say = io.StringIO()
+            O.HERE, O.RUNS = here, [(f"{d}/g.py", "--grade", "out.txt", "lock", d) for d in "abc"]; O.require_final = O.compare = O.fill = lambda *a: None; O.seasons = lambda raw: {}; O.copy = lambda s: shutil.copytree(here, os.path.join(s, "x")); sys.argv = ["open_2024.py", raw]
+            have = lambda: [d for d in "abc" if os.path.exists(os.path.join(here, d, "out.txt"))]
+            with contextlib.redirect_stdout(say):
+                with self.assertRaises(SystemExit) as e: O.main()
+                self.assertEqual((str(e.exception), have()), ("stopped: b/g.py", ["a", "c"])); open(os.path.join(here, "a", "out.txt"), "w").write("first read"); os.remove(os.path.join(here, "b", "BREAK")); O.main(); self.assertEqual(have(), ["a", "b", "c"]); self.assertEqual(open(os.path.join(here, "a", "out.txt")).read(), "first read")
+                with self.assertRaises(SystemExit) as e: O.main()
+            self.assertIn("read already", str(e.exception)); self.assertIn("not run again: a/g.py, c/g.py", say.getvalue())
+            r = lambda env: __import__("subprocess").run([sys.executable, "g.py"], cwd=os.path.join(here, "a"), capture_output=True, text=True, env={**os.environ, **env}); self.assertIn("run open_2024.py RAW", r({"OPEN_2024": ""}).stderr); self.assertIn("read already", r({"OPEN_2024": "1"}).stderr)
+            with self.assertRaises(SystemExit): open(os.path.join(raw, "PRACTICE.txt"), "w").close(); SF.read_once(os.path.join(raw, "no.txt"), raw)
+
+    def test_every_one_time_test_asks_before_it_writes(self):
+        """the three behind open_2024.py and the two draft-list reads call read_once with the printout refit.py looks for"""
+        sys.path.insert(0, str(BT / ".." / "predraft")); import seasons as D
+        for f, o in (("p2_average/january24.py", "january24.txt"), ("year2_price/fresh.py", "fresh24.txt"), ("rookies_v2/january24.py", "january24.txt"), ("draft_list/lab.py", "jan.txt"), ("draft_list_v2/jan_oneqb.py", "jan_oneqb.txt")):
+            s = (BT / f).read_text(encoding="utf-8"); self.assertRegex(s, r"read_once\(os\.path\.join\(HERE, [^)]*\"" + o.replace(".", r"\.")); self.assertTrue([x for x in D.READ[2024] if x.startswith(f.split("/")[0] + "/") and x.endswith("/" + o)], f)
+
     def test_made_rows_have_to_reach_week_18(self):
         Z = pd.DataFrame([dict(season=s, week=w) for s in (2025, 2026) for w in range(1, 19) for _ in range(10)]); g = pd.DataFrame([dict(game_type="REG", season=2026, week=w, home_team="A", away_team="B", home_score=3.0) for w in range(1, 19)]); t = lambda z: guard.thin(z, "x", g); self.assertEqual(t(Z), "")
         self.assertIn("Week 16, 17, 18:", t(Z[(Z.season < 2026) | (Z.week < 16)])); self.assertIn("Week 7:", t(Z.drop(Z[(Z.season == 2026) & (Z.week == 7)].index[:7]))); self.assertIn("Week 1, 2, 3", t(Z[Z.season < 2026])); self.assertIn("Week 16, 17, 18:", guard.thin(Z[Z.week < 16], "x", g[g.week <= 18]))
