@@ -1,0 +1,68 @@
+stamp: plan qb_types/PLAN.md sha256 64b81c4e293c, commit 4d6e4dda at 2027-01-01T13:50:07-06:00; script sha256 000377fc4022; run started 2027-01-01T13:50:08-06:00
+
+PART A. 150 quarterbacks drafted 2011-2023; best season of Years 1-3, 7+ games, 6-point passing touchdowns. Konami 27; Scramble 46; Pocket 77
+  Konami     27 men, middle pick  86 | 16+: 13, his pick alone said  8.1 (+18 in 100 [90% +8, +31]) | 20+: 10, his pick alone said  6.5 (+13 in 100 [90% +1, +27]) | 24+:  7, his pick alone said  2.8 (+16 in 100 [90% +1, +31])
+  Scramble   46 men, middle pick  67 | 16+: 15, his pick alone said 15.3 ( -1 in 100 [90% -9, +10]) | 20+: 14, his pick alone said 12.0 ( +4 in 100 [90% -5, +15]) | 24+:  3, his pick alone said  5.3 ( -5 in 100 [90% -11, +1])
+  Pocket     77 men, middle pick 125 | 16+: 10, his pick alone said 14.8 ( -6 in 100 [90% -10, -2]) | 20+:  6, his pick alone said 11.6 ( -7 in 100 [90% -12, -2]) | 24+:  3, his pick alone said  5.0 ( -3 in 100 [90% -6, +2])
+  held-out error at 16+: pick alone 0.3694, with his running 0.3453: -0.0241 [90% -0.0444, -0.0027]
+  held-out error at 20+: pick alone 0.3504, with his running 0.3326: -0.0178 [90% -0.0437, +0.0070]
+  held-out error at 24+: pick alone 0.2365, with his running 0.2139: -0.0226 [90% -0.0567, +0.0128]
+A1. What 10 more points of share add, on the log-odds scale, his pick held:
+  at 16+                                                               +0.64 [90% +0.37, +1.03; 99% +0.17, +1.32] shown
+  at 20+                                                               +0.63 [90% +0.25, +1.13; 99% +0.06, +1.53] shown
+  at 24+                                                               +0.98 [90% +0.29, +1.97; 99% -0.21, +2.56] a lean
+  upside less floor (24+ less 16+)                                     +0.34 [90% -0.20, +1.18; 99% -0.58, +1.76] can't tell
+A2. The 64 who had a season that counts: points a game per 10 more points of share, his pick held
+  the low end (20th percentile)                                        +2.37 [90% +0.22, +3.72; 99% -0.88, +4.66] a lean
+  the high end (80th percentile)                                       +2.46 [90% +0.10, +3.53; 99% -0.82, +4.96] a lean
+  high end less low end                                                +0.10 [90% -1.60, +2.38; 99% -3.00, +3.13] can't tell
+  his chance to have such a season (log-odds)                          +0.29 [90% -0.01, +0.61; 99% -0.27, +0.82] can't tell
+A3. A better use of it? Held-out log loss over nine marks, form less today (below 0 is better; one look, 90% range)
+  early  +0.0033 [-0.0047, +0.0115], better in 6 of 13 classes, forward +0.0033 -> no
+  by fifths of the share, for the eye only (hits against what his pick alone said): -2-5%: 16+ 0 v 4.3, 20+ 0 v 3.2, 24+ 0 v 1.3; 5-8%: 16+ 8 v 7.0, 20+ 6 v 5.6, 24+ 3 v 2.5; 9-15%: 16+ 8 v 7.2, 20+ 5 v 5.6, 24+ 0 v 2.5; 15-24%: 16+ 8 v 10.1, 20+ 8 v 8.0, 24+ 3 v 3.6; 24-52%: 16+ 14 v 9.6, 20+ 11 v 7.7, 24+ 7 v 3.3
+
+PART B. Quarterback starts, regular seasons 2011-2025
+  starts on the schedule 7838; 44 without a stat line (counted as 0)
+  6677 starts by 119 quarterbacks with 7+ other starts that season (2 left out: an average under 5). A bad week is 12.4 points or fewer, a big one 25.8+ (the middle season's lines; 11.3 to 15.1, 23.5 to 29.0); the tenths 7.2 and 32.6
+  A passer runs 1.4 times a start (about 2% of his points), a runner 6.2 (32%). Both expected to score the season's average for starters:
+  bad week (bottom quarter)                        passer  24.2, runner  24.0 in 100:  -0.3 [90% -2.0, +1.3; 99% -3.0, +2.1] can't tell
+  very bad (bottom tenth)                          passer   8.2, runner   9.2 in 100:  +0.9 [90% -0.4, +2.5; 99% -1.3, +3.4] can't tell
+  big week (top quarter)                           passer  23.8, runner  24.5 in 100:  +0.6 [90% -0.7, +1.9; 99% -1.7, +2.5] can't tell
+  very big (top tenth)                             passer   8.9, runner   8.8 in 100:  -0.1 [90% -1.1, +0.8; 99% -1.8, +1.4] can't tell
+  size of a usual miss, points                     passer   7.4, runner   7.7 pts:  +0.2 [90% -0.1, +0.6; 99% -0.3, +0.8] can't tell
+  points that day, same average                    passer   0.2, runner   1.0 pts:  +0.8 [90% +0.3, +1.3; 99% -0.0, +1.6] a lean
+  By his college tag: 3933 starts by 64 men drafted 2011-2023, each tag against Pocket at the same expected points. Points from running: Konami 25%, Scramble 14%, Pocket 9%
+  Konami: bad week (bottom quarter)                        passer  23.9, runner  25.1 in 100:  +1.1 [90% -1.2, +3.6; 99% -2.7, +5.0] can't tell
+  Scramble: bad week (bottom quarter)                        passer  23.9, runner  23.9 in 100:  -0.1 [90% -2.1, +1.8; 99% -3.2, +3.1] can't tell
+  Konami: very bad (bottom tenth)                          passer   8.0, runner  13.1 in 100:  +5.0 [90% +2.1, +8.0; 99% +0.6, +9.9] shown
+  Scramble: very bad (bottom tenth)                          passer   8.0, runner   7.8 in 100:  -0.2 [90% -1.5, +1.1; 99% -2.3, +1.7] can't tell
+  Konami: big week (top quarter)                           passer  24.7, runner  26.1 in 100:  +1.4 [90% -0.7, +3.8; 99% -1.8, +5.5] can't tell
+  Scramble: big week (top quarter)                           passer  24.7, runner  23.5 in 100:  -1.2 [90% -2.9, +0.5; 99% -4.0, +1.6] can't tell
+  Konami: very big (top tenth)                             passer   9.7, runner   9.8 in 100:  +0.1 [90% -1.6, +1.8; 99% -3.0, +2.5] can't tell
+  Scramble: very big (top tenth)                             passer   9.7, runner   8.4 in 100:  -1.3 [90% -2.7, -0.2; 99% -3.7, +0.4] a lean
+  Konami: size of a usual miss, points                     passer   7.8, runner   8.1 pts:  +0.3 [90% -0.1, +0.8; 99% -0.4, +1.1] can't tell
+  Scramble: size of a usual miss, points                     passer   7.8, runner   7.3 pts:  -0.5 [90% -0.9, -0.1; 99% -1.1, +0.2] a lean
+  Konami: points that day, same average                    passer   0.0, runner   1.7 pts:  +1.7 [90% +0.9, +2.5; 99% +0.5, +3.1] shown
+  Scramble: points that day, same average                    passer   0.0, runner   0.0 pts:  +0.0 [90% -0.5, +0.6; 99% -0.8, +1.2] can't tell
+
+PART C. Seasons with 7+ games. Check: best of Years 1-3 from these files against the tab's own: 9 of 150 differ by more than 0.05
+C1. Points a game (0 without a season that counts) per 10 more points of share, his pick held
+  Year 1 (150 men)                                                     +0.18 [90% -0.58, +0.94; 99% -1.04, +1.43] can't tell
+  Year 2 (150 men)                                                     +1.57 [90% +0.59, +2.55; 99% +0.08, +3.09] shown
+  Year 3 (150 men)                                                     +1.54 [90% +0.51, +2.59; 99% -0.01, +3.20] a lean
+  Year 4 (136 men)                                                     +1.33 [90% +0.11, +2.52; 99% -0.53, +3.11] a lean
+  Year 5 (127 men)                                                     +1.36 [90% +0.21, +2.55; 99% -0.40, +3.15] a lean
+  change in that with each year                                        +0.22 [90% -0.03, +0.48; 99% -0.16, +0.63] can't tell
+    Year 1, share of men at 20+ / 16+: Konami 6/7 of 27; Scramble 3/5 of 46; Pocket 3/4 of 77
+    Year 2, share of men at 20+ / 16+: Konami 8/12 of 27; Scramble 10/14 of 46; Pocket 4/9 of 77
+    Year 3, share of men at 20+ / 16+: Konami 8/9 of 27; Scramble 8/14 of 46; Pocket 3/7 of 77
+    Year 4, share of men at 20+ / 16+: Konami 8/9 of 25; Scramble 4/14 of 41; Pocket 4/6 of 70
+    Year 5, share of men at 20+ / 16+: Konami 7/7 of 23; Scramble 3/9 of 37; Pocket 3/6 of 67
+C2. 267 seasons of 18+ points a game by 67 quarterbacks, 1 season on: at 18+ again 67 in 100. Per 5 more runs a game, his points and age held:
+  at 18+ again (log-odds)                                              -0.00 [90% -0.65, +0.61; 99% -1.14, +1.04] can't tell
+  points a game, the 238 who had a season that counts                  +0.88 [90% -0.28, +1.93; 99% -1.12, +2.56] can't tell
+    5+ runs a game: 57 seasons, middle age 25, 23.4 points, at 18+ again 79 in 100; fewer: 210 seasons, middle age 29, 22.0 points, at 18+ again 64 in 100
+C2. 248 seasons of 18+ points a game by 64 quarterbacks, 2 seasons on: at 18+ again 60 in 100. Per 5 more runs a game, his points and age held:
+  at 18+ again (log-odds)                                              -0.06 [90% -0.89, +0.68; 99% -1.56, +1.23] can't tell
+  points a game, the 205 who had a season that counts                  +1.09 [90% -0.47, +2.60; 99% -1.72, +3.64] can't tell
+    5+ runs a game: 52 seasons, middle age 25, 23.2 points, at 18+ again 67 in 100; fewer: 196 seasons, middle age 29, 22.0 points, at 18+ again 58 in 100

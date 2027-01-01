@@ -54,3 +54,34 @@ How many of each tag had a 20+ season in the first three years: Konami 12 of 27,
 2. In Part B his average and his runs come from the same season as the game. They use the other games only, but a man whose job changed in mid-season (hurt, benched) mixes two players. His average over 7 to 16 other games is a noisy read of his level; if runners score over their averages, the "points that day, same average" line shows it, and the expected-points step takes it out of the floor and the upside.
 3. Men who start are chosen. A passer who starts as a poor scorer and a runner who does aren't there for the same reason.
 4. Running quarterbacks are more common in late seasons, and scoring differs by season: Part B's lines are each season's own, and his average is taken against the season's.
+
+## Result (Jan 1 2027, once, commit 4d6e4dda; out/lab.txt)
+**Both a better floor and a higher ceiling than his draft spot says, not one of them; and no safer from week to week.**
+
+**Draft day.** 150 quarterbacks of 2011-2023, best season of Years 1-3. "Said" = what his pick alone said, each class held out.
+
+| | Men | 16+ (said) | 20+ (said) | 24+ (said) |
+|---|---|---|---|---|
+| Konami | 27 | 13 (8.1) | 10 (6.5) | 7 (2.8) |
+| Scramble | 46 | 15 (15.3) | 14 (12.0) | 3 (5.3) |
+| Pocket | 77 | 10 (14.8) | 6 (11.6) | 3 (5.0) |
+
+- A1: 10 more points of share lift the chance of 16+ (+0.64 on the log-odds scale [99% +0.17, +1.32], shown) and of 20+ (+0.63 [+0.06, +1.53], shown); of 24+ by more, on fewer men (+0.98 [-0.21, +2.56], a lean). Upside less floor +0.34 [90% -0.20, +1.18]: can't tell.
+- A2: among the 64 who had a season that counts, the low end and the high end rise alike: +2.4 and +2.5 points a game per 10 points of share, both leans.
+- A3: running doesn't count more for an early pick: +0.0033 [-0.0047, +0.0115], 6 of 13 classes, forward +0.0033. **No.** The odds stay as they are.
+
+**Week to week.** 6,677 starts by 119 quarterbacks, 2011-2025. A runner (6.2 runs a start) against a passer (1.4), both expected to score the same: bad weeks 24.0 v 24.2 in 100, big weeks 24.5 v 23.8, the usual miss 7.7 v 7.4 points. No difference shown in any line.
+By the college tag, Konami men had more very bad weeks (the bottom tenth) at the same expected points: 13 v 8 in 100, shown. Plainly counted they had fewer (8 in 100; Pocket 12), because they score more: 22.7 points a start against 18.6. So running doesn't protect an ordinary scorer.
+At the same average in his other starts a Konami man scores 1.7 points more that day [99% +0.5, +3.1]: his kind scores more, so a middling average is more often bad luck.
+
+**Speed and staying.** Nothing shown in Year 1 (+0.2 points a game per 10 points of share); from Year 2 on +1.6, +1.5, +1.3, +1.4 (Year 2 shown, 3 to 5 leans). No sign of fading through Year 5. Of 267 seasons at 18+ points, those of men who run more were followed by another as often as others' at the same points and age (0.00 [90% -0.65, +0.61]).
+
+**For the eye only** (fifths of the share, not a test): 24% and up did far better than their picks; 15-24% as their picks said; under 5%, 0 of 30 reached 16 where their picks said 4.3. That last one is a lead, seen after the fact: to be read once on the classes of 2024 and 2025 when their three years are in, not before.
+
+**What changes.** No odds, tier or order. One sentence beside the tag on the 2.0 pages, held with them.
+
+### Put right after the run
+- **"7+ games" in Part A is wrong in the words:** the tab's best season for a quarterback counts years of 8+ games (`prospects_v3/qb_build_inputs.py`). Part A reads the tab's own file, so its numbers are the tab's. Parts B and C use 7+ as written. That is why 9 of 150 men differ (Watson's 2017, Locker's 2013 and seven others with exactly 7 games).
+- `after.py` (run after the result, a description): leaving out starts of under 20 plays, Konami's very bad weeks are 13 v 9 in 100 and no longer "shown". They come from the ordinary scorers among them (Mariota 25 in 100, Kizer 40, Dobbs 25), not from Allen, Jackson or Newton (2 to 4).
+- The selection in Part B: Konami men with seven other starts are 16 of the 27.
+
