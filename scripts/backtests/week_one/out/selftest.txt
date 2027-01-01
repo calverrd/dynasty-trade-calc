@@ -1,0 +1,14 @@
+stamp: plan week_one/PLAN.md sha256 0d3fd7376019, NOT COMMITTED; script sha256 f9827a407979 (not committed as run); run started 2026-12-31T22:51:02-06:00
+  ok    the sign is centred at every position every summer (worst 0.06)
+  ok    2026's results change no weight
+  ok    2024's results move 2025's weights and not 2024's
+  ok    a summer without numbers gives no sign, not a zero sign
+  part 1, 0.0 points a week for a standard deviation: every rule 4%; rule by rule 4%, 12%, 60%
+  part 1, 0.2 points a week for a standard deviation: every rule 62%; rule by rule 63%, 90%, 99%
+  part 1, 0.3 points a week for a standard deviation: every rule 91%; rule by rule 91%, 98%, 100%
+  part 1, 0.5 points a week for a standard deviation: every rule 100%; rule by rule 100%, 100%, 100%
+  part 2, 0.0 points a week for each of the two signs: every rule 0%; rule by rule 0%, 3%, 18%; middle gain -0.005
+  part 2, 0.2 points a week for each of the two signs: every rule 8%; rule by rule 14%, 56%, 50%; middle gain +0.023
+  part 2, 0.3 points a week for each of the two signs: every rule 31%; rule by rule 42%, 92%, 74%; middle gain +0.051
+  part 2, 0.5 points a week for each of the two signs: every rule 91%; rule by rule 93%, 100%, 98%; middle gain +0.122
+all checks hold
