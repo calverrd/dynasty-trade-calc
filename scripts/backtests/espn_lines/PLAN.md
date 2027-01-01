@@ -20,3 +20,13 @@ Filed Jan 1 2027 with its code, before any of it is scored. Two looks, 97.5% ran
 **The trial** (`--trial`, `out/trial.txt`; made-up gaps, each man's taken from another man's; ESPN's own points aren't printed). No news in them: no pass, +0.006. A little news in the targets and carries: passes, -0.438 of the 0.552 that is there. A fifth as much: passes too, -0.074 of 0.114.
 
 **Where I'd look hardest for my own error.** (a) 2018 and most of 2019 have no experts' ranks, so ESPN may have more room there than it has today: the seasons are printed one by one, and 2020 and 2021 are the like-for-like ones. (b) Both files are the last number before kickoff; a morning build sees an earlier one (J24's own open question, not answered here). (c) Our own model's numbers for 2018-2021 come from fits on the seasons before, but the correction is fitted on later ones; nothing of 2018-2021 is in it. (d) Ideas that are in the live number were picked partly on 2018-2021, which makes `now` a little too good there: that works against ESPN. (e) Third and fourth time in two days that the weekly number is asked something: both come off 2027's count.
+
+## Result (Jan 1 2027, one run; `out/run.txt`)
+
+**Look 1, ESPN's points on 2018-2021: holds, all five.** 19,370 games: squared error 39.82 to 39.42, **-0.397 [97.5% -0.492, -0.303], lower in 4 of 4 seasons** (-0.53, -0.51, -0.21, -0.40). QB -0.212 [-0.452, +0.019], RB -0.493, WR -0.466, TE -0.248, those three with their ranges under 0. **Close calls 56.84 to 57.41 in 100, +0.57 [+0.15, +0.94]:** the first time the gain in close calls stands by itself. Without the late scratches -0.388.
+- All eight seasons: lower in 8 of 8; by seasons alone -0.299 [95% -0.446, -0.152]. That was J24's weak spot (four seasons, spread more than their weeks explain).
+- **Expect less than that now.** In 2018-2021 ESPN by itself was closer than Sleeper (39.76 against 40.56) and than our number without it (39.88); in 2022-2025 it is level with Sleeper (34.74, 34.75) and the gain is -0.06, -0.23, -0.34, -0.12. Part of 2018 and 2019 is the missing experts' ranks: the two seasons with them gave -0.21 and -0.40.
+
+**Look 2, the stat lines: no pass.** +0.033 [-0.015, +0.125], lower in 3 of 8 seasons, close calls -0.02. What ESPN knows is in its points. No other form of its stat lines on these seasons.
+
+J24's January exam stays as filed. Nothing on the page reads ESPN.
