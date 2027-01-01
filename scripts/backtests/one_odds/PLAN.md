@@ -20,3 +20,7 @@ Filed Jan 1 2027 with its code, before any league here is scored. Builder: Opus 
 **Hand-set numbers (N331).** 1%, 4 of 5, 500, 4 points, 150 leagues a season, 2,000 played-out seasons (the page's own). The waiver line = the third-best man at the position on no team.
 
 **Where I'd look hardest for my own error.** (1) D's lineup term is fed points, not market prices: it may do better or worse with prices. (2) A week's list of a team's players on Sleeper is as of the next Tuesday or later, so it can hold a pickup or two too many, for D and N alike. (3) Leagues of one season share the same NFL games: the five seasons count for more than the league range. (4) Public leagues aren't the owner's. (5) N's weights were fit on redraft leagues of 2025 and 2026; 2025 is one of the five here.
+
+**Read in** (Jan 1 2027): 960 league seasons (2021: 190, 2022: 195, 2023: 191, 2024: 189, 2025: 195), 15 of 975 left out for a week without a full slate; all that were read are used, so more than the 150 a season asked for. 55,870 team-weeks. `selftest.py`: all passed (made-up leagues: no later score gets in). `odds.mjs` got a switch to run a third of the leagues at a time; nothing else changed.
+
+**The trial** (3:16 am): outcomes drawn from N's own chances pass 40 of 40, from D's 0 of 40.
