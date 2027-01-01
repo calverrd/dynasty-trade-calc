@@ -1,0 +1,5 @@
+stamp: plan maxpf_first/PLAN.md sha256 a2298716fed1, commit f69a4ad0 at 2027-01-01T15:21:35-06:00; script sha256 e5d2c9419276 (not committed as run); run started 2027-01-01T15:25:42-06:00
+1474 league seasons of 10 to 14 teams without divisions, 2021-2025, 86530 team-weeks, after Weeks 4 to 12: does the team end up with the 1.01?
+Brier score: before 0.0337, now 0.0294 (-12.7%; difference -0.0043 [-0.0050, -0.0036]); by season 2021: -0.0039 2022: -0.0046 2023: -0.0031 2024: -0.0047 2025: -0.0052
+before, said / happened (rows): 0 / 1 (74954); 9 / 18 (1938); 22 / 28 (1348); 40 / 35 (1210); 60 / 45 (1066); 81 / 55 (1320); 99 / 88 (4694)
+now, said / happened (rows): 0 / 0 (70396); 9 / 10 (4630); 22 / 21 (2998); 39 / 38 (2286); 60 / 56 (1632); 81 / 78 (1538); 98 / 96 (3050)

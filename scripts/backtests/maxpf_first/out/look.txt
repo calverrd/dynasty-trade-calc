@@ -1,0 +1,14 @@
+405 league seasons, 37872 team-weeks
+               today  today, 1.01 at its own price  played-out place  chances, gap 10  chances, gap 0  chances, gap 1e9
+Weeks 4 to 12    634                           579               616              491             496               496
+Weeks 1 to 3     864                           925               843              786             789               798
+Week 1           946                          1037               913              869             872               879
+Week 2           849                           907               835              777             780               789
+Week 3           791                           819               774              703             706               717
+Week 4           743                           757               718              647             658               653
+Week 6           673                           649               654              556             562               561
+Week 8           627                           572               607              477             480               483
+Week 10          574                           471               562              398             400               402
+Week 12          531                           367               519              302             304               303
+  gap 10 less gap 0, Weeks 4 to 12: -5,831 [-9,971, -1,785]
+  gap 10 less gap 1e9, Weeks 4 to 12: -4,963 [-7,976, -1,891]

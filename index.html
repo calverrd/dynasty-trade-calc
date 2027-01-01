@@ -3748,10 +3748,10 @@
         // their Early 1st and the other slots on the line within 4%; in real trades that spring people paid that much or more (scripts/backtests/slot_price). A list with single slots on it prices it itself.
         // Only once the order is final: set on Sleeper, or by the final standings (the season is complete, or the league has renewed and its draft is still ahead). All of that evidence is on slots people already
         // knew. During a season the 1.01 is only the team that's worst so far, so it stays on the line
-        // (Jan 1 2027) In a league that drafts by the standings the 1.01 is also known once the regular season is over: the last team can't climb any more. Until then each of this year's firsts is priced by its team's
-        // chance at every slot (firstsPrice)
+        // (Jan 1 2027) In a league that drafts by the standings or by lowest Max PF the 1.01 is also known once the regular season is over: the last team can't climb any more, and Sleeper's Max PF stops there. Until then
+        // each of this year's firsts is priced by its team's chance at every slot (firstsPrice)
         const FIRST_PICK = 1.30;   // NUMBERS.md N211
-        const orderFinal = orderSet || activeLeague.status === 'complete' || !!(DRAFT_DUE && DRAFT_DUE.last) || (poOn && byTable());
+        const orderFinal = orderSet || activeLeague.status === 'complete' || !!(DRAFT_DUE && DRAFT_DUE.last) || (poOn && plainOrder());
         const ktcAt = (year, rd, slot, last = orderFinal) => { const a = last && year === y0 && rd === 1 && slot === 1 && ktcPickTable[year] && ktcPickTable[year][1]; return a && a.length > 1 && Math.abs(a[0][0] - TIER_FRAC.Early) < 1e-9 ? Math.round(a[0][1] * FIRST_PICK) : pickValueFrom(ktcPickTable, year, rd, slot || null, nTeams); };
         const fcAt = (year, rd, slot) => pickValueFrom(fcPickTable, year, rd, slot || null, nTeams);
         const addPick = (year, rd, slot) => {
@@ -10880,11 +10880,12 @@
     // out (the redraft pages' own simulator, redraft/assets/js/engines/leagueMath.js), with the 1.01 at its final price (FIRST_PICK). On 1,127 finished league seasons of 2021-2025 that was 20% closer to
     // what the pick was worth at the end than today's place in the standings after Weeks 4 to 12, and 7% closer after Weeks 1 to 3. KTC's half only; FantasyCalc's keeps its line. As tested: a team's
     // points so far, and from Week 4 on the lineup it can field for the weeks left (QB to TE, the rest-of-season file). Then the same test on leagues it had left out (lab J158, big_leagues): 583 league seasons
-    // of 15 to 32 teams, 13% closer after Weeks 4 to 12 and 10% after Weeks 1 to 3, and 642 of 10 to 14 teams with divisions, 18% and 7%. Those tests graded the place in the overall table; the page prices the slot the team gets, which is another one only in a league with divisions. A league with fewer than 10 teams, or with
-    // lowest Max PF, a lottery, a toilet bowl or division rules of its own (LEAGUE_RULES) keeps the slot the page projects
+    // of 15 to 32 teams, 13% closer after Weeks 4 to 12 and 10% after Weeks 1 to 3, and 642 of 10 to 14 teams with divisions, 18% and 7%. Those tests graded the place in the overall table; the page prices the slot the team gets, which is another one only in a league with divisions. Then leagues
+    // that draft by lowest Max PF (lab J162, maxpf_first): 1,474 league seasons of 10 to 14 teams, 23% closer after Weeks 4 to 12 and 9% after Weeks 1 to 3, and 258 of 15 to 32 teams or with divisions, 18% and 9%. A league with
+    // fewer than 10 teams, or with a lottery, a toilet bowl or division rules of its own (LEAGUE_RULES) keeps the slot the page projects
     const FIRST_LINEUP = 4, FIRST_TEAMS = [10, 32];   // NUMBERS.md N343
     const LGM = { m: null, asked: false, err: false };
-    const byTable = () => activeLeague.draftOrder !== 'maxpf' && !activeLeague.draftLottery && !rulesOf(activeLeague);
+    const plainOrder = () => (activeLeague.draftOrder === 'maxpf' || !activeLeague.draftLottery) && !rulesOf(activeLeague);   // by the standings or by lowest Max PF, nothing else
     function lgmLoad() { if (LGM.asked) return; LGM.asked = true; import('./redraft/assets/js/engines/leagueMath.js').then(m => { LGM.m = m; firstsRedraw(); }, () => { LGM.err = true; firstsRedraw(); }); }
     // (Jan 1 2027) the league as the redraft engine reads it: records, points so far, the schedule left, the rosters. d = playoffData(), G = weeks played
     const LG_ELIG = { QB: ['QB'], RB: ['RB'], WR: ['WR'], TE: ['TE'], FLEX: ['RB', 'WR', 'TE'], REC_FLEX: ['WR', 'TE'], WRRB_FLEX: ['RB', 'WR'], SUPER_FLEX: ['QB', 'RB', 'WR', 'TE'] };
@@ -10917,17 +10918,24 @@
     }
     // { team: [its chance of the 1.01, the 1.02 … the last first] }, or null: not a league or a time of year for it, or something it needs isn't here yet (then it's asked for)
     function firstOdds() {
-      if (owners.length < FIRST_TEAMS[0] || owners.length > FIRST_TEAMS[1] || DRAFT_DUE || activeLeague.status !== 'in_season' || !byTable()) return null;
+      if (owners.length < FIRST_TEAMS[0] || owners.length > FIRST_TEAMS[1] || DRAFT_DUE || activeLeague.status !== 'in_season' || !plainOrder()) return null;
       const d = playoffData(); if (!d || poNoGames(d)) return null;
       const G = poWeeksIn(d); if (G < 1) return null; if (!LGM.m) { lgmLoad(); return null; }
       const X = lgStrength(d, G); if (!X && G >= FIRST_LINEUP && G < d.regEnd) return null;
-      const o = LGM.m.playoffOdds(X ? X.S : lgState(d, G), { sims: PO_N, strength: X ? X.now : null, draft: draftByTable }); return /^(simulated|final)$/.test(o.status) && owners.every(k => o.odds[k].slot) ? Object.fromEntries(owners.map(k => [k, o.odds[k].slot])) : null;
+      let bench = null; if (activeLeague.draftOrder === 'maxpf') { if (owners.some(k => !(T[k].mpf > 0))) return null; bench = benchLeft(owners.map(k => T[k].mpf), owners.map(k => T[k].pf || 0), G, Math.max(0, d.regEnd - G)); }
+      const o = LGM.m.playoffOdds(X ? X.S : lgState(d, G), { sims: PO_N, strength: X ? X.now : null, draft: (table, end) => draftOf(table, bench && Object.fromEntries(owners.map((k, i) => [k, T[k].mpf + end[k].pf - (T[k].pf || 0) + bench[i]]))) }); return /^(simulated|final)$/.test(o.status) && owners.every(k => o.odds[k].slot) ? Object.fromEntries(owners.map(k => [k, o.odds[k].slot])) : null;
     }
-    // the draft a final table leads to, as the page orders its picks (the order further up): the worst record first, and the playoff teams after the rest. Without divisions that's the table turned over; with them a weak
+    // the draft a final table leads to, as the page orders its picks (the order further up): the worst record first (max: each team's Max PF by then, lowest first), and the playoff teams after the rest, worst record first. Without divisions that's the table turned over; with them a weak
     // division's winner is in (Fable's check 42: 276 teams in 151 of 324 such league seasons of 15 or more teams, and their firsts were priced about 700 too high by the table's place)
-    function draftByTable(table) {
-      const div = Object.fromEntries(table.map(k => [k, T[k].div || 0])), split = table.some(k => div[k]), up = [...table].reverse(); if (!split) return up;
-      const inn = new Set(playoffSeeds(table, playoffFieldSize(), null, div, null, true)); return [...up.filter(k => !inn.has(k)), ...up.filter(k => inn.has(k))];
+    function draftOf(table, max) {
+      const div = Object.fromEntries(table.map(k => [k, T[k].div || 0])), up = [...table].reverse(); if (!max && !table.some(k => div[k])) return up;
+      const inn = new Set(playoffSeeds(table, playoffFieldSize(), null, div, null, true)), out = up.filter(k => !inn.has(k)); if (max) out.sort((a, b) => max[a] - max[b]); return [...out, ...up.filter(k => inn.has(k))];
+    }
+    // Max PF is what a team scores plus what it leaves on the bench. The points still to come are the played-out season's own; this is the bench part of the weeks left (lab J162): the league's average a week so far, and
+    // k / (k + 10) of the team's own distance from it after k weeks. mpf, pf: both so far, every team's
+    function benchLeft(mpf, pf, G, left) {
+      const GAP = 10, gap = mpf.map((x, i) => (x - pf[i]) / G), mid = gap.reduce((a, b) => a + b, 0) / gap.length;   // NUMBERS.md N350
+      return gap.map(g => left * (mid + G / (G + GAP) * (g - mid)));
     }
     // puts the prices on the picks; true when one changed
     function firstsPrice() {
@@ -10987,14 +10995,13 @@
         if (vx > 0) wFrac = Math.max(0.3, Math.min(0.5, (cv / vx) * wnMean / mean));
       }
       const ptsPerWn = wnMean > 0 ? wFrac * mean / wnMean : 0;
-      const mu = new Float64Array(n), mpg = new Float64Array(n);
+      const mu = new Float64Array(n);
       keys.forEach((k, i) => {
         const sc = scores[k];
         const pfpg = sc.length ? sc.reduce((a, b) => a + b, 0) / sc.length : mean;
         // (Dec 20, Fable review 7) with no Win Now values (redraft values didn't load) the prior is the league mean, still
         // weighted G / (G + 8): raw points per game alone ran overconfident (said 97%, 89% happened; said 3%, 11%)
         mu[i] = wnMean > 0 ? wPpg * pfpg + (1 - wPpg) * (mean + ptsPerWn * ((wn[k] || 0) - wnMean)) : wPpg * pfpg + (1 - wPpg) * mean;
-        mpg[i] = G ? (T[k].mpf || 0) / G : mean * 1.15;
         if (X) mu[i] = X.sc[k].mean;
       });
       // sdW: week to week; sdT: how unsure a team's own strength still is, drawn once a season (none in the Win Now blend); sdG: both, for one game
@@ -11016,18 +11023,19 @@
       // Standard bracket order (1 v 8, 4 v 5, 2 v 7, 3 v 6, …); seeds past the playoff field are byes
       let order = [1];
       while (order.length < S) { const m2 = order.length * 2 + 1; order = order.flatMap(x => [x, m2 - x]); }
-      // Pre-drawn standard normals: regular-season score and Max PF noise per team-week, and playoff score per team-week
+      // Pre-drawn standard normals: regular-season score per team-week, and playoff score per team-week
       const rnd = mulberry32(hashStr(`${activeLeague.id}|${G}|${left}|${n}`));
       const gauss = () => { let u = 0, v = 0; while (!u) u = rnd(); while (!v) v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
-      const Z = new Float32Array(N * left * n), Zm = new Float32Array(N * left * n), Zp = new Float32Array(N * PW * n);
-      for (let i = 0; i < Z.length; i++) { Z[i] = gauss(); Zm[i] = gauss(); }
+      const Z = new Float32Array(N * left * n), Zp = new Float32Array(N * PW * n);
+      for (let i = 0; i < Z.length; i++) Z[i] = gauss();
       for (let i = 0; i < Zp.length; i++) Zp[i] = gauss();
       const Zt = new Float32Array(X ? N * n : 0); for (let i = 0; i < Zt.length; i++) Zt[i] = gauss();
-      const w0 = new Float64Array(n), pf0 = new Float64Array(n), mp0 = new Float64Array(n);
-      keys.forEach((k, i) => { const r = rec(k); w0[i] = asOf ? asOf.w[k] : r.w + 0.5 * r.t; pf0[i] = asOf ? asOf.pf[k] : T[k].pf || 0; mp0[i] = asOf ? 0 : T[k].mpf || 0; });
+      const w0 = new Float64Array(n), pf0 = new Float64Array(n);
+      keys.forEach((k, i) => { const r = rec(k); w0[i] = asOf ? asOf.w[k] : r.w + 0.5 * r.t; pf0[i] = asOf ? asOf.pf[k] : T[k].pf || 0; });
+      const maxpf = activeLeague.draftOrder === 'maxpf', mp0 = Float64Array.from(keys.map((k, i) => (asOf ? (asOf.mpf || asOf.pf)[k] : T[k].mpf) || 0)), bench = Float64Array.from(maxpf && G ? benchLeft([...mp0], [...pf0], G, left) : keys.map(() => 0));   // Max PF so far and the bench part of the weeks left
       const div = Int32Array.from(keys, k => T[k].div || 0);
-      const m = { N, keys, ix, n, G, regEnd: d.regEnd, left, remaining, pt, byes, S, R, wpr, PW, order, mu, mpg, sd, sdW, sdT, sdG, X, mean, wn, wnMean, wPpg, wFrac, ptsPerWn, quota, div, Z, Zm, Zp, Zt, w0, pf0, mp0,
-        median: !!activeLeague.median, maxpf: activeLeague.draftOrder === 'maxpf', reseed: !!activeLeague.playoffReseed && !bracket, bracket, rulesText: rules && rules.text, divLead: hasDiv && !quota && !bracket, hideLast: !!(rules && rules.hideLast && hasDiv) };
+      const m = { N, keys, ix, n, G, regEnd: d.regEnd, left, remaining, pt, byes, S, R, wpr, PW, order, mu, sd, sdW, sdT, sdG, X, mean, wn, wnMean, wPpg, wFrac, ptsPerWn, quota, div, Z, Zp, Zt, w0, pf0, mp0, bench, maxpf,
+        median: !!activeLeague.median, reseed: !!activeLeague.playoffReseed && !bracket, bracket, rulesText: rules && rules.text, divLead: hasDiv && !quota && !bracket, hideLast: !!(rules && rules.hideLast && hasDiv) };
       m.base = runPlayoffSim(m, mu);
       if (asOf) return m;
       PO_MODEL = { key, m };
@@ -11061,7 +11069,7 @@
     }
     // One pass over the shared 2,000 seasons with the given scoring means. Returns % per team (1 decimal).
     function runPlayoffSim(m, mean) {
-      const { n, left, remaining, pt, byes, S, R, wpr, PW, order, mpg, sd, sdW, sdT, Z, Zm, Zp, Zt, w0, pf0, mp0, median, maxpf, reseed, quota, div, bracket, divLead } = m;
+      const { n, left, remaining, pt, byes, S, R, wpr, PW, order, sd, sdW, sdT, Z, Zp, Zt, w0, pf0, mp0, bench, median, maxpf, reseed, quota, div, bracket, divLead } = m;
       const po = new Float64Array(n), bye = new Float64Array(n), title = new Float64Array(n), last = new Float64Array(n);
       const w = new Float64Array(n), pf = new Float64Array(n), mp = new Float64Array(n), sc = new Float64Array(n), has = new Uint8Array(n);
       const idx = Array.from({ length: n }, (_, i) => i);
@@ -11072,7 +11080,7 @@
       const NN = m.N || PO_N, mu = Float64Array.from(mean);
       for (let i = 0; i < NN; i++) {
         if (sdT) for (let t = 0; t < n; t++) mu[t] = mean[t] + sdT * Zt[i * n + t];   // each season first draws how good every team really is
-        w.set(w0); pf.set(pf0); mp.set(mp0); wonNext.fill(-1); lostAny.fill(0);
+        w.set(w0); pf.set(pf0); wonNext.fill(-1); lostAny.fill(0);
         for (let j = 0; j < left; j++) {
           const base = (i * left + j) * n;
           has.fill(0);
@@ -11090,7 +11098,6 @@
             const mid = v.length % 2 ? v[(v.length - 1) / 2] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2;
             for (let t = 0; t < n; t++) if (has[t] && sc[t] > mid) w[t]++;
           }
-          for (let t = 0; t < n; t++) mp[t] += mpg[t] + 0.7 * sd * Zm[base + t];
         }
         idx.sort((a, b) => w[b] - w[a] || pf[b] - pf[a]);
         const seeds = playoffSeeds(idx, pt, quota, div, bracket, divLead);   // with a fixed division bracket: in bracket-slot order
@@ -11105,7 +11112,7 @@
         }
         for (let s2 = 0; s2 < byes; s2++) bye[seeds[s2]]++;
         let lastT = idx[n - 1];
-        if (maxpf) { lastT = -1; for (let t = 0; t < n; t++) if (!inPo[t] && (lastT < 0 || mp[t] < mp[lastT])) lastT = t; if (lastT < 0) lastT = idx[n - 1]; }   // the 1.01: lowest Max PF among non-playoff teams
+        if (maxpf) { for (let t = 0; t < n; t++) mp[t] = mp0[t] + pf[t] - pf0[t] + bench[t]; lastT = -1; for (let t = 0; t < n; t++) if (!inPo[t] && (lastT < 0 || mp[t] < mp[lastT])) lastT = t; if (lastT < 0) lastT = idx[n - 1]; }   // the 1.01: lowest Max PF among non-playoff teams
         last[lastT]++;
         // Playoff bracket: higher seed wins a tie. Two-week rounds add both weeks.
         let wk = 0;
@@ -12642,7 +12649,7 @@
         ['Role Fcst', 'Stats, RBs / WRs / TEs. Two numbers. The 0–100 score is his role this season: snap share, rush share, target share, air-yard share and PPR points a game over his last 4 games and his season, each also × 4 ÷ (games + 4) so a short season counts for less, plus his last 1 and 2 games against his season. The ≈ number is the PPR PPG expected over his next 4 games: the same 27 inputs plus last season\'s PPG (4+ games), draft pick and Years 1–3, then moved part of the way toward Sleeper\'s projection for his next game: about a third to a half of the gap after one game, a quarter by season\'s end; with no projection for him it comes down a little instead. One ridge fit per position on every 2013–2025 game with 1+ offensive snap (scripts/backtests/role_v3), the step toward his next game on 2018–2025 (dec24_day). The 0–100 score never reads a projection. 100 = 20.75 PPG at RB, 18.24 at WR, 15.05 at TE; about 1% of games reach it. Past seasons, whose files count games another way, keep the version before (his last 4 games blended with his season). A forecast, not a pure opportunity read (± xFP is). The Weekly Report\'s role score is the last-3-games version.', 'Stats'],
         ['± xFP', 'Points per game minus xFP/G at every position, both in your league\'s reception, TE-premium, pass-TD and INT values (yardage / first-down bonuses left out of both). ▲ / ▼ at ±3 and 20%+; needs 4+ games (3 in Last 4), 40%+ snaps, 5+ expected PPG. A rest-of-season points read, not a dynasty buy / sell: in 2016–2025, ▲ WRs / TEs scored less the rest of the way than players with the same PPG and ▼ WRs / QBs more (RB flags didn\'t hold), while ▲ players\' dynasty values kept rising against similarly valued players and ▼ players\' kept falling (a count on those seasons; the check isn\'t in the repo yet)', 'Stats'],
         ['Tier Grid', '16 bands: 7,200 · 6,100 · 5,150 · 4,350 · 3,650 · 3,050 · 2,800 · 2,550 · 2,300 · 2,100 · 1,900 · 1,700 · 1,500 · 1,350 · 1,200 · 1,000 on KTC\'s scale; on FantasyCalc, players are placed by FantasyCalc\'s own value mapped onto that scale', 'Chart'],
-        ['Picks', `${DRAFT_YEARS[0]} at its projected slot. In a season, in a league of 10 or more teams that drafts by the standings, a team\'s next first is worth what it would bring at every slot the team can still land on, by the chances when the rest of the regular season is played out 2,000 times (KTC\'s half). On 2,352 past league seasons that came closer to the pick\'s price at the end than today\'s slot: after Weeks 4 to 12 by 20% in leagues of 10 to 14 teams, 18% in those with divisions and 13% in leagues of 15 to 32 teams, after Weeks 1 to 3 by 7%, 7% and 10%; what managers pay for one wasn\'t tested. Later years at Mid; ${DRAFT_YEARS[1]}–${String(DRAFT_YEARS[2]).slice(2)} Early / Mid / Late chips in the calculator only; leagues over 12 teams price by overall pick; once the order is final, the 1.01 at 1.30 times KTC\'s Early 1st, as on KTC\'s own slot-by-slot list`, 'Calculator, Chart, League'],
+        ['Picks', `${DRAFT_YEARS[0]} at its projected slot. In a season, in a league of 10 or more teams that drafts by the standings or by lowest Max PF, a team\'s next first is worth what it would bring at every slot the team can still land on, by the chances when the rest of the regular season is played out 2,000 times (KTC\'s half). On 2,352 past league seasons that came closer to the pick\'s price at the end than today\'s slot: after Weeks 4 to 12 by 20% in leagues of 10 to 14 teams, 18% in those with divisions and 13% in leagues of 15 to 32 teams, after Weeks 1 to 3 by 7%, 7% and 10%. With a draft by lowest Max PF (1,732 league seasons) it was 23% in leagues of 10 to 14 teams and 18% in bigger ones and those with divisions, then 9%. What managers pay for one wasn\'t tested. Later years at Mid; ${DRAFT_YEARS[1]}–${String(DRAFT_YEARS[2]).slice(2)} Early / Mid / Late chips in the calculator only; leagues over 12 teams price by overall pick; once the order is final, the 1.01 at 1.30 times KTC\'s Early 1st, as on KTC\'s own slot-by-slot list`, 'Calculator, Chart, League'],
         ['Draft order', leaguesDraft + (savedLeagues.some(l => l.draftLottery) ? '. Lottery leagues value .01–.10 at the lottery average for the projected slot' : ''), 'League, pick values'],
         ['Trends', '7d from local snapshots ("since" the first snapshot date until 7 full days); FantasyCalc\'s published 30-day change shows until local history covers it', 'Chart, Scout, player popup'],
         ['Trade History', 'Every Sleeper trade this season and last, graded at today\'s values on KTC, FC and Blend; trades over 30 days old are tagged "today\'s values". A trade with a pick that has already been used, or a player no longer on the value list, is marked Not graded and left out of the manager totals', 'League'],

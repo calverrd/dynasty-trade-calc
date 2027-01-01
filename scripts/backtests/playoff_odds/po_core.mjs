@@ -15,7 +15,7 @@
 //             not the Dec 10 backtest (that shrank toward the league mean); J8 grades with all-equal or all-0 values now.
 //     data    { weeks: [Sleeper matchups per week], regEnd, state }  (the page's playoffData())
 //     rules   the league's LEAGUE_RULES entry or null;  asOf  { G, w, pf, N } or omitted (live)
-//             (Jan 1 2027) asOf.X = { now, sc }: the strengths of the redraft engine (leagueMath.js withStrength), as the page uses them from Week 4 on; without it the older blend runs (P6 to P10)
+//             (Jan 1 2027) asOf.mpf: each team's Max PF by then, for a league that drafts by it (without it: its points). asOf.X = { now, sc }: the strengths of the redraft engine (leagueMath.js withStrength), as the page uses them from Week 4 on; without it the older blend runs (P6 to P10)
 //   m.base = { po, bye, title, last, poN, cond } (percent per team in owners order), plus the model's means and spread.
 //   playoffOdds.records(inp, upto) = rebuildRecords below: { w, pf } as of week `upto` (for asOf). It was the page's until its
 //     week-by-week trend came out (Dec 31 2026); the copy here is that code, unchanged.
@@ -66,7 +66,7 @@ export function coreSource(html) {
   const noGames = (html.match(/^\s*const poNoGames = d => [^\n]+$/m) || [])[0];   // (Dec 24) no schedule, no odds
   if (!noGames) throw new Error('index.html no longer defines poNoGames');
   // (Dec 20) playoffFieldSize too: playoffModel calls it since 982eaa0 (Dec 14), and step 0 failed without it
-  const fns = ['mulberry32', 'hashStr', 'playoffFieldSize', 'playoffSeeds', 'runPlayoffSim', 'poWeeksIn', 'playoffModel'].filter(n => n !== 'poWeeksIn' || html.includes('function poWeeksIn(')).map(n => extract(html, `function ${n}(`));
+  const fns = ['mulberry32', 'hashStr', 'playoffFieldSize', 'playoffSeeds', 'benchLeft', 'runPlayoffSim', 'poWeeksIn', 'playoffModel'].filter(n => !['poWeeksIn', 'benchLeft'].includes(n) || html.includes(`function ${n}(`)).map(n => extract(html, `function ${n}(`));
   const rules = { QUOTA_LOTTERY_RULES: extract(html, 'const QUOTA_LOTTERY_RULES = '), DIV_BRACKET_RULES: extract(html, 'const DIV_BRACKET_RULES = ') };
   return { PO_N, ptsOf: ptsOf.trim(), noGames: noGames.trim(), fns, rules };
 }

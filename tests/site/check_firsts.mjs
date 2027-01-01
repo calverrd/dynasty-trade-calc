@@ -4,8 +4,9 @@
 //      the redraft simulator from Sleeper's own rows (not the page's state); every team's chances add up to 1, and every slot's; FantasyCalc's half, the seconds and next years' firsts stay as they were
 //   B. Week 3: the same without lineups (they come in from Week 4 on, as tested)
 //   C. Friday of Week 10: a man whose game is over still counts in how strong his team is
-//   D. leagues it wasn't tested for (under 10 teams, lowest Max PF, a lottery, a toilet bowl), a season that's over, a league still to draft, no league: the slot's own price and no word of chances; a league with
-//      divisions: the chances of the slots, each division's best team picking with the playoff teams (Fable's check 42), and the Draft Board's order the same; lowest Max PF with divisions: the same order, no chances
+//   D. leagues it wasn't tested for (under 10 teams, a lottery, a toilet bowl), a season that's over, a league still to draft, no league: the slot's own price and no word of chances; a league with
+//      divisions: the chances of the slots, each division's best team picking with the playoff teams (Fable's check 42), and the Draft Board's order the same; lowest Max PF (lab J162), with divisions or not: the slots by every team's Max PF at the end, worked out here,
+//      the playoff card's "Lowest Max PF" in step with the pick, no chances while Sleeper sends no Max PF
 //   E. the regular season over: the order stands, the 1.01 at its own price; the tests of A use these as the prices at the end
 //   F. the rest-of-season file, the schedule, the projections or the simulator missing: today's slot price, no error, nothing stuck; when a file comes late the price follows by itself
 //   G. the words: beside the pick in the calculator, in its tooltip, on the pick's card; the Draft Board keeps each slot's own price; a second Sync changes nothing
@@ -16,7 +17,7 @@ import path from 'path'; import { seasonPages, KO } from './season_page.mjs';
 const ROOT = path.resolve(process.argv[2] || '.'), PORT = +(process.env.PORT || 8846), OFF = process.env.OFFLINE === '1', PART = (process.env.PART || '').split(',').filter(Boolean), RUN = p => !PART.length || PART.includes(p);
 let pass = 0, fail = 0; const sleep = ms => new Promise(r => setTimeout(r, ms));
 const ok = (m, c, x) => { if (c) pass++; else fail++; if (!c || process.env.V) console.log(`${c ? 'ok  ' : 'FAIL'} ${m}${!c && x !== undefined ? ' :: ' + String(typeof x === 'string' ? x : JSON.stringify(x)).slice(0, 420) : ''}`); return c; };
-const { open, chances, close, J } = await seasonPages(ROOT, { port: PORT, offline: OFF });
+const { open, state, chances, close, J } = await seasonPages(ROOT, { port: PORT, offline: OFF });
 const near = (a, b, e = 1) => Math.abs(a - b) <= e, sum = a => a.reduce((x, y) => x + y, 0);
 
 // ---- E first: what each slot brings once the order stands
@@ -25,13 +26,13 @@ let END = null, LINE = null;
   if (RUN('E')) { ok('E. the regular season over: no chances, the order stands', f.every(p => !p.ch) && !S.errs.length, [f.map(p => p.ch), S.errs]);
     ok('E. the 1.01 is at its own price, 1.30 x the Early 1st; the slots go down', E && near(f[0].k, 1.3 * E.superflexValues.value, 2) && f.every((p, i) => !i || p.k <= f[i - 1].k), [f.map(p => p.k), E && E.superflexValues.value]); }
   await S.ctx.close(); }
-{ const S = await open(KO.w10, { set: { draftOrder: 'maxpf' } }); await sleep(2500); const f = await S.firsts(); LINE = f.map(p => p.k);
-  if (RUN('D')) { ok('D. lowest Max PF first: the slot\'s own price, no chances, and the 1.01 on the line', f.every(p => !p.ch) && LINE[0] < END[0] && LINE.slice(1).every((v, i) => near(v, END[i + 1])) && !S.errs.length, [LINE, END, S.errs]); const t = await S.page.evaluate(() => document.body.innerText); ok('D. and no word of chances', !/by its chances/.test(t)); }
+{ const S = await open(KO.w10, { set: { draftLottery: true } }); await sleep(2500); const f = await S.firsts(); LINE = f.map(p => p.k);
+  if (RUN('D')) { ok('D. a lottery: the slot\'s own price, no chances, and the 1.01 on the line', f.every(p => !p.ch) && LINE[0] < END[0] && LINE.slice(1).every((v, i) => near(v, END[i + 1])) && !S.errs.length, [LINE, END, S.errs]); const t = await S.page.evaluate(() => document.body.innerText); ok('D. and no word of chances', !/by its chances/.test(t)); }
   await S.ctx.close(); }
 ok('the 1.01 and the 1.12 are worth different things (or nothing here would show)', END[0] > 1.5 * END[11], END);
 
 const A = async (name, when, lineups, o, draft) => {
-  const S = await open(when, o), f = await S.wait(), want = await chances(S, lineups, draft && draft(S)); let off = f.map(p => p.ch && Math.max(...p.ch.map((q, i) => Math.abs(q - want.at[p.rid][i]))));
+  const S = await open(when, o), f = await S.wait(), want = await chances(S, lineups, draft && await draft(S)); let off = f.map(p => p.ch && Math.max(...p.ch.map((q, i) => Math.abs(q - want.at[p.rid][i]))));
   ok(`${name}: every first has its team's chances, the redraft simulator's own`, want.status === 'simulated' && !!want.strength === lineups && off.every(x => x !== null && x < 1e-9), [want.status, off]);
   if (f.every(p => p.ch)) {
     ok(`${name}: a team's chances add up to 1, and so do a slot's`, f.every(p => near(sum(p.ch), 1, 1e-9)) && END.every((_, i) => near(sum(f.map(p => p.ch[i])), 1, 1e-9)));
@@ -44,8 +45,8 @@ const A = async (name, when, lineups, o, draft) => {
 };
 let W10 = null;
 if (RUN('A') || RUN('G') || RUN('C')) { const x = W10 = await A('A. Week 10', KO.w10, true);
-  // the same league without the chances (Max PF's price of every other pick and player): nothing else moves
-  const M = await open(KO.w10, { set: { draftOrder: 'maxpf' } }); await sleep(2000); const all = S => S.ev(`Object.fromEntries(Object.values(P).filter(p => p.pick && !(p.ch || p.line)).map(p => [p.id, [p.k, p.f]]))`), [a, b] = [await all(x.S), await all(M)], fc = await M.firsts();
+  // the same league without the chances (a lottery's price of every other pick and player): nothing else moves
+  const M = await open(KO.w10, { set: { draftLottery: true } }); await sleep(2000); const all = S => S.ev(`Object.fromEntries(Object.values(P).filter(p => p.pick && !(p.ch || p.line)).map(p => [p.id, [p.k, p.f]]))`), [a, b] = [await all(x.S), await all(M)], fc = await M.firsts();
   ok(`A. the other picks are as they were (${Object.keys(a).length})`, Object.keys(a).length > 30 && JSON.stringify(a) === JSON.stringify(b)); ok("A. FantasyCalc's half of a first goes by today's slot, as before", x.f.every((p, i) => p.f === fc[i].f) && x.f.some(p => p.f > 0), [x.f.map(p => p.f), fc.map(p => p.f)]);
   const plain = await chances(x.S, false); const far = Math.max(...x.f.flatMap(p => (p.ch || []).map((q, i) => Math.abs(q - plain.at[p.rid][i])))); ok('A. the lineups matter: without them some chance is over two points off', far > .02, far); await M.ctx.close(); }
 if (RUN('B')) { const x = await A('B. Week 3', KO.w3, false); await x.S.ctx.close(); }
@@ -61,9 +62,22 @@ if (RUN('D')) {
     ok('D. the order on the Draft Board: the weak division\'s best picks with the playoff teams', x.f.map(p => p.rid).join() === last(R, inn(R, divOf(x.S))).join() && x.f.findIndex(p => p.rid === w) === 6, [x.f.map(p => p.rid), R]); await x.S.ctx.close(); }
   // the playoffs are on: the order stands, and the bracket's own teams pick last, whoever the rule would have put in
   for (const [what, set] of [['the standings', {}], ['lowest Max PF', { draftOrder: 'maxpf' }]]) { const S = await open(KO.w15, { league: split, set }); await sleep(1500); const f = await S.firsts(), B = S.B.body, wb = new Set(B[`/league/${S.B.L}/winners_bracket`].flatMap(m => [m.t1, m.t2]).filter(Number.isInteger));
-    ok(`D. divisions, the playoffs on, ${what}: no chances, the 1.01 ${set.draftOrder ? 'on the line' : 'at its own price'}, the bracket's teams last`, f.every(p => p && !p.ch) && wb.size === 6 && f.slice(6).every(p => wb.has(p.rid)) && near(f[0].k, set.draftOrder ? LINE[0] : END[0], 2) && !S.errs.length, [f.map(p => p.rid), [...wb], f[0].k, S.errs]); await S.ctx.close(); }
-  { const S = await open(KO.w10, { set: { draftOrder: 'maxpf' }, league: split }); await sleep(2500); const f = await S.firsts(), R = S.B.body[`/league/${S.B.L}/rosters`].slice().sort((a, b) => rec(b) - rec(a)).map(r => r.roster_id);
-    ok('D. lowest Max PF with divisions: the weak division\'s best picks with the playoff teams, the sixth best record with the others', f.every(p => p && !p.ch) && f.slice(6).map(p => p.rid).join() === [R[8], R[4], R[3], R[2], R[1], R[0]].join() && !S.errs.length, [f.map(p => p.rid), R]); await S.ctx.close(); }
+    ok(`D. divisions, the playoffs on, ${what}: no chances, the 1.01 at its own price, the bracket's teams last`, f.every(p => p && !p.ch) && wb.size === 6 && f.slice(6).every(p => wb.has(p.rid)) && near(f[0].k, END[0], 2) && !S.errs.length, [f.map(p => p.rid), [...wb], f[0].k, S.errs]); await S.ctx.close(); }
+  // lowest Max PF: the weak teams' Max PF lies close together here and their points far apart, so what a team leaves on the bench decides (in the made-up league it's the same share for all, and its last team is far behind). The teams out of the playoffs pick by their Max PF at the end: so far, and the points the played-out season gives them, and their
+  // bench points a week for the weeks left: the league's average and k / (k + 10) of their own distance from it. Written out here, not read from the page
+  const WEEKS = r => r.settings.wins + r.settings.losses + r.settings.ties, uneven = (l, B) => B.body[`/league/${B.L}/rosters`].forEach((r, i) => { r.settings.ppts = Math.floor(Math.max(r.settings.fpts * 1.04, WEEKS(r) * 116 + ((i * 5) % 7) * 6)); }), both = (l, B) => { split(l, B); uneven(l, B); };
+  const byMax = (fold, GAP = 10) => async S => { const R = S.B.body[`/league/${S.B.L}/rosters`], D = divOf(S), lg = S.B.body[`/league/${S.B.L}`], st = await state(S), k = st.currentWeek - 1, left = lg.settings.playoff_week_start - 1 - k, by = f => Object.fromEntries(R.map(r => [r.roster_id, f(r.settings)])), mx = by(s => s.ppts + s.ppts_decimal / 100), pf = by(s => s.fpts + s.fpts_decimal / 100), ids = R.map(r => r.roster_id);
+    const gap = Object.fromEntries(ids.map(t => [t, (mx[t] - pf[t]) / k])), mid = sum(ids.map(t => gap[t])) / ids.length; S.left = left;
+    return (t, end) => { const f = fold ? inn(t, D) : new Set(t.slice(0, 6)), m = r => mx[r] + end[r].pf - pf[r] + left * (mid + k / (k + GAP) * (gap[r] - mid)); return [...t.filter(r => !f.has(r)).reverse().sort((x, y) => m(x) - m(y)), ...t.filter(r => f.has(r)).reverse()]; }; };
+  const MX = { set: { draftOrder: 'maxpf' } }, far = (f, at) => Math.max(...f.flatMap(p => p.ch.map((q, i) => Math.abs(q - at[p.rid][i]))));
+  { const x = await A('D. lowest Max PF', KO.w10, true, { ...MX, league: uneven }, byMax(false)), R = x.S.B.body[`/league/${x.S.B.L}/rosters`], best = R.slice().sort((a, b) => rec(b) - rec(a)).map(r => r.roster_id), mx = Object.fromEntries(R.map(r => [r.roster_id, r.settings.ppts]));
+    ok('D. lowest Max PF: today\'s order is the page\'s, the teams out of it by Max PF', x.f.map(p => p.rid).join() === [...best.slice(6).reverse().sort((a, b) => mx[a] - mx[b]), ...best.slice(0, 6).reverse()].join(), x.f.map(p => p.rid));
+    const table = await chances(x.S, true), flat = await chances(x.S, true, await byMax(false, 1e9)(x.S)); ok('D. lowest Max PF: not the chances by the standings, and a team\'s own bench points matter', far(x.f, table.at) > .1 && far(x.f, flat.at) > .01, [far(x.f, table.at), far(x.f, flat.at), x.S.left]);
+    const card = await x.S.ev('Object.fromEntries(owners.map((k, i) => [T[k].rid, playoffModel().base.last[i] / 100]))'); ok('D. lowest Max PF: the playoff card\'s chance of the 1.01 is the pick\'s, two simulations of 2,000 apart', x.f.every(p => near(card[p.rid], p.ch[0], .05)) && near(sum(Object.values(card)), 1, .01), x.f.map(p => [p.rid, card[p.rid], p.ch[0]])); await x.S.ctx.close(); }
+  { const x = await A('D. lowest Max PF with divisions', KO.w10, true, { ...MX, league: both }, byMax(true)), R = x.S.B.body[`/league/${x.S.B.L}/rosters`].slice().sort((a, b) => rec(b) - rec(a)).map(r => r.roster_id);
+    ok('D. lowest Max PF with divisions: the weak division\'s best picks with the playoff teams, the sixth best record with the others', x.f.slice(6).map(p => p.rid).join() === [R[8], R[4], R[3], R[2], R[1], R[0]].join(), [x.f.map(p => p.rid), R]); await x.S.ctx.close(); }
+  { const x = await A('D. lowest Max PF, Week 3', KO.w3, false, { ...MX, league: uneven }, byMax(false)); await x.S.ctx.close(); }
+  { const S = await open(KO.w10, { ...MX, league: (l, B) => { uneven(l, B); B.body[`/league/${B.L}/rosters`][4].settings.ppts = 0; } }); await sleep(2500); const f = await S.firsts(); ok('D. lowest Max PF, a team without one: the slot\'s price, no chances', f.every((p, i) => p && !p.ch && p.k === LINE[i]) && !S.errs.length, [f.map(p => p && p.k), S.errs]); await S.ctx.close(); }
   for (const [name, o] of [['a lottery', { set: { draftLottery: true } }]]) {
     const S = await open(KO.w10, o); await sleep(2500); const f = await S.firsts(); ok(`D. ${name}: no chances, nothing new`, f.every(p => p && !p.ch) && !/by its chances/.test(await S.page.evaluate(() => document.body.innerText)) && !S.errs.length, [f.map(p => p && p.k), S.errs]); await S.ctx.close(); }
   { const S = await open(KO.w10); await S.wait(); const at = n => S.ev(`(() => { const o = owners.slice(); while (owners.length < ${n}) owners.push(o[owners.length % 12]); owners.splice(${n}); let r; try { r = !!firstOdds(); } catch (e) { r = 'threw'; } owners.splice(0, owners.length, ...o); return r; })()`);
@@ -90,5 +104,7 @@ if (RUN('G')) { const { S, f } = W10, { page, ev } = S, id = f[1].id, pct = x =>
 if (W10) await W10.S.ctx.close();
 console.log(`\n${pass} passed, ${fail} failed`); await close(); process.exit(fail ? 1 : 0);
 
-// Planted faults (Jan 1 2027), each in a copy of index.html, all caught: lineups never in, or from Week 1; the best team at the 1.01; the slots at today's price; this week counted as played; a lottery,
-// a toilet bowl or lowest Max PF let in; a man who has played counting for nothing; the 1.01 at the line once the order stands; the price not following when the simulator comes late; the card calling KTC's half published.
+// Planted faults (Jan 1 2027), each in a copy of index.html, all caught: lineups never in, or from Week 1; the best team at the 1.01; the slots at today's price; this week counted as played; a lottery
+// or a toilet bowl let in; a man who has played counting for nothing; the 1.01 at the line once the order stands; the price not following when the simulator comes late; the card calling KTC's half published.
+// (J162) and ten on lowest Max PF, all caught: a team's own bench points at the league's average, in full, or for one week only; the played-out points left out; the highest first; playoff teams by Max PF too; no chances at all; a missing
+// Max PF read as none; the playoff card without bench points, or with the points counted twice.

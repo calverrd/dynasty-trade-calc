@@ -1,0 +1,38 @@
+stamp: plan maxpf_first/PLAN.md sha256 7487dd4fe721, commit 40080619 at 2027-01-01T15:16:05-06:00; script sha256 a2469d7da709; run started 2027-01-01T15:21:23-06:00
+
+THE SAME KIND: 10 to 14 teams, no divisions
+1474 leagues, 138448 team-weeks, seasons 2021:265 2022:322 2023:313 2024:272 2025:302; KTC's superflex prices for 2027 firsts of Dec 24 2026, a finished 1.01 at 8,434
+
+LOOK after Weeks 4 to 12. Off by, root mean squared points: today 638, the standings with the 1.01 at its own price 586, the played-out place 616, by the chances 492 (22.8% closer than today)
+  against today -164,258 [-169,827, -158,741]; against the standings with the 1.01 at its own price -100,780 [-107,850, -94,038]; against the played-out place -136,758 [-141,465, -131,741]
+  by season 2021 -148,397 2022 -157,750 2023 -181,677 2024 -159,576 2025 -171,221 | by week, today / chances: 4: 748 / 647; 6: 681 / 559; 8: 631 / 484; 10: 576 / 396; 12: 527 / 298
+  (a) range under 0, (b) 4 of 5 seasons, (c) under both of those, (d) every week, (e) 5% closer: [True, True, True, True, True] -> PASSES
+  chance of finishing last, said / happened (rows): 0 / 0 (70373); 9 / 10 (4671); 22 / 22 (2981); 39 / 38 (2254); 62 / 58 (2011); 94 / 92 (4240)
+  by fifths of the new price, said / worth: 4,839 / 4,846; 5,221 / 5,222; 5,583 / 5,585; 6,041 / 6,052; 7,213 / 7,192
+
+LOOK after Weeks 1 to 3. Off by, root mean squared points: today 861, the standings with the 1.01 at its own price 926, the played-out place 837, by the chances 780 (9.4% closer than today)
+  against today -132,131 [-138,708, -125,278]; against the standings with the 1.01 at its own price -249,113 [-263,740, -234,921]; against the played-out place -93,049 [-97,372, -88,711]
+  by season 2021 -137,860 2022 -112,922 2023 -134,555 2024 -123,361 2025 -153,047 | by week, today / chances: 1: 942 / 862; 2: 841 / 768; 3: 792 / 701
+  (a) range under 0, (b) 4 of 5 seasons, (c) under both of those, (d) every week, (e) 5% closer: [True, True, True, True, True] -> PASSES
+  chance of finishing last, said / happened (rows): 1 / 1 (30034); 9 / 8 (13009); 21 / 22 (5497); 38 / 43 (2143); 60 / 66 (844); 86 / 89 (391)
+  by fifths of the new price, said / worth: 5,071 / 5,083; 5,410 / 5,382; 5,684 / 5,654; 6,003 / 5,975; 6,729 / 6,804
+
+THE OTHER KINDS: 15 to 32 teams, or 10 to 14 in divisions
+258 leagues, 26688 team-weeks, seasons 2021:47 2022:65 2023:51 2024:47 2025:48; KTC's superflex prices for 2027 firsts of Dec 24 2026, a finished 1.01 at 8,434
+
+LOOK after Weeks 4 to 12. Off by, root mean squared points: today 656, the standings with the 1.01 at its own price 633, the played-out place 634, by the chances 537 (18.2% closer than today)
+  against today -142,306 [-155,561, -128,757]; against the standings with the 1.01 at its own price -112,868 [-130,908, -95,762]; against the played-out place -114,275 [-125,024, -103,056]
+  by season 2021 -141,926 2022 -154,842 2023 -135,769 2024 -147,436 2025 -128,605 | by week, today / chances: 4: 777 / 698; 6: 709 / 609; 8: 647 / 525; 10: 584 / 440; 12: 535 / 336
+  (a) range under 0, (b) 4 of 5 seasons, (c) under both of those, (d) every week, (e) 5% closer: [True, True, True, True, True] -> PASSES
+  chance of finishing last, said / happened (rows): 0 / 0 (13579); 9 / 11 (971); 21 / 22 (633); 39 / 36 (456); 62 / 58 (391); 93 / 90 (650)
+  by fifths of the new price, said / worth: 4,401 / 4,408; 5,079 / 5,083; 5,476 / 5,487; 5,961 / 5,966; 7,107 / 7,080
+
+LOOK after Weeks 1 to 3. Off by, root mean squared points: today 913, the standings with the 1.01 at its own price 980, the played-out place 879, by the chances 831 (9.0% closer than today)
+  against today -142,759 [-161,738, -124,639]; against the standings with the 1.01 at its own price -269,438 [-304,145, -234,974]; against the played-out place -80,907 [-90,738, -70,819]
+  by season 2021 -163,303 2022 -144,932 2023 -136,186 2024 -134,590 2025 -135,300 | by week, today / chances: 1: 1001 / 915; 2: 892 / 818; 3: 839 / 753
+  (a) range under 0, (b) 4 of 5 seasons, (c) under both of those, (d) every week, (e) 5% closer: [True, True, True, True, True] -> PASSES
+  chance of finishing last, said / happened (rows): 1 / 1 (6055); 9 / 8 (2431); 21 / 20 (969); 38 / 43 (355); 61 / 58 (148); 87 / 96 (50)
+  by fifths of the new price, said / worth: 4,658 / 4,651; 5,249 / 5,236; 5,565 / 5,566; 5,913 / 5,888; 6,638 / 6,683
+  15 to 23 teams: 60 league seasons, Weeks 4 to 12: today 649, by the chances 550
+  24 to 32 teams: 4 league seasons, Weeks 4 to 12: today 687, by the chances 572
+  10 to 14 teams in divisions: 194 league seasons, Weeks 4 to 12: today 657, by the chances 529
