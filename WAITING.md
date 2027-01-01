@@ -37,12 +37,13 @@ In this order: `one-site`, `one-engine`, `first-by-chance`, `league-odds`. The l
 | **This year's firsts priced by their chances**: leagues of 10 to 32 teams, with divisions, and by lowest Max PF (J152, J158, J162) | **after Week 1 of 2027, by itself** |
 | **The League tab's playoff odds on projected lineups**, a trade counted in full (J149), and a true "Lowest Max PF" chance | **after Week 4 of 2027, by itself** |
 | Redraft power rankings with points so far (J150) | after Week 4 of 2027 |
+| Title chances in the playoffs that can be believed: the page said 56% and 47% won, the new ones say 44% and 43% won (J163) | **December 2027, by itself, when the playoffs start** |
 
 ## 3. Spring and summer 2027
 
 | What | By |
 |---|---|
-| The Draft Board in the look of the Prospects cards (a first drawing is on `board-list`) | before April 10; remind the owner once the draft guide is finished |
+| The Draft Board in the look of the Prospects cards, with both bars (the drawing is on `board-look`, off `switch-two`; the owner picks cards, rows or both) | with or soon after the switch, at the latest April 10 |
 | Draft night: real picks live, odds within the hour | live by April 10, practice by April 17, the draft is May 1 |
 | The pre-season guide, shorter version, updated every Saturday | on the site by July 1, weekly from July 17 |
 | A rookie quarterback's two numbers, chance to play and points if he does (J132) | September 2027 |

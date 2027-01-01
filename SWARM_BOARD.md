@@ -11,6 +11,11 @@
 
 ## Handoff Log
 
+### Jan 1, 5:44 PM — Opus 5.6 (builder): title chances finished, the 2.0 numbers mended, a drawing of the new Draft Board
+- **J163 passes and is built, held on `league-odds`** (index.html, METHODS, NUMBERS N351, `title_now/`, check_matchups part E): in the playoffs the page said 56% and 47% won; the new chances said 44% and 43% won, on 1,725 league seasons never read before. Backed up as `backup/league-odds`. Not graded: before the semifinal and the final. No more title work planned.
+- **`switch-two` 181e94a5:** the six points of Fable's check 8 mended; then J163's register row.
+- **`board-look` (new, off `switch-two`):** a drawing of the Draft Board with the Prospects card's two bars, as cards or as rows. The owner picks; its tests aren't changed yet, so three of them fail there on purpose.
+- Open: Fable reads the Prospects cards now (check 44). Next lab: a projection built step by step (plays, targets and carries, yards, touchdowns).
 ### Jan 1, 4:41 PM — Opus 5.6 (builder): title chances tested, the schedule fix finished, check 43 worked in
 
 - **Fable's check 43:** the Max PF firsts (J162) and the two small fixes before it are ready; every figure came out the same. Its six small points are in `league-odds` (45a7048a). Found beside them: 23 of 434 finished leagues without divisions keep old division numbers on Sleeper, and the held page would have treated those as division leagues. It asks the league's own setting now.
