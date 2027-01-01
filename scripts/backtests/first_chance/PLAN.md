@@ -37,4 +37,4 @@ Filed Jan 1 2027 with its code, before the leagues are collected. Builder: Opus 
 
 The chances are right: finishing last, said and happened, 9 / 9, 22 / 22, 39 / 41, 62 / 62 and 91 / 91 in 100 after Weeks 4 to 12; 9 / 9, 21 / 21, 38 / 43 and 60 / 66 after Weeks 1 to 3. By fifths of the price, said and worth are within 15 points of each other after Weeks 4 to 12 and within 39 after Weeks 1 to 3.
 
-**What it doesn't say.** What managers pay for a likely 1.01 in October. The order among playoff teams, Max PF leagues, lotteries and division leagues. The same five NFL seasons as the first two sets. **Nothing ships now:** it needs the redraft formula on the dynasty pages (the one-site build), and the owner's say, before September 2027. **Spent:** no other form on these leagues.
+**What it doesn't say.** What managers pay for a likely 1.01 in October. The order among playoff teams, Max PF leagues, lotteries and division leagues. The same five NFL seasons as the first two sets. **Nothing ships now:** it needs the redraft formula on the dynasty pages (the one-site build). **The owner's yes: Jan 1 2027, from September 2027.** **Spent:** no other form on these leagues.
