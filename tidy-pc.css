@@ -147,9 +147,10 @@ html.nl.tidy-pc #lineupImpactBox > [data-tpfold] { order: 4; }
 html.nl.tidy-pc #verdictCard:has(#lineupImpactBox:not(.hidden) > [data-tpfold]) .tp-sum, html.nl.tidy-pc #verdictCard:not(:has(#lineupImpactBox:not(.hidden) > [data-tpfold])) .tp-odds { display: none; }
 html.nl.tidy-pc:not(.tp-open-calc) .calc-results-stack:not(:has(> #tradeTake.hidden)) :is(#verdictDetails, [data-tpfold]) { display: none; }
 html.nl.tidy-pc .calc-results-stack:has(> #tradeTake.hidden) .tp-link { display: none; }
-/* Projections: Proj is made from Sleeper's number and ours, and both are in the row that opens. The one the list is sorted by stays */
-html.nl.tidy-pc:not(.tp-open-proj) #projPane table:not(:has(> thead th:nth-child(5)[aria-sort])) > * > tr:not(:has(> td[colspan])) > :is(th, td):nth-child(5),
-html.nl.tidy-pc:not(.tp-open-proj) #projPane table:not(:has(> thead th:nth-child(6)[aria-sort])) > * > tr:not(:has(> td[colspan])) > :is(th, td):nth-child(6) { display: none; }
+/* Projections: Proj is made from Sleeper's number and ours, and both are in the row that opens. The one the list is sorted by stays.
+   Kickers have no row that opens and no Range, so one column less: all of theirs stay (without the seventh these two took Ours and who has him away; Dec 31, Gemini) */
+html.nl.tidy-pc:not(.tp-open-proj) #projPane table:has(> thead th:nth-child(7)):not(:has(> thead th:nth-child(5)[aria-sort])) > * > tr:not(:has(> td[colspan])) > :is(th, td):nth-child(5),
+html.nl.tidy-pc:not(.tp-open-proj) #projPane table:has(> thead th:nth-child(7)):not(:has(> thead th:nth-child(6)[aria-sort])) > * > tr:not(:has(> td[colspan])) > :is(th, td):nth-child(6) { display: none; }
 /* Trade Chart: the 7-day change stays, the 30-day one is on the player card; the colour key opens with "How to use this tab" */
 html.nl.tidy-pc #chartBody [data-t30] { display: none; }
 html.nl.tidy-pc #view-chart:not(:has(> details:first-child[open])) :is(#chartOwnerKey, #chartStratToggle, #chartStratNote) { display: none !important; }

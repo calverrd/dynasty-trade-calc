@@ -452,7 +452,7 @@
     function nTake(t, i) {
       const nm = (t.who || [])[0] || '', [dir, m] = nm ? nMover(nm) : [null, null], ps = t.p || [];
       const n5 = nFive(t);
-      const hurt = HURT(m), stat = [m ? `Role ${Math.round(m.was)} &rarr; ${Math.round(m.now)}` : '', hurt ? `<span class="n-vi">${esc(m.inj)}</span>` : '', m && t.tag !== 'OUT' && !hurt ? `Expect ${f1(m.exp)} PPG` : '', n5 && !hurt ? `${n5[2]}% ${esc(n5[3])} ${n5[1] === 'Next five weeks' ? 'next 5 wks' : esc(n5[1].replace('Weeks', 'Wks'))}` : ''].filter(Boolean).join(' &middot; ')
+      const hurt = HURT(m), stat = [m ? `Role ${Math.round(m.was)} &rarr; ${Math.round(m.now)}` : '', m && m.inj ? `<span class="n-vi">${esc(m.inj)}</span>` : '', m && m.lim ? '<span class="n-vi">under half his usual snaps last game</span>' : '', m && t.tag !== 'OUT' && !hurt ? `Expect ${f1(m.exp)} PPG` : '', n5 && !hurt ? `${n5[2]}% ${esc(n5[3])} ${n5[1] === 'Next five weeks' ? 'next 5 wks' : esc(n5[1].replace('Weeks', 'Wks'))}` : ''].filter(Boolean).join(' &middot; ')
         || (o => o && /^Takeaway \d+\./.test(o.t || '') ? esc(o.t.replace(/^Takeaway \d+\. */, '').replace(/\.$/, '')) : '')((ART.notes || {})[nm]);   // no role move (running hot or cold): his own note's numbers
       let lead = ps.filter(x => !N_BOIL.test(x)), ctx = ps.filter(x => N_BOIL.test(x));
       if (!lead.length) { lead = ps.slice(0, 1); ctx = ps.slice(1); }
