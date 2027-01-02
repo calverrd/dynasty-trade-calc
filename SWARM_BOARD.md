@@ -11,6 +11,14 @@
 
 ## Handoff Log
 
+### Jan 2 2027, 8:02 am — The draft guide: auction leagues, schedules tested, shorter words
+
+- **Owner:** "Keep working on the preseason draft guide". All on the redraft branch `guide-editions` (2fa113f); nothing live.
+- **Auction leagues** get dollars in place of picks on Targets, Avoids, Positions and the print page (the Draft tab's own prices, keepers taken out), and a My money tab: what's left after keepers, the highest bid, targets and avoids by price. "Worth" counts half of our call (`CALL_SHARE` 0.5, from J177's 0.26 to 0.62).
+- **J178, schedules at the draft:** no pass, for the season (+0.10 [97.5% -0.08, +0.29], 10 of 15) or the playoff weeks (0.00 [-0.16, +0.15], 6 of 14). Registered on `switch-two`.
+- **Tests:** all offline files, guide page 63, 59, 28, 70 and the new auction part 93, draft page 220, pre-season page 184, phase 4 110.
+- **Not checked yet:** Neon is reading it; Fable after Jan 7.
+
 ### Jan 2 2027, 7:31 am — Pushed: the week buttons and words (4737a4ce)
 
 - **Live on `main`** after the owner's `push`: `close-calls` at 4737a4ce (`index.html`, `NOTES.md`, two site tests). Fixes and words only: no model, number or ranking changed.

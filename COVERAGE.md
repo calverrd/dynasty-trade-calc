@@ -31,7 +31,7 @@ how good a number is: that is ACCURACY.md.
 | Weekly Report, Usage 2.0 | yes | Dec 29 and 31, ready | Dec 31 (the shorter page) | Neon on Usage 2.0, after January's grade |
 | Real Trades, How it works | yes | partly | *older* | Neon, one short read each after the switch |
 | Past seasons put right, the second stats source (waiting) | yes | Dec 31, ready | Jan 2, past seasons confirmed; the second source mended and confirmed | nothing |
-| Draft guide (waiting) | yes | Jan 2: every number right, one line mended | Jan 2, faults found, mended, confirmed | the squares' ends at the spring refit, then both |
+| Draft guide (waiting) | yes | Jan 2: every number right, one line mended; not its auction side or J178 (schedules) | Jan 2, faults found, mended, confirmed; the auction side is out with it | Fable on the auction dollars and J178 (after Jan 7); the squares' ends at the spring refit, then both |
 | The Draft tab with the live helper, snake drafts and auctions (waiting) | yes | Jan 2, ready after its mends (88320bf) | Jan 2, faults found three times, mended | Fable on the live reading (after Jan 7), and a real practice draft on each site |
 | Keeper and auction pages (waiting) | yes | Jan 1, ready | Jan 2, every sum right; faults found, mended, confirmed | nothing |
 | The two sites as one (waiting) | yes | Jan 1, ready | not yet | Neon, on the real move |
@@ -55,7 +55,7 @@ how good a number is: that is ACCURACY.md.
 
 ## The order for closing the gaps
 
-1. **Fable, one bundle after Jan 7:** the pick prices of rounds 2 to 4, the draft helper's live reading, the board job's new checks.
+1. **Fable, one bundle after Jan 7:** the pick prices of rounds 2 to 4, the draft helper's live reading, the board job's new checks, the guide's auction dollars with J178.
 2. **Neon: done Jan 2.** All nine waiting pages and jobs are read, the faults that held are mended, and the mends read again. Left: Usage 2.0, Real Trades and How it works, one short read each after the switch; then both models' printouts.
 3. **January's one-time exams** (JANUARY_PLAN.md): Fable reads each printout, Neon the two model printouts.
 
