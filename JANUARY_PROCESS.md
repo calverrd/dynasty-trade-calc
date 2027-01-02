@@ -638,6 +638,10 @@ Owner, Dec 28: "our prospects model has to be updated quickly and not several we
 **Rehearsal, by April 17:** replay the 2026 draft pick by pick through the real page on a phone, with the feed stopped halfway once; time it from pick to new odds. **Pass:** every drafted QB, RB, WR and TE on his real pick within 2 minutes of the feed, the odds equal to the model's own to 0.1 point, a hand-typed pick works with the feed off, and typing still works with only Rounds 1-4 in the saved file. A second rehearsal the week of the draft. **Not provable before the night:** how fast the feed itself moves live.
 Then Fable, Gemini's pass and the owner's `push`, like any page.
 
+**When data/two follows (Jan 2 2027):** `site_two.py` writes nothing while 2.0's own file still has projected picks and the draft isn't whole. `draft_latest.json` says whole only when two reads in a row end on the same Round 7 pick (11:17 and
+15:43 UTC), and the board job runs daily at 12:41 UTC. So player cards' own odds turn with the run after the draft's last pick has been seen twice: Monday May 3 at the earliest by itself (the source may take longer), or as soon as both are started by hand.
+The Prospects page and the Draft Board put the real picks in themselves and don't wait for it.
+
 ## 18. Usage 2.0 on the Weekly Report (Dec 29)
 
 A second view on Movers: who is gaining and losing work, by a forecast of usage with no points in it (live Dec 29 as 3f0bfcc; test J70, `scripts/backtests/usage_moves/README.md`). It is a beta beside the current list until the owner decides.
