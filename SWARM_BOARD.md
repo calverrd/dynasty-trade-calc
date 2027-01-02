@@ -11,6 +11,14 @@
 
 ## Handoff Log
 
+### Jan 2 2027, 8:22 am — Pairing a quarterback with his own receiver tested (J179); Neon's auction faults mended
+
+- **Owner:** "Test the quarterback and receiver pairing next". Redraft branch `guide-editions` (4b76731, b0e73cf, 2790784; backup e86d80a); nothing live.
+- **J179, no pass.** 14 seasons of simulated 12-team drafts, 2012-2025. Half a round's reach: -0.26 titles in 100 against ADP [97.5% -0.58, +0.07], better in 3 of 14. A round: -0.35 [-0.76, +0.06], 2 of 14. The guide says so in one line (`assets/js/views/guide.js`). Registered on `switch-two`.
+- **Neon's read of the auction side:** J178 came out the same. Mended: a renewed league showed no keepers in the money, 23 of the top 150 showed $1, an auction under way still read as before it, and some words.
+- **Tests:** guide page 64, 60, 28, 70, 194; css 6, stamps 8; phase 4 112.
+- **Not checked yet:** J179, and the mends; Fable after Jan 7.
+
 ### Jan 2 2027, 8:02 am — The draft guide: auction leagues, schedules tested, shorter words
 
 - **Owner:** "Keep working on the preseason draft guide". All on the redraft branch `guide-editions` (2fa113f); nothing live.
