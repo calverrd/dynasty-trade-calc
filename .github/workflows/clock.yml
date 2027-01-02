@@ -82,6 +82,7 @@ jobs:
           sparse-checkout: |
             scripts/clock
             .github/workflows
+            data/venues.json
           sparse-checkout-cone-mode: false
       - name: Start what is due
         env:

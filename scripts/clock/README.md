@@ -38,6 +38,15 @@ seconds) for each job whose planned time has passed and which hasn't begun since
   one it dropped from the queue; the clock tells them apart by whether any step ran.)
 - Left out, because a late start costs them nothing: site-checks, backup, snapshot-class, build-predraft-data.
 
+## Before each kickoff (Jan 2 2027)
+The owner: "Work on game day projections refresh". Sunday's 1:00, 4:05 and 4:25 games have a projections run after the inactive lists; the others (night games, Saturdays, holidays, games abroad: 71 of
+this season's 122 kickoff times) had the last run's, often from that morning: 11 hours old on a Monday or Thursday night. Each tick now also reads the schedule (`data/venues.json`) and starts `proj-refresh` from 85 to 20 minutes before such a kickoff, under
+the title [kickoff <time>]. It is the same run as any other: nothing about how a number is made changes, and teams that have kicked off keep the number they had.
+
+- No cron line of its own: a moved game moves its run. GitHub's late start can't stand in for it, so a run that fails is pressed once more. If the clock is off, the earlier number stays, as before.
+- It goes before the job's other lines when both are due. A schedule file that can't be read gives a note, and everything else starts as usual.
+- `clock.py report` says how long before each kickoff its run began, outside the pass rule.
+
 ## Tried on the measured delays, before the first run
 `python3 scripts/clock/trial.py` runs `clock.py`'s own code on a made-up GitHub: each made-up line gets a delay between those of our two nearest late lines (`delays.json`). Dec 24 to 30, the 71 planned
 times of every job but the news:

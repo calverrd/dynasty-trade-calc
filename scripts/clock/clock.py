@@ -13,6 +13,9 @@ a late start comes for work already done, `gate` ends it in seconds.
     clock.py report [days]            the pass rule on the last full days (3), from GitHub's public pages, no login
 
 A job started for a cron line has that line in its run's title, in [brackets]: that is how a start is matched to a planned time.
+
+(Jan 2 2027, the owner: "Work on game day projections refresh") `tick` also starts the projections before each kickoff that none of their own lines comes
+shortly before: the night games, Saturdays, holidays, games abroad. The kickoffs are the schedule's (data/venues.json); the title says [kickoff <time>].
 """
 import datetime as D
 import http.client
@@ -40,6 +43,11 @@ DAY = D.timedelta(hours=24)       # a late line's own planned time is looked for
 WAIT = 10                         # seconds for one answer: 24 calls at the most in a tick (one more for a cancelled run), inside clock.yml's 5 minutes
 # The steps whose success means a job's work was done (the start of their names; the first step that has it). Not the run's own colour: a run its gate ended is green too, and one
 # that ends red on purpose (stats-refresh with a game missing) has saved everything. The values job commits whatever it has, so there the read counts too.
+# The projections before a kickoff. Teams name their inactives 90 minutes before it; a build takes 4 to 6 minutes (Jan 1 and 2 2027) and the page's files are kept for 10. Judgement, no test: NUMBERS.md N361
+KICK_JOB = "proj-refresh"
+KICK_FROM = 85 * MINUTE           # start from here on: five minutes after the lists are out
+KICK_TO = 20 * MINUTE             # later than this it wouldn't be on the page by kickoff
+KICK_OWN = (55 * MINUTE, 95 * MINUTE)      # one of the job's own lines this long before a kickoff does for it (Sunday's 11:41 and 3:05 Eastern, for the 1:00, 4:05 and 4:25 games)
 DONE = {"update-ktc": ("Scrape KeepTradeCut", "Commit"), "stats-refresh": ("Commit if anything changed",)}
 
 
@@ -84,6 +92,29 @@ def lines(job, root=ROOT):
     if not out or len(out) != len(re.findall(r"\bcron:", text)):
         raise ValueError(f"{job}.yml: {len(re.findall(r'cron:', text))} cron lines, {len(out)} read")
     return out
+
+
+def kickoffs(root=ROOT):
+    """this season's kickoffs, each time once"""
+    with open(os.path.join(root, "data", "venues.json"), encoding="utf-8") as fh:
+        doc = json.load(fh)
+    i = doc["cols"].index("ko")
+    return sorted({D.datetime.fromisoformat(g[i].replace("Z", "+00:00")) for g in doc["g"] if g[i]})
+
+
+def own_line(ko, own):
+    """does one of the job's own lines come shortly before this kickoff?"""
+    near, far = KICK_OWN
+    return any(t and t <= ko - near for x in own for t in [last(x, ko - near, far - near)])
+
+
+def before_kickoff(ko):
+    return f"kickoff {ko:%Y-%m-%dT%H:%MZ}"
+
+
+def kicks(now, own, root=ROOT):
+    """[(planned time, title)] of the kickoffs the projections are due for now"""
+    return [(ko - KICK_FROM, before_kickoff(ko)) for ko in kickoffs(root) if ko - KICK_FROM <= now < ko - KICK_TO and not own_line(ko, own)]
 
 
 # ---- GitHub
@@ -174,6 +205,9 @@ def begun(gh, rs, line, t):
     """did a run for this line begin at or after its planned time t? A scheduled run without a title of ours is from before the clock: it
     counts. One dropped run doesn't. A second one does (someone means it)"""
     mine = [r for r in rs if r["at"] >= t and (r["slot"] == line or (not r["slot"] and r["event"] == "schedule"))]
+    if line.startswith("kickoff "):      # no line of GitHub's own comes later for a second try, so one that failed is tried once more
+        mine = [r for r in mine if r["slot"] == line]
+        return len(mine) > 1 or any(r["end"] not in ("failure", "timed_out") and not dropped(gh, r) for r in mine)
     return len(mine) > 1 or any(not dropped(gh, r) for r in mine)
 
 
@@ -182,10 +216,16 @@ def tick(gh, now, dry=False, root=ROOT, say=print):
     started, refused = [], []
     for job in JOBS:
         try:
-            due = sorted((t, x) for x in lines(job, root) for t in [last(x, now, LOOKBACK)] if t)
+            own = lines(job, root)
+            due = sorted((t, x) for x in own for t in [last(x, now, LOOKBACK)] if t)
+            if job == KICK_JOB:
+                try:
+                    due = kicks(now, own, root) + due      # first: a kickoff doesn't wait
+                except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
+                    say(f"::warning::{job}: can't read the kickoffs ({type(e).__name__}: {e}); only its own lines this time")
             if not due:
                 continue
-            rs = gh.runs(job, due[0][0])
+            rs = gh.runs(job, min(t for t, _ in due))
             left = [(t, x) for t, x in due if not begun(gh, rs, x, t)]
             if not left:
                 continue
@@ -194,7 +234,7 @@ def tick(gh, now, dry=False, root=ROOT, say=print):
                 continue
             t, line = left[0]
             if sum(not r["slot"] and r["event"] == "workflow_dispatch" and not r.get("person") for r in rs) >= BRAKE:      # a person's own starts have no cron line either
-                raise ValueError(f"{BRAKE} started by button since {due[0][0]:%H:%M} without a cron line in the title: are the clock's own starts losing theirs?")
+                raise ValueError(f"{BRAKE} started by button since {min(t for t, _ in due):%H:%M} without a cron line in the title: are the clock's own starts losing theirs?")
             if not dry:
                 gh.start(job, line)
             started.append((job, line, t))
@@ -211,6 +251,8 @@ def tick(gh, now, dry=False, root=ROOT, say=print):
 
 def gate(gh, job, line, now, own):
     """(go?, why). No go only when another run for the same planned time has already ended well"""
+    if line.startswith("kickoff "):
+        return True, f"before the {line}"
     t = last(line, now, DAY)
     if t is None:
         return True, f"[{line}] has no planned time in the last day"
@@ -275,6 +317,17 @@ def lateness(rs, line, a, b, did, gone=lambda r: r["end"] == "cancelled"):
     return out
 
 
+def kick_report(gh, a, b, root, say):
+    """beside the pass rule: how long before each kickoff without a line of its own the projections began"""
+    own = lines(KICK_JOB, root)
+    kos = [ko for ko in kickoffs(root) if a <= ko < b and not own_line(ko, own)]
+    rs = gh.runs(KICK_JOB, a - DAY) if kos else []
+    say(f"Before kickoffs (not part of the rule): {len(kos)} without one of the projections' own lines shortly before")
+    for ko in kos:
+        mine = sorted((r for r in rs if r["slot"] == before_kickoff(ko)), key=lambda r: r["at"])
+        say(f"  {ko:%a %d %H:%M}  " + (", ".join(f"{(ko - r['at']).total_seconds() / 60:.0f} minutes before ({r['end'] or 'at work'})" for r in mine) or "never started"))
+
+
 def report(gh, now, days, root=ROOT, say=print, keep=None):
     """prints the pass rule's three parts; True when all three pass, False when not, None when it can't be said yet"""
     b = (now - D.timedelta(hours=12)).replace(hour=0, minute=0, second=0, microsecond=0)       # GitHub's own late starts for a day come up to 11 hours after it
@@ -316,6 +369,10 @@ def report(gh, now, days, root=ROOT, say=print, keep=None):
         return None
     for job, line, t, m, n, note in rows:
         say(f"  {job:15} {t:%a %d %H:%M}  {'-' if m is None else f'{m:.0f}':>4}  {f'DONE {n} TIMES' if n > 1 else note or 'done'}")
+    try:
+        kick_report(gh, a, b, root, say)
+    except (Away, Refused, OSError, ValueError, KeyError, TypeError) as e:
+        say(f"Before kickoffs: couldn't look ({type(e).__name__}: {e})")
     got = [r[3] for r in rows if r[3] is not None]
     if not got:
         say("no starts to count")

@@ -404,5 +404,39 @@ g2 = but(g, lambda x: x); K3 = os.path.join(tmp, "again.json"); rep(g2, keep=K3)
 K2 = os.path.join(tmp, "keep.json"); v, said, h = rep(g, keep=K2, limit=30); v2, said2, h2 = rep(g, keep=K2); ok("7. out of answers half way: no verdict; an hour later it goes on where it stopped", v is None and not marks(said) and "again in an hour" in said and v2 is True and 0 < h2.asked < 45, (v, v2, h.asked, h2.asked))
 shutil.rmtree(tmp)
 
+# ---------------------------------------------------------------- 8. the projections before each kickoff (Jan 2 2027)
+from zoneinfo import ZoneInfo  # noqa: E402
+NY = ZoneInfo("America/New_York"); mine = clock.lines("proj-refresh", ROOT); P = "proj-refresh"
+def season(*kos, text=None):
+    """a repo with the real workflow files and a schedule of our own"""
+    d = tempfile.mkdtemp(); shutil.copytree(FLOWS, os.path.join(d, ".github", "workflows")); os.makedirs(os.path.join(d, "data"))
+    open(os.path.join(d, "data", "venues.json"), "w").write(json.dumps({"cols": ["w", "home", "away", "ko", "st"], "g": [[18, "A", "B", k, "X"] for k in kos]}) if text is None else text); return d
+et = lambda day, hm: D.datetime.fromisoformat(f"{day}T{hm}").replace(tzinfo=NY)
+own = {f"{day} {hm}": clock.own_line(et(day, hm), mine) for day, hm in [("2026-10-11", "13:00"), ("2026-10-11", "16:05"), ("2026-10-11", "16:25"), ("2026-12-13", "13:00"), ("2026-12-13", "16:05"), ("2026-12-13", "16:25"),
+       ("2026-10-11", "09:30"), ("2026-10-11", "20:20"), ("2026-12-13", "20:20"), ("2026-12-14", "20:15"), ("2026-12-10", "20:15"), ("2026-12-19", "13:00"), ("2026-12-19", "16:30"), ("2026-11-26", "13:00"), ("2026-11-27", "15:00")]}
+ok("8. Sunday's 1:00, 4:05 and 4:25 games have a line of their own shortly before, on summer and winter time; no other kickoff does", list(own.values()) == [True] * 6 + [False] * 9, own)
+real = clock.kickoffs(ROOT); bare_ = [k for k in real if not clock.own_line(k, mine)]
+ok(f"8. this season's schedule is read ({len(real)} kickoff times, {len(bare_)} without a line of their own)", len(real) > 100 and 40 < len(bare_) < len(real) and all(k.tzinfo for k in real))
+KO = "2027-01-04T01:20Z"; d = season(KO, None); name = f"kickoff {KO}"
+clear = [R(P, "2027-01-03T19:30", x) for x in ("7 15 * 1,9-12 0", "41 16 * 1,9-12 0", "5 20 * 1,9-12 0", "41 15 * 1,9-12 0", "5 19 * 1,9-12 0")]; [x.update(at=at(t_), id=i) for i, (x, t_) in enumerate(zip(clear, ("2027-01-03T15:20", "2027-01-03T16:50", "2027-01-03T20:15", "2027-01-03T15:45", "2027-01-03T19:10")), 1)]
+def K(when, *runs, root=d, **k): s, no, said = T(Hub(list(clear) + list(runs), **k), when, root=root); return [x for x in s if x[0] == P], no, said
+ok("8. 86 minutes before: not yet; 84: started, under the kickoff's name; 21: still; 19 and after it: left alone", [K(w)[0] for w in ("2027-01-03T23:54", "2027-01-03T23:56", "2027-01-04T00:59", "2027-01-04T01:01", "2027-01-04T01:30")] == [[], [(P, name)], [(P, name)], [], []], [K(w)[0] for w in ("2027-01-03T23:54", "2027-01-03T23:56", "2027-01-04T00:59", "2027-01-04T01:01", "2027-01-04T01:30")])
+N = "2027-01-04T00:25"; ran = lambda when="2027-01-03T23:58", end="success", id=60, slot=name: R(P, when, slot, end=end, id=id)
+ok("8. once it has run, or while it runs, it isn't started again", K(N, ran())[0] == [] and K(N, ran(end=None))[0] == [])
+ok("8. one that failed is tried once more, and no more", K(N, ran(end="failure"))[0] == [(P, name)] and K(N, ran(end="failure"), ran("2027-01-04T00:20", "failure", 61))[0] == [])
+ok("8. one GitHub dropped from the queue is started again", K(N, ran(end="cancelled", id=7))[0] == [(P, name)])
+ok("8. another kickoff's run, or a late start of an old line, doesn't count for it", K(N, ran(slot="kickoff 2027-01-03T21:25Z"))[0] == [(P, name)] and K(N, ran(slot="", id=62) | {"event": "schedule"})[0] == [(P, name)])
+s, no, said = T(Hub(), "2027-01-04T00:10", root=d); ok("8. with a line of its own still open too, the kickoff goes first", [x for x in s if x[0] == P] == [(P, name)], s)
+for what, text in (("missing", ""), ("cut off", '{"cols": ["w"'), ("of another shape", '{"cols": [], "g": []}'), ("with a time that isn't one", '{"cols": ["ko"], "g": [["soon"]]}')):
+    b = season(text=text); [os.remove(os.path.join(b, "data", "venues.json"))] if what == "missing" else None; s, no, said = T(Hub(), "2027-01-03T16:55", root=b)
+    ok(f"8. a schedule file {what}: a note, and the job's own lines start as before", (P, "7 15 * 1,9-12 0") in s and not no and "can't read the kickoffs" in said, (s, no, said)); shutil.rmtree(b)
+ok("8. the job's first step lets a kickoff run through", clock.gate(Hub(clear), P, name, at(N), 99)[0] is True)
+ok("8. clock.yml fetches the schedule file", "            data/venues.json\n" in read("clock"))
+# the days of Dec 24 to 31 as they were, every start as late as GitHub's: how long before each kickoff did the projections begin?
+g8 = trial.Made(at("2026-12-24"), at("2026-12-31"), late, root=ROOT).play(); due8 = [k for k in bare_ if at("2026-12-24") <= k < at("2026-12-31")]; first = {k: [x for x in g8.all if x["job"] == P and x["slot"] == clock.before_kickoff(k)] for k in due8}
+mins = [round((k - v[0]["at"]).total_seconds() / 60) for k, v in first.items() if v]; ok(f"8. played on the made-up GitHub, {len(due8)} kickoffs: the projections began {min(mins or [0])} to {max(mins or [0])} minutes before each, once", len(due8) > 4 and len(mins) == len(due8) and min(mins) >= 20 and max(mins) <= 85 and all(len(v) == 1 for v in first.values()), {str(k): [str(x["at"]) for x in v] for k, v in first.items()})
+said = []; clock.kick_report(Hub([R(P, "2027-01-03T23:58", name, id=60)]), at("2027-01-01"), at("2027-01-05"), d, said.append); ok("8. the report says how long before it began", "82 minutes before (success)" in said[-1], said)
+said = []; clock.kick_report(Hub(), at("2027-01-01"), at("2027-01-05"), d, said.append); ok("8. and when it never did", "never started" in said[-1], said); shutil.rmtree(d)
+
 print(f"\n## The clock: {sum(res)} of {len(res)} passed")
 sys.exit(0 if all(res) else 1)
