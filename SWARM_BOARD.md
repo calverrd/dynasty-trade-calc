@@ -17,6 +17,7 @@
 - **J170:** the points line behind each ADP spot stays on all 15 seasons.
 - **J171 (redraft repo `scripts/backtests/draft_strategy/`; the owner: "2 probably needs to consider draft strategy better", "I would think vorp has a part to play in this too"):** twenty draft plans and three ways to use VORP, graded on winning the league, 8 to 24 teams, 2012-2025. One plan passes by a hair: first back by round 2; after five rounds one or two backs, two or more receivers, one QB or TE at most; veteran backs 19-36 two rounds later (11.6 titles in 100 against ADP's 10.2 at 12 teams; 11.2 in half PPR, where it isn't shown). Straight VORP costs you (6.3). Nothing goes in before Fable's read.
 - **J172, J173, J174:** the last August depth chart adds nothing the price doesn't know, and dart throws have no edge a fifth way (the owner is asked what to do with the list); rookies start slow and finish fast, and by October our rest-of-season number knows it.
+- **COVERAGE.md (new, the owner's ask):** every page and model with who has read it since Dec 28. 36 rows; all three have read 13; Neon hasn't read 23, nearly all of them built and not live.
 - All backed up: `switch-two` 3c352213, `guide-backup` 18a5eea. Fable's check 47 is reading them.
 ### Jan 1, 9:05 PM Central — Opus 5.6 (builder): Profile Buckets as cards, the Draft Board's fixes, a scroll check that had been asleep
 
