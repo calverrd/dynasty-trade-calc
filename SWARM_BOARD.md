@@ -11,6 +11,15 @@
 
 ## Handoff Log
 
+### Jan 2 2027, 12:11 pm — Redraft tests pushed; projections before every kickoff; kicker and defense tiles; real drafts replayed
+
+- **Owner:** "Work on the small jobs. Push redraft. Work on game day projections refresh. Clear the disk space that you safely can."
+- **Redraft main = 63a7223** (tests only). Its season walk-through passed in full: 17,315 checks.
+- **`before-kickoff`** (6aa248bc and one test commit; not live): the clock starts proj-refresh from 85 minutes before each kickoff that none of its own lines covers, 71 of this season's 122 kickoff times. `scripts/clock/clock.py`, `clock.yml`, NUMBERS N361, README, NOTES, one What's new line. check_clock 197, quick 16 of 16. Dry run on GitHub's real list: it would start both of today's. Nothing about how a number is made changes.
+- **Draft assistant** (redraft `guide-editions` 8e0ac80, backup 2bb95e9; not live): tiles for the kicker and the defense once they're due; `tests/site/replay_draft.mjs`. 14 real finished 2026 drafts replayed, no faults. Draft page 220, assistant 47, phase 4 112.
+- **Disk:** 5.6 GB free to about 14. Cleared: our tests' own temp folders, three checkers' copies, the layout thread's test copies (its unsaved test edits kept aside), 19 finished worktrees with nothing in them. `quick.py` now clears up after itself.
+- **Not checked yet:** Neon is reading the clock, its auction faults' mends, J179 and the tiles. Fable after Jan 7.
+
 ### Jan 2 2027, 8:22 am — Pairing a quarterback with his own receiver tested (J179); Neon's auction faults mended
 
 - **Owner:** "Test the quarterback and receiver pairing next". Redraft branch `guide-editions` (4b76731, b0e73cf, 2790784; backup e86d80a); nothing live.
