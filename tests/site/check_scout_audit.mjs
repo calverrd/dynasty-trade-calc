@@ -236,6 +236,10 @@ for (const width of [1280, 390]) {
   ok(`${width}: SC-D2 expected 8 or more: still BUY, with Offer`, ['at8', 'buy'].every(k => d[k].call === 'BUY' && d[k].tag === 'BUY' && d[k].offer && d[k].n === 1), ds);
   ok(`${width}: SC-D3 a newest game that fell off is WAIT A GAME, and the report's own HOLD wins`, d.off.call === 'WAIT A GAME' && d.hold.call === 'HOLD', ds);
   ok(`${width}: SC-D4 the player card says the same`, d.small.badge[0] === 'ROLE RISER · BUY' && d.old.badge[0] === 'ROLE RISER · BUY' && d.at8.badge[0] === 'ROLE RISER · BUY', ds);
+  // (Jan 2 2027, Gemini) six weeks after an edition its calls are over: here too, not only on the player card
+  const old = await ev(page, `(() => { const e = SCOUT_RPT.ed, b = e.built, see = k => { const c = document.querySelector('[data-bscard="' + k + '"]'); return [c.querySelectorAll('[data-player]').length, c.textContent.replace(/\\s+/g, ' ')]; }, ks = ['buy', 'cold', 'hot'];
+    st.scoutView = 'all'; renderBuySell(); const now = ks.map(see); e.built = new Date(Date.now() - 43 * 864e5).toISOString(); renderBuySell(); const then = ks.map(see); e.built = b; renderBuySell(); return { now, then, back: ks.map(see) }; })()`);
+  ok(`${width}: an edition more than six weeks old calls nobody, and says why`, old.now.some(x => x[0] > 0) && old.then.every(x => x[0] === 0 && /more than six weeks old/.test(x[1])) && JSON.stringify(old.back) === JSON.stringify(old.now), JSON.stringify(old.then).slice(0, 300));
   ok(`${width}: no page errors`, !errs.filter(e => !/tailwind is not defined/.test(e)).length, errs.join(' | '));
   await page.close();
 }

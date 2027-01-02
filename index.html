@@ -6653,7 +6653,7 @@
         rw.dn = dn;   // (R43 raw) players received minus sent
         if (dn !== 0 && Math.abs(depthC) >= 0.3) {
           const c = dn < 0 ? depthC : -depthC;
-          add(c, `${depthC > 0 ? 'Shallow' : 'Deep'} league (${nTeams} teams × ${startN} starters): ${dn < 0 ? (depthC > 0 ? 'consolidating into fewer, better players pays here' : 'consolidating gives up depth that wins weeks here') : (depthC > 0 ? 'extra pieces are easy to replace here' : 'extra starters have real value here')}.`, 'depth');
+          add(c, `${depthC > 0 ? 'Shallow' : 'Deep'} league (${nTeams} teams × ${startN} starters): ${!inPl.length ? (depthC > 0 ? 'a player sent for picks is easier to replace here' : 'a player sent for picks is harder to replace here') : !outPl.length ? (depthC > 0 ? 'a player like the one you get is easier to find here' : 'another starter has real value here') : dn < 0 ? (depthC > 0 ? 'consolidating into fewer, better players pays here' : 'consolidating gives up depth that wins weeks here') : (depthC > 0 ? 'extra pieces are easy to replace here' : 'extra starters have real value here')}.`, 'depth');
         }
         const f = fut[x];
         // the 2-year edge is squeezed together with today's value (same fair-range rule), so an extra piece you
@@ -6863,7 +6863,7 @@
         const cell = (lbl, big, cls, sub, tip) => `<div class="rounded-lg border border-[#e3e6eb] dark:border-[#2a3039] bg-[#f6f7f9] dark:bg-[#0f1216] px-2.5 py-1.5 min-w-0" title="${esc(tip)}"><div class="text-[10px] uppercase tracking-wider font-bold text-[#5d6672] dark:text-[#98a2ae]">${lbl}</div><div class="text-sm font-extrabold tabular-nums ${cls}">${big}</div><div class="text-[10px] leading-snug text-[#5d6672] dark:text-[#98a2ae]">${sub}</div></div>`;
         const cells = [
           // (Dec 19, owner) the big number is the edge in 2 years; the change from today is the small number beside it
-          cell('Hold', `${pc(v + fut[x])} <span class="text-[11px] font-bold ${tone(fut[x], 3)}" data-holdchg>${pc(fut[x])}</span>`, tone(v + fut[x], st.fair + 1e-9), `edge in 2 years · ${pc(v)} today, ${pc(fut[x])} change · value age curves${window.modelFacts ? ` · in simulated player trades like this, ahead about ${holdHitOdds(v + fut[x], dH)}% after 2 years` : ''}`, "The edge in 2 years: the same trade on 2-year values. The small number is the change from today: a minus means the edge shrinks, not that this side loses value outright. Players age on the position's curve; later picks move toward the next draft. Similar trades: one curve fit on 90,000 simulated player-for-player trades on 2020–24 values (hold_read/hold_hit_fit.py), giving the share where this side\'s value was ahead two years later for this 2-year edge (capped at ±45%) and Hit read (capped at ±0.5 expected hits), rounded to the nearest 5. Seasons differ by up to 8 points. Picks weren\'t in the simulation, though the Hit read here counts any pick that carries odds."),
+          cell('Hold', `${pc(clamp(v + fut[x], -100, 100))} <span class="text-[11px] font-bold ${tone(fut[x], 3)}" data-holdchg>${pc(fut[x])}</span>`, tone(v + fut[x], st.fair + 1e-9), `edge in 2 years · ${pc(v)} today, ${pc(fut[x])} change · value age curves${window.modelFacts ? ` · in simulated player trades like this, ahead about ${holdHitOdds(v + fut[x], dH)}% after 2 years` : ''}`, "The edge in 2 years: the same trade on 2-year values. The small number is the change from today: a minus means the edge shrinks, not that this side loses value outright. Players age on the position's curve; later picks move toward the next draft. Similar trades: one curve fit on 90,000 simulated player-for-player trades on 2020–24 values (hold_read/hold_hit_fit.py), giving the share where this side\'s value was ahead two years later for this 2-year edge (capped at ±45%) and Hit read (capped at ±0.5 expected hits), rounded to the nearest 5. Seasons differ by up to 8 points. Picks weren\'t in the simulation, though the Hit read here counts any pick that carries odds."),
           cell('Hit', sIn.yN || sOut.yN ? `${z(dH, 0.05) >= 0 ? '+' : '−'}${Math.abs(z(dH, 0.05)).toFixed(1)}` : '—', sIn.yN || sOut.yN ? tone(dH, 0.3) : 'text-[#5d6672] dark:text-[#98a2ae]', sIn.yN || sOut.yN ? `expected hits · get ${sIn.yHits.toFixed(1)}, give ${sOut.yHits.toFixed(1)}` : window.modelFacts ? 'no young players or picks in the deal' : 'not counted: part of this page didn’t load', 'Who gets more likely starters: expected hits = hit odds added up for Years 0–3 players and rookie picks received, minus those sent (the Model read below). Veterans are not in this number.')];
         // the card's own formatted strings, so the prompt can't round differently from the strip
         aiReads = { x, hold: pc(v + fut[x]), chg: pc(fut[x]), holdOdds: window.modelFacts ? holdHitOdds(v + fut[x], dH) : null, hit: sIn.yN || sOut.yN ? `get ${sIn.yHits.toFixed(1)}, give ${sOut.yHits.toFixed(1)}` : null, season: nowP[x] != null ? pc(nowP[x]) : null, stale: stale.slice() };
@@ -6884,7 +6884,7 @@
           let ask = null, any = null;
           for (const id of theirs) { const r = cardRead(key[mine], key[o], list[mine], [...list[o], { id, via: '' }]); if (!yes(r)) continue; if (!any) any = [id, r]; if (r.them !== 'Pass') { ask = [id, r]; break; } }
           const got = ask || any, both = consVal[mine].maj === 'lose' ? ' Both value sources have you losing.' : '';
-          tip = !got ? `${both} No single pick they own makes it a yes for you. Ask for a player, or use the balance suggestions above.`
+          tip = !got ? `${both} No single pick they own makes it a yes for you. Ask for a player, or use the balance suggestions below.`
             : `${both} The cheapest pick they own that makes it a ${got[1].me} for you${ask ? ' and not a Pass for them' : ''}: <button type="button" data-flipadd="${got[0]}" data-flipside="${o}" data-flipto="${got[1].me}"${ask ? '' : ' data-flippass="1"'} class="ml-1 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-purple-500/12 hover:bg-purple-500/20 text-purple-700 dark:text-purple-300 cursor-pointer" title="Each pick they own was put into this trade and read by this card, cheapest first">+ Ask for ${esc(P[got[0]].name)} (${fmt(V[got[0]])})</button>${ask ? '' : ' Their side then reads as a Pass.'}`;
         }
         if (tip) youLine = `<div class="take-you text-xs"><strong>For you (${esc(nm[mine])}):</strong> ${c}.${tip}</div>`;   // (Dec 31) with nothing to add, the call isn't said a second time
@@ -7121,7 +7121,7 @@
         }
       } else {
         const winners = new Set(valid.map(r => r.winner || 'fair'));
-        banner = winners.size > 1
+        banner = !winners.size ? '' : winners.size > 1
           ? `<div class="px-3 py-2 rounded-lg bg-amber-500/12 border border-amber-500/30 text-amber-800 dark:text-amber-200 text-xs font-bold">Sources disagree on this trade — check each before deciding.</div>`
           : `<div class="px-3 py-2 rounded-lg bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039] text-xs font-bold">All value sources agree. (Pick your team on Side A or B to get a “you lose” warning.)</div>`;
       }
@@ -10101,7 +10101,7 @@
       try { winPick = localStorage.getItem(`dtc_bswin_${activeLeague.id}`) || 'auto'; } catch (e) { /* storage off */ }
       if (!['contender', 'rebuild'].includes(winPick)) winPick = 'auto';   // the pills' own choices
       const myArch = winPick === 'auto' ? autoArch : winPick;
-      const R = SCOUT_RPT && SCOUT_RPT.ed, ART = SCOUT_RPT && SCOUT_RPT.art, G = (R && R.graded) || {}, VG = G.value && G.value.unit === 'ktc' ? G.value : null;   // (Dec 10) KTC-scale record only
+      const OLD = !!SCOUT_RPT && !rptCurrent(SCOUT_RPT.ed), R = SCOUT_RPT && !OLD ? SCOUT_RPT.ed : null, ART = SCOUT_RPT && SCOUT_RPT.art, G = (SCOUT_RPT && SCOUT_RPT.ed.graded) || {}, VG = G.value && G.value.unit === 'ktc' ? G.value : null;   // (Dec 10) KTC-scale record only
       const notes = (ART && ART.notes) || {};
       const byName = (n, pos) => P.find(q => q && !q.pick && !q.alt && q.pos === pos && normName(q.name) === normName(n)) || P.find(q => q && !q.pick && !q.alt && q.pos === pos && aliasKey(q.name) === aliasKey(n)) || null;
       // which rows a card shows: buys from other rosters + free agents and sells / holds from yours (suggested), or a filter
@@ -10161,7 +10161,7 @@
           </div>`;
       };
       const rptWk = R ? `Weekly Report, Week ${R.recap}` : 'Weekly Report';
-      const notYet = R ? '' : SCOUT_RPT_ERR ? 'The Weekly Report didn\'t load. Try reloading the page.' : 'Loading the Weekly Report…';
+      const notYet = R ? '' : OLD ? `The last Weekly Report (Week ${SCOUT_RPT.ed.recap}) is more than six weeks old, so its calls have run out. New ones come with the next report.` : SCOUT_RPT_ERR ? 'The Weekly Report didn\'t load. Try reloading the page.' : 'Loading the Weekly Report…';
       // a riser's tag: riserCall (S-02), the same call the player card shows
       const riserInj = m => { const q = byName(m.n, m.pos); return q ? String(injNow(q) || '') : ''; };
       const riserTag = m => riserCall(m, byName(m.n, m.pos));
@@ -10250,7 +10250,7 @@
       young.sort((a, b) => Math.abs(b.d) - Math.abs(a.d));
       card('young', 'Young players · live odds', 'info', 'information, not a call',
         `This week's biggest moves in the ${TWO ? 'live hit odds' : mf('rookie.name')} (rookies over their last 4 games; Year 2 and 3 players since their rookie year). The market prices these odds about right (2020–25 test), and a rising line doesn't predict more than the odds already say, so read them as information, not a buy or sell. The Rookies tab has every rookie's odds.`,
-        young.map(x => rowHtml(x.p, x.o, x.txt, x.sub, '', 'INFO', 'young')), notYet || 'No big odds moves this week.', TWO ? 'live hit odds' : `${mf('rookie.yr')} model`,
+        young.map(x => rowHtml(x.p, x.o, x.txt, x.sub, '', 'INFO', 'young')), (OLD ? '' : notYet) || 'No big odds moves this week.', TWO ? 'live hit odds' : `${mf('rookie.yr')} model`,
         `This week's biggest ${TWO ? 'moves in the live hit odds' : `${mf('rookie.name')} moves`}. The market prices these odds about right, so read them as information, not a call.`);
       const order = (myArch === 'rebuild' ? ['age', 'rgate', 'buy', 'cold', 'next', 'hot', 'young'] : myArch === 'contender' ? ['cbuy', 'next', 'buy', 'csell', 'cold', 'hot', 'age', 'young'] : ['buy', 'next', 'cold', 'hot', 'age', 'young']).filter(k => cards[k]);
       if (cards.next && !nextN) order.push(...order.splice(order.indexOf('next'), 1)); // nobody to add this week: that card goes last
@@ -10274,7 +10274,7 @@
       if (NL) {
         const all0 = list => (list || []).map(r => { const n = Array.isArray(r) ? r[0] : r.n, pos = Array.isArray(r) ? r[1] : r.pos, p = byName(n, pos); return p && (V[p.id] || 0) > 0 ? { p, o: OWN[p.id], r } : null; }).filter(Boolean);
         const ups = R ? all0(R.up).filter(x => x.o !== ME) : [];   // (S-02) BUY = the riser's own tag
-        Object.assign(SC_NL, { rpt: !!R, buy: ups.filter(x => riserTag(x.r) === 'BUY').length, wait: ups.filter(x => riserTag(x.r) !== 'BUY').length,
+        Object.assign(SC_NL, { rpt: !!SCOUT_RPT, buy: ups.filter(x => riserTag(x.r) === 'BUY').length, wait: ups.filter(x => riserTag(x.r) !== 'BUY').length,
           cold: R ? all0(R.cold).filter(x => x.o === ME).length : 0, hot: R ? all0(R.hot).filter(x => x.o === ME).length : 0,
           age: synced ? P.filter(p => p && !p.pick && OWN[p.id] === ME && (sellInfo(p) || {}).flag).length : 0,
           now: cBuys.filter(q => OWN[q.id] !== ME).length, tag: cSells.concat(rGate).filter(q => OWN[q.id] === ME && !(sellInfo(q) || {}).flag && !(ALSO[q.id] || []).some(a => a.key === 'cold')).length });   // a man on two sell lists counts once
@@ -11745,7 +11745,8 @@
       const pd = playoffData(), state = pd?.state, wk = Number(state?.week) || 0, regEnd = pd?.regEnd || 14;
       const inSeason = state ? state.season_type === 'regular' && wk >= 1 && wk <= regEnd : null;
       const lineupTxt = inSeason === false ? 'makes your starting lineup stronger for next season'
-        : inSeason && wk >= 9 ? 'helps your starting lineup for the stretch run' : 'gives you an immediate weekly lineup upgrade';
+        : inSeason == null ? 'makes your starting lineup stronger'   // the league's year isn't known (renewed, not read yet): no "immediate"
+        : wk >= 9 ? 'helps your starting lineup for the stretch run' : 'gives you an immediate weekly lineup upgrade';
       const posTxt = ups.length ? (ups.length >= 2 && ups[1][1] >= 2 ? `gives your ${ups[0][0]} and ${ups[1][0]} rooms a real boost`
         : ups[0][1] >= 2 ? `gives your ${ups[0][0]} room a real boost` : `adds starting depth at ${ups[0][0]}`) : '';
       const futureTxt = pickIn && younger ? 'gives you younger upside and future draft capital to build around'
@@ -11761,7 +11762,7 @@
         const pl = later.filter(id => !P[id]?.pick).map(lastName), pk = later.filter(id => P[id]?.pick).length;
         const bits = [...pl, ...(pk ? [pk === 1 ? 'a future pick' : 'future picks'] : [])];
         closer = `while I'm willing to wait on ${bits.length <= 2 ? pitchList(bits) : 'the future pieces'}`;
-      } else if (myNowGain > 0) closer = 'while filling a spot I need right now';
+      } else if (myNowGain > 0) closer = inSeason ? 'while filling a spot I need right now' : 'while filling a spot I need';
       // two perks at most; one if the first already has an "and" in it, and never two "gives ..." in a row
       let two = perks.slice(0, perks[0] && perks[0].includes(' and ') ? 1 : 2);
       if (two.length === 2 && two[0].split(' ')[0] === two[1].split(' ')[0]) two[1] = two[1].replace(/^gives your (\w+(?: and \w+)?) rooms? a real boost$/, (m, r) => `boosts your ${r} ${r.includes(' and ') ? 'rooms' : 'room'}`).replace(/^gives you an immediate weekly lineup upgrade$/, 'upgrades your weekly lineup right away').replace(/^gives you (.*)$/, 'adds $1');
