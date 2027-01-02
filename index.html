@@ -9399,7 +9399,7 @@
       else {
         const t = T[me], TW = W.on ? mypTeamWeek(me, KD, sc, W.wk) : null, sids = (t.sids || []).map(String), set = TW ? TW.set : [], off = TW ? TW.off : new Set(t.offSids || []), taxi = t.taxi || new Set();
         const G = new Map(); if (W.on) (SCHED.data || []).filter(g => Number(g.week) === W.wk && !/^cancell?ed$/.test(g.status || '')).forEach(g => { G.set(teamKey(g.home), `vs ${teamKey(g.away)}`); G.set(teamKey(g.away), `at ${teamKey(g.home)}`); });
-        const rosV = new Map(); if (many) CS_POS.forEach(p => D.rows[p].forEach(r => rosV.set(p === 'DST' ? `D:${r.tm}` : r.sid, weeks.reduce((a, w) => a + (r.by[w] || 0), 0))));
+        const rosV = new Map(); if (many) CS_POS.forEach(p => D.rows[p].filter(r => r.inRos).forEach(r => rosV.set(p === 'DST' ? `D:${r.tm}` : r.sid, weeks.reduce((a, w) => a + (r.by[w] || 0), 0))));
         const M = TW ? TW.M : new Map(sids.map(s => [s, { ...mypMan(s, () => null, sc), v: mypVal(s) }])); M.forEach((r, s) => { r.val = mypVal(s); r.ros = rosV.get(r.pos === 'DEF' ? `D:${r.tm}` : s); });
         const cur = TW ? TW.cur : null, best = TW ? TW.L : mypBest(slots, sids.filter(s => !off.has(s)).map(s => M.get(s))), inBest = new Set(best.filter(x => x.r).map(x => x.r.sid));
         slots.forEach((s, i) => { if (!mypHas(s) && cur && cur[i]) { best[i].r = cur[i]; best[i].as = true; inBest.add(cur[i].sid); } });   // a defender stays as he's set
@@ -9482,9 +9482,9 @@
     function rosLoad() {
       if (ROSP.doc || ROSP.loading || ROSP.err) return;
       ROSP.loading = true;
-      // (Jan 1 2027, owner: yes to the experts' rest-of-season ranks, "but keep them private in the repo") the file has our own number only, with the ranks heard; no rank is in it
+      // (Jan 1 2027, owner: yes to the experts' rest-of-season ranks, "but keep them private in the repo") the file has our own number only, with the ranks heard; no rank is in it. through: the last week finished for every team. statsThroughWeek goes up with Thursday's game, and a file a week old then passed for a fresh one
       fetch('./redraft/data/projections_ros.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null)
-        .then(j => { ROSP.loading = false; if (j && j.players && Array.isArray(j.stats) && j.returns && Array.isArray(j.returns.out)) ROSP.doc = { season: j.season, through: j.statsThroughWeek, stats: j.stats, inj: j.returns, players: j.players }; else ROSP.err = true; csRedraw(); fitRedraw(); mypRedraw(); pmnRedraw(); firstsRedraw(); });
+        .then(j => { ROSP.loading = false; if (j && j.players && Array.isArray(j.stats) && j.returns && Array.isArray(j.returns.out)) ROSP.doc = { season: j.season, through: Math.min(...[j.asofWeek, j.statsThroughWeek].map(Number).filter(w => w > 0)), stats: j.stats, inj: j.returns, players: j.players }; else ROSP.err = true; csRedraw(); fitRedraw(); mypRedraw(); pmnRedraw(); firstsRedraw(); });
     }
     const csOpen = () => CS.on && st.tab === 'scout' && (document.getElementById('view-scout') || { dataset: {} }).dataset.scsub === 'waivers';
     function csRedraw(focus) { if (csOpen()) try { renderCheat(focus); } catch (e) { console.error(e); } }
@@ -9569,7 +9569,7 @@
         const pid0 = SLEEPER_TO_PID.get(sid), pid = pid0 != null && P[pid0] ? pid0 : null, tm0 = teamKey((s && s.team) || (known ? k.tm : r ? r.team : '')).replace(/^FA$/, '');
         const gone = !!r && !tm0, tm = gone ? teamKey(r.team) : tm0;      // no NFL team has him: the file still counts on his old job, so he keeps CS_NO_TEAM of it, over the games his old team has left
         // (Dec 22) x.was: Sleeper's own tag where Projections sets it aside because he has a return date for this game (injLeft). The sheet has its own rule for an old tag
-        const tag = (s ? x && (x.inj || x.was) : pid != null ? injNow(P[pid]) : '') || '', out = INJ_OUT_WK.test(tag), wkTag = /^(Out|Doubtful)/i.test(tag), here = game.has(`${tm}|${w1}`);
+        const tag = (s ? x && (x.inj || x.was) : injNow(pid != null ? P[pid] : { sid })) || '', out = INJ_OUT_WK.test(tag), wkTag = /^(Out|Doubtful)/i.test(tag), here = game.has(`${tm}|${w1}`);
         // past: a game tag about a game he has already missed, last week's or, once his team has played or is on its bye, this week's
         // may be back this week with a tag on: last week's Out or Doubtful, or on IR and Sleeper projects him (over a point). About half of them play (the site's logs), so
         // half his projection until the new reports are in. Ruled out this week, or on IR: 0
@@ -9641,7 +9641,7 @@
       const wEnd = leagueChampWeek().end, wNow = activeWeekNow(), over = owners.length > 0 && wEnd < 18 && Number(PROJ.doc.week) >= wEnd && wNow <= 18
         ? `Season over: ${esc(activeLeague.name || 'your league')}'s last week was Week ${wEnd}.${wNow > wEnd ? ` Stats → Projections still has the NFL's Week ${wNow}.` : ''}` : 'Season over. The cheat sheet is back with next season\'s Week 1 projections.';
       if (pickupsOver()) return say(over);
-      rosLoad(); muEnsureNames();
+      rosLoad(); muEnsureNames(); if (!DC.data) dcLoad();      // Questionable, and a man on a bye: only the depth-chart file has their tags
       if (ROSP.loading) return say('Loading the rest-of-season projections…');
       const D = csData(); if (!D) return say(over);
       if (CS.vs !== 'free' && (!T[CS.vs] || CS.vs === ME || !owners.includes(CS.vs))) CS.vs = 'free';
@@ -10696,7 +10696,7 @@
         renderDepthCharts();
         if (st.tab === 'scout') { try { renderInjuryAlert(); } catch (e) {} try { renderBuySell(); } catch (e) { console.error(e); } }   // Next man up reads the charts
         if (st.tab === 'stats' && STV.sub === 'stream') { try { renderStream(); } catch (e) {} }   // Schedule Edge: QB starters, injury tags
-        pmnLate(); mypRedraw();   // his injury status
+        pmnLate(); mypRedraw(); csRedraw();   // his injury status
       }).catch(() => { DC.loading = false; DC.err = 'missing'; DC.errAt = Date.now(); renderDepthCharts(); try { scStrip(); if (st.tab === 'scout') renderBuySell(); } catch (e) { /* not on screen */ } setTimeout(() => { if (!DC.data && st.tab === 'scout') renderDepthCharts(); }, 61000); });
     }
     function renderDepthCharts() {
