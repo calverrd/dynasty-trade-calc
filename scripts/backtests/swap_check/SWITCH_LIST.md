@@ -148,7 +148,7 @@ Also: Prospects 2.0 had no refresh job until Dec 31 (`prospects_v3/refresh_board
 | `model-facts.js` | Names the files behind each set | The `use` line: the switch itself |
 | `rookies-beta.html` | Rookies 2.0 | Becomes the Rookies tab; names the old files only in its words on the other odds |
 | `report.html` | The Weekly Report's page | Follows: loads the set in use |
-| `draft-board.html` | Draft Board: tier, hit %, two sorts, tier runout; the board rank everyone shares | Built on `board-two`: 2.0 for the class (see there). The board rank stays. **When `board-two` merges, `readers.py` fails on this file: its `predraft-b2s.json` reader is gone. Edit the row then** |
+| `draft-board.html` | Draft Board: tier, hit %, two sorts, tier runout; the board rank everyone shares | Built on `board-two`: 2.0 for the class (see there). The list as cards or rows with both odds is on `board-look` (Jan 1 2027): merge it into the switch once Fable has read it. The board rank stays. **When `board-two` merges, `readers.py` fails on this file: its `predraft-b2s.json` reader is gone. Edit the row then** |
 | `draft-board.html` · men who have played | Hit % of a man with 2+ NFL games (the hub's Year 2-3 odds), printed beside one fixed mark (`HIT_MARK`, backs 15+) | The hub sends 2.0 odds then, so the mark has to come with each number (backs 14+), and the note under the list ("Year 2-3 odds ... one season at the mark (RB 15+)") changes with it |
 | `draft-board.html` · the pick bars' key | "RB 15+", "one season being enough", "2015-23 classes" beside the bars from the pick-odds table | The words of the `--two` table, in the same commit: gap 3 |
 
