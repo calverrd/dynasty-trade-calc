@@ -1,0 +1,13 @@
+stamp: plan guide_points_window/PLAN.md sha256 7d6f804f89c9, commit 873d5979 at 2027-01-01T21:09:30-06:00; script sha256 bf78ef1c7854; run started 2027-01-01T21:09:31-06:00
+J170. 1694 player seasons, top 200 by ADP, 2017-2026, results Weeks 1-15, full PPR; each season from earlier ones only
+  all seasons from 2012    typical miss 2.324 points a week, squared 9.064
+  the last 5               typical miss 2.337 points a week, squared 9.071
+  the last 3               typical miss 2.341 points a week, squared 8.981
+  the last 8               typical miss 2.324 points a week, squared 9.005
+  the last 5 against all: squared miss smaller by -0.008 [95% -0.156, +0.141], better in 6 of 10 | 2017 +0.00 2018 -0.01 2019 +0.15 2020 +0.01 2021 +0.04 2022 +0.14 2023 -0.52 2024 +0.08 2025 -0.17 2026 +0.21
+  the last 3 against all: squared miss smaller by +0.085 [95% -0.124, +0.294], better in 7 of 10 | 2017 +0.26 2018 -0.06 2019 +0.40 2020 -0.00 2021 +0.16 2022 +0.10 2023 -0.66 2024 +0.15 2025 +0.26 2026 +0.23
+  the last 8 against all: squared miss smaller by +0.060 [95% -0.029, +0.149], better in 5 of 10 | 2017 +0.00 2018 +0.00 2019 +0.00 2020 +0.00 2021 +0.04 2022 +0.05 2023 -0.10 2024 +0.36 2025 +0.10 2026 +0.15
+  all: results less the line since 2022, points a week: QB -0.06 (111 men), RB +0.50 (271 men), WR -0.50 (337 men), TE -0.21 (111 men)
+  last 5: results less the line since 2022, points a week: QB -0.57 (111 men), RB +0.06 (271 men), WR -0.55 (337 men), TE -0.05 (111 men)
+  half PPR, the last 5 against all: +0.007 [95% -0.128, +0.142], better in 7 of 10
+THE RULE: not shown better; the line stays on all seasons from 2012

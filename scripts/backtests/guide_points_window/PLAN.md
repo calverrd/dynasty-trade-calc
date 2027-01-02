@@ -20,3 +20,9 @@ Printed beside it, deciding nothing: the last three and the last eight; half PPR
 2020's ADP comes from another source than 2021's on. The result can say "can't tell", and then the longer line stays.
 
 **Before the run.** The self-test uses made-up results only: a jump of 3 points a week from 2020 on is found; results that never changed leave all seasons ahead or level.
+
+## Result (one run, Jan 1 2027; `out/lab.txt`)
+
+**Not shown better: the line stays on all seasons from 2012.** 1,694 player seasons, 2017-2026, each season from earlier ones only. All seasons miss by 2.32 points a week on average, the last five by 2.34. By squared miss
+the last five are level (-0.008 [95% -0.156, +0.141], better in 6 of 10). The last three (+0.085 [-0.124, +0.294]) and the last eight (+0.060 [-0.029, +0.149]) lean the other way without showing it; they decide nothing.
+Since 2022 the line has been half a point low for backs and half a point high for receivers; the last five seasons mend the backs, not the receivers. (The plan said one man is off by 4 to 5 points whatever the line says; it is 2.3.)
