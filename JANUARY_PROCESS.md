@@ -666,3 +666,5 @@ too, and the switch stays as a way back until Week 18 is over. The page tells vi
 5. **Not part of it:** Glass is its own switch, off by default. Whether it stays is the owner's call; nothing is decided.
 6. No number may change: the same pages, text and values before and after, checked as in the build.
 7. **It touches every page,** so every row in NOTES "Audit status" needs Gemini's pass again (CLAUDE.md rule 7). Plan Neon's usage for it.
+8. **The old layout shows for about a second on a phone before the new one is drawn** (Jan 1 2027, the live page on a pretend phone: 402 wide, 4G, processor 4 times slower). Words are on the screen at 1.3 seconds, the new bars push the page down at about 2.2, and the page is whole at about 3. The
+   movement is 0.28 by the browser's own count, where 0.1 or less is called good. Keep the page blank, or draw the new bars from the start, until the layout is ready, with a limit so it can't stay blank if tidy.js fails (point 4). Measure it again after.

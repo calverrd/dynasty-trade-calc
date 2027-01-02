@@ -11,6 +11,11 @@
 
 ## Handoff Log
 
+### Jan 1 2027, 10:45 pm — the live draft helper's auction card, and how fast the site opens on a phone
+
+- **Auctions have the helper's card too** (redraft repo 26fd13a, backup a435b1f; not live): money, spots and highest legal bid, how many teams can bid more, spots to fill, and the three dearest left at each position with today's price. Tests: draft page 142, assistant 28, shell 254, engines 86, league reading 221.
+- **Speed, the live pages on a pretend phone (4G, processor 4 times slower, no league, middle of 3 runs; 2 for redraft):** dynasty 1.3 seconds to the first words, about 3 to a whole page, 1.3 MB; on a second visit 0.5 and 2.2. Redraft's first page about 1.2. Fine for now. The old layout flashes for about a second first: JANUARY_PROCESS section 19, point 8.
+- Changed here: JANUARY_PROCESS.md, WAITING.md, COVERAGE.md.
 ### Jan 1 2027, 10:39 pm — the live draft helper (snake drafts), and the guide's honest shares
 
 - **The live draft helper (owner's ask): built, not live.** Redraft repo `guide-editions` 4b7c56d. It starts from ADP: the three best left at each position, the chance each is there at the next two picks, what waiting costs, the spots still to fill. Targets and Avoids are tags. Reads Sleeper every 3 seconds and ESPN every 5 during a draft; picks can be marked by hand.

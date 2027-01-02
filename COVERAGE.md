@@ -32,7 +32,7 @@ how good a number is: that is ACCURACY.md.
 | Real Trades, How it works | yes | partly | *older* | Neon, one short read each after the switch |
 | Past seasons put right, the second stats source (waiting) | yes | Dec 31, ready | not yet | Neon |
 | Draft guide (waiting) | yes | Dec 30 and 31; Jan 1: not yet, nine sentences and the squares' ends | not yet | the sentences are mended (Jan 1, late); Fable on them, then Neon; the squares' ends at the spring refit |
-| The Draft tab with the live helper, snake drafts (waiting) | yes | not yet | not yet | both, and a real practice draft on each site |
+| The Draft tab with the live helper, snake drafts and auctions (waiting) | yes | not yet | not yet | both, and a real practice draft on each site |
 | Keeper and auction pages (waiting) | yes | Jan 1, ready | not yet | Neon |
 | The two sites as one (waiting) | yes | Jan 1, ready | not yet | Neon, on the real move |
 
