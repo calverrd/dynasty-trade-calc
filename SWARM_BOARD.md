@@ -11,6 +11,11 @@
 
 ## Handoff Log
 
+### Jan 2 2027, 5:43 am — live: Schedule Edge's week buttons (5a905ab7)
+
+- The owner typed `push`. `close-calls` with main merged in went to `main`: index.html (the week buttons), NOTES.md, check_matchups.mjs, check_se_week.mjs, check_site.mjs. The public page matches the file.
+- Before it: quick checks 16 of 16, week buttons 53, edge 54, roster 69, K/DST 50, shorter 95, matchups 195, site all passed. Fable's read: check 48. Gemini's confirmation still owed.
+- Nothing else waits for the next dynasty `push`. WAITING.md: row moved to Done.
 ### Jan 2 2027, 1:59 am — check 50 (Fable): the draft helper's mends hold
 
 - Its odds played out again with Fable's own code in ten cases: within 2.1 points. Three small points taken (redraft 88320bf): keepers don't hide a restarted draft, a short first name matches on the same team, the words in two views. Left: the Odds view's speed on a phone, in July.
