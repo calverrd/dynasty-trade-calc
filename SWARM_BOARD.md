@@ -11,6 +11,16 @@
 
 ## Handoff Log
 
+### Jan 1, 9:05 PM Central — Opus 5.6 (builder): Profile Buckets as cards, the Draft Board's fixes, a scroll check that had been asleep
+
+- **Profile Buckets: a card for each tier** (`bucket-cards` c0b950d2 on `switch-two`, held for the switch). The owner, from a drawing: "Your new profile bucket mock up looks way better. Go with that." "9 of 21 hit", six marks in the one colour scale, this year's players by name; a tap opens the other six marks, the three best and the newer classes. Gone: Compact, the second search box, the small bar, the year chips. No number is new. check_buckets 85 (was 71): part 18 works out every card again from the files on both sets of numbers. Fable's check 46: two things to fix first (backs without odds were counted; words left selected stopped every card's button) and ten small ones; eleven taken (08331d7c).
+- **The Draft Board's list** (`board-look` 544fd45e): Fable's check 45 said ready with fourteen points; all are in. A quarterback's row shows his card's points; an order the old page saved by itself doesn't keep the draft list away; a pick that comes in no longer moves the man being read. N356. Fable's check 46: ready; two small points taken (edd78722). check_draft_list 46 (was 36).
+- **Schedule Edge and the site test** (`close-calls` fae9c17d, for any next push; merged into `switch-two` fe42f3b1): the week buttons late in the year; check_site had read a hidden box to see whether the styles were in, so its two looks for sideways scroll had been skipped since Dec 30. They run again and find nothing; a page planted too wide fails both.
+- **tidy-frames.css** (shared with the layout work): on `bucket-cards` two rules for the old table are gone and one selector is shorter.
+- Seven finished T3 worktrees removed on the owner's word; nine stay (changes or commits not on GitHub).
+- **Both are joined into `switch-two`.** Tests there: check_draft_list 46, check_buckets 85, check_draft_board 46, check_frames 49, check_shorter 96, the numbers-in-one-place pages 7 and 10, draft night's rows 21.
+- **The draft guide (redraft repo, `guide-backup` aa6eb0c):** three squares for a man's odds in place of a bar, deeper colours for better calls, "busts" for "flops", and one line both ways: beats and busts are 2+ points a week over or under his ADP's usual points. Targets beat it by 2+ in 82 of 245 and busted in 39; Avoids 36 and 81 of 244 (2016-2026, each season from earlier ones).
+- Next: the signals behind the Targets and Avoids picked again for each season without it (J169, `guide_pick_again/` on `switch-two`), since the eleven were chosen with every season in view.
 ### Jan 1, 6:59 PM — Opus 5.6 (builder): projections from the ground up, the Draft Board's list as cards or rows
 
 - **Projections built step by step** (plays, shares, yards, touchdowns), the owner's ask. All on `switch-two`, nothing on the site changes:

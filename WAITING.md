@@ -22,7 +22,7 @@ One list of everything that is finished (or nearly) and not on the live site, so
 | The daily check of our stats against a second source | `second-source`, not in `switch-two` yet | with or after the row above, never before |
 | Injury fill-ins ranked by this week's projection (4.41 points a game against 3.74 by usage) | `scout-rank`, **not in `switch-two` yet** | one check on 2026's logged free agents (JANUARY_PROCESS section 8): then it ships or it's dropped |
 | One NFL schedule per season, the last of it. The part that mattered (the page asking Sleeper for two schedules in turn, without end, in Week 1) has been live since Dec 30 (a9da9566): this list had it wrong on Jan 1. Left: seven readers that took whichever schedule came last now name their season | `switch-two` | the switch |
-| A test that reads "Close calls:" too | `close-calls` | any next push |
+| Schedule Edge: in the last weeks only the week buttons that still differ ("Next 4" stayed lit in the last week). Two tests put right: one that had skipped its look for sideways scroll since Dec 30, one that reads "Close calls:" too | `close-calls` (also in `switch-two`) | any next push |
 | Two redraft checks that failed on good code | redraft repo, `tests-catch-up` | `push redraft` |
 
 ## 2. February and March, when the two sites become one
@@ -43,7 +43,8 @@ In this order: `one-site`, `one-engine`, `first-by-chance`, `league-odds`. The l
 
 | What | By |
 |---|---|
-| The Draft Board's list as cards or rows, with the career and B2S odds (built Jan 1 on `board-look`, off `switch-two`; Fable reads it next) | with the switch to 2.0 after Week 18, at the latest April 10 |
+| The Draft Board's list as cards or rows, with the career and B2S odds, opening on the draft list (`board-look`, in `switch-two`; Fable: ready twice) | with the switch to 2.0 after Week 18, at the latest April 10 |
+| Profile Buckets as cards, one for each tier, the owner's choice of Jan 1 (`bucket-cards`, in `switch-two`; Fable's two fixes are in and get a short second look) | with the switch to 2.0 after Week 18 |
 | Draft night: real picks live, odds within the hour | live by April 10, practice by April 17, the draft is May 1 |
 | The pre-season guide, shorter version, updated every Saturday | on the site by July 1, weekly from July 17 |
 | A rookie quarterback's two numbers, chance to play and points if he does (J132) | September 2027 |
