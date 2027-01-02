@@ -11,6 +11,10 @@
 
 ## Handoff Log
 
+### Jan 2 2027, 1:40 am — the draft helper: Gone in auctions; Fable's two checks are out
+
+- **Gone in auctions** (owner's ask; redraft repo 7b585a9, backup 46ea549; not live): who got him and for how much, "Mark another sale" for anybody else by name, Undo on each. Money, spots and prices follow; the league's own sale takes the mark's place. Tests: draft page 186, assistant 34, shell 254, engines 86, league reading 221, css 6, stamps 8.
+- **Fable reading now:** check 48 (medium: the helper, the guide's mended words, Buckets, Draft Board, Schedule Edge's buttons, small mends, the board's refresh job) and check 49 (high: J161, J163, J164 to J168, J174 to J177, playoff card with divisions off).
 ### Jan 1 2027, 10:45 pm — the live draft helper's auction card, and how fast the site opens on a phone
 
 - **Auctions have the helper's card too** (redraft repo 26fd13a, backup a435b1f; not live): money, spots and highest legal bid, how many teams can bid more, spots to fill, and the three dearest left at each position with today's price. Tests: draft page 142, assistant 28, shell 254, engines 86, league reading 221.
