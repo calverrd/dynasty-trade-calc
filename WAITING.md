@@ -57,7 +57,7 @@ In this order: `one-site`, `one-engine`, `first-by-chance`, `league-odds`. The l
 | What | Where |
 |---|---|
 | The player card: where his KeepTradeCut price is likely to be a year from now, a range for half of players like him and one for 8 in 10. On the last two winters it held 56% and 86% of 400 players | `price-range` (N209) |
-| The projections (inactives, teammates, weather) built again about an hour before every kickoff, started by the clock. Built Jan 2 at the owner's word; Neon is reading it | `before-kickoff`, waits for `push` |
+| The projections (inactives, teammates, weather) built again about an hour before every kickoff, started by the clock. Built Jan 2 at the owner's word; Neon read it, two rare faults mended | `before-kickoff`, waits for `push` |
 
 ## 5. Old branches to read through in January
 

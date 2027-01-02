@@ -11,6 +11,15 @@
 
 ## Handoff Log
 
+### Jan 2 2027, 12:25 pm — Neon's read of the kickoff runs, the auction mends, J179 and the kicker tiles
+
+- **J179 and Neon's four earlier auction faults:** confirmed, nothing to mend.
+- **Clock (`before-kickoff`, not live):** two rare faults mended. A line skipped on this half of the year no longer counts for a kickoff (none of 2026's 122 was affected), and a busy job no longer holds a kickoff's run up. check_clock 201, quick 16 of 16.
+- **Kicker and defense tiles (`guide-editions`, not live):** they went by ADP and came far too early in leagues with many keepers or 16 teams, and left in a run on kickers. Now: your last six picks. 98 of 114 teams' first kicker or defense in eight real snake drafts was one of their last six. The eight drafts replayed again: no faults.
+- **Guide in auctions:** with two quarterback spots, men without a market value sat under "Under $8"; they have their own card now. An auction under way without keepers was given the planned ones; not any more.
+- Tests: guide page e 229, draft page 220, assistant 49, the 37 offline files. GitHub's checks on the redraft push 63a7223: all passed.
+- **Not read again:** these mends. Fable after Jan 7.
+
 ### Jan 2 2027, 12:11 pm — Redraft tests pushed; projections before every kickoff; kicker and defense tiles; real drafts replayed
 
 - **Owner:** "Work on the small jobs. Push redraft. Work on game day projections refresh. Clear the disk space that you safely can."
