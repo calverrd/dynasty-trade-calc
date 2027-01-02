@@ -186,7 +186,7 @@ const BAD = /\$\{|\bNaN\b|\bundefined\b|\[object Object\]/;
   const so = await FJ(`(() => { const out = {}, keep = OPT.sort;
     for (const s of ['market', 'odds', 'b2s']) { OPT.sort = s; render();
       const M = model(), PL = pool(M), want = (s === 'odds' ? PL.avail.slice().sort(byOdds) : s === 'b2s' ? PL.avail.slice().sort(byB2s) : PL.avail).slice(0, 12).map(e => e.k);
-      const got = [...document.querySelectorAll('#rail [data-find]')].slice(0, 12).map(e => e.dataset.find);
+      const got = [...document.querySelectorAll('#rail [data-man]')].slice(0, 12).map(e => e.dataset.man);
       out[s] = { same: JSON.stringify(got) === JSON.stringify(want), top: want.slice(0, 3), bad: ${BAD}.test(document.body.innerText) }; }
     OPT.sort = keep; render();
     const M = model(), PL = pool(M), G = ghosts(M, PL.avail), open = M.rows.flatMap(r => r.cells.filter(c => c && !c.made)).map(c => c.no).sort((a, b) => a - b);
