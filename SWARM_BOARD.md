@@ -11,6 +11,12 @@
 
 ## Handoff Log
 
+### Jan 2 2027, 1:55 am — check 49 (Fable, high): the unread tests are all ready, three readings toned down
+
+- **Ready:** the title odds in the playoffs (J163: the page does what the lab graded) and J161; our list's drafts (J176, J177: building the helper off ADP is the right reading); J174, J175; the ground-up projections (J164 to J168).
+- **Toned down:** J167's look in January can hardly pass (2026 alone would need about -1.9), so a "no pass" there means too small to see; J174 was too weak to say; J168 was a try, not a test. `switch-two` ea4aef6f, redraft ae15cde (backup 29a917e).
+- **League:** a league saved before the divisions setting was kept counts its divisions again; METHODS says the title odds were a hair behind in big and division leagues. `league-odds` 90c8018a, clean copy 2ae08433. check_firsts B,E,D 35, check_league 34.
+- **Out:** a short confirmation of the helper's mends (check 50).
 ### Jan 2 2027, 1:51 am — check 48 (Fable, medium): the draft helper mended, the held pages ready
 
 - **The draft helper: not yet, five points, all true and mended** (redraft repo 3cb56f5, backup e44db30). The one that mattered: your own pick was counted as one that could take a player from you, so picks 12 and 13 read 74% and a cost of waiting where nobody picks in between. Played out 8,000 times, the odds are now within 1.3 points.
