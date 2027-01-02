@@ -42,9 +42,9 @@ def problems(players, prev):
         had = {norm(p["n"]) for p in old if p["pos"] == pos}; kept = len(had & {norm(p["n"]) for p in L})
         if had and kept < KEEP_POS * len(had):
             stop.append(f"{pos}: only {kept} of the {len(had)} names on disk came back, expected at least {KEEP_POS:.0%}")
-    ranks = [p["rank"] for p in players]; twice = sum(ranks.count(r) > 1 for r in set(ranks))
+    ranks = [p["rank"] for p in players]; twice = len(ranks) - len(set(ranks))      # men, not ranks: one number read for everybody is one rank
     if twice > MAX_TWICE:
-        stop.append(f"{twice} overall ranks are given to more than one man")
+        stop.append(f"{twice} men have an overall rank another man already has: more than one man on a rank")
     at = {}
     for p in players:
         at.setdefault(norm(p["n"]), []).append(p["pos"])

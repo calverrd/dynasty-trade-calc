@@ -80,6 +80,8 @@ class Reader(unittest.TestCase):
             stops("isn't one" if name != "his place in his position" else "more than one man", lambda L, f=f: [{**p, "rank": f(p)} for p in L])
             if name != "his place in his position": stops("isn't one", lambda L, f=f: [{**p, "rank": f(p)} if p["pos"] == "TE" else p for p in L])      # on one page only
         stops("TE: only", lambda L: [{**p, "n": p["n"] + "x"} if p["pos"] == "TE" else p for p in L])      # four fifths of all names still come back
+        for f in (lambda p: 27, lambda p: 1 + (p["posrank"] > 9) + (p["posrank"] > 30)):      # one number for everybody, and the round or day he may go in: in order, so only the count of men shows it (Neon, Jan 2 2027)
+            stops("more than one man", lambda L: [{**p, "rank": f(p)} for p in L])
         stops("more than one man", lambda L: L + [dict(n=f"New Man{chr(97 + i)}", pos="K", rank=disk[i]["rank"], posrank=i + 1, school="") for i in range(fb.MAX_TWICE + 1)])
         self.assertEqual(fb.problems(real() + [dict(n="New Man", pos="K", rank=disk[0]["rank"], posrank=1, school="")], {"players": real()})[0], [])
         L = [p for p in real() if p["pos"] == "WR"]; i = next(i for i, p in enumerate(real()) if p["n"] == sorted(L, key=lambda p: p["posrank"])[1]["n"]); M = real(); M[i]["rank"] = min(p["rank"] for p in L)
