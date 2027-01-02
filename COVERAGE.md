@@ -31,7 +31,8 @@ how good a number is: that is ACCURACY.md.
 | Weekly Report, Usage 2.0 | yes | Dec 29 and 31, ready | Dec 31 (the shorter page) | Neon on Usage 2.0, after January's grade |
 | Real Trades, How it works | yes | partly | *older* | Neon, one short read each after the switch |
 | Past seasons put right, the second stats source (waiting) | yes | Dec 31, ready | not yet | Neon |
-| Draft guide (waiting) | yes | Dec 30 and 31; Jan 1: not yet, nine sentences and the squares' ends | not yet | the fixes, then Fable on them and Neon |
+| Draft guide (waiting) | yes | Dec 30 and 31; Jan 1: not yet, nine sentences and the squares' ends | not yet | the sentences are mended (Jan 1, late); Fable on them, then Neon; the squares' ends at the spring refit |
+| The Draft tab with the live helper, snake drafts (waiting) | yes | not yet | not yet | both, and a real practice draft on each site |
 | Keeper and auction pages (waiting) | yes | Jan 1, ready | not yet | Neon |
 | The two sites as one (waiting) | yes | Jan 1, ready | not yet | Neon, on the real move |
 
@@ -54,7 +55,7 @@ how good a number is: that is ACCURACY.md.
 
 ## The order for closing the gaps
 
-1. **Fable, one bundle:** the Buckets mends with Schedule Edge's buttons (short), the title odds and the last League mends, the ground-up tests, the board's weekly refresh.
+1. **Fable, one bundle:** the Buckets mends with Schedule Edge's buttons (short), the title odds and the last League mends, the ground-up tests, the board's weekly refresh, the live draft helper and the guide's mended sentences.
 2. **Neon, started Jan 1 (the three new card pages are read and mended),** one job at a time, what goes live first first: the three new card pages (Prospects, Draft Board, Buckets); the trade card with the nine cuts; League's odds and firsts; past seasons. After the switch: Trade Chart,
    Real Trades, How it works. Then the guide with its model, the rest-of-season number, the keeper pages.
 3. **January's one-time exams** (JANUARY_PLAN.md): Fable reads each printout, Neon the two model printouts.

@@ -11,6 +11,12 @@
 
 ## Handoff Log
 
+### Jan 1 2027, 10:39 pm — the live draft helper (snake drafts), and the guide's honest shares
+
+- **The live draft helper (owner's ask): built, not live.** Redraft repo `guide-editions` 4b7c56d. It starts from ADP: the three best left at each position, the chance each is there at the next two picks, what waiting costs, the spots still to fill. Targets and Avoids are tags. Reads Sleeper every 3 seconds and ESPN every 5 during a draft; picks can be marked by hand.
+  A fault fixed on the way: an ESPN pick without a player yet (-1) was read as a defense. Tests: draft page 118, assistant 23, league reading 221, shell 254, audit page 161. Auctions keep their price panel. ESPN is unproven until a practice league.
+- **The guide (check 47's list, 1 to 3 and 5 to 7):** 058f736. Shares from J169's picked-again test: Targets 30% beat their ADP by 2+ and 23% busted, Avoids 30% and 20%, everyone 24% and 26%; the order says level with ADP; late dart throws off every page, code still tested. Tests: guide page 211, preseason page 184 (212 with the late list on), engines 124, 80 and 63. Backup 5175d94.
+- Changed here: WAITING.md, COVERAGE.md. Next: Fable's one bundle after Jan 7.
 ### Jan 1 2027, 10:20 pm — right-sized moves (J177), and check 47
 
 - **J177 (owner's ask): not shown to beat ADP.** Full PPR, 2012-2026: +0.26 points a week [97.5% -1.66, +2.17], 10 of 15; against the full moves +0.18. 15 summers of drafts can't show an edge of about 1 a week. Redraft repo `list_sizes/` (backup b66b108).
