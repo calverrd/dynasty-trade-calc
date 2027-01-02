@@ -11,33 +11,44 @@
 
 ## Handoff Log
 
+### Jan 2 2027, 7:31 am — Pushed: the week buttons and words (4737a4ce)
+
+- **Live on `main`** after the owner's `push`: `close-calls` at 4737a4ce (`index.html`, `NOTES.md`, two site tests). Fixes and words only: no model, number or ranking changed.
+- **Before the push:** quick 16 of 16, syntax, name and id scans clean, main had not moved. The public page is the same file as the one pushed.
+- `WAITING.md`: its row moved to Done.
+
 ### Jan 2 2027, 7:28 am — Neon's last short look; the guide's lists in ADP order
 
 - **Owner:** "Switch it to adp instead of odds". The draft guide's Targets and Avoids list in ADP order in both halves (redraft branch `guide-editions`). The players and their numbers are unchanged.
 - **Neon's last look at the small mends:** five faults, each checked and true, all mended with a test that fails without the mend. Draft helper: a keeper still to come hid an old answer or a restart, an old answer right after an undo got in, an ESPN defense stayed when its pick was made over. Board fetch (`switch-two`): shared ranks were counted, not men, so one number read for everybody passed. League (`league-odds`): pressing Standings left the playoff odds' sentence as it was until a reload.
 - **Tests:** redraft: all offline files, guide page 63, 59, 28 and 70, draft page 220, phase 4 106, phase 1 230. `switch-two`: quick 19 of 19, board fetch 6. `league-odds`: League 36.
 - **Files:** redraft `views/guide.js`, `engines/draft.js`, both adapters and their tests; `scripts/predraft/fetch_board.py`, `NUMBERS.md` N359, `NOTES.md`; `index.html` and `check_league.mjs`; `COVERAGE.md` here. Nothing live changed.
+
 ### Jan 2 2027, 7:11 am — Neon's nine checks are in and worked in
 
 - **Read by Neon:** the card pages' mends and Schedule Edge, the trade card with the nine cuts, League, past seasons and the second source, the draft guide, the draft helper, the keeper and auction pages, the board refresh with the quarterback tags and K/DST, one rest-of-season number. Then its own faults again after they were mended.
 - **Branches:** `close-calls` (three small live fixes, ready for a `push`), `switch-two` (960e40f7, 22074f09, ae583955; N359, N360), `second-source` 4d3597b6, `league-odds` (6422873d, 2141e335), `one-engine` and `first-by-chance`; redraft `guide-editions` 20ce846.
 - **Tests:** quick checks 16, 19 and 20; week buttons 55, League 36, firsts 101, odds 58, your own leagues 38, K/DST 50, projection ranges 84; board jobs 6, 18 and 5. Redraft: draft page 220, keepers 122, schema 228, phase 4 101, the guide page 212, all 37 offline files.
 - **Changed here:** COVERAGE.md, WAITING.md. NOTES "Audit status" on `close-calls` and `switch-two`. A last short read by Neon of the newest small mends is out.
+
 ### Jan 2 2027, 5:43 am — live: Schedule Edge's week buttons (5a905ab7)
 
 - The owner typed `push`. `close-calls` with main merged in went to `main`: index.html (the week buttons), NOTES.md, check_matchups.mjs, check_se_week.mjs, check_site.mjs. The public page matches the file.
 - Before it: quick checks 16 of 16, week buttons 53, edge 54, roster 69, K/DST 50, shorter 95, matchups 195, site all passed. Fable's read: check 48. Gemini's confirmation still owed.
 - Nothing else waits for the next dynasty `push`. WAITING.md: row moved to Done.
+
 ### Jan 2 2027, 1:59 am — check 50 (Fable): the draft helper's mends hold
 
 - Its odds played out again with Fable's own code in ten cases: within 2.1 points. Three small points taken (redraft 88320bf): keepers don't hide a restarted draft, a short first name matches on the same team, the words in two views. Left: the Odds view's speed on a phone, in July.
 - Next for the helper: Neon, then practice drafts in July.
+
 ### Jan 2 2027, 1:55 am — check 49 (Fable, high): the unread tests are all ready, three readings toned down
 
 - **Ready:** the title odds in the playoffs (J163: the page does what the lab graded) and J161; our list's drafts (J176, J177: building the helper off ADP is the right reading); J174, J175; the ground-up projections (J164 to J168).
 - **Toned down:** J167's look in January can hardly pass (2026 alone would need about -1.9), so a "no pass" there means too small to see; J174 was too weak to say; J168 was a try, not a test. `switch-two` ea4aef6f, redraft ae15cde (backup 29a917e).
 - **League:** a league saved before the divisions setting was kept counts its divisions again; METHODS says the title odds were a hair behind in big and division leagues. `league-odds` 90c8018a, clean copy 2ae08433. check_firsts B,E,D 35, check_league 34.
 - **Out:** a short confirmation of the helper's mends (check 50).
+
 ### Jan 2 2027, 1:51 am — check 48 (Fable, medium): the draft helper mended, the held pages ready
 
 - **The draft helper: not yet, five points, all true and mended** (redraft repo 3cb56f5, backup e44db30). The one that mattered: your own pick was counted as one that could take a player from you, so picks 12 and 13 read 74% and a cost of waiting where nobody picks in between. Played out 8,000 times, the odds are now within 1.3 points.
@@ -45,6 +56,7 @@
 - **The guide:** every number matches its source; one line about the late names was left, gone.
 - **Ready:** Buckets, the Draft Board and Schedule Edge's buttons (fae9c17d goes live with the next push), check 8's and 44's mends, the schedule readers, and the board's refresh job on the three questions asked.
 - **For after Week 18:** the dynasty Draft Board counts your own pick the same way (JANUARY_PROCESS section 19, point 9). Check 49 (the tests) is still out.
+
 ### Jan 2 2027, 1:40 am — the draft helper: Gone in auctions; Fable's two checks are out
 
 - **Gone in auctions** (owner's ask; redraft repo 7b585a9, backup 46ea549; not live): who got him and for how much, "Mark another sale" for anybody else by name, Undo on each. Money, spots and prices follow; the league's own sale takes the mark's place. Tests: draft page 186, assistant 34, shell 254, engines 86, league reading 221, css 6, stamps 8.

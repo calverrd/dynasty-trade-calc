@@ -22,7 +22,6 @@ One list of everything that is finished (or nearly) and not on the live site, so
 | The daily check of our stats against a second source | `second-source`, not in `switch-two` yet | with or after the row above, never before |
 | Injury fill-ins ranked by this week's projection (4.41 points a game against 3.74 by usage) | `scout-rank`, **not in `switch-two` yet** | one check on 2026's logged free agents (JANUARY_PROCESS section 8): then it ships or it's dropped |
 | One NFL schedule per season, the last of it. The part that mattered (the page asking Sleeper for two schedules in turn, without end, in Week 1) has been live since Dec 30 (a9da9566): this list had it wrong on Jan 1. Left: seven readers that took whichever schedule came last now name their season | `switch-two` | the switch |
-| **Ready now:** Schedule Edge with two weeks left says Rest of season, not Next 3; My Players says Rest of season goes by points a game so far; what the kicker and defense numbers are, in the right words | `close-calls` | the next `push` (fixes and words only) |
 | Two redraft checks that failed on good code | redraft repo, `tests-catch-up` | `push redraft` |
 
 ## 2. February and March, when the two sites become one
@@ -71,6 +70,7 @@ In this order: `one-site`, `one-engine`, `first-by-chance`, `league-odds`. The l
 
 ## Done
 
+- Jan 2 2027, 4737a4ce: Schedule Edge with two weeks left says Rest of season, not Next 3; My Players says Rest of season goes by points a game so far; the kicker and defense numbers in the right words (`close-calls`).
 - Jan 2 2027, 5a905ab7: Schedule Edge shows only the week buttons that still differ in the last weeks, with the two site tests put right (`close-calls`).
 
 What went live before Jan 1 2027 is in SWARM_BOARD.md.
