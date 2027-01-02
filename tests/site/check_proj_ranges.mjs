@@ -222,7 +222,7 @@ for (const width of [1280, 390]) {
   ok(`${width}: the D/ST pill sits fully inside the pane, at least 44 px wide (eight pills clipped the last one on a phone)`, R.inside);
   ok(`${width}: Projections D/ST, one row per team playing Week 15`, R.n > 20 && R.n === R.playing && R.uniq === R.n, `${R.n} rows, ${R.playing} teams playing`);
   ok(`${width}: Projections D/ST, every number is the Matchups card's (muTeamProjFor)`, R.n > 0 && !R.bad.length, R.bad.join(','));
-  ok(`${width}: Projections D/ST, rows on screen and the note names the D/ST projection`, R.vis > 0 && /our D\/ST projection, the same number as Schedule Edge and Matchups/.test(R.txt), R.txt.slice(0, 300));
+  ok(`${width}: Projections D/ST, rows on screen and the note names the D/ST projection`, R.vis > 0 && /our D\/ST projection, the number Matchups uses, and Schedule Edge/.test(R.txt), R.txt.slice(0, 300));
   await ev(page, `(() => { const b = [...document.querySelectorAll('#projPane [data-projrange="${R.first}"]')].find(x => x.offsetParent !== null); b && b.click(); })()`);
   await page.waitForTimeout(300);
   const open1 = await ev(page, `document.getElementById('projPane').innerText`);
