@@ -15839,7 +15839,7 @@ ${isKP ? '' : `          ${rngCell(r)}\n`}          <td class="px-2 py-1 text-ri
         const saved = savedLeagues.find(l => l.id === activeLeague.id);
         if (saved) saved.draftOrder = mode;
         saveLeaguesToStorage();
-        if (same) { toast('Draft order by standings: saved.'); renderLeague(); return; }
+        if (same) { toast('Draft order by standings: saved.'); renderLeague(); renderPlayoffCard(); return; }
         toast(mode === 'maxpf' ? 'Draft order now by lowest Max PF. Re-syncing picks…' : 'Draft order now by standings. Re-syncing picks…');
         syncLiveSleeperAndFC(false);
       }));
