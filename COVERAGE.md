@@ -31,7 +31,7 @@ how good a number is: that is ACCURACY.md.
 | Weekly Report, Usage 2.0 | yes | Dec 29 and 31, ready | Dec 31 (the shorter page) | Neon on Usage 2.0, after January's grade |
 | Real Trades, How it works | yes | partly | *older* | Neon, one short read each after the switch |
 | Past seasons put right, the second stats source (waiting) | yes | Dec 31, ready | not yet | Neon |
-| Draft guide (waiting) | yes | Dec 30 and 31; tonight's changes are being read | not yet | Neon, the guide and its model together |
+| Draft guide (waiting) | yes | Dec 30 and 31; Jan 1: not yet, nine sentences and the squares' ends | not yet | the fixes, then Fable on them and Neon |
 | Keeper and auction pages (waiting) | yes | Jan 1, ready | not yet | Neon |
 | The two sites as one (waiting) | yes | Jan 1, ready | not yet | Neon, on the real move |
 
@@ -50,11 +50,11 @@ how good a number is: that is ACCURACY.md.
 | The trade card's odds and the trade ideas | yes | Dec 31, ready | not yet | Neon, with the page |
 | Scout's buys and sells, next year's prices | yes | Dec 30 and 31, ready | not yet | both after January's refit |
 | Power rankings | yes | Jan 1, ready | not yet | Neon, with League |
-| Draft guide: the signals, the lists' record, draft plans, VORP (J169 to J174) | yes | being read now | not yet | Neon |
+| Draft guide: the signals, the lists' record, draft plans, VORP (J169 to J174) | yes | Jan 1, with own code: the tests ready, the draft plan a lean only | not yet | Neon; J174 to J177 for Fable |
 
 ## The order for closing the gaps
 
-1. **Fable, now:** the draft guide's tests (check 47). Then the Buckets mends with Schedule Edge's buttons (short), the title odds and the last League mends, the ground-up tests, the board's weekly refresh.
+1. **Fable, one bundle:** the Buckets mends with Schedule Edge's buttons (short), the title odds and the last League mends, the ground-up tests, the board's weekly refresh.
 2. **Neon, started Jan 1 (the three new card pages are read and mended),** one job at a time, what goes live first first: the three new card pages (Prospects, Draft Board, Buckets); the trade card with the nine cuts; League's odds and firsts; past seasons. After the switch: Trade Chart,
    Real Trades, How it works. Then the guide with its model, the rest-of-season number, the keeper pages.
 3. **January's one-time exams** (JANUARY_PLAN.md): Fable reads each printout, Neon the two model printouts.

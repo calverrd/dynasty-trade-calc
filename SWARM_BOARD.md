@@ -11,6 +11,11 @@
 
 ## Handoff Log
 
+### Jan 1 2027, 10:20 pm — right-sized moves (J177), and check 47
+
+- **J177 (owner's ask): not shown to beat ADP.** Full PPR, 2012-2026: +0.26 points a week [97.5% -1.66, +2.17], 10 of 15; against the full moves +0.18. 15 summers of drafts can't show an edge of about 1 a week. Redraft repo `list_sizes/` (backup b66b108).
+- **Check 47 (Fable):** J169, J170, J172, J173 ready. The draft plan (J171) is a lean and not advice that passed: p .15 among all twenty plans, half PPR not shown; checked again here. The guide's page needs nine sentences changed and softer ends on the squares: `docs/guide-fixes-after-check-47.md` in the redraft repo, all before July.
+- Nothing is running. Files: COVERAGE.md.
 ### Jan 1 2027, 10:35 pm — our list drafted 2,400 times a summer (J176), Neon on the three card pages
 
 - **J176 (owner's ask):** drafting strictly off our list, 2012-2026, full PPR, 12 teams. The strict list is level with ADP (+0.08 points a week [95% -1.86, +2.02], 9 of 15); the list as built +1.71 [-0.54, +3.97], flattered. J171's plan on top adds nothing we can show. Redraft repo `our_list/` (backup 44f0304).
