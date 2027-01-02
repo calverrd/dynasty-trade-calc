@@ -23,8 +23,8 @@ how good a number is: that is ACCURACY.md.
 | Draft Board's new list (waiting) | yes | Jan 1, ready | Jan 1 and 2, faults found, mended | both after the switch |
 | Profile Buckets as cards (waiting) | yes | Jan 2, ready with the mends | Jan 1 and 2, faults found, mended | both after the switch |
 | Rookies 2.0 | yes | Dec 29, ready | Dec 29 and 30, confirmed | Neon after the switch |
-| The weekly refresh of the 2.0 board (waiting) | yes | Jan 2, ready on the three riskiest questions | Jan 2, faults found twice, mended (22074f09, ae583955) | Neon on ae583955, short; Fable on the same code |
-| League: this year's firsts, playoff and title odds (waiting) | yes | Jan 2, ready (title odds too) | Jan 2, faults found twice, mended (6422873d, 2141e335) | Neon on 2141e335, short |
+| The weekly refresh of the 2.0 board (waiting) | yes | Jan 2, ready on the three riskiest questions | Jan 2, faults found three times, mended | Fable on the same code (after Jan 7) |
+| League: this year's firsts, playoff and title odds (waiting) | yes | Jan 2, ready (title odds too) | Jan 2, faults found three times, mended; the last was one line | nothing until it goes live |
 | Trade Calc: the new trade card, the nine cuts that change a call (waiting) | yes | Dec 31, ready | Jan 2, faults found, mended, the mends confirmed | both after the switch |
 | Trade Chart | yes | Dec 24 | *older* | Neon on its tags after the switch |
 | Scout & Waivers | yes | Dec 31, ready | Dec 31 (the shorter page) | both on the injury fill-ins (waiting) |
@@ -32,7 +32,7 @@ how good a number is: that is ACCURACY.md.
 | Real Trades, How it works | yes | partly | *older* | Neon, one short read each after the switch |
 | Past seasons put right, the second stats source (waiting) | yes | Dec 31, ready | Jan 2, past seasons confirmed; the second source mended and confirmed | nothing |
 | Draft guide (waiting) | yes | Jan 2: every number right, one line mended | Jan 2, faults found, mended, confirmed | the squares' ends at the spring refit, then both |
-| The Draft tab with the live helper, snake drafts and auctions (waiting) | yes | Jan 2, ready after its mends (88320bf) | Jan 2, faults found twice, mended | Fable on the live reading (after Jan 7), and a real practice draft on each site |
+| The Draft tab with the live helper, snake drafts and auctions (waiting) | yes | Jan 2, ready after its mends (88320bf) | Jan 2, faults found three times, mended | Fable on the live reading (after Jan 7), and a real practice draft on each site |
 | Keeper and auction pages (waiting) | yes | Jan 1, ready | Jan 2, every sum right; faults found, mended, confirmed | nothing |
 | The two sites as one (waiting) | yes | Jan 1, ready | not yet | Neon, on the real move |
 

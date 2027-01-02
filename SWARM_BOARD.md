@@ -11,6 +11,12 @@
 
 ## Handoff Log
 
+### Jan 2 2027, 7:28 am — Neon's last short look; the guide's lists in ADP order
+
+- **Owner:** "Switch it to adp instead of odds". The draft guide's Targets and Avoids list in ADP order in both halves (redraft branch `guide-editions`). The players and their numbers are unchanged.
+- **Neon's last look at the small mends:** five faults, each checked and true, all mended with a test that fails without the mend. Draft helper: a keeper still to come hid an old answer or a restart, an old answer right after an undo got in, an ESPN defense stayed when its pick was made over. Board fetch (`switch-two`): shared ranks were counted, not men, so one number read for everybody passed. League (`league-odds`): pressing Standings left the playoff odds' sentence as it was until a reload.
+- **Tests:** redraft: all offline files, guide page 63, 59, 28 and 70, draft page 220, phase 4 106, phase 1 230. `switch-two`: quick 19 of 19, board fetch 6. `league-odds`: League 36.
+- **Files:** redraft `views/guide.js`, `engines/draft.js`, both adapters and their tests; `scripts/predraft/fetch_board.py`, `NUMBERS.md` N359, `NOTES.md`; `index.html` and `check_league.mjs`; `COVERAGE.md` here. Nothing live changed.
 ### Jan 2 2027, 7:11 am — Neon's nine checks are in and worked in
 
 - **Read by Neon:** the card pages' mends and Schedule Edge, the trade card with the nine cuts, League, past seasons and the second source, the draft guide, the draft helper, the keeper and auction pages, the board refresh with the quarterback tags and K/DST, one rest-of-season number. Then its own faults again after they were mended.
