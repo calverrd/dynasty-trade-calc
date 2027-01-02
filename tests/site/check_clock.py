@@ -417,17 +417,23 @@ own = {f"{day} {hm}": clock.own_line(et(day, hm), mine) for day, hm in [("2026-1
 ok("8. Sunday's 1:00, 4:05 and 4:25 games have a line of their own shortly before, on summer and winter time; no other kickoff does", list(own.values()) == [True] * 6 + [False] * 9, own)
 real = clock.kickoffs(ROOT); bare_ = [k for k in real if not clock.own_line(k, mine)]
 ok(f"8. this season's schedule is read ({len(real)} kickoff times, {len(bare_)} without a line of their own)", len(real) > 100 and 40 < len(bare_) < len(real) and all(k.tzinfo for k in real))
+half = {x: int(off[:3]) for a_, b_, off in re.findall(r'"([^"]+)"\|"([^"]+)"\) \[ "\$off" = "([-+]\d{4})" \]', read("proj-refresh")) for x in (a_, b_)}
+ok("8. the lines that only count on half of the year are the ones the job itself lets through on that half", half == clock.KICK_HALF and len(half) == 4, half)
+off_ = {f"{day} {hm}": clock.own_line(et(day, hm), mine) for day, hm in [("2026-12-13", "12:00"), ("2026-12-13", "15:25"), ("2026-10-11", "14:00"), ("2026-10-11", "17:25")]}
+ok("8. a game moved to where only the other half's line would be near gets its own run", not any(off_.values()), off_)
 KO = "2027-01-04T01:20Z"; d = season(KO, None); name = f"kickoff {KO}"
 clear = [R(P, "2027-01-03T19:30", x) for x in ("7 15 * 1,9-12 0", "41 16 * 1,9-12 0", "5 20 * 1,9-12 0", "41 15 * 1,9-12 0", "5 19 * 1,9-12 0")]; [x.update(at=at(t_), id=i) for i, (x, t_) in enumerate(zip(clear, ("2027-01-03T15:20", "2027-01-03T16:50", "2027-01-03T20:15", "2027-01-03T15:45", "2027-01-03T19:10")), 1)]
 def K(when, *runs, root=d, **k): s, no, said = T(Hub(list(clear) + list(runs), **k), when, root=root); return [x for x in s if x[0] == P], no, said
 ok("8. 86 minutes before: not yet; 84: started, under the kickoff's name; 21: still; 19 and after it: left alone", [K(w)[0] for w in ("2027-01-03T23:54", "2027-01-03T23:56", "2027-01-04T00:59", "2027-01-04T01:01", "2027-01-04T01:30")] == [[], [(P, name)], [(P, name)], [], []], [K(w)[0] for w in ("2027-01-03T23:54", "2027-01-03T23:56", "2027-01-04T00:59", "2027-01-04T01:01", "2027-01-04T01:30")])
 N = "2027-01-04T00:25"; ran = lambda when="2027-01-03T23:58", end="success", id=60, slot=name: R(P, when, slot, end=end, id=id)
 ok("8. once it has run, or while it runs, it isn't started again", K(N, ran())[0] == [] and K(N, ran(end=None))[0] == [])
+work = lambda i, when="2027-01-04T00:20": R(P, when, "5 20 * 1,9-12 0", end=None, id=i)
+ok("8. with the job at work on something else it is started all the same and waits; with one waiting already, the next tick looks again", K(N, work(70))[0] == [(P, name)] and K(N, work(70), work(71))[0] == [])
 ok("8. one that failed is tried once more, and no more", K(N, ran(end="failure"))[0] == [(P, name)] and K(N, ran(end="failure"), ran("2027-01-04T00:20", "failure", 61))[0] == [])
 ok("8. one GitHub dropped from the queue is started again", K(N, ran(end="cancelled", id=7))[0] == [(P, name)])
 ok("8. another kickoff's run, or a late start of an old line, doesn't count for it", K(N, ran(slot="kickoff 2027-01-03T21:25Z"))[0] == [(P, name)] and K(N, ran(slot="", id=62) | {"event": "schedule"})[0] == [(P, name)])
 s, no, said = T(Hub(), "2027-01-04T00:10", root=d); ok("8. with a line of its own still open too, the kickoff goes first", [x for x in s if x[0] == P] == [(P, name)], s)
-for what, text in (("missing", ""), ("cut off", '{"cols": ["w"'), ("of another shape", '{"cols": [], "g": []}'), ("with a time that isn't one", '{"cols": ["ko"], "g": [["soon"]]}')):
+for what, text in (("missing", ""), ("cut off", '{"cols": ["w"'), ("of another shape", '{"cols": [], "g": []}'), ("with a row cut short", '{"cols": ["w", "ko"], "g": [[18]]}'), ("with a time that isn't one", '{"cols": ["ko"], "g": [["soon"]]}')):
     b = season(text=text); [os.remove(os.path.join(b, "data", "venues.json"))] if what == "missing" else None; s, no, said = T(Hub(), "2027-01-03T16:55", root=b)
     ok(f"8. a schedule file {what}: a note, and the job's own lines start as before", (P, "7 15 * 1,9-12 0") in s and not no and "can't read the kickoffs" in said, (s, no, said)); shutil.rmtree(b)
 ok("8. the job's first step lets a kickoff run through", clock.gate(Hub(clear), P, name, at(N), 99)[0] is True)

@@ -45,6 +45,8 @@ the title [kickoff <time>]. It is the same run as any other: nothing about how a
 
 - No cron line of its own: a moved game moves its run. GitHub's late start can't stand in for it, so a run that fails is pressed once more. If the clock is off, the earlier number stays, as before.
 - It goes before the job's other lines when both are due. A schedule file that can't be read gives a note, and everything else starts as usual.
+- If the projections are at work on something else, a kickoff's run is started all the same and waits for them; with one waiting already, the next tick looks again. The next tick alone could come too late.
+- A line of the job that is skipped on this half of the year (`KICK_HALF`) does for no kickoff. None of 2026's games needed this; a Sunday game moved to noon would have (both from Gemini Neon's read, Jan 2).
 - `clock.py report` says how long before each kickoff its run began, outside the pass rule.
 
 ## Tried on the measured delays, before the first run

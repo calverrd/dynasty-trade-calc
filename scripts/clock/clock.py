@@ -27,6 +27,7 @@ import tempfile
 import urllib.error
 import urllib.parse
 import urllib.request
+import zoneinfo
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 UTC = D.timezone.utc
@@ -48,6 +49,9 @@ KICK_JOB = "proj-refresh"
 KICK_FROM = 85 * MINUTE           # start from here on: five minutes after the lists are out
 KICK_TO = 20 * MINUTE             # later than this it wouldn't be on the page by kickoff
 KICK_OWN = (55 * MINUTE, 95 * MINUTE)      # one of the job's own lines this long before a kickoff does for it (Sunday's 11:41 and 3:05 Eastern, for the 1:00, 4:05 and 4:25 games)
+# The job's first step lets these four lines through only on their own half of the year (hours from UTC in New York), so on the other half they do for no kickoff. The same four as in proj-refresh.yml; the test compares them
+KICK_HALF = {"41 15 * 1,9-12 0": -4, "5 19 * 1,9-12 0": -4, "41 16 * 1,9-12 0": -5, "5 20 * 1,9-12 0": -5}
+NY = zoneinfo.ZoneInfo("America/New_York")
 DONE = {"update-ktc": ("Scrape KeepTradeCut", "Commit"), "stats-refresh": ("Commit if anything changed",)}
 
 
@@ -105,7 +109,8 @@ def kickoffs(root=ROOT):
 def own_line(ko, own):
     """does one of the job's own lines come shortly before this kickoff?"""
     near, far = KICK_OWN
-    return any(t and t <= ko - near for x in own for t in [last(x, ko - near, far - near)])
+    half = ko.astimezone(NY).utcoffset() / D.timedelta(hours=1)
+    return any(t and t <= ko - near for x in own if KICK_HALF.get(x, half) == half for t in [last(x, ko - near, far - near)])
 
 
 def before_kickoff(ko):
@@ -221,7 +226,7 @@ def tick(gh, now, dry=False, root=ROOT, say=print):
             if job == KICK_JOB:
                 try:
                     due = kicks(now, own, root) + due      # first: a kickoff doesn't wait
-                except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
+                except (OSError, ValueError, LookupError, TypeError, AttributeError) as e:
                     say(f"::warning::{job}: can't read the kickoffs ({type(e).__name__}: {e}); only its own lines this time")
             if not due:
                 continue
@@ -229,7 +234,8 @@ def tick(gh, now, dry=False, root=ROOT, say=print):
             left = [(t, x) for t, x in due if not begun(gh, rs, x, t)]
             if not left:
                 continue
-            if any(not r["over"] for r in rs):      # a second would only wait for it, and GitHub drops a waiting run when a third comes
+            busy = sum(not r["over"] for r in rs)      # a second would only wait for it, and GitHub drops a waiting run when a third comes. A kickoff's run may wait: the next tick can be too late for it
+            if busy > (1 if left[0][1].startswith("kickoff ") else 0):
                 say(f"{job}: [{left[0][1]}] is due, but the job is at work now; the next tick looks again")
                 continue
             t, line = left[0]
