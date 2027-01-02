@@ -61,7 +61,7 @@ The owner, Dec 30: "the ui will need to be update to obsidian glass, just replac
 
 ## Still to do on the day
 
-- **The forecast before kickoffs (the owner's call, not made):** a refresh an hour before each group of games would also freshen the weather in `data/proj.json`, which the dynasty Proj reads. Recommended: yes, both get it.
+- **The forecast before kickoffs: the owner said yes on Jan 2 2027, and it is built another way.** The clock starts the dynasty projections themselves about an hour before each kickoff (branch `before-kickoff`): forecast, inactives and snapshot in one run, so the scorecard problem below doesn't come up, and `FORECAST` stays "no" here. What was written before: a refresh an hour before each group of games would also freshen the weather in `data/proj.json`, which the dynasty Proj reads. Recommended: yes, both get it.
   Until then it is off: `FORECAST: "no"` in `redraft-refresh.yml` (and in `add/workflows/`); Sleeper's numbers are refreshed either way. **A yes takes one more thing:** the dynasty scorecard grades the weather of the last projection run
   before kickoff (`scripts/proj/scorecard.py`, the snapshots' `wx`), not the one this refresh put on the page, so the refresh has to write a snapshot of its own, or the scorecard has to say so. The refresh's first run in a season comes
   months after the move: watch it in Week 1.
