@@ -32,7 +32,7 @@ are under `scripts/backtests/`. Results quoted here are the ones recorded in the
   - **Per-league auto adjustment:** starts at KTC ×1.00 / Blend ×0.50 / FC ×0.15 and moves toward the league's own fit
     (P15, the owner's setting).
   - **Pick curve:** interpolated between the published anchors (N81–N83).
-  - **This year's first, while a season is on** (from September 2027; leagues of 10 or more teams that draft by the standings): KTC's half is what the pick would bring at every slot, by the team's chance to land there when
+  - **This year's first, while a season is on** (from September 2027; leagues of 10 or more teams that draft by the standings or by lowest Max PF): KTC's half is what the pick would bring at every slot, by the team's chance to land there when
     the rest of the season is played out 2,000 times (N343). On 1,127 finished league seasons of 2021-2025 that was 19.7% closer to its price at the end than today's slot after Weeks 4 to 12, and 6.9% after Weeks 1 to 3; with divisions (642) 17.7% and 6.7%, with 15 to 32 teams (583) 13.4% and 9.8% (J158). By lowest Max PF (J162, 1,474 league seasons of 10 to 14 teams, scored as if they drafted that way) 22.8% and 9.4%; with divisions or 15 to 32 teams (258) 18.2% and 9.0%: a team's Max PF at the end = so far + the played-out season's points + the bench part of the weeks left (N350).
 - **Weak spots:**
   - the pick-curve caps (R40);
@@ -281,8 +281,8 @@ are under `scripts/backtests/`. Results quoted here are the ones recorded in the
 - **In the playoffs, Title odds** add up every way Sleeper's bracket can still go: this week's games at Matchups' chance, later rounds by points so far and the lineup each team can field in the weeks left, with 0.8 of the difference (J163: on 1,725 finished league seasons of 10 to 14 teams without divisions, seen on the eve of the playoffs, teams given 44% won 43%; the older season strength said 56 and they won 47; in bigger leagues and ones with divisions the 0.8 was a hair behind the older form, 0.1150 against 0.1147 squared, so a favorite there may read a few points low). Since Dec 22, a finished round Sleeper hasn't
   settled goes by its scores (the same as Sleeper in 249 of 249 of the owner's leagues' finished games).
 - **Weak spots:**
-  - division leagues need their own plan (NOTES J8);
-  - division leagues and leagues under 10 or over 14 teams aren't tested with the lineups in;
+  - the lineups add too little to show in leagues with divisions or 15 to 32 teams (J158); leagues under 10 teams aren't tested with them in;
+  - one empty roster, or one team without a lineup to go by, sends the whole league back to the formula without lineups;
   - P6–P10 untested (through Week 3 only, from September 2027);
   - the Win Now term can't be backtested (no stored past lineup values).
 
