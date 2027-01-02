@@ -32,7 +32,7 @@ how good a number is: that is ACCURACY.md.
 | Real Trades, How it works | yes | partly | *older* | Neon, one short read each after the switch |
 | Past seasons put right, the second stats source (waiting) | yes | Dec 31, ready | not yet | Neon |
 | Draft guide (waiting) | yes | Jan 2: every number right, one line mended | not yet | Neon; the squares' ends at the spring refit |
-| The Draft tab with the live helper, snake drafts and auctions (waiting) | yes | Jan 2, five points, mended (3cb56f5) | not yet | Fable on the mends, Neon, and a real practice draft on each site |
+| The Draft tab with the live helper, snake drafts and auctions (waiting) | yes | Jan 2, ready after its mends (88320bf) | not yet | Neon, and a real practice draft on each site |
 | Keeper and auction pages (waiting) | yes | Jan 1, ready | not yet | Neon |
 | The two sites as one (waiting) | yes | Jan 1, ready | not yet | Neon, on the real move |
 
@@ -55,7 +55,7 @@ how good a number is: that is ACCURACY.md.
 
 ## The order for closing the gaps
 
-1. **Fable, one bundle:** done Jan 2 (checks 48 and 49). Left: a short read of the helper's mends (out now), and the pick prices of rounds 2 to 4.
+1. **Fable, one bundle:** done Jan 2 (checks 48 and 49). Left: the pick prices of rounds 2 to 4.
 2. **Neon, started Jan 1 (the three new card pages are read and mended),** one job at a time, what goes live first first: the three new card pages (Prospects, Draft Board, Buckets); the trade card with the nine cuts; League's odds and firsts; past seasons. After the switch: Trade Chart,
    Real Trades, How it works. Then the guide with its model, the rest-of-season number, the keeper pages.
 3. **January's one-time exams** (JANUARY_PLAN.md): Fable reads each printout, Neon the two model printouts.

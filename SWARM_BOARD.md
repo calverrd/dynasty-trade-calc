@@ -11,6 +11,10 @@
 
 ## Handoff Log
 
+### Jan 2 2027, 1:59 am — check 50 (Fable): the draft helper's mends hold
+
+- Its odds played out again with Fable's own code in ten cases: within 2.1 points. Three small points taken (redraft 88320bf): keepers don't hide a restarted draft, a short first name matches on the same team, the words in two views. Left: the Odds view's speed on a phone, in July.
+- Next for the helper: Neon, then practice drafts in July.
 ### Jan 2 2027, 1:55 am — check 49 (Fable, high): the unread tests are all ready, three readings toned down
 
 - **Ready:** the title odds in the playoffs (J163: the page does what the lab graded) and J161; our list's drafts (J176, J177: building the helper off ADP is the right reading); J174, J175; the ground-up projections (J164 to J168).
