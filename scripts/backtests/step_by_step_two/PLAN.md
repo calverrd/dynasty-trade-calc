@@ -25,3 +25,15 @@ If so it earns one look on 2022-2025, under a new plan, with the forecasts that 
 
 **Where I'd look hardest for my own error.** (a) A feature that knows the game itself: a man's snaps, practice and games missed must all stand before kickoff; `snap_last`, `listed_last`, `missed` and `since` are shifted by a game within a season, and the last practice is the injury report's own. (b) Rows are men who played, so "he played" is known to every
 number here, Sleeper's too. (c) Team names that moved (OAK, SD, STL). (d) 2018-2021 is scored by a mix fitted on 2022-2025, whose steps were learned partly on 2018-2021: that could only flatter it.
+
+## Result: a better projection by itself, and it still stops here. 2022-2025 weren't read
+`out/read2.txt`, one run, Jan 1 2027, 6:26 pm; the plan and code were committed just before (12ccbf99).
+
+- **By itself it is the best number of our own so far.** 2018-2021, 18,381 games: it misses by 4.79 points a game, J164's build by 4.83, our own model by 5.02, Sleeper by 4.75. Closer than our own model at all four positions, and than Sleeper at quarterback (6.21 to 6.30) and tight end (3.56 to 3.58); squared error 0.426 under J164's [95% -0.667, -0.195], lower in all
+  four seasons, and still 0.844 over Sleeper's [+0.339, +1.377]. In ordering two startable men it is level with our model: 62.8 and 63.0 in 100 (Sleeper 64.0), behind it at tight end and receiver, ahead at quarterback.
+- **What each idea is worth** (squared error the build gains by having it). **Injuries +0.251** [+0.131, +0.375], all four seasons, all four positions; on the 3,234 games with a real injury question +0.529, and there it misses by as little as Sleeper (4.21 and 4.21, our model 4.71). **The starting quarterback +0.205** [+0.028, +0.402], nearly all of it at
+  quarterback. **Weather +0.016** [-0.042, +0.077]: nothing to measure, also not in the 5,247 games with any. **Pace -0.087** [-0.193, +0.012]: no help, most likely a little worse.
+- **In the live mix: -0.036, over the 0.03, but the range reaches past 0** [-0.071, +0.004], and with ESPN in -0.003 [-0.032, +0.031]. Startable pairs don't move (62.7 and 62.7). Both halves of the rule were needed, so it stops.
+- **Why, most likely:** the mix has Sleeper's stat line, the experts' ranks and our own model in it, and all three already lean on who is hurt and who starts. The live number also has the questionable tag, the missed practice, the snaps lately and, close to kickoff, the weather as inputs of its own.
+
+**Not tried:** a build of its own for each position (everything here is learned on all four together, the position being one input); leaving pace out for good.

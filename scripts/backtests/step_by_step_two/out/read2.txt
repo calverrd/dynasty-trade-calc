@@ -1,0 +1,24 @@
+stamp: plan step_by_step_two/PLAN.md sha256 1e2f561b708e, commit 12ccbf99 at 2027-01-01T18:26:16-06:00; script sha256 b86c344bfcff; run started 2027-01-01T18:26:18-06:00
+
+1. By itself, 2018-2021, 18381 games our own model has a number for. Average miss in points (our model, first, second, Sleeper), then the better of two startable men higher, in 100
+  QB  (1829): 6.40, 6.27, 6.21, 6.30 | 58.2, 59.1, 59.2, 60.0 (14592 pairs)
+  RB  (4636): 5.23, 5.13, 5.09, 4.89 | 65.1, 64.7, 64.9, 67.0 (56673 pairs)
+  WR  (7697): 5.17, 4.98, 4.95, 4.94 | 62.4, 62.3, 62.1, 62.8 (102170 pairs)
+  TE  (4219): 3.92, 3.60, 3.56, 3.58 | 63.4, 62.0, 62.9, 64.3 (15466 pairs)
+  all (18381): 5.02, 4.83, 4.79, 4.75 | 63.0, 62.7, 62.8, 64.0 (188901 pairs)
+  second against first, squared error: -0.426 [95% -0.667, -0.195], lower in 4 of 4 seasons
+  second against Sleeper: +0.844 [+0.339, +1.377], lower in 1 of 4
+
+2. What each idea is worth: the same build without it, squared error (+: worse without it, so it helps). A description, no rule hangs on it
+  pace     -0.087 [-0.193, +0.012], helps in 3 of 4 seasons | QB -0.527, RB +0.010, WR -0.056, TE -0.061
+  injury   +0.251 [+0.131, +0.375], helps in 4 of 4 seasons | QB +0.184, RB +0.258, WR +0.255, TE +0.265
+  weather  +0.016 [-0.042, +0.077], helps in 2 of 4 seasons | QB -0.200, RB +0.066, WR +0.035, TE +0.021
+  starter  +0.205 [+0.028, +0.402], helps in 4 of 4 seasons | QB +1.875, RB +0.057, WR -0.062, TE +0.132
+  only the 3234 games with limited or no last practice, back from a missed game, or far fewer snaps last time: without injury +0.529; Sleeper's miss 4.21, our model 4.71, second 4.21
+  only the 5247 games with rain, snow, wind of 10+ or under 32 degrees: without weather -0.009; Sleeper's miss 4.66, our model 4.88, second 4.64
+
+3. In the live mix, all 19370 games of 2018-2021, squared error (fits on 2022-2025): its number and the gap to Sleeper's as inputs. THE RULE reads the first line
+  now+ against now (39.82): -0.036 [95% -0.071, +0.004], lower in 4 of 4 seasons | QB -0.128, RB -0.014, WR -0.067, TE +0.036 | pairs 62.7 and 62.7
+  espn+ against espn (39.42): -0.003 [95% -0.032, +0.031], lower in 2 of 4 seasons | QB -0.063, RB +0.009, WR -0.022, TE +0.045 | pairs 62.7 and 62.6
+
+STOPS HERE: under the line, 2022-2025 stay unread
