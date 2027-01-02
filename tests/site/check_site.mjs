@@ -43,6 +43,9 @@ const TABS = ['calc', 'chart', 'trades', 'league', 'mine', 'rookies', 'pros', 'd
 const PICK = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/pick-odds.json'), 'utf8'));
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});   // CHROME_PATH: local runs
 
+// Are the styles there? Asked of a box of its own (Jan 1 2027): the page's first .flex is the old header's, which the
+// new layout hides, so from Dec 30 this said "did not load" and the sideways-scroll checks sat out.
+const FLEX = () => { const e = document.createElement('div'); e.className = 'flex'; document.body.append(e); const d = getComputedStyle(e).display; e.remove(); return d === 'flex'; };
 async function openSite(width, query = '') {
   const page = await browser.newPage({ viewport: { width, height: 900 } });
   const errs = [];
@@ -123,7 +126,7 @@ try {
     if (g0.cls || g0.css || /viewport-fit/.test(g0.vp)) fail(`Glass off at ${width}`, `the default look has Glass parts (class ${g0.cls}, glass.css ${g0.css}, viewport "${g0.vp}")`);
     else if (width === 1280) pass('the default look has no Glass (no class, no glass.css, viewport unchanged)');
     // (patch 120, Fable R39-06) the scroll check needs the stylesheet: with Tailwind's CDN down every tab "scrolls"
-    const styled = await page.evaluate(() => { const e = document.querySelector('.flex'); return !!e && getComputedStyle(e).display === 'flex'; });
+    const styled = await page.evaluate(FLEX);
     if (!styled) note(`styles at ${width}`, 'Tailwind did not load (CDN unreachable?), so the sideways-scroll check is skipped for this width');
     await liveOrder(page);
     // every tab: page errors, sideways scroll on phones, style notes
@@ -388,7 +391,7 @@ try {
   // the layers out of order, or blur / clipping on anything that wraps a sideways-scrolling table.
   for (const width of [1280, 390]) {
     const { page, errs } = await openSite(width, '?glass=1');
-    const styled = await page.evaluate(() => { const e = document.querySelector('.flex'); return !!e && getComputedStyle(e).display === 'flex'; });
+    const styled = await page.evaluate(FLEX);
     await liveOrder(page);
     const g = await page.evaluate(() => {
       const css = document.getElementById('glass-css');
