@@ -43,3 +43,8 @@ With 2026 final, the lab files rebuilt (JANUARY_PLAN step 1a), ESPN's 2026 file 
 
 **Practised.** `lab.py --practice` walks the second look's steps with 2025 in 2026's place and gives the first look's numbers back to the digit. `--jan` stops today (the season isn't final), `--run` stops (spent). Steps 1 and 2 were walked once on 2026's Weeks 1-15 to see that they run: 540 rows, none without a number, the 6,403 older rows the same as before; a table without Week 9 stops it. Nothing of 2026 was scored
 or printed but the count, and what it made is deleted.
+
+## After the check (Jan 2 2027, check 49; written before 2026 is read, nothing in the rule changes)
+- **January's look will almost surely say "no pass", whatever the build is worth.** For the five seasons' range to clear 0 the gain over all of them has to be about -0.57, so 2026 alone about -1.9; the best season so far is -0.83. From the first look's range: under 1 chance in 100 if the build is worth what the first look says, about 6 in 100 if it's worth a whole point.
+  So a "no pass" in January means "too small to see on five seasons", not "a build for quarterbacks adds nothing". It doesn't go live either way, and a near miss gets no third look.
+- **Three inputs are game day's, not Tuesday's:** the schedule file's starter (`qb_start`, `q_new`), its spread and total, and the week's last injury report. None holds the game's result. `qb.py --leak` scrambles results only, so it can't see them. If it ever passes, it's scored again with the depth chart's starter before the morning job takes it.
