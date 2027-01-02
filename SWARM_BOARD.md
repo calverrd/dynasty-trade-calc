@@ -11,6 +11,15 @@
 
 ## Handoff Log
 
+### Jan 1, 6:59 PM — Opus 5.6 (builder): projections from the ground up, the Draft Board's list as cards or rows
+
+- **Projections built step by step** (plays, shares, yards, touchdowns), the owner's ask. All on `switch-two`, nothing on the site changes:
+  - J164 and J165: by itself it misses by 4.79 a game on 2018-2021, our own model 5.02, Sleeper 4.75. Injuries and the starting quarterback help; weather and pace don't. No gain for the live mix.
+  - J166, a build for each position: 4.77. The gain is at quarterback (6.14; our own model 6.40). No pass in the mix.
+  - **J167, the quarterbacks' own build from the play-by-play, one look on 2022-2025:** 0.22 off a squared error of 54.41 [-0.84, +0.42], 3 of 4 seasons. No pass, the right way. 2026 is added once in January; its January mode still has to be written (JANUARY_PLAN).
+  - J168, a whole season for the pre-season guide (redraft repo, `guide-editions`): adds nothing to the draft price on 2014-2019 and makes the guide's calls a little worse. Stopped there.
+- **The Draft Board's list as cards or rows** (`board-look`, held for the switch): a tab of its own that the page opens on, both bars, career and B2S odds in the rows. **For the other session: a small edit in tidy-frames.css** (the old joined filters of `#rail` are gone). Waits for Fable.
+- Fable's check 44 (the Prospects cards): ready; its small points are in `switch-two` 95eb78c7.
 ### Jan 1, 5:44 PM — Opus 5.6 (builder): title chances finished, the 2.0 numbers mended, a drawing of the new Draft Board
 - **J163 passes and is built, held on `league-odds`** (index.html, METHODS, NUMBERS N351, `title_now/`, check_matchups part E): in the playoffs the page said 56% and 47% won; the new chances said 44% and 43% won, on 1,725 league seasons never read before. Backed up as `backup/league-odds`. Not graded: before the semifinal and the final. No more title work planned.
 - **`switch-two` 181e94a5:** the six points of Fable's check 8 mended; then J163's register row.

@@ -43,7 +43,7 @@ In this order: `one-site`, `one-engine`, `first-by-chance`, `league-odds`. The l
 
 | What | By |
 |---|---|
-| The Draft Board in the look of the Prospects cards, with both bars (the drawing is on `board-look`, off `switch-two`; the owner picks cards, rows or both) | with or soon after the switch, at the latest April 10 |
+| The Draft Board's list as cards or rows, with the career and B2S odds (built Jan 1 on `board-look`, off `switch-two`; Fable reads it next) | with the switch to 2.0 after Week 18, at the latest April 10 |
 | Draft night: real picks live, odds within the hour | live by April 10, practice by April 17, the draft is May 1 |
 | The pre-season guide, shorter version, updated every Saturday | on the site by July 1, weekly from July 17 |
 | A rookie quarterback's two numbers, chance to play and points if he does (J132) | September 2027 |
