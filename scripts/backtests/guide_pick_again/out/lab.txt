@@ -1,0 +1,50 @@
+stamp: plan guide_pick_again/PLAN.md sha256 2d5367fc4455, commit e73a59c5 at 2027-01-01T21:20:10-06:00; script sha256 d416df2c2f0e; run started 2027-01-01T21:20:18-06:00
+J169. 2551 player seasons, picks 1-200, 2012-2026, results Weeks 1-15; 60 signals rebuilt; correlation of the call with the result against the price, by season
+
+THE SAME SIGNALS EVERY SEASON (chosen with every season in view: flattered)
+  the guide's eleven
+    each season from all the others: +0.161 [95% +0.108, +0.215], right way in 15 of 15 | from earlier seasons only: +0.163 [95% +0.105, +0.220], right way in 11 of 11
+    lists, earlier seasons only: target 247 men, beat by 2+ 32.8% (81), busts 16.2% (40), +0.87 a week | avoid 247 men, beat by 2+ 14.2% (35), busts 34.0% (84), -0.76 a week | all 1233 men, beat by 2+ 23.7% (292), busts 25.7% (317), +0.01 a week
+  the guide's ten, without the experts
+    each season from all the others: +0.152 [95% +0.098, +0.207], right way in 15 of 15 | from earlier seasons only: +0.153 [95% +0.094, +0.213], right way in 11 of 11
+    lists, earlier seasons only: target 247 men, beat by 2+ 35.6% (88), busts 16.2% (40), +0.95 a week | avoid 247 men, beat by 2+ 16.6% (41), busts 34.4% (85), -0.68 a week | all 1233 men, beat by 2+ 23.7% (292), busts 25.7% (317), +0.01 a week
+
+WITH THE EXPERTS' RANKS: 11 of 60 signals
+  picked on all 15 seasons, then graded on them (flattered): hands, expert, missed2, targets, yards_route, new_qb, moved, swing, ppg, finish, prime; ridge 300, by position and range
+    each season from all the others: +0.180 [95% +0.126, +0.234], right way in 15 of 15 | from earlier seasons only: +0.167 [95% +0.100, +0.233], right way in 11 of 11
+    lists, earlier seasons only: target 247 men, beat by 2+ 34.4% (85), busts 20.6% (51), +0.79 a week | avoid 247 men, beat by 2+ 15.8% (39), busts 28.7% (71), -0.59 a week | all 1233 men, beat by 2+ 23.7% (292), busts 25.7% (317), +0.01 a week
+  PICKED AGAIN WITHOUT THE SEASON
+    each season from all the others: +0.130 [95% +0.080, +0.179], right way in 15 of 15 | from earlier seasons only: +0.104 [95% +0.047, +0.162], right way in 10 of 11
+    lists, earlier seasons only: target 247 men, beat by 2+ 26.7% (66), busts 27.5% (68), +0.27 a week | avoid 243 men, beat by 2+ 17.3% (42), busts 28.4% (69), -0.45 a week | all 1233 men, beat by 2+ 23.7% (292), busts 25.7% (317), +0.01 a week
+  no picking: every signal, the guide's settings
+    each season from all the others: +0.127 [95% +0.078, +0.177], right way in 14 of 15 | from earlier seasons only: +0.119 [95% +0.068, +0.170], right way in 10 of 11
+    lists, earlier seasons only: target 247 men, beat by 2+ 33.6% (83), busts 19.8% (49), +0.70 a week | avoid 245 men, beat by 2+ 16.7% (41), busts 31.0% (76), -0.45 a week | all 1233 men, beat by 2+ 23.7% (292), busts 25.7% (317), +0.01 a week
+    by season, from the others: 2012 +0.05 2013 +0.02 2014 +0.18 2015 +0.16 2016 +0.10 2017 +0.24 2018 +0.12 2019 +0.09 2020 +0.03 2021 +0.04 2022 +0.28 2023 +0.25 2024 +0.06 2025 +0.26 2026 +0.08
+    by season, from earlier ones: 2016 +0.01 2017 +0.22 2018 +0.15 2019 +0.07 2020 +0.01 2021 +0.08 2022 +0.14 2023 +0.22 2024 -0.02 2025 +0.20 2026 +0.08
+    a call of 1 point was worth 0.56 (from the others), 0.38 (from earlier ones); 1 is the right size
+    picked in how many of 15, from the others: expert* 15, hands* 15, missed2 15, new_qb 15, targets* 14, moved* 14, swing 13, yards_route 10, finish* 8, touches 8, routes 7, ppg 6, prime* 5, att_g 5, td_rate* 4, chains* 4, per_route 3   (* in the guide)
+    picked in how many of 11, from earlier ones: targets* 11, hands* 10, finish* 10, swing 9, capital 8, expert* 7, prime* 6, left_car 6, missed2 6, routes 6, alone 6, moved* 5, ypa 5, new_qb 4, td_rate* 3, touches 3   (* in the guide)
+    settings picked, from the others: 300 by position 15, 300 one weight 0, 1000 by position 0, 1000 one weight 0, 3000 by position 0, 3000 one weight 0
+    Targets beat by 2+ more often than Avoids, points by season: +9.6 [95% +3.0, +16.1]; Avoids bust more often: +1.0 [95% -8.8, +10.8]
+
+WITHOUT THEM, AS IN 2027: 10 of 58 signals
+  picked on all 15 seasons, then graded on them (flattered): hands, targets, moved, new_qb, swing, missed2, ppg, chains, finish, prime; ridge 300, by position and range
+    each season from all the others: +0.172 [95% +0.121, +0.224], right way in 15 of 15 | from earlier seasons only: +0.158 [95% +0.095, +0.220], right way in 11 of 11
+    lists, earlier seasons only: target 247 men, beat by 2+ 35.6% (88), busts 19.4% (48), +0.90 a week | avoid 247 men, beat by 2+ 16.6% (41), busts 27.9% (69), -0.49 a week | all 1233 men, beat by 2+ 23.7% (292), busts 25.7% (317), +0.01 a week
+  PICKED AGAIN WITHOUT THE SEASON
+    each season from all the others: +0.121 [95% +0.071, +0.171], right way in 14 of 15 | from earlier seasons only: +0.098 [95% +0.027, +0.169], right way in 8 of 11
+    lists, earlier seasons only: target 247 men, beat by 2+ 29.6% (73), busts 23.5% (58), +0.53 a week | avoid 243 men, beat by 2+ 20.2% (49), busts 30.5% (74), -0.40 a week | all 1233 men, beat by 2+ 23.7% (292), busts 25.7% (317), +0.01 a week
+  no picking: every signal, the guide's settings
+    each season from all the others: +0.117 [95% +0.068, +0.166], right way in 13 of 15 | from earlier seasons only: +0.110 [95% +0.060, +0.160], right way in 9 of 11
+    lists, earlier seasons only: target 247 men, beat by 2+ 32.8% (81), busts 21.5% (53), +0.60 a week | avoid 245 men, beat by 2+ 15.9% (39), busts 30.2% (74), -0.39 a week | all 1233 men, beat by 2+ 23.7% (292), busts 25.7% (317), +0.01 a week
+    by season, from the others: 2012 +0.09 2013 +0.03 2014 +0.15 2015 +0.13 2016 +0.08 2017 +0.25 2018 +0.11 2019 +0.09 2020 +0.03 2021 +0.06 2022 +0.26 2023 +0.29 2024 +0.05 2025 +0.19 2026 -0.00
+    by season, from earlier ones: 2016 +0.02 2017 +0.25 2018 +0.13 2019 +0.07 2020 -0.04 2021 +0.10 2022 +0.15 2023 +0.21 2024 -0.04 2025 +0.22 2026 -0.00
+    a call of 1 point was worth 0.55 (from the others), 0.37 (from earlier ones); 1 is the right size
+    picked in how many of 15, from the others: targets* 15, hands* 15, moved* 15, missed2 15, new_qb 15, swing 14, finish* 9, ppg 8, yards_route 8, prime* 7, chains* 7, touches 5, td_rate* 4, rushing* 3, att_g 3   (* in the guide)
+    picked in how many of 11, from earlier ones: targets* 11, hands* 10, finish* 10, swing 10, moved* 9, capital 9, missed2 6, alone 6, left_car 5, routes 4, ypa 4, prime* 3, td_rate* 3, touches 3, new_qb 3, run_vol 3   (* in the guide)
+    settings picked, from the others: 300 by position 15, 300 one weight 0, 1000 by position 0, 1000 one weight 0, 3000 by position 0, 3000 one weight 0
+    Targets beat by 2+ more often than Avoids, points by season: +9.7 [95% +1.8, +17.5]; Avoids bust more often: +7.3 [95% -4.1, +18.6]
+
+THE RULES
+  with the experts' ranks: rule 1 holds, rule 2 holds, rule 3 FAILS -> NOT SHOWN
+  without them, as in 2027: rule 1 holds, rule 2 holds, rule 3 FAILS -> NOT SHOWN

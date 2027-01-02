@@ -69,3 +69,34 @@ check use dealt or made-up results only; what they showed is below.
   5**. A set worth +0.25: 24, 24 and 22. So rules 1 and 2 can tell something from nothing; rule 3 is a hard one that real signals of a modest size usually miss. A miss of rule 3 alone says "not shown", not "not there". The rule
   and what follows from it were written before this was known and stay as they are.
 - In the same made-up histories a picked-again record is about 0.03 to 0.05 under what the planted signals are worth when known: this rule's own list is a little worse than the best list.
+
+## Result (Jan 1 2027, one run on e73a59c5; the whole printout is `out/lab.txt`)
+
+**Rules 1 and 2 hold, rule 3 doesn't, in both arms. By the rule above: the calls stay in the order of the board, and the owner sees these numbers before Targets and Avoids go live.**
+
+2,551 player seasons, 2012-2026, picks 1-200; the lists are rounds 1-10 of 2016-2026, called from earlier seasons only (1,233 men). Without the experts' ranks, as 2027 will run:
+
+| | the guide's ten, chosen with every season in view | picked again without the season | every signal, no picking | everyone |
+| --- | --- | --- | --- | --- |
+| call and result move together, from the others | +0.152, 15 of 15 | **+0.121** [+0.071, +0.171], 14 of 15 | +0.117, 13 of 15 | |
+| the same, from earlier seasons only | +0.153, 11 of 11 | **+0.098** [+0.027, +0.169], 8 of 11 | +0.110, 9 of 11 | |
+| Targets beat their ADP by 2+ | 35.6% | **29.6%** (73 of 247) | 32.8% | 23.7% |
+| Targets bust | 16.2% | **23.5%** (58) | 21.5% | 25.7% |
+| Avoids beat their ADP by 2+ | 16.6% | **20.2%** (49 of 243) | 15.9% | 23.7% |
+| Avoids bust | 34.4% | **30.5%** (74) | 30.2% | 25.7% |
+| Targets, points a week against the price | +0.95 | **+0.53** | +0.60 | |
+| Avoids | -0.68 | **-0.40** | -0.39 | |
+
+- **The signals are real.** Picked again by a rule that never saw the season, they still point the right way in 14 of 15 seasons. About a fifth to a third of the strength we had been quoting was from having seen the seasons.
+- **Rule 3, by season:** Targets beat by 2+ more often than Avoids by +9.7 points of 100 [+1.8, +17.5]: holds. Avoids bust more often by +7.3 [-4.1, +18.6]: doesn't. With the experts' ranks +9.6 [+3.0, +16.1] and +1.0 [-8.8, +10.8].
+  The power check had said a set of this size passes rule 3 about one time in five, so this is "not shown", not "not there". The word "bust" on an Avoid leans on the weaker half.
+- **The same signals keep coming back:** team targets and catch rate in 15 and 15 of 15, new team 15, games missed over two seasons 15, a new quarterback 15, more targets late 14. Last season's finish 9, prime years 7,
+  first downs per route 7, touchdown rate 4, rushing 3, receiving fewer. (Counting this and then choosing by it would be the same mistake again.)
+- **Using every signal and picking none is as good as picking** (+0.117 and +0.110 against +0.121 and +0.098). Nothing was picked there, so that record is nearly clean. It is a candidate for the spring refit, under its own plan.
+- **Called 1 point, worth about half of one** (0.55 from the others, 0.37 from earlier seasons) for the picked-again lists, which chose the lightest ridge every time. The guide's own ridge is heavier, but its 1.2 stretch and its
+  odds were set on the flattered calls. So the sizes of the calls and the odds in the squares need their own plan before July.
+- 2026 picked again without 2026: 0.00 without the experts, +0.08 with them. One season.
+- The experts' ranks add about +0.01 here: taking them out costs next to nothing.
+
+**What follows now:** nothing changes on a live page (the guide isn't live). The guide's record line is rewritten to this run's numbers, the lower of the two, whatever the owner decides about the lists. Spent: no other pool, rule, stop
+or setting for picking signals on 2012-2026's results.
