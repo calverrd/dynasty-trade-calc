@@ -3867,7 +3867,7 @@
         const lr = rulesOf(activeLeague);
         const dq = lr?.quota;
         // (Jan 1 2027) a league that turned its divisions off keeps the old numbers on its rosters (23 of 434 finished ones on Sleeper), and its bracket goes by the table: they count only while the setting is on, or for a league whose own rules name them
-        const divOn = !!lr || activeLeague.divisions >= 2, divOf = r => (divOn && Number(r.settings?.division)) || 0;
+        const divOn = !!lr || activeLeague.divisions == null || activeLeague.divisions >= 2, divOf = r => (divOn && Number(r.settings?.division)) || 0;
         const pfOf = r => (r.settings?.fpts || 0) + (r.settings?.fpts_decimal || 0) / 100;
         const best = stand.slice().sort((a, b) => (winsOf(b) - winsOf(a)) || (pfOf(b) - pfOf(a))), fav = rid => best.findIndex(r => r.roster_id === rid);   // the field is by record
         // (Dec 24) The playoff teams pick in the order they go out, the champion last: true of all 9 rookie drafts League A, B and D have held after a season on Sleeper (60 picks). Worst record first, the
