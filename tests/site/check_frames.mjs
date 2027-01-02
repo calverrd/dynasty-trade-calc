@@ -99,7 +99,7 @@ async function one(k) {
   { const bad = await pad(S.page, f); ok(`G. ${F.name}: and by the room under it`, !bad.length, bad); }
   if (fingers && BROWSER === 'chromium') { const m = await swipe(S.page, F.id); ok(`S. ${F.name}: a swipe on it moves the hub, not the frame`, m.hub > 150 && m.frame === 0, m); }
   if (k === 'buckets') {
-    const p = await f.evaluate(async () => { const t = [...document.querySelectorAll('button, [role="button"]')].find(b => b.offsetParent && /Blue Chip/.test(b.textContent)); if (!t) return { none: 1 }; t.click(); await new Promise(r => setTimeout(r, 900));
+    const p = await f.evaluate(async () => { const t = document.querySelector('#wrmOut [data-tc="Blue Chip"] .tc-all'); if (!t) return { none: 1 }; t.click(); await new Promise(r => setTimeout(r, 900));
       const b = ['wrmModalBody', 'modalBodyScroll'].map(i => document.getElementById(i)).find(x => x && x.offsetParent); if (!b) return { none: 2 }; b.scrollTop = 200; return { room: b.scrollHeight - b.clientHeight, at: b.scrollTop, way: getComputedStyle(b).overflowY }; });
     ok("B. Profile Buckets: a tier's popup scrolls inside itself", p.way === 'auto' && p.room > 50 && p.at > 40, p);
   }
