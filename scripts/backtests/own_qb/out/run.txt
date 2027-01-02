@@ -1,0 +1,13 @@
+stamp: plan own_qb/PLAN.md sha256 abef1b7ab74f, commit 92672f1c at 2027-01-01T18:49:09-06:00; script sha256 ed54b10ef6ac; run started 2027-01-01T18:49:13-06:00
+
+THE LOOK: 2022-2025, each season fitted on the seasons before it
+  quarterbacks, 2196 games: squared error 54.41 to 54.19, -0.218 [95% -0.835, +0.420], lower in 3 of 4 seasons (2022 -0.46, 2023 -0.83, 2024 +0.94, 2025 -0.54); average miss 5.869 to 5.849; close calls right 51.70 to 52.36 in 100 (2590)
+  with ESPN in: -0.158 [-0.739, +0.447], 3 of 4; close calls 53.50 to 54.27. Everybody else, 20948 games: +0.003 [-0.006, +0.013]
+  0.3 or more: NO; its range under 0: NO; 3 of 4 seasons: yes; lower with ESPN in: yes; close calls not fewer: yes; nobody else worse: yes
+NO PASS: right way, its range crosses 0. 2026 is added in January, once (PLAN.md)
+
+Report only. By themselves, 2119 games our old model has a number for, average miss and squared error: our old model 5.990 / 56.93, the new build 5.938 / 55.91, Sleeper 5.957 / 56.18
+  2022: 49.44, 48.53, 51.45
+  2023: 55.49, 51.85, 53.97
+  2024: 59.50, 63.76, 57.98
+  2025: 63.22, 59.33, 61.29

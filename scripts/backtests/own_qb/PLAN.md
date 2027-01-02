@@ -27,3 +27,10 @@ Those are the seasons it was made on, and our old model had few seasons behind i
 
 **Where I'd look hardest for my own error.** (a) Rows are men who played, so a quarterback ruled out an hour before kickoff isn't in it, for any of the numbers compared. (b) Who starts is read from the schedule file's starter, known before kickoff but not always on a Tuesday; our old model reads snaps and the depth chart instead. Part of the gain may be that: on a Tuesday after an injury the live job
 would have to take the starter from the depth chart. (c) The play-by-play is the finished, corrected file; on a Tuesday a few plays still change. (d) The live mix is fitted once for all four positions: the others' small move is part of the price.
+
+## Result (run once, Jan 1 2027, 6:49 pm Chicago; `out/run.txt`): no pass, the right way
+**In the live mix, 2,196 quarterback games of 2022-2025:** squared error 54.41 to 54.19, **-0.218 [95% -0.835, +0.420]**, lower in 3 of 4 seasons (2022 -0.46, 2023 -0.83, 2024 +0.94, 2025 -0.54); average miss 5.869 to 5.849; close calls right 51.70 to 52.36 in 100 (2,590). With ESPN's number in -0.158 [-0.739, +0.447], 3 of 4. Everybody else +0.003 [-0.006, +0.013]. Short of the 0.3, and its range crosses 0.
+
+**By itself, 2,119 games our old model has a number for (average miss, squared error):** our old model 5.990, 56.93; the new build **5.938, 55.91**; Sleeper 5.957, 56.18. It was the closest of the three in 2022, 2023 and 2025 and clearly the worst in 2024 (63.76, 59.50 for our old model, 57.98 for Sleeper).
+
+**What it says.** About an eighth of what it took off on the seasons it was made on (-1.68). Most of that gain was our old model being short of seasons in 2018 and 2019, as the plan warned. What is left is small. By the plan 2026 is added once in January (the five seasons together, 4 of 5); nothing else about this build is tried on 2022-2025, and what went wrong in 2024 isn't used to mend it.
