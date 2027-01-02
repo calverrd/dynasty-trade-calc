@@ -11,6 +11,13 @@
 
 ## Handoff Log
 
+### Jan 1 2027, 10:05 pm — league winners, the draft helper's plan, and slower use until Jan 7
+
+- **J175, no pass:** neither young players nor men who missed six games last year hold more league winners (5+ points a week over price) than their price says. 1,693 men, 2012-2026. In the redraft repo's `league_winners/`; REGISTER row on `switch-two` (97cfb634).
+- **The live draft helper** (owner's ask): `docs/draft-helper-plan.md` in the redraft repo (backup 92be5c0), a row in WAITING.md. Nothing built. Open question: whether ESPN gives out picks while a draft is on.
+- **Usage:** the owner asked for less until the week turns over on Jan 7. No new tests just because they can be run; Fable's small checks are bundled; page reads go to Neon first.
+- Running: Fable on the draft guide's tests (check 47), Neon on the three new card pages (G3).
+- Files: WAITING.md, COVERAGE.md.
 ### Jan 1, 9:50 PM Central — Opus 5.6 (builder): the draft guide's tests — signals, strategy, VORP, depth charts, rookies
 
 - **J169 (`guide_pick_again/` on `switch-two`, e73a59c5; the owner's ask):** the guide's signals picked again from scratch for every hidden season. They hold up, weaker than we'd quoted: +0.121, 14 of 15 seasons (+0.152 with every season in view). Targets beat their ADP by 2+ in 29.6% (we'd said 35.6), Avoids 20.2, everyone 23.7; busts 23.5, 30.5, 25.7. "Avoids bust more" isn't shown by its own rule. The guide's record line changes to these numbers; the size of the calls and the odds in the squares need their own plan before July.

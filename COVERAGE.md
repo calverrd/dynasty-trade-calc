@@ -55,7 +55,7 @@ how good a number is: that is ACCURACY.md.
 ## The order for closing the gaps
 
 1. **Fable, now:** the draft guide's tests (check 47). Then the Buckets mends with Schedule Edge's buttons (short), the title odds and the last League mends, the ground-up tests, the board's weekly refresh.
-2. **Neon, from its reset on Jan 5,** one job at a time, what goes live first first: the three new card pages (Prospects, Draft Board, Buckets); the trade card with the nine cuts; League's odds and firsts; past seasons. After the switch: Trade Chart,
+2. **Neon, started Jan 1 (the three new card pages are being read now),** one job at a time, what goes live first first: the three new card pages (Prospects, Draft Board, Buckets); the trade card with the nine cuts; League's odds and firsts; past seasons. After the switch: Trade Chart,
    Real Trades, How it works. Then the guide with its model, the rest-of-season number, the keeper pages.
 3. **January's one-time exams** (JANUARY_PLAN.md): Fable reads each printout, Neon the two model printouts.
 

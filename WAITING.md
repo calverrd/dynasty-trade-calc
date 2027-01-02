@@ -47,6 +47,7 @@ In this order: `one-site`, `one-engine`, `first-by-chance`, `league-odds`. The l
 | Profile Buckets as cards, one for each tier, the owner's choice of Jan 1 (`bucket-cards`, in `switch-two`; Fable's two fixes are in and get a short second look) | with the switch to 2.0 after Week 18 |
 | Draft night: real picks live, odds within the hour | live by April 10, practice by April 17, the draft is May 1 |
 | The pre-season guide, shorter version, updated every Saturday | on the site by July 1, weekly from July 17 |
+| **The live draft helper**: as you draft, the best pick at each position for your team, read from Sleeper and ESPN by itself (the owner's ask, Jan 1). Plan: `docs/draft-helper-plan.md` in the redraft repo; not built yet; its pick rule is tested on past drafts first | built by May, practice drafts from July, used in August |
 | A rookie quarterback's two numbers, chance to play and points if he does (J132) | September 2027 |
 
 **Look on the live site:** after Week 1 of 2027 (about Sept 15) that a first says "priced by its chances", also in the league that drafts by Max PF, and after Week 4 (about Oct 6) that the playoff odds use the lineups. Two reminders are set in T3 Code on the owner's Mac: Feb 1 (the merge) and Sept 15 (this look).
