@@ -11,6 +11,13 @@
 
 ## Handoff Log
 
+### Jan 2 2027, 1:51 am — check 48 (Fable, medium): the draft helper mended, the held pages ready
+
+- **The draft helper: not yet, five points, all true and mended** (redraft repo 3cb56f5, backup e44db30). The one that mattered: your own pick was counted as one that could take a player from you, so picks 12 and 13 read 74% and a cost of waiting where nobody picks in between. Played out 8,000 times, the odds are now within 1.3 points.
+  Also: the likeliest best left is named, with his chance; an ESPN player without a known id counts once; last sale; a restarted draft. Draft page 194, assistant 36, availability 28, guide page part d 66.
+- **The guide:** every number matches its source; one line about the late names was left, gone.
+- **Ready:** Buckets, the Draft Board and Schedule Edge's buttons (fae9c17d goes live with the next push), check 8's and 44's mends, the schedule readers, and the board's refresh job on the three questions asked.
+- **For after Week 18:** the dynasty Draft Board counts your own pick the same way (JANUARY_PROCESS section 19, point 9). Check 49 (the tests) is still out.
 ### Jan 2 2027, 1:40 am — the draft helper: Gone in auctions; Fable's two checks are out
 
 - **Gone in auctions** (owner's ask; redraft repo 7b585a9, backup 46ea549; not live): who got him and for how much, "Mark another sale" for anybody else by name, Undo on each. Money, spots and prices follow; the league's own sale takes the mark's place. Tests: draft page 186, assistant 34, shell 254, engines 86, league reading 221, css 6, stamps 8.

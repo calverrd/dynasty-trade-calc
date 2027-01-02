@@ -18,10 +18,10 @@ how good a number is: that is ACCURACY.md.
 | The new look, every page | yes | Dec 28 to 30, ready | Dec 28 to 30, confirmed | the switch and the old look come out after Week 18: both read that |
 | The shorter pages and the first 37 cuts | yes | Dec 31, ready | Dec 31, confirmed | nothing |
 | Draft night's real picks | yes | Dec 30, ready | Dec 30, confirmed | the January joins, then April's practice |
-| Schedule Edge's week buttons, the sideways-scroll check (waiting) | yes | not yet | not yet | both, short |
+| Schedule Edge's week buttons, the sideways-scroll check (waiting) | yes | Jan 2, ready | not yet | Neon, short |
 | Prospects as cards (waiting) | yes | Jan 1, ready | Jan 1, faults found, mended (b8ea4774) | Neon on the mends |
 | Draft Board's new list (waiting) | yes | Jan 1, ready | Jan 1, faults found, mended (b8ea4774) | Neon on the mends |
-| Profile Buckets as cards (waiting) | yes | Jan 1, two small faults, mended | Jan 1, old words found, mended (b8ea4774) | both on the mends |
+| Profile Buckets as cards (waiting) | yes | Jan 2, ready with the mends | Jan 1, old words found, mended (b8ea4774) | Neon on the mends |
 | Rookies 2.0 | yes | Dec 29, ready | Dec 29 and 30, confirmed | Neon after the switch |
 | The weekly refresh of the 2.0 board (waiting) | yes | not yet | not yet | both |
 | League: this year's firsts, playoff and title odds (waiting) | yes | Jan 1 (firsts, byes, division winners) | not yet | Fable on the title odds (J161, J163) and the last mends; Neon |
@@ -32,7 +32,7 @@ how good a number is: that is ACCURACY.md.
 | Real Trades, How it works | yes | partly | *older* | Neon, one short read each after the switch |
 | Past seasons put right, the second stats source (waiting) | yes | Dec 31, ready | not yet | Neon |
 | Draft guide (waiting) | yes | Dec 30 and 31; Jan 1: not yet, nine sentences and the squares' ends | not yet | the sentences are mended (Jan 1, late); Fable on them, then Neon; the squares' ends at the spring refit |
-| The Draft tab with the live helper, snake drafts and auctions (waiting) | yes | not yet | not yet | both, and a real practice draft on each site |
+| The Draft tab with the live helper, snake drafts and auctions (waiting) | yes | Jan 2, five points, mended (3cb56f5) | not yet | Fable on the mends, Neon, and a real practice draft on each site |
 | Keeper and auction pages (waiting) | yes | Jan 1, ready | not yet | Neon |
 | The two sites as one (waiting) | yes | Jan 1, ready | not yet | Neon, on the real move |
 
