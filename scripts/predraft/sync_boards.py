@@ -40,6 +40,7 @@ MAX_RANK = 262
 
 ROOT = sys.argv[1] if len(sys.argv) > 1 else "."
 POSRANK = {}
+POS = ("QB", "RB", "TE", "WR")
 
 
 def norm(s):   # prospects.html BOARD keys: lowercase names with spaces
@@ -55,11 +56,12 @@ def load_board():
     if not os.path.exists(f):
         return {}, "", None
     d = json.load(open(f))
-    board = {norm(p["n"]): p["rank"] for p in d.get("players", []) if p.get("rank") and p["rank"] <= MAX_RANK}
+    # (Jan 2 2027) by position and name: two men of one name at two positions used to get one rank, the later one's
+    board = {(p.get("pos"), norm(p["n"])): p["rank"] for p in d.get("players", []) if p.get("rank") and p["rank"] <= MAX_RANK}
     # (Dec 9 Prospects audit PD-01) the board's own rank within the position ("posrank"), so a class rank never moves
     # up because a board player is missing from our file (the WR model's main input is that rank)
     global POSRANK
-    POSRANK = {norm(p["n"]): p["posrank"] for p in d.get("players", []) if p.get("rank") and p["rank"] <= MAX_RANK and p.get("posrank")}
+    POSRANK = {(p.get("pos"), norm(p["n"])): p["posrank"] for p in d.get("players", []) if p.get("rank") and p["rank"] <= MAX_RANK and p.get("posrank")}
     deep = sum(1 for p in d.get("players", []) if (p.get("rank") or 0) > MAX_RANK)
     if deep:
         print(f"{deep} names ranked past {MAX_RANK} left unranked: deeper than any pick the models were trained on")
@@ -73,10 +75,11 @@ def main():
     if not board:
         print("no usable board in data/board-consensus.json; nothing to sync")
         return
-    board.update({a: board[b] for a, b in ALIAS.items() if b in board})       # let our name find the board's nickname
-    board.update({b: board[a] for a, b in ALIAS.items() if a in board and b not in board})
-    POSRANK.update({a: POSRANK[b] for a, b in ALIAS.items() if b in POSRANK})
-    POSRANK.update({b: POSRANK[a] for a, b in ALIAS.items() if a in POSRANK and b not in POSRANK})
+    for t in (board, POSRANK):       # let our name find the board's nickname, at his own position
+        for a, b in ALIAS.items():
+            for q in POS:
+                if (q, b) in t: t[(q, a)] = t[(q, b)]
+                elif (q, a) in t: t[(q, b)] = t[(q, a)]
     print(f"board: {len(board)} ranked names from {src}")
     date = (raw or {}).get("board_date", "")
     for pos in ["qb", "rb", "te", "wr"]:   # (Dec 2026 audit) WR too: two consensus WRs (#36, #91) sat unranked
@@ -85,7 +88,7 @@ def main():
         lst = b.get("players") if "players" in b else b.get("wr", [])   # wr-board.json keeps its list under "wr"
         added, cleared, pinned, moved, appended = [], [], [], [], []
         for p in lst:
-            r = board.get(norm(p.get("name")))
+            r = board.get((pos.upper(), norm(p.get("name"))))
             if p.get("pin"):          # pinned by hand: the board never touches him, and the pin is printed so it is never silent
                 pinned.append(f"{p['name']} #{p.get('rank')}")
                 continue
@@ -93,7 +96,7 @@ def main():
                 if int(r) != p.get("rank"):
                     p["rank"] = int(r); added.append(f"{p['name']} #{r}")
                 p["rank_src"] = "consensus"
-                pr = POSRANK.get(norm(p.get("name")))
+                pr = POSRANK.get((pos.upper(), norm(p.get("name"))))
                 if pr and pr != p.get("posrank"):
                     p["posrank"] = int(pr); moved.append(f"{p['name']} {pos.upper()}{pr}")
                 elif not pr and "posrank" in p:
@@ -104,12 +107,12 @@ def main():
             ours = {norm(x.get("name")) for x in lst} | set(ALIAS)
             for x in raw.get("players", []):
                 k = norm(x["n"])
-                if x.get("pos") == pos.upper() and k not in ours and board.get(k):
-                    row = {"name": x["n"], "rank": int(board[k]), "rank_src": "consensus"}
-                    if POSRANK.get(k):
-                        row["posrank"] = int(POSRANK[k])
+                if x.get("pos") == pos.upper() and k not in ours and board.get((pos.upper(), k)):
+                    row = {"name": x["n"], "rank": int(board[(pos.upper(), k)]), "rank_src": "consensus"}
+                    if POSRANK.get((pos.upper(), k)):
+                        row["posrank"] = int(POSRANK[(pos.upper(), k)])
                     row["added"] = date or "board"
-                    lst.append(row); ours.add(k); appended.append(f"{x['n']} #{board[k]}")
+                    lst.append(row); ours.add(k); appended.append(f"{x['n']} #{board[(pos.upper(), k)]}")
         ranked = sum(1 for p in lst if p.get("rank"))
         # "updated" is what the models publish as current.board and the page shows as the board date, so it has to
         # move when the board does, even on a week when no rank changed

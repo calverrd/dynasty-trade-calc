@@ -331,7 +331,7 @@ try {
         const tb = document.querySelector('#wrmOut [data-wrm-tier]'); let pop = '';
         if (tb) { tb.click(); await wait(500); pop = (document.getElementById('wrmModalBody') || {}).textContent || ''; closeWRMModal(false); await wait(100); }
         await wrmSetPos(keep.pos); WRM.ylo = keep.ylo; WRM.yhi = keep.yhi; renderWRM();
-        return JSON.stringify({ C, proj, unit, view: view.slice(0, 4000), pop: pop.replace(/\\s+/g, ' ').slice(0, 4000), tier: !!tb }); })()`));
+        return JSON.stringify({ C, proj, unit, view, pop: pop.replace(/\\s+/g, ' ').slice(0, 4000), tier: !!tb }); })()`));
       // patch 122 (Fable R29-02; owner: a mark includes exactly N.0): marks read "N+", never ">N", and a tier's shares are
       // whole percents. Each position's model view and its first tier popup, then the card's Profile tier panel.
       const mk = JSON.parse(await bf.evaluate(x => window.__ev(x), `(async () => { const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -362,7 +362,7 @@ try {
         const bad = [...ch.unit];
         for (const [w, t] of [['view', ch.view], ['tier popup', ch.pop]]) {
           for (const m of t.matchAll(/Drafted (\d{4})–(\d{4})/g)) if (+m[2] <= +m[1]) bad.push(`${w} reads "${m[0]}"`);
-          const want = ch.proj ? `Projected ${ch.C}` : `Drafted ${ch.C}`;
+          const want = w === 'view' ? `The class of ${ch.C} only` : ch.proj ? `Projected ${ch.C}` : `Drafted ${ch.C}`;      // the cards (Jan 1) say it in a sentence
           if (t && !t.includes(want)) bad.push(`${w} filtered to ${ch.C} has no "${want}" chip`);
         }
         if (!ch.tier) bad.push(`no tier row in the WR view filtered to ${ch.C}`);

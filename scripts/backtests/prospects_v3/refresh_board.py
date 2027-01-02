@@ -14,6 +14,7 @@ import hashlib, json, os, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); ARG = sys.argv[1:]; sys.argv = sys.argv[:1]; sys.path.insert(0, HERE)
 import export_fit as E
+sys.path.insert(0, os.path.join(HERE, "..", "..", "predraft")); from site_two import drafted      # is this class's draft all there? One answer for both
 sys.argv = [sys.argv[0], *ARG]; mended = E.L.mended; POS = ("WR", "RB", "TE", "QB"); FIT, PAGE, CASES = "data/prospects-beta-fit.json", "data/prospects-beta.json", "tests/site/fixtures/beta_odds.json"
 down = lambda v, k: float(np.floor((float(v) + 1e-9) * k) / k); whole = lambda L: [int(np.floor(v + 1e-9)) for v in L]; r6 = lambda v: round(float(v), 6)      # as make_beta_json.py writes them, from numbers kept to six places
 class Stop(Exception): pass
@@ -26,13 +27,6 @@ def need(ok, why):
 def shown(o):
     """`work`'s numbers as the page's file keeps them"""
     return dict(h=down(r6(o["h"]), 10), s=down(r6(o["s"]), 10), t=down(r6(o["t"]), 10), any=down(r6(o["any"]), 10), pb=round(float(o["pb"]), 1), pl=down(r6(o["pl"]), 10), pi=round(float(o["pi"]), 1), slot=down(r6(o["slot"]), 10), x=round(r6(o["x"]), 2), b6=whole(map(r6, o["b6"])), c6=whole(map(r6, o["c6"])))
-
-
-def drafted(root):
-    """is this class's draft all there?"""
-    try: d = json.load(open(os.path.join(root, "draft_latest.json")))
-    except (OSError, ValueError): return None, False
-    return int(d.get("season") or 0), bool(d["whole"]) if "whole" in d else any((v or {}).get("rd", 0) and v["rd"] >= 7 for v in (d.get("picks") or {}).values())
 
 
 def old_numbers(page, fit):

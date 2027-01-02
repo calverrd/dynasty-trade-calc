@@ -9,7 +9,7 @@ the overall rank, which is their estimate of draft capital before the draft.
 
 The parse is deliberately tag-blind: the page is stripped to text and read with a regex, so a change to the
 markup does not break it. Nothing is written unless the result passes every check below, so a bad fetch or a
-changed layout leaves the committed board in place and the job prints why.
+changed layout leaves the committed board in place, prints why and ends with exit code 1, so the run goes red.
 
   python scripts/predraft/fetch_board.py [repo root] [--year 2027] [--from-dir DIR] [--check]
 
@@ -26,7 +26,36 @@ from datetime import datetime, timezone
 
 POS = {"QB": "quarterback", "RB": "running-back", "WR": "wide-receiver", "TE": "tight-end"}
 URL = "https://bigboard.cc/positions/{year}-{slug}-rankings.html"
-MIN_TOTAL, MIN_POS, KEEP_KNOWN = 100, 15, 0.6       # the checks: total, per position, and overlap with the file on disk
+MIN_TOTAL, MIN_POS, KEEP_KNOWN = 100, 15, 0.6       # the checks: total, per position, and overlap with the file on disk (in all, and since Jan 2 2027 in each position)
+MAX_TWICE = 3      # N359: how many men may share an overall rank with somebody else. A board gives each man his own number; a class rank or an age read in its place repeats at once. Hand-set, no source: a few are let through for a page caught half-updated
+
+
+def problems(players, prev):
+    """What is wrong with a parsed board, and what somebody should look at. Takes the rows and the file on disk; returns (stop, look)"""
+    stop, look, old = [], [], prev.get("players", [])
+    for pos in POS:
+        L = sorted((p for p in players if p["pos"] == pos), key=lambda p: p["posrank"])
+        back = [(a, b) for a, b in zip(L, L[1:]) if a["rank"] >= b["rank"]]      # the next man at his position stands lower on the whole board, always
+        if back:
+            a, b = back[0]; stop.append(f"{pos}: {a['n']} is {pos}{a['posrank']} and #{a['rank']}, {b['n']} is {pos}{b['posrank']} and #{b['rank']}: the number read as the overall rank isn't one")
+        had = {norm(p["n"]) for p in old if p["pos"] == pos}; kept = len(had & {norm(p["n"]) for p in L})
+        if had and kept < KEEP_KNOWN * len(had):
+            stop.append(f"{pos}: only {kept} of the {len(had)} names on disk came back, expected at least {KEEP_KNOWN:.0%}")
+    ranks = [p["rank"] for p in players]; twice = sum(ranks.count(r) > 1 for r in set(ranks))
+    if twice > MAX_TWICE:
+        stop.append(f"{twice} overall ranks are given to more than one man")
+    at = {}
+    for p in players:
+        at.setdefault(norm(p["n"]), []).append(p["pos"])
+    look += [f"two men called {n} ({', '.join(q)}): each gets the rank of his own position" for n, q in at.items() if len(q) > 1]
+    gone = [p for p in old if norm(p["n"]) not in at]; was = {norm(p["n"]) for p in old}
+    for p in players:      # a new spelling makes a second man of him in our files, without the old one's facts
+        if norm(p["n"]) in was:
+            continue
+        for g in gone:
+            if g["pos"] == p["pos"] and norm(g["n"]).split()[-1:] == norm(p["n"]).split()[-1:] and g.get("school") == p.get("school"):
+                look.append(f"{p['n']} is new and {g['n']} is gone ({p['pos']}, {p.get('school') or 'no school'}): one man under a new spelling? Then add him to ALIAS in sync_boards.py")
+    return stop, look
 
 
 def norm(s):
@@ -110,10 +139,14 @@ def main():
         print(f"  overlap with the board on disk: {kept:.0%} of {len(known)} names")
         if kept < KEEP_KNOWN:
             failed.append(f"only {kept:.0%} of the names on disk came back, expected at least {KEEP_KNOWN:.0%}")
-    if failed:
+    stop, look = problems(players, prev)
+    failed += stop
+    for x in look:
+        print(f"::warning::{x}")
+    if failed:      # (Jan 2, 2027) exit 1: it used to warn and end well, and a warning in a green run is never seen
         print("not written, the board on disk stands:\n  " + "\n  ".join(failed))
-        print(f"::warning::the consensus board was not refreshed ({failed[0]})")
-        return
+        print(f"::error::the consensus board was not refreshed ({failed[0]})")
+        return 1
     if flags.get("--check"):
         print(f"--check: {len(players)} players parsed cleanly, nothing written")
         return
@@ -144,4 +177,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

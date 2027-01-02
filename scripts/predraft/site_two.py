@@ -85,13 +85,25 @@ def build(root):
     return {**{f"data/two/{p.lower()}.json": out[p] for p in POS}, "data/two/rookies.json": rookies(Y, R, out, F["rookie"])}
 
 
+def drafted(root):
+    """the season of the picks on file, and whether that draft is all there (also refresh_board.py's own question)"""
+    try: d = load(root, "draft_latest.json")
+    except (OSError, ValueError): return None, False
+    return int(d.get("season") or 0), bool(d["whole"]) if "whole" in d else any((v or {}).get("rd", 0) and v["rd"] >= 7 for v in (d.get("picks") or {}).values())
+
+
 def waits(root):
-    """The opening weekend: data/rookie-y2.json turns to the new season with its first game, Rookies 2.0 with its first finished week (refresh.py `begun`). Between the two there's nothing to join, and the files that are up stay up"""
-    a, b = load(root, "data/rookie-y2.json")["season"], load(root, "data/rookies-beta.json")["season"]; return f"data/rookie-y2.json is about {a}'s rookies and data/rookies-beta.json about {b}'s" if a != b else ""
+    """Two stretches with nothing to join; the files that are up stay up. Opening weekend: data/rookie-y2.json turns to the new season with its first game, Rookies 2.0 with its first finished week (refresh.py `begun`).
+    Draft weekend (Jan 2 2027): the old models take real picks from the 40th skill pick on, 2.0's own file only once the draft is whole (refresh_board.py), so a man's pick differs between them for a day or two; the pages put the real picks in themselves"""
+    a, b = load(root, "data/rookie-y2.json")["season"], load(root, "data/rookies-beta.json")["season"]
+    if a != b: return f"data/rookie-y2.json is about {a}'s rookies and data/rookies-beta.json about {b}'s"
+    C = load(root, "data/prospects-beta.json")["season"]; now = [load(root, f"data/predraft-{p.lower()}.json")["current"] for p in POS]
+    if any(x["season"] == C and x["phase"] == "final" for x in now) and drafted(root) != (C, True): return f"the draft of {C} isn't all in yet"
+    return ""
 
 
 def main(root, check=False):
-    if waits(root): print(f"::warning::{waits(root)}: data/two stays as it is until both are on one season"); return 0
+    if waits(root): print(f"::warning::{waits(root)}: data/two stays as it is until it can be joined"); return 0
     text = {f: json.dumps(d, ensure_ascii=False, separators=(",", ":"), allow_nan=False) for f, d in build(root).items()}; assert list(text) == OUT      # all five or none
     if check:
         old = [f for f in OUT if not os.path.exists(os.path.join(root, f)) or open(os.path.join(root, f), encoding="utf-8").read() != text[f]]; print(f"not what site_two.py would write: {', '.join(old)}" if old else "data/two: as it would be written"); return 1 if old else 0

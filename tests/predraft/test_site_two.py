@@ -101,6 +101,16 @@ class Files(unittest.TestCase):
         """the Year 2-3 file is on the new season from its first game, Rookies 2.0 from its first finished week: nothing is written in between, and the run stays green"""
         was = {f: open(os.path.join(self.d, f)).read() for f in T.OUT}; self.edit("data/rookie-y2.json", lambda d: d.update(season=d["season"] + 1)); self.assertEqual(T.main(self.d), 0); self.assertEqual(was, {f: open(os.path.join(self.d, f)).read() for f in T.OUT})
 
+    def test_draft_weekend(self):
+        """the old files have 40 real picks and 2.0's file still has the boards' places: nothing is written and the run stays green until the draft is whole; then a pick that differs stops it"""
+        C, f = self.J("data/prospects-beta.json")["season"], "data/predraft-wr.json"; was = {f: open(os.path.join(self.d, f)).read() for f in T.OUT}; n = self.J("data/prospects-beta.json"); G = n["pos"]["WR"]["fields"]; who = next(r for r in n["pos"]["WR"]["rows"] if r[G.index("yr")] == C)
+        def picks(d): F = d["fields"]; r = next(r for r in d["rows"] if r[F.index("yr")] == C and r[F.index("n")] == who[G.index("n")]); r[F.index("pk")] = who[G.index("pk")] + 7; d["current"].update(phase="final")
+        self.edit(f, picks); same = lambda: self.assertEqual(was, {f: open(os.path.join(self.d, f)).read() for f in T.OUT})
+        for d in (None, {"season": C - 1, "picks": {"a": {"rd": 7}}}, {"season": C, "whole": False, "picks": {"a": {"rd": 7}}}, {"season": C, "picks": {"a": {"rd": 3}}}):
+            if d: json.dump(d, open(os.path.join(self.d, "draft_latest.json"), "w"))
+            self.assertEqual(T.main(self.d), 0, d); same()
+        json.dump({"season": C, "whole": True, "picks": {}}, open(os.path.join(self.d, "draft_latest.json"), "w")); self.refused("in the other")
+
     def test_pick_odds(self):
         """the table is the lab's while it's the lab's run; pick-odds.yml writes a new one (the class of 2024, a corrected season) without touching the lab's copy, and then it has to be whole and say what it was counted on (Fable, Jan 1 2027: the daily check would have gone red)"""
         d, lab = self_read("data/two/pick-odds.json"), self_read("scripts/backtests/swap_check/pick_odds_two.json"); self.whole(d)
