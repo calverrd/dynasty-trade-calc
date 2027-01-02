@@ -34,3 +34,12 @@ would have to take the starter from the depth chart. (c) The play-by-play is the
 **By itself, 2,119 games our old model has a number for (average miss, squared error):** our old model 5.990, 56.93; the new build **5.938, 55.91**; Sleeper 5.957, 56.18. It was the closest of the three in 2022, 2023 and 2025 and clearly the worst in 2024 (63.76, 59.50 for our old model, 57.98 for Sleeper).
 
 **What it says.** About an eighth of what it took off on the seasons it was made on (-1.68). Most of that gain was our old model being short of seasons in 2018 and 2019, as the plan warned. What is left is small. By the plan 2026 is added once in January (the five seasons together, 4 of 5); nothing else about this build is tried on 2022-2025, and what went wrong in 2024 isn't used to mend it.
+
+## January's second look: how to run it (written and practised Jan 1 2027, after the first look; the rule above is unchanged)
+With 2026 final, the lab files rebuilt (JANUARY_PLAN step 1a), ESPN's 2026 file in and **J24's answer on file** (`third_source/out/jan.txt`; without it `--jan` stops):
+1. `step_by_step_two/teams_pbp.py 2012` to `2026` (its tables go to TMPDIR, which is then PBP_DIR); `own_qb/qb_pbp.py FOLDER 2012 ... 2026 --jan` (FOLDER is QBG_DIR).
+2. `own_qb/qb.py NUMBER.pkl --jan`. It stops when either table misses a game that was played.
+3. `own_qb/lab.py NUMBER.pkl --jan`, once. Its printout is filed as `out/jan.txt` before it is shown.
+
+**Practised.** `lab.py --practice` walks the second look's steps with 2025 in 2026's place and gives the first look's numbers back to the digit. `--jan` stops today (the season isn't final), `--run` stops (spent). Steps 1 and 2 were walked once on 2026's Weeks 1-15 to see that they run: 540 rows, none without a number, the 6,403 older rows the same as before; a table without Week 9 stops it. Nothing of 2026 was scored
+or printed but the count, and what it made is deleted.

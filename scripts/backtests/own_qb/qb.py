@@ -1,22 +1,30 @@
 #!/usr/bin/env python3
 """A weekly number for quarterbacks built on their own (PLAN.md): how often his team drops back, how those dropbacks end (a throw, a sack, a scramble), the runs called for him, what a throw is worth against this defense, the touchdowns.
 Each season from the seasons before it, from 2013; 2026 is never read.
-usage: (steps2.py's folders, and QBG_DIR=folder/of/qbg_YYYY.pkl) python3 qb.py OUT.pkl [half=30] [fade=1] [half_d=8] [fade_d=.5] [short=5] [met=1] [pick=1]      |  python3 qb.py --leak"""
+usage: (steps2.py's folders, and QBG_DIR=folder/of/qbg_YYYY.pkl) python3 qb.py OUT.pkl [half=30] [fade=1] [half_d=8] [fade_d=.5] [short=5] [met=1] [pick=1]      |  python3 qb.py --leak      --jan: 2026 in as well, for the second look (PLAN.md); nothing of it is scored here"""
 import importlib.util, os, sys
 import numpy as np, pandas as pd
 from sklearn.ensemble import HistGradientBoostingRegressor as GB
 from sklearn.linear_model import Ridge
-HERE = os.path.dirname(os.path.abspath(__file__)); ARGS = sys.argv[1:]; K = ["season", "week", "player_id"]; T = ["season", "week", "team"]; FIRST, LAST, START = 2013, 2025, 2016; DIR = os.path.expanduser(os.environ["QBG_DIR"])
+HERE = os.path.dirname(os.path.abspath(__file__)); ARGS = sys.argv[1:]; K = ["season", "week", "player_id"]; T = ["season", "week", "team"]; JAN = "--jan" in ARGS; ARGS = [a for a in ARGS if a != "--jan"]; FIRST, LAST, START = 2013, 2026 if JAN else 2025, 2016; DIR = os.path.expanduser(os.environ["QBG_DIR"])
 POINTS = dict(pyd=.04, ptd=4, ints=-2, ryd=.1, rtd=6)
 C = ["db", "sacks", "scr", "scr_y", "epa", "good", "cpoe", "n_cp", "ay", "n_ay", "deep", "rz_db", "des", "des_y", "des_gl", "t_db", "plays", "pyd", "ptd", "ints", "ryd", "rtd", "att"]
 
 
 def base():
     """position.py's rows at quarterback (who started, the betting line, injuries), kept in a file: two minutes to make"""
-    f = f"{DIR}/qb_rows.pkl"
+    f = f"{DIR}/qb_rows{'_jan' if JAN else ''}.pkl"
     if not os.path.exists(f):
-        sys.argv = ["steps2.py"]; s = importlib.util.spec_from_file_location("steps2", os.path.join(HERE, "..", "step_by_step_two", "steps2.py")); B = importlib.util.module_from_spec(s); s.loader.exec_module(B); B.OFF = {"pace", "weather"}; d = B.rows(); d[d.position == "QB"].to_pickle(f); B.teams(B.A.load()).to_pickle(f"{DIR}/qb_teams.pkl")
-    return pd.read_pickle(f), pd.read_pickle(f"{DIR}/qb_teams.pkl")
+        if JAN: whole()
+        sys.argv = ["steps2.py"]; s = importlib.util.spec_from_file_location("steps2", os.path.join(HERE, "..", "step_by_step_two", "steps2.py")); B = importlib.util.module_from_spec(s); s.loader.exec_module(B); B.LAST = B.A.LAST = LAST; B.OFF = {"pace", "weather"}; d = B.rows(); d[d.position == "QB"].to_pickle(f); B.teams(B.A.load()).to_pickle(f.replace("rows", "teams"))
+    return pd.read_pickle(f), pd.read_pickle(f.replace("rows", "teams"))
+
+
+def whole():
+    """2026's play-by-play and team tables have to hold every game played: an old file would only make his past a few weeks older, without a word"""
+    sys.path.insert(0, os.path.join(HERE, "..")); from season_final import played, short; g = played(pd.read_csv(os.path.expanduser(os.environ["RAW_DIR"]) + "/games.csv", low_memory=False), 2026); up = {"LA": "LAR"}
+    for f, c in ((f"{DIR}/qbg_2026.pkl", "team"), (os.path.expanduser(os.environ["PBP_DIR"]) + "/pbpt_2026.pkl", "posteam")):
+        q = pd.read_pickle(f); m = short({(up.get(t, t), int(w)) for t, w in zip(q[c], q.week)}, g, os.path.basename(f)); assert not m, m
 
 
 def fading(d, by, cols, half, fade):
