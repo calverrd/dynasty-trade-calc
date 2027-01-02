@@ -1706,15 +1706,19 @@
       const two = six(QB && TWO ? 'Best season, Years 1–3' : 'Best 2 seasons avg, Years 1–3', s.b2, M.b2m, m => ({ src: 'b2s', t: m, label: `${QB && TWO ? 'Best season' : 'Best two averaging'} ${m}+ PPG` }));
       const any = six('Career: a season at each mark, any year', s.over, M.marks, (m, i) => ({ src: 't', i, min: 1, label: `a ${m}+ PPG season` }));
       const best = s.set.filter(r => r.b2s != null).sort((a, b) => b.b2s - a.b2s).slice(0, 3), [now, ...older] = s.rook.slice().reverse();      // newest class first; the ones after it haven't had three seasons
+      const everyone = s.n + s.rook.reduce((a, [, n]) => a + n, 0);
       const names = (y, all) => { const L = WRM.rows.filter(r => r.tier === s.tier && !r.rated && r.yr === y).sort((a, b) => b.p14 - a.p14), n = all ? L.length : TC_NAMES; return `${L.slice(0, n).map(man).join(', ')}${L.length > n ? ` and&nbsp;${L.length - n}&nbsp;more` : ''}`; };
       // (NUMBERS.md N113) fewer than 15 players: said beside the tier's odds
-      return `<article class="tc" data-tc="${tier}"><button type="button" class="tc-h" data-tc-open aria-expanded="${open}"><span class="tc-tag ${TIER_TAG[s.tier] || ''}">${tier}</span><span>${s.n ? `<b>${s.hits} of ${s.n}</b> hit` : 'none finished yet'}<svg viewBox="0 0 9 10" aria-hidden="true"><path d="M1 .6 8 5 1 9.4Z"/></svg></span></button>
+      return `<article class="tc" data-tc="${tier}"><button type="button" class="tc-h" data-tc-open aria-expanded="${open}"><span class="tc-tag ${TIER_TAG[s.tier] || ''}">${tier}</span><span>${s.n ? `<b>${s.hits} of ${s.n}</b> hit` : everyone ? 'none finished yet' : 'nobody'}<svg viewBox="0 0 9 10" aria-hidden="true"><path d="M1 .6 8 5 1 9.4Z"/></svg></span></button>
         <div class="tc-s">Hit odds ${oddsTxt(s.t)}${s.n && s.n < 15 ? ` · only ${s.n} player${s.n === 1 ? '' : 's'}, so one more hit moves this a lot` : ''}</div>
         ${s.n ? (TWO ? two : any) : ''}
         ${now && !open ? row(`${now[0]} class`, names(now[0])) : ''}
-        <div ${open ? '' : 'hidden'}>${s.n ? (TWO ? any : two) + row('The best', best.map(r => `<span class="whitespace-nowrap">${man(r)} ${r.b2s.toFixed(1)}</span>`).join(', ') || 'nobody') : ''}${s.early ? `<div class="tc-s">${wrmEarlyTxt(s.early)}, not counted above</div>` : ''}${[now, ...older].filter(Boolean).map(([y]) => row(`${y} class`, names(y, true))).join('')}</div>
-        <button type="button" class="tc-all" data-wrm-tier="${tier}">${s.n + s.rook.reduce((a, [, n]) => a + n, 0) === 1 ? 'The 1 player' : `All ${s.n + s.rook.reduce((a, [, n]) => a + n, 0)} players`} ›</button></article>`;
+        <div ${open ? '' : 'hidden'}>${s.n ? (TWO ? any : two) + row(QB && TWO ? 'Best season' : 'Best 2 avg', best.map(r => `<span class="whitespace-nowrap">${man(r)} ${r.b2s.toFixed(1)}</span>`).join(', ') || 'nobody') : ''}${s.early ? `<div class="tc-s">${wrmEarlyTxt(s.early)}, not counted above</div>` : ''}${[now, ...older].filter(Boolean).map(([y]) => row(`${y} class`, names(y, true))).join('')}</div>
+        ${everyone ? `<button type="button" class="tc-all" data-wrm-tier="${tier}">${everyone === 1 ? 'The 1 player' : `All ${everyone} players`} ›</button>` : ''}</article>`;
     }
+    // where the keyboard is in the cards, in words that outlive a redraw: the tier, and which of its buttons (or the nth name of the fold under them)
+    const wrmSpot = e => { const c = e && e.closest && e.closest('#wrmOut [data-tc], #wrmOut [data-tc-pend]'); return c ? [WRM.pos, c.dataset.tc || '', [...c.querySelectorAll('button, summary')].indexOf(e)] : null; };
+    const wrmAt = ([p, t, n]) => p !== WRM.pos ? null : [...(document.querySelector(t ? `#wrmOut [data-tc="${t}"]` : '#wrmOut [data-tc-pend]') || document.createElement('i')).querySelectorAll('button, summary')][n] || null;
     function renderWRM() {
       const out = document.getElementById('wrmOut'), yb = document.getElementById('wrmYrBtn'), box = document.getElementById('wrmYrs'), how = document.getElementById('wrmHow');
       if (!out || !yb) return;
@@ -1725,18 +1729,21 @@
       yb.textContent = lo === hi ? `Class of ${lo}` : `${lo} to ${hi}`; yb.setAttribute('aria-expanded', !box.hidden);
       const opts = v => { let o = ''; for (let y = yMin; y <= yMax; y++) o += `<option value="${y}"${y === v ? ' selected' : ''}>${y}</option>`; return o; };
       const menus = `<span>Drafted</span><label for="wrmYlo" class="sr-only">Earliest draft class</label><select id="wrmYlo" class="rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950">${opts(lo)}</select><span>to</span><label for="wrmYhi" class="sr-only">Latest draft class</label><select id="wrmYhi" class="rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950">${opts(hi)}</select>${filtered ? '<button type="button" id="wrmYreset" class="font-bold text-sky-700 dark:text-sky-400 hover:underline cursor-pointer">All years</button>' : ''}`;
-      if (box.was !== menus) { box.was = menus; box.innerHTML = menus; }
-      const inR = WRM.rows.filter(r => r.yr >= lo && r.yr <= hi), scored = inR.filter(r => r.rated).length, yrsOf = f => [...new Set(inR.filter(f).map(r => r.yr))].sort().join(', '), listed = yrsOf(r => !r.rated && r.tier), later = yrsOf(r => !r.rated && !r.tier && r.st !== 'proj');      // later: a class kept out of the 2.0 tiers until its third season is in
-      out.innerHTML = `${filtered ? `<p class="tc-s" style="margin:0 0 8px">${wrmRangeChip(lo, hi)} only. ${scored ? 'Small groups swing a lot.' : 'No class here has three finished seasons yet, so there is nothing to count.'}</p>` : ''}<div class="tc-list${wrmTiers().length === 4 ? ' four' : ''}">${wrmTiers().map(t => tierCard(wrmTierStats(t, lo, hi), M)).join('')}</div>`;
+      const at = document.activeElement, sel = box.contains(at) && at.id, spot = wrmSpot(at);      // (check 46) a redraw keeps the keyboard's place: a menu, or a button in a card
+      if (box.was !== menus) { box.was = menus; box.innerHTML = menus; if (sel) document.getElementById(sel)?.focus({ preventScroll: true }); }
+      const inR = WRM.rows.filter(r => r.yr >= lo && r.yr <= hi), scored = inR.filter(r => r.rated && r.tier).length, apart = inR.filter(r => r.rated && !r.tier).length, yrsOf = f => [...new Set(inR.filter(f).map(r => r.yr))].sort().join(', '), listed = yrsOf(r => !r.rated && r.tier), later = yrsOf(r => !r.rated && !r.tier && r.st !== 'proj');      // later: a class kept out of the 2.0 tiers until its third season is in
+      const foldOpen = !!out.querySelector('[data-tc-pend][open]');
+      out.innerHTML = `${filtered ? `<p class="tc-s" style="margin:0 0 8px">${lo === hi ? `The class of ${lo}` : `The classes of ${lo} to ${hi}`} only. ${scored ? 'Small groups swing a lot.' : 'Nobody here has three finished seasons yet, so there is nothing to count.'}${later ? ` The class of ${later} gets its tiers once its third season is in.` : ''}</p>` : ''}<div class="tc-list${wrmTiers().length === 4 ? ' four' : ''}">${wrmTiers().map(t => tierCard(wrmTierStats(t, lo, hi), M)).join('')}</div>`;
       // Upcoming-class players without a big-board rank have no odds yet (the model would otherwise read list order as a pick)
       const pend = inR.filter(r => !r.tier && r.st === 'proj');
-      if (pend.length) out.insertAdjacentHTML('beforeend', `<details class="mt-1 text-[13px] text-slate-500 dark:text-slate-400"><summary class="cursor-pointer font-semibold">${pend.length} more ${pend[0].yr} ${PS}, no odds yet</summary><p class="pt-1 pb-2">They aren't on the consensus big board, so there is no projected pick to go by: ${pend.map(r => `<button type="button" data-tc-man="${r.idx}" class="hover:underline cursor-pointer">${esc(r.n)}</button>${WRM.pos === 'QB' && r.ty ? ` <span class="text-slate-400">(${r.ty}${r.cs != null ? ` · ${r.cs.toFixed(0)}% of team rush yds` : ''})</span>` : WRM.pos === 'RB' && r.rs != null ? ` <span class="text-slate-400">(${r.rs.toFixed(1)}% rec share)</span>` : ''}`).join(', ')}.</p></details>`);
+      if (pend.length) out.insertAdjacentHTML('beforeend', `<details data-tc-pend${foldOpen ? ' open' : ''} class="mt-1 text-[13px] text-slate-500 dark:text-slate-400"><summary class="cursor-pointer font-semibold">${pend.length} more ${pend[0].yr} ${PS}, no odds yet</summary><p class="pt-1 pb-2">They aren't on the consensus big board, so there is no projected pick to go by: ${pend.map(r => `<button type="button" data-tc-man="${r.idx}" class="hover:underline cursor-pointer">${esc(r.n)}</button>${WRM.pos === 'QB' && r.ty ? ` <span class="text-slate-400">(${r.ty}${r.cs != null ? ` · ${r.cs.toFixed(0)}% of team rush yds` : ''})</span>` : WRM.pos === 'RB' && r.rs != null ? ` <span class="text-slate-400">(${r.rs.toFixed(1)}% rec share)</span>` : ''}`).join(', ')}.</p></details>`);
+      if (spot) wrmAt(spot)?.focus({ preventScroll: true });
       const blurb = TWO ? WRM_BLURB2[WRM.pos].replace('{late} ', () => (l => l && `${l} `)(wrmLate())) : WRM_BASE[WRM.pos].blurb;
       const QB1 = TWO && WRM.pos === 'QB', cur = WRM.data.current;
       how.hidden = false; how.innerHTML = `<summary>How this works</summary><p>${esc(blurb)}</p>
-        <p>${scored} ${PS} with three finished NFL seasons are counted${listed ? `; the classes of ${listed} are named in the tiers but not counted yet` : ''}${later ? `; the class of ${later} gets its tiers once its third season is in` : ''}. Best ${QB1 ? 'season' : '2 seasons'}: weeks 1–17, ${QB1 ? 8 : 7} or more games, and a shorter season counts as 0. Career: a regular season of 8 or more games at that mark, in any year so far.</p>
+        <p>${scored} ${PS} with three finished NFL seasons are counted${apart ? ` (${apart} more have no odds, so they are in no tier)` : ''}${listed ? `; the class${listed.includes(',') ? 'es' : ''} of ${listed} ${listed.includes(',') ? 'are' : 'is'} named in the tiers but not counted yet` : ''}${later ? `; the class of ${later} gets its tiers once its third season is in` : ''}. Best ${QB1 ? 'season' : '2 seasons'}: weeks 1–17, ${QB1 ? 8 : 7} or more games, and a shorter season counts as 0. Career: a regular season of 8 or more games at that mark, in any year so far.</p>
         <p>Tap a card to open it, a number for the players behind it, or a name for his card. Classes lists one draft class or one tier across positions; Compare puts two to four players side by side. With your league loaded, a tier's list shows who has each player.</p>
-        <p>Past classes' odds come from a model that hadn't seen them.${cur && cur.phase === 'projected' ? ` The ${cur.season} class goes by projected picks (${WRM.pos !== 'WR' && cur.source ? esc(cur.source) : 'consensus big board'}${cur.board ? `, ${esc(cur.board)}` : ''}) until the draft.` : ''} ${wrmGradeLine(WRM.pos)}${TWO ? '' : ` ${M.test}`}</p>`;
+        <p>Past classes' odds come from a model that hadn't seen them.${cur && cur.phase === 'projected' ? ` The ${cur.season} class goes by projected picks (consensus big board${cur.board ? `, ${esc(cur.board)}` : ''}) until the draft.` : ''} ${wrmGradeLine(WRM.pos)}${TWO ? '' : ` ${M.test}`}</p>`;
     }
     function wrmHeader() {
       const set = (id, v) => { const e = document.getElementById(id); if (e && e.textContent !== v) e.textContent = v; };
@@ -1763,7 +1770,7 @@
       box.addEventListener('click', e => { if (e.target.id === 'wrmYreset') { WRM.ylo = WRM.yhi = null; renderWRM(); yb.focus(); } });
       out.addEventListener('click', e => {
         const m = e.target.closest('[data-tc-man]'); if (m) { openPlayerModal(`wrm_${m.dataset.tcMan}`, true); return; }
-        const c = e.target.closest('[data-tc]'), b = e.target.closest('button'); if (!c || (b && !b.hasAttribute('data-tc-open')) || String(window.getSelection())) return;
+        const c = e.target.closest('[data-tc]'), b = e.target.closest('button'); if (!c || (b ? !b.hasAttribute('data-tc-open') : String(window.getSelection()))) return;      // selecting words in a card doesn't open it; its button always works
         const k = `${WRM.pos}|${c.dataset.tc}`; if (!TC_OPEN.delete(k)) TC_OPEN.add(k); renderWRM(); if (b) out.querySelector(`[data-tc="${c.dataset.tc}"] [data-tc-open]`).focus({ preventScroll: true });
       });
       document.querySelectorAll('[data-wrm-pos-btn]').forEach(b => b.addEventListener('click', () => wrmSetPos(b.dataset.wrmPosBtn)));
@@ -1783,7 +1790,7 @@
     const wrmModalEl = document.getElementById('wrmModal'), wrmModalBody = document.getElementById('wrmModalBody');
     const wm = { tier: null, f: null, sort: 'p14', dir: -1, allYears: false, ppg: false };
     const SHARE_MAX = 60;   // (NUMBERS.md N118) the share image's player cap (a phone can hold a 1080 x ~10,600 px image)   // ppg: season columns >10 … >20 (nflverse) instead of 12+ … 18+ (sheet)
-    let wrmLastFocus = null;
+    let wrmLastFocus = null, wrmLastSpot = null;
     // A hit season can't be undone, so a player from a not-yet-scored class who already hit shows as a hit; anyone else
     // in those classes is still open ("so far" / Pending). Rates still count finished classes only.
     const wrmOutcome = r => { const C = wrmCfg(r.pos), c = wrmCounts(r), mk = TWO ? [0, ...wrmTrio(C)] : C.marks;
@@ -2156,7 +2163,7 @@
     function wrmScrollToTable() { const t = document.getElementById('wrmTable'); if (t) wrmModalBody.scrollTop += t.getBoundingClientRect().top - wrmModalBody.getBoundingClientRect().top; }
     function openWRMModal(tier, f) {
       if (!WRM.data || !wrmTiers().includes(tier)) return;
-      if (!wm.tier) wrmLastFocus = document.activeElement;
+      if (!wm.tier) { wrmLastFocus = document.activeElement; wrmLastSpot = wrmSpot(wrmLastFocus); }
       wm.tier = tier; wm.f = f || null; wm.ty = null; wm.sort = 'p14'; wm.dir = -1; wm.allYears = false; if (f && f.src === 'b2s') wm.sort = 'b2s';
       renderWRMModal();
       positionModalForEmbed(wrmModalEl, 'wrmModalPanel');
@@ -2171,7 +2178,7 @@
       wm.tier = null;
       wrmModalEl.classList.remove('modal-open'); wrmModalEl.classList.add('modal-closed');
       document.body.style.overflow = ''; setParentScrollLock(false);
-      if (restoreFocus && wrmLastFocus?.focus) wrmLastFocus.focus();
+      if (restoreFocus) { const e = wrmLastFocus?.isConnected ? wrmLastFocus : wrmLastSpot && wrmAt(wrmLastSpot); if (e?.focus) e.focus(); }      // the cards may have been drawn again while the window was open
     }
     wrmModalEl.addEventListener('click', e => {
       if (e.target === wrmModalEl) return closeWRMModal();
