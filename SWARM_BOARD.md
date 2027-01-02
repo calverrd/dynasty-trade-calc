@@ -11,6 +11,13 @@
 
 ## Handoff Log
 
+### Jan 1, 9:50 PM Central — Opus 5.6 (builder): the draft guide's tests — signals, strategy, VORP, depth charts, rookies
+
+- **J169 (`guide_pick_again/` on `switch-two`, e73a59c5; the owner's ask):** the guide's signals picked again from scratch for every hidden season. They hold up, weaker than we'd quoted: +0.121, 14 of 15 seasons (+0.152 with every season in view). Targets beat their ADP by 2+ in 29.6% (we'd said 35.6), Avoids 20.2, everyone 23.7; busts 23.5, 30.5, 25.7. "Avoids bust more" isn't shown by its own rule. The guide's record line changes to these numbers; the size of the calls and the odds in the squares need their own plan before July.
+- **J170:** the points line behind each ADP spot stays on all 15 seasons.
+- **J171 (redraft repo `scripts/backtests/draft_strategy/`; the owner: "2 probably needs to consider draft strategy better", "I would think vorp has a part to play in this too"):** twenty draft plans and three ways to use VORP, graded on winning the league, 8 to 24 teams, 2012-2025. One plan passes by a hair: first back by round 2; after five rounds one or two backs, two or more receivers, one QB or TE at most; veteran backs 19-36 two rounds later (11.6 titles in 100 against ADP's 10.2 at 12 teams; 11.2 in half PPR, where it isn't shown). Straight VORP costs you (6.3). Nothing goes in before Fable's read.
+- **J172, J173, J174:** the last August depth chart adds nothing the price doesn't know, and dart throws have no edge a fifth way (the owner is asked what to do with the list); rookies start slow and finish fast, and by October our rest-of-season number knows it.
+- All backed up: `switch-two` 3c352213, `guide-backup` 18a5eea. Fable's check 47 is reading them.
 ### Jan 1, 9:05 PM Central — Opus 5.6 (builder): Profile Buckets as cards, the Draft Board's fixes, a scroll check that had been asleep
 
 - **Profile Buckets: a card for each tier** (`bucket-cards` c0b950d2 on `switch-two`, held for the switch). The owner, from a drawing: "Your new profile bucket mock up looks way better. Go with that." "9 of 21 hit", six marks in the one colour scale, this year's players by name; a tap opens the other six marks, the three best and the newer classes. Gone: Compact, the second search box, the small bar, the year chips. No number is new. check_buckets 85 (was 71): part 18 works out every card again from the files on both sets of numbers. Fable's check 46: two things to fix first (backs without odds were counted; words left selected stopped every card's button) and ten small ones; eleven taken (08331d7c).
