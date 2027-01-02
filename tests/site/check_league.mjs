@@ -146,6 +146,13 @@ const switchTo = id => `(() => { const s = document.getElementById('leagueSel');
       named: owners.filter(k => el.textContent.includes(T[k].n)).length, bad: (el.innerText.match(/\\b(NaN|undefined)\\b/g) || []).length, over: /regular season is over/.test(el.textContent) }; })()`);
   ok(`playoff odds, Week 14: one week left, all 12 teams' odds in 0-100, the card names every team, no NaN`, po.left === 1 && po.n === 12 && po.inRange && po.named === 12 && !po.bad && !po.over, JSON.stringify(po));
 
+  // (Neon, Jan 2 2027) a league nobody has said the draft order of: read as by standings, said so, and pressing Standings settles it without another sync
+  const words = () => J(`(renderLeague(), renderPlayoffCard(), { card: document.getElementById('playoffCard').textContent, sub: document.getElementById('draftOrderSub').textContent, saved: savedLeagues[0].draftOrder || null, pill: document.getElementById('syncPill')?.textContent || '' })`);
+  await ev(`(delete activeLeague.draftOrder, delete savedLeagues[0].draftOrder, true)`); const w0 = await words(), link0 = await J(`myLinkRead(new URL(myLink()).searchParams.get('my'))[0].set`);
+  await ev(`(document.querySelector('.dorder-btn[data-dorder="standings"]').click(), true)`); const w1 = await words(), link1 = await J(`myLinkRead(new URL(myLink()).searchParams.get('my'))[0].set`);
+  ok('draft order not chosen: the odds and the order say how it is read, and pressing Standings settles it', /if the worst record picks first/.test(w0.card) && /^.*Nobody has said how this league drafts/.test(w0.sub) && w1.saved === 'standings' && /under your draft-order setting/.test(w1.card) && !/Nobody has said/.test(w1.sub) && !/Syncing/.test(w1.pill), JSON.stringify([w0.sub.slice(0, 120), w1.saved, w1.sub.slice(0, 120)]));
+  ok('draft order not chosen: your own link carries that, and the choice once made', !('draftOrder' in link0) && link1.draftOrder === 'standings', JSON.stringify([link0, link1]));
+
   // 5. one playoff field size
   const fs5 = await J(`(() => { const had = LEAGUE_RULES[activeLeague.id], div = owners.map(k => T[k].div);
     const before = { size: typeof playoffFieldSize === 'function' ? playoffFieldSize() : null, champ: leagueChampWeek().end };

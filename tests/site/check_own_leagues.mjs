@@ -89,7 +89,7 @@ if (part('C')) {
   const d = await open({ url: '?me=team1', hash: '#league', dead: p => /^\/user/.test(p), wait: "/didn't answer/.test(LG_FIND)" }); ok('C. Sleeper down: it says so on the League tab, and no league is made up', /didn't answer/.test(await d.text('#view-league')) && !(await d.E('savedLeagues.length'))); await d.ctx.close();
 }
 
-const SETS = [lgOf(A, { draftOrder: 'maxpf', qbValMode: 'sf' }), lgOf(B, { me: 'Jöhn 🏈', draftOrder: 'standings', draftLottery: true, qbValMode: '1qb' }), lgOf(C, { me: '' })], want = [[A, 'Team1', 'maxpf', false, 'sf'], [B, 'Jöhn 🏈', 'standings', true, '1qb'], [C, '', 'standings', false, 'auto']];
+const SETS = [lgOf(A, { draftOrder: 'maxpf', qbValMode: 'sf' }), lgOf(B, { me: 'Jöhn 🏈', draftOrder: 'standings', draftLottery: true, qbValMode: '1qb' }), lgOf(C, { me: '' })], want = [[A, 'Team1', 'maxpf', false, 'sf'], [B, 'Jöhn 🏈', 'standings', true, '1qb'], [C, '', '', false, 'auto']];
 let LINK = '';
 if (part('D') || part('J')) {
   const o = await open({ saved: SETS, wait: 'owners.length === 12' }); await o.ev(`document.getElementById('btnOpenLeagueModal').click(), 1`); await sleep(200); LINK = await o.ev('myLink()'); ok('D. the link: this page\'s address and one part of letters a text message keeps', new RegExp(`^http://localhost:${PORT}/index\\.html\\?my=[\\w-]+$`).test(LINK), LINK);
