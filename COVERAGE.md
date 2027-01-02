@@ -18,22 +18,22 @@ how good a number is: that is ACCURACY.md.
 | The new look, every page | yes | Dec 28 to 30, ready | Dec 28 to 30, confirmed | the switch and the old look come out after Week 18: both read that |
 | The shorter pages and the first 37 cuts | yes | Dec 31, ready | Dec 31, confirmed | nothing |
 | Draft night's real picks | yes | Dec 30, ready | Dec 30, confirmed | the January joins, then April's practice |
-| Schedule Edge's week buttons, the sideways-scroll check (waiting) | yes | Jan 2, ready | not yet | Neon, short |
-| Prospects as cards (waiting) | yes | Jan 1, ready | Jan 1, faults found, mended (b8ea4774) | Neon on the mends |
-| Draft Board's new list (waiting) | yes | Jan 1, ready | Jan 1, faults found, mended (b8ea4774) | Neon on the mends |
-| Profile Buckets as cards (waiting) | yes | Jan 2, ready with the mends | Jan 1, old words found, mended (b8ea4774) | Neon on the mends |
+| Schedule Edge's week buttons, the sideways-scroll check (waiting) | yes | Jan 2, ready | Jan 2, one fault found, mended (`close-calls`), confirmed | nothing (the mend waits for the next `push`) |
+| Prospects as cards (waiting) | yes | Jan 1, ready | Jan 1 and 2, faults found, mended | both after the switch |
+| Draft Board's new list (waiting) | yes | Jan 1, ready | Jan 1 and 2, faults found, mended | both after the switch |
+| Profile Buckets as cards (waiting) | yes | Jan 2, ready with the mends | Jan 1 and 2, faults found, mended | both after the switch |
 | Rookies 2.0 | yes | Dec 29, ready | Dec 29 and 30, confirmed | Neon after the switch |
-| The weekly refresh of the 2.0 board (waiting) | yes | Jan 2, ready on the three riskiest questions | not yet | Neon, short |
-| League: this year's firsts, playoff and title odds (waiting) | yes | Jan 2, ready (title odds too) | not yet | Neon |
-| Trade Calc: the new trade card, the nine cuts that change a call (waiting) | yes | Dec 31, ready | not yet | Neon, before it goes live |
+| The weekly refresh of the 2.0 board (waiting) | yes | Jan 2, ready on the three riskiest questions | Jan 2, faults found twice, mended (22074f09, ae583955) | Neon on ae583955, short; Fable on the same code |
+| League: this year's firsts, playoff and title odds (waiting) | yes | Jan 2, ready (title odds too) | Jan 2, faults found twice, mended (6422873d, 2141e335) | Neon on 2141e335, short |
+| Trade Calc: the new trade card, the nine cuts that change a call (waiting) | yes | Dec 31, ready | Jan 2, faults found, mended, the mends confirmed | both after the switch |
 | Trade Chart | yes | Dec 24 | *older* | Neon on its tags after the switch |
 | Scout & Waivers | yes | Dec 31, ready | Dec 31 (the shorter page) | both on the injury fill-ins (waiting) |
 | Weekly Report, Usage 2.0 | yes | Dec 29 and 31, ready | Dec 31 (the shorter page) | Neon on Usage 2.0, after January's grade |
 | Real Trades, How it works | yes | partly | *older* | Neon, one short read each after the switch |
-| Past seasons put right, the second stats source (waiting) | yes | Dec 31, ready | not yet | Neon |
-| Draft guide (waiting) | yes | Jan 2: every number right, one line mended | not yet | Neon; the squares' ends at the spring refit |
-| The Draft tab with the live helper, snake drafts and auctions (waiting) | yes | Jan 2, ready after its mends (88320bf) | not yet | Neon, and a real practice draft on each site |
-| Keeper and auction pages (waiting) | yes | Jan 1, ready | not yet | Neon |
+| Past seasons put right, the second stats source (waiting) | yes | Dec 31, ready | Jan 2, past seasons confirmed; the second source mended and confirmed | nothing |
+| Draft guide (waiting) | yes | Jan 2: every number right, one line mended | Jan 2, faults found, mended, confirmed | the squares' ends at the spring refit, then both |
+| The Draft tab with the live helper, snake drafts and auctions (waiting) | yes | Jan 2, ready after its mends (88320bf) | Jan 2, faults found twice, mended | Fable on the live reading (after Jan 7), and a real practice draft on each site |
+| Keeper and auction pages (waiting) | yes | Jan 1, ready | Jan 2, every sum right; faults found, mended, confirmed | nothing |
 | The two sites as one (waiting) | yes | Jan 1, ready | not yet | Neon, on the real move |
 
 ## Models and numbers
@@ -42,22 +42,21 @@ how good a number is: that is ACCURACY.md.
 | --- | --- | --- | --- | --- |
 | Prospects 2.0: odds, order, projected best two seasons | yes | Dec 29 to Jan 1, with own code | recounted every player Dec 29; the eight small-school quarterbacks Jan 1 | January's one exam, then Neon on its printout |
 | Rookies 2.0 | yes | Dec 29, with own code | recounted every player Dec 29 | the same |
-| Quarterback tags (pocket, scramble, Konami) | yes | Jan 1, ready | not yet | Neon, short |
+| Quarterback tags (pocket, scramble, Konami) | yes | Jan 1, ready | Jan 2, the words toned down | nothing |
 | Weekly projections, QB to TE, and ESPN as a third source (waiting) | yes | Jan 1, ready | scouted ideas Dec 28 and 29, didn't check | Neon after January's exam |
 | The ground-up projection tests (J164 to J168) | yes | Jan 2, ready; words toned down | not needed yet | only what goes in needs Neon |
-| Kickers and defenses | yes | the comparison with other sources, Jan 1 | not yet | Neon, short |
-| Rest-of-season numbers, one for both sites (waiting) | yes | Jan 1, ready | not yet | Neon |
-| Draft pick prices | yes | Jan 1, this year's firsts; the other rounds not by themselves | not yet | Fable on the rest, with the League mends; Neon |
-| The trade card's odds and the trade ideas | yes | Dec 31, ready | not yet | Neon, with the page |
+| Kickers and defenses | yes | the comparison with other sources, Jan 1 | Jan 2, the words put right, confirmed | nothing (waits for the next `push`) |
+| Rest-of-season numbers, one for both sites (waiting) | yes | Jan 1, ready | Jan 2, faults found, mended, the mends confirmed | nothing until the two sites are joined |
+| Draft pick prices | yes | Jan 1, this year's firsts; the other rounds not by themselves | Jan 2, this year's firsts, with League | Fable and Neon on rounds 2 to 4 |
+| The trade card's odds and the trade ideas | yes | Dec 31, ready | Jan 2, with the page | both after the switch |
 | Scout's buys and sells, next year's prices | yes | Dec 30 and 31, ready | not yet | both after January's refit |
-| Power rankings | yes | Jan 1, ready | not yet | Neon, with League |
-| Draft guide: the signals, the lists' record, draft plans, VORP (J169 to J174) | yes | Jan 1, with own code: the tests ready, the draft plan a lean only | not yet | Neon (J174 to J177: Fable, Jan 2, ready) |
+| Power rankings | yes | Jan 1, ready | Jan 2, with League | nothing |
+| Draft guide: the signals, the lists' record, draft plans, VORP (J169 to J174) | yes | Jan 1, with own code: the tests ready, the draft plan a lean only | Jan 2, with the page | both at the spring refit |
 
 ## The order for closing the gaps
 
-1. **Fable, one bundle:** done Jan 2 (checks 48 and 49). Left: the pick prices of rounds 2 to 4.
-2. **Neon, started Jan 1 (the three new card pages are read and mended),** one job at a time, what goes live first first: the three new card pages (Prospects, Draft Board, Buckets); the trade card with the nine cuts; League's odds and firsts; past seasons. After the switch: Trade Chart,
-   Real Trades, How it works. Then the guide with its model, the rest-of-season number, the keeper pages.
+1. **Fable, one bundle after Jan 7:** the pick prices of rounds 2 to 4, the draft helper's live reading, the board job's new checks.
+2. **Neon: done Jan 2.** All nine waiting pages and jobs are read, the faults that held are mended, and the mends read again. Left: Usage 2.0, Real Trades and How it works, one short read each after the switch; then both models' printouts.
 3. **January's one-time exams** (JANUARY_PLAN.md): Fable reads each printout, Neon the two model printouts.
 
 Nothing on the "waiting" list goes live before its own Neon read (CLAUDE.md rule 7). Update a row in the same commit as the read.

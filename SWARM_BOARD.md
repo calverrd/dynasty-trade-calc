@@ -11,6 +11,12 @@
 
 ## Handoff Log
 
+### Jan 2 2027, 7:11 am — Neon's nine checks are in and worked in
+
+- **Read by Neon:** the card pages' mends and Schedule Edge, the trade card with the nine cuts, League, past seasons and the second source, the draft guide, the draft helper, the keeper and auction pages, the board refresh with the quarterback tags and K/DST, one rest-of-season number. Then its own faults again after they were mended.
+- **Branches:** `close-calls` (three small live fixes, ready for a `push`), `switch-two` (960e40f7, 22074f09, ae583955; N359, N360), `second-source` 4d3597b6, `league-odds` (6422873d, 2141e335), `one-engine` and `first-by-chance`; redraft `guide-editions` 20ce846.
+- **Tests:** quick checks 16, 19 and 20; week buttons 55, League 36, firsts 101, odds 58, your own leagues 38, K/DST 50, projection ranges 84; board jobs 6, 18 and 5. Redraft: draft page 220, keepers 122, schema 228, phase 4 101, the guide page 212, all 37 offline files.
+- **Changed here:** COVERAGE.md, WAITING.md. NOTES "Audit status" on `close-calls` and `switch-two`. A last short read by Neon of the newest small mends is out.
 ### Jan 2 2027, 5:43 am — live: Schedule Edge's week buttons (5a905ab7)
 
 - The owner typed `push`. `close-calls` with main merged in went to `main`: index.html (the week buttons), NOTES.md, check_matchups.mjs, check_se_week.mjs, check_site.mjs. The public page matches the file.
