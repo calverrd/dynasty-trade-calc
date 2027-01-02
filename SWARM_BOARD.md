@@ -11,6 +11,12 @@
 
 ## Handoff Log
 
+### Jan 1 2027, 10:35 pm — our list drafted 2,400 times a summer (J176), Neon on the three card pages
+
+- **J176 (owner's ask):** drafting strictly off our list, 2012-2026, full PPR, 12 teams. The strict list is level with ADP (+0.08 points a week [95% -1.86, +2.02], 9 of 15); the list as built +1.71 [-0.54, +3.97], flattered. J171's plan on top adds nothing we can show. Redraft repo `our_list/` (backup 44f0304).
+- **Neon's page check G3:** its points that held are mended on `switch-two` (b8ea4774): Prospects says the odds are for those with a projected pick; the Draft Board's Rows keep the pick of a man without odds; narrow phones; old words in two Buckets notes. Left as they are: the quarterback type and folded tier notes (the owner asked for plain cards), the 171 without a projected pick (a January call), pink for quarterbacks. Tests: draft list 46, Prospects parts 420, Buckets 85 of 86 (the one is the held 2024 class).
+- **Dart throws:** the owner dropped the list for now; still to be tested with the guide.
+- Files: COVERAGE.md.
 ### Jan 1 2027, 10:05 pm — league winners, the draft helper's plan, and slower use until Jan 7
 
 - **J175, no pass:** neither young players nor men who missed six games last year hold more league winners (5+ points a week over price) than their price says. 1,693 men, 2012-2026. In the redraft repo's `league_winners/`; REGISTER row on `switch-two` (97cfb634).
