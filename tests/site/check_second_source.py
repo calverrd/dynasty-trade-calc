@@ -142,6 +142,14 @@ def today(root, seasons, day):
     old = [y for y in seasons[:-1] if y >= FIRST]; return ([old[day.toordinal() % len(old)]] if old else []) + seasons[-1:]
 
 
+def blind(th, y):
+    "what the other source's list has lost that this check looks by (a field renamed there): without it holes go unseen on a green run"
+    rows = [x for v in th.values() for x in v if x.get("stats")]; out = []
+    if rows and sum((x.get("player") or {}).get("position") in POS for x in rows) < .2 * len(rows): out.append("positions")
+    if rows and y >= 2020 and not any(x["stats"].get("off_snp") for x in rows): out.append("snap counts")
+    return out
+
+
 def selftest(root):
     good = bad = 0
     def ok(n, yes):
@@ -164,6 +172,9 @@ def selftest(root):
     d = copy.deepcopy(base); [p.__setitem__("sl", None) for p in d["players"].values()]; b, k, _ = compare(d, th); ok("no Sleeper ids at all fails, though nothing could be compared", b == 0 and {"nobody", "noid"} <= set(judge(b, k)))
     ok("nothing in both and nothing counted fails too", judge(0, collections.Counter()) == {"nothing compared": 100} and judge(5, collections.Counter()) == {})
     d = copy.deepcopy(base); [r.__setitem__(3, 0) for p in d["players"].values() for r in p["rows"]]; b, k, _ = compare(d, th); ok("our snap counts all zero fails", list(judge(b, k)) == ["snaps"])
+    t = copy.deepcopy(th); [x["player"].__setitem__("pos", x["player"].pop("position")) for v in t.values() for x in v]; u = copy.deepcopy(th); [x["stats"].pop("off_snp") for v in u.values() for x in v]
+    ok("their positions or snap counts gone by another name fails; before 2020 no snaps is how it is", blind(t, 2026) == ["positions"] and blind(u, 2026) == ["snap counts"] and not blind(u, 2018) and not blind(th, 2026))
+    t = copy.deepcopy(th); [x.__setitem__("stats", {}) for v in t.values() for x in v]; w1 = trim(copy.deepcopy(base), {1: t[1]}, [1])[1]; ok("Week 1 with nobody's stats in yet leaves nothing to compare, and that is no failure", not w1)
     d = copy.deepcopy(base); d["players"]["g0"]["rows"] *= 2; b, k, _ = compare(d, th); ok("one man's games listed twice fails", list(judge(b, k)) == ["twice"])
     d, t = copy.deepcopy(base), copy.deepcopy(th)
     for i in range(12):
@@ -217,6 +228,9 @@ def main():
         if not th: red += told(y, own, ex0); continue
         d, th, empty = trim(d, th, weeks[-2:] if y == have[-1] else [])
         for w, t in sorted(empty.items()): print(f"NOTE {y}: Sleeper lists week {w} without stats for {', '.join(sorted(t)) if len(t) < 9 else f'{len(t)} clubs'}; not compared there")
+        if not th: red += told(y, own, ex0); continue      # nobody has stats there yet (Week 1, before they're in)
+        gone = blind(th, y)
+        if gone: print(f"FAIL {y}: Sleeper's lists have no {' and no '.join(gone)} any more, so this check can't see everything it looks for"); red += 1
         both, k, ex = compare(d, th, y); k.update(k0); ex.update(ex0); over = judge(both, k); red += bool(over); pc = lambda n: f"{100 * n / both:.2f}%" if both else "none to compare"
         print(f"{'FAIL' if over else 'ok  '} {y}, {len(th)} weeks: {both:,} player-games in both; missing {k['missing']} ({pc(k['missing'])}), extra {k['extra']} ({pc(k['extra'])}), " + ", ".join(f"{q} {n}" for q, n in k.most_common() if q not in ("missing", "extra", "nobody", "noid")) + f"; men we haven't got {k['nobody']} ({pc(k['nobody'])}), games under no Sleeper id {k['noid']} ({pc(k['noid'])})")
         if not any((x.get("stats") or {}).get("off_snp") for v in th.values() for x in v): print("     their lists have no snaps that season, so a game without a touch that we left out can't be seen there")
