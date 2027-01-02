@@ -49,14 +49,14 @@ class Reader(unittest.TestCase):
     def test_other_positions_ignored(self):
         self.assertEqual(fb.parse(page(ROWS), "TE"), [])
 
-    def run_main(self, names, disk):
+    def run_main(self, names, disk, year=None):
         with tempfile.TemporaryDirectory() as d:
             os.makedirs(os.path.join(d, "data")); out = os.path.join(d, "data", "board-consensus.json")
             json.dump({"draft_class": 2027, "board_date": "2026-12-14", "players": [dict(n=n, pos=list(fb.POS)[(i - 1) % 4], rank=i, posrank=(i + 3) // 4, school="") for i, n in enumerate(disk, 1)]}, open(out, "w"))
             for j, pos in enumerate(fb.POS):
                 rows = [(4 * i + j + 1, n, "Ohio State") for i, n in enumerate(names[j::4])]
                 open(os.path.join(d, f"{pos.lower()}.html"), "w", encoding="utf-8").write(page(rows, pos))
-            with mock.patch.object(sys, "argv", ["fetch_board.py", d, f"--from-dir={d}"]), mock.patch("builtins.print"):
+            with mock.patch.object(sys, "argv", ["fetch_board.py", d, f"--from-dir={d}", *([f"--year={year}"] if year else [])]), mock.patch("builtins.print"):
                 self.code = fb.main()
             return json.load(open(out))
 
@@ -68,6 +68,8 @@ class Reader(unittest.TestCase):
         self.assertNotEqual(good["board_date"], "2026-12-14"); self.assertFalse(self.code)
         bad = self.run_main(names, [n.replace("Pat", "Sam") for n in names])       # nobody on the page is on the board we have
         self.assertEqual((bad["board_date"], len(bad["players"]), self.code), ("2026-12-14", 120, 1))
+        new = self.run_main(names, [n.replace("Pat", "Sam") for n in names], year=2028)       # the same page as the first board of the next class
+        self.assertEqual((new["draft_class"], len(new["players"]), bool(self.code)), (2028, 120, False))
 
     def test_the_numbers(self):
         disk = json.load(open(os.path.join(ROOT, "data", "board-consensus.json")))["players"]; real = lambda: [dict(p) for p in disk]
@@ -80,6 +82,9 @@ class Reader(unittest.TestCase):
         stops("TE: only", lambda L: [{**p, "n": p["n"] + "x"} if p["pos"] == "TE" else p for p in L])      # four fifths of all names still come back
         stops("more than one man", lambda L: L + [dict(n=f"New Man{chr(97 + i)}", pos="K", rank=disk[i]["rank"], posrank=i + 1, school="") for i in range(fb.MAX_TWICE + 1)])
         self.assertEqual(fb.problems(real() + [dict(n="New Man", pos="K", rank=disk[0]["rank"], posrank=1, school="")], {"players": real()})[0], [])
+        L = [p for p in real() if p["pos"] == "WR"]; i = next(i for i, p in enumerate(real()) if p["n"] == sorted(L, key=lambda p: p["posrank"])[1]["n"]); M = real(); M[i]["rank"] = min(p["rank"] for p in L)
+        self.assertEqual(fb.problems(M, {"players": real()})[0], [])      # two receivers level on the whole board
+        qb = [p["n"] for p in disk if p["pos"] == "QB"]; self.assertEqual(fb.problems([p for p in real() if p["n"] not in qb[::5] + qb[1::5]], {"players": real()})[0], [])      # two in five quarterbacks back to school
         a, b = next(p for p in disk if p["pos"] == "WR"), next(p for p in disk if p["pos"] == "TE")
         L = [{**p, "n": a["n"]} if p["n"] == b["n"] else p for p in real()]; self.assertTrue(any("two men called" in x and "WR" in x and "TE" in x for x in fb.problems(L, {"players": real()})[1]))
         L = [{**p, "n": "Jay " + p["n"].split(" ", 1)[1]} if p["n"] == a["n"] else p for p in real()]; self.assertTrue(any("new spelling" in x and a["n"] in x for x in fb.problems(L, {"players": real()})[1]))

@@ -110,6 +110,10 @@ class Files(unittest.TestCase):
             if d: json.dump(d, open(os.path.join(self.d, "draft_latest.json"), "w"))
             self.assertEqual(T.main(self.d), 0, d); same()
         json.dump({"season": C, "whole": True, "picks": {}}, open(os.path.join(self.d, "draft_latest.json"), "w")); self.refused("in the other")
+        # 2.0's file holds real picks: it's never waiting again, whatever draft_latest.json says the day after
+        def made(d): F = d["pos"]["WR"]["fields"]; next(r for r in d["pos"]["WR"]["rows"] if r[F.index("yr")] == C)[F.index("rd")] = 1
+        self.edit("data/prospects-beta.json", made)
+        for d in ({"season": C, "whole": False, "picks": {}}, {"season": C + 1, "whole": False, "picks": {}}): json.dump(d, open(os.path.join(self.d, "draft_latest.json"), "w")); self.assertEqual(T.waits(self.d), "")
 
     def test_pick_odds(self):
         """the table is the lab's while it's the lab's run; pick-odds.yml writes a new one (the class of 2024, a corrected season) without touching the lab's copy, and then it has to be whole and say what it was counted on (Fable, Jan 1 2027: the daily check would have gone red)"""

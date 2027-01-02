@@ -26,7 +26,8 @@ from datetime import datetime, timezone
 
 POS = {"QB": "quarterback", "RB": "running-back", "WR": "wide-receiver", "TE": "tight-end"}
 URL = "https://bigboard.cc/positions/{year}-{slug}-rankings.html"
-MIN_TOTAL, MIN_POS, KEEP_KNOWN = 100, 15, 0.6       # the checks: total, per position, and overlap with the file on disk (in all, and since Jan 2 2027 in each position)
+MIN_TOTAL, MIN_POS, KEEP_KNOWN = 100, 15, 0.6       # the checks: total, per position, and overlap with the file on disk (in all)
+KEEP_POS = 0.4     # N360: the same within one position (Jan 2 2027). Looser than in all: a small position turns over when underclassmen go back to school. Hand-set, no source: it is there for a page that broke, which brings back nobody
 MAX_TWICE = 3      # N359: how many men may share an overall rank with somebody else. A board gives each man his own number; a class rank or an age read in its place repeats at once. Hand-set, no source: a few are let through for a page caught half-updated
 
 
@@ -35,12 +36,12 @@ def problems(players, prev):
     stop, look, old = [], [], prev.get("players", [])
     for pos in POS:
         L = sorted((p for p in players if p["pos"] == pos), key=lambda p: p["posrank"])
-        back = [(a, b) for a, b in zip(L, L[1:]) if a["rank"] >= b["rank"]]      # the next man at his position stands lower on the whole board, always
+        back = [(a, b) for a, b in zip(L, L[1:]) if a["rank"] > b["rank"]]      # the next man at his position never stands higher on the whole board; level with him is MAX_TWICE's business
         if back:
             a, b = back[0]; stop.append(f"{pos}: {a['n']} is {pos}{a['posrank']} and #{a['rank']}, {b['n']} is {pos}{b['posrank']} and #{b['rank']}: the number read as the overall rank isn't one")
         had = {norm(p["n"]) for p in old if p["pos"] == pos}; kept = len(had & {norm(p["n"]) for p in L})
-        if had and kept < KEEP_KNOWN * len(had):
-            stop.append(f"{pos}: only {kept} of the {len(had)} names on disk came back, expected at least {KEEP_KNOWN:.0%}")
+        if had and kept < KEEP_POS * len(had):
+            stop.append(f"{pos}: only {kept} of the {len(had)} names on disk came back, expected at least {KEEP_POS:.0%}")
     ranks = [p["rank"] for p in players]; twice = sum(ranks.count(r) > 1 for r in set(ranks))
     if twice > MAX_TWICE:
         stop.append(f"{twice} overall ranks are given to more than one man")
@@ -114,6 +115,8 @@ def main():
     prev = json.load(open(out_path)) if os.path.exists(out_path) else {"players": []}
     year = int(flags.get("--year") or (prev.get("draft_class") or datetime.now(timezone.utc).year + 1))
 
+    if prev.get("draft_class") not in (None, year):      # the first board of a new class: none of the men on file are on it
+        print(f"  the board on disk is the class of {prev['draft_class']}: no names to compare"); prev = {"players": []}
     players, failed = [], []
     for pos, slug in POS.items():
         try:

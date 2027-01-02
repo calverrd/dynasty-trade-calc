@@ -92,13 +92,18 @@ def drafted(root):
     return int(d.get("season") or 0), bool(d["whole"]) if "whole" in d else any((v or {}).get("rd", 0) and v["rd"] >= 7 for v in (d.get("picks") or {}).values())
 
 
+def real(P, C):
+    """does 2.0's own file already hold that class's real picks? Then it doesn't go back to waiting, whatever draft_latest.json says later (Neon, Jan 2 2027)"""
+    return any(r[v["fields"].index("yr")] == C and r[v["fields"].index("rd")] for v in P["pos"].values() for r in v["rows"])
+
+
 def waits(root):
     """Two stretches with nothing to join; the files that are up stay up. Opening weekend: data/rookie-y2.json turns to the new season with its first game, Rookies 2.0 with its first finished week (refresh.py `begun`).
     Draft weekend (Jan 2 2027): the old models take real picks from the 40th skill pick on, 2.0's own file only once the draft is whole (refresh_board.py), so a man's pick differs between them for a day or two; the pages put the real picks in themselves"""
     a, b = load(root, "data/rookie-y2.json")["season"], load(root, "data/rookies-beta.json")["season"]
     if a != b: return f"data/rookie-y2.json is about {a}'s rookies and data/rookies-beta.json about {b}'s"
-    C = load(root, "data/prospects-beta.json")["season"]; now = [load(root, f"data/predraft-{p.lower()}.json")["current"] for p in POS]
-    if any(x["season"] == C and x["phase"] == "final" for x in now) and drafted(root) != (C, True): return f"the draft of {C} isn't all in yet"
+    P = load(root, "data/prospects-beta.json"); C = P["season"]; now = [load(root, f"data/predraft-{p.lower()}.json")["current"] for p in POS]
+    if any(x["season"] == C and x["phase"] == "final" for x in now) and drafted(root) != (C, True) and not real(P, C): return f"the draft of {C} isn't all in yet"
     return ""
 
 
