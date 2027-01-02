@@ -13458,7 +13458,7 @@
     // NUMBERS.md N89
     const SE_LINE = { QB: [0.118, 0.469], RB: [0.225, 0.273], WR: [0.162, 0.617], TE: [0.180, 0.265] };
     const SE_SLOPE = { QB: 0.278, RB: 0.300, WR: 0.228, TE: 0.223 };   // no line: points allowed alone, next game
-    let SF = { pos: 'QB', preset: null, from: 1, to: 17, metric: 'edge', form: 'full', dir: 'easy', dsort: 'proj', mine: false, all: false, open: null, cache: {} };
+    let SF = { pos: 'QB', preset: 'next4', from: 1, to: 17, metric: 'edge', form: 'full', dir: 'easy', dsort: 'proj', mine: false, all: false, open: null, cache: {} };
     // (Dec 22) metric: 'edge' (default, QB / RB / WR / TE: seEdges, or the line formula for one week with posted lines) · 'fpa' raw points allowed. D/ST and K have
     // no edge of their own (they sort by projected points), so 'edge' reads as raw points allowed there
     const SE2_GAP = { QB: 2.1, RB: 2.8, WR: 3.5, TE: 1.2 };   // real points a game between the 8 easiest and 8 hardest next-4-week schedules, 2014-2025, by fits that never saw the season (NUMBERS N186)
@@ -13748,7 +13748,6 @@
       const thisW = futW.length ? Math.min(...futW) : Math.min(18, (F.weeks || 0) + 1);
       const po = leagueChampWeek();
       const PRE = { this: [thisW, thisW], next3: [thisW, seHi(thisW, 3)], next4: [thisW, seHi(thisW, 4)], ros: [thisW, Math.max(thisW, po.end)], playoffs: [po.start, po.end] };
-      if (SF.preset == null && SF.from === 1 && SF.to === 17) SF.preset = 'next4';
       if (SF.preset && PRE[SF.preset]) [SF.from, SF.to] = PRE[SF.preset];
       const lo = Math.min(SF.from, SF.to), hi = Math.max(SF.from, SF.to);
       const byEdge = !isTP && SF.metric === 'edge', form = byEdge ? 'full' : SF.form;   // the Edge has its own window (the season, pulled toward last season)
@@ -13884,8 +13883,8 @@
       };
       const lnWeeks = isTP && LX ? Array.from({ length: hi - lo + 1 }, (_, i) => lo + i).filter(w => rows.some(r => r.cells.some(c => c.w === w && c.ln && c.ln.src === 'line'))) : [];
       const lnNote = !isTP ? '' : !LX ? 'Betting lines are loading.' : lnWeeks.length ? `Week${lnWeeks.length > 1 ? 's' : ''} ${lnWeeks.length > 1 ? lnWeeks[0] + '–' + lnWeeks[lnWeeks.length - 1] : lnWeeks[0]} use${lnWeeks.length > 1 ? '' : 's'} posted lines; later weeks (~) use team ratings built from each team's recent lines.` : 'No lines posted for these weeks yet (~): team ratings built from each team\'s recent lines stand in.';
-      // (Jan 1 2027) late in the year Next 3, Next 4 and Rest run out of weeks and show what a shorter one shows: in the last week only This week and Playoffs are left, and the one whose weeks are on the page is lit
-      const sameAs = k => ['this', 'next3', 'next4', 'ros'].find(x => String(PRE[x]) === String(PRE[k])), lit = ['next3', 'next4', 'ros'].includes(SF.preset) ? sameAs(SF.preset) : SF.preset;
+      // (Jan 1 2027) late in the year Next 3, Next 4 and Rest run out of weeks and show what a shorter one shows: in the last week only This week and Playoffs are left, and the one whose weeks are on the page is lit. Two weeks left are the rest of the season, not a Next 3
+      const WEEKS = { this: 1, next3: 3, next4: 4 }, sameAs = k => { const like = ['this', 'next3', 'next4', 'ros'].filter(x => String(PRE[x]) === String(PRE[k])); return like.find(x => !WEEKS[x] || PRE[x][1] - PRE[x][0] + 1 === WEEKS[x]) || like[0]; }, lit = ['next3', 'next4', 'ros'].includes(SF.preset) ? sameAs(SF.preset) : SF.preset;
       const windows = grp([['this', 'This week'], ['next3', 'Next 3'], ['next4', 'Next 4'], ['ros', phone && NLON() ? 'Rest' : 'Rest of season'], ['playoffs', 'Playoffs']].filter(([k]) => k === 'playoffs' || sameAs(k) === k).map(([k, l]) => pill('data-sfpre', k, lit === k, l)).join(''), 'Week window');
       const over = futW.length ? '' : `<div class="rounded-lg border border-amber-500/50 bg-amber-500/5 p-2 text-[11px] font-semibold text-amber-800 dark:text-amber-200">The ${esc(cur)} regular season is over, so this looks back at its last weeks. A new season's schedule shows here once its first week of stats is in.</div>`;
       // one of the windows, down to a single week: the list by position (not a From and To picked by hand, whose menus the list doesn't have, nor a season that is over, when every window is its last week and the menus are the only way back)
