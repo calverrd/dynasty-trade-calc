@@ -82,7 +82,7 @@
     .bt-list tr:is(.bt-row, .bt-none, [data-editor]) { border: 1px solid var(--bt-line); border-radius: 16px; background: var(--bt-card); } .bt-list tr:is(.bt-none, [data-editor]) > td { padding: 14px; } .bt-list [data-pk="box"] { padding: 0; }
     #beta .bt-list tr:hover > td { background-image: none; }   /* (Jan 1, Fable) the tables' row tint shows as patches on a card, and a phone keeps it after a tap */
     .bt-list tr.bt-row { display: flex; flex-wrap: wrap; column-gap: 8px; padding: 10px 14px 12px; cursor: pointer; }
-    @media (max-width: 355px) { .bt-wd { display: none; } }      /* a 360 phone: "40% to play · 20 PPG if he does" and "#139 · Rd 5" keep to one line */
+    @media (max-width: 365.98px) { .bt-wd { display: none; } }      /* a 360 phone: "40% to play · 20 PPG if he does" and "#139 · Rd 5" keep to one line */
     .bt-row > td { display: block; flex: 0 0 100%; } .bt-row > td:is([data-c="name"], [data-c="pick"]) { flex: 1 1 0; } .bt-row > td:is([data-c="tier"], [data-c="b2"]) { flex: none; white-space: nowrap; }
     .bt-row .bt-name { display: block; width: 100%; min-height: 44px; text-align: left; overflow-wrap: anywhere; } .bt-name b { display: block; font-size: 16.5px; line-height: 21px; font-weight: 700; color: var(--bt-ink); } .bt-name span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; line-height: 18px; color: var(--bt-mut); }
     .bt-name svg { display: inline-block; width: 9px; height: 10px; margin-right: 8px; vertical-align: 1px; fill: var(--bt-mut); } .bt-name[aria-expanded="true"] svg { transform: rotate(90deg); }
@@ -550,7 +550,7 @@
             <button type="button" data-pk="done" class="${b}border-sky-600 bg-sky-600 text-white">Done</button>
           </span>
         </div>
-        <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">Enter or Done keeps the pick; Escape undoes this edit. A number by itself is a what-if. Rows don't re-sort until you close this.${SAVED ? '' : ' <strong class="text-rose-600 dark:text-rose-400">This browser isn’t saving: a reload will lose it.</strong>'}</div>
+        <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">Enter or Done keeps the pick; Escape undoes this edit. A number by itself is a what-if. The list doesn't re-sort until you close this.${SAVED ? '' : ' <strong class="text-rose-600 dark:text-rose-400">This browser isn’t saving: a reload will lose it.</strong>'}</div>
         </div>
       </td></tr>`;
     }
@@ -676,7 +676,7 @@
       const h1 = document.querySelector('header h1');
       let sub = document.getElementById('prNlSub');
       if (!sub) { sub = document.createElement('p'); sub.id = 'prNlSub'; sub.className = 'text-[11px] text-slate-500 dark:text-slate-400 mt-0.5'; h1.after(sub); }
-      sub.textContent = `${BOARD_DATE ? `Consensus board ${boardDay()} · ` : ''}${PM_SETTLED ? `${D.pros.length} prospects` : 'Loading the model files'} · tier and odds from ${TWO ? 'Prospects 2.0' : 'the Prospect Models'}`;
+      sub.textContent = `${BOARD_DATE ? `Consensus board ${boardDay()} · ` : ''}${PM_SETTLED ? `${D.pros.length} prospects` : 'Loading the model files'} · ${TWO ? 'tier and odds from Prospects 2.0, for those with a projected pick' : 'tier and odds from the Prospect Models'}`;
       let tabs = document.getElementById('prNlTabs');
       if (!tabs) { tabs = document.createElement('div'); tabs.id = 'prNlTabs'; tabs.setAttribute('role', 'tablist'); tabs.className = 'grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-200/70 dark:bg-slate-800/70 text-xs font-bold'; sec[0].before(tabs); }
       tabs.hidden = TWO; tabs.classList.toggle('hidden', TWO);
@@ -898,7 +898,7 @@
       const more = document.getElementById('btMore'), srt = document.getElementById('btSort');
       srt.value = BT.k; srt.querySelector('[value="b2s"]').disabled = !base.some(r => r.b2s != null);
       const other = q && BT.pos !== 'ALL' ? Object.keys(BTP).filter(p => p !== BT.pos && d.pos[p] && d.pos[p].list.some(r => nn(r.n).includes(q))) : [];   // he's on another position's list
-      BT.total = rows.length; document.getElementById('btRows').innerHTML = rows.length ? (btBy() ? ['QB', 'RB', 'WR', 'TE'].map(p => { const on = (BT.froz ? rows : rows.slice(0, BT.n)).filter(r => r.p === p); return on.length ? btHead(p, base.filter(r => r.p === p && (!BT.tier || r.tier === BT.tier)).length, on.length) + on.map(betaRow).join('') : ''; }).join('') : rows.slice(0, BT.n).map(betaRow).join('')) : `<tr class="bt-none"><td colspan="8" class="text-slate-500 dark:text-slate-400">${!q && !base.length ? 'Pick a class above to see its prospects.' : `No ${w.one} matches${other.length && !BT.tier ? `, but there’s a match under ${other.join(' and ')}` : ''}.${d.held.length ? ` The ${d.held.join(', ')} class is closed until after this season.` : ''}`}</td></tr>`;
+      BT.total = rows.length; document.getElementById('btRows').innerHTML = rows.length ? (btBy() ? ['QB', 'RB', 'WR', 'TE'].map(p => { const on = (BT.froz ? rows : rows.slice(0, BT.n)).filter(r => r.p === p); return on.length ? btHead(p, base.filter(r => r.p === p && (!BT.tier || r.tier === BT.tier)).length, on.length) + on.map(betaRow).join('') : ''; }).join('') : rows.slice(0, BT.n).map(betaRow).join('')) : `<tr class="bt-none"><td colspan="8" class="text-slate-500 dark:text-slate-400">${!q && !base.length ? 'Pick a class above to see its prospects.' : `No ${w.one} matches${other.length && !BT.tier ? `, but there’s a match under ${other.join(' and ')}` : ''}.${TWO && q && !other.length ? ' A prospect without a projected pick isn’t listed yet.' : ''}${d.held.length ? ` The ${d.held.join(', ')} class is closed until after this season.` : ''}`}</td></tr>`;
       document.querySelectorAll('#btTier option').forEach(o => { if (o.value) o.textContent = o.value === BT.tier ? o.value : `${o.value} (${base.filter(r => r.tier === o.value).length})`; }); document.getElementById('btTier').value = BT.tier;      // how many of each; the one picked goes without, so its name fits the closed menu
       document.getElementById('btCount').textContent = q ? `${rows.length} found` : BT.cls.mode === 'one' ? `${many} of ${base.length} ${BT.cls.one === d.season ? `on the ${BT.cls.one} board` : `drafted ${w.many} in ${BT.cls.one}`}` : base.length ? `${many} of ${base.length} ${w.many}, ${CL.say(BT.cls)}` : 'No class picked';
       const out = BT.gone.filter(g => BT.pos === 'ALL' || g.p === BT.pos), here = CL.has(BT.cls, d.season) && !q, gn = document.getElementById('btGone'); gn.hidden = !out.length || !here;
