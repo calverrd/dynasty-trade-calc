@@ -33,3 +33,13 @@ result clears the line in both forms, Sleeper's plus noise in neither.
 | RB (3,013) | 37.79 | 38.29 | 38.27 | 37.92 | 37.93 |
 | WR (4,913) | 35.35 | 35.46 | 35.44 | 35.41 | 35.33 |
 | TE (2,968) | 20.52 | 20.62 | 20.51 | 20.56 | 20.36 |
+
+## Result (run once, Jan 1 2027, 6:32 pm Chicago; `out/read3.txt`): neither form clears the line, 2022-2025 stay unread
+**Forms taken on 2016-2019:** quarterbacks their own build with the past read against the defenses; backs, receivers and tight ends "half".
+
+**By itself, 2018-2021, 18,381 games (average miss: our own model, J165's, by position, Sleeper):** QB 6.40, 6.21, **6.14**, 6.30; RB 5.23, 5.09, 5.08, **4.89**; WR 5.17, 4.95, **4.94**, **4.94**; TE 3.92, 3.56, **3.55**, 3.58; all 5.02, 4.79, 4.77, **4.75**. Squared error against J165's build -0.143 [95% -0.300, +0.001], lower in 4 of 4 seasons; against our own model -0.872 [-1.217, -0.528], 4 of 4; against Sleeper +0.702 [+0.185, +1.240], 1 of 4.
+
+**In the live mix (19,370 games, 39.82 now):** swap -0.093 [97.5% -0.266, +0.127], lower in 3 of 4, with ESPN in -0.064 [-0.219, +0.140]; by position QB -1.366, RB +0.038, WR -0.078, TE +0.275. Add -0.039 [-0.082, +0.015], with ESPN in -0.000. Our own model taken out with nothing in its place: +0.271.
+
+**What it says.** A build of its own is worth it at quarterback and next to nothing elsewhere. In the mix the swap's whole gain is the quarterbacks'; at tight end it costs. Looked at after the run (`read3.py`'s parts, quarterbacks only, 1,894 games): every form of the swap helps them, -1.16 to -1.37 on 60.38 with each range below 0 and 4 of 4 seasons, but less every
+year (-3.05, -1.28, -0.83, -0.63 for the form taken): our old model had few seasons to learn from in 2018. That is a lead read on the seasons it was found on, not a result; it gets a plan of its own.
