@@ -144,7 +144,7 @@ Also: Prospects 2.0 had no refresh job until Dec 31 (`prospects_v3/refresh_board
 |---|---|---|
 | `index.html` | The page as a file | All of the above, plus the words: `readers.py words` lists the lines |
 | `prospects.html` | The Prospects page: the original list, and the 2.0 view beside it | 2.0 becomes the page, as cards (`prospect-cards`, Dec 31, the owner's choice); the switch between the two goes. The 2028 watch list stays (it is about being drafted, not hitting) |
-| `bucket-explorer.html` | Profile Buckets: tiers, players, Compare, closest profiles, live odds | Its own loader: the same join as door one; tiers and records from 2.0; `renderY2`'s odds in Compare and the player window |
+| `bucket-explorer.html` | Profile Buckets: tiers (as cards on `bucket-cards`, Jan 1 2027, the owner's choice: merge it into the switch once Fable has read it), players, Compare, closest profiles, live odds | Its own loader: the same join as door one; tiers and records from 2.0; `renderY2`'s odds in Compare and the player window |
 | `model-facts.js` | Names the files behind each set | The `use` line: the switch itself |
 | `rookies-beta.html` | Rookies 2.0 | Becomes the Rookies tab; names the old files only in its words on the other odds |
 | `report.html` | The Weekly Report's page | Follows: loads the set in use |
